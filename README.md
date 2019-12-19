@@ -1,4 +1,4 @@
-# Authed
+# MTMPRO
 
 ## Config
 ### auth_config.json:
@@ -7,8 +7,6 @@
     "clientId": "",
     "audience": "" // api identifier, if connecting to backend
 }
-
-Rename 'authed'
 
 ## Project setup
 ```
