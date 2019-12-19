@@ -6,13 +6,13 @@
       <v-spacer></v-spacer>
 
       <v-toolbar-items>
-        <v-btn to="/">
+        <v-btn to="/" text>
           Home
         </v-btn>
-        <v-btn to="/about">
+        <v-btn to="/about" text>
           About
         </v-btn>
-        <v-btn to="/profile" v-if="$auth.isAuthenticated">
+        <v-btn v-if="$auth.isAuthenticated" to="/profile" text>
           Profile
         </v-btn>
       </v-toolbar-items>
