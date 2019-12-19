@@ -1,5 +1,15 @@
 # Authed
 
+## Config
+### auth_config.json:
+{
+    "domain": "",
+    "clientId": "",
+    "audience": "" // api identifier, if connecting to backend
+}
+
+Rename 'authed'
+
 ## Project setup
 ```
 npm install
