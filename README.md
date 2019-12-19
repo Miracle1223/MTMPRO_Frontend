@@ -1,4 +1,4 @@
-# mtmpro
+# Authed
 
 ## Project setup
 ```

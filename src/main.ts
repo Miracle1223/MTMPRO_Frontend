@@ -5,13 +5,13 @@ import router from "./router";
 import store from "./store";
 import vuetify from "./plugins/vuetify";
 
-import { domain, clientId } from "../auth_config.json";
+import { domain, clientId, audience } from "../auth_config.json";
 import { Auth0Plugin } from "./auth";
 
 Vue.use(Auth0Plugin, {
   domain,
   clientId,
-  audience: "https://mtmpro.com",
+  audience,
   onRedirectCallback: (appState: any) => {
     router.push(
       appState && appState.targetUrl
