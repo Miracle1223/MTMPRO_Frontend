@@ -12,6 +12,9 @@
         <v-btn to="/about">
           About
         </v-btn>
+        <v-btn to="/profile" v-if="$auth.isAuthenticated">
+          Profile
+        </v-btn>
       </v-toolbar-items>
     </v-app-bar>
 
