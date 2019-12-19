@@ -1,7 +1,16 @@
 <template>
   <v-app>
     <v-app-bar app color="primary" dark>
-      <v-toolbar-title>Title</v-toolbar-title>
+      <v-img
+        src="./assets/imgs/logo_large.png"
+        class="shrink mr-4"
+        contain
+        transition="scale-transition"
+        width="40"
+      ></v-img>
+      <v-toolbar-title class="display-1 ">
+        MTM<span class="font-weight-light">PRO</span>
+      </v-toolbar-title>
 
       <v-spacer></v-spacer>
 
