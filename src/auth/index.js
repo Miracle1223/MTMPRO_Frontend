@@ -25,6 +25,7 @@ export const useAuth0 = ({
         loading: true,
         isAuthenticated: false,
         user: {},
+        idTokenClaims: null,
         auth0Client: null,
         popupOpen: false,
         error: null
@@ -113,6 +114,12 @@ export const useAuth0 = ({
         this.isAuthenticated = await this.auth0Client.isAuthenticated();
         this.user = await this.auth0Client.getUser();
         this.loading = false;
+
+        if (this.isAuthenticated) {
+          this.getIdTokenClaims().then(r => {
+            this.idTokenClaims = r;
+          });
+        }
       }
     }
   });

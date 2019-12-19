@@ -11,6 +11,7 @@ import { Auth0Plugin } from "./auth";
 Vue.use(Auth0Plugin, {
   domain,
   clientId,
+  audience: "https://mtmpro.com",
   onRedirectCallback: (appState: any) => {
     router.push(
       appState && appState.targetUrl
