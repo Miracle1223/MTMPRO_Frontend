@@ -39,7 +39,7 @@ export const useAuth0 = ({
           await this.auth0Client.loginWithPopup(o);
         } catch (e) {
           // eslint-disable-next-line
-                    console.error(e);
+          console.error(e);
         } finally {
           this.popupOpen = false;
         }
@@ -89,7 +89,8 @@ export const useAuth0 = ({
         domain: options.domain,
         client_id: options.clientId,
         audience: options.audience,
-        redirect_uri: redirectUri
+        redirect_uri: redirectUri,
+        leeway: 500
       });
 
       try {
