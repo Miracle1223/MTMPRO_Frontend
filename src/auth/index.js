@@ -1,5 +1,6 @@
 import Vue from "vue";
 import createAuth0Client from "@auth0/auth0-spa-js";
+import jwtDecode from "jwt-decode";
 
 /** Define a default action to perform after authentication */
 const DEFAULT_REDIRECT_CALLBACK = () =>
@@ -25,7 +26,7 @@ export const useAuth0 = ({
         loading: true,
         isAuthenticated: false,
         user: {},
-        idTokenClaims: null,
+        accessToken: null,
         auth0Client: null,
         popupOpen: false,
         error: null
@@ -116,8 +117,8 @@ export const useAuth0 = ({
         this.loading = false;
 
         if (this.isAuthenticated) {
-          this.getIdTokenClaims().then(r => {
-            this.idTokenClaims = r;
+          this.getTokenSilently().then(resp => {
+            this.accessToken = jwtDecode(resp);
           });
         }
       }
