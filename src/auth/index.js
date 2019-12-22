@@ -27,6 +27,7 @@ export const useAuth0 = ({
         isAuthenticated: false,
         user: {},
         accessToken: null,
+        accessTokenClaims: null,
         auth0Client: null,
         popupOpen: false,
         error: null
@@ -118,7 +119,8 @@ export const useAuth0 = ({
 
         if (this.isAuthenticated) {
           this.getTokenSilently().then(resp => {
-            this.accessToken = jwtDecode(resp);
+            this.accessToken = resp;
+            this.accessTokenClaims = jwtDecode(resp);
           });
         }
       }
