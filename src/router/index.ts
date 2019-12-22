@@ -2,10 +2,11 @@ import Vue from "vue";
 import VueRouter from "vue-router";
 import Home from "../views/Home.vue";
 import Profile from "../views/Profile.vue";
+import GlobalAdmin from "../views/GlobalAdmin.vue";
 import Unauthorized from "../views/Unauthorized.vue";
 
 import { authGuard } from "../auth/authGuard";
-import { roleGuard } from "../auth/globalAdminGuard";
+import { globalAdminGuard } from "../auth/globalAdminGuard";
 import { multiguard } from "../auth/multiguard";
 Vue.use(VueRouter);
 
@@ -28,7 +29,13 @@ const routes = [
     path: "/profile",
     name: "profile",
     component: Profile,
-    beforeEnter: multiguard([authGuard, roleGuard])
+    beforeEnter: authGuard
+  },
+  {
+    path: "/global-admin",
+    name: "global-admin",
+    component: GlobalAdmin,
+    beforeEnter: multiguard([authGuard, globalAdminGuard])
   },
 
   {

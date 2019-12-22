@@ -1,6 +1,6 @@
 import { getInstance } from "./index";
 
-export const roleGuard = (to, from, next) => {
+export const globalAdminGuard = (to, from, next) => {
   const authService = getInstance();
 
   const fn = () => {

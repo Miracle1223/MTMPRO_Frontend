@@ -21,6 +21,13 @@
         <v-btn to="/about" text>
           About
         </v-btn>
+        <v-btn
+          v-if="$auth.isAuthenticated && $auth.isGlobalAdmin"
+          to="/global-admin"
+          text
+        >
+          Global Admin
+        </v-btn>
         <v-btn v-if="$auth.isAuthenticated" to="/profile" text>
           Profile
         </v-btn>
