@@ -54,26 +54,13 @@ export default {
     finalButtonText: {
       default: "create",
       type: String
-    }
+    },
+    steps: Array
   },
   data() {
     return {
       dialog: false,
-      currentStep: 0,
-      steps: [
-        {
-          name: "Info",
-          isComplete: false
-        },
-        {
-          name: "Measurements",
-          isComplete: false
-        },
-        {
-          name: "Design Fields",
-          isComplete: false
-        }
-      ]
+      currentStep: 0
     };
   },
   computed: {
