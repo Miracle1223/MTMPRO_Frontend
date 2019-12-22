@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import StepperModal from "@/components/StepperModal.vue";
+import StepperModal from "@/components/stepper-modal/StepperModal.vue";
 export default {
   components: {
     "stepper-modal": StepperModal

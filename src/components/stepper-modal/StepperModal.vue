@@ -9,44 +9,10 @@
     >
       <v-card style="position:relative; max-height: 100%; overflow:hidden">
         <!-- Top -->
-        <div>
-          <v-row align="center" class="px-10 py-5" no-gutters>
-            <template v-for="(step, i) in steps">
-              <v-icon
-                :color="
-                  currentStep > i || i === currentStep ? 'primary' : 'grey'
-                "
-                :key="'icon' + step.name"
-              >
-                {{
-                  currentStep > i
-                    ? "mdi-check-circle"
-                    : "mdi-checkbox-blank-circle-outline"
-                }}
-              </v-icon>
-              <div
-                class="pl-1 title"
-                :key="'name' + step.name"
-                :style="
-                  'color:' +
-                    (currentStep > i || i === currentStep
-                      ? theme.primary
-                      : 'grey')
-                "
-              >
-                {{ step.name }}
-              </div>
-              <v-divider
-                class="mx-5"
-                :key="'div' + step.name"
-                v-if="i !== steps.length - 1"
-              ></v-divider>
-            </template>
-          </v-row>
-          <v-row>
-            <v-divider></v-divider>
-          </v-row>
-        </div>
+        <stepper-modal-top
+          :steps="steps"
+          :currentStep="currentStep"
+        ></stepper-modal-top>
         <!-- Center -->
         <div class="mh-100 oh-hidden center-container">
           <!-- garment type -->
@@ -73,10 +39,12 @@
           </v-row>
           <v-row no-gutters>
             <v-col class="d-flex justify-space-between ma-2">
-              <v-btn color="primary">Previous</v-btn>
+              <v-btn color="primary" @click="currentStep -= 1">Previous</v-btn>
               <v-btn color="error" @click="dialog = false">Cancel</v-btn>
               <v-btn color="primary" @click="currentStep += 1">
-                Next
+                {{
+                  currentStep === steps.length - 1 ? finalButtonText : "Next"
+                }}
               </v-btn>
             </v-col>
           </v-row>
@@ -87,19 +55,24 @@
 </template>
 
 <script>
+import StepperModalTop from "./StepperModalTop.vue";
 export default {
+  components: {
+    StepperModalTop
+  },
   props: {
-    activator: String
+    activator: String,
+
+    finalButtonText: {
+      default: "create",
+      type: String
+    }
   },
   data() {
     return {
       dialog: false,
       currentStep: 0,
       steps: [
-        // {
-        //     name: 'Type',
-        //     isComplete: false,
-        // },
         {
           name: "Info",
           isComplete: false
