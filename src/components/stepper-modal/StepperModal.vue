@@ -4,10 +4,10 @@
       v-model="dialog"
       persistent
       scrollable
-      content-class="garment-dialog-container"
+      :content-class="contentClass"
       :activator="activator"
     >
-      <v-card style="position:relative; max-height: 100%; overflow:hidden">
+      <v-card style="mh-100 oh-hidden">
         <!-- Top -->
         <stepper-modal-top
           :steps="steps"
@@ -15,22 +15,7 @@
         ></stepper-modal-top>
         <!-- Center -->
         <div class="mh-100 oh-hidden center-container">
-          <!-- garment type -->
-          <div v-if="currentStep === 0" class="w-100">
-            first
-          </div>
-
-          <!-- measurements -->
-          <div
-            v-else-if="currentStep === 1"
-            class="mh-100 oh-hidden w-100 d-flex justify-space-around"
-          >
-            second
-          </div>
-          <!-- design fields -->
-          <v-row dense v-else-if="currentStep === 2">
-            three
-          </v-row>
+          <slot name="modal-content" :currentStep="currentStep"> </slot>
         </div>
         <!-- Bottom -->
         <div>
@@ -62,7 +47,10 @@ export default {
   },
   props: {
     activator: String,
-
+    contentClass: {
+      default: "stepper-modal",
+      type: String
+    },
     finalButtonText: {
       default: "create",
       type: String
@@ -95,6 +83,12 @@ export default {
   }
 };
 </script>
+<style>
+.stepper-modal {
+  width: 80%;
+  height: 80%;
+}
+</style>
 
 <style lang="scss">
 .w-100 {
