@@ -5,6 +5,9 @@
       <h2>{{ $auth.user.name }}</h2>
       <p>{{ $auth.user.email }}</p>
     </div>
+
+    Global Admin: <br />
+    {{ $auth.isGlobalAdmin }}
     {{ $auth.accessToken }}
     <div>
       <pre>{{ JSON.stringify($auth.accessTokenClaims, null, 2) }}</pre>

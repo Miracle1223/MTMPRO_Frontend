@@ -30,7 +30,9 @@ export const useAuth0 = ({
         accessTokenClaims: null,
         auth0Client: null,
         popupOpen: false,
-        error: null
+        error: null,
+
+        isGlobalAdmin: null
       };
     },
     methods: {
@@ -121,6 +123,10 @@ export const useAuth0 = ({
           this.getTokenSilently().then(resp => {
             this.accessToken = resp;
             this.accessTokenClaims = jwtDecode(resp);
+
+            this.isGlobalAdmin = this.accessTokenClaims[
+              `${process.env.VUE_APP_AUDIENCE}/roles`
+            ].includes("mtmproGlobalAdmin");
           });
         }
       }
