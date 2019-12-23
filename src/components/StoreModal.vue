@@ -62,12 +62,24 @@
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="error" @click="resetForm">Cancel</v-btn>
+          <v-btn
+            color="error"
+            @click="resetForm"
+            :class="{
+              'w-20': $vuetify.breakpoint.mdAndUp,
+              'w-30': $vuetify.breakpoint.smAndDown
+            }"
+          >
+            Cancel
+          </v-btn>
           <v-btn
             color="success"
-            class="float-right mr-6 w-25"
             @click="createStore"
             :disabled="creatingStore"
+            :class="{
+              'w-20': $vuetify.breakpoint.mdAndUp,
+              'w-30': $vuetify.breakpoint.smAndDown
+            }"
           >
             <template v-if="!creatingStore">
               Submit
@@ -81,6 +93,9 @@
           </v-btn>
         </v-card-actions>
       </v-card-text>
+      <v-snackbar v-model="snackbar" :timeout="timeout" :color="snackbarColor">
+        {{ createStatus }}
+      </v-snackbar>
     </v-card>
   </v-dialog>
 </template>
@@ -118,7 +133,7 @@ export default {
       creatingStore: false,
       snackbar: false,
       snackbarColor: null,
-      timeout: 3000,
+      timeout: 4000,
       createStatus: "",
 
       states: [
@@ -196,7 +211,7 @@ export default {
       const vm = this;
       // this.snackbar = true
       if (vm.$refs.form.validate()) {
-        // vm.creatingStore = true;
+        vm.creatingStore = true;
         // fetch(
         //   "https://emailer-dhzqfnfuxa-uc.a.run.app/sendemail?key=AIzaSyC0ENkeGbg_1QeFtYZwI0cMtTiyoXK3OOU",
         //   {
@@ -207,15 +222,18 @@ export default {
         // )
         // .then(resp => {
         //   if (resp.status === 200) {
-        //     vm.snackbarColor = this.$vuetify.theme.themes.light.success;
-        //     vm.createStatus = "Message sent!";
-        //     vm.$refs.form.reset();
+        vm.snackbarColor = this.$vuetify.theme.themes.light.success;
+        vm.createStatus = "Store created";
+        vm.$refs.form.reset();
         //   } else {
         //     vm.snackbarColor = this.$vuetify.theme.themes.light.error;
         //     vm.createStatus = "Something went wrong! Try again";
         //   }
-        //   vm.snackbar = true;
-        //   this.creatingStore = false;
+        setTimeout(() => {
+          vm.snackbar = true;
+          this.creatingStore = false;
+        }, 2000);
+
         // })
         // .catch(err => {
         //   vm.snackbarColor = this.$vuetify.theme.themes.light.error;
@@ -240,4 +258,12 @@ export default {
 }
 </style>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.w-20 {
+  width: 20%;
+}
+
+.w-30 {
+  width: 30%;
+}
+</style>
