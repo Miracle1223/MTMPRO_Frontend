@@ -14,12 +14,12 @@ export const authGuard = (to, from, next) => {
   };
 
   // If loading has already finished, check our auth state using `fn()`
-  if (!authService.loading) {
+  if (!authService.authLoading) {
     return fn();
   }
 
   // Watch for the loading property to change before we check isAuthenticated
-  authService.$watch("loading", loading => {
+  authService.$watch("authLoading", loading => {
     if (loading === false) {
       return fn();
     }

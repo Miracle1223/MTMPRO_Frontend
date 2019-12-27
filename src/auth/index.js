@@ -3,8 +3,9 @@ import createAuth0Client from "@auth0/auth0-spa-js";
 import jwtDecode from "jwt-decode";
 
 /** Define a default action to perform after authentication */
-const DEFAULT_REDIRECT_CALLBACK = () =>
+const DEFAULT_REDIRECT_CALLBACK = () => {
   window.history.replaceState({}, document.title, window.location.pathname);
+};
 
 let instance;
 
@@ -23,7 +24,7 @@ export const useAuth0 = ({
   instance = new Vue({
     data() {
       return {
-        loading: true,
+        authLoading: true,
         isAuthenticated: false,
         user: {},
         accessToken: null,
@@ -54,15 +55,21 @@ export const useAuth0 = ({
       },
       /** Handles the callback when logging in using a redirect */
       async handleRedirectCallback() {
-        this.loading = true;
+        this.authLoading = true;
         try {
           await this.auth0Client.handleRedirectCallback();
           this.user = await this.auth0Client.getUser();
           this.isAuthenticated = true;
+          this.accessToken = await this.getTokenSilently();
+          this.accessTokenClaims = jwtDecode(this.accessToken);
+
+          this.isGlobalAdmin = this.accessTokenClaims[
+            `${process.env.VUE_APP_AUDIENCE}/roles`
+          ].includes("mtmproGlobalAdmin");
         } catch (e) {
           this.error = e;
         } finally {
-          this.loading = false;
+          this.authLoading = false;
         }
       },
       /** Authenticates the user using the redirect method */
@@ -114,21 +121,17 @@ export const useAuth0 = ({
       } catch (e) {
         this.error = e;
       } finally {
-        // Initialize our internal authentication state
         this.isAuthenticated = await this.auth0Client.isAuthenticated();
         this.user = await this.auth0Client.getUser();
-        this.loading = false;
-
         if (this.isAuthenticated) {
-          this.getTokenSilently().then(resp => {
-            this.accessToken = resp;
-            this.accessTokenClaims = jwtDecode(resp);
+          this.accessToken = await this.getTokenSilently();
+          this.accessTokenClaims = jwtDecode(this.accessToken);
 
-            this.isGlobalAdmin = this.accessTokenClaims[
-              `${process.env.VUE_APP_AUDIENCE}/roles`
-            ].includes("mtmproGlobalAdmin");
-          });
+          this.isGlobalAdmin = this.accessTokenClaims[
+            `${process.env.VUE_APP_AUDIENCE}/roles`
+          ].includes("mtmproGlobalAdmin");
         }
+        this.authLoading = false;
       }
     }
   });

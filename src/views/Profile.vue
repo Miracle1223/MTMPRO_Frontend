@@ -19,7 +19,18 @@
 </template>
 
 <script lang="ts">
-export default {};
+export default {
+  created() {
+    this.$http
+      .get("/items")
+      .then(resp => {
+        console.log("items response", resp, resp.data);
+      })
+      .catch(err => {
+        console.log("items error", err);
+      });
+  }
+};
 </script>
 
 <style scoped lang="scss"></style>

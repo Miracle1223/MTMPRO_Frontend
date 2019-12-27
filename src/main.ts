@@ -4,9 +4,11 @@ import "./registerServiceWorker";
 import router from "./router";
 import store from "./store";
 import vuetify from "./plugins/vuetify";
+import { http } from "./plugins/http";
 
 import { domain, clientId, audience } from "../auth_config.json";
 import { Auth0Plugin } from "./auth";
+Vue.prototype.$http = http;
 
 Vue.use(Auth0Plugin, {
   domain,
@@ -27,5 +29,11 @@ new Vue({
   router,
   store,
   vuetify,
-  render: h => h(App)
+  render: h => h(App),
+  created() {
+    this.$http.interceptors.request.use(async config => {
+      config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
+      return config;
+    });
+  }
 }).$mount("#app");

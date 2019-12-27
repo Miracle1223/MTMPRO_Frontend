@@ -1,52 +1,59 @@
 <template>
   <v-app>
-    <v-app-bar app color="primary" dark>
-      <v-img
-        src="./assets/imgs/logo_large.png"
-        class="shrink mr-4"
-        contain
-        transition="scale-transition"
-        width="40"
-      ></v-img>
-      <v-toolbar-title class="display-1 ">
-        MTM<span class="font-weight-light">PRO</span>
-      </v-toolbar-title>
+    <template v-if="!$auth.authLoading">
+      <v-app-bar app color="primary" dark>
+        <v-img
+          src="./assets/imgs/logo_large.png"
+          class="shrink mr-4"
+          contain
+          transition="scale-transition"
+          width="40"
+        ></v-img>
+        <v-toolbar-title class="display-1 ">
+          MTM<span class="font-weight-light">PRO</span>
+        </v-toolbar-title>
 
-      <v-spacer></v-spacer>
+        <v-spacer></v-spacer>
 
-      <v-toolbar-items>
-        <v-btn to="/" text>
-          Home
-        </v-btn>
-        <v-btn to="/about" text>
-          About
-        </v-btn>
-        <v-btn
-          v-if="$auth.isAuthenticated && $auth.isGlobalAdmin"
-          to="/global-admin"
-          text
-        >
-          Global Admin
-        </v-btn>
-        <v-btn v-if="$auth.isAuthenticated" to="/profile" text>
-          Profile
-        </v-btn>
-      </v-toolbar-items>
-    </v-app-bar>
+        <v-toolbar-items>
+          <v-btn to="/" text>
+            Home
+          </v-btn>
+          <v-btn to="/about" text>
+            About
+          </v-btn>
+          <v-btn
+            v-if="$auth.isAuthenticated && $auth.isGlobalAdmin"
+            to="/global-admin"
+            text
+          >
+            Global Admin
+          </v-btn>
+          <v-btn v-if="$auth.isAuthenticated" to="/profile" text>
+            Profile
+          </v-btn>
+        </v-toolbar-items>
+      </v-app-bar>
 
-    <v-content>
-      <router-view></router-view>
-    </v-content>
+      <v-content>
+        <router-view></router-view>
+      </v-content>
 
-    <v-footer padless>
-      <v-col class="text-center overline" cols="12">
-        Website by philbaker.io |
-        <template v-if="!$auth.loading">
-          <a v-if="!$auth.isAuthenticated" @click="login">Log in</a>
-          <a v-if="$auth.isAuthenticated" @click="logout">Log out</a>
-        </template>
-      </v-col>
-    </v-footer>
+      <v-footer padless>
+        <v-col class="text-center overline" cols="12">
+          Website by philbaker.io |
+          <template v-if="!$auth.loading">
+            <a v-if="!$auth.isAuthenticated" @click="login">Log in</a>
+            <a v-if="$auth.isAuthenticated" @click="logout">Log out</a>
+          </template>
+        </v-col>
+      </v-footer>
+    </template>
+    <template v-else>
+      <v-overlay color="primary" opacity="1">
+        <v-progress-circular indeterminate size="64"></v-progress-circular>
+      </v-overlay>
+    </template>
   </v-app>
 </template>
 
