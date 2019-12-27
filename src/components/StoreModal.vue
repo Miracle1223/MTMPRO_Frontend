@@ -207,40 +207,35 @@ export default {
       this.dialog = false;
       this.$refs.form.reset();
     },
-    createStore() {
+    async createStore() {
       const vm = this;
       // this.snackbar = true
       if (vm.$refs.form.validate()) {
         vm.creatingStore = true;
-        // fetch(
-        //   "https://emailer-dhzqfnfuxa-uc.a.run.app/sendemail?key=AIzaSyC0ENkeGbg_1QeFtYZwI0cMtTiyoXK3OOU",
-        //   {
-        //     method: "POST",
-        //     headers: { "Content-Type": "application/json" },
-        //     body: JSON.stringify(formData)
-        //   }
-        // )
-        // .then(resp => {
-        //   if (resp.status === 200) {
-        vm.snackbarColor = this.$vuetify.theme.themes.light.success;
-        vm.createStatus = "Store created";
-        vm.$refs.form.reset();
-        //   } else {
-        //     vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-        //     vm.createStatus = "Something went wrong! Try again";
-        //   }
-        setTimeout(() => {
-          vm.snackbar = true;
-          this.creatingStore = false;
-        }, 2000);
+        const options = {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        };
+        try {
+          const resp = await vm.$http.post("/stores", vm.form, options);
+          if (resp.status === 201) {
+            vm.snackbarColor = this.$vuetify.theme.themes.light.success;
+            vm.createStatus = "Store created";
+            vm.$refs.form.reset();
+          }
+          // wont ever happen ?
+          else {
+            vm.snackbarColor = this.$vuetify.theme.themes.light.error;
+            vm.createStatus = resp.statusText;
+          }
+        } catch (err) {
+          vm.snackbarColor = this.$vuetify.theme.themes.light.error;
+          vm.createStatus = err;
+        }
 
-        // })
-        // .catch(err => {
-        //   vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-        //   vm.createStatus = "Something went wrong! Try again";
-        //   vm.snackbar = true;
-        //   this.creatingStore = false;
-        // });
+        vm.snackbar = true;
+        vm.creatingStore = false;
       }
     }
   }
