@@ -31,9 +31,7 @@ export const useAuth0 = ({
         accessTokenClaims: null,
         auth0Client: null,
         popupOpen: false,
-        error: null,
-
-        isGlobalAdmin: null
+        error: null
       };
     },
     methods: {
@@ -62,10 +60,6 @@ export const useAuth0 = ({
           this.isAuthenticated = true;
           this.accessToken = await this.getTokenSilently();
           this.accessTokenClaims = jwtDecode(this.accessToken);
-
-          this.isGlobalAdmin = this.accessTokenClaims[
-            `${process.env.VUE_APP_AUDIENCE}/roles`
-          ].includes("mtmproGlobalAdmin");
         } catch (e) {
           this.error = e;
         } finally {
@@ -126,12 +120,20 @@ export const useAuth0 = ({
         if (this.isAuthenticated) {
           this.accessToken = await this.getTokenSilently();
           this.accessTokenClaims = jwtDecode(this.accessToken);
-
-          this.isGlobalAdmin = this.accessTokenClaims[
-            `${process.env.VUE_APP_AUDIENCE}/roles`
-          ].includes("mtmproGlobalAdmin");
         }
         this.authLoading = false;
+      }
+    },
+    computed: {
+      isGlobalAdmin() {
+        return this.accessTokenClaims[
+          `${process.env.VUE_APP_AUDIENCE}/roles`
+        ].includes("mtmproGlobalAdmin");
+      },
+      isStoreAdmin() {
+        return this.accessTokenClaims[
+          `${process.env.VUE_APP_AUDIENCE}/roles`
+        ].includes("mtmproStoreAdmin");
       }
     }
   });
