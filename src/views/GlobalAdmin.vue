@@ -12,9 +12,11 @@
               </v-list-item-subtitle>
             </v-list-item-content>
             <v-list-item-action>
-              <v-icon color="grey lighten-1">
-                mdi-settings
-              </v-icon>
+              <v-btn icon :to="'/store/' + store.id">
+                <v-icon color="grey lighten-1">
+                  mdi-settings
+                </v-icon>
+              </v-btn>
             </v-list-item-action>
           </v-list-item>
         </v-card>
