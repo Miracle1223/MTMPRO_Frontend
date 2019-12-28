@@ -1,27 +1,73 @@
 <template>
   <v-card>
-    <v-list-item two-line v-for="store in stores" :key="store.id">
-      <v-list-item-content>
-        <v-list-item-title>{{ store.name }}</v-list-item-title>
-        <v-list-item-subtitle>
-          {{ store.city }}, {{ store.state }}
-        </v-list-item-subtitle>
-      </v-list-item-content>
-      <v-list-item-action>
-        <v-btn icon :to="'/store/' + store.id">
-          <v-icon color="grey lighten-1">
-            mdi-settings
+    <div class="d-flex">
+      <v-col>
+        <div class="title">
+          Stores
+        </div>
+      </v-col>
+      <v-spacer></v-spacer>
+      <v-col class="text-end">
+        <v-btn id="create-store-button" color="primary">Create Store</v-btn>
+      </v-col>
+    </div>
+
+    <v-data-table
+      :headers="headers"
+      :items="stores"
+      :items-per-page="5"
+      sort-by="id"
+      class="elevation-1"
+      :loading="stores.length === 0"
+      :search="search"
+    >
+      <template v-slot:top>
+        <v-toolbar flat color="white">
+          <v-col class="pa-0">
+            <v-text-field
+              v-model="search"
+              label="Search"
+              hide-details
+              outlined
+              single-line
+              dense
+            ></v-text-field>
+          </v-col>
+        </v-toolbar>
+      </template>
+      <template v-slot:item.action="{ item }">
+        <v-btn icon :to="'/store/' + item.id">
+          <v-icon small color="grey">
+            mdi-open-in-new
           </v-icon>
         </v-btn>
-      </v-list-item-action>
-    </v-list-item>
+      </template>
+    </v-data-table>
+
+    <store-modal activator="#create-store-button"></store-modal>
   </v-card>
 </template>
 
 <script lang="ts">
+import StoreModal from "@/components/global/StoreModal.vue";
 export default {
+  components: {
+    StoreModal
+  },
   props: {
     stores: Array
+  },
+  data() {
+    return {
+      headers: [
+        { text: "ID", value: "id" },
+        { text: "Name", value: "name" },
+        { text: "City", value: "city" },
+        { text: "State", value: "state" },
+        { text: "", value: "action" }
+      ],
+      search: ""
+    };
   }
 };
 </script>
