@@ -3,23 +3,8 @@
     <v-row>
       <v-col cols="4">
         <v-btn id="create-store-button">Create Store</v-btn>
-        <v-card class="mt-4">
-          <v-list-item two-line v-for="store in stores" :key="store.id">
-            <v-list-item-content>
-              <v-list-item-title>{{ store.name }}</v-list-item-title>
-              <v-list-item-subtitle>
-                {{ store.city }}, {{ store.state }}
-              </v-list-item-subtitle>
-            </v-list-item-content>
-            <v-list-item-action>
-              <v-btn icon :to="'/store/' + store.id">
-                <v-icon color="grey lighten-1">
-                  mdi-settings
-                </v-icon>
-              </v-btn>
-            </v-list-item-action>
-          </v-list-item>
-        </v-card>
+
+        <store-list :stores="stores" class="mt-4"></store-list>
       </v-col>
       <v-row justify="center">
         <store-modal activator="#create-store-button"></store-modal>
@@ -29,10 +14,13 @@
 </template>
 
 <script lang="ts">
-import StoreModal from "@/components/StoreModal.vue";
+import StoreModal from "@/components/global/StoreModal.vue";
+
+import StoreList from "@/components/global/StoreList.vue";
 export default {
   components: {
-    StoreModal
+    StoreModal,
+    StoreList
   },
   data() {
     return {
