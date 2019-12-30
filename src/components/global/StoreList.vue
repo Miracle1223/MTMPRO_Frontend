@@ -14,11 +14,12 @@
 
     <v-data-table
       :headers="headers"
-      :items="stores"
+      :items="stores ? stores : []"
       :items-per-page="5"
       sort-by="id"
       class="elevation-1"
-      :loading="stores.length === 0"
+      :loading="stores === null"
+      no-data-text="No stores exist"
       :search="search"
     >
       <template v-slot:top>

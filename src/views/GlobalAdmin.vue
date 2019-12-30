@@ -17,7 +17,7 @@ export default {
   },
   data() {
     return {
-      stores: []
+      stores: null
     };
   },
   async created() {
