@@ -21,7 +21,12 @@
           </v-row>
           <v-row>
             <v-col>
-              <v-file-input accept="image/*" label="Image"></v-file-input>
+              <v-file-input
+                ref="img"
+                accept="image/*"
+                label="Image"
+                v-model="form.field"
+              ></v-file-input>
             </v-col>
           </v-row>
         </v-form>
@@ -72,7 +77,8 @@ export default {
   },
   data() {
     const defaultForm = Object.freeze({
-      name: ""
+      name: "",
+      field: null
     });
     return {
       dialog: false,
@@ -104,15 +110,19 @@ export default {
         vm.creatingGarmentType = true;
         const options = {
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "multipart/form-data"
           }
         };
         try {
+          const formData = new FormData();
+          formData.append("name", this.form.name);
+          formData.append("image", this.$refs.img.value);
           const resp = await vm.$http.post(
             "/global/garmenttypes",
-            vm.form,
+            formData,
             options
           );
+
           if (resp.status === 201) {
             vm.snackbarColor = this.$vuetify.theme.themes.light.success;
             vm.createStatus = "Garment type created";
