@@ -2,7 +2,7 @@
   <v-container>
     <v-row>
       <v-col cols="6">
-        <store-list :stores="stores" class="mt-4"></store-list>
+        <store-list-table :stores="stores" class="mt-4"></store-list-table>
       </v-col>
       <v-row justify="center"> </v-row>
     </v-row>
@@ -10,10 +10,10 @@
 </template>
 
 <script lang="ts">
-import StoreList from "@/components/global/StoreList.vue";
+import StoreListTable from "@/components/global/StoreListTable.vue";
 export default {
   components: {
-    StoreList
+    StoreListTable
   },
   data() {
     return {

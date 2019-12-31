@@ -45,15 +45,15 @@
       </template>
     </v-data-table>
 
-    <store-modal activator="#create-store-button"></store-modal>
+    <create-store-modal activator="#create-store-button"></create-store-modal>
   </v-card>
 </template>
 
 <script lang="ts">
-import StoreModal from "@/components/global/StoreModal.vue";
+import CreateStoreModal from "@/components/global/CreateStoreModal.vue";
 export default {
   components: {
-    StoreModal
+    CreateStoreModal
   },
   props: {
     stores: Array
