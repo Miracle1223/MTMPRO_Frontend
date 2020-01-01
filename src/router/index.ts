@@ -2,17 +2,18 @@ import Vue from "vue";
 import VueRouter from "vue-router";
 import Home from "../views/Home.vue";
 import Profile from "../views/Profile.vue";
-import GlobalAdmin from "../views/GlobalAdmin.vue";
+
 import StoreManagement from "../views/StoreManagement.vue";
 import Unauthorized from "../views/Unauthorized.vue";
 
 import { authGuard } from "../auth/authGuard";
-import { globalAdminGuard } from "../auth/globalAdminGuard";
+
 import { adminGuard } from "../auth/adminGuard";
 import { multiguard } from "../auth/multiguard";
 Vue.use(VueRouter);
 
-const routes = [
+import { globalRoutes } from "./globalRoutes";
+const localRoutes = [
   {
     path: "/",
     name: "home",
@@ -33,12 +34,6 @@ const routes = [
     component: Profile,
     beforeEnter: authGuard
   },
-  {
-    path: "/global-admin",
-    name: "global-admin",
-    component: GlobalAdmin,
-    beforeEnter: multiguard([authGuard, globalAdminGuard])
-  },
 
   {
     path: "/store/:id",
@@ -54,6 +49,8 @@ const routes = [
     component: Unauthorized
   }
 ];
+
+const routes = localRoutes.concat(globalRoutes);
 
 const router = new VueRouter({
   mode: "history",
