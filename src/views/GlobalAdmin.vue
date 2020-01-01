@@ -2,7 +2,7 @@
   <v-container>
     <v-row>
       <v-col cols="6">
-        <store-list-table :stores="stores" class="mt-4"></store-list-table>
+        <store-list-table :stores="stores"></store-list-table>
       </v-col>
       <v-row justify="center">
         <v-col>
