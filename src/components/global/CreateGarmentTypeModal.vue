@@ -25,7 +25,8 @@
                 ref="img"
                 accept="image/*"
                 label="Image"
-                v-model="form.field"
+                :rules="[rules.imgRequired]"
+                v-model="form.image"
               ></v-file-input>
             </v-col>
           </v-row>
@@ -78,7 +79,7 @@ export default {
   data() {
     const defaultForm = Object.freeze({
       name: "",
-      field: null
+      image: null
     });
     return {
       dialog: false,
@@ -86,7 +87,8 @@ export default {
       valid: true,
       form: Object.assign({}, defaultForm),
       rules: {
-        required: val => (val || "").length > 0 || "This field is required"
+        required: val => (val || "").length > 0 || "This field is required",
+        imgRequired: val => Boolean(val && val.name) || "Image required"
       },
       creatingGarmentType: false,
       snackbar: false,
@@ -105,7 +107,6 @@ export default {
     },
     async createGarmentType() {
       const vm = this;
-      // this.snackbar = true
       if (vm.$refs.form.validate()) {
         vm.creatingGarmentType = true;
         const options = {
@@ -115,8 +116,8 @@ export default {
         };
         try {
           const formData = new FormData();
-          formData.append("name", this.form.name);
-          formData.append("image", this.$refs.img.value);
+          formData.append("name", vm.form.name);
+          formData.append("image", vm.form.image);
           const resp = await vm.$http.post(
             "/global/garmenttypes",
             formData,
@@ -124,17 +125,17 @@ export default {
           );
 
           if (resp.status === 201) {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.success;
+            vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
             vm.createStatus = "Garment type created";
             vm.$refs.form.reset();
           }
           // wont ever happen ?
           else {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.error;
+            vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
             vm.createStatus = resp.statusText;
           }
         } catch (err) {
-          vm.snackbarColor = this.$vuetify.theme.themes.light.error;
+          vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
           vm.createStatus = err;
         }
 
