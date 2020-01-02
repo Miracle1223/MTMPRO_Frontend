@@ -1,62 +1,91 @@
 <template>
-  <v-card class="mx-auto">
-    <v-list>
-      <v-subheader>REPORTS</v-subheader>
-      <v-list-item-group v-model="item" color="primary">
-        <v-list-item v-for="(item, i) in items" :key="i">
-          <v-list-item-avatar>
-            <v-img :src="item.avatar"></v-img>
-          </v-list-item-avatar>
-          <v-list-item-content>
-            <v-list-item-title v-html="item.title"></v-list-item-title>
-            <v-list-item-subtitle
-              v-if="twoLine || threeLine"
-              v-html="item.subtitle"
-            ></v-list-item-subtitle>
-          </v-list-item-content>
-        </v-list-item>
-      </v-list-item-group>
-    </v-list>
+  <v-card>
+    <div class="d-flex">
+      <v-col>
+        <div class="title">
+          Manufacturers
+        </div>
+      </v-col>
+      <v-spacer></v-spacer>
+      <v-col class="text-end">
+        <v-btn id="create-manufacturer-button" color="primary"
+          >Create Manufacturer</v-btn
+        >
+      </v-col>
+    </div>
+
+    <v-data-table
+      :headers="headers"
+      :items="manufacturers ? manufacturers : []"
+      :items-per-page="5"
+      sort-by="name"
+      class="elevation-1"
+      :loading="manufacturers === null"
+      no-data-text="No manufacturers exist"
+      :search="search"
+    >
+      <template v-slot:top>
+        <v-toolbar flat color="white">
+          <v-col class="pa-0">
+            <v-text-field
+              v-model="search"
+              label="Search"
+              hide-details
+              outlined
+              single-line
+              dense
+            ></v-text-field>
+          </v-col>
+        </v-toolbar>
+      </template>
+      <template v-slot:item.imgUrl="{ item }">
+        <v-avatar size="36px">
+          <img alt="Avatar" :src="item.imgUrl" />
+        </v-avatar>
+      </template>
+      <template v-slot:item.action="{ item }">
+        <!-- <v-btn icon :to="'/store/' + item.id">
+          <v-icon small color="grey">
+            mdi-open-in-new
+          </v-icon>
+        </v-btn> -->
+      </template>
+    </v-data-table>
+
+    <create-manufacturer-modal
+      activator="#create-manufacturer-button"
+      @newManufacturerCreated="newManufacturerCreated"
+    ></create-manufacturer-modal>
   </v-card>
 </template>
 
-<script>
+<script lang="ts">
+import CreateManufacturerModal from "@/components/global/CreateManufacturerModal.vue";
 export default {
+  components: {
+    CreateManufacturerModal
+  },
   data() {
     return {
-      items: [
-        {
-          avatar: "https://cdn.vuetifyjs.com/images/lists/1.jpg",
-          title: "Brunch this weekend?",
-          subtitle:
-            "<span class='text--primary'>Ali Connors</span> &mdash; I'll be in your neighborhood doing errands this weekend. Do you want to hang out?"
-        },
-        {
-          avatar: "https://cdn.vuetifyjs.com/images/lists/2.jpg",
-          title: 'Summer BBQ <span class="grey--text text--lighten-1">4</span>',
-          subtitle:
-            "<span class='text--primary'>to Alex, Scott, Jennifer</span> &mdash; Wish I could come, but I'm out of town this weekend."
-        },
-        {
-          avatar: "https://cdn.vuetifyjs.com/images/lists/3.jpg",
-          title: "Oui oui",
-          subtitle:
-            "<span class='text--primary'>Sandra Adams</span> &mdash; Do you have Paris recommendations? Have you ever been?"
-        },
-        {
-          avatar: "https://cdn.vuetifyjs.com/images/lists/4.jpg",
-          title: "Birthday gift",
-          subtitle:
-            "<span class='text--primary'>Trevor Hansen</span> &mdash; Have any ideas about what we should get Heidi for her birthday?"
-        },
-        {
-          avatar: "https://cdn.vuetifyjs.com/images/lists/5.jpg",
-          title: "Recipe to try",
-          subtitle:
-            "<span class='text--primary'>Britta Holt</span> &mdash; We should eat this: Grate, Squash, Corn, and tomatillo Tacos."
-        }
-      ]
+      manufacturers: null,
+      headers: [
+        { text: "", value: "imgUrl" },
+        { text: "Name", value: "name" },
+        { text: "", value: "action" }
+      ],
+      search: ""
     };
+  },
+  async created() {
+    const resp = await this.$http.get("/manufacturers");
+    if (resp.status === 200) {
+      this.manufacturers = resp.data;
+    }
+  },
+  methods: {
+    newManufacturerCreated(manu) {
+      this.manufacturers.push(manu);
+    }
   }
 };
 </script>

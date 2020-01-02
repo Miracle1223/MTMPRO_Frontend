@@ -124,6 +124,7 @@ export default {
             vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
             vm.createStatus = "Manufacturer created";
             vm.$refs.form.reset();
+            this.$emit("newManufacturerCreated", resp.data);
           }
           // wont ever happen ?
           else {

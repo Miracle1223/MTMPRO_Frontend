@@ -2,7 +2,7 @@
   <v-container>
     <v-row>
       <v-col cols="6">
-        <store-list-table :stores="stores"></store-list-table>
+        <store-list-table></store-list-table>
       </v-col>
       <v-col cols="3">
         <v-card
@@ -34,17 +34,6 @@ export default {
   components: {
     StoreListTable,
     CreateGarmentTypeModal
-  },
-  data() {
-    return {
-      stores: null
-    };
-  },
-  async created() {
-    const resp = await this.$http.get("/stores");
-    if (resp.status === 200) {
-      this.stores = resp.data;
-    }
   }
 };
 </script>

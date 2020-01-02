@@ -55,11 +55,9 @@ export default {
   components: {
     CreateStoreModal
   },
-  props: {
-    stores: Array
-  },
   data() {
     return {
+      stores: null,
       headers: [
         { text: "ID", value: "id" },
         { text: "Name", value: "name" },
@@ -69,6 +67,12 @@ export default {
       ],
       search: ""
     };
+  },
+  async created() {
+    const resp = await this.$http.get("/stores");
+    if (resp.status === 200) {
+      this.stores = resp.data;
+    }
   }
 };
 </script>
