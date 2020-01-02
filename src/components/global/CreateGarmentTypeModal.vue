@@ -118,11 +118,7 @@ export default {
           const formData = new FormData();
           formData.append("name", vm.form.name);
           formData.append("image", vm.form.image);
-          const resp = await vm.$http.post(
-            "/global/garmenttypes",
-            formData,
-            options
-          );
+          const resp = await vm.$http.post("/garment-types", formData, options);
 
           if (resp.status === 201) {
             vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
