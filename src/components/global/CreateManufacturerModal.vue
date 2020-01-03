@@ -18,9 +18,8 @@
                 required
               ></v-text-field>
             </v-col>
-          </v-row>
-          <v-row>
-            <v-col>
+
+            <v-col cols="12" class="py-0">
               <v-file-input
                 ref="img"
                 accept="image/*"
@@ -28,6 +27,30 @@
                 :rules="[rules.imgRequired]"
                 v-model="form.image"
               ></v-file-input>
+            </v-col>
+
+            <v-col class="d-flex pb-0" cols="12">
+              <div class="subtitle-1 mr-5">Global:</div>
+              <v-switch
+                class="ma-0"
+                color="primary"
+                inset
+                v-model="form.isGlobal"
+                @change="isGlobalSwitched"
+                :true-value="true"
+                :false-value="false"
+              ></v-switch>
+            </v-col>
+
+            <v-col v-show="!form.isGlobal" class="py-0">
+              <v-autocomplete
+                label="Store"
+                :items="stores"
+                :rules="[conditionallyRequired]"
+                item-text="name"
+                item-value="id"
+                v-model="form.storeId"
+              ></v-autocomplete>
             </v-col>
           </v-row>
         </v-form>
@@ -72,15 +95,17 @@
 </template>
 
 <script lang="ts">
+const defaultForm = Object.freeze({
+  name: "",
+  image: null,
+  isGlobal: true,
+  storeId: null
+});
 export default {
   props: {
     activator: String
   },
   data() {
-    const defaultForm = Object.freeze({
-      name: "",
-      image: null
-    });
     return {
       dialog: false,
 
@@ -90,6 +115,8 @@ export default {
         required: val => (val || "").length > 0 || "This field is required",
         imgRequired: val => Boolean(val && val.name) || "Image required"
       },
+      stores: null,
+
       creatingManufacturer: false,
       snackbar: false,
       snackbarColor: null,
@@ -97,9 +124,20 @@ export default {
       createStatus: ""
     };
   },
+  async created() {
+    const resp = await this.$http.get("/stores");
+    if (resp.status === 200) {
+      this.stores = resp.data;
+    }
+  },
   methods: {
     open() {
       this.dialog = true;
+    },
+    isGlobalSwitched(val: boolean) {
+      if (val) {
+        this.form.storeId = null;
+      }
     },
     resetForm() {
       this.dialog = false;
@@ -116,14 +154,17 @@ export default {
         };
         try {
           const formData = new FormData();
-          formData.append("name", vm.form.name);
           formData.append("image", vm.form.image);
+          formData.append("name", vm.form.name);
+          formData.append("isGlobal", vm.form.isGlobal);
+          formData.append("storeId", vm.form.storeId);
           const resp = await vm.$http.post("/manufacturers", formData, options);
 
           if (resp.status === 201) {
             vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
             vm.createStatus = "Manufacturer created";
-            vm.$refs.form.reset();
+            vm.$refs.form.resetValidation();
+            this.form = Object.assign({}, defaultForm);
             this.$emit("newManufacturerCreated", resp.data);
           }
           // wont ever happen ?
@@ -139,6 +180,18 @@ export default {
         vm.snackbar = true;
         vm.creatingManufacturer = false;
       }
+    }
+  },
+  computed: {
+    conditionallyRequired() {
+      const vm = this;
+      return function(val) {
+        return vm.form.isGlobal
+          ? true
+          : vm.form.storeId
+          ? true
+          : "Store required";
+      };
     }
   }
 };
