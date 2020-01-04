@@ -6,7 +6,9 @@
     content-class="modal"
   >
     <v-card>
-      <v-card-title class="headline">New Manufacturer</v-card-title>
+      <v-card-title class="headline"
+        >{{ editing ? "Edit" : "New" }} Manufacturer</v-card-title
+      >
       <v-card-text>
         <v-form ref="form" v-model="valid" lazy-validation>
           <v-row>
@@ -19,7 +21,14 @@
               ></v-text-field>
             </v-col>
 
+            <!-- <v-col cols='4' v-if='editing'>
+              <v-img :src='form.imgUrl' contain></v-img>
+            </v-col> -->
+
             <v-col cols="12" class="py-0">
+              <template v-if="editing">
+                <a :href="form.imgUrl" target="_blank">Current Photo</a>
+              </template>
               <v-file-input
                 ref="img"
                 accept="image/*"
@@ -46,7 +55,7 @@
               <v-autocomplete
                 label="Store"
                 :items="stores"
-                :rules="[conditionallyRequired]"
+                :rules="[rules.conditionallyRequired]"
                 item-text="name"
                 item-value="id"
                 v-model="form.storeId"
@@ -68,18 +77,18 @@
           </v-btn>
           <v-btn
             color="success"
-            @click="createManufacturer"
-            :disabled="creatingManufacturer"
+            @click="editing ? saveManufacturer() : createManufacturer()"
+            :disabled="savingManufacturer"
             :class="{
               'w-20': $vuetify.breakpoint.mdAndUp,
               'w-30': $vuetify.breakpoint.smAndDown
             }"
           >
-            <template v-if="!creatingManufacturer">
+            <template v-if="!savingManufacturer">
               Submit
             </template>
             <v-progress-circular
-              v-if="creatingManufacturer"
+              v-if="savingManufacturer"
               indeterminate
               color="primary"
               size="20"
@@ -88,7 +97,7 @@
         </v-card-actions>
       </v-card-text>
       <v-snackbar v-model="snackbar" :timeout="timeout" :color="snackbarColor">
-        {{ createStatus }}
+        {{ saveStatus }}
       </v-snackbar>
     </v-card>
   </v-dialog>
@@ -111,17 +120,15 @@ export default {
 
       valid: true,
       form: Object.assign({}, defaultForm),
-      rules: {
-        required: val => (val || "").length > 0 || "This field is required",
-        imgRequired: val => Boolean(val && val.name) || "Image required"
-      },
       stores: null,
 
-      creatingManufacturer: false,
+      editing: false,
+
+      savingManufacturer: false,
       snackbar: false,
       snackbarColor: null,
       timeout: 4000,
-      createStatus: ""
+      saveStatus: ""
     };
   },
   async created() {
@@ -131,8 +138,10 @@ export default {
     }
   },
   methods: {
-    open() {
+    open(edittingManu) {
+      this.editing = true;
       this.dialog = true;
+      this.form = edittingManu;
     },
     isGlobalSwitched(val: boolean) {
       if (val) {
@@ -146,7 +155,7 @@ export default {
     async createManufacturer() {
       const vm = this;
       if (vm.$refs.form.validate()) {
-        vm.creatingManufacturer = true;
+        vm.savingManufacturer = true;
         const options = {
           headers: {
             "Content-Type": "multipart/form-data"
@@ -162,7 +171,7 @@ export default {
 
           if (resp.status === 201) {
             vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
-            vm.createStatus = "Manufacturer created";
+            vm.saveStatus = "Manufacturer created";
             vm.$refs.form.resetValidation();
             this.form = Object.assign({}, defaultForm);
             this.$emit("newManufacturerCreated", resp.data);
@@ -170,27 +179,85 @@ export default {
           // wont ever happen ?
           else {
             vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-            vm.createStatus = resp.statusText;
+            vm.saveStatus = resp.statusText;
           }
         } catch (err) {
           vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-          vm.createStatus = err;
+          vm.saveStatus = err;
         }
 
         vm.snackbar = true;
-        vm.creatingManufacturer = false;
+        vm.savingManufacturer = false;
+      }
+    },
+    async saveManufacturer() {
+      const vm = this;
+      if (vm.$refs.form.validate()) {
+        vm.savingManufacturer = true;
+        const options = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        try {
+          const formData = new FormData();
+          formData.append("id", vm.form.id);
+          formData.append("image", vm.form.image);
+          formData.append("name", vm.form.name);
+          formData.append("isGlobal", vm.form.isGlobal);
+          formData.append("storeId", vm.form.storeId);
+          const resp = await vm.$http.patch(
+            `/manufacturers`,
+            formData,
+            options
+          );
+
+          if (resp.status === 200) {
+            vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
+            vm.saveStatus = "Manufacturer updated";
+            vm.$refs.form.resetValidation();
+            this.form = Object.assign({}, defaultForm);
+            this.$emit("manufacturerUpdated", resp.data);
+            this.editing = false;
+          }
+          // wont ever happen ?
+          else {
+            vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
+            vm.saveStatus = resp.statusText;
+          }
+        } catch (err) {
+          vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
+          vm.saveStatus = err;
+        }
+
+        vm.snackbar = true;
+        vm.savingManufacturer = false;
       }
     }
   },
   computed: {
-    conditionallyRequired() {
+    rules() {
       const vm = this;
-      return function(val) {
-        return vm.form.isGlobal
-          ? true
-          : vm.form.storeId
-          ? true
-          : "Store required";
+      return {
+        required: val => {
+          return vm.editing
+            ? true
+            : (val || "").length > 0 || "This field is required";
+        },
+        imgRequired: val => {
+          return vm.editing
+            ? true
+            : Boolean(val && val.name) || "Image required";
+        },
+        conditionallyRequired: val => {
+          return vm.editing
+            ? true
+            : vm.form.isGlobal
+            ? true
+            : vm.form.storeId
+            ? true
+            : "Store required";
+        }
       };
     }
   }

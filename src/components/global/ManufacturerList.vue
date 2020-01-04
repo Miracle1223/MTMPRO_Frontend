@@ -17,9 +17,9 @@
     <v-data-table
       :headers="headers"
       :items="manufacturers ? manufacturers : []"
-      :items-per-page="5"
+      :items-per-page="10"
+      disable-sort
       sort-by="name"
-      class="elevation-1"
       :loading="manufacturers === null"
       no-data-text="No manufacturers exist"
       :search="search"
@@ -38,42 +38,50 @@
           </v-col>
         </v-toolbar>
       </template>
-      <template v-slot:item.imgUrl="{ item }">
+
+      <template v-slot:item.name="{ item }">
         <v-avatar size="36px">
           <img alt="Avatar" :src="item.imgUrl" />
         </v-avatar>
+        <div class="ml-5 d-inline-block">{{ item.name }}</div>
       </template>
+
       <template v-slot:item.action="{ item }">
-        <!-- <v-btn icon :to="'/store/' + item.id">
-          <v-icon small color="grey">
-            mdi-open-in-new
-          </v-icon>
-        </v-btn> -->
+        <v-icon small class="mr-2" @click="editManu(item)">
+          mdi-pencil
+        </v-icon>
+        <!-- <v-icon small >
+            mdi-delete
+          </v-icon> -->
       </template>
     </v-data-table>
 
-    <create-manufacturer-modal
+    <manufacturer-modal
       activator="#create-manufacturer-button"
+      :editingManu="editingManu"
       @newManufacturerCreated="newManufacturerCreated"
-    ></create-manufacturer-modal>
+      @manufacturerUpdated="manufacturerUpdated"
+      ref="modal"
+    ></manufacturer-modal>
   </v-card>
 </template>
 
 <script lang="ts">
-import CreateManufacturerModal from "@/components/global/CreateManufacturerModal.vue";
+import ManufacturerModal from "@/components/global/ManufacturerModal.vue";
 export default {
   components: {
-    CreateManufacturerModal
+    ManufacturerModal
   },
   data() {
     return {
       manufacturers: null,
       headers: [
-        { text: "", value: "imgUrl" },
         { text: "Name", value: "name" },
-        { text: "", value: "action" }
+        { text: "", value: "action", align: "right" }
       ],
-      search: ""
+      search: "",
+      editedIndex: -1,
+      editingManu: null
     };
   },
   async created() {
@@ -85,6 +93,21 @@ export default {
   methods: {
     newManufacturerCreated(manu) {
       this.manufacturers.push(manu);
+    },
+    manufacturerUpdated(manu) {
+      const manuObj = {
+        id: manu.id,
+        name: manu.name,
+        imgUrl: manu.imgUrl,
+        isGlobal: manu.isGlobal,
+        storeId: manu.store ? manu.store.id : null
+      };
+      Object.assign(this.manufacturers[this.editedIndex], manuObj);
+    },
+    editManu(manu) {
+      this.editedIndex = this.manufacturers.indexOf(manu);
+      const editingManu = Object.assign({}, manu);
+      this.$refs.modal.open(editingManu);
     }
   }
 };
