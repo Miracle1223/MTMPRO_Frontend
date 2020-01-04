@@ -8,9 +8,7 @@
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-end">
-        <v-btn id="create-manufacturer-button" color="primary"
-          >Create Manufacturer</v-btn
-        >
+        <v-btn id="create-manufacturer-button" color="primary">Create</v-btn>
       </v-col>
     </div>
 
@@ -23,6 +21,7 @@
       :loading="manufacturers === null"
       no-data-text="No manufacturers exist"
       :search="search"
+      :mobile-breakpoint="200"
     >
       <template v-slot:top>
         <v-toolbar flat color="white">
