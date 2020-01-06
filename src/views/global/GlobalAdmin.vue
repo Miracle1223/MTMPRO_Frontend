@@ -1,19 +1,16 @@
 <template>
   <v-container>
     <v-row>
-      <v-col cols="6">
+      <v-col cols="12" md="6">
         <store-list-table></store-list-table>
       </v-col>
-      <v-col cols="3">
-        <v-card
-          class="mx-auto text-center"
+      <v-col cols="12" md="3" sm="4">
+        <icon-card
           to="/global-admin/manage-manufacturers"
+          icon="mdi-cogs"
+          title="test title"
         >
-          <v-icon size="150px" color="primary" class="ma-4">mdi-cogs</v-icon>
-          <v-card-title>
-            Manage Manufacturers
-          </v-card-title>
-        </v-card>
+        </icon-card>
       </v-col>
     </v-row>
     <v-row>
@@ -30,10 +27,12 @@
 <script lang="ts">
 import StoreListTable from "@/components/global/StoreListTable.vue";
 import CreateGarmentTypeModal from "@/components/global/CreateGarmentTypeModal.vue";
+import IconCard from "@/components/IconCard.vue";
 export default {
   components: {
     StoreListTable,
-    CreateGarmentTypeModal
+    CreateGarmentTypeModal,
+    IconCard
   }
 };
 </script>
