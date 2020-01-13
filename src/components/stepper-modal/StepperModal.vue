@@ -78,23 +78,6 @@ export default {
 </style>
 
 <style lang="scss">
-.w-100 {
-  width: 100%;
-}
-
-.h-100 {
-  height: 100%;
-}
-
-.mh-100 {
-  max-height: 100%;
-}
-.oh-hidden {
-  overflow: hidden;
-}
-.oh-auto {
-  overflow: auto;
-}
 .center-container {
   display: flex;
   flex-grow: 1;
