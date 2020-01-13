@@ -3,7 +3,6 @@
     <v-icon :size="iconSize" color="primary" class="ma-4">{{ icon }}</v-icon>
     <v-card-title>
       {{ title }}
-      {{ $vuetify.breakpoint.name }}
     </v-card-title>
   </v-card>
 </template>

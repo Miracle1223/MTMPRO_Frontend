@@ -8,7 +8,7 @@
         <icon-card
           to="/global-admin/manage-manufacturers"
           icon="mdi-cogs"
-          title="test title"
+          title="Manage Manufacturers"
         >
         </icon-card>
       </v-col>
