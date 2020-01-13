@@ -12,6 +12,14 @@
         >
         </icon-card>
       </v-col>
+      <v-col cols="12" md="3" sm="4">
+        <icon-card
+          to="/global-admin/manage-garment-types"
+          icon="mdi-cogs"
+          title="Manage Garment Types"
+        >
+        </icon-card>
+      </v-col>
     </v-row>
     <v-row>
       <v-col>

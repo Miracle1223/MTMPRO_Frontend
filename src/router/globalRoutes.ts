@@ -1,5 +1,6 @@
 import GlobalAdmin from "../views/global/GlobalAdmin.vue";
 import ManageManufacturers from "../views/global/ManageManufacturers.vue";
+import ManageGarmentTypes from "../views/global/ManageGarmentTypes.vue";
 import { globalAdminGuard } from "../auth/globalAdminGuard";
 import { authGuard } from "../auth/authGuard";
 
@@ -15,6 +16,12 @@ export const globalRoutes = [
     path: "/global-admin/manage-manufacturers",
     name: "manage-manufacturers",
     component: ManageManufacturers,
+    beforeEnter: multiguard([authGuard, globalAdminGuard])
+  },
+  {
+    path: "/global-admin/manage-garment-types",
+    name: "manage-garment-types",
+    component: ManageGarmentTypes,
     beforeEnter: multiguard([authGuard, globalAdminGuard])
   }
 ];
