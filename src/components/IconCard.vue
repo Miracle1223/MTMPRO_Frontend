@@ -1,6 +1,8 @@
 <template>
   <v-card class="mx-auto text-center" :to="to">
-    <v-icon :size="iconSize" color="primary" class="ma-4">{{ icon }}</v-icon>
+    <v-icon :size="iconSize" color="primary" class="ma-4 icon-card-icon">{{
+      icon
+    }}</v-icon>
     <v-card-title>
       {{ title }}
     </v-card-title>

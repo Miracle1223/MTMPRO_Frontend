@@ -14,12 +14,30 @@
           </v-card>
         </v-col>
       </template>
+      <v-col cols="12" md="3">
+        <icon-card
+          id="new-garment-type"
+          class="new-gt-card"
+          icon="mdi-plus-circle"
+          title="New Garment Type"
+        >
+        </icon-card>
+        <create-garment-type-modal
+          activator="#new-garment-type"
+        ></create-garment-type-modal>
+      </v-col>
     </v-row>
   </v-container>
 </template>
 
 <script>
+import IconCard from "@/components/IconCard.vue";
+import CreateGarmentTypeModal from "@/components/global/CreateGarmentTypeModal";
 export default {
+  components: {
+    IconCard,
+    CreateGarmentTypeModal
+  },
   data() {
     return {
       garmentTypes: null
@@ -34,4 +52,14 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.new-gt-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+::v-deep .icon-card-icon {
+  flex-grow: 1;
+}
+</style>

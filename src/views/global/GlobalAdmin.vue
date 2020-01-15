@@ -21,25 +21,15 @@
         </icon-card>
       </v-col>
     </v-row>
-    <v-row>
-      <v-col>
-        <v-btn id="newGarmentType">New Garment Type</v-btn>
-        <create-garment-type-modal
-          activator="#newGarmentType"
-        ></create-garment-type-modal>
-      </v-col>
-    </v-row>
   </v-container>
 </template>
 
 <script lang="ts">
 import StoreListTable from "@/components/global/StoreListTable.vue";
-import CreateGarmentTypeModal from "@/components/global/CreateGarmentTypeModal.vue";
 import IconCard from "@/components/IconCard.vue";
 export default {
   components: {
     StoreListTable,
-    CreateGarmentTypeModal,
     IconCard
   }
 };
