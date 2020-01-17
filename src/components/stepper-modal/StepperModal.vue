@@ -63,6 +63,11 @@ export default {
       currentStep: 0
     };
   },
+  methods: {
+    open() {
+      this.dialog = true;
+    }
+  },
   computed: {
     theme() {
       return this.$vuetify.theme.themes.light;

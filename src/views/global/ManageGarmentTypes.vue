@@ -2,14 +2,19 @@
   <v-container>
     <v-row>
       <template v-if="garmentTypes">
-        <v-col cols="12" md="3" v-for="gt in garmentTypes" :key="gt.id">
+        <v-col cols="12" md="3" v-for="(gt, i) in garmentTypes" :key="gt.id">
           <v-card>
             <v-img contain :src="gt.imgUrl" height="200"></v-img>
             <v-card-title>{{ gt.name }}</v-card-title>
             <v-divider class="mx-4"></v-divider>
 
             <v-card-text>
-              <v-btn class="w-100">Manage Default Form</v-btn>
+              <v-btn
+                class="w-100"
+                :id="'manage-def-' + i"
+                @click.stop="manageDefaultTemplate(gt)"
+                >Manage Default Form</v-btn
+              >
             </v-card-text>
           </v-card>
         </v-col>
@@ -27,16 +32,20 @@
         ></create-garment-type-modal>
       </v-col>
     </v-row>
+
+    <manage-template ref="mt"> </manage-template>
   </v-container>
 </template>
 
 <script>
 import IconCard from "@/components/IconCard.vue";
 import CreateGarmentTypeModal from "@/components/global/CreateGarmentTypeModal";
+import ManageTemplate from "@/components/global/ManageTemplate.vue";
 export default {
   components: {
     IconCard,
-    CreateGarmentTypeModal
+    CreateGarmentTypeModal,
+    ManageTemplate
   },
   data() {
     return {
@@ -47,6 +56,12 @@ export default {
     const resp = await this.$http.get("/garment-types");
     if (resp.status === 200) {
       this.garmentTypes = resp.data;
+    }
+  },
+  methods: {
+    manageDefaultTemplate(gt) {
+      console.log("gt", gt);
+      this.$refs.mt.open();
     }
   }
 };
