@@ -1,41 +1,53 @@
 <template>
   <v-card style="width:40%" class="ma-4 oh-hidden">
-    <v-card-title class="card-title">
-      Fields
-      <v-btn small class="ml-auto" @click="managing = !managing">
-        {{ managing ? "Done" : "Manage" }}</v-btn
-      >
-    </v-card-title>
-    <v-list subheader class="w-100 mh-100 oh-auto h-100">
-      <v-list-item
-        v-for="(measurement, i) in sortedMeasurementFields"
-        :key="measurement.id ? measurement.id : i"
-      >
-        <v-list-item-content>
-          <v-list-item-title>
-            {{ measurement.name }}
-            <span class="caption">Type</span>
-          </v-list-item-title>
-        </v-list-item-content>
+    <div class="d-flex flex-column mh-100 h-100 oh-hidden">
+      <v-card-title class="card-title">
+        Fields
+        <v-btn small class="ml-auto" @click="managing = !managing">
+          {{ managing ? "Done" : "Manage" }}</v-btn
+        >
+      </v-card-title>
+      <v-list subheader class="w-100 mh-100 oh-auto h-100">
+        <v-list-item
+          v-for="(measurement, i) in sortedMeasurementFields"
+          :key="measurement.id ? measurement.id : i"
+        >
+          <v-list-item-content>
+            <v-list-item-title>
+              {{ measurement.name }}
+              <span class="caption">Type</span>
+            </v-list-item-title>
+          </v-list-item-content>
 
-        <v-list-item-icon>
-          <template v-if="managing">
-            <v-icon color="primary">mdi-eye</v-icon>
-            <v-icon color="primary">mdi-pencil</v-icon>
-            <v-icon color="primary">mdi-delete</v-icon>
-          </template>
-          <template v-else>
-            <v-icon
-              color="primary"
-              @click="measurement.isSelected = !measurement.isSelected"
-              >{{
-                measurement.isSelected ? "mdi-check-circle" : "mdi-plus-circle"
-              }}</v-icon
-            >
-          </template>
-        </v-list-item-icon>
-      </v-list-item>
-    </v-list>
+          <v-list-item-icon>
+            <template v-if="managing">
+              <v-icon color="primary">mdi-eye</v-icon>
+              <v-icon color="primary">mdi-pencil</v-icon>
+              <v-icon color="primary">mdi-delete</v-icon>
+            </template>
+            <template v-else>
+              <v-icon
+                color="primary"
+                @click="measurement.isSelected = !measurement.isSelected"
+                >{{
+                  measurement.isSelected
+                    ? "mdi-check-circle"
+                    : "mdi-plus-circle"
+                }}</v-icon
+              >
+            </template>
+          </v-list-item-icon>
+        </v-list-item>
+      </v-list>
+      <v-btn
+        v-show="managing"
+        id="newFieldDialog"
+        color="primary"
+        dark
+        class="ma-2 flex-grow-0"
+        >Create New Field</v-btn
+      >
+    </div>
   </v-card>
 </template>
 
