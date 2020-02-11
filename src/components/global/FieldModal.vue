@@ -231,6 +231,10 @@ export default {
             "Content-Type": "application/json"
           }
         };
+        this.field.options = this.field.options.map((o, i) => {
+          o.displayOrder = i;
+          return o;
+        });
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           if (resp.status === 201) {
