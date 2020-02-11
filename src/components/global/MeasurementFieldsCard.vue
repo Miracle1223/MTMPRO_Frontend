@@ -45,14 +45,20 @@
         color="primary"
         dark
         class="ma-2 flex-grow-0"
+        @click="createNewField"
         >Create New Field</v-btn
       >
+      <field-modal ref="fieldModal"> </field-modal>
     </div>
   </v-card>
 </template>
 
 <script>
+import FieldModal from "./FieldModal.vue";
 export default {
+  components: {
+    FieldModal
+  },
   data() {
     return {
       sortedMeasurementFields: [
@@ -95,6 +101,18 @@ export default {
       ],
       managing: false
     };
+  },
+  methods: {
+    createNewField() {
+      const field = {
+        name: "Field Name",
+        inputType: null,
+        options: [],
+        isGlobal: true,
+        type: "MEASUREMENT"
+      };
+      this.$refs.fieldModal.open(field);
+    }
   }
 };
 </script>
