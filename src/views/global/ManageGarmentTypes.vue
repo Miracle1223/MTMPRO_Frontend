@@ -61,7 +61,7 @@ export default {
   methods: {
     manageDefaultTemplate(gt) {
       console.log("gt", gt);
-      this.$refs.mt.open();
+      this.$refs.mt.open(gt);
     }
   }
 };

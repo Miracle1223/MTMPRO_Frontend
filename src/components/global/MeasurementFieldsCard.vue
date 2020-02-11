@@ -9,13 +9,13 @@
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
         <v-list-item
-          v-for="(measurement, i) in sortedMeasurementFields"
+          v-for="(measurement, i) in sortedFields"
           :key="measurement.id ? measurement.id : i"
         >
           <v-list-item-content>
             <v-list-item-title>
               {{ measurement.name }}
-              <span class="caption">Type</span>
+              <span class="caption">{{ measurement.inputType }}</span>
             </v-list-item-title>
           </v-list-item-content>
 
@@ -59,48 +59,44 @@ export default {
   components: {
     FieldModal
   },
+  props: {
+    garmentTypeId: Number,
+    garmentTypeTemplateId: Number
+  },
+  async created() {
+    const gt = await this.$http.get(`/garment-types/${this.garmentTypeId}`);
+    console.log("gt", gt);
+    this.garmentTypeFields = gt.data.childFields;
+    const gtt = await this.$http.get(
+      `/garment-type-templates/${this.garmentTypeTemplateId}`
+    );
+    console.log("gtt", gtt);
+    this.garmentTypeTemplateFields = gtt.data.fields;
+  },
   data() {
     return {
-      sortedMeasurementFields: [
-        {
-          id: 0,
-          name: "test",
-          type: 1,
-          isSelected: false
-        },
-        {
-          id: 1,
-          name: "test",
-          type: 1,
-          isSelected: false
-        },
-        {
-          id: 2,
-          name: "test",
-          type: 1,
-          isSelected: false
-        },
-        {
-          id: 3,
-          name: "test",
-          type: 1,
-          isSelected: false
-        },
-        {
-          id: 4,
-          name: "test",
-          type: 1,
-          isSelected: false
-        },
-        {
-          id: 5,
-          name: "test",
-          type: 1,
-          isSelected: false
-        }
-      ],
+      garmentTypeFields: [],
+      garmentTypeTemplateFields: [],
       managing: false
     };
+  },
+  computed: {
+    sortedFields() {
+      const gttFieldIds = this.garmentTypeTemplateFields.map(f => f.id);
+      return this.garmentTypeFields
+        .map(f => {
+          f.active = gttFieldIds.includes(f.id);
+          return f;
+        })
+        .sort((a, b) => {
+          if (a.name > b.name) {
+            return -1;
+          } else if (a.name < b.name) {
+            return 1;
+          }
+          return 0;
+        });
+    }
   },
   methods: {
     createNewField() {
@@ -109,7 +105,8 @@ export default {
         inputType: null,
         options: [],
         isGlobal: true,
-        type: "MEASUREMENT"
+        type: "MEASUREMENT",
+        parentGarmentTypeId: this.garmentTypeId
       };
       this.$refs.fieldModal.open(field);
     }

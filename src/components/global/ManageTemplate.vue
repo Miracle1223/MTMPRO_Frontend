@@ -1,8 +1,10 @@
 <template>
   <stepper-modal ref="modal" v-slot:modal-content="slotProps" :steps="steps">
     <template v-if="slotProps.currentStep === 0">
-      <measurement-fields-card></measurement-fields-card>
-      <measurement-fields-card></measurement-fields-card>
+      <measurement-fields-card
+        :garmentTypeId="garmentTypeId"
+        :garmentTypeTemplateId="garmentTypeTemplateId"
+      ></measurement-fields-card>
     </template>
   </stepper-modal>
 </template>
@@ -17,6 +19,8 @@ export default {
   },
   data() {
     return {
+      garmentTypeId: null,
+      garmentTypeTemplateId: null,
       steps: [
         {
           name: "Measurements"
@@ -28,8 +32,9 @@ export default {
     };
   },
   methods: {
-    open() {
-      console.log("manage template open");
+    open(gt) {
+      this.garmentTypeId = gt.id;
+      this.garmentTypeTemplateId = gt.templates[0].id;
       this.$refs.modal.open();
     }
   }
