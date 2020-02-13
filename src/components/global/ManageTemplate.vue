@@ -12,6 +12,9 @@
         :fields="measurementFields"
         :newFieldObject="newMsmntFieldObject"
       ></measurement-fields-card>
+      <active-fields-card
+        :fields="activeMeasurementFields"
+      ></active-fields-card>
     </template>
   </stepper-modal>
 </template>
@@ -19,11 +22,13 @@
 <script>
 import StepperModal from "@/components/stepper-modal/StepperModal.vue";
 import MeasurementFieldsCard from "./MeasurementFieldsCard.vue";
+import ActiveFieldsCard from "./ActiveFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
 export default {
   components: {
     StepperModal,
-    MeasurementFieldsCard
+    MeasurementFieldsCard,
+    ActiveFieldsCard
   },
   data() {
     return {
@@ -51,8 +56,22 @@ export default {
         isNotNullish(this.garmentTypeTemplateId) &&
         this.newMsmntFieldObject &&
         this.measurementFields &&
-        this.designOptionFields
+        this.designOptionFields &&
+        this.activeMeasurementFields &&
+        this.activeDesignOptionFields
       );
+    },
+    activeMeasurementFields() {
+      if (!this.measurementFields) {
+        return null;
+      }
+      return this.measurementFields.filter(f => f.isSelected);
+    },
+    activeDesignOptionFields() {
+      if (!this.designOptionFields) {
+        return null;
+      }
+      return this.designOptionFields.filter(f => f.isSelected);
     }
   },
   methods: {
