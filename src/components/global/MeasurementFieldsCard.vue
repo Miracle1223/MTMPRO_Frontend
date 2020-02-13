@@ -15,7 +15,9 @@
           <v-list-item-content>
             <v-list-item-title>
               {{ measurement.name }}
-              <span class="caption">{{ measurement.inputType }}</span>
+              <span class="caption pl-2">{{
+                measurement.inputType | inputType
+              }}</span>
             </v-list-item-title>
           </v-list-item-content>
 
@@ -57,6 +59,7 @@
 
 <script>
 import FieldModal from "./FieldModal.vue";
+import { inputTypeMap } from "@/utils/utils";
 export default {
   components: {
     FieldModal
@@ -97,6 +100,11 @@ export default {
     },
     editField(field) {
       this.$refs.fieldModal.open(field, true);
+    }
+  },
+  filters: {
+    inputType(v) {
+      return inputTypeMap[v];
     }
   }
 };
