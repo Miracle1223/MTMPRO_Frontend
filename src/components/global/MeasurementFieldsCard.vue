@@ -22,7 +22,9 @@
           <v-list-item-icon>
             <template v-if="managing">
               <v-icon color="primary">mdi-eye</v-icon>
-              <v-icon color="primary">mdi-pencil</v-icon>
+              <v-icon color="primary" @click="editField(measurement)"
+                >mdi-pencil</v-icon
+              >
               <v-icon color="primary">mdi-delete</v-icon>
             </template>
             <template v-else>
@@ -60,55 +62,41 @@ export default {
     FieldModal
   },
   props: {
-    garmentTypeId: Number,
-    garmentTypeTemplateId: Number
-  },
-  async created() {
-    const gt = await this.$http.get(`/garment-types/${this.garmentTypeId}`);
-    console.log("gt", gt);
-    this.garmentTypeFields = gt.data.childFields;
-    const gtt = await this.$http.get(
-      `/garment-type-templates/${this.garmentTypeTemplateId}`
-    );
-    console.log("gtt", gtt);
-    this.garmentTypeTemplateFields = gtt.data.fields;
+    fields: {
+      type: Array,
+      default: () => []
+    },
+    newFieldObject: {
+      type: Object,
+      default: () => {}
+    }
+    // set obj with the "parent" properties -- parentGarmentTypeId for global form stuff
   },
   data() {
     return {
-      garmentTypeFields: [],
-      garmentTypeTemplateFields: [],
       managing: false
     };
   },
   computed: {
     sortedFields() {
-      const gttFieldIds = this.garmentTypeTemplateFields.map(f => f.id);
-      return this.garmentTypeFields
-        .map(f => {
-          f.active = gttFieldIds.includes(f.id);
-          return f;
-        })
-        .sort((a, b) => {
-          if (a.name > b.name) {
-            return -1;
-          } else if (a.name < b.name) {
-            return 1;
-          }
-          return 0;
-        });
+      const fields = this.fields;
+      return fields.sort((a, b) => {
+        if (a.name > b.name) {
+          return 1;
+        } else if (a.name < b.name) {
+          return -1;
+        }
+        return 0;
+      });
     }
   },
   methods: {
     createNewField() {
-      const field = {
-        name: "Field Name",
-        inputType: null,
-        options: [],
-        isGlobal: true,
-        type: "MEASUREMENT",
-        parentGarmentTypeId: this.garmentTypeId
-      };
+      const field = this.newFieldObject;
       this.$refs.fieldModal.open(field);
+    },
+    editField(field) {
+      this.$refs.fieldModal.open(field, true);
     }
   }
 };

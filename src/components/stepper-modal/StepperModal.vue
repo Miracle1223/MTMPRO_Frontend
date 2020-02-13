@@ -84,6 +84,7 @@ export default {
 
 <style lang="scss">
 .center-container {
+  position: relative;
   display: flex;
   flex-grow: 1;
   .opt-col {

@@ -223,14 +223,41 @@ export default {
     },
     async save() {
       const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      };
       if (vm.editing) {
-        console.log("editing");
-      } else {
-        const options = {
-          headers: {
-            "Content-Type": "application/json"
+        vm.field.options = vm.field.options.map((o, i) => {
+          o.displayOrder = i;
+          return o;
+        });
+
+        vm.field.parentGarmentTypeId = vm.field.parentGarmentType
+          ? vm.field.parentGarmentType.id
+          : null;
+        try {
+          const resp = await vm.$http.put(
+            "/field/" + vm.field.id,
+            vm.field,
+            options
+          );
+          if (resp.status === 201) {
+            vm.snackbarColor = this.$vuetify.theme.themes.light.success;
+            vm.createStatus = "created";
+            alert("created");
           }
-        };
+          // wont ever happen ?
+          else {
+            vm.snackbarColor = this.$vuetify.theme.themes.light.error;
+            vm.createStatus = resp.statusText;
+          }
+        } catch (err) {
+          vm.snackbarColor = this.$vuetify.theme.themes.light.error;
+          vm.createStatus = err;
+        }
+      } else {
         this.field.options = this.field.options.map((o, i) => {
           o.displayOrder = i;
           return o;
