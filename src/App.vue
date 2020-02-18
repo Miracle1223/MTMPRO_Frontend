@@ -36,7 +36,19 @@
       </v-app-bar>
 
       <v-content>
-        <router-view></router-view>
+        <router-view v-show="!$store.getters.isLoading"></router-view>
+        <v-overlay
+          v-show="$store.getters.isLoading"
+          absolute
+          color="white"
+          opacity="1"
+        >
+          <v-progress-circular
+            indeterminate
+            size="64"
+            color="primary"
+          ></v-progress-circular>
+        </v-overlay>
       </v-content>
 
       <v-footer padless>
@@ -59,7 +71,6 @@
 
 <script lang="ts">
 import Vue from "vue";
-
 export default Vue.extend({
   name: "App",
 

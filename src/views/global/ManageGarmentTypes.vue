@@ -41,6 +41,7 @@
 import IconCard from "@/components/IconCard.vue";
 import CreateGarmentTypeModal from "@/components/global/CreateGarmentTypeModal";
 import ManageTemplate from "@/components/global/ManageTemplate.vue";
+import { mapActions } from "vuex";
 export default {
   components: {
     IconCard,
@@ -53,14 +54,16 @@ export default {
     };
   },
   async created() {
+    this.setLoading(true);
     const resp = await this.$http.get("/garment-types");
     if (resp.status === 200) {
       this.garmentTypes = resp.data;
     }
+    this.setLoading(false);
   },
   methods: {
+    ...mapActions(["setLoading"]),
     manageDefaultTemplate(gt) {
-      console.log("gt", gt);
       this.$refs.mt.open(gt);
     }
   }
