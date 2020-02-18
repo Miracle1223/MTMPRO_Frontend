@@ -8,6 +8,11 @@
         >
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
+        <v-list-item v-if="sortedFields.length === 0" disabled>
+          <v-list-item-content>
+            <v-list-item-title v-text="'No Fields'"></v-list-item-title>
+          </v-list-item-content>
+        </v-list-item>
         <v-list-item v-for="field in sortedFields" :key="field.id">
           <v-list-item-content>
             <v-list-item-title>

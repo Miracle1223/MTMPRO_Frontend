@@ -27,7 +27,7 @@
               <v-btn class="ml-3" color="primary" @click="currentStep -= 1"
                 >Previous</v-btn
               >
-              <v-btn color="error" @click="dialog = false">Cancel</v-btn>
+              <v-btn color="error" @click="close">Cancel</v-btn>
               <v-btn class="mr-3" color="primary" @click="forwardClick">
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"
@@ -71,6 +71,9 @@ export default {
     },
     close() {
       this.dialog = false;
+      setTimeout(() => {
+        this.currentStep = 0;
+      }, 500);
     },
     forwardClick() {
       if (this.currentStep === this.steps.length - 1) {

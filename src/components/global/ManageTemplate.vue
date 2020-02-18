@@ -24,6 +24,18 @@
         @fieldToggled="toggleField"
       ></selected-fields-card>
     </template>
+    <template v-if="slotProps.currentStep === 1 && isReady">
+      <manage-fields-card
+        :fields.sync="designOptionFields"
+        :newFieldObject="newDesignFieldObject"
+        @fieldToggled="toggleField"
+      ></manage-fields-card>
+
+      <selected-fields-card
+        :fields="activeDesignOptionFields"
+        @fieldToggled="toggleField"
+      ></selected-fields-card>
+    </template>
   </stepper-modal>
 </template>
 
@@ -43,13 +55,14 @@ export default {
       garmentTypeId: null,
       garmentTypeTemplateId: null,
       newMsmntFieldObject: null,
+      newDesignFieldObject: null,
       steps: [
         {
           name: "Measurements"
+        },
+        {
+          name: "Design"
         }
-        // {
-        //   name: "Design"
-        // }
       ],
       measurementFields: null,
       designOptionFields: null,
@@ -86,6 +99,14 @@ export default {
         options: [],
         isGlobal: true,
         type: "MEASUREMENT",
+        parentGarmentTypeId: this.garmentTypeId
+      };
+      vm.newDesignFieldObject = {
+        name: "Field Name",
+        inputType: null,
+        options: [],
+        isGlobal: true,
+        type: "DESIGN_OPTION",
         parentGarmentTypeId: this.garmentTypeId
       };
 
@@ -140,6 +161,15 @@ export default {
           );
           this.activeMeasurementFields.splice(index, 1);
         }
+      } else if (field.type === "DESIGN_OPTION") {
+        if (field.isSelected) {
+          this.activeDesignOptionFields.push(field);
+        } else {
+          const index = this.activeDesignOptionFields.findIndex(
+            f => f.id === field.id
+          );
+          this.activeDesignOptionFields.splice(index, 1);
+        }
       }
     },
     async save() {
@@ -149,12 +179,20 @@ export default {
           "Content-Type": "application/json"
         }
       };
-      const gttToFields = vm.activeMeasurementFields.map((f, i) => {
+      const msmntGttToFields = vm.activeMeasurementFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
         obj.displayOrder = i + 1;
         return obj;
       });
+      const designGttToFields = vm.activeDesignOptionFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = i + 1;
+        return obj;
+      });
+
+      const gttToFields = msmntGttToFields.concat(designGttToFields);
       const gttfReq = await vm.$http.put(
         "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
         {
