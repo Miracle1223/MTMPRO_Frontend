@@ -66,6 +66,22 @@
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay>
     </template>
+
+    <v-snackbar
+      v-model="snackbarVisible"
+      :timeout="timeout"
+      :color="snackbarColor"
+    >
+      {{ snackbarMessage }}
+      <v-btn
+        v-if="snackbarCloseButton"
+        color="white"
+        text
+        @click="snackbarVisible = false"
+      >
+        Close
+      </v-btn>
+    </v-snackbar>
   </v-app>
 </template>
 
@@ -75,8 +91,15 @@ export default Vue.extend({
   name: "App",
 
   data: () => ({
-    //
+    snackbarVisible: false,
+    timeout: null,
+    snackbarColor: null,
+    snackbarMessage: null,
+    snackbarCloseButton: false
   }),
+  created() {
+    this.resetSnackbar();
+  },
   methods: {
     login() {
       this.$auth.loginWithRedirect();
@@ -86,6 +109,25 @@ export default Vue.extend({
       this.$auth.logout({
         returnTo: window.location.origin
       });
+    },
+    openSnackbar(obj) {
+      const vm = this;
+      vm.snackbarMessage = obj.message;
+      vm.snackbarColor = obj.color;
+      if (obj.timeout) {
+        vm.timeout = obj.timeout;
+      }
+      vm.snackbarVisible = true;
+      setTimeout(() => {
+        vm.resetSnackbar();
+      }, vm.timeout);
+    },
+    resetSnackbar() {
+      this.snackbarMessage = null;
+      this.snackbarColor = null;
+      this.timeout = 3000;
+      this.snackbarCloseButton = false;
+      this.snackbarVisible = false;
     }
   }
 });

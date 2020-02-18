@@ -162,8 +162,21 @@ export default {
         },
         options
       );
+      if (gttfReq.status === 200) {
+        const obj = {
+          message: "Default form updated!",
+          color: "success"
+        };
 
-      vm.$refs.modal.close();
+        vm.$root.openSnackbar(obj);
+        vm.$refs.modal.close();
+      } else {
+        const obj = {
+          message: gttfReq.statusText,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
   }
 };

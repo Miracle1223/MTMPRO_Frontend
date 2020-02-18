@@ -249,19 +249,30 @@ export default {
             vm.field,
             options
           );
-          if (resp.status === 201) {
+          if (resp.status === 200) {
             vm.snackbarColor = this.$vuetify.theme.themes.light.success;
             vm.createStatus = "saved";
-            alert("saved");
+            // alert("saved");
+            const obj = {
+              message: "Field updated!",
+              color: "success"
+            };
+            vm.$root.openSnackbar(obj);
           }
           // wont ever happen ?
           else {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-            vm.createStatus = resp.statusText;
+            const obj = {
+              message: resp.statusText,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
           }
         } catch (err) {
-          vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-          vm.createStatus = err;
+          const obj = {
+            message: err,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
         }
       } else {
         this.field.options = this.field.options.map((o, i) => {
@@ -271,19 +282,27 @@ export default {
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           if (resp.status === 201) {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.success;
-            vm.createStatus = "created";
-            alert("created");
+            const obj = {
+              message: "Field created!",
+              color: "success"
+            };
+            vm.$root.openSnackbar(obj);
             vm.$emit("fieldCreated", resp.data);
           }
           // wont ever happen ?
           else {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-            vm.createStatus = resp.statusText;
+            const obj = {
+              message: resp.statusText,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
           }
         } catch (err) {
-          vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-          vm.createStatus = err;
+          const obj = {
+            message: err,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
         }
       }
       this.isVisible = false;

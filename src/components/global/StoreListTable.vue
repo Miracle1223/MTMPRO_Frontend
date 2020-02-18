@@ -45,7 +45,10 @@
       </template>
     </v-data-table>
 
-    <create-store-modal activator="#create-store-button"></create-store-modal>
+    <create-store-modal
+      activator="#create-store-button"
+      @storeCreated="addStore"
+    ></create-store-modal>
   </v-card>
 </template>
 
@@ -72,6 +75,11 @@ export default {
     const resp = await this.$http.get("/stores");
     if (resp.status === 200) {
       this.stores = resp.data;
+    }
+  },
+  methods: {
+    addStore(store) {
+      this.stores.push(store);
     }
   }
 };

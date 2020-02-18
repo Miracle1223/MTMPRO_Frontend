@@ -54,7 +54,7 @@ export default {
       type: String
     },
     finalButtonText: {
-      default: "create",
+      default: "save",
       type: String
     },
     steps: Array

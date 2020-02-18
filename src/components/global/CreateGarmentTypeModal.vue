@@ -121,18 +121,25 @@ export default {
           const resp = await vm.$http.post("/garment-types", formData, options);
 
           if (resp.status === 201) {
-            vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
-            vm.createStatus = "Garment type created";
+            const obj = {
+              message: "Store created!",
+              color: "success"
+            };
+            vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
           }
           // wont ever happen ?
           else {
-            vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-            vm.createStatus = resp.statusText;
+            const obj = {
+              message: resp.statusText,
+              color: "error"
+            };
           }
         } catch (err) {
-          vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-          vm.createStatus = err;
+          const obj = {
+            message: err,
+            color: "error"
+          };
         }
 
         vm.snackbar = true;

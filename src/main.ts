@@ -35,5 +35,10 @@ new Vue({
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;
     });
+  },
+  methods: {
+    openSnackbar(obj) {
+      this.$children[0].openSnackbar(obj);
+    }
   }
 }).$mount("#app");

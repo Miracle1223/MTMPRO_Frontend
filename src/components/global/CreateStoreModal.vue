@@ -1,6 +1,6 @@
 <template>
   <v-dialog
-    v-model="dialog"
+    v-model="isOpen"
     persistent
     :activator="activator"
     content-class="modal"
@@ -93,9 +93,6 @@
           </v-btn>
         </v-card-actions>
       </v-card-text>
-      <v-snackbar v-model="snackbar" :timeout="timeout" :color="snackbarColor">
-        {{ createStatus }}
-      </v-snackbar>
     </v-card>
   </v-dialog>
 </template>
@@ -114,7 +111,7 @@ export default {
       zip: ""
     });
     return {
-      dialog: false,
+      isOpen: false,
 
       valid: true,
       form: Object.assign({}, defaultForm),
@@ -220,21 +217,30 @@ export default {
         try {
           const resp = await vm.$http.post("/stores", vm.form, options);
           if (resp.status === 201) {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.success;
-            vm.createStatus = "Store created";
+            const obj = {
+              message: "Store created!",
+              color: "success"
+            };
+            vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
+            vm.isOpen = false;
+            vm.$emit("storeCreated", resp.data);
           }
           // wont ever happen ?
           else {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-            vm.createStatus = resp.statusText;
+            const obj = {
+              message: resp.statusText,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
           }
         } catch (err) {
-          vm.snackbarColor = this.$vuetify.theme.themes.light.error;
-          vm.createStatus = err;
+          const obj = {
+            message: err,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
         }
-
-        vm.snackbar = true;
         vm.creatingStore = false;
       }
     }

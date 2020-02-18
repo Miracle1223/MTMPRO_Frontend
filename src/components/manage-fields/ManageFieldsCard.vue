@@ -103,19 +103,8 @@ export default {
       this.$emit("update:fields", fields);
     },
     toggleSelected(field) {
-      console.log("toggle field", field);
       this.$emit("fieldToggled", field);
     }
-  },
-  watch: {
-    fields: {
-      handler(fields) {
-        console.log("fields updated", fields);
-        this.$forceUpdate();
-        console.log("force ipdate");
-      }
-    },
-    deep: true
   },
   filters: {
     inputType(v) {

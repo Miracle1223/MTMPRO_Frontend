@@ -53,14 +53,6 @@ export default {
       default: () => []
     }
   },
-  // computed: {
-  //   sortedFields() {
-  //     console.log(this.fields);
-  //     return this.fields.slice().sort((a, b) => {
-  //       a.displayOrder - b.displayOrder;
-  //     });
-  //   }
-  // },
   methods: {
     toggleSelected(field) {
       this.$emit("fieldToggled", field);
