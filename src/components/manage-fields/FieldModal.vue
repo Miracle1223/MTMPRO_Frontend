@@ -112,7 +112,7 @@
                     >
                       <v-list-item v-for="(opt, i) in field.options" :key="i">
                         <v-list-item-icon>
-                          <v-icon class="handle"
+                          <v-icon class="handle move"
                             >mdi-drag-horizontal-variant</v-icon
                           >
                         </v-list-item-icon>
@@ -140,7 +140,12 @@
             <!-- <v-divider></v-divider> -->
             <div class="d-flex justify-space-around ma-2">
               <v-btn class="w-30" color="error" @click="cancel">Cancel</v-btn>
-              <v-btn class="w-30" color="success" @click="save">
+              <v-btn
+                class="w-30"
+                color="success"
+                @click="save"
+                :disabled="!isValid"
+              >
                 Save
               </v-btn>
             </div>
@@ -191,7 +196,6 @@ export default {
         }
       ],
       option: "",
-      tempNumVal: null,
 
       editing: false
     };
@@ -229,10 +233,12 @@ export default {
         }
       };
       if (vm.editing) {
-        vm.field.options = vm.field.options.map((o, i) => {
-          o.displayOrder = i;
-          return o;
-        });
+        vm.field.options = vm.field.options
+          ? vm.field.options.map((o, i) => {
+              o.displayOrder = i;
+              return o;
+            })
+          : null;
 
         vm.field.parentGarmentTypeId = vm.field.parentGarmentType
           ? vm.field.parentGarmentType.id
@@ -245,8 +251,8 @@ export default {
           );
           if (resp.status === 201) {
             vm.snackbarColor = this.$vuetify.theme.themes.light.success;
-            vm.createStatus = "created";
-            alert("created");
+            vm.createStatus = "saved";
+            alert("saved");
           }
           // wont ever happen ?
           else {
@@ -268,6 +274,7 @@ export default {
             vm.snackbarColor = this.$vuetify.theme.themes.light.success;
             vm.createStatus = "created";
             alert("created");
+            vm.$emit("fieldCreated", resp.data);
           }
           // wont ever happen ?
           else {
@@ -280,19 +287,30 @@ export default {
         }
       }
       this.isVisible = false;
-      this.resetPreviewVals();
+      this.resetModal();
     },
     cancel() {
       this.isVisible = false;
-      this.resetPreviewVals();
+      this.resetModal();
       this.field = null;
     },
-    resetPreviewVals() {
+    resetModal() {
       this.option = "";
       this.isVisible = false;
+
+      this.editing = false;
     }
   },
   computed: {
+    isValid() {
+      return (
+        this.field.inputType &&
+        (this.field.inputType === "SINGLE_SELECT" ||
+        this.field.inputType === "MULTI_SELECT"
+          ? this.field.options.length > 0
+          : true)
+      );
+    },
     theme() {
       return this.$vuetify.theme.themes.light;
     },

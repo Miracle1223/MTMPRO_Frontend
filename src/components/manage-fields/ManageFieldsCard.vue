@@ -8,15 +8,12 @@
         >
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
-        <v-list-item
-          v-for="(measurement, i) in sortedFields"
-          :key="measurement.id ? measurement.id : i"
-        >
+        <v-list-item v-for="field in sortedFields" :key="field.id">
           <v-list-item-content>
             <v-list-item-title>
-              {{ measurement.name }}
+              {{ field.name }}
               <span class="caption pl-2">{{
-                measurement.inputType | inputType
+                field.inputType | inputType
               }}</span>
             </v-list-item-title>
           </v-list-item-content>
@@ -24,21 +21,19 @@
           <v-list-item-icon>
             <template v-if="managing">
               <v-icon color="primary">mdi-eye</v-icon>
-              <v-icon color="primary" @click="editField(measurement)"
+
+              <v-icon color="primary" @click="editField(field)"
                 >mdi-pencil</v-icon
               >
+
               <v-icon color="primary">mdi-delete</v-icon>
             </template>
             <template v-else>
-              <v-icon
-                color="primary"
-                @click="measurement.isSelected = !measurement.isSelected"
-                >{{
-                  measurement.isSelected
-                    ? "mdi-check-circle"
-                    : "mdi-plus-circle"
-                }}</v-icon
-              >
+              <div @click="toggleSelected(field)" class="pointer">
+                <v-icon color="primary">{{
+                  field.isSelected ? "mdi-check-circle" : "mdi-plus-circle"
+                }}</v-icon>
+              </div>
             </template>
           </v-list-item-icon>
         </v-list-item>
@@ -52,7 +47,7 @@
         @click="createNewField"
         >Create New Field</v-btn
       >
-      <field-modal ref="fieldModal"> </field-modal>
+      <field-modal ref="fieldModal" @fieldCreated="addField"> </field-modal>
     </div>
   </v-card>
 </template>
@@ -82,7 +77,7 @@ export default {
   },
   computed: {
     sortedFields() {
-      const fields = this.fields;
+      const fields = [...this.fields];
       return fields.sort((a, b) => {
         if (a.name > b.name) {
           return 1;
@@ -95,12 +90,32 @@ export default {
   },
   methods: {
     createNewField() {
-      const field = this.newFieldObject;
+      const field = { ...this.newFieldObject };
+      field.options = [...field.options];
       this.$refs.fieldModal.open(field);
     },
     editField(field) {
       this.$refs.fieldModal.open(field, true);
+    },
+    addField(field) {
+      const fields = [...this.fields];
+      fields.push(field);
+      this.$emit("update:fields", fields);
+    },
+    toggleSelected(field) {
+      console.log("toggle field", field);
+      this.$emit("fieldToggled", field);
     }
+  },
+  watch: {
+    fields: {
+      handler(fields) {
+        console.log("fields updated", fields);
+        this.$forceUpdate();
+        console.log("force ipdate");
+      }
+    },
+    deep: true
   },
   filters: {
     inputType(v) {

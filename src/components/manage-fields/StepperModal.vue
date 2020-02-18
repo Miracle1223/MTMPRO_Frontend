@@ -22,11 +22,13 @@
           <v-row no-gutters="">
             <v-divider></v-divider>
           </v-row>
-          <v-row no-gutters>
-            <v-col class="d-flex justify-space-between ma-2">
-              <v-btn color="primary" @click="currentStep -= 1">Previous</v-btn>
+          <v-row>
+            <v-col class="d-flex justify-space-between">
+              <v-btn class="ml-3" color="primary" @click="currentStep -= 1"
+                >Previous</v-btn
+              >
               <v-btn color="error" @click="dialog = false">Cancel</v-btn>
-              <v-btn color="primary" @click="currentStep += 1">
+              <v-btn class="mr-3" color="primary" @click="forwardClick">
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"
                 }}
@@ -66,6 +68,16 @@ export default {
   methods: {
     open() {
       this.dialog = true;
+    },
+    close() {
+      this.dialog = false;
+    },
+    forwardClick() {
+      if (this.currentStep === this.steps.length - 1) {
+        this.$emit("save");
+      } else {
+        this.currentStep += 1;
+      }
     }
   },
   computed: {

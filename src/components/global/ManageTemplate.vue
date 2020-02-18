@@ -1,5 +1,10 @@
 <template>
-  <stepper-modal ref="modal" v-slot:modal-content="slotProps" :steps="steps">
+  <stepper-modal
+    ref="modal"
+    v-slot:modal-content="slotProps"
+    :steps="steps"
+    @save="save"
+  >
     <v-overlay absolute="" :value="!isReady" color="white">
       <v-progress-circular
         indeterminate
@@ -8,27 +13,30 @@
       ></v-progress-circular>
     </v-overlay>
     <template v-if="slotProps.currentStep === 0 && isReady">
-      <measurement-fields-card
-        :fields="measurementFields"
+      <manage-fields-card
+        :fields.sync="measurementFields"
         :newFieldObject="newMsmntFieldObject"
-      ></measurement-fields-card>
-      <active-fields-card
+        @fieldToggled="toggleField"
+      ></manage-fields-card>
+
+      <selected-fields-card
         :fields="activeMeasurementFields"
-      ></active-fields-card>
+        @fieldToggled="toggleField"
+      ></selected-fields-card>
     </template>
   </stepper-modal>
 </template>
 
 <script>
-import StepperModal from "@/components/stepper-modal/StepperModal.vue";
-import MeasurementFieldsCard from "./MeasurementFieldsCard.vue";
-import ActiveFieldsCard from "./ActiveFieldsCard.vue";
+import StepperModal from "@/components/manage-fields/StepperModal.vue";
+import ManageFieldsCard from "@/components/manage-fields/ManageFieldsCard.vue";
+import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
 export default {
   components: {
     StepperModal,
-    MeasurementFieldsCard,
-    ActiveFieldsCard
+    ManageFieldsCard,
+    SelectedFieldsCard
   },
   data() {
     return {
@@ -38,13 +46,15 @@ export default {
       steps: [
         {
           name: "Measurements"
-        },
-        {
-          name: "Design"
         }
+        // {
+        //   name: "Design"
+        // }
       ],
       measurementFields: null,
       designOptionFields: null,
+      activeMeasurementFields: null,
+      activeDesignOptionFields: null,
       isLoading: false
     };
   },
@@ -60,28 +70,17 @@ export default {
         this.activeMeasurementFields &&
         this.activeDesignOptionFields
       );
-    },
-    activeMeasurementFields() {
-      if (!this.measurementFields) {
-        return null;
-      }
-      return this.measurementFields.filter(f => f.isSelected);
-    },
-    activeDesignOptionFields() {
-      if (!this.designOptionFields) {
-        return null;
-      }
-      return this.designOptionFields.filter(f => f.isSelected);
     }
   },
   methods: {
     async open(gt) {
-      this.isLoading = true;
-      this.$refs.modal.open();
-      this.garmentTypeId = gt.id;
-      this.garmentTypeTemplateId = gt.templates[0].id;
+      const vm = this;
+      vm.isLoading = true;
+      vm.$refs.modal.open();
+      vm.garmentTypeId = gt.id;
+      vm.garmentTypeTemplateId = gt.templates[0].id;
 
-      this.newMsmntFieldObject = {
+      vm.newMsmntFieldObject = {
         name: "Field Name",
         inputType: null,
         options: [],
@@ -90,20 +89,27 @@ export default {
         parentGarmentTypeId: this.garmentTypeId
       };
 
-      const gtReq = await this.$http.get(
-        `/field?parentGarmentTypeId=${this.garmentTypeId}`
+      const gtReq = await vm.$http.get(
+        `/field?parentGarmentTypeId=${vm.garmentTypeId}`
       );
       const gtFields = gtReq.data;
-      // console.log('Garment Type Fields: ', gtFields)
-      const gttReq = await this.$http.get(
-        `/garment-type-templates/${this.garmentTypeTemplateId}`
+      const gttReq = await vm.$http.get(
+        `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
       );
-      const gttFields = gttReq.data.fields;
+      const gttFields = gttReq.data;
 
-      // console.log("gtt fields: ", gttFields);
-      const gttFieldIds = gttFields.map(f => f.id);
+      const gttFieldIds = gttFields.map(f => f.fieldId);
       gtFields.forEach(f => {
-        f.isSelected = gttFieldIds.includes(f.id);
+        if (gttFieldIds.includes(f.id)) {
+          vm.$set(f, "isSelected", true);
+          vm.$set(
+            f,
+            "displayOrder",
+            gttFields.find(field => field.fieldId === f.id).displayOrder
+          );
+        } else {
+          vm.$set(f, "isSelected", false);
+        }
       });
       const measurementFields = gtFields.filter(f => f.type === "MEASUREMENT");
       const designOptionFields = gtFields.filter(
@@ -113,8 +119,51 @@ export default {
       this.measurementFields = measurementFields;
       this.designOptionFields = designOptionFields;
 
+      this.activeMeasurementFields = this.measurementFields
+        .filter(f => f.isSelected)
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+      this.activeDesignOptionFields = this.designOptionFields
+        .filter(f => f.isSelected)
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+
       this.isLoading = false;
       // get selected fields, set fields and selected arrays as props to modals
+    },
+    toggleField(field) {
+      field.isSelected = !field.isSelected;
+      if (field.type === "MEASUREMENT") {
+        if (field.isSelected) {
+          this.activeMeasurementFields.push(field);
+        } else {
+          const index = this.activeMeasurementFields.findIndex(
+            f => f.id === field.id
+          );
+          this.activeMeasurementFields.splice(index, 1);
+        }
+      }
+    },
+    async save() {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      };
+      const gttToFields = vm.activeMeasurementFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = i + 1;
+        return obj;
+      });
+      const gttfReq = await vm.$http.put(
+        "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
+        {
+          fields: gttToFields
+        },
+        options
+      );
+
+      vm.$refs.modal.close();
     }
   }
 };
