@@ -24,7 +24,11 @@
           </v-row>
           <v-row>
             <v-col class="d-flex justify-space-between">
-              <v-btn class="ml-3" color="primary" @click="currentStep -= 1"
+              <v-btn
+                class="ml-3"
+                color="primary"
+                :disabled="currentStep !== 1"
+                @click="currentStep -= 1"
                 >Previous</v-btn
               >
               <v-btn color="error" @click="close">Cancel</v-btn>
