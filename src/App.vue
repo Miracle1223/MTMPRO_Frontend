@@ -5,8 +5,14 @@
         <v-list dense>
           <v-list-item-group color="primary">
             <template v-if="$auth.isGlobalAdmin">
+              <v-list-item color="primary">
+                <v-list-item-content>
+                  <v-list-item-title>Global </v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-divider></v-divider>
               <template v-for="link in globalLinks">
-                <v-list-item :key="link.title" :to="link.path" link>
+                <v-list-item :key="'global-' + link.title" :to="link.path" link>
                   <v-list-item-icon>
                     <v-icon color="primary">{{ link.icon }}</v-icon>
                   </v-list-item-icon>
@@ -18,9 +24,15 @@
               </template>
             </template>
 
-            <template v-else-if="$auth.isStoreAdmin">
+            <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+              <v-list-item color="primary">
+                <v-list-item-content>
+                  <v-list-item-title>Store</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-divider></v-divider>
               <template v-for="link in storeLinks">
-                <v-list-item :key="link.title" :to="link.path" link>
+                <v-list-item :key="'store-' + link.title" :to="link.path" link>
                   <v-list-item-icon>
                     <v-icon color="primary">{{ link.icon }}</v-icon>
                   </v-list-item-icon>
