@@ -1,7 +1,33 @@
 <template>
   <v-app>
     <template v-if="!$auth.authLoading">
-      <v-app-bar app color="primary" dark>
+      <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
+        <v-list dense>
+          <v-list-item-group color="primary">
+            <!-- <router-link to=''></router-link> -->
+            <v-list-item to="/global-admin" link>
+              <v-list-item-icon>
+                <v-icon color="primary">mdi-view-dashboard</v-icon>
+              </v-list-item-icon>
+
+              <v-list-item-content>
+                <v-list-item-title>Dashboard</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item link to="/stores">
+              <v-list-item-icon>
+                <v-icon color="primary">mdi-store-outline</v-icon>
+              </v-list-item-icon>
+
+              <v-list-item-content>
+                <v-list-item-title>Stores</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list-item-group>
+        </v-list>
+      </v-navigation-drawer>
+
+      <v-app-bar app color="primary" dark clipped-left>
         <v-img
           src="./assets/imgs/logo_large.png"
           class="shrink mr-4"
@@ -12,43 +38,28 @@
         <v-toolbar-title class="display-1 ">
           MTM<span class="font-weight-light">PRO</span>
         </v-toolbar-title>
-
         <v-spacer></v-spacer>
-
-        <v-toolbar-items>
-          <v-btn to="/" text>
-            Home
-          </v-btn>
-          <v-btn to="/about" text>
-            About
-          </v-btn>
-          <v-btn
-            v-if="$auth.isAuthenticated && $auth.isGlobalAdmin"
-            to="/global-admin"
-            text
-          >
-            Global Admin
-          </v-btn>
-          <v-btn v-if="$auth.isAuthenticated" to="/profile" text>
-            Profile
-          </v-btn>
-        </v-toolbar-items>
+        <v-btn v-if="$auth.isAuthenticated" icon to="/profile">
+          <v-icon>mdi-account-circle</v-icon>
+        </v-btn>
       </v-app-bar>
 
       <v-content>
-        <router-view v-show="!$store.getters.isLoading"></router-view>
-        <v-overlay
-          v-show="$store.getters.isLoading"
-          absolute
-          color="white"
-          opacity="1"
-        >
-          <v-progress-circular
-            indeterminate
-            size="64"
-            color="primary"
-          ></v-progress-circular>
-        </v-overlay>
+        <v-container fluid>
+          <router-view v-show="!$store.getters.isLoading"></router-view>
+          <v-overlay
+            v-show="$store.getters.isLoading"
+            absolute
+            color="white"
+            opacity="1"
+          >
+            <v-progress-circular
+              indeterminate
+              size="64"
+              color="primary"
+            ></v-progress-circular>
+          </v-overlay>
+        </v-container>
       </v-content>
 
       <v-footer padless>
@@ -132,3 +143,5 @@ export default Vue.extend({
   }
 });
 </script>
+
+<style lang="scss" scoped></style>
