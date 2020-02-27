@@ -198,10 +198,10 @@ export default {
   },
   methods: {
     open() {
-      this.dialog = true;
+      this.isOpen = true;
     },
     resetForm() {
-      this.dialog = false;
+      this.isOpen = false;
       this.$refs.form.reset();
     },
     async createStore() {
