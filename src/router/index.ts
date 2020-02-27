@@ -15,6 +15,7 @@ import { checkLoginGuard } from "../auth/checkLoginGuard";
 Vue.use(VueRouter);
 
 import { globalRoutes } from "./globalRoutes";
+import { storeRoutes } from "./storeRoutes";
 const localRoutes = [
   // {
   //   path: "/",
@@ -58,7 +59,7 @@ const localRoutes = [
   }
 ];
 
-const routes = localRoutes.concat(globalRoutes);
+const routes = localRoutes.concat(globalRoutes).concat(storeRoutes);
 
 const router = new VueRouter({
   mode: "history",

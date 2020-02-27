@@ -4,25 +4,33 @@
       <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
         <v-list dense>
           <v-list-item-group color="primary">
-            <!-- <router-link to=''></router-link> -->
-            <v-list-item to="/global-admin" link>
-              <v-list-item-icon>
-                <v-icon color="primary">mdi-view-dashboard</v-icon>
-              </v-list-item-icon>
+            <template v-if="$auth.isGlobalAdmin">
+              <template v-for="link in globalLinks">
+                <v-list-item :key="link.title" :to="link.path" link>
+                  <v-list-item-icon>
+                    <v-icon color="primary">{{ link.icon }}</v-icon>
+                  </v-list-item-icon>
 
-              <v-list-item-content>
-                <v-list-item-title>Dashboard</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
-            <v-list-item link to="/stores">
-              <v-list-item-icon>
-                <v-icon color="primary">mdi-store-outline</v-icon>
-              </v-list-item-icon>
+                  <v-list-item-content>
+                    <v-list-item-title>{{ link.title }}</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </template>
+            </template>
 
-              <v-list-item-content>
-                <v-list-item-title>Stores</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
+            <template v-else-if="$auth.isStoreAdmin">
+              <template v-for="link in storeLinks">
+                <v-list-item :key="link.title" :to="link.path" link>
+                  <v-list-item-icon>
+                    <v-icon color="primary">{{ link.icon }}</v-icon>
+                  </v-list-item-icon>
+
+                  <v-list-item-content>
+                    <v-list-item-title>{{ link.title }}</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </template>
+            </template>
           </v-list-item-group>
         </v-list>
       </v-navigation-drawer>
@@ -106,7 +114,43 @@ export default Vue.extend({
     timeout: null,
     snackbarColor: null,
     snackbarMessage: null,
-    snackbarCloseButton: false
+    snackbarCloseButton: false,
+
+    globalLinks: [
+      {
+        title: "Dashboard",
+        path: "/global-dashboard",
+        icon: "mdi-view-dashboard"
+      },
+      {
+        title: "Stores",
+        path: "/stores",
+        icon: "mdi-store-outline"
+      }
+    ],
+
+    storeLinks: [
+      {
+        title: "Dashboard",
+        path: "/store-dashboard",
+        icon: "mdi-view-dashboard"
+      },
+      {
+        title: "Customers",
+        path: "/customers",
+        icon: "mdi-account-outline"
+      },
+      {
+        title: "Orders",
+        path: "/orders",
+        icon: "mdi-folder-open-outline"
+      },
+      {
+        title: "Manage Forms",
+        path: "/manage-forms",
+        icon: "mdi-file-document-edit-outline"
+      }
+    ]
   }),
   created() {
     this.resetSnackbar();

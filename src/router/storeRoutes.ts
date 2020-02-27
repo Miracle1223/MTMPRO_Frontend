@@ -1,0 +1,54 @@
+import Dashboard from "../views/store/Dashboard.vue";
+import Customers from "../views/store/Customers.vue";
+import Orders from "../views/store/Orders.vue";
+import Forms from "../views/store/Forms.vue";
+
+import { storeAdminGuard } from "../auth/storeAdminGuard.js";
+import { authGuard } from "../auth/authGuard";
+
+import { multiguard } from "../auth/multiguard";
+export const storeRoutes = [
+  {
+    path: "/store-dashboard",
+    name: "store-dashboard",
+    component: Dashboard,
+    beforeEnter: multiguard([authGuard, storeAdminGuard])
+  },
+  {
+    path: "/customers",
+    name: "customers",
+    component: Customers,
+    beforeEnter: multiguard([authGuard, storeAdminGuard])
+  },
+  {
+    path: "/orders",
+    name: "orders",
+    component: Orders,
+    beforeEnter: multiguard([authGuard, storeAdminGuard])
+  },
+  {
+    path: "/manage-forms",
+    name: "manage-forms",
+    component: Forms,
+    beforeEnter: multiguard([authGuard, storeAdminGuard])
+  }
+
+  //   {
+  //     path: "/stores",
+  //     name: "manage-stores",
+  //     component: Stores,
+  //     beforeEnter: multiguard([authGuard, globalAdminGuard])
+  //   },
+  //   {
+  //     path: "/global-admin/manage-manufacturers",
+  //     name: "manage-manufacturers",
+  //     component: ManageManufacturers,
+  //     beforeEnter: multiguard([authGuard, globalAdminGuard])
+  //   },
+  //   {
+  //     path: "/global-admin/manage-garment-types",
+  //     name: "manage-garment-types",
+  //     component: ManageGarmentTypes,
+  //     beforeEnter: multiguard([authGuard, globalAdminGuard])
+  //   }
+];

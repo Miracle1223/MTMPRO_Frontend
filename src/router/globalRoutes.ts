@@ -8,8 +8,8 @@ import { authGuard } from "../auth/authGuard";
 import { multiguard } from "../auth/multiguard";
 export const globalRoutes = [
   {
-    path: "/global-admin",
-    name: "global-admin",
+    path: "/global-dashboard",
+    name: "global-dashboard",
     component: GlobalAdmin,
     beforeEnter: multiguard([authGuard, globalAdminGuard])
   },
