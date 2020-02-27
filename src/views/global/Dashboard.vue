@@ -6,16 +6,16 @@
       </v-col>
       <v-col cols="12" md="3" sm="4">
         <icon-card
-          to="/global-admin/manage-manufacturers"
-          icon="mdi-cogs"
+          to="/manufacturers"
+          icon="mdi-office-building"
           title="Manage Manufacturers"
         >
         </icon-card>
       </v-col>
       <v-col cols="12" md="3" sm="4">
         <icon-card
-          to="/global-admin/manage-garment-types"
-          icon="mdi-cogs"
+          to="/garment-types"
+          icon="mdi-tshirt-crew"
           title="Manage Garment Types"
         >
         </icon-card>

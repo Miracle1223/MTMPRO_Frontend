@@ -5,7 +5,7 @@
         <v-list dense>
           <v-list-item-group color="primary">
             <template v-if="$auth.isGlobalAdmin">
-              <v-list-item color="primary">
+              <v-list-item color="primary" :ripple="false" disabled>
                 <v-list-item-content>
                   <v-list-item-title>Global </v-list-item-title>
                 </v-list-item-content>
@@ -25,16 +25,23 @@
             </template>
 
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
-              <v-list-item color="primary">
+              <v-list-item color="primary" :ripple="false" disabled>
                 <v-list-item-content>
                   <v-list-item-title>Store</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
               <v-divider></v-divider>
               <template v-for="link in storeLinks">
-                <v-list-item :key="'store-' + link.title" :to="link.path" link>
+                <v-list-item
+                  :key="'store-' + link.title"
+                  :to="link.path"
+                  link
+                  :disabled="storeId === null"
+                >
                   <v-list-item-icon>
-                    <v-icon color="primary">{{ link.icon }}</v-icon>
+                    <v-icon color="primary" :disabled="storeId === null">{{
+                      link.icon
+                    }}</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-content>
@@ -82,7 +89,7 @@
         </v-container>
       </v-content>
 
-      <v-footer padless>
+      <v-footer padless app>
         <v-col class="text-center overline" cols="12">
           Website by philbaker.io |
           <template v-if="!$auth.loading">
@@ -118,6 +125,7 @@
 
 <script lang="ts">
 import Vue from "vue";
+import { mapGetters } from "vuex";
 export default Vue.extend({
   name: "App",
 
@@ -138,6 +146,16 @@ export default Vue.extend({
         title: "Stores",
         path: "/stores",
         icon: "mdi-store-outline"
+      },
+      {
+        title: "Manufacturers",
+        path: "/manufacturers",
+        icon: "mdi-office-building"
+      },
+      {
+        title: "Garment Types",
+        path: "/garment-types",
+        icon: "mdi-tshirt-crew"
       }
     ],
 
@@ -196,6 +214,9 @@ export default Vue.extend({
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     }
+  },
+  computed: {
+    ...mapGetters(["storeId"])
   }
 });
 </script>

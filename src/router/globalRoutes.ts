@@ -1,34 +1,37 @@
-import GlobalAdmin from "../views/global/GlobalAdmin.vue";
+import Dashboard from "../views/global/Dashboard.vue";
 import Stores from "../views/global/Stores.vue";
 import ManageManufacturers from "../views/global/ManageManufacturers.vue";
 import ManageGarmentTypes from "../views/global/ManageGarmentTypes.vue";
 import { globalAdminGuard } from "../auth/globalAdminGuard";
 import { authGuard } from "../auth/authGuard";
+import { resetStoreIdGuard } from "../auth/resetStoreIdGuard";
 
 import { multiguard } from "../auth/multiguard";
+
+import store from "../store/index";
 export const globalRoutes = [
   {
     path: "/global-dashboard",
     name: "global-dashboard",
-    component: GlobalAdmin,
-    beforeEnter: multiguard([authGuard, globalAdminGuard])
+    component: Dashboard,
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
   },
   {
     path: "/stores",
     name: "manage-stores",
     component: Stores,
-    beforeEnter: multiguard([authGuard, globalAdminGuard])
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
   },
   {
-    path: "/global-admin/manage-manufacturers",
-    name: "manage-manufacturers",
+    path: "/manufacturers",
+    name: "manufacturers",
     component: ManageManufacturers,
-    beforeEnter: multiguard([authGuard, globalAdminGuard])
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
   },
   {
-    path: "/global-admin/manage-garment-types",
-    name: "manage-garment-types",
+    path: "/garment-types",
+    name: "garment-types",
     component: ManageGarmentTypes,
-    beforeEnter: multiguard([authGuard, globalAdminGuard])
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
   }
 ];
