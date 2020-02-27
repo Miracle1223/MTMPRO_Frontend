@@ -5,6 +5,7 @@ import Forms from "../views/store/Forms.vue";
 
 import { storeAdminGuard } from "../auth/storeAdminGuard.js";
 import { authGuard } from "../auth/authGuard";
+import { nullStoreGuard } from "../auth/nullStoreGuard";
 
 import { multiguard } from "../auth/multiguard";
 export const storeRoutes = [
@@ -12,25 +13,25 @@ export const storeRoutes = [
     path: "/store-dashboard",
     name: "store-dashboard",
     component: Dashboard,
-    beforeEnter: multiguard([authGuard, storeAdminGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
   {
     path: "/customers",
     name: "customers",
     component: Customers,
-    beforeEnter: multiguard([authGuard, storeAdminGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
   {
     path: "/orders",
     name: "orders",
     component: Orders,
-    beforeEnter: multiguard([authGuard, storeAdminGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
   {
     path: "/manage-forms",
     name: "manage-forms",
     component: Forms,
-    beforeEnter: multiguard([authGuard, storeAdminGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   }
 
   //   {
