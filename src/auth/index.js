@@ -2,6 +2,9 @@ import Vue from "vue";
 import createAuth0Client from "@auth0/auth0-spa-js";
 import jwtDecode from "jwt-decode";
 
+import { mapActions } from "vuex";
+
+import store from "../store";
 /** Define a default action to perform after authentication */
 const DEFAULT_REDIRECT_CALLBACK = () => {
   window.history.replaceState({}, document.title, window.location.pathname);
@@ -22,6 +25,7 @@ export const useAuth0 = ({
 
   // The 'instance' is simply a Vue object
   instance = new Vue({
+    store,
     data() {
       return {
         authLoading: true,
@@ -35,6 +39,8 @@ export const useAuth0 = ({
       };
     },
     methods: {
+      ...mapActions(["setStoreId"]),
+
       /** Authenticates the user using a popup window */
       async loginWithPopup(o) {
         this.popupOpen = true;
@@ -126,14 +132,29 @@ export const useAuth0 = ({
     },
     computed: {
       isGlobalAdmin() {
+        if (!this.accessTokenClaims) {
+          return false;
+        }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproGlobalAdmin");
       },
       isStoreAdmin() {
+        if (!this.accessTokenClaims) {
+          return false;
+        }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproStoreAdmin");
+      }
+    },
+    watch: {
+      isStoreAdmin(val) {
+        if (val) {
+          this.setStoreId(
+            this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/storeId`]
+          );
+        }
       }
     }
   });
