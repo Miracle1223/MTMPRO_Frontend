@@ -59,7 +59,7 @@ const localRoutes = [
   }
 ];
 
-const routes = localRoutes.concat(globalRoutes).concat(storeRoutes);
+const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
 
 const router = new VueRouter({
   mode: "history",

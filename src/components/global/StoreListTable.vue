@@ -85,7 +85,7 @@ export default {
     },
     navToStore(store) {
       this.setStoreId(store.id);
-      this.$router.push("store-dashboard");
+      this.$router.push("customers");
     }
   }
 };

@@ -1,5 +1,6 @@
 import Dashboard from "../views/store/Dashboard.vue";
 import Customers from "../views/store/Customers.vue";
+import CustomerDetail from "../views/store/CustomerDetail.vue";
 import Orders from "../views/store/Orders.vue";
 import Forms from "../views/store/Forms.vue";
 
@@ -19,6 +20,13 @@ export const storeRoutes = [
     path: "/customers",
     name: "customers",
     component: Customers,
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+  },
+  {
+    path: "/customers/:id",
+    name: "customer-detail",
+    component: CustomerDetail,
+    props: true,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
   {

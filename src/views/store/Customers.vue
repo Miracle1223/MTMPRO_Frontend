@@ -1,17 +1,27 @@
 <template>
   <v-container>
     <v-row>
-      <v-expansion-panels accordion multiple>
+      <v-expansion-panels accordion multiple hover>
         <template v-for="cust in customers">
           <v-expansion-panel :key="cust.id">
             <v-expansion-panel-header v-slot="{ open }">
               <v-row no-gutters>
-                <v-col cols="4"
-                  >{{ cust.firstName }} {{ cust.middleName }}
+                <v-col cols="4" class="d-flex align-center title"
+                  >{{ cust.firstName }}
+                  {{ cust.middleName }}
                   {{ cust.lastName }}</v-col
                 >
                 <v-col cols="8" class="text--secondary">
                   <v-fade-transition leave-absolute>
+                    <v-row no-gutters>
+                      <v-btn
+                        :to="'/customers/' + cust.id"
+                        small
+                        depressed
+                        color="primary"
+                        >View</v-btn
+                      >
+                    </v-row>
                     <span v-if="open"></span>
                     <!-- <v-row
                       v-else
@@ -25,8 +35,22 @@
               </v-row>
             </v-expansion-panel-header>
             <v-expansion-panel-content>
-              <v-row justify="space-around" no-gutters>
-                content
+              <v-row>
+                <v-col cols="4">
+                  <v-card flat outlined>
+                    <div class="d-flex">
+                      <v-icon size="50" dark color="grey" class="ml-3"
+                        >mdi-account-box-outline</v-icon
+                      >
+                      <div>
+                        <v-card-title>Customer Info</v-card-title>
+                        <v-card-subtitle>
+                          Phone: {{ cust.phonePrimary }}
+                        </v-card-subtitle>
+                      </div>
+                    </div>
+                  </v-card>
+                </v-col>
               </v-row>
             </v-expansion-panel-content>
           </v-expansion-panel>
@@ -40,12 +64,14 @@
 import { mapGetters, mapActions } from "vuex";
 export default {
   async created() {
-    this.setLoading(true);
-    const resp = await this.$http.get(`/customers?storeId=${this.storeId}`);
+    const vm = this;
+    vm.setLoading(true);
+    const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
     if (resp.status === 200) {
-      this.customers = resp.data;
+      vm.customers = resp.data;
     }
-    this.setLoading(false);
+
+    vm.setLoading(false);
   },
   data() {
     return {
