@@ -1,61 +1,81 @@
 <template>
   <v-container>
     <v-row>
-      <v-expansion-panels accordion multiple hover>
-        <template v-for="cust in customers">
-          <v-expansion-panel :key="cust.id">
-            <v-expansion-panel-header v-slot="{ open }">
-              <v-row no-gutters>
-                <v-col cols="4" class="d-flex align-center title"
-                  >{{ cust.firstName }}
-                  {{ cust.middleName }}
-                  {{ cust.lastName }}</v-col
-                >
-                <v-col cols="8" class="text--secondary">
-                  <v-fade-transition leave-absolute>
-                    <v-row no-gutters>
-                      <v-btn
-                        :to="'/customers/' + cust.id"
-                        small
-                        depressed
-                        color="primary"
-                        >View</v-btn
-                      >
-                    </v-row>
-                    <span v-if="open"></span>
-                    <!-- <v-row
+      <v-card width="100%">
+        <div class="d-flex justify-space-between align-center pr-4">
+          <v-card-title>Customers</v-card-title>
+          <div>
+            <v-text-field
+              v-model="search"
+              label="Search"
+              hide-details
+              outlined
+              single-line
+              dense
+            ></v-text-field>
+          </div>
+          <v-btn color="primary">Create</v-btn>
+        </div>
+
+        <v-divider></v-divider>
+        <v-expansion-panels accordion multiple hover flat>
+          <template v-for="cust in filteredCustomers">
+            <v-expansion-panel :key="cust.id">
+              <v-expansion-panel-header v-slot="{ open }">
+                <v-row no-gutters>
+                  <v-col cols="4" class="d-flex align-center subtitle-2"
+                    >{{ cust.firstName }}
+                    {{ cust.middleName }}
+                    {{ cust.lastName }}</v-col
+                  >
+                  <v-col cols="8" class="text--secondary">
+                    <v-fade-transition leave-absolute>
+                      <div>
+                        <v-row no-gutters>
+                          <v-btn
+                            :to="'/customers/' + cust.id"
+                            small
+                            depressed
+                            color="primary"
+                            >View</v-btn
+                          >
+                        </v-row>
+                        <span v-if="open"></span>
+                        <!-- <v-row
                       v-else
                       no-gutters
                       style="width: 100%"
                     >
                       <v-col cols="6">Num Orders 0</v-col>
                     </v-row> -->
-                  </v-fade-transition>
-                </v-col>
-              </v-row>
-            </v-expansion-panel-header>
-            <v-expansion-panel-content>
-              <v-row>
-                <v-col cols="4">
-                  <v-card flat outlined>
-                    <div class="d-flex">
-                      <v-icon size="50" dark color="grey" class="ml-3"
-                        >mdi-account-box-outline</v-icon
-                      >
-                      <div>
-                        <v-card-title>Customer Info</v-card-title>
-                        <v-card-subtitle>
-                          Phone: {{ cust.phonePrimary }}
-                        </v-card-subtitle>
                       </div>
-                    </div>
-                  </v-card>
-                </v-col>
-              </v-row>
-            </v-expansion-panel-content>
-          </v-expansion-panel>
-        </template>
-      </v-expansion-panels>
+                    </v-fade-transition>
+                  </v-col>
+                </v-row>
+              </v-expansion-panel-header>
+              <v-expansion-panel-content>
+                <v-row>
+                  <v-col cols="4">
+                    <v-card flat outlined>
+                      <div class="d-flex">
+                        <v-icon size="50" dark color="grey" class="ml-3"
+                          >mdi-account-box-outline</v-icon
+                        >
+                        <div>
+                          <v-card-title>Customer Info</v-card-title>
+                          <v-card-subtitle>
+                            Phone: {{ cust.phonePrimary }}
+                          </v-card-subtitle>
+                        </div>
+                      </div>
+                    </v-card>
+                  </v-col>
+                </v-row>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </template>
+        </v-expansion-panels>
+      </v-card>
     </v-row>
   </v-container>
 </template>
@@ -75,11 +95,25 @@ export default {
   },
   data() {
     return {
-      customers: []
+      customers: [],
+      search: ""
     };
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
+    filteredCustomers() {
+      const vm = this;
+      if (vm.search === "") {
+        return this.customers;
+      }
+      const lowerSearch = vm.search.toLowerCase();
+      return this.customers.filter(cust => {
+        return (
+          cust.firstName.toLowerCase().includes(lowerSearch) ||
+          cust.lastName.toLowerCase().includes(lowerSearch)
+        );
+      });
+    }
   },
   methods: {
     ...mapActions(["setLoading"]),
