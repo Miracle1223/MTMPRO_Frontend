@@ -31,15 +31,6 @@
                   <v-col cols="8" class="text--secondary">
                     <v-fade-transition leave-absolute>
                       <div>
-                        <v-row no-gutters>
-                          <v-btn
-                            :to="'/customers/' + cust.id"
-                            small
-                            depressed
-                            color="primary"
-                            >View</v-btn
-                          >
-                        </v-row>
                         <span v-if="open"></span>
                         <!-- <v-row
                       v-else
@@ -70,6 +61,23 @@
                       </div>
                     </v-card>
                   </v-col>
+                  <v-col cols="auto">
+                    <v-btn
+                      :to="'/customers/' + cust.id"
+                      color="primary"
+                      x-large
+                      right
+                      height="100%"
+                      >Manage</v-btn
+                    >
+                  </v-col>
+                  <!-- <v-col cols='auto'>
+                    <v-card color='primary' dark height='100%'>
+                      <v-card-title>
+                        Manage Customer
+                      </v-card-title>
+                    </v-card>
+                  </v-col> -->
                 </v-row>
               </v-expansion-panel-content>
             </v-expansion-panel>
