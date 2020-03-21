@@ -83,16 +83,9 @@
               'w-20': $vuetify.breakpoint.mdAndUp,
               'w-30': $vuetify.breakpoint.smAndDown
             }"
+            :loading="savingManufacturer"
           >
-            <template v-if="!savingManufacturer">
-              Submit
-            </template>
-            <v-progress-circular
-              v-if="savingManufacturer"
-              indeterminate
-              color="primary"
-              size="20"
-            ></v-progress-circular>
+            Submit
           </v-btn>
         </v-card-actions>
       </v-card-text>
@@ -188,6 +181,7 @@ export default {
 
         vm.snackbar = true;
         vm.savingManufacturer = false;
+        vm.dialog = false;
       }
     },
     async saveManufacturer() {
@@ -232,6 +226,7 @@ export default {
 
         vm.snackbar = true;
         vm.savingManufacturer = false;
+        vm.dialog = false;
       }
     }
   },
