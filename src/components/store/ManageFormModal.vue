@@ -1,0 +1,223 @@
+<template>
+  <stepper-modal
+    ref="modal"
+    v-slot:modal-content="slotProps"
+    :steps="steps"
+    @save="save"
+  >
+    <v-overlay absolute="" :value="!isReady" color="white">
+      <v-progress-circular
+        indeterminate
+        size="64"
+        color="primary"
+      ></v-progress-circular>
+    </v-overlay>
+    <template v-if="slotProps.currentStep === 0 && isReady">
+      <manage-fields-card
+        :fields.sync="measurementFields"
+        :newFieldObject="newMsmntFieldObject"
+        @fieldToggled="toggleField"
+      ></manage-fields-card>
+
+      <selected-fields-card
+        :fields="activeMeasurementFields"
+        @fieldToggled="toggleField"
+      ></selected-fields-card>
+    </template>
+    <template v-if="slotProps.currentStep === 1 && isReady">
+      <manage-fields-card
+        :fields.sync="designOptionFields"
+        :newFieldObject="newDesignFieldObject"
+        @fieldToggled="toggleField"
+      ></manage-fields-card>
+
+      <selected-fields-card
+        :fields="activeDesignOptionFields"
+        @fieldToggled="toggleField"
+      ></selected-fields-card>
+    </template>
+  </stepper-modal>
+</template>
+
+<script>
+import StepperModal from "@/components/manage-fields/StepperModal.vue";
+import ManageFieldsCard from "@/components/manage-fields/ManageFieldsCard.vue";
+import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
+import { isNotNullish } from "@/utils/utils.js";
+export default {
+  components: {
+    StepperModal,
+    ManageFieldsCard,
+    SelectedFieldsCard
+  },
+  data() {
+    return {
+      garmentTypeId: null,
+      garmentTypeTemplateId: null,
+      newMsmntFieldObject: null,
+      newDesignFieldObject: null,
+      steps: [
+        {
+          name: "Measurements"
+        },
+        {
+          name: "Design"
+        }
+      ],
+      measurementFields: null,
+      designOptionFields: null,
+      activeMeasurementFields: null,
+      activeDesignOptionFields: null,
+      isLoading: false
+    };
+  },
+  computed: {
+    isReady() {
+      return (
+        !this.isLoading &&
+        isNotNullish(this.garmentTypeId) &&
+        isNotNullish(this.garmentTypeTemplateId) &&
+        this.newMsmntFieldObject &&
+        this.measurementFields &&
+        this.designOptionFields &&
+        this.activeMeasurementFields &&
+        this.activeDesignOptionFields
+      );
+    }
+  },
+  methods: {
+    async open(gt) {
+      const vm = this;
+      vm.isLoading = true;
+      vm.$refs.modal.open();
+      vm.garmentTypeId = gt.id;
+      vm.garmentTypeTemplateId = gt.templates[0].id;
+
+      vm.newMsmntFieldObject = {
+        name: "Field Name",
+        inputType: null,
+        options: [],
+        isGlobal: true,
+        type: "MEASUREMENT",
+        parentGarmentTypeId: this.garmentTypeId
+      };
+      vm.newDesignFieldObject = {
+        name: "Field Name",
+        inputType: null,
+        options: [],
+        isGlobal: true,
+        type: "DESIGN_OPTION",
+        parentGarmentTypeId: this.garmentTypeId
+      };
+
+      const gtReq = await vm.$http.get(
+        `/field?parentGarmentTypeId=${vm.garmentTypeId}`
+      );
+      const gtFields = gtReq.data;
+      const gttReq = await vm.$http.get(
+        `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
+      );
+      const gttFields = gttReq.data;
+
+      const gttFieldIds = gttFields.map(f => f.fieldId);
+      gtFields.forEach(f => {
+        if (gttFieldIds.includes(f.id)) {
+          vm.$set(f, "isSelected", true);
+          vm.$set(
+            f,
+            "displayOrder",
+            gttFields.find(field => field.fieldId === f.id).displayOrder
+          );
+        } else {
+          vm.$set(f, "isSelected", false);
+        }
+      });
+      const measurementFields = gtFields.filter(f => f.type === "MEASUREMENT");
+      const designOptionFields = gtFields.filter(
+        f => f.type === "DESIGN_OPTION"
+      );
+
+      this.measurementFields = measurementFields;
+      this.designOptionFields = designOptionFields;
+
+      this.activeMeasurementFields = this.measurementFields
+        .filter(f => f.isSelected)
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+      this.activeDesignOptionFields = this.designOptionFields
+        .filter(f => f.isSelected)
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+
+      this.isLoading = false;
+      // get selected fields, set fields and selected arrays as props to modals
+    },
+    toggleField(field) {
+      field.isSelected = !field.isSelected;
+      if (field.type === "MEASUREMENT") {
+        if (field.isSelected) {
+          this.activeMeasurementFields.push(field);
+        } else {
+          const index = this.activeMeasurementFields.findIndex(
+            f => f.id === field.id
+          );
+          this.activeMeasurementFields.splice(index, 1);
+        }
+      } else if (field.type === "DESIGN_OPTION") {
+        if (field.isSelected) {
+          this.activeDesignOptionFields.push(field);
+        } else {
+          const index = this.activeDesignOptionFields.findIndex(
+            f => f.id === field.id
+          );
+          this.activeDesignOptionFields.splice(index, 1);
+        }
+      }
+    },
+    async save() {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      };
+      const msmntGttToFields = vm.activeMeasurementFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = i + 1;
+        return obj;
+      });
+      const designGttToFields = vm.activeDesignOptionFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = i + 1;
+        return obj;
+      });
+
+      const gttToFields = msmntGttToFields.concat(designGttToFields);
+      const gttfReq = await vm.$http.put(
+        "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
+        {
+          fields: gttToFields
+        },
+        options
+      );
+      if (gttfReq.status === 200) {
+        const obj = {
+          message: "Default form updated!",
+          color: "success"
+        };
+
+        vm.$root.openSnackbar(obj);
+        vm.$refs.modal.close();
+      } else {
+        const obj = {
+          message: gttfReq.statusText,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss"></style>
