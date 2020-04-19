@@ -78,7 +78,6 @@
           <v-btn
             color="success"
             @click="editing ? saveManufacturer() : createManufacturer()"
-            :disabled="savingManufacturer"
             :class="{
               'w-20': $vuetify.breakpoint.mdAndUp,
               'w-30': $vuetify.breakpoint.smAndDown
@@ -89,9 +88,6 @@
           </v-btn>
         </v-card-actions>
       </v-card-text>
-      <v-snackbar v-model="snackbar" :timeout="timeout" :color="snackbarColor">
-        {{ saveStatus }}
-      </v-snackbar>
     </v-card>
   </v-dialog>
 </template>
@@ -118,17 +114,20 @@ export default {
 
       editing: false,
 
-      savingManufacturer: false,
-      snackbar: false,
-      snackbarColor: null,
-      timeout: 4000,
-      saveStatus: ""
+      savingManufacturer: false
     };
   },
   async created() {
-    const resp = await this.$http.get("/stores");
-    if (resp.status === 200) {
+    const vm = this;
+    try {
+      const resp = await vm.$http.get("/stores");
       this.stores = resp.data;
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      vm.$root.openSnackbar(obj);
     }
   },
   methods: {
@@ -155,34 +154,32 @@ export default {
             "Content-Type": "multipart/form-data"
           }
         };
+        const formData = new FormData();
+        formData.append("image", vm.form.image);
+        formData.append("name", vm.form.name);
+        formData.append("isGlobal", vm.form.isGlobal);
+        formData.append("storeId", vm.form.storeId);
         try {
-          const formData = new FormData();
-          formData.append("image", vm.form.image);
-          formData.append("name", vm.form.name);
-          formData.append("isGlobal", vm.form.isGlobal);
-          formData.append("storeId", vm.form.storeId);
           const resp = await vm.$http.post("/manufacturers", formData, options);
 
-          if (resp.status === 201) {
-            vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
-            vm.saveStatus = "Manufacturer created";
-            vm.$refs.form.resetValidation();
-            this.form = Object.assign({}, defaultForm);
-            this.$emit("newManufacturerCreated", resp.data);
-          }
-          // wont ever happen ?
-          else {
-            vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-            vm.saveStatus = resp.statusText;
-          }
-        } catch (err) {
-          vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-          vm.saveStatus = err;
+          const obj = {
+            message: "Manufacturer created!",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.form.resetValidation();
+          this.form = Object.assign({}, defaultForm);
+          this.$emit("newManufacturerCreated", resp.data);
+          vm.dialog = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
         }
 
-        vm.snackbar = true;
         vm.savingManufacturer = false;
-        vm.dialog = false;
       }
     },
     async saveManufacturer() {
@@ -207,27 +204,19 @@ export default {
             options
           );
 
-          if (resp.status === 200) {
-            vm.snackbarColor = vm.$vuetify.theme.themes.light.success;
-            vm.saveStatus = "Manufacturer updated";
-            vm.$refs.form.resetValidation();
-            this.form = Object.assign({}, defaultForm);
-            this.$emit("manufacturerUpdated", resp.data);
-            this.editing = false;
-          }
-          // wont ever happen ?
-          else {
-            vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-            vm.saveStatus = resp.statusText;
-          }
-        } catch (err) {
-          vm.snackbarColor = vm.$vuetify.theme.themes.light.error;
-          vm.saveStatus = err;
+          vm.$refs.form.resetValidation();
+          vm.form = Object.assign({}, defaultForm);
+          vm.$emit("manufacturerUpdated", resp.data);
+          vm.editing = false;
+          vm.dialog = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
         }
-
-        vm.snackbar = true;
         vm.savingManufacturer = false;
-        vm.dialog = false;
       }
     }
   },

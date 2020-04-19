@@ -249,27 +249,14 @@ export default {
             vm.field,
             options
           );
-          if (resp.status === 200) {
-            vm.snackbarColor = this.$vuetify.theme.themes.light.success;
-            vm.createStatus = "saved";
-            // alert("saved");
-            const obj = {
-              message: "Field updated!",
-              color: "success"
-            };
-            vm.$root.openSnackbar(obj);
-          }
-          // wont ever happen ?
-          else {
-            const obj = {
-              message: resp.statusText,
-              color: "error"
-            };
-            vm.$root.openSnackbar(obj);
-          }
-        } catch (err) {
           const obj = {
-            message: err,
+            message: "Field updated!",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -281,25 +268,15 @@ export default {
         });
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
-          if (resp.status === 201) {
-            const obj = {
-              message: "Field created!",
-              color: "success"
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$emit("fieldCreated", resp.data);
-          }
-          // wont ever happen ?
-          else {
-            const obj = {
-              message: resp.statusText,
-              color: "error"
-            };
-            vm.$root.openSnackbar(obj);
-          }
-        } catch (err) {
           const obj = {
-            message: err,
+            message: "Field created!",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$emit("fieldCreated", resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

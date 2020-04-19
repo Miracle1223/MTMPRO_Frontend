@@ -105,12 +105,17 @@ export default {
   async created() {
     const vm = this;
     vm.setLoading(true);
-    const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
-    if (resp.status === 200) {
+    try {
+      const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
       vm.customers = resp.data;
+      vm.setLoading(false);
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      vm.$root.openSnackbar(obj);
     }
-
-    vm.setLoading(false);
   },
   data() {
     return {

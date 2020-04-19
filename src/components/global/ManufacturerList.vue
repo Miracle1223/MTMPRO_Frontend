@@ -84,9 +84,16 @@ export default {
     };
   },
   async created() {
-    const resp = await this.$http.get("/manufacturers");
-    if (resp.status === 200) {
+    const vm = this;
+    try {
+      const resp = await vm.$http.get("/manufacturers");
       this.manufacturers = resp.data;
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      vm.$root.openSnackbar(obj);
     }
   },
   methods: {

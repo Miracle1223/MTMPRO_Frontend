@@ -73,9 +73,16 @@ export default {
     };
   },
   async created() {
-    const resp = await this.$http.get("/stores");
-    if (resp.status === 200) {
-      this.stores = resp.data;
+    const vm = this;
+    try {
+      const resp = await vm.$http.get("/stores");
+      vm.stores = resp.data;
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      vm.$root.openSnackbar(obj);
     }
   },
   methods: {

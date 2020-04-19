@@ -21,9 +21,15 @@ export default {
   },
   async created() {
     const vm = this;
-    const resp = await vm.$http.get(`/stores/${vm.id}`);
-    if (resp.status === 200) {
+    try {
+      const resp = await vm.$http.get(`/stores/${vm.id}`);
       vm.store = resp.data;
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      vm.$root.openSnackbar(obj);
     }
   }
 };

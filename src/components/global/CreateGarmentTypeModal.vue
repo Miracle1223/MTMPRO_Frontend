@@ -118,30 +118,20 @@ export default {
           formData.append("name", vm.form.name);
           formData.append("image", vm.form.image);
           const resp = await vm.$http.post("/garment-types", formData, options);
-
-          if (resp.status === 201) {
-            const obj = {
-              message: "Store created!",
-              color: "success"
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-          }
-          // wont ever happen ?
-          else {
-            const obj = {
-              message: resp.statusText,
-              color: "error"
-            };
-          }
-        } catch (err) {
           const obj = {
-            message: err,
+            message: "Store created!",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+
+          vm.$refs.form.reset();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"
           };
+          vm.$root.openSnackbar(obj);
         }
-
-        vm.snackbar = true;
         vm.creatingGarmentType = false;
       }
     }

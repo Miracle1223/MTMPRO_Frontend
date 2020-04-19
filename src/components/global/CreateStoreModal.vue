@@ -123,27 +123,17 @@ export default {
         };
         try {
           const resp = await vm.$http.post("/stores", vm.form, options);
-          if (resp.status === 201) {
-            const obj = {
-              message: "Store created!",
-              color: "success"
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            vm.$emit("storeCreated", resp.data);
-          }
-          // wont ever happen ?
-          else {
-            const obj = {
-              message: resp.statusText,
-              color: "error"
-            };
-            vm.$root.openSnackbar(obj);
-          }
-        } catch (err) {
           const obj = {
-            message: err,
+            message: "Store created!",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.form.reset();
+          vm.isOpen = false;
+          vm.$emit("storeCreated", resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

@@ -1,6 +1,6 @@
 <template>
   <v-row justify="center">
-    <v-dialog v-model="dialog" persistent max-width="800px" scrollable>
+    <v-dialog v-model="isOpen" persistent max-width="800px" scrollable>
       <v-card>
         <v-card-title class="primary-card-title">
           <span class="headline"
@@ -115,7 +115,7 @@
           </v-form>
         </v-card-text>
         <modal-buttons
-          @cancel="dialog = false"
+          @cancel="isOpen = false"
           @save="saveCustomer"
           :saveText="editing ? 'Save' : 'Create'"
           :loading="saving"
@@ -151,13 +151,13 @@ export default {
     ModalButtons
   },
   data: () => ({
-    dialog: false,
     rules: formInputRules,
     states: stateAbbrs,
     editing: false,
     valid: true,
     form: Object.assign({}, defaultForm),
-    saving: false
+    saving: false,
+    isOpen: false
   }),
   computed: {
     ...mapGetters(["storeId"])
@@ -169,10 +169,10 @@ export default {
         vm.editing = true;
         vm.form = cust;
       }
-      this.dialog = true;
+      this.isOpen = true;
     },
     resetForm() {
-      this.dialog = false;
+      this.isOpen = false;
       this.$refs.form.reset();
     },
 
@@ -187,62 +187,49 @@ export default {
           }
         };
         vm.form.storeId = vm.storeId;
-        try {
-          if (vm.editing) {
+        if (vm.editing) {
+          try {
             const resp = await vm.$http.put(
               "/customers/" + vm.form.id,
               vm.form,
               options
             );
-            if (resp.status === 200) {
-              const obj = {
-                message: "Customer saved",
-                color: "success"
-              };
-              vm.$root.openSnackbar(obj);
-              vm.$refs.form.reset();
-              vm.isOpen = false;
-              vm.$emit("customerSaved", resp.data);
-            }
-            // wont ever happen ?
-            else {
-              const obj = {
-                message: resp.statusText,
-                color: "error"
-              };
-              vm.$root.openSnackbar(obj);
-            }
-          } else {
-            const resp = await vm.$http.post("/customers", vm.form, options);
-            if (resp.status === 201) {
-              const obj = {
-                message: "Customer created!",
-                color: "success"
-              };
-              vm.$root.openSnackbar(obj);
-              vm.$refs.form.reset();
-              vm.isOpen = false;
-              vm.$emit("customerCreated", resp.data);
-            }
-            // wont ever happen ?
-            else {
-              const obj = {
-                message: resp.statusText,
-                color: "error"
-              };
-              vm.$root.openSnackbar(obj);
-            }
+            const obj = {
+              message: "Customer saved",
+              color: "success"
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            vm.$emit("customerSaved", resp.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.status}: ${error.response.statusText}`,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
           }
-        } catch (err) {
-          const obj = {
-            message: err,
-            color: "error"
-          };
-          vm.$root.openSnackbar(obj);
+        } else {
+          try {
+            const resp = await vm.$http.post("/customers", vm.form, options);
+            const obj = {
+              message: "Customer created!",
+              color: "success"
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            vm.$emit("customerCreated", resp.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.status}: ${error.response.statusText}`,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+          }
         }
-        vm.saving = false;
-        vm.dialog = fale;
       }
+      vm.saving = false;
     }
   }
 };

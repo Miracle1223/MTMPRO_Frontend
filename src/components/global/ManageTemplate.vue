@@ -110,45 +110,56 @@ export default {
         parentGarmentTypeId: this.garmentTypeId
       };
 
-      const gtReq = await vm.$http.get(
-        `/field?parentGarmentTypeId=${vm.garmentTypeId}`
-      );
-      const gtFields = gtReq.data;
-      const gttReq = await vm.$http.get(
-        `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
-      );
-      const gttFields = gttReq.data;
+      try {
+        const gtReq = await vm.$http.get(
+          `/field?parentGarmentTypeId=${vm.garmentTypeId}`
+        );
+        const gtFields = gtReq.data;
 
-      const gttFieldIds = gttFields.map(f => f.fieldId);
-      gtFields.forEach(f => {
-        if (gttFieldIds.includes(f.id)) {
-          vm.$set(f, "isSelected", true);
-          vm.$set(
-            f,
-            "displayOrder",
-            gttFields.find(field => field.fieldId === f.id).displayOrder
-          );
-        } else {
-          vm.$set(f, "isSelected", false);
-        }
-      });
-      const measurementFields = gtFields.filter(f => f.type === "MEASUREMENT");
-      const designOptionFields = gtFields.filter(
-        f => f.type === "DESIGN_OPTION"
-      );
+        const gttReq = await vm.$http.get(
+          `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
+        );
+        const gttFields = gttReq.data;
 
-      this.measurementFields = measurementFields;
-      this.designOptionFields = designOptionFields;
+        const gttFieldIds = gttFields.map(f => f.fieldId);
+        gtFields.forEach(f => {
+          if (gttFieldIds.includes(f.id)) {
+            vm.$set(f, "isSelected", true);
+            vm.$set(
+              f,
+              "displayOrder",
+              gttFields.find(field => field.fieldId === f.id).displayOrder
+            );
+          } else {
+            vm.$set(f, "isSelected", false);
+          }
+        });
+        const measurementFields = gtFields.filter(
+          f => f.type === "MEASUREMENT"
+        );
+        const designOptionFields = gtFields.filter(
+          f => f.type === "DESIGN_OPTION"
+        );
 
-      this.activeMeasurementFields = this.measurementFields
-        .filter(f => f.isSelected)
-        .sort((a, b) => a.displayOrder - b.displayOrder);
-      this.activeDesignOptionFields = this.designOptionFields
-        .filter(f => f.isSelected)
-        .sort((a, b) => a.displayOrder - b.displayOrder);
+        this.measurementFields = measurementFields;
+        this.designOptionFields = designOptionFields;
 
-      this.isLoading = false;
-      // get selected fields, set fields and selected arrays as props to modals
+        this.activeMeasurementFields = this.measurementFields
+          .filter(f => f.isSelected)
+          .sort((a, b) => a.displayOrder - b.displayOrder);
+        this.activeDesignOptionFields = this.designOptionFields
+          .filter(f => f.isSelected)
+          .sort((a, b) => a.displayOrder - b.displayOrder);
+
+        this.isLoading = false;
+        // get selected fields, set fields and selected arrays as props to modals
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     toggleField(field) {
       field.isSelected = !field.isSelected;
@@ -193,14 +204,14 @@ export default {
       });
 
       const gttToFields = msmntGttToFields.concat(designGttToFields);
-      const gttfReq = await vm.$http.put(
-        "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
-        {
-          fields: gttToFields
-        },
-        options
-      );
-      if (gttfReq.status === 200) {
+      try {
+        const gttfReq = await vm.$http.put(
+          "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
+          {
+            fields: gttToFields
+          },
+          options
+        );
         const obj = {
           message: "Default form updated!",
           color: "success"
@@ -208,9 +219,9 @@ export default {
 
         vm.$root.openSnackbar(obj);
         vm.$refs.modal.close();
-      } else {
+      } catch (error) {
         const obj = {
-          message: gttfReq.statusText,
+          message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);

@@ -55,11 +55,17 @@ export default {
   },
   async created() {
     this.setLoading(true);
-    const resp = await this.$http.get("/garment-types");
-    if (resp.status === 200) {
+    try {
+      const resp = await this.$http.get("/garment-types");
       this.garmentTypes = resp.data;
+      this.setLoading(false);
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      vm.$root.openSnackbar(obj);
     }
-    this.setLoading(false);
   },
   methods: {
     ...mapActions(["setLoading"]),
