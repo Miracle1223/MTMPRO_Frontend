@@ -112,17 +112,18 @@
           </v-container>
           <small>*indicates required field</small>
         </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="error" @click="dialog = false">Close</v-btn>
-          <v-btn color="success" @click="dialog = false">Save</v-btn>
-        </v-card-actions>
+        <modal-buttons
+          @cancel="dialog = false"
+          @save="dialog = false"
+          :saveText="editing ? 'Save' : 'Create'"
+        />
       </v-card>
     </v-dialog>
   </v-row>
 </template>
 
 <script>
+import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, stateAbbrs } from "../../utils/utils";
 
 const defaultForm = Object.freeze({
@@ -140,6 +141,9 @@ const defaultForm = Object.freeze({
   storeId: null
 });
 export default {
+  components: {
+    ModalButtons
+  },
   data: () => ({
     dialog: false,
     rules: formInputRules,

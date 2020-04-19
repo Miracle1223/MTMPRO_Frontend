@@ -60,46 +60,23 @@
             </v-col>
           </v-row>
         </v-form>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="error"
-            @click="resetForm"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
-            }"
-          >
-            Cancel
-          </v-btn>
-          <v-btn
-            color="success"
-            @click="createStore"
-            :disabled="creatingStore"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
-            }"
-          >
-            <template v-if="!creatingStore">
-              Submit
-            </template>
-            <v-progress-circular
-              v-if="creatingStore"
-              indeterminate
-              color="primary"
-              size="20"
-            ></v-progress-circular>
-          </v-btn>
-        </v-card-actions>
       </v-card-text>
+      <ModalButtons
+        @cancel="resetForm"
+        @save="createStore"
+        :goodLoading="creatingStore"
+      />
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
+import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, stateAbbrs } from "@/utils/utils";
 export default {
+  components: {
+    ModalButtons
+  },
   props: {
     activator: String
   },
@@ -189,12 +166,4 @@ export default {
 }
 </style>
 
-<style scoped lang="scss">
-.w-20 {
-  width: 20%;
-}
-
-.w-30 {
-  width: 30%;
-}
-</style>
+<style scoped lang="scss"></style>
