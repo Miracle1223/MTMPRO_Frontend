@@ -15,6 +15,7 @@ const formInputRules = {
   required: val => (val || "").length > 0 || "This field is required",
   imgRequired: val => Boolean(val && val.name) || "Image required",
   phone: value => {
+    if (value === "" || !value) return true;
     const pattern = /^\D?(\d{3})\D?\D?(\d{3})\D?(\d{4})$/;
     return pattern.test(value) || "Invalid phone number";
   },
@@ -22,6 +23,11 @@ const formInputRules = {
     if (value === "" || !value) return true;
     const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     return pattern.test(value) || "Invalid e-mail.";
+  },
+  zip: value => {
+    if (value === "" || !value) return true;
+    const pattern = /^\d{5}$/;
+    return pattern.test(value) || "Invalid ZIP Code";
   }
 };
 
