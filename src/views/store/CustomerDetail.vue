@@ -20,6 +20,7 @@
 </template>
 
 <script>
+import { mapActions } from "vuex";
 export default {
   props: {
     id: {
@@ -33,9 +34,11 @@ export default {
   },
   async created() {
     const vm = this;
+    vm.setLoading(true);
     try {
       const resp = await vm.$http.get("/customers/" + vm.id);
       vm.customer = resp.data;
+      vm.setLoading(false);
     } catch (error) {
       const obj = {
         message: `${error.response.status}: ${error.response.statusText}`,
@@ -43,6 +46,9 @@ export default {
       };
       vm.$root.openSnackbar(obj);
     }
+  },
+  methods: {
+    ...mapActions(["setLoading"])
   }
 };
 </script>
