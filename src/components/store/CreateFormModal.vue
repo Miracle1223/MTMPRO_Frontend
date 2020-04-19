@@ -63,7 +63,7 @@
 <script lang="ts">
 import { mapActions, mapGetters } from "vuex";
 import Axios from "axios";
-import { isNotNullish } from "../../utils/utils";
+import { isNotNullish, formInputRules } from "../../utils/utils";
 export default {
   props: {
     activator: String
@@ -83,9 +83,7 @@ export default {
       creating: false,
       //   valid: true,
       //   form: Object.assign({}, defaultForm),
-      rules: {
-        required: val => isNotNullish(val) || "This field is required"
-      }
+      rules: formInputRules
       //   creatingGarmentType: false,
       //   snackbar: false,
       //   snackbarColor: null,

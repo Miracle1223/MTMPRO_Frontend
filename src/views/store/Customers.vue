@@ -14,8 +14,11 @@
               dense
             ></v-text-field>
           </div>
-          <v-btn color="primary">Create</v-btn>
+          <v-btn color="primary" @click="$refs.customerModal.open()"
+            >Create</v-btn
+          >
         </div>
+        <CustomerModal ref="customerModal" />
 
         <v-divider></v-divider>
         <v-expansion-panels accordion multiple hover flat>
@@ -89,8 +92,12 @@
 </template>
 
 <script>
+import CustomerModal from "@/components/store/CustomerModal";
 import { mapGetters, mapActions } from "vuex";
 export default {
+  components: {
+    CustomerModal
+  },
   async created() {
     const vm = this;
     vm.setLoading(true);

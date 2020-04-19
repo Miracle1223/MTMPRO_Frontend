@@ -97,6 +97,7 @@
 </template>
 
 <script lang="ts">
+import { formInputRules } from "../../utils/utils";
 const defaultForm = Object.freeze({
   name: "",
   image: null,
@@ -234,16 +235,8 @@ export default {
     rules() {
       const vm = this;
       return {
-        required: val => {
-          return vm.editing
-            ? true
-            : (val || "").length > 0 || "This field is required";
-        },
-        imgRequired: val => {
-          return vm.editing
-            ? true
-            : Boolean(val && val.name) || "Image required";
-        },
+        ...formInputRules,
+
         conditionallyRequired: val => {
           return vm.editing
             ? true

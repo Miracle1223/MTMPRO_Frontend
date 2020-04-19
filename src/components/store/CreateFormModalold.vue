@@ -46,6 +46,7 @@
 
 <script lang="ts">
 import { mapActions, mapGetters } from "vuex";
+import { formInputRules } from "../../utils/utils";
 export default {
   props: {
     activator: String
@@ -60,10 +61,7 @@ export default {
 
       valid: true,
       form: Object.assign({}, defaultForm),
-      rules: {
-        required: val => (val || "").length > 0 || "This field is required",
-        imgRequired: val => Boolean(val && val.name) || "Image required"
-      },
+      rules: formInputRules,
       creatingGarmentType: false,
       snackbar: false,
       snackbarColor: null,

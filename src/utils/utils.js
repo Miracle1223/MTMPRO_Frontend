@@ -11,4 +11,80 @@ const inputTypeMap = {
   BOOLEAN: "Boolean"
 };
 
-export { isNotNullish, inputTypeMap };
+const formInputRules = {
+  required: val => (val || "").length > 0 || "This field is required",
+  imgRequired: val => Boolean(val && val.name) || "Image required",
+  phone: value => {
+    const pattern = /^\D?(\d{3})\D?\D?(\d{3})\D?(\d{4})$/;
+    return pattern.test(value) || "Invalid phone number";
+  },
+  email: value => {
+    if (value === "" || !value) return true;
+    const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    return pattern.test(value) || "Invalid e-mail.";
+  }
+};
+
+const stateAbbrs = [
+  "AL",
+  "AK",
+  "AS",
+  "AZ",
+  "AR",
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "DC",
+  "FM",
+  "FL",
+  "GA",
+  "GU",
+  "HI",
+  "ID",
+  "IL",
+  "IN",
+  "IA",
+  "KS",
+  "KY",
+  "LA",
+  "ME",
+  "MH",
+  "MD",
+  "MA",
+  "MI",
+  "MN",
+  "MS",
+  "MO",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "MP",
+  "OH",
+  "OK",
+  "OR",
+  "PW",
+  "PA",
+  "PR",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VI",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY"
+];
+
+export { isNotNullish, inputTypeMap, formInputRules, stateAbbrs };
