@@ -62,10 +62,10 @@
                         <v-container fluid class="py-0">
                           <v-row dense>
                             <v-col cols="12">
-                              Phone: {{ cust.phonePrimary | emptify }}
+                              <b>Phone:</b> {{ cust.phonePrimary | emptify }}
                             </v-col>
                             <v-col cols="12">
-                              Email: {{ cust.email | emptify }}
+                              <b>Email:</b> {{ cust.email | emptify }}
                             </v-col>
                           </v-row>
                         </v-container>

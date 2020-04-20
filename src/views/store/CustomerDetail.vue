@@ -17,16 +17,19 @@
             <v-container fluid>
               <v-row dense>
                 <v-col cols="12" md="4">
-                  Primary Phone: {{ customer.phonePrimary | emptify }}
+                  <b>Primary Phone:</b> {{ customer.phonePrimary | emptify }}
                 </v-col>
                 <v-col cols="12" md="4">
-                  Secondary Phone: {{ customer.phoneSecondary | emptify }}
+                  <b>Secondary Phone:</b>
+                  {{ customer.phoneSecondary | emptify }}
                 </v-col>
                 <v-col cols="12" md="4">
-                  Email: {{ customer.email | emptify }}
+                  <b>Email:</b> {{ customer.email | emptify }}
                 </v-col>
-                <v-col cols="12"> Address: {{ address }} </v-col>
-                <v-col cols="12"> Notes: {{ customer.notes | emptify }} </v-col>
+                <v-col cols="12"> <b>Address:</b> {{ address }} </v-col>
+                <v-col cols="12">
+                  <b>Notes:</b> {{ customer.notes | emptify }}
+                </v-col>
               </v-row>
             </v-container>
           </v-card-text>
