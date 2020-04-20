@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts">
-import CreateStoreModal from "@/components/global/CreateStoreModal.vue";
+import CreateStoreModal from "./CreateStoreModal.vue";
 import { mapActions } from "vuex";
 export default {
   components: {

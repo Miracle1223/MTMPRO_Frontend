@@ -39,9 +39,9 @@
 </template>
 
 <script>
-import IconCard from "@/components/IconCard.vue";
-import CreateGarmentTypeModal from "@/components/global/CreateGarmentTypeModal";
-import ManageTemplate from "@/components/global/ManageTemplate.vue";
+import IconCard from "@/components/utility/IconCard.vue";
+import CreateGarmentTypeModal from "@/components/global/garmentTypes/CreateGarmentTypeModal";
+import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
 import { mapActions } from "vuex";
 export default {
   components: {
