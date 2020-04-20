@@ -41,7 +41,7 @@
 import CustomerModal from "@/components/store/CustomerModal";
 
 import { mapActions } from "vuex";
-import { isNotNullish, isNullish } from "../../utils/utils";
+import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
   components: {
     CustomerModal
@@ -95,11 +95,7 @@ export default {
       this.customer = cust;
     }
   },
-  filters: {
-    emptify(v) {
-      return isNotNullish(v) ? v : "--";
-    }
-  }
+  filters
 };
 </script>
 

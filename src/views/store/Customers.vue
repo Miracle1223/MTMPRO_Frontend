@@ -52,17 +52,24 @@
                 <v-row>
                   <v-col cols="4">
                     <v-card flat outlined>
-                      <div class="d-flex">
-                        <v-icon size="50" dark color="grey" class="ml-3"
+                      <v-card-title>
+                        <v-icon size="50" dark color="grey"
                           >mdi-account-box-outline</v-icon
                         >
-                        <div>
-                          <v-card-title>Customer Info</v-card-title>
-                          <v-card-subtitle>
-                            Phone: {{ cust.phonePrimary }}
-                          </v-card-subtitle>
-                        </div>
-                      </div>
+                        Customer Info</v-card-title
+                      >
+                      <v-card-text>
+                        <v-container fluid class="py-0">
+                          <v-row dense>
+                            <v-col cols="12">
+                              Phone: {{ cust.phonePrimary | emptify }}
+                            </v-col>
+                            <v-col cols="12">
+                              Email: {{ cust.email | emptify }}
+                            </v-col>
+                          </v-row>
+                        </v-container>
+                      </v-card-text>
                     </v-card>
                   </v-col>
                   <v-col cols="auto">
@@ -95,6 +102,8 @@
 <script>
 import CustomerModal from "@/components/store/CustomerModal";
 import { mapGetters, mapActions } from "vuex";
+import { filters } from "../../utils/utils";
+
 export default {
   components: {
     CustomerModal
@@ -148,7 +157,8 @@ export default {
     //   const i = this.customers.indexOf(c => (c.id = cust.id));
     //   this.customers[i] = cust;
     // }
-  }
+  },
+  filters
 };
 </script>
 

@@ -34,6 +34,12 @@ const formInputRules = {
   }
 };
 
+const filters = {
+  emptify(v) {
+    return isNotNullish(v) ? v : "--";
+  }
+};
+
 const stateAbbrs = [
   "AL",
   "AK",
@@ -96,4 +102,11 @@ const stateAbbrs = [
   "WY"
 ];
 
-export { isNotNullish, isNullish, inputTypeMap, formInputRules, stateAbbrs };
+export {
+  isNotNullish,
+  isNullish,
+  inputTypeMap,
+  formInputRules,
+  filters,
+  stateAbbrs
+};
