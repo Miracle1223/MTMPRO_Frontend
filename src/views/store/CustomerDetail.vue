@@ -1,26 +1,42 @@
 <template>
   <v-container>
     <v-row>
-      {{ id }}
-      <v-card flat outlined>
-        <div class="d-flex">
-          <v-icon size="50" dark color="grey" class="ml-3"
-            >mdi-account-box-outline</v-icon
-          >
-          <div>
-            <v-card-title>Customer Info</v-card-title>
-            <v-card-subtitle>
-              Phone: {{ customer.phonePrimary }}
-            </v-card-subtitle>
-          </div>
-        </div>
-      </v-card>
+      <v-col>
+        <v-card flat outlined width="100%">
+          <v-card-title>
+            <v-icon size="50" dark color="grey"
+              >mdi-account-box-outline
+            </v-icon>
+            {{ name }}
+            <v-spacer />
+            <v-btn color="primary"> Edit </v-btn>
+          </v-card-title>
+          <v-card-text class="py-0">
+            <v-container fluid>
+              <v-row dense>
+                <v-col cols="12" md="4">
+                  Primary Phone: {{ customer.phonePrimary | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  Secondary Phone: {{ customer.phoneSecondary | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  Email: {{ customer.email | emptify }}
+                </v-col>
+                <v-col cols="12"> Address: {{ address }} </v-col>
+                <v-col cols="12"> Notes: {{ customer.notes | emptify }} </v-col>
+              </v-row>
+            </v-container>
+          </v-card-text>
+        </v-card>
+      </v-col>
     </v-row>
   </v-container>
 </template>
 
 <script>
 import { mapActions } from "vuex";
+import { isNotNullish, isNullish } from "../../utils/utils";
 export default {
   props: {
     id: {
@@ -31,6 +47,24 @@ export default {
     return {
       customer: {}
     };
+  },
+  computed: {
+    name() {
+      return `${this.customer.firstName} ${
+        this.customer.middleName ? this.customer.middleName + " " : ""
+      } ${this.customer.lastName}`;
+    },
+    address() {
+      const vm = this;
+      return isNullish(vm.customer.address) &&
+        isNullish(vm.city) &&
+        isNullish(vm.state) &&
+        isNullish(vm.zip)
+        ? "--"
+        : `${vm.customer.address} ${vm.customer.city}${
+            vm.customer.city ? ", " : ""
+          }${vm.customer.state} ${vm.customer.zip}`;
+    }
   },
   async created() {
     const vm = this;
@@ -49,6 +83,11 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"])
+  },
+  filters: {
+    emptify(v) {
+      return isNotNullish(v) ? v : "--";
+    }
   }
 };
 </script>

@@ -1,6 +1,9 @@
 const isNotNullish = function(v) {
   return v !== null && v !== undefined;
 };
+const isNullish = function(v) {
+  return v === null || v === undefined;
+};
 
 const inputTypeMap = {
   NUMERIC: "Numeric",
@@ -93,4 +96,4 @@ const stateAbbrs = [
   "WY"
 ];
 
-export { isNotNullish, inputTypeMap, formInputRules, stateAbbrs };
+export { isNotNullish, isNullish, inputTypeMap, formInputRules, stateAbbrs };
