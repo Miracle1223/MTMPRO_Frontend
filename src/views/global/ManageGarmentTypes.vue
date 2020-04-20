@@ -29,6 +29,7 @@
         </icon-card>
         <create-garment-type-modal
           activator="#new-garment-type"
+          @gtCreated="addNewGT"
         ></create-garment-type-modal>
       </v-col>
     </v-row>
@@ -71,6 +72,9 @@ export default {
     ...mapActions(["setLoading"]),
     manageDefaultTemplate(gt) {
       this.$refs.mt.open(gt);
+    },
+    addNewGT(gt) {
+      this.garmentTypes.push(gt);
     }
   }
 };

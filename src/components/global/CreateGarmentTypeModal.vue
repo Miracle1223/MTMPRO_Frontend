@@ -119,12 +119,14 @@ export default {
           formData.append("image", vm.form.image);
           const resp = await vm.$http.post("/garment-types", formData, options);
           const obj = {
-            message: "Store created!",
+            message: "Garment type created!",
             color: "success"
           };
           vm.$root.openSnackbar(obj);
 
           vm.$refs.form.reset();
+          vm.dialog = false;
+          vm.$emit("gtCreated", resp.data);
         } catch (error) {
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
