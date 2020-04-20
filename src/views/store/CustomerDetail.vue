@@ -9,7 +9,9 @@
             </v-icon>
             {{ name }}
             <v-spacer />
-            <v-btn color="primary"> Edit </v-btn>
+            <v-btn color="primary" @click="$refs.customerModal.open(customer)">
+              Edit
+            </v-btn>
           </v-card-title>
           <v-card-text class="py-0">
             <v-container fluid>
@@ -28,6 +30,7 @@
               </v-row>
             </v-container>
           </v-card-text>
+          <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
         </v-card>
       </v-col>
     </v-row>
@@ -35,9 +38,14 @@
 </template>
 
 <script>
+import CustomerModal from "@/components/store/CustomerModal";
+
 import { mapActions } from "vuex";
 import { isNotNullish, isNullish } from "../../utils/utils";
 export default {
+  components: {
+    CustomerModal
+  },
   props: {
     id: {
       type: String
@@ -82,7 +90,10 @@ export default {
     }
   },
   methods: {
-    ...mapActions(["setLoading"])
+    ...mapActions(["setLoading"]),
+    updateCustomer(cust) {
+      this.customer = cust;
+    }
   },
   filters: {
     emptify(v) {

@@ -18,11 +18,8 @@
             >Create</v-btn
           >
         </div>
-        <CustomerModal
-          ref="customerModal"
-          @customerCreated="addNewCustomer"
-          @customerSaved="updateCustomer"
-        />
+        <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
+        <!-- @customerSaved="updateCustomer" -->
 
         <v-divider></v-divider>
         <v-expansion-panels accordion multiple hover flat>
@@ -146,11 +143,11 @@ export default {
     },
     addNewCustomer(cust) {
       this.customers.push(cust);
-    },
-    updateCustomer(cust) {
-      const i = this.customers.indexOf(c => (c.id = cust.id));
-      this.customers[i] = cust;
     }
+    // updateCustomer(cust) {
+    //   const i = this.customers.indexOf(c => (c.id = cust.id));
+    //   this.customers[i] = cust;
+    // }
   }
 };
 </script>
