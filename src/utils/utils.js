@@ -15,7 +15,8 @@ const inputTypeMap = {
 };
 
 const formInputRules = {
-  required: val => (val || "").length > 0 || "This field is required",
+  required: val =>
+    (val.toString() || "").length > 0 || "This field is required",
   imgRequired: val => Boolean(val && val.name) || "Image required",
   phone: value => {
     if (value === "" || !value) return true;
