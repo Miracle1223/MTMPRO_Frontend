@@ -7,7 +7,7 @@
             <v-icon size="50" dark color="grey"
               >mdi-account-box-outline
             </v-icon>
-            {{ name }}
+            {{ customer | name }}
             <v-spacer />
             <v-btn color="primary" @click="$refs.customerModal.open(customer)">
               Edit
@@ -60,11 +60,6 @@ export default {
     };
   },
   computed: {
-    name() {
-      return `${this.customer.firstName} ${
-        this.customer.middleName ? this.customer.middleName + " " : ""
-      } ${this.customer.lastName}`;
-    },
     address() {
       const vm = this;
       return isNullish(vm.customer.address) &&

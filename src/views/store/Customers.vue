@@ -27,11 +27,9 @@
             <v-expansion-panel :key="cust.id">
               <v-expansion-panel-header v-slot="{ open }">
                 <v-row no-gutters>
-                  <v-col cols="4" class="d-flex align-center subtitle-2"
-                    >{{ cust.firstName }}
-                    {{ cust.middleName }}
-                    {{ cust.lastName }}</v-col
-                  >
+                  <v-col cols="4" class="d-flex align-center subtitle-2">{{
+                    cust | name
+                  }}</v-col>
                   <v-col cols="8" class="text--secondary">
                     <v-fade-transition leave-absolute>
                       <div>
