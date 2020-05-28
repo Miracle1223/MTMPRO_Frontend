@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import ManufacturerList from "@/components/global/ManufacturerList.vue";
+import ManufacturerList from "@/components/global/manufacturers/ManufacturerList.vue";
 export default {
   components: {
     ManufacturerList

@@ -93,7 +93,7 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "../../utils/utils";
+import { formInputRules } from "@/utils/utils";
 const defaultForm = Object.freeze({
   name: "",
   image: null,

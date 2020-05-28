@@ -38,6 +38,11 @@ const formInputRules = {
 const filters = {
   emptify(v) {
     return isNotNullish(v) ? v : "--";
+  },
+  name(cust) {
+    return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
+      cust.lastName
+    }`;
   }
 };
 

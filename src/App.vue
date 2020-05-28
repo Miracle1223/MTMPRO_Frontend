@@ -25,12 +25,14 @@
             </template>
 
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
-              <v-list-item color="primary" :ripple="false" disabled>
-                <v-list-item-content>
-                  <v-list-item-title>Store</v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-divider></v-divider>
+              <template v-if="$auth.isGlobalAdmin">
+                <v-list-item color="primary" :ripple="false" disabled>
+                  <v-list-item-content>
+                    <v-list-item-title>Store</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-divider></v-divider>
+              </template>
               <template v-for="link in storeLinks">
                 <v-list-item
                   :key="'store-' + link.title"

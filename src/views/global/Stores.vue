@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import StoreListTable from "@/components/global/StoreListTable.vue";
+import StoreListTable from "@/components/global/stores/StoreListTable.vue";
 
 export default {
   components: {

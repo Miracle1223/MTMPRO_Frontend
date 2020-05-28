@@ -25,8 +25,8 @@
 </template>
 
 <script lang="ts">
-import StoreListTable from "@/components/global/StoreListTable.vue";
-import IconCard from "@/components/IconCard.vue";
+import StoreListTable from "@/components/global/stores/StoreListTable.vue";
+import IconCard from "@/components/utility/IconCard.vue";
 export default {
   components: {
     StoreListTable,
