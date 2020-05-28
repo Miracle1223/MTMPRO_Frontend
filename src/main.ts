@@ -6,14 +6,13 @@ import store from "./store";
 import vuetify from "./plugins/vuetify";
 import { http } from "./plugins/http";
 
-import { domain, clientId, audience } from "../auth_config.json";
 import { Auth0Plugin } from "./auth";
 Vue.prototype.$http = http;
 
 Vue.use(Auth0Plugin, {
-  domain,
-  clientId,
-  audience,
+  domain: process.env.VUE_APP_DOMAIN,
+  clientId: process.env.VUE_APP_CLIENT_ID,
+  audience: process.env.VUE_APP_AUDIENCE,
   onRedirectCallback: (appState: any) => {
     router.push(
       appState && appState.targetUrl

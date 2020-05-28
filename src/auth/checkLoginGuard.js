@@ -8,7 +8,7 @@ export const checkLoginGuard = (to, from, next) => {
     if (!authService.isAuthenticated) {
       return next();
     }
-    console.log(authService);
+    // console.log(authService);
     if (authService.isGlobalAdmin) {
       next({ name: "global-dashboard" });
       return;
