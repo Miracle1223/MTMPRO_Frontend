@@ -34,7 +34,21 @@
                     :rules="[rules.required]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" md="4">
+                <v-col cols="12">
+                  <v-text-field
+                    dense
+                    label="Title"
+                    v-model="form.title"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    dense
+                    label="Company"
+                    v-model="form.company"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12">
                   <v-text-field
                     dense
                     label="Email"
@@ -42,7 +56,15 @@
                     :rules="[rules.email]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="6">
+                  <v-select
+                    dense
+                    :items="phoneType"
+                    label="Primary Phone Type"
+                    v-model="form.phonePrimaryType"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" md="6">
                   <v-text-field
                     dense
                     label="Primary Phone*"
@@ -50,7 +72,15 @@
                     :rules="[rules.required, rules.phone]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="6">
+                  <v-select
+                    dense
+                    :items="phoneType"
+                    label="Secondary Phone Type"
+                    v-model="form.phoneSecondaryType"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" md="6">
                   <v-text-field
                     dense
                     label="Secondary Phone"
@@ -72,8 +102,71 @@
                 <v-col cols="12">
                   <v-text-field
                     dense
+                    label="Website Url"
+                    v-model="form.websiteUrl"
+                    :rules="[rules.website]"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    dense
+                    label="Linkedin Url"
+                    v-model="form.linkedinUrl"
+                    :rules="[rules.website]"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12">
+                  <v-menu
+                    ref="menu"
+                    v-model="dobmenu"
+                    :close-on-content-click="false"
+                    :return-value.sync="form.dob"
+                    transition="scale-transition"
+                    offset-y
+                    min-width="290px"
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        v-model="form.dob"
+                        label="Date of Birth"
+                        prepend-icon="event"
+                        readonly
+                        v-on="on"
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker v-model="form.dob" no-title scrollable>
+                      <v-spacer></v-spacer>
+                      <v-btn text color="primary" @click="dobmenu = false"
+                        >Cancel</v-btn
+                      >
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="$refs.menu.save(form.dob)"
+                        >OK</v-btn
+                      >
+                    </v-date-picker>
+                  </v-menu>
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    dense
                     label="Address"
                     v-model="form.address"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    dense
+                    label="Street 1"
+                    v-model="form.streetl1"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12">
+                  <v-text-field
+                    dense
+                    label="Street 2"
+                    v-model="form.streetl2"
                   ></v-text-field>
                 </v-col>
                 <v-col cols="12" md="6">
@@ -101,13 +194,18 @@
                 </v-col>
 
                 <v-col cols="12">
-                  <v-textarea
+                  <!-- <v-textarea
                     dense
                     label="Notes"
                     v-model="form.notes"
                     auto-grow
                     row-height="4px"
-                  ></v-textarea>
+                  ></v-textarea> -->
+                  <v-label>Notes</v-label>
+                  <tiptap-vuetify
+                    v-model="form.notes"
+                    :extensions="extensions"
+                  />
                 </v-col>
               </v-row>
             </v-container>
@@ -115,7 +213,7 @@
           </v-form>
         </v-card-text>
         <modal-buttons
-          @cancel="isOpen = false"
+          @cancel="editing ? (isOpen = false) : resetForm()"
           @save="saveCustomer"
           :saveText="editing ? 'Save' : 'Create'"
           :loading="saving"
@@ -130,25 +228,53 @@ import { mapGetters } from "vuex";
 
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, stateAbbrs } from "../../utils/utils";
+import {
+  TiptapVuetify,
+  Heading,
+  Bold,
+  Italic,
+  Strike,
+  Underline,
+  Code,
+  Paragraph,
+  BulletList,
+  OrderedList,
+  ListItem,
+  Link,
+  Blockquote,
+  HardBreak,
+  HorizontalRule,
+  History
+} from "tiptap-vuetify";
 
 const defaultForm = Object.freeze({
   id: null,
   firstName: null,
   middleName: null,
   lastName: null,
+  title: null,
+  company: null,
   address: null,
   city: null,
   state: null,
   zip: null,
   phonePrimary: null,
+  phonePrimaryType: "Mobile",
   phoneSecondary: null,
+  phoneSecondaryType: "Mobile",
+  websiteUrl: null,
+  linkedinUrl: null,
+  dob: new Date().toISOString().substr(0, 10),
+  streetl1: null,
+  streetl2: null,
   email: null,
   notes: null,
   storeId: null
 });
 export default {
   components: {
-    ModalButtons
+    ModalButtons,
+    TiptapVuetify
   },
   data: () => ({
     rules: formInputRules,
@@ -157,7 +283,33 @@ export default {
     valid: true,
     form: Object.assign({}, defaultForm),
     saving: false,
-    isOpen: false
+    isOpen: false,
+    phoneType: ["Mobile", "Work", "Home", "Other"],
+    extensions: [
+      History,
+      Blockquote,
+      Link,
+      Underline,
+      Strike,
+      Italic,
+      ListItem,
+      BulletList,
+      OrderedList,
+      [
+        Heading,
+        {
+          options: {
+            levels: [1, 2, 3]
+          }
+        }
+      ],
+      Bold,
+      Code,
+      HorizontalRule,
+      Paragraph,
+      HardBreak
+    ],
+    dobmenu: false
   }),
   computed: {
     ...mapGetters(["storeId"])

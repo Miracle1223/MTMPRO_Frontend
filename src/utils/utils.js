@@ -16,7 +16,7 @@ const inputTypeMap = {
 
 const formInputRules = {
   required: val =>
-    (val.toString() || "").length > 0 || "This field is required",
+    ((val && val.toString()) || "").length > 0 || "This field is required",
   imgRequired: val => Boolean(val && val.name) || "Image required",
   phone: value => {
     if (value === "" || !value) return true;
@@ -32,6 +32,11 @@ const formInputRules = {
     if (value === "" || !value) return true;
     const pattern = /^\d{5}$/;
     return pattern.test(value) || "Invalid ZIP Code";
+  },
+  website: value => {
+    if (value === "" || !value) return true;
+    const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
+    return pattern.test(value) || "Invalid url";
   }
 };
 

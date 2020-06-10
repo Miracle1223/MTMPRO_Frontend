@@ -5,6 +5,15 @@ import router from "./router";
 import store from "./store";
 import vuetify from "./plugins/vuetify";
 import { http } from "./plugins/http";
+import { TiptapVuetifyPlugin } from "tiptap-vuetify";
+import "tiptap-vuetify/dist/main.css";
+import "vuetify/dist/vuetify.min.css";
+import "material-design-icons-iconfont/dist/material-design-icons.css";
+
+Vue.use(TiptapVuetifyPlugin, {
+  vuetify,
+  iconsGroup: "md"
+});
 
 import { Auth0Plugin } from "./auth";
 Vue.prototype.$http = http;
