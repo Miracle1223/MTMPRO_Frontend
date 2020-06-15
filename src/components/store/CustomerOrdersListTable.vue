@@ -60,7 +60,7 @@ export default {
   methods: {
     navToOrder() {
       //   this.setStoreId(store.id);
-      this.$router.push("/orders/1");
+      this.$router.push(`/orders/${this.$router.currentRoute.params.id}`);
     }
   }
 };
