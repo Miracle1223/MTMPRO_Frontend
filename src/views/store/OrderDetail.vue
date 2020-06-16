@@ -4,14 +4,14 @@
       <v-list-item three-line>
         <v-list-item-content>
           <div class="mb-4">
-            {{custName}}
+            {{customer | name}}
           </div>
           <v-list-item-title class="headline mb-1">Order</v-list-item-title>
           <v-list-item-subtitle>
             Reference No:
             <v-icon size="20" color="black">mdi-pencil</v-icon>
           </v-list-item-subtitle>
-          <v-list-item-subtitle>By Michael Barone on 05/20/2020</v-list-item-subtitle>
+          <v-list-item-subtitle v-if="order">By {{$auth.user.nickname}} on {{order.createdDate | filteredDate}}</v-list-item-subtitle>
         </v-list-item-content>
 
         <v-btn class="primary align-self-end mb-3" @click="$refs.addGarmentModal.open()">
@@ -47,6 +47,7 @@ import OrderCard from "@/components/store/OrderCard.vue";
 import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
 import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
 import { mapActions } from "vuex";
+import { filters } from "../../utils/utils";
 export default {
   components: {
     OrderCard,
@@ -57,8 +58,9 @@ export default {
     const vm = this;
     vm.setLoading(true);
     try {
-      const resp = await vm.$http.get("/customers/" + this.$router.currentRoute.params.id);
-      vm.customer = resp.data;
+      const resp = await vm.$http.get("/orders/" + this.$router.currentRoute.params.id);
+      vm.customer = resp.data.customer;
+      vm.order = resp.data
       vm.setLoading(false);
     } catch (error) {
       const obj = {
@@ -74,24 +76,14 @@ export default {
   data() {
     return {
       customer: null,
-      items: 17
+      items: 17,
+      order: null
     };
-  },
-  computed: {
-    custName() {
-      if (this.customer && Object.keys(this.customer).length) {
-        const fname = this.customer.firstName
-        const mname = this.customer.middleName ? this.customer.middleName: ''
-        const lname = this.customer.lastName ? this.customer.lastName: ''
-        return fname +' '+ mname +' '+ lname
-      } else {
-        return ''
-      }
-    }
   },
   methods: {
     ...mapActions(["setLoading"])
-  }
+  },
+  filters
 };
 </script>
 

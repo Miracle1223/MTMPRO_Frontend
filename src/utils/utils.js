@@ -35,6 +35,7 @@ const formInputRules = {
   },
   website: value => {
     if (value === "" || !value) return true;
+    //eslint-disable-next-line
     const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
     return pattern.test(value) || "Invalid url";
   }
@@ -45,9 +46,18 @@ const filters = {
     return isNotNullish(v) ? v : "--";
   },
   name(cust) {
+    if (isNullish(cust)) return "--";
     return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
       cust.lastName
     }`;
+  },
+  filteredDate(date) {
+    if (isNullish(date)) return "--";
+    const a = date.split("T")[0];
+    const d = a.split("-")[2];
+    const m = a.split("-")[1];
+    const y = a.split("-")[0];
+    return `${d}/${m}/${y}`;
   }
 };
 

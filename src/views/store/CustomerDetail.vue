@@ -72,7 +72,7 @@
     </v-row>
     <v-row>
       <v-col>
-        <CustomerOrdersListTable />
+        <CustomerOrdersListTable :customer="customer" />
       </v-col>
     </v-row>
   </v-container>
