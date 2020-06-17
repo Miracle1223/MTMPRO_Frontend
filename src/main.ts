@@ -5,15 +5,23 @@ import router from "./router";
 import store from "./store";
 import vuetify from "./plugins/vuetify";
 import { http } from "./plugins/http";
+import { TiptapVuetifyPlugin } from "tiptap-vuetify";
+import "tiptap-vuetify/dist/main.css";
+import "vuetify/dist/vuetify.min.css";
+import "material-design-icons-iconfont/dist/material-design-icons.css";
 
-import { domain, clientId, audience } from "../auth_config.json";
+Vue.use(TiptapVuetifyPlugin, {
+  vuetify,
+  iconsGroup: "md"
+});
+
 import { Auth0Plugin } from "./auth";
 Vue.prototype.$http = http;
 
 Vue.use(Auth0Plugin, {
-  domain,
-  clientId,
-  audience,
+  domain: process.env.VUE_APP_DOMAIN,
+  clientId: process.env.VUE_APP_CLIENT_ID,
+  audience: process.env.VUE_APP_AUDIENCE,
   onRedirectCallback: (appState: any) => {
     router.push(
       appState && appState.targetUrl

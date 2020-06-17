@@ -7,7 +7,7 @@
             <v-icon size="50" dark color="grey"
               >mdi-account-box-outline
             </v-icon>
-            {{ name }}
+            {{ customer | name }}
             <v-spacer />
             <v-btn color="primary" @click="$refs.customerModal.open(customer)">
               Edit
@@ -16,19 +16,47 @@
           <v-card-text class="py-0">
             <v-container fluid>
               <v-row dense>
-                <v-col cols="12" md="4">
+                <v-col lg="3" sm="6">
                   <b>Primary Phone:</b> {{ customer.phonePrimary | emptify }}
                 </v-col>
-                <v-col cols="12" md="4">
+                <v-col lg="3" sm="6">
+                  {{ customer.phonePrimaryType | emptify }}
+                </v-col>
+                <v-col lg="3" sm="6">
                   <b>Secondary Phone:</b>
-                  {{ customer.phoneSecondary | emptify }}
+                  {{ customer.phonePrimary | emptify }}
+                </v-col>
+                <v-col lg="3" sm="6">
+                  {{ customer.phoneSecondaryType | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  <b>Title:</b> {{ customer.title | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  <b>Company:</b> {{ customer.company | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  <b>Website:</b> {{ customer.websiteUrl | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  <b>LinkedIn:</b> {{ customer.linkedinUrl | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  <b>Date of Birth:</b> {{ customer.dob | emptify }}
                 </v-col>
                 <v-col cols="12" md="4">
                   <b>Email:</b> {{ customer.email | emptify }}
                 </v-col>
                 <v-col cols="12"> <b>Address:</b> {{ address }} </v-col>
+                <v-col cols="12" md="4">
+                  <b>Street 1:</b> {{ customer.streetl1 | emptify }}
+                </v-col>
+                <v-col cols="12" md="4">
+                  <b>Street 2:</b> {{ customer.streetl2 | emptify }}
+                </v-col>
                 <v-col cols="12">
-                  <b>Notes:</b> {{ customer.notes | emptify }}
+                  <b>Notes:</b>
+                  <p v-html="customer.notes"></p>
                 </v-col>
               </v-row>
             </v-container>
@@ -37,17 +65,31 @@
         </v-card>
       </v-col>
     </v-row>
+    <v-row>
+      <v-col>
+        <CustomerMeasurementsListTable />
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col>
+        <CustomerOrdersListTable :customer="customer" />
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 
 <script>
 import CustomerModal from "@/components/store/CustomerModal";
+import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
+import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
 
 import { mapActions } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
   components: {
-    CustomerModal
+    CustomerModal,
+    CustomerOrdersListTable,
+    CustomerMeasurementsListTable
   },
   props: {
     id: {
@@ -60,11 +102,6 @@ export default {
     };
   },
   computed: {
-    name() {
-      return `${this.customer.firstName} ${
-        this.customer.middleName ? this.customer.middleName + " " : ""
-      } ${this.customer.lastName}`;
-    },
     address() {
       const vm = this;
       return isNullish(vm.customer.address) &&

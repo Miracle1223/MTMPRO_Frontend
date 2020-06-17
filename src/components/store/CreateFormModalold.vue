@@ -129,14 +129,14 @@ export default {
         if (open) {
           vm.loading = true;
           const gtResp = await this.$http.get(`/garment-types`);
-          console.log("garmenttypes", gtResp.data);
+          // console.log("garmenttypes", gtResp.data);
           if (gtResp.status === 200) {
             vm.garmentTypes = gtResp.data;
           }
           const manuResp = await this.$http.get(
             `/manufacturers/new-form-manufacturers?storeId=${this.storeId}`
           );
-          console.log("manufacturers", manuResp.data);
+          // console.log("manufacturers", manuResp.data);
           if (manuResp.status === 200) {
             vm.manufacturers = manuResp.data;
           }

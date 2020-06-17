@@ -21,12 +21,25 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col cols="12" md="3" v-for="gt in garmentTypes" :key="gt.id">
-            <v-card>
-              <v-img contain :src="gt.imgUrl" height="200"></v-img>
-              <v-card-title>{{ gt.name }}</v-card-title>
+          <v-col cols="12" md="3" v-for="(gt, index) in garmentTypes" :key="index">
+            <v-card 
+              @click="garmentTypeId = gt.id" 
+              :color="gt.id === garmentTypeId? 'primary': ''" 
+              :class="gt.id === garmentTypeId? 'white--text': 'black--text'"
+            >
+              <v-img contain v-if="gt.imgUrl" :src="gt.imgUrl" height="200"></v-img>
+              <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
+              <v-card-title class="text-white" >{{ gt.name }}</v-card-title>
               <v-divider class="mx-4"></v-divider>
             </v-card>
+          </v-col>
+          <v-col v-if="!garmentTypes.length && loading">
+            <div class="text-center">
+              <v-progress-circular
+                indeterminate
+                color="primary"
+              ></v-progress-circular>
+            </div>
           </v-col>
         </v-row>
       </v-card-text>
@@ -83,12 +96,13 @@ export default {
       creating: false,
       //   valid: true,
       //   form: Object.assign({}, defaultForm),
-      rules: formInputRules
+      rules: formInputRules,
       //   creatingGarmentType: false,
       //   snackbar: false,
       //   snackbarColor: null,
       //   timeout: 4000,
       //   createStatus: ""
+      loading: false
     };
   },
   computed: {
@@ -115,7 +129,8 @@ export default {
         manufacturerId: vm.manufacturerId,
         garmentTypeId: vm.garmentTypeId
       };
-      const resp = await vm.$http.post("/forms", data, options);
+      // const resp = await vm.$http.post("/forms", data, options);
+      const resp = await vm.$http.post("/forms", data);
     }
   },
   watch: {
@@ -131,7 +146,7 @@ export default {
           Axios.all([gtReq, manuReq])
             .then(
               Axios.spread((gtResp, manuResp) => {
-                // console.log(gtResp, manuResp);
+                // // console.log(gtResp, manuResp);
                 vm.manufacturers = manuResp.data;
                 vm.garmentTypes = gtResp.data;
               })
