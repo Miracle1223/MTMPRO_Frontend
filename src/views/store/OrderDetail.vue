@@ -21,8 +21,8 @@
     </v-card>
     <div class="card-container my-5">
       <v-row>
-        <v-col v-for="n in items" :key="n">
-          <order-card />
+        <v-col v-for="(garment, index) in garmentCards" :key="index">
+          <order-card :garment="garment" @delete="deleteCard" />
         </v-col>
       </v-row>
     </div>
@@ -37,8 +37,8 @@
         </v-col>
       </v-row>
     </v-container>
-    <AddGarmentModal ref="addGarmentModal" />
-    <AddOrderMeasurementsModal ref="addOrderMeasurements" />
+    <AddGarmentModal @garments="addToGarments" ref="addGarmentModal" :order="order"/>
+    <AddOrderMeasurementsModal :itemsForMeasurements="itemsForMeasurements" ref="addOrderMeasurements" />
   </v-container>
 </template>
 
@@ -55,20 +55,8 @@ export default {
     AddOrderMeasurementsModal
   },
   async created() {
-    const vm = this;
-    vm.setLoading(true);
-    try {
-      const resp = await vm.$http.get("/orders/" + this.$router.currentRoute.params.id);
-      vm.customer = resp.data.customer;
-      vm.order = resp.data
-      vm.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.fetchOrders();
+    await this.fetchGarmentCards();
   },
   mounted() {
     window.scroll(0, 0);
@@ -76,12 +64,78 @@ export default {
   data() {
     return {
       customer: null,
-      items: 17,
-      order: null
+      order: null,
+      garmentCards: []
     };
   },
+  computed: {
+    itemsForMeasurements() {
+      if (this.garmentCards && this.garmentCards.length) {
+        let output = [];
+        this.garmentCards.forEach(function(item) {
+          let existing = output.filter(function(v, i) {
+            return v.form.garmentType.name == item.form.garmentType.name;
+          });
+          if (existing.length) {
+            var existingIndex = output.indexOf(existing[0]);
+            output[existingIndex].value = output[existingIndex].value.concat(item.form.garmentType.name);
+          } else {
+            if (typeof item.form.garmentType.name == 'string')
+              item.value = [item.form.garmentType.name];
+            output.push(item);
+          }
+        });
+        let actualOp = []
+        output.forEach(el=>{
+          actualOp.push({name: el.value[0], manufacturer: el.form.manufacturer.name, form: el.form})
+        })
+        return actualOp
+      } else {
+        return []
+      }
+    }
+  },
   methods: {
-    ...mapActions(["setLoading"])
+    ...mapActions(["setLoading"]),
+    async fetchOrders()  {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await vm.$http.get("/orders/" + vm.$router.currentRoute.params.id);
+        vm.customer = resp.data.customer;
+        vm.order = resp.data
+        vm.setLoading(false);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+     async fetchGarmentCards() {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await vm.$http.get(`/garment/${vm.order.id}`);
+        vm.garmentCards = resp.data
+        vm.setLoading(false);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    deleteCard(id) {
+      this.garmentCards = this.garmentCards.filter(element=> element.id !== id)
+    },
+    addToGarments(items) {
+      items.forEach(element => {
+        this.garmentCards.push(element)
+      });
+    }
   },
   filters
 };

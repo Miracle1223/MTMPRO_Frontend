@@ -20,7 +20,7 @@
         >
           <template v-slot:item.action="{ item }">
             <v-btn icon>
-              <v-icon small color="grey" @click="navToOrderDetails(item.id)">mdi-folder-outline</v-icon>
+              <v-icon small color="grey" @click="navToOrderDetail(item.id)">mdi-folder-outline</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -31,6 +31,7 @@
 
 <script>
 import { filters } from "../../utils/utils";
+import { mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
   props: {
@@ -52,6 +53,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(["storeId"]),
     items() {
       let items = []
       if (Object.keys(this.customer).length && this.customer.orders && this.customer.orders.length) {
@@ -72,25 +74,26 @@ export default {
   methods: {
     async createOrder() {
       const vm = this;
-      this.isloadingCO = true;
+      vm.isloadingCO = true;
       try {
-        const resp = await this.$http.post("/orders", {
-          customerId: parseInt(this.$router.currentRoute.params.id)
+        const resp = await vm.$http.post("/orders", {
+          customerId: parseInt(vm.$router.currentRoute.params.id),
+          storeId: vm.storeId
         });
         if (resp.status === 201) {
-          this.navToOrderDetails(resp.data.id)
+          vm.navToOrderDetails(resp.data.id)
         }
-        this.isloadingCO = false;
+        vm.isloadingCO = false;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
-        this.isloadingCO = false;
+        vm.isloadingCO = false;
       }
     },
-    navToOrderDetails(id) {
+    navToOrderDetail(id) {
       this.$router.push(`/orders/${id}`);
     }
   }

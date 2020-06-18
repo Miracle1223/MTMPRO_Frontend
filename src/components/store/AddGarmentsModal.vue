@@ -5,33 +5,28 @@
       <v-container no-gutters fluid class="mx-auto">
         <v-row>
           <v-col>
-            <v-card v-for="n in 3" :key="n" class="mb-4">
-              <v-card-title>Shirt</v-card-title>
+            <v-card v-for="(item, index) in items" :key="index" class="mb-4">
+              <v-card-title>{{ item.garmentType }}</v-card-title>
               <v-divider></v-divider>
-              <div class="d-flex justify-space-between pa-4">
-                <div>Mel Gambert</div>
-                <div class="d-flex">
-                  <v-btn @click="quantity > 0 ? quantity--: null">
-                    <v-icon>mdi-minus</v-icon>
-                  </v-btn>
-                  <v-btn class="ml-3">
-                    <v-icon @click="quantity++">mdi-plus</v-icon>
-                  </v-btn>
-                  <input class="custom-text-field ml-3 text-center" v-model="quantity" disabled="true" type="text">
+              <div v-for="(manu, manuIndex) in item.manufacturer" :key="manuIndex">
+                <div class="d-flex justify-space-between pa-4">
+                  <div>{{ manu.manufacturer }}</div>
+                  <div class="d-flex">
+                    <v-btn @click="manu.quantity > 0 ? manu.quantity--: null">
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                    <v-btn class="ml-3" @click="manu.quantity++">
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
+                    <input
+                      class="custom-text-field ml-3 text-center"
+                      v-model="manu.quantity"
+                      disabled="true"
+                      type="text"
+                    />
+                  </div>
                 </div>
-              </div>
-              <v-divider></v-divider>
-              <div class="d-flex justify-space-between pa-4">
-                <div>Trinity Apparel</div>
-                <div class="d-flex">
-                  <v-btn @click="quantity > 0 ? quantity--: null">
-                    <v-icon>mdi-minus</v-icon>
-                  </v-btn>
-                  <v-btn class="ml-3">
-                    <v-icon @click="quantity++">mdi-plus</v-icon>
-                  </v-btn>
-                  <input class="custom-text-field ml-3 text-center" v-model="quantity" disabled="true" type="text">
-                </div>
+                <v-divider></v-divider>
               </div>
             </v-card>
           </v-col>
@@ -41,7 +36,7 @@
         @cancel="closeModal"
         @save="addToOrder"
         saveText="Add to order"
-        :goodLoading="isLoading"
+        :loading="isLoading"
       />
     </v-card>
   </v-dialog>
@@ -49,29 +44,130 @@
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import { mapGetters } from "vuex";
 export default {
   components: {
     ModalButtons
   },
   props: {
-    activator: String
+    activator: String,
+    order: Object
   },
   data() {
     return {
       isOpen: false,
-      isLoading: true,
-      quantity: 0
+      isLoading: false,
+      quantity: [],
+      items: []
     };
+  },
+  mounted() {
+    this.getGarments();
+  },
+  computed: {
+    ...mapGetters(["storeId"])
   },
   methods: {
     open() {
       this.isOpen = true;
     },
     closeModal() {
+      // reset quantity
+      if (this.items && this.items.length) {
+        this.items.forEach(element => {
+          element.manufacturer.forEach(el => {
+            el.quantity = 0
+          });        
+        });
+      }
       this.isOpen = false;
     },
+    async getGarments() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
+        let filteredItems = [];
+        resp.data.forEach(element => {
+          let obj = {};
+          obj["garmentType"] = element.garmentType.name;
+          obj["manufacturer"] = element.manufacturer.name;
+          obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
+          obj["formId"] = element.id;
+          filteredItems.push(obj);
+        });
+        let output = [];
+
+        filteredItems.forEach(function(item) {
+          let existing = output.filter(function(v, i) {
+            return v.garmentType == item.garmentType;
+          });
+          if (existing.length) {
+            let existingIndex = output.indexOf(existing[0]);
+            output[existingIndex].manufacturer = output[
+              existingIndex
+            ].manufacturer.concat({
+              manufacturer: item.manufacturer,
+              formId: item.formId,
+              isGlobal: item.manufacturerIsGlobal,
+              quantity: 0
+            });
+          } else {
+            if (typeof item.manufacturer == "string")
+              item.manufacturer = [
+                {
+                  manufacturer: item.manufacturer,
+                  formId: item.formId,
+                  isGlobal: item.manufacturerIsGlobal,
+                  quantity: 0
+                }
+              ];
+            delete item.formId;
+            delete item.manufacturerIsGlobal;
+            output.push(item);
+          }
+        });
+        vm.items = output;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async addToOrder() {
-      alert("okay done");
+      const vm = this;
+      vm.isLoading = true;
+      let formItems = []
+      let arr_quantity = []
+      let arr_formId = []
+      let obj = {}
+      obj["orderId"] = vm.order.id
+      obj["priority"] = "STANDARD"
+      obj["status"] = "DRAFT"
+      obj["customId"] = vm.order.customId
+      vm.items.forEach(item => {
+        item.manufacturer.forEach(element => {
+          if(element.quantity !== 0) arr_quantity.push(element.quantity)
+          if(element.quantity !== 0) arr_formId.push(element.formId)
+        });
+        obj["quantity"] = arr_quantity
+        obj["garmentFormId"] = arr_formId
+      })
+      formItems.push(obj)
+      try {
+        const resp = await vm.$http.post("/garment", formItems[0]);
+        vm.$emit('garments', resp.data)
+        vm.isLoading = false;
+        vm.closeModal();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.isLoading = false;
+      }
     }
   }
 };

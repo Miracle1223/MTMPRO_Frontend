@@ -6,14 +6,14 @@
       <v-container no-gutters fluid class="mx-auto">
         <v-row>
           <v-col class="pa-0">
-            <div v-for="n in 3" :key="n" class="mb-4">
+            <div v-for="(item, index) in itemsForMeasurements" :key="index" class="mb-4">
               <div class="d-flex justify-space-between px-3">
                 <div>
-                  <v-card-title>Shirt</v-card-title>
-                  <v-card-subtitle>Mel Gambert</v-card-subtitle>
+                  <v-card-title>{{ item.name }}</v-card-title>
+                  <v-card-subtitle>{{ item.manufacturer }}</v-card-subtitle>
                 </div>
                 <div>
-                  <v-checkbox hide-details class="text-right" v-model="allowSpaces[n]"></v-checkbox>
+                  <v-checkbox hide-details class="text-right" v-model="allowSpaces[index]"></v-checkbox>
                 </div>
               </div>
               <v-divider class="pa-0"></v-divider>
@@ -42,7 +42,11 @@ export default {
     ModalButtons
   },
   props: {
-    activator: String
+    activator: String,
+    itemsForMeasurements: {
+      type: Array,
+      default: ()=> []
+    },
   },
   data() {
     return {

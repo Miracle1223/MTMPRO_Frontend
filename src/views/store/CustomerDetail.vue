@@ -12,6 +12,9 @@
             <v-btn color="primary" @click="$refs.customerModal.open(customer)">
               Edit
             </v-btn>
+            <v-btn icon color="red" class="ml-3" @click="$refs.removeuser.open()">
+              <v-icon>mdi-trash-can</v-icon>
+            </v-btn>
           </v-card-title>
           <v-card-text class="py-0">
             <v-container fluid>
@@ -75,6 +78,13 @@
         <CustomerOrdersListTable :customer="customer" />
       </v-col>
     </v-row>
+    <remove-prompt-modal 
+      :isLoading="loading" 
+      :headerText="headerText"  
+      :bodyText="bodyText"
+      @remove="removeUser()" 
+      ref="removeuser" 
+    />
   </v-container>
 </template>
 
@@ -82,14 +92,17 @@
 import CustomerModal from "@/components/store/CustomerModal";
 import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
+import RemovePromptModal from "@/components/store/RemovePromptModal";
 
 import { mapActions } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
+  name:"CustomerDetails",
   components: {
     CustomerModal,
     CustomerOrdersListTable,
-    CustomerMeasurementsListTable
+    CustomerMeasurementsListTable,
+    RemovePromptModal
   },
   props: {
     id: {
@@ -98,7 +111,10 @@ export default {
   },
   data() {
     return {
-      customer: {}
+      customer: {},
+      loading: false,
+      headerText: "Delete customer",
+      bodyText: "Are you sure you want to delete this customer? This cannot be undone."
     };
   },
   computed: {
@@ -133,6 +149,28 @@ export default {
     ...mapActions(["setLoading"]),
     updateCustomer(cust) {
       this.customer = cust;
+    },
+    async removeUser() {
+      const vm = this;
+      vm.loading = true;
+      try {
+        const resp = await vm.$http.delete("/customers/" + vm.id);
+        const obj = {
+          message: `Customer has been successfully deleted!`,
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+        vm.$refs.removeuser.cancel()
+        vm.$router.push("/customers")
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+      }      
     }
   },
   filters
