@@ -19,8 +19,8 @@
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
-            <v-btn icon>
-              <v-icon small color="grey" @click="navToOrderDetail(item.id)">mdi-folder-outline</v-icon>
+            <v-btn @click="navToOrderDetail(item.id)" icon>
+              <v-icon small color="grey">mdi-folder-outline</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -62,7 +62,7 @@ export default {
           obj.id = item.id,
           obj.created = filters.filteredDate(item.createdDate),
           obj.reference = item.reference ? item.reference: "N/A",
-          obj.garments = item.garments ? item.garments: 0
+          obj.garments = item.garments ? item.garments.length: 0
           items.push(obj)
         });
         return items        
@@ -81,7 +81,7 @@ export default {
           storeId: vm.storeId
         });
         if (resp.status === 201) {
-          vm.navToOrderDetails(resp.data.id)
+          vm.navToOrderDetail(resp.data.id)
         }
         vm.isloadingCO = false;
       } catch (error) {

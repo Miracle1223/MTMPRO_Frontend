@@ -20,9 +20,14 @@
       </v-list-item>
     </v-card>
     <div class="card-container my-5">
-      <v-row>
+      <v-row v-if="garmentCards.length">
         <v-col v-for="(garment, index) in garmentCards" :key="index">
           <order-card :garment="garment" @delete="deleteCard" />
+        </v-col>
+      </v-row>
+      <v-row v-else>
+        <v-col>
+          <div class="empty-card"></div>       
         </v-col>
       </v-row>
     </div>
@@ -55,8 +60,10 @@ export default {
     AddOrderMeasurementsModal
   },
   async created() {
+    this.setLoading(true);
     await this.fetchOrders();
     await this.fetchGarmentCards();
+    this.setLoading(false);
   },
   mounted() {
     window.scroll(0, 0);
@@ -99,12 +106,10 @@ export default {
     ...mapActions(["setLoading"]),
     async fetchOrders()  {
       const vm = this;
-      vm.setLoading(true);
       try {
         const resp = await vm.$http.get("/orders/" + vm.$router.currentRoute.params.id);
         vm.customer = resp.data.customer;
         vm.order = resp.data
-        vm.setLoading(false);
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -115,11 +120,9 @@ export default {
     },
      async fetchGarmentCards() {
       const vm = this;
-      vm.setLoading(true);
       try {
         const resp = await vm.$http.get(`/garment/${vm.order.id}`);
         vm.garmentCards = resp.data
-        vm.setLoading(false);
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -155,5 +158,11 @@ export default {
 .add-measurements {
   position: sticky;
   bottom: 29px;
+}
+.empty-card {
+  height: 290px;
+  width: 301px;
+  border: 3px dashed #d5d5d5bb;
+  border-radius: 5px;
 }
 </style>

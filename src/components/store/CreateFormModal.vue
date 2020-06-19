@@ -58,7 +58,7 @@
         <v-btn
           color="success"
           @click="createForm"
-          :disabled="creating"
+          :loading="creating"
           :class="{
             'w-20': $vuetify.breakpoint.mdAndUp,
             'w-30': $vuetify.breakpoint.smAndDown
@@ -119,6 +119,7 @@ export default {
     },
     async createForm() {
       const vm = this;
+      vm.creating = true
       const options = {
         headers: {
           "Content-Type": "multipart/form-data"
@@ -130,7 +131,19 @@ export default {
         garmentTypeId: vm.garmentTypeId
       };
       // const resp = await vm.$http.post("/forms", data, options);
-      const resp = await vm.$http.post("/forms", data);
+      try {
+        const resp = await vm.$http.post("/forms", data);
+        vm.$emit('newForm',resp.data)
+        vm.creating = false
+        vm.reset()
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.creating = false
+      }
     }
   },
   watch: {
