@@ -22,7 +22,7 @@
     <div class="card-container my-5">
       <v-row v-if="garmentCards.length">
         <v-col v-for="(garment, index) in garmentCards" :key="index">
-          <order-card :garment="garment" @delete="deleteCard" />
+          <order-card :garment="garment" @delete="deleteCard" @closeEditDesign="fetchAllDetails" />
         </v-col>
       </v-row>
       <v-row v-else>
@@ -59,11 +59,8 @@ export default {
     AddGarmentModal,
     AddOrderMeasurementsModal
   },
-  async created() {
-    this.setLoading(true);
-    await this.fetchOrders();
-    await this.fetchGarmentCards();
-    this.setLoading(false);
+  created() {
+    this.fetchAllDetails()
   },
   mounted() {
     window.scroll(0, 0);
@@ -138,6 +135,12 @@ export default {
       items.forEach(element => {
         this.garmentCards.push(element)
       });
+    },
+    async fetchAllDetails() {
+      this.setLoading(true);
+      await this.fetchOrders();
+      await this.fetchGarmentCards();
+      this.setLoading(false);
     }
   },
   filters

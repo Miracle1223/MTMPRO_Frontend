@@ -144,7 +144,7 @@ export default {
       let obj = {}
       obj["orderId"] = vm.order.id
       obj["priority"] = "STANDARD"
-      obj["status"] = "DRAFT"
+      obj["status"] = "NEW"
       obj["customId"] = vm.order.customId
       vm.items.forEach(item => {
         item.manufacturer.forEach(element => {

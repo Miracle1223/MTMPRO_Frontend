@@ -11,7 +11,8 @@ const inputTypeMap = {
   TEXT: "Long Text",
   SINGLE_SELECT: "Single Select",
   MULTI_SELECT: "Multi Select",
-  BOOLEAN: "Boolean"
+  BOOLEAN: "Boolean",
+  IMAGE: "Image"
 };
 
 const formInputRules = {
