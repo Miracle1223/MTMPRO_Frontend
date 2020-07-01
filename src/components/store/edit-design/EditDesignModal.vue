@@ -13,26 +13,34 @@
           <v-toolbar-title>Edit Design</v-toolbar-title>
           <v-spacer></v-spacer>
           <v-toolbar-items>
-            <v-btn text color="primary" :loading="handleDoneLoading" @click="handleDone()">Done</v-btn>
+            <v-btn
+              text
+              color="primary"
+              :loading="handleDoneLoading"
+              @click="handleDone()"
+              >Done</v-btn
+            >
           </v-toolbar-items>
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
             <div v-for="(cf, index) in childFields" :key="index">
               <v-list-item
-                :class="{'list-active': index === item }"
+                :class="{ 'list-active': index === item }"
                 @click="selectedItem(cf, index)"
               >
                 <v-list-item-content>
                   <v-list-item-title class="d-flex justify-space-between">
                     <span
                       class="d-block"
-                      :class="{'list--item-white': index === item }"
-                    >{{ cf.name }}</span>
+                      :class="{ 'list--item-white': index === item }"
+                      >{{ cf.name }}</span
+                    >
                     <span
                       class="d-block"
-                      :class="{'list--item-white': index === item }"
-                    >{{ cf | setSelected }}</span>
+                      :class="{ 'list--item-white': index === item }"
+                      >{{ cf | isSelected }}</span
+                    >
                   </v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
@@ -41,10 +49,13 @@
           </v-col>
           <v-col class="container-right">
             <div v-if="selectedChildElement">
-              <h4
-                class="pl-10 py-6"
-              >{{selectedChildElement.name}} - {{selectedChildElement.inputType}}</h4>
-              <component :is="isComponent" :item="selectedChildElement" @update="updateItem" />
+              <h4 class="pl-10 py-6">{{ selectedChildElement.name }}</h4>
+              <component
+                v-if="showComponent"
+                :is="isComponent"
+                :item="selectedChildElement"
+                @update="updateItem"
+              />
             </div>
             <div v-else>Please select an item</div>
             <div class="floating-btn">
@@ -70,8 +81,11 @@ import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextAre
 import EditDesignUploadPhoto from "@/components/store/edit-design/EditDesignUploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
+import mixin from "@/utils/mixin";
+import { filters } from "@/utils/utils";
 export default {
   name: "EditDesignModal",
+  mixins: [mixin],
   props: {
     activator: String,
     garment: {
@@ -94,17 +108,28 @@ export default {
       item: 0,
       selectedChildElement: null,
       isComponent: null,
-      handleDoneLoading: false
+      handleDoneLoading: false,
+      showComponent: true
     };
   },
   watch: {
     item(index) {
       this.selectedChildElement = this.childFields[index];
       this.setComponent();
+    },
+    isOpen(isOpened) {
+      if (isOpened) {
+        this.preventDocScroll();
+      } else {
+        this.resetDocScroll();
+      }
     }
   },
   mounted() {
     this.setDefault();
+  },
+  beforeDestroy() {
+    this.resetDocScroll();
   },
   computed: {
     childFields() {
@@ -113,8 +138,9 @@ export default {
         Object.keys(this.garment).length &&
         this.garment.form.garmentType.childFields.length
       ) {
-        console.log(this.garment.form.garmentType.childFields);
-        return this.garment.form.garmentType.childFields;
+        return this.garment.form.garmentType.childFields.filter(
+          el => el.type === "DESIGN_OPTION"
+        );
       } else {
         return [];
       }
@@ -152,11 +178,12 @@ export default {
         Object.keys(this.garment).length &&
         this.garment.form.garmentType.childFields.length
       ) {
-        this.selectedChildElement = this.garment.form.garmentType.childFields[0];
+        this.selectedChildElement = this.childFields[0];
         this.setComponent();
       }
     },
     setComponent() {
+      this.showComponent = false;
       switch (this.selectedChildElement.inputType) {
         case "BOOLEAN":
           this.isComponent = "EditDesignSelectBoolean";
@@ -184,6 +211,9 @@ export default {
           this.isComponent = null;
           break;
       }
+      setTimeout(() => {
+        this.showComponent = true;
+      }, 0);
     },
     updateItem(val) {
       this.$forceUpdate();
@@ -232,7 +262,7 @@ export default {
         let payload = [];
         const garmentId = vm.garment.id;
         vm.garment.form.garmentType.childFields.forEach(element => {
-          if (element.selected) {
+          if (element.selected && element.type === "DESIGN_OPTION") {
             let obj = {};
             obj["garmentId"] = garmentId;
             obj["fieldId"] = element.id;
@@ -254,14 +284,15 @@ export default {
           }
         });
         try {
-          const resp = await vm.$http.put("/garment/assignValue", { data: payload });
+          const resp = await vm.$http.put("/garment/assignValue", {
+            data: payload
+          });
           const obj = {
             message: "Update success",
             color: "success"
           };
           vm.$root.openSnackbar(obj);
-          console.log(resp.data);
-          vm.close()
+          vm.close();
         } catch (error) {
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
@@ -273,41 +304,7 @@ export default {
       vm.handleDoneLoading = false;
     }
   },
-  filters: {
-    setSelected(value) {
-      const valType = typeof value.selected;
-      if (value && value.selected) {
-        if (
-          valType === "object" &&
-          Object.keys(value.selected).length &&
-          value.inputType !== "IMAGE"
-        ) {
-          return "Selected";
-        }
-        if (
-          valType === "object" &&
-          value.inputType === "IMAGE" &&
-          value.selected.size
-        ) {
-          return "Selected";
-        }
-        if (valType === "boolean" && value.selected) {
-          return "Selected";
-        }
-        if (valType === "number" && value.selected > 0) {
-          return "Selected";
-        }
-        if (valType === "string" && value.selected) {
-          return "Selected";
-        }
-        return "--";
-      } else if (value && value.inputType === "SINGLE_SELECT" && value.selected === 0) {
-        return 'Selected'
-      } else {
-        return "--";
-      }
-    }
-  }
+  filters
 };
 </script>
 <style lang="scss">

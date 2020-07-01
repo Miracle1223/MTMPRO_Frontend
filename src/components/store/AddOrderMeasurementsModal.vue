@@ -1,19 +1,35 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" content-class="modal-addOrder">
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    content-class="modal-addOrder"
+  >
     <v-card>
       <v-card-title class="headline">Add Measurements</v-card-title>
       <v-divider></v-divider>
       <v-container no-gutters fluid class="mx-auto">
         <v-row>
           <v-col class="pa-0">
-            <div v-for="(item, index) in itemsForMeasurements" :key="index" class="mb-4">
+            <div
+              v-for="(item, index) in itemsForMeasurements"
+              :key="index"
+              class="mb-4"
+            >
               <div class="d-flex justify-space-between px-3">
                 <div>
                   <v-card-title>{{ item.name }}</v-card-title>
-                  <v-card-subtitle>{{ item.manufacturer }}</v-card-subtitle>
+                  <v-card-subtitle v-if="item.manufacturer">{{
+                    item.manufacturer
+                  }}</v-card-subtitle>
                 </div>
                 <div>
-                  <v-checkbox hide-details class="text-right" v-model="allowSpaces[index]"></v-checkbox>
+                  <v-checkbox
+                    hide-details
+                    class="text-right"
+                    :value="item"
+                    v-model="allowSpaces[index]"
+                  ></v-checkbox>
                 </div>
               </div>
               <v-divider class="pa-0"></v-divider>
@@ -45,8 +61,8 @@ export default {
     activator: String,
     itemsForMeasurements: {
       type: Array,
-      default: ()=> []
-    },
+      default: () => []
+    }
   },
   data() {
     return {
@@ -61,9 +77,13 @@ export default {
     },
     cancel() {
       this.isOpen = false;
+      this.allowSpaces = [];
     },
     async continueAddOrder() {
-      alert("okay done");
+      const vm = this;
+      const items = vm.allowSpaces;
+      vm.$emit("continue", items);
+      vm.cancel();
     }
   }
 };

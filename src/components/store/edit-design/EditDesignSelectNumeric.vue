@@ -1,9 +1,11 @@
 <template>
   <div class="edit-design-card-numeric">
     <v-card class="py-1 px-5">
-      <v-text-field type="number" v-model="numeric" />
+      <v-text-field autofocus type="number" v-model="numeric" />
     </v-card>
-    <v-btn class="float-right mt-2" text @click="numeric = null, update()">Clear Field</v-btn>
+    <v-btn class="float-right mt-2" text @click="(numeric = null), update()"
+      >Clear Field</v-btn
+    >
   </div>
 </template>
 

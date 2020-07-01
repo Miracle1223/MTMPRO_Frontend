@@ -4,7 +4,11 @@
       <v-card-title>
         Measurements
         <v-spacer />
-        <v-btn color="primary" id="add-measurements-button">
+        <v-btn
+          @click="$refs.addOrderMeasurements.open()"
+          color="primary"
+          id="add-measurements-button"
+        >
           <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Measurements
         </v-btn>
       </v-card-title>
@@ -26,18 +30,36 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <add-measurements-modal
-      activator="#add-measurements-button"
-    ></add-measurements-modal>
+    <!-- dialogue / modal for selecting garment-type -->
+    <AddOrderMeasurementsModal
+      @continue="openEMModal"
+      :itemsForMeasurements="itemsForMeasurements"
+      ref="addOrderMeasurements"
+    />
+    <!-- full screen dialog for editing Master Measurements -->
+    <edit-measurement-modal
+      :loading="loadingEMModal"
+      :garment="childFields"
+      @done="addMasterMeasurements"
+      ref="addMeasurementsModal"
+    />
   </div>
 </template>
 
 <script>
-import AddMeasurementsModal from "./AddMeasurementsModal.vue";
+import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
+import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 export default {
   name: "customerMeasurementsListTable",
   components: {
-    AddMeasurementsModal
+    AddOrderMeasurementsModal,
+    EditMeasurementModal
+  },
+  props: {
+    garmentTypes: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
@@ -58,8 +80,43 @@ export default {
           manufacturer: "Adrian Jules",
           garments: "pant"
         }
-      ]
+      ],
+      childFields: [],
+      loadingEMModal: false
     };
+  },
+  computed: {
+    itemsForMeasurements() {
+      const vm = this;
+      if (vm.garmentTypes && vm.garmentTypes.length) {
+        let output = [];
+        vm.garmentTypes.forEach(element => {
+          output.push({
+            id: element.id,
+            name: element.name,
+            manufacturer: null,
+            form: element.childFields
+          });
+        });
+        return output;
+      } else {
+        return [];
+      }
+    }
+  },
+  methods: {
+    openEMModal(item) {
+      const vm = this;
+      item.forEach(element => {
+        element.form = element.form.filter(el => el.type === "MEASUREMENT");
+      });
+      vm.childFields = item;
+      vm.$refs.addMeasurementsModal.open();
+    },
+    addMasterMeasurements(item) {
+      const vm = this;
+      vm.$refs.addMeasurementsModal.close();
+    }
   }
 };
 </script>

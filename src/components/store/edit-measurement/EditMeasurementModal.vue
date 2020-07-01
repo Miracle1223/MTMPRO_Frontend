@@ -1,0 +1,269 @@
+<template>
+  <v-row justify="center">
+    <v-dialog
+      v-model="isOpen"
+      persistent
+      :activator="activator"
+      content-class="modal-editMeasurement"
+      fullscreen
+      hide-overlay
+    >
+      <v-card>
+        <v-toolbar>
+          <v-toolbar-title>Edit Measurement</v-toolbar-title>
+          <v-spacer></v-spacer>
+          <v-toolbar-items>
+            <v-btn text color="primary" :loading="loading" @click="handleDone()"
+              >Done</v-btn
+            >
+          </v-toolbar-items>
+        </v-toolbar>
+        <v-row no-gutters>
+          <v-col class="container-left">
+            <v-list flat v-for="(cf, index) in childFields" :key="index">
+              <div class="stickyHeader">
+                <h2>{{ cf.name }}</h2>
+              </div>
+              <v-list-item-group color="primary">
+                <v-list-item
+                  :class="{ 'list-active': cfsubitem.tid === item }"
+                  @click="selectedItem(cfsubitem)"
+                  v-for="(cfsubitem, i) in cf.form"
+                  :key="i"
+                >
+                  <v-list-item-content>
+                    <v-list-item-title class="d-flex justify-space-between">
+                      <span
+                        class="d-block"
+                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        >{{ cfsubitem.name }}</span
+                      >
+                      <span
+                        class="d-block"
+                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        >{{ cfsubitem | isSelected }}</span
+                      >
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list-item-group>
+            </v-list>
+          </v-col>
+          <v-col class="container-right">
+            <div v-if="selectedChildElement">
+              <h4 class="pl-10 py-6">{{ selectedChildElement.name }}</h4>
+              <component
+                v-if="showComponent"
+                :is="isComponent"
+                :item="selectedChildElement"
+                @update="updateItem"
+              />
+            </div>
+            <div v-else>Please select an item</div>
+            <div class="floating-btn">
+              <v-btn fab @click="previousItem()">
+                <v-icon dark>mdi-chevron-left</v-icon>
+              </v-btn>
+              <v-btn class="ml-12" fab @click="nextItem()">
+                <v-icon dark>mdi-chevron-right</v-icon>
+              </v-btn>
+            </div>
+          </v-col>
+        </v-row>
+      </v-card>
+    </v-dialog>
+  </v-row>
+</template>
+
+<script>
+import EditDesignSelectField from "@/components/store/edit-design/EditDesignSelectField.vue";
+import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
+import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";
+import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextArea.vue";
+import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
+import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
+import mixin from "@/utils/mixin";
+import { filters } from "@/utils/utils";
+export default {
+  name: "EditMeasurementModal",
+  mixins: [mixin],
+  props: {
+    activator: String,
+    garment: {
+      type: Array,
+      default: () => []
+    },
+    loading: {
+      type: Boolean,
+      default: false
+    }
+  },
+  components: {
+    EditDesignSelectField,
+    EditDesignMultipleSelectField,
+    EditDesignSingleLineTextField,
+    EditDesignSelectBoolean,
+    EditDesignSelectNumeric,
+    EditDesignTextArea
+  },
+  data() {
+    return {
+      isOpen: false,
+      item: 0,
+      selectedChildElement: null,
+      isComponent: null,
+      tcounter: 0,
+      showComponent: true
+    };
+  },
+  watch: {
+    item(index) {
+      this.childFields.forEach(element => {
+        let founditem = element.form.find(el => el.tid === index);
+        if (founditem) {
+          this.selectedChildElement = founditem;
+        }
+      });
+      this.setComponent();
+    },
+    garment() {
+      this.setDefault();
+    },
+    isOpen(isOpened) {
+      if (isOpened) {
+        this.preventDocScroll();
+      } else {
+        this.resetDocScroll();
+      }
+    }
+  },
+  beforeDestroy() {
+    this.resetDocScroll();
+  },
+  computed: {
+    childFields() {
+      const vm = this;
+      if (this.garment && this.garment.length) {
+        let tcounter = 0;
+        this.garment.forEach(element => {
+          return element.form.map(el => {
+            el["tid"] = tcounter++;
+          });
+        });
+        vm.tcounter = tcounter;
+        return this.garment;
+      } else {
+        return [];
+      }
+    }
+  },
+  methods: {
+    open() {
+      this.isOpen = true;
+      this.setDefault();
+    },
+    close() {
+      this.isOpen = false;
+      setTimeout(() => {
+        this.item = 0;
+      }, 100);
+      this.$emit("close");
+      this.isComponent = null;
+    },
+    selectedItem(val) {
+      this.item = val.tid;
+      this.selectedChildElement = val;
+      this.setComponent();
+    },
+    nextItem() {
+      if (this.item < this.tcounter - 1) {
+        this.item++;
+      }
+    },
+    previousItem() {
+      if (this.item > 0) {
+        this.item--;
+      }
+    },
+    setDefault() {
+      if (this.childFields && this.childFields.length) {
+        this.selectedChildElement = this.childFields[0].form[0];
+        this.setComponent();
+      }
+    },
+    setComponent() {
+      this.showComponent = false;
+      switch (this.selectedChildElement.inputType) {
+        case "BOOLEAN":
+          this.isComponent = "EditDesignSelectBoolean";
+          break;
+        case "MULTI_SELECT":
+          this.isComponent = "EditDesignMultipleSelectField";
+          break;
+        case "SINGLE_SELECT":
+          this.isComponent = "EditDesignSelectField";
+          break;
+        case "TEXT":
+          this.isComponent = "EditDesignTextArea";
+          break;
+        case "ALPHA_NUM":
+          this.isComponent = "EditDesignSingleLineTextField";
+          break;
+        case "NUMERIC":
+          this.isComponent = "EditDesignSelectNumeric";
+          break;
+
+        default:
+          this.isComponent = null;
+          break;
+      }
+      setTimeout(() => {
+        this.showComponent = true;
+      }, 0);
+    },
+    handleDone() {
+      this.$emit("done", this.garment);
+    },
+    updateItem(val) {
+      this.$forceUpdate();
+    }
+  },
+  filters
+};
+</script>
+
+<style lang="scss" scoped>
+.container-left {
+  height: 90vh;
+  background: #f3f3f3;
+  border-right: 1px solid #7a7a7a;
+  overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+}
+.container-right {
+  height: 90vh;
+  background: #f3f3f3;
+}
+.floating-btn {
+  bottom: 50px;
+  right: 30px;
+  position: absolute;
+}
+.list-active {
+  background: #193655;
+}
+.list--item-white {
+  color: #fff;
+}
+
+.stickyHeader {
+  position: -webkit-sticky;
+  position: sticky;
+  background: #b5b5b5;
+  z-index: 1;
+  top: 0;
+  padding: 6px 0 6px 15px;
+  text-transform: capitalize;
+}
+</style>

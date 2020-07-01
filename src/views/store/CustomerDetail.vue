@@ -12,7 +12,12 @@
             <v-btn color="primary" @click="$refs.customerModal.open(customer)">
               Edit
             </v-btn>
-            <v-btn icon color="red" class="ml-3" @click="$refs.removeuser.open()">
+            <v-btn
+              icon
+              color="red"
+              class="ml-3"
+              @click="$refs.removeuser.open()"
+            >
               <v-icon>mdi-trash-can</v-icon>
             </v-btn>
           </v-card-title>
@@ -70,7 +75,7 @@
     </v-row>
     <v-row>
       <v-col>
-        <CustomerMeasurementsListTable />
+        <CustomerMeasurementsListTable :garmentTypes="garmentTypes" />
       </v-col>
     </v-row>
     <v-row>
@@ -78,12 +83,12 @@
         <CustomerOrdersListTable :customer="customer" />
       </v-col>
     </v-row>
-    <remove-prompt-modal 
-      :isLoading="loading" 
-      :headerText="headerText"  
+    <remove-prompt-modal
+      :isLoading="loading"
+      :headerText="headerText"
       :bodyText="bodyText"
-      @remove="removeUser()" 
-      ref="removeuser" 
+      @remove="removeUser()"
+      ref="removeuser"
     />
   </v-container>
 </template>
@@ -97,7 +102,7 @@ import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
-  name:"CustomerDetails",
+  name: "CustomerDetails",
   components: {
     CustomerModal,
     CustomerOrdersListTable,
@@ -114,7 +119,9 @@ export default {
       customer: {},
       loading: false,
       headerText: "Delete customer",
-      bodyText: "Are you sure you want to delete this customer? This cannot be undone."
+      bodyText:
+        "Are you sure you want to delete this customer? This cannot be undone.",
+      garmentTypes: []
     };
   },
   computed: {
@@ -130,20 +137,8 @@ export default {
           }${vm.customer.state} ${vm.customer.zip}`;
     }
   },
-  async created() {
-    const vm = this;
-    vm.setLoading(true);
-    try {
-      const resp = await vm.$http.get("/customers/" + vm.id);
-      vm.customer = resp.data;
-      vm.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+  created() {
+    this.fetchCustomer();
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -161,8 +156,8 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
-        vm.$refs.removeuser.cancel()
-        vm.$router.push("/customers")
+        vm.$refs.removeuser.cancel();
+        vm.$router.push("/customers");
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -170,7 +165,37 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
-      }      
+      }
+    },
+    async fetchCustomer() {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await vm.$http.get("/customers/" + vm.id);
+        vm.customer = resp.data;
+        vm.setLoading(false);
+        vm.fetchGarmentType();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchGarmentType() {
+      this.setLoading(true);
+      try {
+        const resp = await this.$http.get("/garment-types");
+        this.garmentTypes = resp.data;
+        this.setLoading(false);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
   },
   filters

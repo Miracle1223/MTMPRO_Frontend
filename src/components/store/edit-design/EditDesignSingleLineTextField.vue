@@ -1,9 +1,15 @@
 <template>
   <div class="edit-design-card">
     <v-card class="pa-5">
-      <v-text-field v-model="singleLine" color="primary"></v-text-field>
+      <v-text-field
+        autofocus
+        v-model="singleLine"
+        color="primary"
+      ></v-text-field>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="singleLine = '', update()">Clear Field</v-btn>
+    <v-btn class="float-right mt-2" text @click="(singleLine = ''), update()"
+      >Clear Field</v-btn
+    >
   </div>
 </template>
 

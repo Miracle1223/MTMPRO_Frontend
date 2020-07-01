@@ -1,14 +1,14 @@
 <template>
   <v-card class="mx-auto" max-width="300">
-    <v-img
-      class="white--text align-end"
-      height="100px"
-      :src="hasImage"
-    >
-      <span v-if="garment.priority==='RUSH'" class="rush-tag">RUSH 6/15/2020</span>
+    <v-img class="white--text align-end" height="100px" :src="hasImage">
+      <span v-if="garment.priority === 'RUSH'" class="rush-tag"
+        >RUSH 6/15/2020</span
+      >
     </v-img>
     <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-      <v-card-subtitle class="pa-0 align-self-center">{{ garment.form.manufacturer.name }}</v-card-subtitle>
+      <v-card-subtitle class="pa-0 align-self-center">{{
+        garment.form.manufacturer.name
+      }}</v-card-subtitle>
       <v-menu offset-y>
         <template v-slot:activator="{ on, attrs }">
           <v-icon v-bind="attrs" v-on="on">mdi-dots-vertical</v-icon>
@@ -34,10 +34,15 @@
       <v-row>
         <v-col col="6">Design</v-col>
         <v-col col="6" class="d-flex justify-space-between">
-          <v-btn x-small :color="garment.status === 'NEW' ? '#E57373':'#4DB6AC'" class="white--text">
+          <v-chip
+            label
+            small
+            :color="garment.status === 'NEW' ? '#E57373' : '#4DB6AC'"
+            class="white--text"
+          >
             <span v-if="garment.status === 'NEW'"> NONE </span>
             <span v-else> DRAFT </span>
-          </v-btn>
+          </v-chip>
           <v-icon @click="$refs.editDesign.open()">mdi-pencil</v-icon>
         </v-col>
       </v-row>
@@ -46,10 +51,15 @@
       <v-row>
         <v-col col="6">Measurements</v-col>
         <v-col col="6" class="d-flex justify-space-between">
-          <v-btn x-small :color="true ? '#E57373':'#4DB6AC'" class="white--text">
+          <v-chip
+            label
+            small
+            :color="true ? '#E57373' : '#4DB6AC'"
+            class="white--text"
+          >
             <!-- NONE / AVAILABLE / MODIFIED -->
-            None
-          </v-btn>
+            NONE
+          </v-chip>
           <v-icon @click="$refs.editMeasurements.open()">mdi-pencil</v-icon>
         </v-col>
       </v-row>
@@ -65,7 +75,11 @@
         </v-col>
       </v-row>
     </v-card-text>
-    <remove-prompt-modal :isLoading="loading" @remove="removeItem()" ref="removeModal" />
+    <remove-prompt-modal
+      :isLoading="loading"
+      @remove="removeItem()"
+      ref="removeModal"
+    />
     <edit-measurements-prompt-modal ref="editMeasurements" />
     <edit-design-modal :garment="editGarment" @close="close" ref="editDesign" />
   </v-card>
@@ -101,15 +115,20 @@ export default {
       }
     },
     hasImage() {
-      let img = 'https://cdn.vuetifyjs.com/images/cards/docks.jpg'
-      if (this.garment && Object.keys(this.garment).length && this.garment.gtfs && this.garment.gtfs.length) {
+      let img = "https://cdn.vuetifyjs.com/images/cards/docks.jpg";
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.gtfs &&
+        this.garment.gtfs.length
+      ) {
         this.garment.gtfs.forEach(element => {
-          if (element.field.inputType === 'IMAGE') {
-            img = element.value                    
+          if (element.field.inputType === "IMAGE") {
+            img = element.value;
           }
         });
       }
-      return img
+      return img;
     }
   },
   methods: {
@@ -135,7 +154,7 @@ export default {
       }
     },
     close() {
-      this.$emit('closeEditDesign')
+      this.$emit("closeEditDesign");
     }
   }
 };
