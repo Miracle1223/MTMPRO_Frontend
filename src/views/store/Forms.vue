@@ -32,7 +32,10 @@
           </v-card-title>
         </v-card>
 
-        <create-form-modal @newForm="addNewForm" ref="createModal"></create-form-modal>
+        <create-form-modal
+          @newForm="addNewForm"
+          ref="createModal"
+        ></create-form-modal>
       </v-col>
     </v-row>
   </v-container>
@@ -81,7 +84,7 @@ export default {
   methods: {
     ...mapActions(["setLoading"]),
     addNewForm(item) {
-      this.forms.push(item);      
+      this.forms.push(item);
     }
   }
 };

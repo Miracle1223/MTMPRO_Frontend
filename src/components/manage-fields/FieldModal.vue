@@ -86,7 +86,12 @@
               <template v-else-if="field.inputType === 'IMAGE'">
                 <div class="d-flex px-4 align-center">
                   <span>{{ field.name }}</span>
-                  <v-img src="@/assets/imgs/dummy.jpg" class="ma-2" width="20%" height="200px" ></v-img>
+                  <v-img
+                    src="@/assets/imgs/dummy.jpg"
+                    class="ma-2"
+                    width="20%"
+                    height="200px"
+                  ></v-img>
                 </div>
               </template>
 

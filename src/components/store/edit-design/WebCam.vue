@@ -1,19 +1,32 @@
 <template>
   <div id="app" class="web-camera-container">
-    <div v-if="isCameraOpen && isLoading" class="camera-loading d-flex align-center">
+    <div
+      v-if="isCameraOpen && isLoading"
+      class="camera-loading d-flex align-center"
+    >
       <v-progress-circular indeterminate color="primary"></v-progress-circular>
     </div>
     <div
       v-if="isCameraOpen"
       v-show="!isLoading"
       class="camera-box"
-      :class="{ 'flash' : isShotPhoto }"
+      :class="{ flash: isShotPhoto }"
     >
-      <div class="camera-shutter" :class="{'flash' : isShotPhoto}"></div>
+      <div class="camera-shutter" :class="{ flash: isShotPhoto }"></div>
 
-      <video v-show="!isPhotoTaken" ref="camera" class="video-canvas" autoplay></video>
+      <video
+        v-show="!isPhotoTaken"
+        ref="camera"
+        class="video-canvas"
+        autoplay
+      ></video>
 
-      <canvas v-show="isPhotoTaken" id="photoTaken" ref="canvas" class="video-canvas"></canvas>
+      <canvas
+        v-show="isPhotoTaken"
+        id="photoTaken"
+        ref="canvas"
+        class="video-canvas"
+      ></canvas>
     </div>
   </div>
 </template>
@@ -126,9 +139,9 @@ export default {
   border-radius: 4px;
   width: 90%;
 
-  .video-canvas{
-    width: 100%; 
-    height: 250px
+  .video-canvas {
+    width: 100%;
+    height: 250px;
   }
 
   .camera-box {

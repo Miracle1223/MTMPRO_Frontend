@@ -1,5 +1,10 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" content-class="modal-addOrder">
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    content-class="modal-addOrder"
+  >
     <v-card>
       <v-card-title class="headline">Edit Measurements</v-card-title>
       <v-divider></v-divider>

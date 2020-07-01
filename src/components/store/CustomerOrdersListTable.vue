@@ -4,7 +4,12 @@
       <v-card-title>
         Orders
         <v-spacer />
-        <v-btn :loading="isloadingCO" color="primary" id="add-orders-button" @click="createOrder()">
+        <v-btn
+          :loading="isloadingCO"
+          color="primary"
+          id="add-orders-button"
+          @click="createOrder()"
+        >
           <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Orders
         </v-btn>
       </v-card-title>
@@ -37,8 +42,8 @@ export default {
   props: {
     customer: {
       type: Object,
-      default: ()=> {}
-    },
+      default: () => {}
+    }
   },
   data() {
     return {
@@ -55,20 +60,24 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     items() {
-      let items = []
-      if (Object.keys(this.customer).length && this.customer.orders && this.customer.orders.length) {
+      let items = [];
+      if (
+        Object.keys(this.customer).length &&
+        this.customer.orders &&
+        this.customer.orders.length
+      ) {
         this.customer.orders.forEach(item => {
-          let obj = {}
-          obj.id = item.id,
-          obj.created = filters.filteredDate(item.createdDate),
-          obj.reference = item.reference ? item.reference: "N/A",
-          obj.garments = item.garments ? item.garments.length: 0
-          items.push(obj)
+          let obj = {};
+          (obj.id = item.id),
+            (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.reference = item.reference ? item.reference : "N/A"),
+            (obj.garments = item.garments ? item.garments.length : 0);
+          items.push(obj);
         });
-        return items        
+        return items;
       } else {
-        return items
-      } 
+        return items;
+      }
     }
   },
   methods: {
@@ -81,7 +90,7 @@ export default {
           storeId: vm.storeId
         });
         if (resp.status === 201) {
-          vm.navToOrderDetail(resp.data.id)
+          vm.navToOrderDetail(resp.data.id);
         }
         vm.isloadingCO = false;
       } catch (error) {

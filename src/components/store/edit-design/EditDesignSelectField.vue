@@ -6,7 +6,11 @@
           <v-list-item v-for="(op, index) in item.options" :key="index">
             <template v-slot:default="{ active, toggle }">
               <v-list-item-action>
-                <v-checkbox v-model="active" color="primary" @click="toggle"></v-checkbox>
+                <v-checkbox
+                  v-model="active"
+                  color="primary"
+                  @click="toggle"
+                ></v-checkbox>
               </v-list-item-action>
 
               <v-list-item-content>
@@ -17,7 +21,9 @@
         </v-list-item-group>
       </v-list>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="settings = [],update()">Clear Field</v-btn>
+    <v-btn class="float-right mt-2" text @click="(settings = []), update()"
+      >Clear Field</v-btn
+    >
   </div>
 </template>
 

@@ -4,17 +4,23 @@
       <v-list-item three-line>
         <v-list-item-content>
           <div class="mb-4">
-            {{customer | name}}
+            {{ customer | name }}
           </div>
           <v-list-item-title class="headline mb-1">Order</v-list-item-title>
           <v-list-item-subtitle>
             Reference No:
             <v-icon size="20" color="black">mdi-pencil</v-icon>
           </v-list-item-subtitle>
-          <v-list-item-subtitle v-if="order">By {{$auth.user.nickname}} on {{order.createdDate | filteredDate}}</v-list-item-subtitle>
+          <v-list-item-subtitle v-if="order"
+            >By {{ $auth.user.nickname }} on
+            {{ order.createdDate | filteredDate }}</v-list-item-subtitle
+          >
         </v-list-item-content>
 
-        <v-btn class="primary align-self-end mb-3" @click="$refs.addGarmentModal.open()">
+        <v-btn
+          class="primary align-self-end mb-3"
+          @click="$refs.addGarmentModal.open()"
+        >
           <v-icon class="mr-2">mdi-plus-circle</v-icon>Add Garments
         </v-btn>
       </v-list-item>
@@ -22,12 +28,16 @@
     <div class="card-container my-5">
       <v-row v-if="garmentCards.length">
         <v-col v-for="(garment, index) in garmentCards" :key="index">
-          <order-card :garment="garment" @delete="deleteCard" @closeEditDesign="fetchAllDetails" />
+          <order-card
+            :garment="garment"
+            @delete="deleteCard"
+            @closeEditDesign="fetchAllDetails"
+          />
         </v-col>
       </v-row>
       <v-row v-else>
         <v-col>
-          <div class="empty-card"></div>       
+          <div class="empty-card"></div>
         </v-col>
       </v-row>
     </div>
@@ -35,15 +45,25 @@
       <v-row>
         <v-col align="center" justify="center">
           <v-card class="py-5">
-            <v-btn class="primary align-self-center" @click="$refs.addOrderMeasurements.open()">
+            <v-btn
+              class="primary align-self-center"
+              @click="$refs.addOrderMeasurements.open()"
+            >
               <v-icon class="mr-2">mdi-plus-circle</v-icon>Add Measurements
             </v-btn>
           </v-card>
         </v-col>
       </v-row>
     </v-container>
-    <AddGarmentModal @garments="addToGarments" ref="addGarmentModal" :order="order"/>
-    <AddOrderMeasurementsModal :itemsForMeasurements="itemsForMeasurements" ref="addOrderMeasurements" />
+    <AddGarmentModal
+      @garments="addToGarments"
+      ref="addGarmentModal"
+      :order="order"
+    />
+    <AddOrderMeasurementsModal
+      :itemsForMeasurements="itemsForMeasurements"
+      ref="addOrderMeasurements"
+    />
   </v-container>
 </template>
 
@@ -60,7 +80,7 @@ export default {
     AddOrderMeasurementsModal
   },
   created() {
-    this.fetchAllDetails()
+    this.fetchAllDetails();
   },
   mounted() {
     window.scroll(0, 0);
@@ -82,31 +102,39 @@ export default {
           });
           if (existing.length) {
             var existingIndex = output.indexOf(existing[0]);
-            output[existingIndex].value = output[existingIndex].value.concat(item.form.garmentType.name);
+            output[existingIndex].value = output[existingIndex].value.concat(
+              item.form.garmentType.name
+            );
           } else {
-            if (typeof item.form.garmentType.name == 'string')
+            if (typeof item.form.garmentType.name == "string")
               item.value = [item.form.garmentType.name];
             output.push(item);
           }
         });
-        let actualOp = []
-        output.forEach(el=>{
-          actualOp.push({name: el.value[0], manufacturer: el.form.manufacturer.name, form: el.form})
-        })
-        return actualOp
+        let actualOp = [];
+        output.forEach(el => {
+          actualOp.push({
+            name: el.value[0],
+            manufacturer: el.form.manufacturer.name,
+            form: el.form
+          });
+        });
+        return actualOp;
       } else {
-        return []
+        return [];
       }
     }
   },
   methods: {
     ...mapActions(["setLoading"]),
-    async fetchOrders()  {
+    async fetchOrders() {
       const vm = this;
       try {
-        const resp = await vm.$http.get("/orders/" + vm.$router.currentRoute.params.id);
+        const resp = await vm.$http.get(
+          "/orders/" + vm.$router.currentRoute.params.id
+        );
         vm.customer = resp.data.customer;
-        vm.order = resp.data
+        vm.order = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -115,11 +143,11 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-     async fetchGarmentCards() {
+    async fetchGarmentCards() {
       const vm = this;
       try {
         const resp = await vm.$http.get(`/garment/${vm.order.id}`);
-        vm.garmentCards = resp.data
+        vm.garmentCards = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -129,11 +157,13 @@ export default {
       }
     },
     deleteCard(id) {
-      this.garmentCards = this.garmentCards.filter(element=> element.id !== id)
+      this.garmentCards = this.garmentCards.filter(
+        element => element.id !== id
+      );
     },
     addToGarments(items) {
       items.forEach(element => {
-        this.garmentCards.push(element)
+        this.garmentCards.push(element);
       });
     },
     async fetchAllDetails() {

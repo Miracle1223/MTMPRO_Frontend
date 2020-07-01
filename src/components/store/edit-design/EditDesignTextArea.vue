@@ -1,7 +1,13 @@
 <template>
   <div class="edit-design-card-text-area">
-    <tiptap-vuetify class="tip-tap-editor-text-area" v-model="textarea" :extensions="extensions" />
-    <v-btn class="float-right mt-2" text @click="textarea = '', update()">Clear Field</v-btn>
+    <tiptap-vuetify
+      class="tip-tap-editor-text-area"
+      v-model="textarea"
+      :extensions="extensions"
+    />
+    <v-btn class="float-right mt-2" text @click="(textarea = ''), update()"
+      >Clear Field</v-btn
+    >
   </div>
 </template>
 

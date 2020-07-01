@@ -1,11 +1,7 @@
 <template>
   <v-card-actions>
     <v-spacer></v-spacer>
-    <v-btn
-      color="error"
-      @click="$emit('cancel')"
-      class="w-50"
-    >
+    <v-btn color="error" @click="$emit('cancel')" class="w-50">
       Cancel
     </v-btn>
     <v-btn

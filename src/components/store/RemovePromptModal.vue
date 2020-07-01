@@ -1,8 +1,13 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" content-class="modal">
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    content-class="modal"
+  >
     <v-card>
-      <v-card-title class="headline">{{headerText}}</v-card-title>
-      <v-card-text>{{bodyText}}</v-card-text>
+      <v-card-title class="headline">{{ headerText }}</v-card-title>
+      <v-card-text>{{ bodyText }}</v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
         <ModalButtons
@@ -26,7 +31,7 @@ export default {
     activator: String,
     isLoading: {
       type: Boolean,
-      default: false 
+      default: false
     },
     headerText: {
       type: String,
@@ -34,8 +39,8 @@ export default {
     },
     bodyText: {
       type: String,
-      default: "Are you sure you want to delete!" 
-    },
+      default: "Are you sure you want to delete!"
+    }
   },
   data() {
     return {
@@ -50,7 +55,7 @@ export default {
       this.isOpen = false;
     },
     removeItem() {
-      this.$emit('remove')
+      this.$emit("remove");
     }
   }
 };

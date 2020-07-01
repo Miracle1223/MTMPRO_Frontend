@@ -21,15 +21,25 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col cols="12" md="3" v-for="(gt, index) in garmentTypes" :key="index">
-            <v-card 
-              @click="garmentTypeId = gt.id" 
-              :color="gt.id === garmentTypeId? 'primary': ''" 
-              :class="gt.id === garmentTypeId? 'white--text': 'black--text'"
+          <v-col
+            cols="12"
+            md="3"
+            v-for="(gt, index) in garmentTypes"
+            :key="index"
+          >
+            <v-card
+              @click="garmentTypeId = gt.id"
+              :color="gt.id === garmentTypeId ? 'primary' : ''"
+              :class="gt.id === garmentTypeId ? 'white--text' : 'black--text'"
             >
-              <v-img contain v-if="gt.imgUrl" :src="gt.imgUrl" height="200"></v-img>
+              <v-img
+                contain
+                v-if="gt.imgUrl"
+                :src="gt.imgUrl"
+                height="200"
+              ></v-img>
               <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
-              <v-card-title class="text-white" >{{ gt.name }}</v-card-title>
+              <v-card-title class="text-white">{{ gt.name }}</v-card-title>
               <v-divider class="mx-4"></v-divider>
             </v-card>
           </v-col>
@@ -119,7 +129,7 @@ export default {
     },
     async createForm() {
       const vm = this;
-      vm.creating = true
+      vm.creating = true;
       const options = {
         headers: {
           "Content-Type": "multipart/form-data"
@@ -133,16 +143,16 @@ export default {
       // const resp = await vm.$http.post("/forms", data, options);
       try {
         const resp = await vm.$http.post("/forms", data);
-        vm.$emit('newForm',resp.data)
-        vm.creating = false
-        vm.reset()
+        vm.$emit("newForm", resp.data);
+        vm.creating = false;
+        vm.reset();
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
-        vm.creating = false
+        vm.creating = false;
       }
     }
   },

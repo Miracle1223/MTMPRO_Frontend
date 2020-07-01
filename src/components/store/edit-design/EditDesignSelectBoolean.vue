@@ -3,7 +3,12 @@
     <v-card class="py-1 px-5">
       <v-switch v-model="switchToggle" @change="update()"></v-switch>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="switchToggle = false, update()">Clear Field</v-btn>
+    <v-btn
+      class="float-right mt-2"
+      text
+      @click="(switchToggle = false), update()"
+      >Clear Field</v-btn
+    >
   </div>
 </template>
 
