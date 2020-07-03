@@ -75,7 +75,10 @@
     </v-row>
     <v-row>
       <v-col>
-        <CustomerMeasurementsListTable :garmentTypes="garmentTypes" />
+        <CustomerMeasurementsListTable
+          @updateOngoingCustomer="fetchCustomer()"
+          :garmentTypes="garmentTypes"
+        />
       </v-col>
     </v-row>
     <v-row>
@@ -99,7 +102,7 @@ import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable"
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
   name: "CustomerDetails",
@@ -125,6 +128,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(["storeId"]),
     address() {
       const vm = this;
       return isNullish(vm.customer.address) &&
@@ -141,7 +145,7 @@ export default {
     this.fetchCustomer();
   },
   methods: {
-    ...mapActions(["setLoading"]),
+    ...mapActions(["setLoading", "setOngoingCustomer"]),
     updateCustomer(cust) {
       this.customer = cust;
     },
@@ -173,6 +177,7 @@ export default {
       try {
         const resp = await vm.$http.get("/customers/" + vm.id);
         vm.customer = resp.data;
+        vm.setOngoingCustomer(vm.customer); // to the vuex
         vm.setLoading(false);
         vm.fetchGarmentType();
       } catch (error) {
@@ -186,7 +191,7 @@ export default {
     async fetchGarmentType() {
       this.setLoading(true);
       try {
-        const resp = await this.$http.get("/garment-types");
+        const resp = await this.$http.get(`/forms?storeId=${this.storeId}`);
         this.garmentTypes = resp.data;
         this.setLoading(false);
       } catch (error) {

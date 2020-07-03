@@ -58,6 +58,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
+        this.$forceUpdate();
       }
     }
   }

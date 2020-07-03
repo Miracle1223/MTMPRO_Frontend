@@ -43,7 +43,7 @@
             <span v-if="garment.status === 'NEW'"> NONE </span>
             <span v-else> DRAFT </span>
           </v-chip>
-          <v-icon @click="$refs.editDesign.open()">mdi-pencil</v-icon>
+          <v-icon @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
         </v-col>
       </v-row>
     </v-card-text>
@@ -54,19 +54,24 @@
           <v-chip
             label
             small
-            :color="true ? '#E57373' : '#4DB6AC'"
+            :color="
+              isMasterMeasurementAvailable === 'NONE' ? '#E57373' : '#4DB6AC'
+            "
             class="white--text"
           >
-            <!-- NONE / AVAILABLE / MODIFIED -->
-            NONE
+            {{ isMasterMeasurementAvailable }}
           </v-chip>
-          <v-icon @click="$refs.editMeasurements.open()">mdi-pencil</v-icon>
+          <v-icon
+            v-if="isMasterMeasurementAvailable !== 'NONE'"
+            @click="$refs.editMeasurements.open()"
+            >mdi-pencil</v-icon
+          >
         </v-col>
       </v-row>
     </v-card-text>
 
     <v-divider></v-divider>
-    <v-card-text class="py-1">
+    <v-card-text class="py-1" v-if="isReadyForLock">
       <v-row>
         <v-col col="12" class="text-center text-primary">
           <v-btn text color="primary">
@@ -123,12 +128,35 @@ export default {
         this.garment.gtfs.length
       ) {
         this.garment.gtfs.forEach(element => {
-          if (element.field.inputType === "IMAGE") {
+          if (element.field.inputType === "IMAGE" && element.value) {
             img = element.value;
           }
         });
       }
       return img;
+    },
+    isMasterMeasurementAvailable() {
+      //  NONE / AVAILABLE / MODIFIED
+      let status = "NONE";
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.availableMM &&
+        Object.keys(this.garment.availableMM).length
+      ) {
+        status = "AVAILABLE";
+      }
+      return status;
+    },
+    isReadyForLock() {
+      let isready = false;
+      if (
+        this.isMasterMeasurementAvailable !== "NONE" &&
+        this.garment.status !== "NEW"
+      ) {
+        isready = true;
+      }
+      return isready;
     }
   },
   methods: {
@@ -151,6 +179,52 @@ export default {
           color: "error"
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    openEditDesignModal(item) {
+      const vm = this;
+      if (item.status === "DRAFT") {
+        if (vm.garment.gtfs && vm.garment.gtfs.length) {
+          vm.garment.form.garmentType.childFields.map(mapel => {
+            vm.garment.gtfs.forEach(gtfsel => {
+              if (gtfsel.fieldId === mapel.id) {
+                if (mapel.inputType === "MULTI_SELECT") {
+                  const gtfselArray = gtfsel.value.split(",");
+                  let selectedArray = [];
+                  mapel.options.forEach((optionsel, i) => {
+                    const valFound = gtfselArray.find(
+                      str => str === optionsel.value
+                    );
+                    if (valFound) {
+                      selectedArray.push(i);
+                    }
+                  });
+                  mapel["selected"] = selectedArray;
+                } else if (mapel.inputType === "SINGLE_SELECT") {
+                  const gtfselArray = gtfsel.value.split();
+                  let selectedArray = [];
+                  mapel.options.forEach((optionsel, i) => {
+                    const valFound = gtfselArray.find(
+                      str => str === optionsel.value
+                    );
+                    if (valFound) {
+                      selectedArray.push(i);
+                    }
+                  });
+                  mapel["selected"] = selectedArray[0];
+                } else {
+                  mapel["selected"] = gtfsel.value;
+                }
+                return mapel;
+              }
+            });
+          });
+          setTimeout(() => {
+            vm.$refs.editDesign.open();
+          }, 0);
+        }
+      } else {
+        vm.$refs.editDesign.open();
       }
     },
     close() {

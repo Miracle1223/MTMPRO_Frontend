@@ -71,7 +71,7 @@
 import OrderCard from "@/components/store/OrderCard.vue";
 import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
 import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
 export default {
   components: {
@@ -92,7 +92,25 @@ export default {
       garmentCards: []
     };
   },
+  watch: {
+    itemsForMeasurements() {
+      // set master measurement if available to the card itself
+      const vm = this;
+      vm.garmentCards.forEach(gCardEl => {
+        vm.ongoingCustomer.mastermanagement.forEach(ogCustEl => {
+          if (
+            ogCustEl.parentGarmentType.name.toLowerCase() ===
+              gCardEl.form.garmentType.name.toLowerCase() &&
+            ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+          ) {
+            gCardEl["availableMM"] = ogCustEl;
+          }
+        });
+      });
+    }
+  },
   computed: {
+    ...mapGetters(["ongoingCustomer"]),
     itemsForMeasurements() {
       if (this.garmentCards && this.garmentCards.length) {
         let output = [];

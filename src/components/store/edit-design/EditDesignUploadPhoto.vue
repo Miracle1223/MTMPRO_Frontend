@@ -143,10 +143,14 @@ export default {
     },
     setDefault() {
       if (Object.keys(this.item).length) {
-        this.imageFile = this.item.selected;
-        const webcam = false;
-        if (this.imageFile) {
-          this.processImage(this.imageFile, webcam);
+        if (typeof this.item.selected === "string") {
+          this.url = this.item.selected;
+        } else {
+          this.imageFile = this.item.selected;
+          const webcam = false;
+          if (this.imageFile) {
+            this.processImage(this.imageFile, webcam);
+          }
         }
       }
     },

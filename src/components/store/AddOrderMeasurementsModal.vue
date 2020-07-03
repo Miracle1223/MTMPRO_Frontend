@@ -17,16 +17,17 @@
               class="mb-4"
             >
               <div class="d-flex justify-space-between px-3">
-                <div>
+                <div class="text-capitalize">
                   <v-card-title>{{ item.name }}</v-card-title>
-                  <v-card-subtitle v-if="item.manufacturer">{{
-                    item.manufacturer
+                  <v-card-subtitle>{{
+                    item.manufacturer.name
                   }}</v-card-subtitle>
                 </div>
                 <div>
                   <v-checkbox
                     hide-details
                     class="text-right"
+                    color="blue darken-4"
                     :value="item"
                     v-model="allowSpaces[index]"
                   ></v-checkbox>

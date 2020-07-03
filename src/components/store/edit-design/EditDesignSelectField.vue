@@ -21,7 +21,7 @@
         </v-list-item-group>
       </v-list>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="(settings = []), update()"
+    <v-btn class="float-right mt-2" text @click="(settings = null), update()"
       >Clear Field</v-btn
     >
   </div>
@@ -38,7 +38,7 @@ export default {
   },
   data() {
     return {
-      settings: []
+      settings: null
     };
   },
   mounted() {
@@ -58,6 +58,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
+        this.$forceUpdate();
       }
     }
   }

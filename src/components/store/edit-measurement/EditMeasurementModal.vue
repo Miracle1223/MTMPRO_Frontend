@@ -22,7 +22,9 @@
           <v-col class="container-left">
             <v-list flat v-for="(cf, index) in childFields" :key="index">
               <div class="stickyHeader">
-                <h2>{{ cf.name }}</h2>
+                <h2>
+                  {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
+                </h2>
               </div>
               <v-list-item-group color="primary">
                 <v-list-item
@@ -34,7 +36,7 @@
                   <v-list-item-content>
                     <v-list-item-title class="d-flex justify-space-between">
                       <span
-                        class="d-block"
+                        class="d-block text-capitalize"
                         :class="{ 'list--item-white': cfsubitem.tid === item }"
                         >{{ cfsubitem.name }}</span
                       >
@@ -51,7 +53,9 @@
           </v-col>
           <v-col class="container-right">
             <div v-if="selectedChildElement">
-              <h4 class="pl-10 py-6">{{ selectedChildElement.name }}</h4>
+              <h4 class="pl-10 py-6 text-capitalize">
+                {{ selectedChildElement.name }}
+              </h4>
               <component
                 v-if="showComponent"
                 :is="isComponent"
@@ -71,6 +75,9 @@
           </v-col>
         </v-row>
       </v-card>
+      <v-overlay :value="loading">
+        <v-progress-circular indeterminate size="64"></v-progress-circular>
+      </v-overlay>
     </v-dialog>
   </v-row>
 </template>
@@ -265,5 +272,9 @@ export default {
   top: 0;
   padding: 6px 0 6px 15px;
   text-transform: capitalize;
+}
+.stickyHeader span {
+  font-size: 12px;
+  font-weight: 300;
 }
 </style>

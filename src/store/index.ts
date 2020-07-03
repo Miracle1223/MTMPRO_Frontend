@@ -7,7 +7,9 @@ export default new Vuex.Store({
   state: {
     loading: false,
 
-    storeId: null
+    storeId: null,
+
+    ongoingCustomer: null
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -15,6 +17,9 @@ export default new Vuex.Store({
     },
     setStoreId(state, storeId) {
       state.storeId = storeId;
+    },
+    setOngoingCustomer(state, customer) {
+      state.ongoingCustomer = customer;
     }
   },
   actions: {
@@ -23,11 +28,15 @@ export default new Vuex.Store({
     },
     setStoreId(context, storeId) {
       context.commit("setStoreId", storeId);
+    },
+    setOngoingCustomer(context, customer) {
+      context.commit("setOngoingCustomer", customer);
     }
   },
   getters: {
     isLoading: state => state.loading,
-    storeId: state => state.storeId
+    storeId: state => state.storeId,
+    ongoingCustomer: state => state.ongoingCustomer
   },
   modules: {}
 });

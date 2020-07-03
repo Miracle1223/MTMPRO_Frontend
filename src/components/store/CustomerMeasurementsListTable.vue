@@ -93,9 +93,9 @@ export default {
         vm.garmentTypes.forEach(element => {
           output.push({
             id: element.id,
-            name: element.name,
-            manufacturer: null,
-            form: element.childFields
+            name: element.garmentType.name,
+            manufacturer: element.manufacturer,
+            form: element.garmentType.childFields
           });
         });
         return output;
@@ -107,15 +107,63 @@ export default {
   methods: {
     openEMModal(item) {
       const vm = this;
-      item.forEach(element => {
-        element.form = element.form.filter(el => el.type === "MEASUREMENT");
-      });
-      vm.childFields = item;
-      vm.$refs.addMeasurementsModal.open();
+      if (item && item.length) {
+        item.forEach(element => {
+          element.form = element.form.filter(el => el.type === "MEASUREMENT");
+        });
+        vm.childFields = item.filter(el => el); // removes any empty value
+        vm.$refs.addMeasurementsModal.open();
+      }
     },
-    addMasterMeasurements(item) {
+    async addMasterMeasurements(item) {
       const vm = this;
-      vm.$refs.addMeasurementsModal.close();
+      vm.loadingEMModal = true;
+      let payload = [];
+      item.forEach(itemEl => {
+        const garmentTypeId = itemEl.id;
+        const manufactureId = itemEl.manufacturer.id;
+        const customerId = parseInt(vm.$router.currentRoute.params.id);
+        itemEl.form.forEach(formEl => {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (typeOF == "number" && formEl.selected >= 0) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              customerId: customerId,
+              manufactureId: manufactureId,
+              garmentTypeId: garmentTypeId
+            };
+            payload.push({ ...pair, ...obj });
+          }
+        });
+      });
+      try {
+        const resp = await vm.$http.post("measurement/master", {
+          data: payload
+        });
+        const obj = {
+          message: "Master measurement has been added",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("updateOngoingCustomer");
+        vm.$refs.addMeasurementsModal.close();
+        vm.loadingEMModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingEMModal = false;
+      }
     }
   }
 };

@@ -1,7 +1,11 @@
 <template>
   <div class="edit-design-card-boolean">
     <v-card class="py-1 px-5">
-      <v-switch v-model="switchToggle" @change="update()"></v-switch>
+      <v-switch
+        v-model="switchToggle"
+        color="blue darken-4"
+        @change="update()"
+      ></v-switch>
     </v-card>
     <v-btn
       class="float-right mt-2"

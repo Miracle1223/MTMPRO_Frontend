@@ -32,7 +32,7 @@
                 <v-list-item-content>
                   <v-list-item-title class="d-flex justify-space-between">
                     <span
-                      class="d-block"
+                      class="d-block text-capitalize"
                       :class="{ 'list--item-white': index === item }"
                       >{{ cf.name }}</span
                     >
@@ -49,7 +49,9 @@
           </v-col>
           <v-col class="container-right">
             <div v-if="selectedChildElement">
-              <h4 class="pl-10 py-6">{{ selectedChildElement.name }}</h4>
+              <h4 class="pl-10 py-6 text-capitalize">
+                {{ selectedChildElement.name }}
+              </h4>
               <component
                 v-if="showComponent"
                 :is="isComponent"
@@ -69,6 +71,9 @@
           </v-col>
         </v-row>
       </v-card>
+      <v-overlay :value="handleDoneLoading">
+        <v-progress-circular indeterminate size="64"></v-progress-circular>
+      </v-overlay>
     </v-dialog>
   </v-row>
 </template>
@@ -233,12 +238,21 @@ export default {
           formData,
           options
         );
-        const obj = {
-          message: "Image has been uploaded",
-          color: "success"
-        };
-        vm.$root.openSnackbar(obj);
-        return resp.data;
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -255,51 +269,98 @@ export default {
           return element.inputType === "IMAGE";
         }
       );
-      const uploadedImage = await vm.handleImgUpload(
-        imagetobeuploaded.selected
-      );
-      if (uploadedImage && uploadedImage.imgUrl) {
-        let payload = [];
-        const garmentId = vm.garment.id;
-        vm.garment.form.garmentType.childFields.forEach(element => {
-          if (element.selected && element.type === "DESIGN_OPTION") {
-            let obj = {};
-            obj["garmentId"] = garmentId;
-            obj["fieldId"] = element.id;
-            obj["usesMaster"] = false;
-            if (element.inputType === "IMAGE") {
+      if (imagetobeuploaded && imagetobeuploaded.selected) {
+        var uploadedImage = await vm.handleImgUpload(
+          imagetobeuploaded.selected
+        );
+      }
+      let payload = [];
+      const garmentId = vm.garment.id;
+      vm.garment.form.garmentType.childFields.forEach(element => {
+        if (
+          element.selected &&
+          vm.garment.status !== "DRAFT" &&
+          element.type === "DESIGN_OPTION"
+        ) {
+          let obj = {};
+          obj["garmentId"] = garmentId;
+          obj["fieldId"] = element.id;
+          obj["usesMaster"] = false;
+          if (element.inputType === "IMAGE") {
+            if (uploadedImage && uploadedImage.imgUrl) {
               obj["value"] = uploadedImage.imgUrl;
-            } else if (element.inputType === "MULTI_SELECT") {
-              let selectedItem = [];
-              for (let i of element.selected) {
-                selectedItem.push(element.options[i].value);
-              }
-              obj["value"] = selectedItem.toString();
-            } else if (element.inputType === "SINGLE_SELECT") {
-              obj["value"] = element.options[element.selected].value.toString();
             } else {
-              obj["value"] = element.selected.toString();
+              obj["value"] = null;
             }
-            payload.push(obj);
+          } else if (element.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            for (let i of element.selected) {
+              selectedItem.push(element.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          } else if (element.inputType === "SINGLE_SELECT") {
+            obj["value"] = element.options[element.selected].value.toString();
+          } else {
+            obj["value"] = element.selected.toString();
           }
-        });
-        try {
-          const resp = await vm.$http.put("/garment/assignValue", {
-            data: payload
-          });
-          const obj = {
-            message: "Update success",
-            color: "success"
-          };
-          vm.$root.openSnackbar(obj);
-          vm.close();
-        } catch (error) {
-          const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
-            color: "error"
-          };
-          vm.$root.openSnackbar(obj);
+          payload.push(obj);
         }
+        // for status --DRAFT
+        if (vm.garment.status == "DRAFT" && element.type === "DESIGN_OPTION") {
+          let obj = {};
+          obj["garmentId"] = garmentId;
+          obj["fieldId"] = element.id;
+          obj["usesMaster"] = false;
+          if (element.inputType === "IMAGE") {
+            if (uploadedImage && uploadedImage.imgUrl) {
+              obj["value"] = uploadedImage.imgUrl;
+            } else {
+              obj["value"] = null;
+            }
+          } else if (
+            element.inputType === "MULTI_SELECT" &&
+            element.selected &&
+            element.selected.length
+          ) {
+            let selectedItem = [];
+            for (let i of element.selected) {
+              selectedItem.push(element.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          } else if (
+            element.inputType === "SINGLE_SELECT" &&
+            element.selected >= 0
+          ) {
+            obj["value"] =
+              element.options[element.selected] &&
+              element.options[element.selected].value
+                ? element.options[element.selected].value.toString()
+                : "";
+          } else {
+            obj["value"] = element.selected ? element.selected.toString() : "";
+          }
+          payload.push(obj);
+        }
+      });
+      if (vm.garment.status !== "DRAFT") {
+        payload = payload.filter(el => el.value);
+      }
+      try {
+        const resp = await vm.$http.put("/garment/assignValue", {
+          data: payload
+        });
+        const obj = {
+          message: "Update success",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.close();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
       vm.handleDoneLoading = false;
     }
