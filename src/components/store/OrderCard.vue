@@ -1,17 +1,17 @@
 <template>
   <v-card class="mx-auto" max-width="300">
-    <v-img class="white--text align-end" height="100px" :src="hasImage">
+    <v-img class="white--text align-end" height="120px" :src="hasImage">
       <span v-if="garment.priority === 'RUSH'" class="rush-tag"
         >RUSH 6/15/2020</span
       >
     </v-img>
     <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-      <v-card-subtitle class="pa-0 align-self-center">{{
+      <div class="overline pa-0 align-self-center">{{
         garment.form.manufacturer.name
-      }}</v-card-subtitle>
+      }}</div>
       <v-menu offset-y>
         <template v-slot:activator="{ on, attrs }">
-          <v-icon v-bind="attrs" v-on="on">mdi-dots-vertical</v-icon>
+          <v-icon v-bind="attrs" v-on="on" color="black" class="mt-1 mr-n1">mdi-dots-vertical</v-icon>
         </template>
         <v-list>
           <v-list-item>
@@ -24,15 +24,15 @@
       </v-menu>
     </div>
 
-    <v-card-title>
+    <v-card-title class="font-weight-regular pt-1">
       <div>{{ garment.form.garmentType.name }}</div>
     </v-card-title>
-    <v-card-subtitle class="pb-0">10045</v-card-subtitle>
+    <v-card-subtitle class="pb-3">10045</v-card-subtitle>
 
     <v-divider></v-divider>
     <v-card-text class="py-1">
       <v-row>
-        <v-col col="6">Design</v-col>
+        <v-col col="6" class="body-1 grey--text text--darken-3">Design</v-col>
         <v-col col="6" class="d-flex justify-space-between">
           <v-chip
             label
@@ -43,13 +43,14 @@
             <span v-if="garment.status === 'NEW'"> NONE </span>
             <span v-else> DRAFT </span>
           </v-chip>
-          <v-icon @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
+          <v-icon color="black" @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
         </v-col>
       </v-row>
     </v-card-text>
+    <v-divider></v-divider>
     <v-card-text class="py-1">
       <v-row>
-        <v-col col="6">Measurements</v-col>
+        <v-col col="6" class="body-1 grey--text text--darken-3">Measurements</v-col>
         <v-col col="6" class="d-flex justify-space-between">
           <v-chip
             label
@@ -62,8 +63,9 @@
             {{ isMasterMeasurementAvailable }}
           </v-chip>
           <v-icon
+            color="black" 
             v-if="isMasterMeasurementAvailable !== 'NONE'"
-            @click="$refs.editMeasurements.open()"
+            @click="$refs.editMeasurements.open()" 
             >mdi-pencil</v-icon
           >
         </v-col>
