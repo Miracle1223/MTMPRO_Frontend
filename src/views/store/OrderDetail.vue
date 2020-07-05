@@ -25,9 +25,9 @@
         </v-btn>
       </v-list-item>
     </v-card>
-    <div class="card-container my-5">
+    <div class="card-container my-5"> 
       <v-row v-if="garmentCards.length">
-        <v-col v-for="(garment, index) in garmentCards" :key="index">
+        <v-col sm="6" md="4" v-for="(garment, index) in garmentCards" :key="index">
           <order-card
             :garment="garment"
             @delete="deleteCard"
@@ -36,7 +36,7 @@
         </v-col>
       </v-row>
       <v-row v-else>
-        <v-col>
+        <v-col sm="6" md="4">
           <div class="empty-card"></div>
         </v-col>
       </v-row>
@@ -211,9 +211,8 @@ export default {
   bottom: 29px;
 }
 .empty-card {
-  height: 290px;
-  width: 301px;
-  border: 3px dashed #d5d5d5bb;
-  border-radius: 5px;
+    height: 315px;
+    border: 2px dashed hsla(0, 0%, 84%, 0.7);
+    border-radius: 5px;
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mx-auto" max-width="300">
+  <v-card class="mx-auto">
     <v-img class="white--text align-end" height="120px" :src="hasImage">
       <span v-if="garment.priority === 'RUSH'" class="rush-tag"
         >RUSH 6/15/2020</span
