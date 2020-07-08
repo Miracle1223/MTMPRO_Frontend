@@ -1,0 +1,73 @@
+<template>
+  <div class="edit-design-card">
+    <v-card>
+      <v-list flat>
+        <v-list-item-group v-model="settings" :multiple="true">
+          <v-list-item v-for="(op, index) in item.options" :key="index">
+            <template v-slot:default="{ active, toggle }">
+              <v-list-item-action>
+                <v-checkbox
+                  v-model="active"
+                  color="primary"
+                  @click="toggle"
+                ></v-checkbox>
+              </v-list-item-action>
+
+              <v-list-item-content>
+                <v-list-item-title>{{ op.value }}</v-list-item-title>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
+        </v-list-item-group>
+      </v-list>
+    </v-card>
+    <v-btn class="float-right mt-2" text @click="(settings = []), update()"
+      >Clear Field</v-btn
+    >
+  </div>
+</template>
+
+<script>
+export default {
+  name: "EditDesignMultipleSelectField",
+  props: {
+    item: {
+      type: Object,
+      default: () => {}
+    }
+  },
+  data() {
+    return {
+      settings: []
+    };
+  },
+  mounted() {
+    this.setDefault();
+  },
+  watch: {
+    settings() {
+      this.update();
+    }
+  },
+  methods: {
+    update() {
+      let updatedVal = this.item;
+      updatedVal["selected"] = this.settings;
+      this.$emit("update", updatedVal);
+    },
+    setDefault() {
+      if (Object.keys(this.item).length) {
+        this.settings = this.item.selected;
+        this.$forceUpdate();
+      }
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.edit-design-card {
+  margin: 0 auto;
+  width: 90%;
+}
+</style>

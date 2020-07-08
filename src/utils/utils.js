@@ -11,12 +11,13 @@ const inputTypeMap = {
   TEXT: "Long Text",
   SINGLE_SELECT: "Single Select",
   MULTI_SELECT: "Multi Select",
-  BOOLEAN: "Boolean"
+  BOOLEAN: "Boolean",
+  IMAGE: "Image"
 };
 
 const formInputRules = {
   required: val =>
-    (val.toString() || "").length > 0 || "This field is required",
+    ((val && val.toString()) || "").length > 0 || "This field is required",
   imgRequired: val => Boolean(val && val.name) || "Image required",
   phone: value => {
     if (value === "" || !value) return true;
@@ -32,6 +33,12 @@ const formInputRules = {
     if (value === "" || !value) return true;
     const pattern = /^\d{5}$/;
     return pattern.test(value) || "Invalid ZIP Code";
+  },
+  website: value => {
+    if (value === "" || !value) return true;
+    //eslint-disable-next-line
+    const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
+    return pattern.test(value) || "Invalid url";
   }
 };
 
@@ -40,9 +47,55 @@ const filters = {
     return isNotNullish(v) ? v : "--";
   },
   name(cust) {
+    if (isNullish(cust)) return "--";
     return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
       cust.lastName
     }`;
+  },
+  filteredDate(date) {
+    if (isNullish(date)) return "--";
+    const a = date.split("T")[0];
+    const d = a.split("-")[2];
+    const m = a.split("-")[1];
+    const y = a.split("-")[0];
+    return `${d}/${m}/${y}`;
+  },
+  isSelected(value) {
+    const valType = typeof value.selected;
+    if (value && value.selected) {
+      if (
+        valType === "object" &&
+        Object.keys(value.selected).length &&
+        value.inputType !== "IMAGE"
+      ) {
+        return "Selected";
+      }
+      if (
+        valType === "object" &&
+        value.inputType === "IMAGE" &&
+        value.selected.size
+      ) {
+        return "Selected";
+      }
+      if (valType === "boolean" && value.selected) {
+        return "Selected";
+      }
+      if (valType === "number" && value.selected > 0) {
+        return "Selected";
+      }
+      if (valType === "string" && value.selected) {
+        return "Selected";
+      }
+      return "--";
+    } else if (
+      value &&
+      value.inputType === "SINGLE_SELECT" &&
+      value.selected === 0
+    ) {
+      return "Selected";
+    } else {
+      return "--";
+    }
   }
 };
 

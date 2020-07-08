@@ -21,12 +21,35 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col cols="12" md="3" v-for="gt in garmentTypes" :key="gt.id">
-            <v-card>
-              <v-img contain :src="gt.imgUrl" height="200"></v-img>
-              <v-card-title>{{ gt.name }}</v-card-title>
+          <v-col
+            cols="12"
+            md="3"
+            v-for="(gt, index) in garmentTypes"
+            :key="index"
+          >
+            <v-card
+              @click="garmentTypeId = gt.id"
+              :color="gt.id === garmentTypeId ? 'primary' : ''"
+              :class="gt.id === garmentTypeId ? 'white--text' : 'black--text'"
+            >
+              <v-img
+                contain
+                v-if="gt.imgUrl"
+                :src="gt.imgUrl"
+                height="200"
+              ></v-img>
+              <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
+              <v-card-title class="text-white">{{ gt.name }}</v-card-title>
               <v-divider class="mx-4"></v-divider>
             </v-card>
+          </v-col>
+          <v-col v-if="!garmentTypes.length && loading">
+            <div class="text-center">
+              <v-progress-circular
+                indeterminate
+                color="primary"
+              ></v-progress-circular>
+            </div>
           </v-col>
         </v-row>
       </v-card-text>
@@ -45,7 +68,7 @@
         <v-btn
           color="success"
           @click="createForm"
-          :disabled="creating"
+          :loading="creating"
           :class="{
             'w-20': $vuetify.breakpoint.mdAndUp,
             'w-30': $vuetify.breakpoint.smAndDown
@@ -83,12 +106,13 @@ export default {
       creating: false,
       //   valid: true,
       //   form: Object.assign({}, defaultForm),
-      rules: formInputRules
+      rules: formInputRules,
       //   creatingGarmentType: false,
       //   snackbar: false,
       //   snackbarColor: null,
       //   timeout: 4000,
       //   createStatus: ""
+      loading: false
     };
   },
   computed: {
@@ -105,6 +129,7 @@ export default {
     },
     async createForm() {
       const vm = this;
+      vm.creating = true;
       const options = {
         headers: {
           "Content-Type": "multipart/form-data"
@@ -115,7 +140,20 @@ export default {
         manufacturerId: vm.manufacturerId,
         garmentTypeId: vm.garmentTypeId
       };
-      const resp = await vm.$http.post("/forms", data, options);
+      // const resp = await vm.$http.post("/forms", data, options);
+      try {
+        const resp = await vm.$http.post("/forms", data);
+        vm.$emit("newForm", resp.data);
+        vm.creating = false;
+        vm.reset();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.creating = false;
+      }
     }
   },
   watch: {

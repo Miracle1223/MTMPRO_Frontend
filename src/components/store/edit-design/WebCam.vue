@@ -1,0 +1,174 @@
+<template>
+  <div id="app" class="web-camera-container">
+    <div
+      v-if="isCameraOpen && isLoading"
+      class="camera-loading d-flex align-center"
+    >
+      <v-progress-circular indeterminate color="primary"></v-progress-circular>
+    </div>
+    <div
+      v-if="isCameraOpen"
+      v-show="!isLoading"
+      class="camera-box"
+      :class="{ flash: isShotPhoto }"
+    >
+      <div class="camera-shutter" :class="{ flash: isShotPhoto }"></div>
+
+      <video
+        v-show="!isPhotoTaken"
+        ref="camera"
+        class="video-canvas"
+        autoplay
+      ></video>
+
+      <canvas
+        v-show="isPhotoTaken"
+        id="photoTaken"
+        ref="canvas"
+        class="video-canvas"
+      ></canvas>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      isCameraOpen: false,
+      isPhotoTaken: false,
+      isShotPhoto: false,
+      isLoading: false
+    };
+  },
+  methods: {
+    toggleCamera() {
+      if (this.isCameraOpen) {
+        this.isCameraOpen = false;
+        this.isPhotoTaken = false;
+        this.isShotPhoto = false;
+        this.stopCameraStream();
+      } else {
+        this.isCameraOpen = true;
+        this.createCameraElement();
+      }
+    },
+    createCameraElement() {
+      this.isLoading = true;
+
+      const constraints = (window.constraints = {
+        audio: false,
+        video: true
+      });
+
+      navigator.mediaDevices
+        .getUserMedia(constraints)
+        .then(stream => {
+          this.isLoading = false;
+          this.$refs.camera.srcObject = stream;
+        })
+        .catch(error => {
+          this.isLoading = false;
+          alert("Maybe the browser didn't support or there is some errors.");
+        });
+    },
+    stopCameraStream() {
+      let tracks = this.$refs.camera.srcObject.getTracks();
+
+      tracks.forEach(track => {
+        track.stop();
+      });
+    },
+
+    takePhoto() {
+      if (!this.isPhotoTaken) {
+        this.isShotPhoto = true;
+
+        const FLASH_TIMEOUT = 50;
+
+        setTimeout(() => {
+          this.isShotPhoto = false;
+        }, FLASH_TIMEOUT);
+      }
+
+      this.isPhotoTaken = !this.isPhotoTaken;
+
+      const context = this.$refs.canvas.getContext("2d");
+      context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
+    },
+
+    async downloadImage() {
+      const canvas = document
+        .getElementById("photoTaken")
+        .toDataURL("image/jpeg");
+      const file = await this.dataURItoBlob(canvas);
+      this.$emit("download", file);
+    },
+    dataURItoBlob(dataURI) {
+      // convert base64/URLEncoded data component to raw binary data held in a string
+      var byteString;
+      if (dataURI.split(",")[0].indexOf("base64") >= 0)
+        byteString = atob(dataURI.split(",")[1]);
+      else byteString = unescape(dataURI.split(",")[1]);
+      // separate out the mime component
+      var mimeString = dataURI
+        .split(",")[0]
+        .split(":")[1]
+        .split(";")[0];
+      // write the bytes of the string to a typed array
+      var ia = new Uint8Array(byteString.length);
+      for (var i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      return new File([ia], "webCamImage.jpeg", { type: mimeString });
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.web-camera-container {
+  margin: 0 auto;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 90%;
+
+  .video-canvas {
+    width: 100%;
+    height: 250px;
+  }
+
+  .camera-box {
+    .camera-shutter {
+      opacity: 0;
+      width: 85%;
+      height: 337.5px;
+      background-color: #fff;
+      position: absolute;
+
+      &.flash {
+        opacity: 1;
+      }
+    }
+  }
+
+  .camera-loading {
+    height: 337px;
+    position: relative;
+
+    ul {
+      height: 100%;
+      position: absolute;
+      width: 100%;
+      z-index: 999999;
+      margin: 0;
+    }
+  }
+}
+</style>

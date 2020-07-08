@@ -1,24 +1,14 @@
 <template>
   <v-card-actions>
     <v-spacer></v-spacer>
-    <v-btn
-      color="error"
-      @click="$emit('cancel')"
-      :class="{
-        'w-20': $vuetify.breakpoint.mdAndUp,
-        'w-30': $vuetify.breakpoint.smAndDown
-      }"
-    >
+    <v-btn color="error" @click="$emit('cancel')" class="w-50">
       Cancel
     </v-btn>
     <v-btn
       color="success"
       @click="$emit('save')"
       :loading="loading"
-      :class="{
-        'w-20': $vuetify.breakpoint.mdAndUp,
-        'w-30': $vuetify.breakpoint.smAndDown
-      }"
+      class="w-50"
     >
       {{ saveText }}
     </v-btn>
@@ -47,5 +37,9 @@ export default {
 
 .w-30 {
   width: 30%;
+}
+
+.w-50 {
+  width: 50%;
 }
 </style>
