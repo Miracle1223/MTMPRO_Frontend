@@ -68,9 +68,22 @@
           MTM<span class="font-weight-light">PRO</span>
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn v-if="$auth.isAuthenticated" icon to="/profile">
-          <v-icon>mdi-account-circle</v-icon>
-        </v-btn>
+        <v-menu left bottom offset-y v-if="$auth.isAuthenticated">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn icon v-bind="attrs" v-on="on">
+              <v-icon>mdi-account-circle</v-icon>
+            </v-btn>
+          </template>
+
+          <v-list>
+            <v-list-item to="/profile">
+              <v-list-item-title>Profile</v-list-item-title>
+            </v-list-item>
+            <v-list-item @click="logout">
+              <v-list-item-title>Logout</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </v-app-bar>
 
       <v-content>
@@ -90,16 +103,6 @@
           </v-overlay>
         </v-container>
       </v-content>
-
-      <v-footer padless app>
-        <v-col class="text-center overline" cols="12">
-          Website by philbaker.io |
-          <template v-if="!$auth.loading">
-            <a v-if="!$auth.isAuthenticated" @click="login">Log in</a>
-            <a v-if="$auth.isAuthenticated" @click="logout">Log out</a>
-          </template>
-        </v-col>
-      </v-footer>
     </template>
     <template v-else>
       <v-overlay color="primary" opacity="1">
@@ -122,12 +125,14 @@
         Close
       </v-btn>
     </v-snackbar>
+    <Snackbar></Snackbar>
   </v-app>
 </template>
 
 <script lang="ts">
 import Vue from "vue";
 import { mapGetters } from "vuex";
+import Snackbar from "@/components/Snackbar.vue";
 export default Vue.extend({
   name: "App",
 
@@ -219,8 +224,11 @@ export default Vue.extend({
   },
   computed: {
     ...mapGetters(["storeId"])
-  }
+  },
+  components: { Snackbar }
 });
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="css" scoped>
+@import "./scss/typography.css";
+</style>

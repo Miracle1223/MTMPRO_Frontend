@@ -63,6 +63,10 @@ export default {
     itemsForMeasurements: {
       type: Array,
       default: () => []
+    },
+    preselect: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -71,6 +75,18 @@ export default {
       isLoading: true,
       allowSpaces: []
     };
+  },
+  watch: {
+    preselect(isAllowed) {
+      console.log(isAllowed);
+      if (
+        isAllowed &&
+        this.itemsForMeasurements &&
+        this.itemsForMeasurements.length
+      ) {
+        this.allowSpaces = this.itemsForMeasurements;
+      }
+    }
   },
   methods: {
     open() {

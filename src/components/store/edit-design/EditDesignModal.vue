@@ -277,7 +277,9 @@ export default {
       let payload = [];
       const garmentId = vm.garment.id;
       vm.garment.form.garmentType.childFields.forEach(element => {
+        const typeOF = typeof element.selected;
         if (
+          typeOF !== "number" &&
           element.selected &&
           vm.garment.status !== "DRAFT" &&
           element.type === "DESIGN_OPTION"
@@ -285,7 +287,35 @@ export default {
           let obj = {};
           obj["garmentId"] = garmentId;
           obj["fieldId"] = element.id;
-          obj["usesMaster"] = false;
+          if (element.inputType === "IMAGE") {
+            if (uploadedImage && uploadedImage.imgUrl) {
+              obj["value"] = uploadedImage.imgUrl;
+            } else {
+              obj["value"] = null;
+            }
+          } else if (element.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            for (let i of element.selected) {
+              selectedItem.push(element.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          } else if (element.inputType === "SINGLE_SELECT") {
+            obj["value"] = element.options[element.selected].value.toString();
+          } else {
+            obj["value"] = element.selected.toString();
+          }
+          payload.push(obj);
+        }
+        // for NUMBERS with index 0
+        if (
+          typeOF == "number" &&
+          element.selected >= 0 &&
+          vm.garment.status !== "DRAFT" &&
+          element.type === "DESIGN_OPTION"
+        ) {
+          let obj = {};
+          obj["garmentId"] = garmentId;
+          obj["fieldId"] = element.id;
           if (element.inputType === "IMAGE") {
             if (uploadedImage && uploadedImage.imgUrl) {
               obj["value"] = uploadedImage.imgUrl;
@@ -310,7 +340,6 @@ export default {
           let obj = {};
           obj["garmentId"] = garmentId;
           obj["fieldId"] = element.id;
-          obj["usesMaster"] = false;
           if (element.inputType === "IMAGE") {
             if (uploadedImage && uploadedImage.imgUrl) {
               obj["value"] = uploadedImage.imgUrl;
@@ -347,7 +376,8 @@ export default {
       }
       try {
         const resp = await vm.$http.put("/garment/assignValue", {
-          data: payload
+          data: payload,
+          status: "DRAFT"
         });
         const obj = {
           message: "Update success",
