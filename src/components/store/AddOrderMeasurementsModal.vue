@@ -78,7 +78,6 @@ export default {
   },
   watch: {
     preselect(isAllowed) {
-      console.log(isAllowed);
       if (
         isAllowed &&
         this.itemsForMeasurements &&

@@ -50,7 +50,7 @@
                     v-model="form.company"
                   ></v-text-field>
                 </v-col>
-                  
+
                 <!--Web presence-->
                 <v-col cols="12" md="6">
                   <v-text-field
@@ -69,7 +69,7 @@
                     hint="http://www.linkedin.com/in/..."
                     :rules="[rules.website]"
                   ></v-text-field>
-                </v-col>       
+                </v-col>
 
                 <!--Email-->
                 <v-col cols="12">
@@ -80,7 +80,7 @@
                     :rules="[rules.email]"
                   ></v-text-field>
                 </v-col>
-                  
+
                 <!--Primary No.-->
                 <v-col cols="12" md="4">
                   <v-text-field
@@ -99,7 +99,7 @@
                   ></v-select>
                 </v-col>
                 <v-col cols="12" md="6" sm="0"></v-col>
-                  
+
                 <!--Secondary No.-->
                 <v-col cols="12" md="4">
                   <v-text-field
@@ -117,7 +117,7 @@
                     v-model="form.phoneSecondaryType"
                   ></v-select>
                 </v-col>
-                <v-col cols="12" md="6" sm="0"></v-col> 
+                <v-col cols="12" md="6" sm="0"></v-col>
 
                 <!--Address-->
                 <!-- Third address line not needed
@@ -165,7 +165,7 @@
                     :rules="[rules.zip]"
                   ></v-text-field>
                 </v-col>
-                  
+
                 <!--DOB-->
                 <v-col cols="12">
                   <v-menu
