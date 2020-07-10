@@ -14,8 +14,8 @@
               dense
             ></v-text-field>
           </div>
-          <v-btn color="primary" @click="$refs.customerModal.open()"
-            >Create</v-btn
+          <v-btn color="primary" large @click="$refs.customerModal.open()"
+            ><v-icon size="22" dark class="mr-2">mdi-account-plus</v-icon>Add Customer</v-btn
           >
         </div>
         <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
