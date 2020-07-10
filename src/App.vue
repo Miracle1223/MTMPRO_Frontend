@@ -56,7 +56,8 @@
         </v-list>
       </v-navigation-drawer>
 
-      <v-app-bar app color="primary" dark clipped-left>
+      <!--Header Bar-->
+      <v-app-bar app color="secondary" dark clipped-left>
         <v-img
           src="./assets/imgs/logo_large.png"
           class="shrink mr-4"
@@ -73,7 +74,8 @@
         </v-btn>
       </v-app-bar>
 
-      <v-content>
+      <!--Content-->
+      <v-content color="grey lighten-5">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay
@@ -170,12 +172,12 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
-        icon: "mdi-account-outline"
+        icon: "mdi-account-multiple"
       },
       {
         title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-open-outline"
+        icon: "mdi-folder-multiple"
       },
       {
         title: "Manage Forms",
