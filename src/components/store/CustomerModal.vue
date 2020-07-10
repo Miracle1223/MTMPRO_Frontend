@@ -272,7 +272,7 @@ const defaultForm = Object.freeze({
   phoneSecondaryType: "null",
   websiteUrl: null,
   linkedinUrl: null,
-  dob: new Date().toISOString().substr(0, 10),
+  dob: null,
   streetl1: null,
   streetl2: null,
   email: null,
