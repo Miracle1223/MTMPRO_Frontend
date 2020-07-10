@@ -24,7 +24,7 @@
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
-            <v-btn @click="navToOrderDetail(item.id)" icon>
+            <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
               <v-icon color="grey darken-3">mdi-folder-edit</v-icon>
             </v-btn>
           </template>

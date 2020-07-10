@@ -24,7 +24,7 @@
           hide-default-footer
         >
           <template v-slot:item.action>
-            <v-btn icon>
+            <v-btn class="float-right" icon>
               <v-icon color="grey darken-3">mdi-pencil</v-icon>
             </v-btn>
           </template>
