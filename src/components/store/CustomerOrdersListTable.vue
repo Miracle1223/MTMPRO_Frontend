@@ -1,31 +1,31 @@
 <template>
   <div>
-    <v-card flat outlined width="100%">
-      <v-card-title>
+    <v-card width="100%">
+      <v-card-title pb-3>
         Orders
         <v-spacer />
         <v-btn
+          large
           :loading="isloadingCO"
           color="primary"
           id="add-orders-button"
           @click="createOrder()"
         >
-          <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Orders
+          <v-icon size="22" dark class="mr-2">mdi-folder-plus</v-icon>Create New Orders
         </v-btn>
       </v-card-title>
-      <v-card-text class="py-0">
+      <v-card-text py-0 px-0>
         <v-data-table
           :headers="headers"
           :items="items"
           :items-per-page="5"
           sort-by="id"
-          class="elevation-1"
           :loading="false"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
             <v-btn @click="navToOrderDetail(item.id)" icon>
-              <v-icon small color="grey">mdi-folder-outline</v-icon>
+              <v-icon color="grey darken-3">mdi-folder-edit</v-icon>
             </v-btn>
           </template>
         </v-data-table>
