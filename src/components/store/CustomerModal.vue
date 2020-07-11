@@ -82,7 +82,7 @@
                 </v-col>
                   
                 <!--Primary No.-->
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="3">
                   <v-text-field
                     filled
                     label="Primary Phone"
@@ -90,7 +90,7 @@
                     :rules="[rules.phone]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" md="2">
+                <v-col cols="12" md="3">
                   <v-select
                     filled
                     :items="phoneType"
@@ -101,7 +101,7 @@
                 <v-col cols="12" md="6" sm="0"></v-col>
                   
                 <!--Secondary No.-->
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="3">
                   <v-text-field
                     filled
                     label="Secondary Phone"
@@ -109,7 +109,7 @@
                     :rules="[rules.phone]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" md="2">
+                <v-col cols="12" md="3">
                   <v-select
                     filled
                     :items="phoneType"
