@@ -1,1 +1,17 @@
 @import './utils.scss';
+
+// Icons
+.theme--light.v-icon {
+	color: rgba(0,0,0,.8);
+}
+
+// Forms
+.theme--light.v-text-field--filled {
+	>.v-input__control {
+		>.v-input__slot {
+			background: rgba(0,0,0,.028);
+        &:hover {
+            background: rgba(0,0,0,.08);}
+        }
+	}
+}
