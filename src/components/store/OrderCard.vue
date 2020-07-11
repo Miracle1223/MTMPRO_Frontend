@@ -34,7 +34,7 @@
     <v-divider></v-divider>
     <v-card-text class="py-1">
       <v-row>
-        <v-col col="6" class="body-1 grey--text text--darken-3">Design</v-col>
+        <v-col col="6" class="body-1 grey--text text--darken-3">Details</v-col>
         <v-col col="6" class="d-flex justify-space-between">
           <v-chip
             label
@@ -45,7 +45,7 @@
             <span v-if="garment.statusDesign === 'NEW'"> NONE </span>
             <span v-else> DRAFT </span>
           </v-chip>
-          <v-icon color="black" @click="openEditDesignModal(garment)"
+          <v-icon @click="openEditDesignModal(garment)"
             >mdi-pencil</v-icon
           >
         </v-col>
@@ -69,7 +69,6 @@
             {{ isMasterMeasurementAvailable }}
           </v-chip>
           <v-icon
-            color="black"
             v-if="isMasterMeasurementAvailable !== 'NONE'"
             @click="$refs.editMeasurements.open()"
             >mdi-pencil</v-icon
