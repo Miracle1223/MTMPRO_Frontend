@@ -59,15 +59,10 @@
       <!--Header Bar-->
       <v-app-bar app color="secondary" dark clipped-left>
         <v-img
-          src="./assets/imgs/logo_large.png"
-          class="shrink mr-4"
+          src="./assets/imgs/logo_small_wt.png"
           contain
           transition="scale-transition"
-          width="40"
         ></v-img>
-        <v-toolbar-title class="display-1 ">
-          MTM<span class="font-weight-light">PRO</span>
-        </v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn v-if="$auth.isAuthenticated" icon to="/profile">
           <v-icon>mdi-account-circle</v-icon>
