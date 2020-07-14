@@ -22,6 +22,15 @@
                 editing ? "Edit Field" : "New Field"
               }}</v-card-title>
               <div class="oh-auto mh-100 pa-4">
+                <v-radio-group v-model="radioGroup">
+                  <v-radio
+                    v-for="n in fieldType"
+                    :key="n.value"
+                    :label="n.name"
+                    color="blue darken-4"
+                    :value="n.value"
+                  ></v-radio>
+                </v-radio-group>
                 <v-text-field
                   v-model="field.name"
                   label="Field Name"
@@ -212,7 +221,15 @@ export default {
       ],
       option: "",
 
-      editing: false
+      editing: false,
+
+      radioGroup: "normalField",
+
+      fieldType: [
+        { name: "Normal Field", value: "normalField" },
+        { name: "Bookend Top", value: "bookendTop" },
+        { name: "Bookend Bottom", value: "bookendBottom" }
+      ]
     };
   },
   methods: {

@@ -92,6 +92,8 @@ import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsMo
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
+import mBookendTop from "@/utils/mBookendTop.json";
+import mBookendBottom from "@/utils/mBookendBottom.json";
 export default {
   name: "OrderDetail",
   components: {
@@ -124,7 +126,8 @@ export default {
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer",
-      fetchGarmentType: "customer/fetchGarmentType"
+      fetchGarmentType: "customer/fetchGarmentType",
+      handleImgUpload: "measurement/handleImgUpload"
     }),
     async fetchOrders() {
       const vm = this;
@@ -195,11 +198,15 @@ export default {
         vm.garmentCards.forEach(gCardEl => {
           vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
             if (
+              ogCustEl.parentGarmentType &&
+              ogCustEl.manufacturer &&
               ogCustEl.parentGarmentType.name.toLowerCase() ===
                 gCardEl.form.garmentType.name.toLowerCase() &&
               ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
             ) {
               gCardEl["availableMM"] = ogCustEl;
+            } else if (!ogCustEl.parentGarmentType && !ogCustEl.manufacturer) {
+              gCardEl["availableMMBookend"] = ogCustEl;
             }
           });
         });
@@ -257,6 +264,7 @@ export default {
         });
         vm.childFields = item.filter(el => el); // removes any empty value
         vm.childFields = item;
+        vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
         setTimeout(() => {
           vm.$refs.addMeasurementsModal.open();
         }, 0);
@@ -277,14 +285,16 @@ export default {
       const vm = this;
       vm.loadingEMModal = true;
       let payload = [];
-      item.forEach(itemEl => {
-        const garmentTypeId = itemEl.garmentType.id;
-        const manufactureId = itemEl.manufacturer.id;
+      for (const itemEl of item) {
+        const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
+        const manufactureId = itemEl.manufacturer
+          ? itemEl.manufacturer.id
+          : null;
         const customerId = this.ongoingCustomer.id;
-        itemEl.form.forEach(formEl => {
+        for (const formEl of itemEl.form) {
           const typeOF = typeof formEl.selected;
           let obj = {};
-          if (typeOF !== "number" && formEl.selected) {
+          if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
             if (formEl.inputType === "MULTI_SELECT") {
@@ -299,9 +309,54 @@ export default {
               obj["value"] = formEl.selected.toString();
             }
           }
-          if (typeOF == "number" && formEl.selected >= 0) {
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.options[formEl.selected].value.toString();
+          }
+          if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
           }
           if (Object.keys(obj).length) {
             const pair = {
@@ -311,10 +366,11 @@ export default {
             };
             payload.push({ ...pair, ...obj });
           }
-        });
-      });
+        }
+      }
       const data = {
-        data: payload,
+        data: payload.filter(el => !el.type),
+        info: payload.filter(el => el.type),
         status: "AVAILABLE"
       };
       try {

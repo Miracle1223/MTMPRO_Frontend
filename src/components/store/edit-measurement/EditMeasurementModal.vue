@@ -87,6 +87,7 @@ import EditDesignSelectField from "@/components/store/edit-design/EditDesignSele
 import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
 import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";
 import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextArea.vue";
+import EditDesignUploadPhoto from "@/components/store/edit-design/EditDesignUploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
 import mixin from "@/utils/mixin";
@@ -109,6 +110,7 @@ export default {
     EditDesignSelectField,
     EditDesignMultipleSelectField,
     EditDesignSingleLineTextField,
+    EditDesignUploadPhoto,
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
     EditDesignTextArea
@@ -215,6 +217,9 @@ export default {
           break;
         case "ALPHA_NUM":
           this.isComponent = "EditDesignSingleLineTextField";
+          break;
+        case "IMAGE":
+          this.isComponent = "EditDesignUploadPhoto";
           break;
         case "NUMERIC":
           this.isComponent = "EditDesignSelectNumeric";
