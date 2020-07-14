@@ -2,7 +2,7 @@
 <v-hover>
   <template v-slot="{ hover }">
   <v-card class="mx-auto transition-swing" max-width="300" :elevation="hover ? 6 : 2">
-    <v-img class="white--text align-end" height="100px" :src="hasImage">
+    <v-img class="white--text align-end" height="120px" :src="hasImage">
       <span v-if="garment.priority === 'RUSH'" class="rush-tag"
         >RUSH 6/15/2020</span
       >
