@@ -1,30 +1,31 @@
 <template>
   <div>
-    <v-card flat outlined width="100%">
-      <v-card-title>
+    <v-card width="100%">
+      <v-card-title pb-3>
         Measurements
         <v-spacer />
         <v-btn
+          large
           @click="$refs.addOrderMeasurements.open()"
           color="primary"
           id="add-measurements-button"
         >
-          <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Measurements
+          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add Measurements
         </v-btn>
       </v-card-title>
-      <v-card-text class="py-0">
+      <v-card-text py-0 px-0>
         <v-data-table
           :headers="headers"
           :items="items"
-          :items-per-page="5"
+          :items-per-page="-1"
           sort-by="id"
-          class="elevation-1"
           :loading="false"
           no-data-text="No Data"
+          hide-default-footer
         >
           <template v-slot:item.action>
-            <v-btn icon>
-              <v-icon small color="grey">mdi-pencil</v-icon>
+            <v-btn class="float-right" icon>
+              <v-icon>mdi-pencil</v-icon>
             </v-btn>
           </template>
         </v-data-table>

@@ -2,10 +2,10 @@
   <v-container>
     <v-row>
       <v-col>
-        <v-card flat outlined width="100%">
-          <v-card-title>
-            <v-icon size="50" dark color="grey"
-              >mdi-account-box-outline
+        <v-card width="100%">
+          <v-card-title class="text-h4">
+            <v-icon size="45" color="grey lighten-1" class="mr-2">
+                mdi-account-circle
             </v-icon>
             {{ customer | name }}
             <v-spacer />

@@ -9,7 +9,7 @@
           <v-list-item-title class="headline mb-1">Order</v-list-item-title>
           <v-list-item-subtitle>
             Reference No:
-            <v-icon size="20" color="black">mdi-pencil</v-icon>
+            <v-icon size="20">mdi-pencil</v-icon>
           </v-list-item-subtitle>
           <v-list-item-subtitle v-if="order"
             >By {{ $auth.user.nickname }} on
@@ -48,7 +48,7 @@
         </v-col>
       </v-row>
     </div>
-    <v-container class="add-measurements pa-0">
+    <v-container pa-0>
       <v-row>
         <v-col align="center" justify="center">
           <v-card class="py-5">
@@ -398,7 +398,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.card-container {
+/*.card-container {
   height: calc(100vh - 400px);
   overflow-y: scroll;
   overflow-x: hidden;
@@ -407,7 +407,8 @@ export default {
     width: 0px;
     background: transparent;
   }
-}
+}*/    
+    
 .add-measurements {
   position: sticky;
   bottom: 29px;

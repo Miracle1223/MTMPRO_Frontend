@@ -8,9 +8,9 @@
       fullscreen
       hide-overlay
     >
-      <v-card>
+      <v-card class="rounded-0">
         <v-toolbar>
-          <v-toolbar-title>Edit Measurement</v-toolbar-title>
+          <v-toolbar-title>Edit Measurements</v-toolbar-title>
           <v-spacer></v-spacer>
           <v-toolbar-items>
             <v-btn text color="primary" :loading="loading" @click="handleDone()"
@@ -20,11 +20,9 @@
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
-            <v-list flat v-for="(cf, index) in childFields" :key="index">
-              <div class="stickyHeader">
-                <h2>
+            <v-list pt-0 flat v-for="(cf, index) in childFields" :key="index">
+              <div class="stickyHeader text-h5">
                   {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
-                </h2>
               </div>
               <v-list-item-group color="primary">
                 <v-list-item
@@ -51,7 +49,7 @@
               </v-list-item-group>
             </v-list>
           </v-col>
-          <v-col class="container-right">
+          <v-col class="container-right" color="grey lighten-5">
             <div v-if="selectedChildElement">
               <h4 class="pl-10 py-6 text-capitalize">
                 {{ selectedChildElement.name }}
@@ -65,11 +63,11 @@
             </div>
             <div v-else>Please select an item</div>
             <div class="floating-btn">
-              <v-btn fab @click="previousItem()">
-                <v-icon dark>mdi-chevron-left</v-icon>
+              <v-btn large fab @click="previousItem()">
+                <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn class="ml-12" fab @click="nextItem()">
-                <v-icon dark>mdi-chevron-right</v-icon>
+              <v-btn large class="ml-12" fab @click="nextItem()" type="submit">
+                <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
           </v-col>
@@ -245,17 +243,21 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+  .v-toolbar {
+  position: relative;
+  z-index: 2;
+}
 .container-left {
   height: 90vh;
-  background: #f3f3f3;
-  border-right: 1px solid #7a7a7a;
+  background: #fff;
+  border-right: 1px solid #d0d0d0;
   overflow-y: scroll;
   display: flex;
   flex-direction: column;
 }
 .container-right {
   height: 90vh;
-  background: #f3f3f3;
+  /*background: #f3f3f3;*/
 }
 .floating-btn {
   bottom: 50px;
@@ -265,18 +267,23 @@ export default {
 .list-active {
   background: #193655;
 }
+.v-list-item {
+border-bottom: 1px #eaeaea solid;			
+}
 .list--item-white {
   color: #fff;
 }
-
 .stickyHeader {
   position: -webkit-sticky;
   position: sticky;
-  background: #b5b5b5;
+  background: #f1f1f1;
   z-index: 1;
   top: 0;
   padding: 6px 0 6px 15px;
   text-transform: capitalize;
+	-webkit-box-shadow: 0 2px 4px -1px rgba(0,0,0,.4);
+	-moz-box-shadow: 0 2px 4px -1px rgba(0,0,0,.4);
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,.4);
 }
 .stickyHeader span {
   font-size: 12px;
