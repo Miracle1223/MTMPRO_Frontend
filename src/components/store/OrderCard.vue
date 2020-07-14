@@ -45,9 +45,7 @@
             <span v-if="garment.statusDesign === 'NEW'"> NONE </span>
             <span v-else> DRAFT </span>
           </v-chip>
-          <v-icon @click="openEditDesignModal(garment)"
-            >mdi-pencil</v-icon
-          >
+          <v-icon @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
         </v-col>
       </v-row>
     </v-card-text>
