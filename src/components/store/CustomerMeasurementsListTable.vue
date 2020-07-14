@@ -10,7 +10,8 @@
           color="primary"
           id="add-measurements-button"
         >
-          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add Measurements
+          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add
+          Measurements
         </v-btn>
       </v-card-title>
       <v-card-text py-0 px-0>

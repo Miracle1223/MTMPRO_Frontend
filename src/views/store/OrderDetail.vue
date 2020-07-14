@@ -407,8 +407,8 @@ export default {
     width: 0px;
     background: transparent;
   }
-}*/    
-    
+}*/
+
 .add-measurements {
   position: sticky;
   bottom: 29px;

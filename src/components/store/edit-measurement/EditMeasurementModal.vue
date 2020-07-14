@@ -22,7 +22,7 @@
           <v-col class="container-left">
             <v-list pt-0 flat v-for="(cf, index) in childFields" :key="index">
               <div class="stickyHeader text-h5">
-                  {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
+                {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
               </div>
               <v-list-item-group color="primary">
                 <v-list-item
@@ -243,7 +243,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-  .v-toolbar {
+.v-toolbar {
   position: relative;
   z-index: 2;
 }
@@ -268,7 +268,7 @@ export default {
   background: #193655;
 }
 .v-list-item {
-border-bottom: 1px #eaeaea solid;			
+  border-bottom: 1px #eaeaea solid;
 }
 .list--item-white {
   color: #fff;
@@ -281,9 +281,9 @@ border-bottom: 1px #eaeaea solid;
   top: 0;
   padding: 6px 0 6px 15px;
   text-transform: capitalize;
-	-webkit-box-shadow: 0 2px 4px -1px rgba(0,0,0,.4);
-	-moz-box-shadow: 0 2px 4px -1px rgba(0,0,0,.4);
-  box-shadow: 0 2px 4px -1px rgba(0,0,0,.4);
+  -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
 }
 .stickyHeader span {
   font-size: 12px;

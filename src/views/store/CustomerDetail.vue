@@ -5,7 +5,7 @@
         <v-card width="100%">
           <v-card-title class="text-h4">
             <v-icon size="45" color="grey lighten-1" class="mr-2">
-                mdi-account-circle
+              mdi-account-circle
             </v-icon>
             {{ customer | name }}
             <v-spacer />
