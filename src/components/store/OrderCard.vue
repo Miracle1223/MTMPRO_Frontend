@@ -1,5 +1,7 @@
 <template>
-  <v-card class="mx-auto" max-width="300">
+<v-hover>
+  <template v-slot="{ hover }">
+  <v-card class="mx-auto transition-swing" max-width="300" :elevation="hover ? 6 : 2">
     <v-img class="white--text align-end" height="100px" :src="hasImage">
       <span v-if="garment.priority === 'RUSH'" class="rush-tag"
         >RUSH 6/15/2020</span
@@ -88,6 +90,8 @@
     <edit-measurements-prompt-modal ref="editMeasurements" />
     <edit-design-modal :garment="editGarment" @close="close" ref="editDesign" />
   </v-card>
+  </template>
+</v-hover>
 </template>
 
 <script>
