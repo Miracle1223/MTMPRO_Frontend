@@ -27,7 +27,7 @@
               class="align-self-end mb-3 ml-4 primary--text"
               @click="$refs.addOrderMeasurements.open()"
             >
-              <v-icon class="mr-2 primary--text">mdi-human-male-height</v-icon>Add All Measurements
+              <v-icon class="mr-2 primary--text">mdi-human-male-height</v-icon>Add Measurements
         </v-btn>
       </v-list-item>
     </v-card>
