@@ -84,7 +84,7 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-content color="grey lighten-5">
+      <v-content style="grey lighten-4">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay

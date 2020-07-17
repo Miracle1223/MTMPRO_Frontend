@@ -24,28 +24,39 @@
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
-            <div v-for="(cf, index) in childFields" :key="index">
-              <v-list-item
-                :class="{ 'list-active': index === item }"
-                @click="selectedItem(cf, index)"
-              >
-                <v-list-item-content>
-                  <v-list-item-title class="d-flex justify-space-between">
-                    <span
-                      class="d-block text-capitalize"
-                      :class="{ 'list--item-white': index === item }"
-                      >{{ cf.name }}</span
-                    >
-                    <span
-                      class="d-block"
-                      :class="{ 'list--item-white': index === item }"
-                      >{{ cf | isSelected }}</span
-                    >
-                  </v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-divider></v-divider>
-            </div>
+            <v-list
+              class="py-0"
+              flat
+              v-for="(cf, index) in childFields"
+              :key="index"
+            >
+              <div class="stickyHeader text-h5">
+                {{ cf.header }}
+              </div>
+              <v-list-item-group color="primary">
+                <v-list-item
+                  :class="{ 'list-active': cfsubitem.tid === item }"
+                  @click="selectedItem(cfsubitem)"
+                  v-for="(cfsubitem, i) in cf.form"
+                  :key="i"
+                >
+                  <v-list-item-content>
+                    <v-list-item-title class="d-flex justify-space-between">
+                      <span
+                        class="d-block text-capitalize"
+                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        >{{ cfsubitem.name }}</span
+                      >
+                      <span
+                        class="d-block"
+                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        >{{ cfsubitem | isSelected }}</span
+                      >
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list-item-group>
+            </v-list>
           </v-col>
           <v-col class="container-right">
             <div v-if="selectedChildElement">
@@ -86,6 +97,7 @@ import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextAre
 import EditDesignUploadPhoto from "@/components/store/edit-design/EditDesignUploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
+import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 export default {
@@ -105,7 +117,8 @@ export default {
     EditDesignTextArea,
     EditDesignUploadPhoto,
     EditDesignSelectBoolean,
-    EditDesignSelectNumeric
+    EditDesignSelectNumeric,
+    EditDesignSelectDate
   },
   data() {
     return {
@@ -114,12 +127,18 @@ export default {
       selectedChildElement: null,
       isComponent: null,
       handleDoneLoading: false,
-      showComponent: true
+      showComponent: true,
+      tcounter: 0
     };
   },
   watch: {
     item(index) {
-      this.selectedChildElement = this.childFields[index];
+      this.childFields.forEach(element => {
+        let founditem = element.form.find(el => el.tid === index);
+        if (founditem) {
+          this.selectedChildElement = founditem;
+        }
+      });
       this.setComponent();
     },
     isOpen(isOpened) {
@@ -138,14 +157,55 @@ export default {
   },
   computed: {
     childFields() {
+      const vm = this;
       if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.form.garmentType.childFields.length
+        vm.garment &&
+        Object.keys(vm.garment).length &&
+        vm.garment.form.garmentType.childFields.length
       ) {
-        return this.garment.form.garmentType.childFields.filter(
+        let tcounter = 0;
+        const filteredBT = vm.garment.form.garmentType.childFields.filter(
+          el => el.type === "BOOKEND_DESIGN_TOP"
+        );
+        const actualBT = filteredBT.reduce((acc, curr) => {
+          let te = acc.findIndex(t => t.header == curr.header);
+          if (te < 0) {
+            acc.push({
+              header: curr.header,
+              form: [curr]
+            });
+          } else {
+            acc[te].form.push(curr);
+          }
+          return acc;
+        }, []);
+        const filteredCf = vm.garment.form.garmentType.childFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
+        const filteredBB = vm.garment.form.garmentType.childFields.filter(
+          el => el.type === "BOOKEND_DESIGN_BOTTOM"
+        );
+        const actualBB = filteredBB.reduce((acc, curr) => {
+          let te = acc.findIndex(t => t.header == curr.header);
+          if (te < 0) {
+            acc.push({
+              header: curr.header,
+              form: [curr]
+            });
+          } else {
+            acc[te].form.push(curr);
+          }
+          return acc;
+        }, []);
+        const actualCf = [{ header: "Custom Form", form: filteredCf }];
+        let aoutput = actualBT.concat(actualCf, actualBB);
+        aoutput.forEach(el => {
+          return el.form.map(el => {
+            el["tid"] = tcounter++;
+          });
+        });
+        vm.tcounter = tcounter;
+        return aoutput;
       } else {
         return [];
       }
@@ -164,11 +224,13 @@ export default {
       this.$emit("close");
       this.isComponent = null;
     },
-    selectedItem(val, index) {
-      this.item = index;
+    selectedItem(val) {
+      this.item = val.tid;
+      this.selectedChildElement = val;
+      this.setComponent();
     },
     nextItem() {
-      if (this.item < this.childFields.length - 1) {
+      if (this.item < this.tcounter - 1) {
         this.item++;
       }
     },
@@ -178,12 +240,8 @@ export default {
       }
     },
     setDefault() {
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.form.garmentType.childFields.length
-      ) {
-        this.selectedChildElement = this.childFields[0];
+      if (this.childFields && this.childFields.length) {
+        this.selectedChildElement = this.childFields[0].form[0];
         this.setComponent();
       }
     },
@@ -201,6 +259,9 @@ export default {
           break;
         case "TEXT":
           this.isComponent = "EditDesignTextArea";
+          break;
+        case "DATE":
+          this.isComponent = "EditDesignSelectDate";
           break;
         case "ALPHA_NUM":
           this.isComponent = "EditDesignSingleLineTextField";
@@ -264,32 +325,31 @@ export default {
     async handleDone() {
       const vm = this;
       vm.handleDoneLoading = true;
-      const imagetobeuploaded = vm.garment.form.garmentType.childFields.find(
-        element => {
-          return element.inputType === "IMAGE";
-        }
-      );
-      if (imagetobeuploaded && imagetobeuploaded.selected) {
-        var uploadedImage = await vm.handleImgUpload(
-          imagetobeuploaded.selected
-        );
-      }
       let payload = [];
       const garmentId = vm.garment.id;
-      vm.garment.form.garmentType.childFields.forEach(element => {
+      for (const element of vm.garment.form.garmentType.childFields) {
         const typeOF = typeof element.selected;
         if (
           typeOF !== "number" &&
           element.selected &&
           vm.garment.status !== "DRAFT" &&
-          element.type === "DESIGN_OPTION"
+          (element.type === "DESIGN_OPTION" ||
+            element.type === "BOOKEND_DESIGN_TOP" ||
+            element.type === "BOOKEND_DESIGN_BOTTOM")
         ) {
           let obj = {};
           obj["garmentId"] = garmentId;
           obj["fieldId"] = element.id;
           if (element.inputType === "IMAGE") {
-            if (uploadedImage && uploadedImage.imgUrl) {
-              obj["value"] = uploadedImage.imgUrl;
+            if (typeof element.selected === "object") {
+              let uploadedImage = await vm.handleImgUpload(element.selected);
+              if (uploadedImage && uploadedImage.imgUrl) {
+                obj["value"] = uploadedImage.imgUrl;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (typeof element.selected === "string") {
+              obj["value"] = element.selected;
             } else {
               obj["value"] = null;
             }
@@ -302,7 +362,7 @@ export default {
           } else if (element.inputType === "SINGLE_SELECT") {
             obj["value"] = element.options[element.selected].value.toString();
           } else {
-            obj["value"] = element.selected.toString();
+            obj["value"] = element.selected ? element.selected.toString() : "";
           }
           payload.push(obj);
         }
@@ -311,14 +371,23 @@ export default {
           typeOF == "number" &&
           element.selected >= 0 &&
           vm.garment.status !== "DRAFT" &&
-          element.type === "DESIGN_OPTION"
+          (element.type === "DESIGN_OPTION" ||
+            element.type === "BOOKEND_DESIGN_TOP" ||
+            element.type === "BOOKEND_DESIGN_BOTTOM")
         ) {
           let obj = {};
           obj["garmentId"] = garmentId;
           obj["fieldId"] = element.id;
           if (element.inputType === "IMAGE") {
-            if (uploadedImage && uploadedImage.imgUrl) {
-              obj["value"] = uploadedImage.imgUrl;
+            if (typeof element.selected === "object") {
+              let uploadedImage = await vm.handleImgUpload(element.selected);
+              if (uploadedImage && uploadedImage.imgUrl) {
+                obj["value"] = uploadedImage.imgUrl;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (typeof element.selected === "string") {
+              obj["value"] = element.selected;
             } else {
               obj["value"] = null;
             }
@@ -331,18 +400,30 @@ export default {
           } else if (element.inputType === "SINGLE_SELECT") {
             obj["value"] = element.options[element.selected].value.toString();
           } else {
-            obj["value"] = element.selected.toString();
+            obj["value"] = element.selected ? element.selected.toString() : "";
           }
           payload.push(obj);
         }
         // for status --DRAFT
-        if (vm.garment.status == "DRAFT" && element.type === "DESIGN_OPTION") {
+        if (
+          vm.garment.status == "DRAFT" &&
+          (element.type === "DESIGN_OPTION" ||
+            element.type === "BOOKEND_DESIGN_TOP" ||
+            element.type === "BOOKEND_DESIGN_BOTTOM")
+        ) {
           let obj = {};
           obj["garmentId"] = garmentId;
           obj["fieldId"] = element.id;
           if (element.inputType === "IMAGE") {
-            if (uploadedImage && uploadedImage.imgUrl) {
-              obj["value"] = uploadedImage.imgUrl;
+            if (typeof element.selected === "object") {
+              let uploadedImage = await vm.handleImgUpload(element.selected);
+              if (uploadedImage && uploadedImage.imgUrl) {
+                obj["value"] = uploadedImage.imgUrl;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (typeof element.selected === "string") {
+              obj["value"] = element.selected;
             } else {
               obj["value"] = null;
             }
@@ -370,7 +451,7 @@ export default {
           }
           payload.push(obj);
         }
-      });
+      }
       if (vm.garment.status !== "DRAFT") {
         payload = payload.filter(el => el.value);
       }
@@ -409,13 +490,13 @@ export default {
   }
 }
 .container-left {
-  height: 90vh;
+  height: calc(100vh - 64px);
   background: #f3f3f3;
   border-right: 1px solid #7a7a7a;
   overflow-y: scroll;
 }
 .container-right {
-  height: 90vh;
+  height: calc(100vh - 64px);
   background: #f3f3f3;
 }
 .floating-btn {
@@ -428,6 +509,22 @@ export default {
 }
 .list--item-white {
   color: #fff;
+}
+.stickyHeader {
+  position: -webkit-sticky;
+  position: sticky;
+  background: #f1f1f1;
+  z-index: 1;
+  top: 0;
+  padding: 8px 0 6px 15px;
+  text-transform: capitalize;
+  -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+}
+.stickyHeader span {
+  font-size: 12px;
+  font-weight: 300;
 }
 </style>
 

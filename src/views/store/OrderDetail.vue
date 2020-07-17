@@ -18,10 +18,23 @@
         </v-list-item-content>
 
         <v-btn
+          dark
+          large
           class="primary align-self-end mb-3"
           @click="$refs.addGarmentModal.open()"
         >
-          <v-icon class="mr-2">mdi-plus-circle</v-icon>Add Garments
+          <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
+          <span class="d-none d-sm-block">Add Garments</span>
+        </v-btn>
+        <v-btn
+          large
+          outlined
+          class="align-self-end mb-3 ml-4 primary--text"
+          @click="$refs.addOrderMeasurements.open()"
+          :disabled="!garForMeasurement.length"
+        >
+          <v-icon class="mr-2 primary--text">mdi-human-male-height</v-icon>
+          <span class="d-none d-sm-block">Add Measurements</span>
         </v-btn>
       </v-list-item>
     </v-card>
@@ -48,21 +61,6 @@
         </v-col>
       </v-row>
     </div>
-    <v-container pa-0>
-      <v-row>
-        <v-col align="center" justify="center">
-          <v-card class="py-5">
-            <v-btn
-              class="primary align-self-center"
-              @click="$refs.addOrderMeasurements.open()"
-              :disabled="!garForMeasurement.length"
-            >
-              <v-icon class="mr-2">mdi-plus-circle</v-icon>Add Measurements
-            </v-btn>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
     <AddGarmentModal
       @garments="addToGarments"
       ref="addGarmentModal"

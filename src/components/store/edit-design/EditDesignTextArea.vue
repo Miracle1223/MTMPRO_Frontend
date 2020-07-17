@@ -1,5 +1,5 @@
 <template>
-  <div class="edit-design-card-text-area">
+  <v-col class="px-5">
     <tiptap-vuetify
       class="tip-tap-editor-text-area"
       v-model="textarea"
@@ -8,7 +8,7 @@
     <v-btn class="float-right mt-2" text @click="(textarea = ''), update()"
       >Clear Field</v-btn
     >
-  </div>
+  </v-col>
 </template>
 
 <script>
@@ -61,11 +61,6 @@ export default {
 </script>
 
 <style lang="css">
-.edit-design-card-text-area {
-  margin: 0 auto;
-  width: 90%;
-}
-
 .tip-tap-editor-text-area .tiptap-vuetify-editor__content {
   min-height: 200px;
   max-height: 300px;

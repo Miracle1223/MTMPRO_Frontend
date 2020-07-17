@@ -1,5 +1,5 @@
 <template>
-  <div class="edit-design-card">
+  <v-col class="px-5">
     <v-card>
       <v-list flat>
         <v-list-item-group v-model="settings" :multiple="true">
@@ -24,7 +24,7 @@
     <v-btn class="float-right mt-2" text @click="(settings = []), update()"
       >Clear Field</v-btn
     >
-  </div>
+  </v-col>
 </template>
 
 <script>
@@ -65,9 +65,4 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-.edit-design-card {
-  margin: 0 auto;
-  width: 90%;
-}
-</style>
+<style lang="scss" scoped></style>

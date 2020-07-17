@@ -1,108 +1,127 @@
 <template>
-  <v-card class="mx-auto">
-    <v-img class="white--text align-end" height="120px" :src="hasImage">
-      <span v-if="garment.priority === 'RUSH'" class="rush-tag"
-        >RUSH 6/15/2020</span
+  <v-hover>
+    <template v-slot="{ hover }">
+      <v-card
+        class="mx-auto transition-swing"
+        max-width="300"
+        :elevation="hover ? 6 : 2"
       >
-    </v-img>
-    <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-      <div class="overline pa-0 align-self-center">
-        {{ garment.form.manufacturer.name }}
-      </div>
-      <v-menu offset-y>
-        <template v-slot:activator="{ on, attrs }">
-          <v-icon v-bind="attrs" v-on="on" color="black" class="mt-1 mr-n1"
-            >mdi-dots-vertical</v-icon
+        <v-img class="white--text align-end" height="120px" :src="hasImage">
+          <span v-if="garment.priority === 'rush'" class="rush-tag"
+            >RUSH {{ garment.expected_by | filteredDate }}</span
           >
-        </template>
-        <v-list>
-          <v-list-item>
-            <v-list-item-title>view report</v-list-item-title>
-          </v-list-item>
-          <v-list-item @click="$refs.removeModal.open()">
-            <v-list-item-title>remove</v-list-item-title>
-          </v-list-item>
-        </v-list>
-      </v-menu>
-    </div>
+        </v-img>
+        <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
+          <div class="overline pa-0 align-self-center">
+            {{ garment.form.manufacturer.name }}
+          </div>
+          <v-menu offset-y>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon v-bind="attrs" v-on="on" color="black" class="mt-1 mr-n1"
+                >mdi-dots-vertical</v-icon
+              >
+            </template>
+            <v-list>
+              <v-list-item>
+                <v-list-item-title>view report</v-list-item-title>
+              </v-list-item>
+              <v-list-item @click="$refs.removeModal.open()">
+                <v-list-item-title>remove</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </div>
 
-    <v-card-title class="font-weight-regular pt-1">
-      <div>{{ garment.form.garmentType.name }}</div>
-    </v-card-title>
-    <v-card-subtitle class="pb-3">10045</v-card-subtitle>
+        <v-card-title class="font-weight-regular pt-1">
+          <div>{{ garment.form.garmentType.name }}</div>
+        </v-card-title>
+        <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">{{
+          garment.garmentNumber
+        }}</v-card-subtitle>
+        <v-card-subtitle v-else class="pb-3"> - - </v-card-subtitle>
 
-    <v-divider></v-divider>
-    <v-card-text class="py-1">
-      <v-row>
-        <v-col col="6" class="body-1 grey--text text--darken-3">Details</v-col>
-        <v-col col="6" class="d-flex justify-space-between">
-          <v-chip
-            label
-            small
-            :color="garment.statusDesign === 'NEW' ? '#E57373' : '#4DB6AC'"
-            class="white--text"
-          >
-            <span v-if="garment.statusDesign === 'NEW'"> NONE </span>
-            <span v-else> DRAFT </span>
-          </v-chip>
-          <v-icon @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
-        </v-col>
-      </v-row>
-    </v-card-text>
-    <v-divider></v-divider>
-    <v-card-text class="py-1">
-      <v-row>
-        <v-col col="6" class="body-1 grey--text text--darken-3"
-          >Measurements</v-col
-        >
-        <v-col col="6" class="d-flex justify-space-between">
-          <v-chip
-            label
-            small
-            :color="
-              isMasterMeasurementAvailable === 'NONE' ? '#E57373' : '#4DB6AC'
-            "
-            class="white--text"
-          >
-            {{ isMasterMeasurementAvailable }}
-          </v-chip>
-          <v-icon
-            v-if="isMasterMeasurementAvailable !== 'NONE'"
-            @click="$refs.editMeasurements.open()"
-            >mdi-pencil</v-icon
-          >
-        </v-col>
-      </v-row>
-    </v-card-text>
+        <v-divider></v-divider>
+        <v-card-text class="py-1">
+          <v-row>
+            <v-col col="6" class="body-1 grey--text text--darken-3"
+              >Details</v-col
+            >
+            <v-col col="6" class="d-flex justify-space-between">
+              <v-chip
+                label
+                small
+                :color="garment.statusDesign === 'NEW' ? '#E57373' : '#4DB6AC'"
+                class="white--text"
+              >
+                <span v-if="garment.statusDesign === 'NEW'"> NONE </span>
+                <span v-else> DRAFT </span>
+              </v-chip>
+              <v-icon @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-text class="py-1">
+          <v-row>
+            <v-col col="6" class="body-1 grey--text text--darken-3"
+              >Measurements</v-col
+            >
+            <v-col col="6" class="d-flex justify-space-between">
+              <v-chip
+                label
+                small
+                :color="
+                  isMasterMeasurementAvailable === 'NONE'
+                    ? '#E57373'
+                    : '#4DB6AC'
+                "
+                class="white--text"
+              >
+                {{ isMasterMeasurementAvailable }}
+              </v-chip>
+              <v-icon
+                v-if="isMasterMeasurementAvailable !== 'NONE'"
+                @click="$refs.editMeasurements.open()"
+                >mdi-pencil</v-icon
+              >
+            </v-col>
+          </v-row>
+        </v-card-text>
 
-    <v-divider></v-divider>
-    <v-card-text class="py-1" v-if="isReadyForLock">
-      <v-row>
-        <v-col col="12" class="text-center text-primary">
-          <v-btn text color="primary">
-            <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
-          </v-btn>
-        </v-col>
-      </v-row>
-    </v-card-text>
-    <remove-prompt-modal
-      :isLoading="loading"
-      @remove="removeItem()"
-      ref="removeModal"
-    />
-    <edit-measurements-prompt-modal
-      ref="editMeasurements"
-      @click="handleEditMeasurementsPrompt"
-    />
-    <edit-design-modal :garment="editGarment" @close="close" ref="editDesign" />
-    <!-- full screen dialog for editing Master Measurements -->
-    <edit-measurement-modal
-      :loading="loadingEMModal"
-      :garment="childFields"
-      @done="handleEditMeasurements"
-      ref="addMeasurementsModal"
-    />
-  </v-card>
+        <v-divider></v-divider>
+        <v-card-text class="py-1" v-if="isReadyForLock">
+          <v-row>
+            <v-col col="12" class="text-center text-primary">
+              <v-btn text color="primary">
+                <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
+              </v-btn>
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <remove-prompt-modal
+          :isLoading="loading"
+          @remove="removeItem()"
+          ref="removeModal"
+        />
+        <edit-measurements-prompt-modal
+          ref="editMeasurements"
+          @click="handleEditMeasurementsPrompt"
+        />
+        <edit-design-modal
+          :garment="editGarment"
+          @close="close"
+          ref="editDesign"
+        />
+        <!-- full screen dialog for editing Master Measurements -->
+        <edit-measurement-modal
+          :loading="loadingEMModal"
+          :garment="childFields"
+          @done="handleEditMeasurements"
+          ref="addMeasurementsModal"
+        />
+      </v-card>
+    </template>
+  </v-hover>
 </template>
 
 <script>
@@ -113,6 +132,7 @@ import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { mapActions, mapGetters } from "vuex";
+import { filters } from "../../utils/utils";
 export default {
   components: {
     RemovePromptModal,
@@ -143,18 +163,9 @@ export default {
       }
     },
     hasImage() {
-      let img = "https://cdn.vuetifyjs.com/images/cards/docks.jpg";
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.gtfs &&
-        this.garment.gtfs.length
-      ) {
-        this.garment.gtfs.forEach(element => {
-          if (element.field.inputType === "IMAGE" && element.value) {
-            img = element.value;
-          }
-        });
+      let img = require("../../assets/imgs/garment_card.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.garmentImage ? this.garment.garmentImage : img;
       }
       return img;
     },
@@ -469,7 +480,8 @@ export default {
         }, 0);
       }
     }
-  }
+  },
+  filters
 };
 </script>
 

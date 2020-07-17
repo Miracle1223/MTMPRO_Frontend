@@ -1,5 +1,5 @@
 <template>
-  <div class="edit-design-card-boolean">
+  <v-col class="px-5">
     <v-card class="py-1 px-5">
       <v-switch
         v-model="switchToggle"
@@ -13,7 +13,7 @@
       @click="(switchToggle = false), update()"
       >Clear Field</v-btn
     >
-  </div>
+  </v-col>
 </template>
 
 <script>
@@ -48,9 +48,4 @@ export default {
 };
 </script>
 
-<style lang="css">
-.edit-design-card-boolean {
-  margin: 0 auto;
-  width: 90%;
-}
-</style>
+<style lang="css"></style>

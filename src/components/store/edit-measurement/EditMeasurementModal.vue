@@ -20,7 +20,12 @@
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
-            <v-list pt-0 flat v-for="(cf, index) in childFields" :key="index">
+            <v-list
+              class="py-0"
+              flat
+              v-for="(cf, index) in childFields"
+              :key="index"
+            >
               <div class="stickyHeader text-h5">
                 {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
               </div>
@@ -49,11 +54,11 @@
               </v-list-item-group>
             </v-list>
           </v-col>
-          <v-col class="container-right" color="grey lighten-5">
+          <v-col class="container-right grey lighten-4">
             <div v-if="selectedChildElement">
-              <h4 class="pl-10 py-6 text-capitalize">
+              <div class="pl-5 pt-5 pb-0 text-capitalize text-h6">
                 {{ selectedChildElement.name }}
-              </h4>
+              </div>
               <component
                 v-if="showComponent"
                 :is="isComponent"
@@ -66,7 +71,7 @@
               <v-btn large fab @click="previousItem()">
                 <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn large class="ml-12" fab @click="nextItem()" type="submit">
+              <v-btn large class="ml-12" fab @click="nextItem()">
                 <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
@@ -248,7 +253,7 @@ export default {
   z-index: 2;
 }
 .container-left {
-  height: 90vh;
+  height: calc(100vh - 64px);
   background: #fff;
   border-right: 1px solid #d0d0d0;
   overflow-y: scroll;
@@ -256,7 +261,7 @@ export default {
   flex-direction: column;
 }
 .container-right {
-  height: 90vh;
+  height: calc(100vh - 64px);
   /*background: #f3f3f3;*/
 }
 .floating-btn {
@@ -279,7 +284,7 @@ export default {
   background: #f1f1f1;
   z-index: 1;
   top: 0;
-  padding: 6px 0 6px 15px;
+  padding: 8px 0 6px 15px;
   text-transform: capitalize;
   -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
   -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
