@@ -4,7 +4,7 @@
     <v-btn text
         large
         @click="$emit('cancel')"
-        class="mr-6">
+        class="px-12 mr-4">
       Cancel
     </v-btn>
     <v-btn
