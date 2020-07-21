@@ -1,8 +1,8 @@
 <template>
 <v-hover>
   <template v-slot="{ hover }">
-  <v-card class="mx-auto transition-swing" max-width="300" :elevation="hover ? 6 : 2">
-    <v-img class="white--text align-end" height="120px" :src="hasImage">
+  <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
+    <v-img class="white--text align-end" height="100px" :src="hasImage">
       <span v-if="garment.priority === 'RUSH'" class="rush-tag"
         >RUSH 6/15/2020</span
       >
@@ -39,7 +39,7 @@
           <v-chip
             label
             small
-            :color="garment.status === 'NEW' ? '#E57373' : '#4DB6AC'"
+            :color="garment.status === 'NEW' ? '#943e3e' : '#4db686'"
             class="white--text"
           >
             <span v-if="garment.status === 'NEW'"> NONE </span>
@@ -57,7 +57,7 @@
             label
             small
             :color="
-              isMasterMeasurementAvailable === 'NONE' ? '#E57373' : '#4DB6AC'
+              isMasterMeasurementAvailable === 'NONE' ? '#943e3e' : '#4db686'
             "
             class="white--text"
           >
@@ -73,11 +73,11 @@
     </v-card-text>
 
     <v-divider></v-divider>
-    <v-card-text class="py-1" v-if="isReadyForLock">
+    <v-card-text class="pa-0" v-if="isReadyForLock">
       <v-row>
-        <v-col col="12" class="text-center text-primary">
-          <v-btn text color="primary">
-            <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
+        <v-col col="12" class="text-center pa-0">
+          <v-btn text color="primary" class="py-6 rounded-t-0 white--text lock-button">
+            Review and finalize
           </v-btn>
         </v-col>
       </v-row>
@@ -240,13 +240,24 @@ export default {
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: red;
-  color: white;
-  font-weight: bold;
-  top: 0;
-  right: 0;
-  padding: 0px 12px 0px 12px;
-  position: absolute;
-  font-size: 17px;
+background-color: rgb(204, 60, 60);
+color: white;
+font-weight: 400;
+top: 0px;
+right: 0px;
+position: absolute;
+font-size: 14px;
+letter-spacing: 0.08rem;
+border-bottom-left-radius: 5px;
+padding: 8px 24px;
 }
+	.lock-button {
+		width: calc(100% - 24px);
+    -webkit-box-shadow: inset 0px 8px 8px -9px rgba(0,0,0,0.4);
+    -moz-box-shadow: inset 0px 8px 8px -9px rgba(0,0,0,0.4);
+    box-shadow: inset 0px 8px 8px -9px rgba(0,0,0,0.4);
+	}
+	.body-1 {
+		font-size: .9rem !important;
+	}
 </style>
