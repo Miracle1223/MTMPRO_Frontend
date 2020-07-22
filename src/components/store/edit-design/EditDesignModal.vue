@@ -75,7 +75,7 @@
               <v-btn fab @click="previousItem()">
                 <v-icon dark>mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn class="ml-12" fab @click="nextItem()">
+              <v-btn class="ml-12" fab @click="nextItem()" @keyup.enter="nextItem()">
                 <v-icon dark>mdi-chevron-right</v-icon>
               </v-btn>
             </div>
