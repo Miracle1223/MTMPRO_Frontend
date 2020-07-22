@@ -1,35 +1,43 @@
 <template>
-<v-hover>
-  <template v-slot="{ hover }">
-  <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
-    <v-img class="white--text align-end" height="100px" :src="hasImage">
-      <span v-if="garment.priority === 'RUSH'" class="rush-tag"
-        >RUSH 6/15/2020</span
+  <v-hover>
+    <template v-slot="{ hover }">
+      <v-card
+        class="mx-auto transition-swing"
+        :elevation="hover ? 6 : 2"
       >
-    </v-img>
-    <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-      <v-card-subtitle class="pa-0 align-self-center">{{
-        garment.form.manufacturer.name
-      }}</v-card-subtitle>
-      <v-menu offset-y>
-        <template v-slot:activator="{ on, attrs }">
-          <v-icon v-bind="attrs" v-on="on">mdi-dots-vertical</v-icon>
-        </template>
-        <v-list>
-          <v-list-item>
-            <v-list-item-title>view report</v-list-item-title>
-          </v-list-item>
-          <v-list-item @click="$refs.removeModal.open()">
-            <v-list-item-title>remove</v-list-item-title>
-          </v-list-item>
-        </v-list>
-      </v-menu>
-    </div>
+        <v-img class="white--text align-end" height="100px" :src="hasImage">
+          <span v-if="garment.priority === 'rush'" class="rush-tag"
+            >RUSH {{ garment.expected_by | filteredDate }}</span
+          >
+        </v-img>
+        <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
+          <div class="overline pa-0 align-self-center">
+            {{ garment.form.manufacturer.name }}
+          </div>
+          <v-menu offset-y>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon v-bind="attrs" v-on="on" color="black" class="mt-1 mr-n1"
+                >mdi-dots-vertical</v-icon
+              >
+            </template>
+            <v-list>
+              <v-list-item>
+                <v-list-item-title>view report</v-list-item-title>
+              </v-list-item>
+              <v-list-item @click="$refs.removeModal.open()">
+                <v-list-item-title>remove</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </div>
 
-    <v-card-title>
-      <div>{{ garment.form.garmentType.name }}</div>
-    </v-card-title>
-    <v-card-subtitle class="pb-0">10045</v-card-subtitle>
+        <v-card-title class="font-weight-regular pt-1">
+          <div>{{ garment.form.garmentType.name }}</div>
+        </v-card-title>
+        <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">{{
+          garment.garmentNumber
+        }}</v-card-subtitle>
+        <v-card-subtitle v-else class="pb-3"> - - </v-card-subtitle>
 
     <v-divider></v-divider>
     <v-card-text class="py-1">
@@ -97,11 +105,17 @@
 <script>
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
+import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
+import mBookendTop from "@/utils/mBookendTop.json";
+import mBookendBottom from "@/utils/mBookendBottom.json";
+import { mapActions, mapGetters } from "vuex";
+import { filters } from "../../utils/utils";
 export default {
   components: {
     RemovePromptModal,
     EditMeasurementsPromptModal,
+    EditMeasurementModal,
     EditDesignModal
   },
   props: {
@@ -112,10 +126,13 @@ export default {
   },
   data() {
     return {
-      loading: false
+      loading: false,
+      loadingEMModal: false,
+      childFields: []
     };
   },
   computed: {
+    ...mapGetters(["ongoingCustomer"]),
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
         return this.garment;
@@ -124,18 +141,9 @@ export default {
       }
     },
     hasImage() {
-      let img = "https://cdn.vuetifyjs.com/images/cards/docks.jpg";
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.gtfs &&
-        this.garment.gtfs.length
-      ) {
-        this.garment.gtfs.forEach(element => {
-          if (element.field.inputType === "IMAGE" && element.value) {
-            img = element.value;
-          }
-        });
+      let img = require("../../assets/imgs/garment_card.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.garmentImage ? this.garment.garmentImage : img;
       }
       return img;
     },
@@ -148,7 +156,18 @@ export default {
         this.garment.availableMM &&
         Object.keys(this.garment.availableMM).length
       ) {
-        status = "AVAILABLE";
+        if (this.garment.statusMeasurement === "MODIFIED") {
+          status = "MODIFIED";
+        } else {
+          status = "AVAILABLE";
+        }
+      }
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        !this.garment.availableMM
+      ) {
+        status = this.garment.statusMeasurement;
       }
       return status;
     },
@@ -156,7 +175,7 @@ export default {
       let isready = false;
       if (
         this.isMasterMeasurementAvailable !== "NONE" &&
-        this.garment.status !== "NEW"
+        this.garment.statusDesign !== "NEW"
       ) {
         isready = true;
       }
@@ -164,6 +183,9 @@ export default {
     }
   },
   methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload"
+    }),
     async removeItem() {
       const vm = this;
       vm.loading = true;
@@ -187,7 +209,7 @@ export default {
     },
     openEditDesignModal(item) {
       const vm = this;
-      if (item.status === "DRAFT") {
+      if (item.statusDesign === "DRAFT") {
         if (vm.garment.gtfs && vm.garment.gtfs.length) {
           vm.garment.form.garmentType.childFields.map(mapel => {
             vm.garment.gtfs.forEach(gtfsel => {
@@ -233,8 +255,211 @@ export default {
     },
     close() {
       this.$emit("closeEditDesign");
+    },
+    handleEditMeasurementsPrompt(item) {
+      this.openEMModal(this.garment, item);
+    },
+    handleEditMeasurements(item) {
+      if (item[0].emFor === "this-garment-only") {
+        this.addSpecificMeasurements(item);
+      } else {
+        // for --'master-set'
+        this.editMasterMeasurements(item);
+      }
+    },
+    async addSpecificMeasurements(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let payload = [];
+      for (const itemEl of item) {
+        const garmentId = item.garmentId;
+        const manufactureId = itemEl.manufacturer.id;
+        const customerId = this.ongoingCustomer.id;
+        for (const formEl of itemEl.form) {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+            if (formEl.inputType === "MULTI_SELECT") {
+              let selectedItem = [];
+              for (let i of formEl.selected) {
+                selectedItem.push(formEl.options[i].value);
+              }
+              obj["value"] = selectedItem.toString();
+            } else if (formEl.inputType === "SINGLE_SELECT") {
+              obj["value"] = formEl.options[formEl.selected].value.toString();
+            } else {
+              obj["value"] = formEl.selected.toString();
+            }
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE"
+          ) {
+            obj["fieldId"] = formEl.id;
+            var uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (typeOF == "number" && formEl.selected >= 0) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.options[formEl.selected].value.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              garmentId: itemEl.garmentId
+            };
+            payload.push({ ...pair, ...obj });
+          }
+        }
+      }
+      const data = {
+        data: payload,
+        status: "MODIFIED"
+      };
+      try {
+        const resp = await vm.$http.put("/garment/assignValue", data);
+        const obj = {
+          message: "Update success",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingEMModal = false;
+        vm.$refs.addMeasurementsModal.close();
+        vm.$emit("updateCard", resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.loadingEMModal = false;
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async editMasterMeasurements(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let payload = [];
+      for (const itemEl of item) {
+        const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
+        const manufactureId = itemEl.manufacturer
+          ? itemEl.manufacturer.id
+          : null;
+        const customerId = this.ongoingCustomer.id;
+        for (const formEl of itemEl.form) {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              customerId: customerId,
+              manufactureId: manufactureId,
+              garmentTypeId: garmentTypeId
+            };
+            payload.push({ ...pair, ...obj });
+          }
+        }
+      }
+      try {
+        const resp = await vm.$http.post("measurement/master", {
+          data: payload.filter(el => !el.type),
+          info: payload.filter(el => el.type)
+        });
+        const obj = {
+          message: "Master measurement has been added",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("updateOngoingCustomer");
+        vm.$refs.addMeasurementsModal.close();
+        vm.loadingEMModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingEMModal = false;
+      }
+    },
+    openEMModal(item, emFor) {
+      const vm = this;
+      if (item && Object.keys(item).length) {
+        let cfArray = [];
+        let obj = {};
+        obj["form"] = item.form.garmentType.childFields.filter(
+          el => el.type === "MEASUREMENT"
+        );
+        obj["manufacturer"] = item.form.manufacturer;
+        obj["name"] = item.value[0];
+        obj["garmentId"] = item.id;
+        obj["emFor"] = emFor;
+        obj["garmentType"] = item.form.garmentType;
+        cfArray.push(obj);
+        vm.childFields = cfArray;
+        if (emFor === "master-set") {
+          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+        }
+        setTimeout(() => {
+          vm.$refs.addMeasurementsModal.open();
+        }, 0);
+      }
     }
-  }
+  },
+  filters
 };
 </script>
 
