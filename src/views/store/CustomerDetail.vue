@@ -5,7 +5,7 @@
         <v-card width="100%">
           <v-card-title class="text-h4">
             <v-icon size="45" color="grey lighten-1" class="mr-2">
-                mdi-account-circle
+              mdi-account-circle
             </v-icon>
             {{ customer | name }}
             <v-spacer />
@@ -76,7 +76,7 @@
     <v-row>
       <v-col>
         <CustomerMeasurementsListTable
-          @updateOngoingCustomer="fetchCustomer()"
+          @updateOngoingCustomer="getCustomer()"
           :garmentTypes="garmentTypes"
         />
       </v-col>
@@ -119,16 +119,18 @@ export default {
   },
   data() {
     return {
-      customer: {},
       loading: false,
       headerText: "Delete customer",
       bodyText:
-        "Are you sure you want to delete this customer? This cannot be undone.",
-      garmentTypes: []
+        "Are you sure you want to delete this customer? This cannot be undone."
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters({
+      storeId: "storeId",
+      customer: "customer/getCustomer",
+      garmentTypes: "customer/getGarmentTypes"
+    }),
     address() {
       const vm = this;
       return isNullish(vm.customer.address) &&
@@ -142,10 +144,15 @@ export default {
     }
   },
   created() {
-    this.fetchCustomer();
+    this.getCustomer();
   },
   methods: {
-    ...mapActions(["setLoading", "setOngoingCustomer"]),
+    ...mapActions({
+      setLoading: "setLoading",
+      setOngoingCustomer: "setOngoingCustomer",
+      fetchCustomer: "customer/fetchCustomer",
+      fetchGarmentType: "customer/fetchGarmentType"
+    }),
     updateCustomer(cust) {
       this.customer = cust;
     },
@@ -171,32 +178,27 @@ export default {
         vm.loading = false;
       }
     },
-    async fetchCustomer() {
+    async getCustomer() {
       const vm = this;
-      vm.setLoading(true);
-      try {
-        const resp = await vm.$http.get("/customers/" + vm.id);
-        vm.customer = resp.data;
-        vm.setOngoingCustomer(vm.customer); // to the vuex
-        vm.setLoading(false);
-        vm.fetchGarmentType();
-      } catch (error) {
+      const resp = await this.fetchCustomer({ customerId: vm.id });
+      if (resp.status >= 200 && resp.status < 400) {
+        vm.getGarmentType();
+      } else {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${resp.response.status}: ${resp.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
       }
     },
-    async fetchGarmentType() {
-      this.setLoading(true);
-      try {
-        const resp = await this.$http.get(`/forms?storeId=${this.storeId}`);
-        this.garmentTypes = resp.data;
-        this.setLoading(false);
-      } catch (error) {
+    async getGarmentType() {
+      const vm = this;
+      const resp = await this.fetchGarmentType();
+      if (resp.status >= 200 && resp.status < 400) {
+        // vm.garmentTypes = resp.data;
+      } else {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${resp.response.status}: ${resp.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);

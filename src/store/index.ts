@@ -1,5 +1,8 @@
 import Vue from "vue";
 import Vuex from "vuex";
+import customer from "./modules/customer.store";
+import snackbar from "./modules/snackbar.store";
+import measurement from "./modules/measurement.store";
 
 Vue.use(Vuex);
 
@@ -38,5 +41,9 @@ export default new Vuex.Store({
     storeId: state => state.storeId,
     ongoingCustomer: state => state.ongoingCustomer
   },
-  modules: {}
+  modules: {
+    customer,
+    snackbar,
+    measurement
+  }
 });

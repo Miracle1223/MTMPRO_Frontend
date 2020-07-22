@@ -1,0 +1,32 @@
+[
+    {
+        "form": [
+            {
+                "inputType": "ALPHA_NUM",
+                "name": "Height",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP"
+            },
+            {
+                "inputType": "NUMERIC",
+                "name": "Weight",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP"
+            },
+            {
+                "inputType": "NUMERIC",
+                "name": "Shoe Size",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP"
+            }
+        ],
+        "manufacturer": {
+            "name": ""
+        },
+        "name": "basic info",
+        "bookendType": "BOOKEND_MEASUREMENT_TOP"     
+    }
+]

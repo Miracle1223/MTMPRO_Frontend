@@ -10,7 +10,8 @@
           color="primary"
           id="add-measurements-button"
         >
-          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add Measurements
+          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add
+          Measurements
         </v-btn>
       </v-card-title>
       <v-card-text py-0 px-0>
@@ -50,6 +51,9 @@
 <script>
 import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
+import mBookendTop from "@/utils/mBookendTop.json";
+import mBookendBottom from "@/utils/mBookendBottom.json";
+import { mapActions } from "vuex";
 export default {
   name: "customerMeasurementsListTable",
   components: {
@@ -106,6 +110,9 @@ export default {
     }
   },
   methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload"
+    }),
     openEMModal(item) {
       const vm = this;
       if (item && item.length) {
@@ -113,6 +120,7 @@ export default {
           element.form = element.form.filter(el => el.type === "MEASUREMENT");
         });
         vm.childFields = item.filter(el => el); // removes any empty value
+        vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
         vm.$refs.addMeasurementsModal.open();
       }
     },
@@ -120,34 +128,82 @@ export default {
       const vm = this;
       vm.loadingEMModal = true;
       let payload = [];
-      item.forEach(itemEl => {
+      for (const itemEl of item) {
         const garmentTypeId = itemEl.id;
-        const manufactureId = itemEl.manufacturer.id;
+        const manufactureId = itemEl.manufacturer
+          ? itemEl.manufacturer.id
+          : null;
         const customerId = parseInt(vm.$router.currentRoute.params.id);
-        itemEl.form.forEach(formEl => {
+        for (const formEl of itemEl.form) {
           const typeOF = typeof formEl.selected;
           let obj = {};
-          if (typeOF !== "number" && formEl.selected) {
+          if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
           }
-          if (typeOF == "number" && formEl.selected >= 0) {
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
             obj["fieldId"] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
             obj["value"] = formEl.selected.toString();
           }
           if (Object.keys(obj).length) {
             const pair = {
               customerId: customerId,
-              manufactureId: manufactureId,
-              garmentTypeId: garmentTypeId
+              manufactureId: manufactureId ? manufactureId : null,
+              garmentTypeId: garmentTypeId ? garmentTypeId : null
             };
             payload.push({ ...pair, ...obj });
           }
-        });
-      });
+        }
+      }
       try {
         const resp = await vm.$http.post("measurement/master", {
-          data: payload
+          data: payload.filter(el => !el.type),
+          info: payload.filter(el => el.type)
         });
         const obj = {
           message: "Master measurement has been added",

@@ -11,7 +11,8 @@
           id="add-orders-button"
           @click="createOrder()"
         >
-          <v-icon size="22" dark class="mr-2">mdi-folder-plus</v-icon>Create New Order
+          <v-icon size="22" dark class="mr-2">mdi-folder-plus</v-icon>Create New
+          Order
         </v-btn>
       </v-card-title>
       <v-card-text py-0 px-0>
