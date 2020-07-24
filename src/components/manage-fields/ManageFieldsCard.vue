@@ -25,13 +25,13 @@
 
           <v-list-item-icon>
             <template v-if="managing">
-              <v-icon color="primary">mdi-eye</v-icon>
+              <!--<v-icon color="primary">mdi-eye</v-icon>-->
 
-              <v-icon color="primary" @click="editField(field)"
+              <v-icon class="mr-3" @click="editField(field)"
                 >mdi-pencil</v-icon
               >
 
-              <v-icon color="primary">mdi-delete</v-icon>
+              <v-icon>mdi-delete</v-icon>
             </template>
             <template v-else>
               <div @click="toggleSelected(field)" class="pointer">
