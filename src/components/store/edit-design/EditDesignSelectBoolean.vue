@@ -8,6 +8,7 @@
       ></v-switch>
     </v-card>
     <v-btn
+      v-if="showclear"
       class="float-right mt-2"
       text
       @click="(switchToggle = false), update()"
@@ -23,6 +24,10 @@ export default {
     item: {
       type: Object,
       default: () => {}
+    },
+    showclear: {
+      type: Boolean,
+      default: true
     }
   },
   mounted() {

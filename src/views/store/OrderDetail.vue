@@ -51,6 +51,7 @@
             @delete="deleteCard"
             @closeEditDesign="fetchAllDetails"
             @updateCard="updateCard"
+            @reviewed="handleReviewed"
             @updateOngoingCustomer="handleUpdateOngoingCustomer"
           />
         </v-col>
@@ -192,6 +193,7 @@ export default {
     setAvailableMM() {
       const vm = this;
       vm.hardreload = false;
+      let availableMMBookend = [];
       if (vm.garmentCards && vm.garmentCards.length) {
         vm.garmentCards.forEach(gCardEl => {
           vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
@@ -204,7 +206,12 @@ export default {
             ) {
               gCardEl["availableMM"] = ogCustEl;
             } else if (!ogCustEl.parentGarmentType && !ogCustEl.manufacturer) {
-              gCardEl["availableMMBookend"] = ogCustEl;
+              availableMMBookend.push(ogCustEl);
+              const uniqueData = availableMMBookend.filter(
+                (elem, index, self) =>
+                  self.findIndex(t => t.id == elem.id) === index
+              );
+              gCardEl["availableMMBookend"] = uniqueData;
             }
           });
         });
@@ -276,6 +283,17 @@ export default {
       const customerId = this.ongoingCustomer.id;
       await this.fetchCustomer({ customerId });
       await this.fetchGarmentType();
+      this.setAvailableMM();
+      this.setGarForMeasurements();
+    },
+    async handleReviewed() {
+      this.setLoading(true);
+      const customerId = this.ongoingCustomer.id;
+      await this.fetchCustomer({ customerId });
+      await this.fetchGarmentType();
+      // await this.fetchOrders();
+      await this.fetchGarmentCards();
+      this.setLoading(false);
       this.setAvailableMM();
       this.setGarForMeasurements();
     },

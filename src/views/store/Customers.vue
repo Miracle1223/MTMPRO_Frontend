@@ -14,85 +14,36 @@
               dense
             ></v-text-field>
           </div>
-          <v-btn color="primary" large @click="$refs.customerModal.open()"
-            ><v-icon size="22" dark class="mr-2">mdi-account-plus</v-icon>Add
-            Customer</v-btn
-          >
+          <v-btn color="primary" large @click="$refs.customerModal.open()">
+            <v-icon size="22" dark class="mr-2">mdi-account-plus</v-icon>Add
+            Customer
+          </v-btn>
         </div>
         <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
         <!-- @customerSaved="updateCustomer" -->
 
         <v-divider></v-divider>
-        <v-expansion-panels accordion multiple hover flat>
-          <template v-for="cust in filteredCustomers">
-            <v-expansion-panel :key="cust.id">
-              <v-expansion-panel-header v-slot="{ open }">
-                <v-row no-gutters>
-                  <v-col cols="4" class="d-flex align-center subtitle-2">{{
-                    cust | name
-                  }}</v-col>
-                  <v-col cols="8" class="text--secondary">
-                    <v-fade-transition leave-absolute>
-                      <div>
-                        <span v-if="open"></span>
-                        <!-- <v-row
-                      v-else
-                      no-gutters
-                      style="width: 100%"
-                    >
-                      <v-col cols="6">Num Orders 0</v-col>
-                    </v-row> -->
-                      </div>
-                    </v-fade-transition>
-                  </v-col>
-                </v-row>
-              </v-expansion-panel-header>
-              <v-expansion-panel-content>
-                <v-row>
-                  <v-col cols="4">
-                    <v-card flat outlined>
-                      <v-card-title>
-                        <v-icon size="50" dark color="grey"
-                          >mdi-account-box-outline</v-icon
-                        >
-                        Customer Info</v-card-title
-                      >
-                      <v-card-text>
-                        <v-container fluid class="py-0">
-                          <v-row dense>
-                            <v-col cols="12">
-                              <b>Phone:</b> {{ cust.phonePrimary | emptify }}
-                            </v-col>
-                            <v-col cols="12">
-                              <b>Email:</b> {{ cust.email | emptify }}
-                            </v-col>
-                          </v-row>
-                        </v-container>
-                      </v-card-text>
-                    </v-card>
-                  </v-col>
-                  <v-col cols="auto">
-                    <v-btn
-                      :to="'/customers/' + cust.id"
-                      color="primary"
-                      x-large
-                      right
-                      height="100%"
-                      >Manage</v-btn
-                    >
-                  </v-col>
-                  <!-- <v-col cols='auto'>
-                    <v-card color='primary' dark height='100%'>
-                      <v-card-title>
-                        Manage Customer
-                      </v-card-title>
-                    </v-card>
-                  </v-col> -->
-                </v-row>
-              </v-expansion-panel-content>
-            </v-expansion-panel>
+        <v-data-table
+          :headers="headers"
+          :items="filteredCustomers"
+          :items-per-page="10"
+          sort-by="id"
+          class="elevation-1"
+          :loading="false"
+          no-data-text="No Data"
+        >
+          <!-- :search="search" -->
+          <template v-slot:item.userName="{ item }">
+            <span>{{ item.firstName }} &nbsp;</span>
+            <span v-if="item.middle">{{ item.middle }}&nbsp;</span>
+            <span v-if="item.lastName">{{ item.lastName }}</span>
           </template>
-        </v-expansion-panels>
+          <template v-slot:item.action="{ item }">
+            <v-btn icon :to="'/customers/' + item.id" color="primary">
+              <v-icon small color="grey">mdi-account-settings</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
       </v-card>
     </v-row>
   </v-container>
@@ -125,7 +76,13 @@ export default {
   data() {
     return {
       customers: [],
-      search: ""
+      search: "",
+      headers: [
+        { text: "User Name", value: "userName" },
+        { text: "Email", value: "email" },
+        { text: "Number", value: "phonePrimary" },
+        { text: "", value: "action" }
+      ]
     };
   },
   computed: {

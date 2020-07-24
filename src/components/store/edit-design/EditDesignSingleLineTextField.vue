@@ -7,7 +7,11 @@
         color="primary"
       ></v-text-field>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="(singleLine = ''), update()"
+    <v-btn
+      v-if="showclear"
+      class="float-right mt-2"
+      text
+      @click="(singleLine = ''), update()"
       >Clear Field</v-btn
     >
   </v-col>
@@ -20,6 +24,10 @@ export default {
     item: {
       type: Object,
       default: () => {}
+    },
+    showclear: {
+      type: Boolean,
+      default: true
     }
   },
   data() {

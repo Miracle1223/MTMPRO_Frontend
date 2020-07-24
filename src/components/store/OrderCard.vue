@@ -38,7 +38,7 @@
         <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">{{
           garment.garmentNumber
         }}</v-card-subtitle>
-        <v-card-subtitle v-else class="pb-3"> - - </v-card-subtitle>
+        <v-card-subtitle v-else class="pb-3">- -</v-card-subtitle>
 
         <v-divider></v-divider>
         <v-card-text class="py-1">
@@ -50,13 +50,34 @@
               <v-chip
                 label
                 small
-                :color="garment.statusDesign === 'NEW' ? '#E57373' : '#4DB6AC'"
-                class="white--text"
+                :color="
+                  garment.statusDesign === 'NEW'
+                    ? '#E57373'
+                    : garment.garmentStatus === 'locked'
+                    ? ''
+                    : '#4DB6AC'
+                "
+                :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
               >
-                <span v-if="garment.statusDesign === 'NEW'"> NONE </span>
-                <span v-else> DRAFT </span>
+                <span
+                  v-if="
+                    garment.statusDesign === 'NEW' &&
+                      garment.garmentStatus !== 'locked'
+                  "
+                  >NONE</span
+                >
+                <span
+                  v-else-if="garment.garmentStatus === 'locked'"
+                  class="black-text"
+                  >Locked</span
+                >
+                <span v-else>DRAFT</span>
               </v-chip>
-              <v-icon @click="openEditDesignModal(garment)">mdi-pencil</v-icon>
+              <v-icon
+                v-if="garment.garmentStatus !== 'locked'"
+                @click="openEditDesignModal(garment)"
+                >mdi-pencil</v-icon
+              >
             </v-col>
           </v-row>
         </v-card-text>
@@ -73,27 +94,36 @@
                 :color="
                   isMasterMeasurementAvailable === 'NONE'
                     ? '#E57373'
+                    : garment.garmentStatus === 'locked'
+                    ? ''
                     : '#4DB6AC'
                 "
-                class="white--text"
+                :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
+                >{{ isMasterMeasurementAvailable }}</v-chip
               >
-                {{ isMasterMeasurementAvailable }}
-              </v-chip>
               <v-icon
-                v-if="isMasterMeasurementAvailable !== 'NONE'"
+                v-if="
+                  isMasterMeasurementAvailable !== 'NONE' &&
+                    garment.garmentStatus !== 'locked'
+                "
                 @click="$refs.editMeasurements.open()"
                 >mdi-pencil</v-icon
               >
             </v-col>
           </v-row>
         </v-card-text>
-
         <v-divider></v-divider>
         <v-card-text class="py-1" v-if="isReadyForLock">
           <v-row>
             <v-col col="12" class="text-center text-primary">
-              <v-btn text color="primary">
-                <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
+              <v-btn text color="primary" @click="$refs.reviewAndLock.open()">
+                <span v-if="garment.garmentStatus !== 'locked'">
+                  <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
+                </span>
+                <span v-else>
+                  <v-icon class="mr-1" small>mdi-file-document</v-icon>View
+                  report
+                </span>
               </v-btn>
             </v-col>
           </v-row>
@@ -119,6 +149,13 @@
           @done="handleEditMeasurements"
           ref="addMeasurementsModal"
         />
+        <!-- full screen dialog for Review And Lock -->
+        <review-and-lock
+          :loading="loadingRLModal"
+          :garment="garment"
+          @done="handleReviewAndLock"
+          ref="reviewAndLock"
+        />
       </v-card>
     </template>
   </v-hover>
@@ -131,6 +168,7 @@ import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasur
 import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
+import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
 export default {
@@ -138,7 +176,8 @@ export default {
     RemovePromptModal,
     EditMeasurementsPromptModal,
     EditMeasurementModal,
-    EditDesignModal
+    EditDesignModal,
+    ReviewAndLock
   },
   props: {
     garment: {
@@ -150,6 +189,7 @@ export default {
     return {
       loading: false,
       loadingEMModal: false,
+      loadingRLModal: false,
       childFields: []
     };
   },
@@ -172,6 +212,9 @@ export default {
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
       let status = "NONE";
+      if (this.garment.garmentStatus === "locked") {
+        return (status = "Locked");
+      }
       if (
         this.garment &&
         Object.keys(this.garment).length &&
@@ -287,6 +330,29 @@ export default {
       } else {
         // for --'master-set'
         this.editMasterMeasurements(item);
+      }
+    },
+    async handleReviewAndLock(payload) {
+      const vm = this;
+      vm.loadingRLModal = true;
+      try {
+        const resp = await vm.$http.post("garment/lock", payload);
+        const obj = {
+          message: "Update success",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.reviewAndLock.close();
+        vm.$emit("reviewed");
+        vm.$set(vm.garment, ["garmentStatus"], "locked");
+        vm.loadingRLModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingRLModal = false;
       }
     },
     async addSpecificMeasurements(item) {
