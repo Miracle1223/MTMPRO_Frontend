@@ -19,7 +19,7 @@
         </div>
         <!-- Bottom -->
         <div>
-          <v-row no-gutters="">
+          <v-row class="no-gutters">
             <v-divider></v-divider>
           </v-row>
           <v-row>
@@ -31,7 +31,7 @@
                 @click="currentStep -= 1"
                 >Previous</v-btn
               >
-              <v-btn color="error" @click="close">Cancel</v-btn>
+              <v-btn text @click="close">Cancel</v-btn>
               <v-btn class="mr-3" color="primary" @click="forwardClick">
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"

@@ -138,15 +138,14 @@
           <div class="d-flex flex-column">
             <!-- <v-divider></v-divider> -->
             <div class="d-flex justify-space-around ma-2">
-              <v-btn class="w-30" color="error" @click="cancel">Cancel</v-btn>
+              <v-btn class="w-30" text @click="cancel">Cancel</v-btn>
               <v-btn
                 class="w-30"
                 color="success"
                 @click="save"
                 :disabled="!isValid"
+                >Save</v-btn
               >
-                Save
-              </v-btn>
             </div>
           </div>
         </div>

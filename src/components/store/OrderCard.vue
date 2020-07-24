@@ -1,12 +1,8 @@
 <template>
   <v-hover>
     <template v-slot="{ hover }">
-      <v-card
-        class="mx-auto transition-swing"
-        max-width="300"
-        :elevation="hover ? 6 : 2"
-      >
-        <v-img class="white--text align-end" height="120px" :src="hasImage">
+      <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
+        <v-img class="white--text align-end" height="100px" :src="hasImage">
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by | filteredDate }}</span
           >
@@ -553,13 +549,24 @@ export default {
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: red;
+  background-color: rgb(204, 60, 60);
   color: white;
-  font-weight: bold;
-  top: 0;
-  right: 0;
-  padding: 0px 12px 0px 12px;
+  font-weight: 400;
+  top: 0px;
+  right: 0px;
   position: absolute;
-  font-size: 17px;
+  font-size: 14px;
+  letter-spacing: 0.08rem;
+  border-bottom-left-radius: 5px;
+  padding: 8px 24px;
+}
+.lock-button {
+  width: calc(100% - 24px);
+  -webkit-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+}
+.body-1 {
+  font-size: 0.9rem !important;
 }
 </style>

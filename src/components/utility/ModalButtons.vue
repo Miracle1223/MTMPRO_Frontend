@@ -1,7 +1,7 @@
 <template>
   <v-card-actions>
     <v-spacer></v-spacer>
-    <v-btn text large @click="$emit('cancel')" class="mr-6">
+    <v-btn text large @click="$emit('cancel')" class="px-12 mr-4">
       Cancel
     </v-btn>
     <v-btn

@@ -3,18 +3,20 @@
     <template v-if="!$auth.authLoading">
       <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
         <v-list dense>
-          <v-list-item-group color="primary">
+          <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
-              <v-list-item color="primary" :ripple="false" disabled>
+              <v-list-item :ripple="false" disabled>
                 <v-list-item-content>
-                  <v-list-item-title>Global </v-list-item-title>
+                  <v-list-item-title class="text-uppercase"
+                    >Global
+                  </v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
               <v-divider></v-divider>
               <template v-for="link in globalLinks">
                 <v-list-item :key="'global-' + link.title" :to="link.path" link>
                   <v-list-item-icon>
-                    <v-icon color="primary">{{ link.icon }}</v-icon>
+                    <v-icon>{{ link.icon }}</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-content>
@@ -26,9 +28,11 @@
 
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
               <template v-if="$auth.isGlobalAdmin">
-                <v-list-item color="primary" :ripple="false" disabled>
+                <v-list-item :ripple="false" disabled>
                   <v-list-item-content>
-                    <v-list-item-title>Store</v-list-item-title>
+                    <v-list-item-title class="text-uppercase"
+                      >Store</v-list-item-title
+                    >
                   </v-list-item-content>
                 </v-list-item>
                 <v-divider></v-divider>
@@ -41,7 +45,7 @@
                   :disabled="storeId === null"
                 >
                   <v-list-item-icon>
-                    <v-icon color="primary" :disabled="storeId === null">{{
+                    <v-icon :disabled="storeId === null">{{
                       link.icon
                     }}</v-icon>
                   </v-list-item-icon>
@@ -84,7 +88,7 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-content style="grey lighten-4">
+      <v-content class="grey lighten-4">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay
@@ -227,6 +231,10 @@ export default Vue.extend({
 });
 </script>
 
-<style lang="css" scoped>
+<style lang="scss" scoped>
 @import "./scss/typography.css";
+.v-item--active .v-list-item__title,
+.v-item--active .v-list-item__icon i {
+  color: var(--v-primary-base) !important;
+}
 </style>

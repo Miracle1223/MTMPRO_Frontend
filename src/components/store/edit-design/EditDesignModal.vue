@@ -8,7 +8,7 @@
       fullscreen
       hide-overlay
     >
-      <v-card>
+      <v-card class="rounded-0">
         <v-toolbar>
           <v-toolbar-title>Edit Design</v-toolbar-title>
           <v-spacer></v-spacer>
@@ -73,10 +73,15 @@
             <div v-else>Please select an item</div>
             <div class="floating-btn">
               <v-btn fab @click="previousItem()">
-                <v-icon dark>mdi-chevron-left</v-icon>
+                <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn class="ml-12" fab @click="nextItem()">
-                <v-icon dark>mdi-chevron-right</v-icon>
+              <v-btn
+                class="ml-12"
+                fab
+                @click="nextItem()"
+                @keyup.enter="nextItem()"
+              >
+                <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
           </v-col>
@@ -480,24 +485,21 @@ export default {
 };
 </script>
 <style lang="scss">
-.modal-addOrder {
-  width: 25% !important;
-  @media screen and (max-width: 1200px) {
-    width: 45% !important;
-  }
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
+.v-toolbar {
+  position: relative;
+  z-index: 2;
 }
 .container-left {
   height: calc(100vh - 64px);
-  background: #f3f3f3;
-  border-right: 1px solid #7a7a7a;
+  background: #fff;
+  border-right: 1px solid #d0d0d0;
   overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
 }
 .container-right {
   height: calc(100vh - 64px);
-  background: #f3f3f3;
+  /*background: #f3f3f3;*/
 }
 .floating-btn {
   bottom: 50px;
@@ -505,10 +507,13 @@ export default {
   position: absolute;
 }
 .list-active {
-  background: #193655;
+  color: var(--v-primary-base) !important;
 }
 .list--item-white {
   color: #fff;
+}
+.v-list-item {
+  border-bottom: 1px #eaeaea solid;
 }
 .stickyHeader {
   position: -webkit-sticky;
@@ -527,5 +532,3 @@ export default {
   font-weight: 300;
 }
 </style>
-
-<style scoped lang="scss"></style>

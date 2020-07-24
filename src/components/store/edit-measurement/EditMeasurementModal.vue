@@ -71,7 +71,13 @@
               <v-btn large fab @click="previousItem()">
                 <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn large class="ml-12" fab @click="nextItem()">
+              <v-btn
+                large
+                class="ml-12"
+                fab
+                @click="nextItem()"
+                @keyup.enter="nextItem()"
+              >
                 <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
@@ -270,13 +276,13 @@ export default {
   position: absolute;
 }
 .list-active {
-  background: #193655;
-}
-.v-list-item {
-  border-bottom: 1px #eaeaea solid;
+  color: var(--v-primary-base) !important;
 }
 .list--item-white {
   color: #fff;
+}
+.v-list-item {
+  border-bottom: 1px #eaeaea solid;
 }
 .stickyHeader {
   position: -webkit-sticky;
