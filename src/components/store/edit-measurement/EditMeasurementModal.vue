@@ -270,13 +270,13 @@ export default {
   position: absolute;
 }
 .list-active {
-  background: #193655;
-}
-.v-list-item {
-  border-bottom: 1px #eaeaea solid;
+  var(--v-primary-base) !important
 }
 .list--item-white {
   color: #fff;
+}
+.v-list-item {
+  border-bottom: 1px #eaeaea solid;
 }
 .stickyHeader {
   position: -webkit-sticky;

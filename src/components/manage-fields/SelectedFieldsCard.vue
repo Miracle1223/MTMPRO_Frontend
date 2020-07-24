@@ -2,7 +2,7 @@
   <v-card style="width:40%" class="ma-4 oh-hidden">
     <div class="d-flex flex-column mh-100 h-100 oh-hidden">
       <v-card-title class="card-title">
-        Form Fields
+        My Selected Fields
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
         <v-list-item v-if="fields.length === 0" disabled>
@@ -32,7 +32,7 @@
 
             <v-list-item-icon>
               <v-icon color="primary" @click="toggleSelected(field)">{{
-                field.isSelected ? "mdi-check-circle" : "mdi-plus-circle"
+                field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
               }}</v-icon>
             </v-list-item-icon>
           </v-list-item>
@@ -70,7 +70,7 @@ export default {
 
 <style scoped lang="scss">
 .card-title {
-  background-color: var(--v-primary-base);
+  background-color: var(--v-secondary-base);
   color: white;
 }
 
