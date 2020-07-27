@@ -29,11 +29,17 @@
               <template v-if="editing">
                 <a :href="form.imgUrl" target="_blank">Current Photo</a>
               </template>
-              <v-file-input
+              <!--<v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 :rules="[rules.imgRequired]"
+                v-model="form.image"
+              ></v-file-input>-->
+              <v-file-input
+                ref="img"
+                accept="image/*"
+                label="Image"
                 v-model="form.image"
               ></v-file-input>
             </v-col>
