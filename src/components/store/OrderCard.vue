@@ -546,7 +546,7 @@ export default {
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: #b72424e0;
+  background-color: rgba(183,36,36,0.87);
   color: white;
   font-weight: 400;
   top: 0px;
