@@ -276,7 +276,7 @@ export default {
   position: absolute;
 }
 .list-active {
-  color: var(--v-primary-base) !important;
+  background: var(--v-primary-base) !important;
 }
 .list--item-white {
   color: #fff;
