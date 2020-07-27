@@ -39,8 +39,8 @@
             <span v-if="item.lastName">{{ item.lastName }}</span>
           </template>
           <template v-slot:item.action="{ item }">
-            <v-btn icon :to="'/customers/' + item.id" color="primary">
-              <v-icon small color="grey">mdi-account-settings</v-icon>
+            <v-btn icon :to="'/customers/' + item.id" class="float-right">
+              <v-icon>mdi-account-arrow-right</v-icon>
             </v-btn>
           </template>
         </v-data-table>
