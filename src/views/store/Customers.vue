@@ -7,9 +7,9 @@
           <div>
             <v-text-field
               v-model="search"
+							filled
               label="Search"
               hide-details
-              outlined
               single-line
               dense
             ></v-text-field>
