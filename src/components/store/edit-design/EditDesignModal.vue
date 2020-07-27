@@ -79,7 +79,6 @@
                 class="ml-12"
                 fab
                 @click="nextItem()"
-                @keyup.enter="nextItem()"
               >
                 <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
@@ -238,6 +237,14 @@ export default {
       if (this.item < this.tcounter - 1) {
         this.item++;
       }
+    },
+		//keyup
+		mounted() {
+    window.addEventListener('keyup', function(event) {
+      if (event.keyCode === 13) { 
+        app.nextItem();
+      }
+    });
     },
     previousItem() {
       if (this.item > 0) {
