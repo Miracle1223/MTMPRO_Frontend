@@ -48,10 +48,10 @@
                 small
                 :color="
                   garment.statusDesign === 'NEW'
-                    ? '#E57373'
+                    ? '#AB3636'
                     : garment.garmentStatus === 'locked'
                     ? ''
-                    : '#4DB6AC'
+                    : '#65BDA1'
                 "
                 :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
               >
@@ -89,10 +89,10 @@
                 small
                 :color="
                   isMasterMeasurementAvailable === 'NONE'
-                    ? '#E57373'
+                    ? '#AB3636'
                     : garment.garmentStatus === 'locked'
                     ? ''
-                    : '#4DB6AC'
+                    : '#65BDA1'
                 "
                 :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
                 >{{ isMasterMeasurementAvailable }}</v-chip
@@ -546,7 +546,7 @@ export default {
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: rgba(183,36,36,0.87);
+  background-color: rgba(183,36,36,0.9);
   color: white;
   font-weight: 400;
   top: 0px;
