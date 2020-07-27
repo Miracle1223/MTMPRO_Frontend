@@ -1,6 +1,6 @@
 <template>
   <v-container>
-    <v-card class="mx-auto" outlined>
+    <v-card class="mx-auto">
       <v-list-item three-line>
         <v-list-item-content>
           <div class="mb-4">
