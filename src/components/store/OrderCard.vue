@@ -64,8 +64,8 @@
                 >
                 <span
                   v-else-if="garment.garmentStatus === 'locked'"
-                  class="black-text"
-                  >Locked</span
+                  class="grey--text"
+                  >LOCKED</span
                 >
                 <span v-else>DRAFT</span>
               </v-chip>
@@ -108,21 +108,18 @@
             </v-col>
           </v-row>
         </v-card-text>
-        <v-divider></v-divider>
-        <v-card-text class="py-1" v-if="isReadyForLock">
-          <v-row>
-            <v-col col="12" class="text-center text-primary">
-              <v-btn text color="primary" @click="$refs.reviewAndLock.open()">
-                <span v-if="garment.garmentStatus !== 'locked'">
-                  <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
-                </span>
-                <span v-else>
-                  <v-icon class="mr-1" small>mdi-file-document</v-icon>View
-                  report
-                </span>
-              </v-btn>
-            </v-col>
-          </v-row>
+
+				<!--lock containter-->
+        <v-card-text class="pa-0" v-if="isReadyForLock">
+           <v-btn color="primary" @click="$refs.reviewAndLock.open()" class="lock-button rounded-t-0 py-8">
+              <span v-if="garment.garmentStatus !== 'locked'">
+                <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review and finalize
+              </span>
+              <span v-else>
+                <v-icon small class="mr-2 white--text">mdi-file-document</v-icon>View
+                report
+              </span>
+           </v-btn>
         </v-card-text>
         <remove-prompt-modal
           :isLoading="loading"
@@ -549,7 +546,7 @@ export default {
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: rgb(204, 60, 60);
+  background-color: ##b72424e0;
   color: white;
   font-weight: 400;
   top: 0px;
@@ -561,7 +558,7 @@ export default {
   padding: 8px 24px;
 }
 .lock-button {
-  width: calc(100% - 24px);
+  width: 100%;
   -webkit-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
   -moz-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
   box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
