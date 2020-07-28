@@ -7,7 +7,7 @@
           <div>
             <v-text-field
               v-model="search"
-							filled
+              filled
               label="Search"
               hide-details
               single-line

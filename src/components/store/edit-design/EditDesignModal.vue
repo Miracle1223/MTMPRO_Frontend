@@ -75,11 +75,7 @@
               <v-btn fab @click="previousItem()">
                 <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn
-                class="ml-12"
-                fab
-                @click="nextItem()"
-              >
+              <v-btn class="ml-12" fab @click="nextItem()">
                 <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
@@ -152,6 +148,14 @@ export default {
         this.resetDocScroll();
       }
     }
+  },
+  created() {
+    window.addEventListener("keyup", event => {
+      const vm = this;
+      if (event.keyCode === 13) {
+        vm.nextItem();
+      }
+    });
   },
   mounted() {
     this.setDefault();
@@ -237,14 +241,6 @@ export default {
       if (this.item < this.tcounter - 1) {
         this.item++;
       }
-    },
-		//keyup
-		mounted() {
-    window.addEventListener('keyup', function(event) {
-      if (event.keyCode === 13) { 
-        app.nextItem();
-      }
-    });
     },
     previousItem() {
       if (this.item > 0) {

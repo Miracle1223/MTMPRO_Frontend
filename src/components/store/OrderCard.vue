@@ -109,17 +109,22 @@
           </v-row>
         </v-card-text>
 
-				<!--lock containter-->
+        <!--lock containter-->
         <v-card-text class="pa-0" v-if="isReadyForLock">
-           <v-btn color="primary" @click="$refs.reviewAndLock.open()" class="lock-button rounded-t-0 py-8">
-              <span v-if="garment.garmentStatus !== 'locked'">
-                <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review and finalize
-              </span>
-              <span v-else>
-                <v-icon small class="mr-2 white--text">mdi-file-document</v-icon>View
-                report
-              </span>
-           </v-btn>
+          <v-btn
+            color="primary"
+            @click="$refs.reviewAndLock.open()"
+            class="lock-button rounded-t-0 py-8"
+          >
+            <span v-if="garment.garmentStatus !== 'locked'">
+              <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
+              and finalize
+            </span>
+            <span v-else>
+              <v-icon small class="mr-2 white--text">mdi-file-document</v-icon
+              >View report
+            </span>
+          </v-btn>
         </v-card-text>
         <remove-prompt-modal
           :isLoading="loading"
@@ -546,7 +551,7 @@ export default {
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: rgba(183,36,36,0.9);
+  background-color: rgba(183, 36, 36, 0.9);
   color: white;
   font-weight: 400;
   top: 0px;

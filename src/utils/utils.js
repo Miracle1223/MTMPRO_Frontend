@@ -58,7 +58,7 @@ const filters = {
     const d = a.split("-")[2];
     const m = a.split("-")[1];
     const y = a.split("-")[0];
-    return `${d}/${m}/${y}`;
+    return `${m}/${d}/${y}`;
   },
   isSelected(value) {
     const valType = typeof value.selected;

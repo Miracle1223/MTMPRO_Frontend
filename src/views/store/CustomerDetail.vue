@@ -22,149 +22,149 @@
           </v-card-title>
           <v-card-text class="px-6">
             <v-container fluid>
-              
-							<v-row dense>
-								<!--First Column-->
-								<v-col md="6" sm="12">
-									<v-row dense>
-										<v-col cols="5">
-											<b>Title</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.title | emptify }}
-										</v-col>
-									</v-row>
-										
-									<v-row dense>
-										<v-col cols="5">
-											<b>Company</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.company | emptify }}
-										</v-col>
-									</v-row>
-										
-									<v-row dense>
-										<v-col cols="5">
-											<b>DOB</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.dob | emptify }}
-										</v-col>
-									</v-row>
-										
-									<v-row>
-										<v-col cols="12"></v-col>
-									</v-row>
-										
-									<v-row dense>
-										<v-col cols="5">
-											<b>Primary Phone</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.phonePrimary | emptify }} {{ customer.phonePrimaryType | emptify }}
-										</v-col>
-									</v-row>
-										
-									<v-row dense>
-										<v-col cols="5">
-											<b>Secondary Phone</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.phonePrimary | emptify }} {{ customer.phoneSecondaryType | emptify }}
-										</v-col>	
-									</v-row>
-										
-									<v-row>
-										<v-col cols="12"></v-col>
-									</v-row>
-										
-									<v-row dense>
-										<v-col cols="5">
-											<b>Email</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.email | emptify }}
-										</v-col>
-									</v-row>
-										
-									<v-row dense>
-										<v-col cols="5">
-											<b>Website</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.websiteUrl | emptify }}
-										</v-col>	
-									</v-row>
-									
-									<v-row dense>
-										<v-col cols="5">
-											<b>LinkedIn</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.linkedinUrl | emptify }}
-										</v-col>	
-									</v-row>
-									
-									<v-row>
-										<v-col cols="12"></v-col>
-									</v-row>
-								</v-col>
-                
-								<!--Second Column-->
-								<v-col md="6" sm="12">
-									<v-row dense>
-										<v-col cols="5">
-											<b>Street</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.streetl1 | emptify }}
-										</v-col>
-									</v-row>
+              <v-row dense>
+                <!--First Column-->
+                <v-col md="6" sm="12">
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Title</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.title | emptify }}
+                    </v-col>
+                  </v-row>
 
-									<v-row dense>
-										<v-col cols="5">
-											<b>Street</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.streetl2 | emptify }}
-										</v-col>
-									</v-row>
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Company</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.company | emptify }}
+                    </v-col>
+                  </v-row>
 
-									<v-row dense>
-										<v-col cols="5">
-											<b>City</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.city | emptify }}
-										</v-col>
-									</v-row>
-									
-									<v-row dense>
-										<v-col cols="5">
-											<b>State</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.state | emptify }}
-										</v-col>
-									</v-row>
-									
-									<v-row dense>
-										<v-col cols="5">
-											<b>Zipcode</b>
-										</v-col>
-										<v-col cols="7">
-											{{ customer.zip | emptify }}
-										</v-col>
-									</v-row>
-								</v-col>
-								
-								<!-- Column Notes-->
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>DOB</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.dob | filteredDate }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row>
+                    <v-col cols="12"></v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Primary Phone</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.phonePrimary | emptify }}
+                      {{ customer.phonePrimaryType | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Secondary Phone</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.phonePrimary | emptify }}
+                      {{ customer.phoneSecondaryType | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row>
+                    <v-col cols="12"></v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Email</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.email | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Website</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.websiteUrl | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>LinkedIn</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.linkedinUrl | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row>
+                    <v-col cols="12"></v-col>
+                  </v-row>
+                </v-col>
+
+                <!--Second Column-->
+                <v-col md="6" sm="12">
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Street</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.streetl1 | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Street</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.streetl2 | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>City</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.city | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>State</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.state | emptify }}
+                    </v-col>
+                  </v-row>
+
+                  <v-row dense>
+                    <v-col cols="5">
+                      <b>Zipcode</b>
+                    </v-col>
+                    <v-col cols="7">
+                      {{ customer.zip | emptify }}
+                    </v-col>
+                  </v-row>
+                </v-col>
+
+                <!-- Column Notes-->
                 <v-col cols="12">
                   <b>Notes</b>
                   <p v-html="customer.notes"></p>
                 </v-col>
-								
               </v-row>
             </v-container>
           </v-card-text>

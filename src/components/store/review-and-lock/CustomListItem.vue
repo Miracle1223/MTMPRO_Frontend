@@ -12,7 +12,10 @@
 
         <v-list-item-content class="text-capitalize grey--text">
           <v-list-item-title>
-            {{ item.selectedItem | emptify }}
+            <span v-if="item && item.inputType === 'DATE'">
+              {{ item.selectedItem | filteredDate }}
+            </span>
+            <span v-else> {{ item.selectedItem | emptify }} </span>
           </v-list-item-title>
         </v-list-item-content>
 
