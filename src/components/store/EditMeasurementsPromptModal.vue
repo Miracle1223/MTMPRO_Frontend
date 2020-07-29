@@ -56,7 +56,7 @@ export default {
 </script>
 <style lang="scss">
 .modal-addOrder {
-  width: 25% !important;
+  width: 32% !important;
   @media screen and (max-width: 1200px) {
     width: 45% !important;
   }
