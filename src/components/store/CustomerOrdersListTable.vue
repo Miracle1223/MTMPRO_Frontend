@@ -31,7 +31,7 @@
           </template>
           <template v-slot:item.delete="{ item }">
             <v-btn
-              :disabled="item.garments"
+              :disabled="!!item.garments"
               class="float-right"
               color="red"
               icon
