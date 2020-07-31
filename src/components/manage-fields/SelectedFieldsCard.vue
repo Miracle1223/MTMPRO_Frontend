@@ -23,7 +23,7 @@
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title>
-                {{ field.name }} {{ field.displayOrder }}
+                {{ field.name }}
                 <span class="caption pl-2">{{
                   field.inputType | inputType
                 }}</span>

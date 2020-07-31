@@ -29,6 +29,16 @@
               <v-icon>mdi-folder-edit</v-icon>
             </v-btn>
           </template>
+          <template v-slot:item.delete="{ item }">
+            <v-btn
+              :disabled="item.garments"
+              class="float-right"
+              color="red"
+              icon
+            >
+              <v-icon>mdi-delete</v-icon>
+            </v-btn>
+          </template>
         </v-data-table>
       </v-card-text>
     </v-card>
@@ -53,7 +63,8 @@ export default {
         { text: "Created", value: "created" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
-        { text: "", value: "action" }
+        { text: "", value: "action" },
+        { text: "", value: "delete" }
       ],
       isloadingCO: false
     };

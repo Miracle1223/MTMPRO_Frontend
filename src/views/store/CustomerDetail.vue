@@ -201,7 +201,7 @@ import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable"
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 
-import { mapActions, mapGetters } from "vuex";
+import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
   name: "CustomerDetails",
@@ -252,8 +252,11 @@ export default {
       fetchCustomer: "customer/fetchCustomer",
       fetchGarmentType: "customer/fetchGarmentType"
     }),
+    ...mapMutations({
+      updateCustomerToStore: "customer/SET_CUSTOMER"
+    }),
     updateCustomer(cust) {
-      this.customer = cust;
+      this.updateCustomerToStore(cust);
     },
     async removeUser() {
       const vm = this;

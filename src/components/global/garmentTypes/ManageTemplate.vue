@@ -94,7 +94,7 @@ export default {
       vm.garmentTypeTemplateId = gt.templates[0].id;
 
       vm.newMsmntFieldObject = {
-        name: "Field Name",
+        name: "",
         inputType: null,
         options: [],
         isGlobal: true,
@@ -102,7 +102,7 @@ export default {
         parentGarmentTypeId: this.garmentTypeId
       };
       vm.newDesignFieldObject = {
-        name: "Field Name",
+        name: "",
         inputType: null,
         options: [],
         isGlobal: true,
