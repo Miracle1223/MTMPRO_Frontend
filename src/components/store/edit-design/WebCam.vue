@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="web-camera-container">
+  <div id="app" class="web-camera-container mt-5 mb-3">
     <div
       v-if="isCameraOpen && isLoading"
       class="camera-loading d-flex align-center"
@@ -128,30 +128,30 @@ export default {
 
 <style lang="scss" scoped>
 .web-camera-container {
-  margin: 0 auto;
-  margin-bottom: 2rem;
-  padding: 1rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   border: 1px solid #ccc;
-  border-radius: 4px;
-  width: 90%;
+  border-radius: 5px;
+  width: 100%;
 
   .video-canvas {
     width: 100%;
-    height: 250px;
+    height: 300px;
+		margin-bottom: -7px;
   }
 
   .camera-box {
     .camera-shutter {
       opacity: 0;
-      width: 85%;
-      height: 337.5px;
+      width: 100%;
+      height: 100%;
       background-color: #fff;
       position: absolute;
-
+			left:0;
+			top: 0;
+			
       &.flash {
         opacity: 1;
       }
