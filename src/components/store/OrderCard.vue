@@ -211,7 +211,7 @@ export default {
       //  NONE / AVAILABLE / MODIFIED
       let status = "NONE";
       if (this.garment.garmentStatus === "locked") {
-        return (status = "Locked");
+        return (status = "LOCKED");
       }
       if (
         this.garment &&
