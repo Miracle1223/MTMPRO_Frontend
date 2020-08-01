@@ -18,11 +18,11 @@
               >
             </template>
             <v-list>
-              <v-list-item>
+              <!--<v-list-item>
                 <v-list-item-title>view report</v-list-item-title>
-              </v-list-item>
+              </v-list-item>-->
               <v-list-item @click="$refs.removeModal.open()">
-                <v-list-item-title>remove</v-list-item-title>
+                <v-list-item-title class="error-text">Delete Garment</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
