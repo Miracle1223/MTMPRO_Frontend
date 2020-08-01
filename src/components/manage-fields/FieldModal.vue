@@ -26,6 +26,7 @@
                   v-model="field.name"
                   label="Field Name"
                   color="primary"
+									autofocus
                 ></v-text-field>
                 <v-select
                   v-model="field.inputType"
