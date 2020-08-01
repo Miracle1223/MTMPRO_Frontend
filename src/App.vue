@@ -63,7 +63,7 @@
       <!--Header Bar-->
       <v-app-bar app color="secondary" dark clipped-left>
         <v-img
-          src="./assets/imgs/logo_small_wt.png"
+          src="./assets/imgs/logo_wt.png"
           class="shrink mr-4"
           contain
           transition="scale-transition"
