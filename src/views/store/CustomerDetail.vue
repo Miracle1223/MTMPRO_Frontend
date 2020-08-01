@@ -71,7 +71,7 @@
                       <b>Secondary Phone</b>
                     </v-col>
                     <v-col cols="7">
-                      {{ customer.phonePrimary | emptify }}
+                      {{ customer.phoneSecondary | emptify }}
                       {{ customer.phoneSecondaryType | emptify }}
                     </v-col>
                   </v-row>
