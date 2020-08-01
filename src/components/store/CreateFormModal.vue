@@ -4,14 +4,16 @@
     persistent
     :activator="activator"
     content-class="modal"
+		max-width="1185"
   >
     <v-card>
-      <v-card-title class="headline">New Garment Form</v-card-title>
+      <v-card-title class="headline">Add New Form</v-card-title>
       <v-card-text>
         <v-row>
           <v-col>
             <v-autocomplete
-              :items="manufacturers"
+              filled
+							:items="manufacturers"
               item-text="name"
               item-value="id"
               label="Manufacturer"
@@ -27,20 +29,21 @@
             v-for="(gt, index) in garmentTypes"
             :key="index"
           >
-            <v-card
+            <!--Garment Card-->
+						<v-card
+							class="pa-8"
               @click="garmentTypeId = gt.id"
-              :color="gt.id === garmentTypeId ? 'primary' : ''"
+              :color="gt.id === garmentTypeId ? 'card-selected' : ''"
               :class="gt.id === garmentTypeId ? 'white--text' : 'black--text'"
             >
               <v-img
                 contain
                 v-if="gt.imgUrl"
                 :src="gt.imgUrl"
-                height="200"
+                height="150"
               ></v-img>
-              <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
-              <v-card-title class="text-white">{{ gt.name }}</v-card-title>
-              <v-divider class="mx-4"></v-divider>
+              <v-img v-else height="150" src="@/assets/imgs/dummy.jpg"></v-img>
+              <div class="text-h5 text-center pt-4">{{ gt.name }}</div>
             </v-card>
           </v-col>
           <v-col v-if="!garmentTypes.length && loading">
@@ -56,26 +59,20 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
-          color="error"
+					text
           @click="reset"
-          :class="{
-            'w-20': $vuetify.breakpoint.mdAndUp,
-            'w-30': $vuetify.breakpoint.smAndDown
-          }"
+          class="px-12"
         >
           Cancel
         </v-btn>
         <v-btn
-          color="success"
+          color="primary"
           @click="createForm"
           :loading="creating"
-          :class="{
-            'w-20': $vuetify.breakpoint.mdAndUp,
-            'w-30': $vuetify.breakpoint.smAndDown
-          }"
+          class="px-12"
         >
           <template>
-            Submit
+            Add Form
           </template>
         </v-btn>
       </v-card-actions>
