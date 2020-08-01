@@ -8,10 +8,16 @@
 .v-btn--disabled.v-btn--outlined {
   background-color: rgba(0,0,0,.05);
 }
+  //Full width mobile
+@media (max-width: 600px) {
+	.btn-xs-100 {
+	width: 100%;
+}
+}
 
 // Icons
-.theme--light.v-icon {
-	color: rgba(0,0,0,.8);
+.theme--light.v-icon, .theme--light.v-btn.v-btn--icon {
+	color: rgba(0,0,0,.78) !important;
 }
 
 // Forms
@@ -23,4 +29,10 @@
             background: rgba(0,0,0,.08);}
         }
 	}
+}
+.card-selected {
+	-webkit-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
+  -moz-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
+  box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
+  background-color: #eff5ff;
 }
