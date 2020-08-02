@@ -1,10 +1,14 @@
 <template>
-  <div id="app" class="web-camera-container mt-5 mb-3">
+  <div id="app" class="web-camera-container mb-3">
     <div
       v-if="isCameraOpen && isLoading"
       class="camera-loading d-flex align-center"
     >
-      <v-progress-circular indeterminate color="primary"></v-progress-circular>
+      <v-progress-circular
+        indeterminate
+        color="white"
+        class="circular-load"
+      ></v-progress-circular>
     </div>
     <div
       v-if="isCameraOpen"
@@ -127,19 +131,25 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.circular-load {
+  margin: 0 auto;
+}
 .web-camera-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  border: 1px solid #ccc;
-  border-radius: 5px;
   width: 100%;
+  height: 250px;
+  background: #2f2f2f;
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
 
   .video-canvas {
     width: 100%;
-    height: 300px;
-		margin-bottom: -7px;
+    height: 250px;
+    margin-bottom: -6px;
   }
 
   .camera-box {
@@ -149,9 +159,9 @@ export default {
       height: 100%;
       background-color: #fff;
       position: absolute;
-			left:0;
-			top: 0;
-			
+      left: 0;
+      top: 0;
+
       &.flash {
         opacity: 1;
       }
@@ -159,7 +169,7 @@ export default {
   }
 
   .camera-loading {
-    height: 337px;
+    height: 250px;
     position: relative;
 
     ul {

@@ -19,7 +19,7 @@ export default new Vuetify({
         accent: "#eff8ff",
         error: "#8e2e30",
         info: "#eff8ff",
-        success: "#4CAF50",
+        success: "#3cae7f",
         warning: "#FFC107"
       },
       dark: {}

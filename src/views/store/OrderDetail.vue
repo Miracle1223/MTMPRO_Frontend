@@ -33,7 +33,7 @@
           @click="$refs.addOrderMeasurements.open()"
           :disabled="!garForMeasurement.length"
         >
-          <v-icon class="mr-2 primary--text">mdi-human-male-height</v-icon>
+          <v-icon dark class="mr-2">mdi-human-male-height</v-icon>
           <span class="d-none d-sm-block">Add Measurements</span>
         </v-btn>
       </v-list-item>

@@ -1,6 +1,6 @@
 <template>
   <v-col class="px-5">
-    <v-card class="py-1 px-5">
+    <v-card class="pa-5">
       <v-text-field autofocus type="number" v-model="numeric" />
     </v-card>
     <v-btn

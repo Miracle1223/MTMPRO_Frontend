@@ -2,7 +2,13 @@
   <v-hover>
     <template v-slot="{ hover }">
       <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
-        <v-img class="white--text align-end" height="100px" :src="hasImage">
+        <v-img
+          class="white--text align-end img-placeholder"
+          height="100px"
+          :src="Image"
+          :class="{ 'default-image': !hasImage }"
+          :contain="!hasImage"
+        >
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by | filteredDate }}</span
           >
@@ -22,7 +28,9 @@
                 <v-list-item-title>view report</v-list-item-title>
               </v-list-item>-->
               <v-list-item @click="$refs.removeModal.open()">
-                <v-list-item-title class="error-text">Delete Garment</v-list-item-title>
+                <v-list-item-title class="error-text"
+                  >Delete Garment</v-list-item-title
+                >
               </v-list-item>
             </v-list>
           </v-menu>
@@ -94,7 +102,11 @@
                     ? ''
                     : '#65BDA1'
                 "
-                :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
+                :class="[
+                  garment.garmentStatus !== 'locked'
+                    ? 'white--text'
+                    : 'grey--text'
+                ]"
                 >{{ isMasterMeasurementAvailable }}</v-chip
               >
               <v-icon
@@ -121,8 +133,8 @@
               and finalize
             </span>
             <span v-else>
-              <v-icon small class="mr-2 white--text">mdi-file-document</v-icon
-              >View report
+              <v-icon dark class="mr-2">mdi-file-document</v-icon>
+              View report
             </span>
           </v-btn>
         </v-card-text>
@@ -200,12 +212,22 @@ export default {
         return {};
       }
     },
-    hasImage() {
+    Image() {
       let img = require("../../assets/imgs/garment_card.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
       }
       return img;
+    },
+    hasImage() {
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.garmentImage
+      ) {
+        return true;
+      }
+      return false;
     },
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
@@ -550,6 +572,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.default-image .v-image__image {
+  background-size: auto !important;
+  background-repeat: repeat !important;
+  background-color: red;
+}
 .rush-tag {
   background-color: rgba(183, 36, 36, 0.9);
   color: white;

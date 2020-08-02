@@ -22,9 +22,9 @@
           </v-card-title>
           <v-card-text class="px-6">
             <v-container fluid>
-              <v-row dense>
+              <v-row>
                 <!--First Column-->
-                <v-col md="6" sm="12">
+                <v-col md="6" sm="12" xs="12">
                   <v-row dense>
                     <v-col cols="5">
                       <b>Title</b>
@@ -113,7 +113,7 @@
                 </v-col>
 
                 <!--Second Column-->
-                <v-col md="6" sm="12">
+                <v-col md="6" sm="12" xs="12">
                   <v-row dense>
                     <v-col cols="5">
                       <b>Street</b>

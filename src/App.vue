@@ -62,9 +62,13 @@
 
       <!--Header Bar-->
       <v-app-bar app color="secondary" dark clipped-left>
+        <v-btn icon class="mr-2">
+          <v-icon>mdi-menu</v-icon>
+        </v-btn>
         <v-img
           src="./assets/imgs/logo_wt.png"
-          class="shrink mr-4"
+          max-height="48px"
+          max-width="220px"
           contain
           transition="scale-transition"
         ></v-img>

@@ -12,11 +12,14 @@
         <v-toolbar>
           <v-toolbar-title>Edit Measurements</v-toolbar-title>
           <v-spacer></v-spacer>
-          <v-toolbar-items>
-            <v-btn text color="primary" :loading="loading" @click="handleDone()"
-              >Done</v-btn
-            >
-          </v-toolbar-items>
+          <v-btn
+            color="primary"
+            class="white--text"
+            :loading="loading"
+            @click="handleDone()"
+          >
+            Save and Close
+          </v-btn>
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
@@ -26,6 +29,7 @@
               v-for="(cf, index) in childFields"
               :key="index"
             >
+              <!--Sticky Header-->
               <div class="stickyHeader text-h5">
                 {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
               </div>
@@ -56,6 +60,7 @@
           </v-col>
           <v-col class="container-right grey lighten-4">
             <div v-if="selectedChildElement">
+              <!--Item Heading-->
               <div class="pl-5 pt-5 pb-0 text-capitalize text-h6">
                 {{ selectedChildElement.name }}
               </div>

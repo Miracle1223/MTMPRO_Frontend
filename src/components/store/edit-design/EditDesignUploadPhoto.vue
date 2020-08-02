@@ -1,72 +1,77 @@
 <template>
   <v-col class="px-5">
-      <div class="container--img-empty mt-5 mb-3" v-if="!url && !showWebcam"></div>
-      <div class="container--img mt-5 mb-3 text-center" v-if="url && !showWebcam">
-        <img :src="url" class="uploaded-img" />
-      </div>
-      <div v-if="showWebcam">
-        <web-cam @download="webcamImage" ref="webCamera" />
-      </div>
-			
-			<v-row>
-				<v-col md="6" sm="12">
-					<!--Take Photo-->
-					<v-btn
-						block
-						large
-						color="primary"
-						class="white--text"
-						v-if="!showWebcam"
-						@click="(showWebcam = true), takePhotoToggle()"
-					>
-						<v-icon class="white--text mr-2" size="22">mdi-camera</v-icon>Take Photo
-					</v-btn>
-					<!--Capture Photo-->
-					<v-btn 						
-						block
-						large
-						color="success"
-						class="white--text"
-						v-if="showWebcam" @click="capturePhoto()">
-						<v-icon class="white--text mr-2" size="22">mdi-crop-free</v-icon>Capture Photo
-					</v-btn>
-				</v-col>
-				
-				<v-col md="6" sm="12">	
-					<!--Upload Image-->
-					<v-btn
-						block
-						large
-						outlined
-						class="primary--text"
-						v-if="!showWebcam"
-						@click="$refs.uploadImg.click()"
-					>
-						<input
-							type="file"
-							class="d-none"
-							ref="uploadImg"
-							accept="image/*"
-							@change="onFilePicked"
-						/>
-						<v-icon class="primary--text mr-2" size="22">mdi-image</v-icon>Upload Photo
-					</v-btn>
-					<!--Cancel Capture-->
-					<v-btn
-						large
-						block
-						outlined
-						class="primary--text"
-						v-if="showWebcam"
-						@click="cancelwebcamCapture()"
-					>
-						<v-icon class="primary--text mr-2" size="22">mdi-close</v-icon>Cancel
-					</v-btn>
-			</v-col>
-			
-      <v-btn class="float-right mt-4" text @click="clearField()"
-        >Clear Field</v-btn
-      >
+    <div class="container--img-empty mb-3" v-if="!url && !showWebcam"></div>
+    <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
+      <img :src="url" class="uploaded-img" />
+    </div>
+    <div v-if="showWebcam">
+      <web-cam @download="webcamImage" ref="webCamera" />
+    </div>
+
+    <v-row>
+      <v-col md="6" sm="12">
+        <!--Take Photo-->
+        <v-btn
+          block
+          large
+          dark
+          color="primary"
+          v-if="!showWebcam"
+          @click="(showWebcam = true), takePhotoToggle()"
+        >
+          <v-icon class="mr-2" size="22">mdi-camera</v-icon>Take Photo
+        </v-btn>
+        <!--Capture Photo-->
+        <v-btn
+          block
+          large
+          dark
+          color="success"
+          v-if="showWebcam"
+          @click="capturePhoto()"
+        >
+          <v-icon class="white--text mr-2" size="22">mdi-crop-free</v-icon
+          >Capture Photo
+        </v-btn>
+      </v-col>
+
+      <v-col md="6" sm="12">
+        <!--Upload Image-->
+        <v-btn
+          block
+          large
+          outlined
+          class="primary--text"
+          v-if="!showWebcam"
+          @click="$refs.uploadImg.click()"
+        >
+          <input
+            type="file"
+            class="d-none"
+            ref="uploadImg"
+            accept="image/*"
+            @change="onFilePicked"
+          />
+          <v-icon dark class="primary--text mr-2" size="22">mdi-image</v-icon
+          >Upload Photo
+        </v-btn>
+        <!--Cancel Capture-->
+        <v-btn
+          large
+          block
+          outlined
+          dark
+          class="primary--text"
+          v-if="showWebcam"
+          @click="cancelwebcamCapture()"
+        >
+          <v-icon class="primary--text mr-2" size="22">mdi-close</v-icon>Cancel
+        </v-btn>
+      </v-col>
+    </v-row>
+    <v-btn class="float-right mt-4" text @click="clearField()"
+      >Clear Field</v-btn
+    >
   </v-col>
 </template>
 
@@ -186,23 +191,21 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.container--img-empty,
 .uploaded-img {
   width: 100%;
-  max-height: 300px;
-	border-radius: 5px;
-	object-fit: contain;
-}
-.container--img-empty {
-  width: 100%;
-  height: 300px;
+  height: 250px;
   background: #2f2f2f;
   border-radius: 5px;
-	-webkit-box-shadow: inset 0px 0px 20px 0px rgba(0,0,0,.6);
-  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0,0,0,.6);
-  box-shadow: inset 0px 0px 20px 0px rgba(0,0,0,.6);
+  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+}
+.uploaded-img {
+  object-fit: contain;
 }
 .container--img {
   width: 100%;
-  height: 300px;
+  height: 250px;
 }
 </style>

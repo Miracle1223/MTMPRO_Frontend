@@ -1,19 +1,12 @@
 <template>
-  <v-dialog
-    v-model="dialog"
-    persistent
-    :activator="activator"
-    content-class="modal"
-		max-width="1185"
-  >
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1185">
     <v-card>
       <v-card-title class="headline">Add New Form</v-card-title>
       <v-card-text>
         <v-row>
           <v-col>
             <v-autocomplete
-              filled
-							:items="manufacturers"
+              :items="manufacturers"
               item-text="name"
               item-value="id"
               label="Manufacturer"
@@ -30,11 +23,14 @@
             :key="index"
           >
             <!--Garment Card-->
-						<v-card
-							class="pa-8"
+            <v-card
+              class="pa-8"
               @click="garmentTypeId = gt.id"
-              :color="gt.id === garmentTypeId ? 'card-selected' : ''"
-              :class="gt.id === garmentTypeId ? 'white--text' : 'black--text'"
+              :class="
+                gt.id === garmentTypeId
+                  ? 'white--text card-selected'
+                  : 'black--text'
+              "
             >
               <v-img
                 contain
@@ -42,6 +38,7 @@
                 :src="gt.imgUrl"
                 height="150"
               ></v-img>
+
               <v-img v-else height="150" src="@/assets/imgs/dummy.jpg"></v-img>
               <div class="text-h5 text-center pt-4">{{ gt.name }}</div>
             </v-card>
@@ -58,11 +55,7 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn
-					text
-          @click="reset"
-          class="px-12"
-        >
+        <v-btn text @click="reset" class="px-12">
           Cancel
         </v-btn>
         <v-btn
@@ -97,7 +90,6 @@ export default {
       dialog: false,
       manufacturers: [],
       garmentTypes: [],
-
       manufacturerId: null,
       garmentTypeId: null,
       creating: false,
@@ -189,24 +181,4 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 80% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-  @media screen and (min-width: 1904px) {
-    width: 60% !important;
-  }
-}
-</style>
-
-<style scoped lang="scss">
-.w-20 {
-  width: 20%;
-}
-
-.w-30 {
-  width: 30%;
-}
-</style>
+<style lang="scss"></style>

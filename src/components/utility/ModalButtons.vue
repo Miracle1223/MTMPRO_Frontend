@@ -1,12 +1,12 @@
 <template>
   <v-card-actions>
     <v-spacer></v-spacer>
-    <v-btn text large @click="$emit('cancel')" class="px-12 mr-4">
+    <v-btn text large @click="$emit('cancel')" class="px-12">
       Cancel
     </v-btn>
     <v-btn
       large
-      color="success"
+      color="primary"
       @click="$emit('save')"
       :loading="loading"
       class="px-12"

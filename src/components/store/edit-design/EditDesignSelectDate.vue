@@ -1,6 +1,6 @@
 <template>
   <v-col class="px-5">
-    <v-card class="py-1 px-5">
+    <v-card class="pa-5">
       <v-menu
         ref="menu"
         v-model="menu"
@@ -12,6 +12,7 @@
       >
         <template v-slot:activator="{ on, attrs }">
           <v-text-field
+            autofocus
             v-model="date"
             prepend-icon="event"
             color="blue darken-4"

@@ -9,18 +9,15 @@
       hide-overlay
     >
       <v-card class="rounded-0">
-        <v-toolbar>
-          <v-toolbar-title>Edit Design</v-toolbar-title>
+        <v-toolbar color="secondary">
+          <v-toolbar-title class="white--text">Edit Design</v-toolbar-title>
           <v-spacer></v-spacer>
-          <v-toolbar-items>
-            <v-btn
-              text
-              color="primary"
-              :loading="handleDoneLoading"
-              @click="handleDone()"
-              >Done</v-btn
-            >
-          </v-toolbar-items>
+          <v-btn
+            color="white"
+            :loading="handleDoneLoading"
+            @click="handleDone()"
+            >Save and Close</v-btn
+          >
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
@@ -30,7 +27,8 @@
               v-for="(cf, index) in childFields"
               :key="index"
             >
-              <div class="stickyHeader text-h5">
+              <!--Sticky Headings-->
+              <div class="stickyHeader elevation-2">
                 {{ cf.header }}
               </div>
               <v-list-item-group color="primary">
@@ -41,15 +39,25 @@
                   :key="i"
                 >
                   <v-list-item-content>
-                    <v-list-item-title class="d-flex justify-space-between">
+                    <v-list-item-title
+                      class="d-flex justify-space-between pl-2"
+                    >
                       <span
                         class="d-block text-capitalize"
-                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        :class="[
+                          cfsubitem.tid === item
+                            ? 'list--text-selected'
+                            : 'list--text-default'
+                        ]"
                         >{{ cfsubitem.name }}</span
                       >
                       <span
                         class="d-block"
-                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        :class="[
+                          cfsubitem.tid === item
+                            ? 'list--text-selected'
+                            : 'list--text-default'
+                        ]"
                         >{{ cfsubitem | isSelected }}</span
                       >
                     </v-list-item-title>
@@ -58,11 +66,14 @@
               </v-list-item-group>
             </v-list>
           </v-col>
-          <v-col class="container-right">
+          <v-col class="container-right grey lighten-4">
             <div v-if="selectedChildElement">
-              <h4 class="pl-10 py-6 text-capitalize">
+              <!--Field Headings-->
+              <div
+                class="pl-6 pt-7 pb-2 text-capitalize text-h5 grey--text text--darken-4"
+              >
                 {{ selectedChildElement.name }}
-              </h4>
+              </div>
               <component
                 v-if="showComponent"
                 :is="isComponent"
@@ -72,10 +83,10 @@
             </div>
             <div v-else>Please select an item</div>
             <div class="floating-btn">
-              <v-btn fab @click="previousItem()">
+              <v-btn fab large color="white" @click="previousItem()">
                 <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn class="ml-12" fab @click="nextItem()">
+              <v-btn class="ml-8" fab large color="white" @click="nextItem()">
                 <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
@@ -505,30 +516,41 @@ export default {
   /*background: #f3f3f3;*/
 }
 .floating-btn {
-  bottom: 50px;
-  right: 30px;
+  bottom: 40px;
+  left: calc(50% + 30px);
   position: absolute;
 }
 .list-active {
-  background: var(--v-primary-base) !important;
+  background: #d9e6f1; /*var(--v-primary-base) !important;*/
 }
-.list--item-white {
-  color: #fff;
+.list--text-selected {
+  color: (--v-primary-base) !important;
+}
+.list--text-default {
+  color: inherit !important;
 }
 .v-list-item {
   border-bottom: 1px #eaeaea solid;
 }
+.v-list-item:nth-last-of-type(1) {
+  border-bottom: none;
+}
 .stickyHeader {
+  /*border-top: #e8e8e8 solid 1px;*/
   position: -webkit-sticky;
   position: sticky;
-  background: #f1f1f1;
+  background: #f8f8f8;
   z-index: 1;
   top: 0;
-  padding: 8px 0 6px 15px;
+  padding: 12px 0 10px 15px;
   text-transform: capitalize;
-  -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  -webkit-box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.3);
+  -moz-box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.3);
+  letter-spacing: 1px;
+  color: #333;
+  font-weight: 500;
+  font-size: 1.1rem;
 }
 .stickyHeader span {
   font-size: 12px;

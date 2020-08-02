@@ -4,26 +4,32 @@
     persistent
     :activator="activator"
     content-class="modal"
+    max-width="600"
   >
     <v-card>
-      <v-card-title class="headline">Add Garments</v-card-title>
+      <!--      <v-card-title class="headline">Add Garments</v-card-title>-->
       <v-container no-gutters fluid class="mx-auto">
         <v-row>
           <v-col>
             <v-card v-for="(item, index) in items" :key="index" class="mb-4">
-              <v-card-title>{{ item.garmentType }}</v-card-title>
+              <v-card-title class="secondary white--text py-3">{{
+                item.garmentType
+              }}</v-card-title>
               <v-divider></v-divider>
               <div
                 v-for="(manu, manuIndex) in item.manufacturer"
                 :key="manuIndex"
               >
                 <div class="d-flex justify-space-between pa-4">
-                  <div>{{ manu.manufacturer }}</div>
+                  <div class="mt-2">{{ manu.manufacturer }}</div>
                   <div class="d-flex">
-                    <v-btn @click="manu.quantity > 0 ? manu.quantity-- : null">
+                    <v-btn
+                      icon
+                      @click="manu.quantity > 0 ? manu.quantity-- : null"
+                    >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
-                    <v-btn class="ml-3" @click="manu.quantity++">
+                    <v-btn icon class="ml-3" @click="manu.quantity++">
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
                     <input
