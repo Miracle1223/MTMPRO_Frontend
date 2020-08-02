@@ -4,7 +4,12 @@
       <template v-if="garmentTypes">
         <v-col cols="12" md="3" v-for="(gt, i) in garmentTypes" :key="gt.id">
           <v-card>
-            <v-img v-if="gt.imgUrl" contain :src="gt.imgUrl" height="200"></v-img>
+            <v-img
+              v-if="gt.imgUrl"
+              contain
+              :src="gt.imgUrl"
+              height="200"
+            ></v-img>
             <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
             <v-card-title>{{ gt.name }}</v-card-title>
             <v-divider class="mx-4"></v-divider>

@@ -1,85 +1,181 @@
 <template>
-  <v-card class="mx-auto" max-width="300">
-    <v-img
-      class="white--text align-end"
-      height="100px"
-      :src="hasImage"
-    >
-      <span v-if="garment.priority==='RUSH'" class="rush-tag">RUSH 6/15/2020</span>
-    </v-img>
-    <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-      <v-card-subtitle class="pa-0 align-self-center">{{ garment.form.manufacturer.name }}</v-card-subtitle>
-      <v-menu offset-y>
-        <template v-slot:activator="{ on, attrs }">
-          <v-icon v-bind="attrs" v-on="on">mdi-dots-vertical</v-icon>
-        </template>
-        <v-list>
-          <v-list-item>
-            <v-list-item-title>view report</v-list-item-title>
-          </v-list-item>
-          <v-list-item @click="$refs.removeModal.open()">
-            <v-list-item-title>remove</v-list-item-title>
-          </v-list-item>
-        </v-list>
-      </v-menu>
-    </div>
+  <v-hover>
+    <template v-slot="{ hover }">
+      <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
+        <v-img class="white--text align-end" height="100px" :src="hasImage">
+          <span v-if="garment.priority === 'rush'" class="rush-tag"
+            >RUSH {{ garment.expected_by | filteredDate }}</span
+          >
+        </v-img>
+        <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
+          <div class="overline pa-0 align-self-center">
+            {{ garment.form.manufacturer.name }}
+          </div>
+          <v-menu offset-y>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon v-bind="attrs" v-on="on" color="black" class="mt-1 mr-n1"
+                >mdi-dots-vertical</v-icon
+              >
+            </template>
+            <v-list>
+              <v-list-item>
+                <v-list-item-title>view report</v-list-item-title>
+              </v-list-item>
+              <v-list-item @click="$refs.removeModal.open()">
+                <v-list-item-title>remove</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </div>
 
-    <v-card-title>
-      <div>{{ garment.form.garmentType.name }}</div>
-    </v-card-title>
-    <v-card-subtitle class="pb-0">10045</v-card-subtitle>
+        <v-card-title class="font-weight-regular pt-1">
+          <div>{{ garment.form.garmentType.name }}</div>
+        </v-card-title>
+        <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">{{
+          garment.garmentNumber
+        }}</v-card-subtitle>
+        <v-card-subtitle v-else class="pb-3">- -</v-card-subtitle>
 
-    <v-divider></v-divider>
-    <v-card-text class="py-1">
-      <v-row>
-        <v-col col="6">Design</v-col>
-        <v-col col="6" class="d-flex justify-space-between">
-          <v-btn x-small :color="garment.status === 'NEW' ? '#E57373':'#4DB6AC'" class="white--text">
-            <span v-if="garment.status === 'NEW'"> NONE </span>
-            <span v-else> DRAFT </span>
-          </v-btn>
-          <v-icon @click="$refs.editDesign.open()">mdi-pencil</v-icon>
-        </v-col>
-      </v-row>
-    </v-card-text>
-    <v-card-text class="py-1">
-      <v-row>
-        <v-col col="6">Measurements</v-col>
-        <v-col col="6" class="d-flex justify-space-between">
-          <v-btn x-small :color="true ? '#E57373':'#4DB6AC'" class="white--text">
-            <!-- NONE / AVAILABLE / MODIFIED -->
-            None
-          </v-btn>
-          <v-icon @click="$refs.editMeasurements.open()">mdi-pencil</v-icon>
-        </v-col>
-      </v-row>
-    </v-card-text>
+        <v-divider></v-divider>
+        <v-card-text class="py-1">
+          <v-row>
+            <v-col col="6" class="body-1 grey--text text--darken-3"
+              >Details</v-col
+            >
+            <v-col col="6" class="d-flex justify-space-between">
+              <v-chip
+                label
+                small
+                :color="
+                  garment.statusDesign === 'NEW'
+                    ? '#AB3636'
+                    : garment.garmentStatus === 'locked'
+                    ? ''
+                    : '#65BDA1'
+                "
+                :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
+              >
+                <span
+                  v-if="
+                    garment.statusDesign === 'NEW' &&
+                      garment.garmentStatus !== 'locked'
+                  "
+                  >NONE</span
+                >
+                <span
+                  v-else-if="garment.garmentStatus === 'locked'"
+                  class="grey--text"
+                  >LOCKED</span
+                >
+                <span v-else>DRAFT</span>
+              </v-chip>
+              <v-icon
+                v-if="garment.garmentStatus !== 'locked'"
+                @click="openEditDesignModal(garment)"
+                >mdi-pencil</v-icon
+              >
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-text class="py-1">
+          <v-row>
+            <v-col col="6" class="body-1 grey--text text--darken-3"
+              >Measurements</v-col
+            >
+            <v-col col="6" class="d-flex justify-space-between">
+              <v-chip
+                label
+                small
+                :color="
+                  isMasterMeasurementAvailable === 'NONE'
+                    ? '#AB3636'
+                    : garment.garmentStatus === 'locked'
+                    ? ''
+                    : '#65BDA1'
+                "
+                :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
+                >{{ isMasterMeasurementAvailable }}</v-chip
+              >
+              <v-icon
+                v-if="
+                  isMasterMeasurementAvailable !== 'NONE' &&
+                    garment.garmentStatus !== 'locked'
+                "
+                @click="$refs.editMeasurements.open()"
+                >mdi-pencil</v-icon
+              >
+            </v-col>
+          </v-row>
+        </v-card-text>
 
-    <v-divider></v-divider>
-    <v-card-text class="py-1">
-      <v-row>
-        <v-col col="12" class="text-center text-primary">
-          <v-btn text color="primary">
-            <v-icon class="mr-1" small>mdi-lock</v-icon>Review and lock
+        <!--lock containter-->
+        <v-card-text class="pa-0" v-if="isReadyForLock">
+          <v-btn
+            color="primary"
+            @click="$refs.reviewAndLock.open()"
+            class="lock-button rounded-t-0 py-8"
+          >
+            <span v-if="garment.garmentStatus !== 'locked'">
+              <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
+              and finalize
+            </span>
+            <span v-else>
+              <v-icon small class="mr-2 white--text">mdi-file-document</v-icon
+              >View report
+            </span>
           </v-btn>
-        </v-col>
-      </v-row>
-    </v-card-text>
-    <remove-prompt-modal :isLoading="loading" @remove="removeItem()" ref="removeModal" />
-    <edit-measurements-prompt-modal ref="editMeasurements" />
-    <edit-design-modal :garment="editGarment" @close="close" ref="editDesign" />
-  </v-card>
+        </v-card-text>
+        <remove-prompt-modal
+          :isLoading="loading"
+          @remove="removeItem()"
+          ref="removeModal"
+        />
+        <edit-measurements-prompt-modal
+          ref="editMeasurements"
+          @click="handleEditMeasurementsPrompt"
+        />
+        <edit-design-modal
+          :garment="editGarment"
+          @close="close"
+          ref="editDesign"
+        />
+        <!-- full screen dialog for editing Master Measurements -->
+        <edit-measurement-modal
+          :loading="loadingEMModal"
+          :garment="childFields"
+          @done="handleEditMeasurements"
+          ref="addMeasurementsModal"
+        />
+        <!-- full screen dialog for Review And Lock -->
+        <review-and-lock
+          :loading="loadingRLModal"
+          :garment="garment"
+          @done="handleReviewAndLock"
+          ref="reviewAndLock"
+        />
+      </v-card>
+    </template>
+  </v-hover>
 </template>
 
 <script>
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
+import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
+import mBookendTop from "@/utils/mBookendTop.json";
+import mBookendBottom from "@/utils/mBookendBottom.json";
+import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
+import { mapActions, mapGetters } from "vuex";
+import { filters } from "../../utils/utils";
 export default {
   components: {
     RemovePromptModal,
     EditMeasurementsPromptModal,
-    EditDesignModal
+    EditMeasurementModal,
+    EditDesignModal,
+    ReviewAndLock
   },
   props: {
     garment: {
@@ -89,10 +185,14 @@ export default {
   },
   data() {
     return {
-      loading: false
+      loading: false,
+      loadingEMModal: false,
+      loadingRLModal: false,
+      childFields: []
     };
   },
   computed: {
+    ...mapGetters(["ongoingCustomer"]),
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
         return this.garment;
@@ -101,18 +201,54 @@ export default {
       }
     },
     hasImage() {
-      let img = 'https://cdn.vuetifyjs.com/images/cards/docks.jpg'
-      if (this.garment && Object.keys(this.garment).length && this.garment.gtfs && this.garment.gtfs.length) {
-        this.garment.gtfs.forEach(element => {
-          if (element.field.inputType === 'IMAGE') {
-            img = element.value                    
-          }
-        });
+      let img = require("../../assets/imgs/garment_card.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.garmentImage ? this.garment.garmentImage : img;
       }
-      return img
+      return img;
+    },
+    isMasterMeasurementAvailable() {
+      //  NONE / AVAILABLE / MODIFIED
+      let status = "NONE";
+      if (this.garment.garmentStatus === "locked") {
+        return (status = "Locked");
+      }
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.availableMM &&
+        Object.keys(this.garment.availableMM).length
+      ) {
+        if (this.garment.statusMeasurement === "MODIFIED") {
+          status = "MODIFIED";
+        } else {
+          status = "AVAILABLE";
+        }
+      }
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        !this.garment.availableMM
+      ) {
+        status = this.garment.statusMeasurement;
+      }
+      return status;
+    },
+    isReadyForLock() {
+      let isready = false;
+      if (
+        this.isMasterMeasurementAvailable !== "NONE" &&
+        this.garment.statusDesign !== "NEW"
+      ) {
+        isready = true;
+      }
+      return isready;
     }
   },
   methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload"
+    }),
     async removeItem() {
       const vm = this;
       vm.loading = true;
@@ -134,22 +270,305 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    openEditDesignModal(item) {
+      const vm = this;
+      if (item.statusDesign === "DRAFT") {
+        if (vm.garment.gtfs && vm.garment.gtfs.length) {
+          vm.garment.form.garmentType.childFields.map(mapel => {
+            vm.garment.gtfs.forEach(gtfsel => {
+              if (gtfsel.fieldId === mapel.id) {
+                if (mapel.inputType === "MULTI_SELECT") {
+                  const gtfselArray = gtfsel.value.split(",");
+                  let selectedArray = [];
+                  mapel.options.forEach((optionsel, i) => {
+                    const valFound = gtfselArray.find(
+                      str => str === optionsel.value
+                    );
+                    if (valFound) {
+                      selectedArray.push(i);
+                    }
+                  });
+                  mapel["selected"] = selectedArray;
+                } else if (mapel.inputType === "SINGLE_SELECT") {
+                  const gtfselArray = gtfsel.value.split();
+                  let selectedArray = [];
+                  mapel.options.forEach((optionsel, i) => {
+                    const valFound = gtfselArray.find(
+                      str => str === optionsel.value
+                    );
+                    if (valFound) {
+                      selectedArray.push(i);
+                    }
+                  });
+                  mapel["selected"] = selectedArray[0];
+                } else {
+                  mapel["selected"] = gtfsel.value;
+                }
+                return mapel;
+              }
+            });
+          });
+          setTimeout(() => {
+            vm.$refs.editDesign.open();
+          }, 0);
+        }
+      } else {
+        vm.$refs.editDesign.open();
+      }
+    },
     close() {
-      this.$emit('closeEditDesign')
+      this.$emit("closeEditDesign");
+    },
+    handleEditMeasurementsPrompt(item) {
+      this.openEMModal(this.garment, item);
+    },
+    handleEditMeasurements(item) {
+      if (item[0].emFor === "this-garment-only") {
+        this.addSpecificMeasurements(item);
+      } else {
+        // for --'master-set'
+        this.editMasterMeasurements(item);
+      }
+    },
+    async handleReviewAndLock(payload) {
+      const vm = this;
+      vm.loadingRLModal = true;
+      try {
+        const resp = await vm.$http.post("garment/lock", payload);
+        const obj = {
+          message: "Update success",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.reviewAndLock.close();
+        vm.$emit("reviewed");
+        vm.$set(vm.garment, ["garmentStatus"], "locked");
+        vm.loadingRLModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingRLModal = false;
+      }
+    },
+    async addSpecificMeasurements(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let payload = [];
+      for (const itemEl of item) {
+        const garmentId = item.garmentId;
+        const manufactureId = itemEl.manufacturer.id;
+        const customerId = this.ongoingCustomer.id;
+        for (const formEl of itemEl.form) {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+            if (formEl.inputType === "MULTI_SELECT") {
+              let selectedItem = [];
+              for (let i of formEl.selected) {
+                selectedItem.push(formEl.options[i].value);
+              }
+              obj["value"] = selectedItem.toString();
+            } else if (formEl.inputType === "SINGLE_SELECT") {
+              obj["value"] = formEl.options[formEl.selected].value.toString();
+            } else {
+              obj["value"] = formEl.selected.toString();
+            }
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE"
+          ) {
+            obj["fieldId"] = formEl.id;
+            var uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (typeOF == "number" && formEl.selected >= 0) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.options[formEl.selected].value.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              garmentId: itemEl.garmentId
+            };
+            payload.push({ ...pair, ...obj });
+          }
+        }
+      }
+      const data = {
+        data: payload,
+        status: "MODIFIED"
+      };
+      try {
+        const resp = await vm.$http.put("/garment/assignValue", data);
+        const obj = {
+          message: "Update success",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingEMModal = false;
+        vm.$refs.addMeasurementsModal.close();
+        vm.$emit("updateCard", resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.loadingEMModal = false;
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async editMasterMeasurements(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let payload = [];
+      for (const itemEl of item) {
+        const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
+        const manufactureId = itemEl.manufacturer
+          ? itemEl.manufacturer.id
+          : null;
+        const customerId = this.ongoingCustomer.id;
+        for (const formEl of itemEl.form) {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              customerId: customerId,
+              manufactureId: manufactureId,
+              garmentTypeId: garmentTypeId
+            };
+            payload.push({ ...pair, ...obj });
+          }
+        }
+      }
+      try {
+        const resp = await vm.$http.post("measurement/master", {
+          data: payload.filter(el => !el.type),
+          info: payload.filter(el => el.type)
+        });
+        const obj = {
+          message: "Master measurement has been added",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("updateOngoingCustomer");
+        vm.$refs.addMeasurementsModal.close();
+        vm.loadingEMModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingEMModal = false;
+      }
+    },
+    openEMModal(item, emFor) {
+      const vm = this;
+      if (item && Object.keys(item).length) {
+        let cfArray = [];
+        let obj = {};
+        obj["form"] = item.form.garmentType.childFields.filter(
+          el => el.type === "MEASUREMENT"
+        );
+        obj["manufacturer"] = item.form.manufacturer;
+        obj["name"] = item.value[0];
+        obj["garmentId"] = item.id;
+        obj["emFor"] = emFor;
+        obj["garmentType"] = item.form.garmentType;
+        cfArray.push(obj);
+        vm.childFields = cfArray;
+        if (emFor === "master-set") {
+          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+        }
+        setTimeout(() => {
+          vm.$refs.addMeasurementsModal.open();
+        }, 0);
+      }
     }
-  }
+  },
+  filters
 };
 </script>
 
 <style lang="scss" scoped>
 .rush-tag {
-  background-color: red;
+  background-color: rgba(183, 36, 36, 0.9);
   color: white;
-  font-weight: bold;
-  top: 0;
-  right: 0;
-  padding: 0px 12px 0px 12px;
+  font-weight: 400;
+  top: 0px;
+  right: 0px;
   position: absolute;
-  font-size: 17px;
+  font-size: 14px;
+  letter-spacing: 0.08rem;
+  border-bottom-left-radius: 5px;
+  padding: 8px 24px;
+}
+.lock-button {
+  width: 100%;
+  -webkit-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+}
+.body-1 {
+  font-size: 0.9rem !important;
 }
 </style>

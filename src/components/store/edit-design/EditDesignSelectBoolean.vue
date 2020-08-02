@@ -1,10 +1,20 @@
 <template>
-  <div class="edit-design-card-boolean">
+  <v-col class="px-5">
     <v-card class="py-1 px-5">
-      <v-switch v-model="switchToggle" @change="update()"></v-switch>
+      <v-switch
+        v-model="switchToggle"
+        color="blue darken-4"
+        @change="update()"
+      ></v-switch>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="switchToggle = false, update()">Clear Field</v-btn>
-  </div>
+    <v-btn
+      v-if="showclear"
+      class="float-right mt-2"
+      text
+      @click="(switchToggle = false), update()"
+      >Clear Field</v-btn
+    >
+  </v-col>
 </template>
 
 <script>
@@ -14,6 +24,10 @@ export default {
     item: {
       type: Object,
       default: () => {}
+    },
+    showclear: {
+      type: Boolean,
+      default: true
     }
   },
   mounted() {
@@ -39,9 +53,4 @@ export default {
 };
 </script>
 
-<style lang="css">
-.edit-design-card-boolean {
-  margin: 0 auto;
-  width: 90%;
-}
-</style>
+<style lang="css"></style>

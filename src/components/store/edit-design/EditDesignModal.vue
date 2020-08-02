@@ -8,56 +8,83 @@
       fullscreen
       hide-overlay
     >
-      <v-card>
+      <v-card class="rounded-0">
         <v-toolbar>
           <v-toolbar-title>Edit Design</v-toolbar-title>
           <v-spacer></v-spacer>
           <v-toolbar-items>
-            <v-btn text color="primary" :loading="handleDoneLoading" @click="handleDone()">Done</v-btn>
+            <v-btn
+              text
+              color="primary"
+              :loading="handleDoneLoading"
+              @click="handleDone()"
+              >Done</v-btn
+            >
           </v-toolbar-items>
         </v-toolbar>
         <v-row no-gutters>
           <v-col class="container-left">
-            <div v-for="(cf, index) in childFields" :key="index">
-              <v-list-item
-                :class="{'list-active': index === item }"
-                @click="selectedItem(cf, index)"
-              >
-                <v-list-item-content>
-                  <v-list-item-title class="d-flex justify-space-between">
-                    <span
-                      class="d-block"
-                      :class="{'list--item-white': index === item }"
-                    >{{ cf.name }}</span>
-                    <span
-                      class="d-block"
-                      :class="{'list--item-white': index === item }"
-                    >{{ cf | setSelected }}</span>
-                  </v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-divider></v-divider>
-            </div>
+            <v-list
+              class="py-0"
+              flat
+              v-for="(cf, index) in childFields"
+              :key="index"
+            >
+              <div class="stickyHeader text-h5">
+                {{ cf.header }}
+              </div>
+              <v-list-item-group color="primary">
+                <v-list-item
+                  :class="{ 'list-active': cfsubitem.tid === item }"
+                  @click="selectedItem(cfsubitem)"
+                  v-for="(cfsubitem, i) in cf.form"
+                  :key="i"
+                >
+                  <v-list-item-content>
+                    <v-list-item-title class="d-flex justify-space-between">
+                      <span
+                        class="d-block text-capitalize"
+                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        >{{ cfsubitem.name }}</span
+                      >
+                      <span
+                        class="d-block"
+                        :class="{ 'list--item-white': cfsubitem.tid === item }"
+                        >{{ cfsubitem | isSelected }}</span
+                      >
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list-item-group>
+            </v-list>
           </v-col>
           <v-col class="container-right">
             <div v-if="selectedChildElement">
-              <h4
-                class="pl-10 py-6"
-              >{{selectedChildElement.name}} - {{selectedChildElement.inputType}}</h4>
-              <component :is="isComponent" :item="selectedChildElement" @update="updateItem" />
+              <h4 class="pl-10 py-6 text-capitalize">
+                {{ selectedChildElement.name }}
+              </h4>
+              <component
+                v-if="showComponent"
+                :is="isComponent"
+                :item="selectedChildElement"
+                @update="updateItem"
+              />
             </div>
             <div v-else>Please select an item</div>
             <div class="floating-btn">
               <v-btn fab @click="previousItem()">
-                <v-icon dark>mdi-chevron-left</v-icon>
+                <v-icon size="35">mdi-chevron-left</v-icon>
               </v-btn>
               <v-btn class="ml-12" fab @click="nextItem()">
-                <v-icon dark>mdi-chevron-right</v-icon>
+                <v-icon size="35">mdi-chevron-right</v-icon>
               </v-btn>
             </div>
           </v-col>
         </v-row>
       </v-card>
+      <v-overlay :value="handleDoneLoading">
+        <v-progress-circular indeterminate size="64"></v-progress-circular>
+      </v-overlay>
     </v-dialog>
   </v-row>
 </template>
@@ -70,8 +97,12 @@ import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextAre
 import EditDesignUploadPhoto from "@/components/store/edit-design/EditDesignUploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
+import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
+import mixin from "@/utils/mixin";
+import { filters } from "@/utils/utils";
 export default {
   name: "EditDesignModal",
+  mixins: [mixin],
   props: {
     activator: String,
     garment: {
@@ -86,7 +117,8 @@ export default {
     EditDesignTextArea,
     EditDesignUploadPhoto,
     EditDesignSelectBoolean,
-    EditDesignSelectNumeric
+    EditDesignSelectNumeric,
+    EditDesignSelectDate
   },
   data() {
     return {
@@ -94,27 +126,94 @@ export default {
       item: 0,
       selectedChildElement: null,
       isComponent: null,
-      handleDoneLoading: false
+      handleDoneLoading: false,
+      showComponent: true,
+      tcounter: 0
     };
   },
   watch: {
     item(index) {
-      this.selectedChildElement = this.childFields[index];
+      this.childFields.forEach(element => {
+        let founditem = element.form.find(el => el.tid === index);
+        if (founditem) {
+          this.selectedChildElement = founditem;
+        }
+      });
       this.setComponent();
+    },
+    isOpen(isOpened) {
+      if (isOpened) {
+        this.preventDocScroll();
+      } else {
+        this.resetDocScroll();
+      }
     }
+  },
+  created() {
+    window.addEventListener("keyup", event => {
+      const vm = this;
+      if (event.keyCode === 13) {
+        vm.nextItem();
+      }
+    });
   },
   mounted() {
     this.setDefault();
   },
+  beforeDestroy() {
+    this.resetDocScroll();
+  },
   computed: {
     childFields() {
+      const vm = this;
       if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.form.garmentType.childFields.length
+        vm.garment &&
+        Object.keys(vm.garment).length &&
+        vm.garment.form.garmentType.childFields.length
       ) {
-        console.log(this.garment.form.garmentType.childFields);
-        return this.garment.form.garmentType.childFields;
+        let tcounter = 0;
+        const filteredBT = vm.garment.form.garmentType.childFields.filter(
+          el => el.type === "BOOKEND_DESIGN_TOP"
+        );
+        const actualBT = filteredBT.reduce((acc, curr) => {
+          let te = acc.findIndex(t => t.header == curr.header);
+          if (te < 0) {
+            acc.push({
+              header: curr.header,
+              form: [curr]
+            });
+          } else {
+            acc[te].form.push(curr);
+          }
+          return acc;
+        }, []);
+        const filteredCf = vm.garment.form.garmentType.childFields.filter(
+          el => el.type === "DESIGN_OPTION"
+        );
+        const filteredBB = vm.garment.form.garmentType.childFields.filter(
+          el => el.type === "BOOKEND_DESIGN_BOTTOM"
+        );
+        const actualBB = filteredBB.reduce((acc, curr) => {
+          let te = acc.findIndex(t => t.header == curr.header);
+          if (te < 0) {
+            acc.push({
+              header: curr.header,
+              form: [curr]
+            });
+          } else {
+            acc[te].form.push(curr);
+          }
+          return acc;
+        }, []);
+        const actualCf = [{ header: "Custom Form", form: filteredCf }];
+        let aoutput = actualBT.concat(actualCf, actualBB);
+        aoutput.forEach(el => {
+          return el.form.map(el => {
+            el["tid"] = tcounter++;
+          });
+        });
+        vm.tcounter = tcounter;
+        return aoutput;
       } else {
         return [];
       }
@@ -133,11 +232,13 @@ export default {
       this.$emit("close");
       this.isComponent = null;
     },
-    selectedItem(val, index) {
-      this.item = index;
+    selectedItem(val) {
+      this.item = val.tid;
+      this.selectedChildElement = val;
+      this.setComponent();
     },
     nextItem() {
-      if (this.item < this.childFields.length - 1) {
+      if (this.item < this.tcounter - 1) {
         this.item++;
       }
     },
@@ -147,16 +248,13 @@ export default {
       }
     },
     setDefault() {
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.form.garmentType.childFields.length
-      ) {
-        this.selectedChildElement = this.garment.form.garmentType.childFields[0];
+      if (this.childFields && this.childFields.length) {
+        this.selectedChildElement = this.childFields[0].form[0];
         this.setComponent();
       }
     },
     setComponent() {
+      this.showComponent = false;
       switch (this.selectedChildElement.inputType) {
         case "BOOLEAN":
           this.isComponent = "EditDesignSelectBoolean";
@@ -169,6 +267,9 @@ export default {
           break;
         case "TEXT":
           this.isComponent = "EditDesignTextArea";
+          break;
+        case "DATE":
+          this.isComponent = "EditDesignSelectDate";
           break;
         case "ALPHA_NUM":
           this.isComponent = "EditDesignSingleLineTextField";
@@ -184,6 +285,9 @@ export default {
           this.isComponent = null;
           break;
       }
+      setTimeout(() => {
+        this.showComponent = true;
+      }, 0);
     },
     updateItem(val) {
       this.$forceUpdate();
@@ -203,12 +307,21 @@ export default {
           formData,
           options
         );
-        const obj = {
-          message: "Image has been uploaded",
-          color: "success"
-        };
-        vm.$root.openSnackbar(obj);
-        return resp.data;
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -220,115 +333,176 @@ export default {
     async handleDone() {
       const vm = this;
       vm.handleDoneLoading = true;
-      const imagetobeuploaded = vm.garment.form.garmentType.childFields.find(
-        element => {
-          return element.inputType === "IMAGE";
-        }
-      );
-      const uploadedImage = await vm.handleImgUpload(
-        imagetobeuploaded.selected
-      );
-      if (uploadedImage && uploadedImage.imgUrl) {
-        let payload = [];
-        const garmentId = vm.garment.id;
-        vm.garment.form.garmentType.childFields.forEach(element => {
-          if (element.selected) {
-            let obj = {};
-            obj["garmentId"] = garmentId;
-            obj["fieldId"] = element.id;
-            obj["usesMaster"] = false;
-            if (element.inputType === "IMAGE") {
-              obj["value"] = uploadedImage.imgUrl;
-            } else if (element.inputType === "MULTI_SELECT") {
-              let selectedItem = [];
-              for (let i of element.selected) {
-                selectedItem.push(element.options[i].value);
+      let payload = [];
+      const garmentId = vm.garment.id;
+      for (const element of vm.garment.form.garmentType.childFields) {
+        const typeOF = typeof element.selected;
+        if (
+          typeOF !== "number" &&
+          element.selected &&
+          vm.garment.status !== "DRAFT" &&
+          (element.type === "DESIGN_OPTION" ||
+            element.type === "BOOKEND_DESIGN_TOP" ||
+            element.type === "BOOKEND_DESIGN_BOTTOM")
+        ) {
+          let obj = {};
+          obj["garmentId"] = garmentId;
+          obj["fieldId"] = element.id;
+          if (element.inputType === "IMAGE") {
+            if (typeof element.selected === "object") {
+              let uploadedImage = await vm.handleImgUpload(element.selected);
+              if (uploadedImage && uploadedImage.imgUrl) {
+                obj["value"] = uploadedImage.imgUrl;
+              } else {
+                obj["value"] = null;
               }
-              obj["value"] = selectedItem.toString();
-            } else if (element.inputType === "SINGLE_SELECT") {
-              obj["value"] = element.options[element.selected].value.toString();
+            } else if (typeof element.selected === "string") {
+              obj["value"] = element.selected;
             } else {
-              obj["value"] = element.selected.toString();
+              obj["value"] = null;
             }
-            payload.push(obj);
+          } else if (element.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            for (let i of element.selected) {
+              selectedItem.push(element.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          } else if (element.inputType === "SINGLE_SELECT") {
+            obj["value"] = element.options[element.selected].value.toString();
+          } else {
+            obj["value"] = element.selected ? element.selected.toString() : "";
           }
-        });
-        try {
-          const resp = await vm.$http.put("/garment/assignValue", { data: payload });
-          const obj = {
-            message: "Update success",
-            color: "success"
-          };
-          vm.$root.openSnackbar(obj);
-          console.log(resp.data);
-          vm.close()
-        } catch (error) {
-          const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
-            color: "error"
-          };
-          vm.$root.openSnackbar(obj);
+          payload.push(obj);
         }
+        // for NUMBERS with index 0
+        if (
+          typeOF == "number" &&
+          element.selected >= 0 &&
+          vm.garment.status !== "DRAFT" &&
+          (element.type === "DESIGN_OPTION" ||
+            element.type === "BOOKEND_DESIGN_TOP" ||
+            element.type === "BOOKEND_DESIGN_BOTTOM")
+        ) {
+          let obj = {};
+          obj["garmentId"] = garmentId;
+          obj["fieldId"] = element.id;
+          if (element.inputType === "IMAGE") {
+            if (typeof element.selected === "object") {
+              let uploadedImage = await vm.handleImgUpload(element.selected);
+              if (uploadedImage && uploadedImage.imgUrl) {
+                obj["value"] = uploadedImage.imgUrl;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (typeof element.selected === "string") {
+              obj["value"] = element.selected;
+            } else {
+              obj["value"] = null;
+            }
+          } else if (element.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            for (let i of element.selected) {
+              selectedItem.push(element.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          } else if (element.inputType === "SINGLE_SELECT") {
+            obj["value"] = element.options[element.selected].value.toString();
+          } else {
+            obj["value"] = element.selected ? element.selected.toString() : "";
+          }
+          payload.push(obj);
+        }
+        // for status --DRAFT
+        if (
+          vm.garment.status == "DRAFT" &&
+          (element.type === "DESIGN_OPTION" ||
+            element.type === "BOOKEND_DESIGN_TOP" ||
+            element.type === "BOOKEND_DESIGN_BOTTOM")
+        ) {
+          let obj = {};
+          obj["garmentId"] = garmentId;
+          obj["fieldId"] = element.id;
+          if (element.inputType === "IMAGE") {
+            if (typeof element.selected === "object") {
+              let uploadedImage = await vm.handleImgUpload(element.selected);
+              if (uploadedImage && uploadedImage.imgUrl) {
+                obj["value"] = uploadedImage.imgUrl;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (typeof element.selected === "string") {
+              obj["value"] = element.selected;
+            } else {
+              obj["value"] = null;
+            }
+          } else if (
+            element.inputType === "MULTI_SELECT" &&
+            element.selected &&
+            element.selected.length
+          ) {
+            let selectedItem = [];
+            for (let i of element.selected) {
+              selectedItem.push(element.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          } else if (
+            element.inputType === "SINGLE_SELECT" &&
+            element.selected >= 0
+          ) {
+            obj["value"] =
+              element.options[element.selected] &&
+              element.options[element.selected].value
+                ? element.options[element.selected].value.toString()
+                : "";
+          } else {
+            obj["value"] = element.selected ? element.selected.toString() : "";
+          }
+          payload.push(obj);
+        }
+      }
+      if (vm.garment.status !== "DRAFT") {
+        payload = payload.filter(el => el.value);
+      }
+      try {
+        const resp = await vm.$http.put("/garment/assignValue", {
+          data: payload,
+          status: "DRAFT"
+        });
+        const obj = {
+          message: "Update success",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.close();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
       vm.handleDoneLoading = false;
     }
   },
-  filters: {
-    setSelected(value) {
-      const valType = typeof value.selected;
-      if (value && value.selected) {
-        if (
-          valType === "object" &&
-          Object.keys(value.selected).length &&
-          value.inputType !== "IMAGE"
-        ) {
-          return "Selected";
-        }
-        if (
-          valType === "object" &&
-          value.inputType === "IMAGE" &&
-          value.selected.size
-        ) {
-          return "Selected";
-        }
-        if (valType === "boolean" && value.selected) {
-          return "Selected";
-        }
-        if (valType === "number" && value.selected > 0) {
-          return "Selected";
-        }
-        if (valType === "string" && value.selected) {
-          return "Selected";
-        }
-        return "--";
-      } else if (value && value.inputType === "SINGLE_SELECT" && value.selected === 0) {
-        return 'Selected'
-      } else {
-        return "--";
-      }
-    }
-  }
+  filters
 };
 </script>
 <style lang="scss">
-.modal-addOrder {
-  width: 25% !important;
-  @media screen and (max-width: 1200px) {
-    width: 45% !important;
-  }
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
+.v-toolbar {
+  position: relative;
+  z-index: 2;
 }
 .container-left {
-  height: 90vh;
-  background: #f3f3f3;
-  border-right: 1px solid #7a7a7a;
+  height: calc(100vh - 64px);
+  background: #fff;
+  border-right: 1px solid #d0d0d0;
   overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
 }
 .container-right {
-  height: 90vh;
-  background: #f3f3f3;
+  height: calc(100vh - 64px);
+  /*background: #f3f3f3;*/
 }
 .floating-btn {
   bottom: 50px;
@@ -336,11 +510,28 @@ export default {
   position: absolute;
 }
 .list-active {
-  background: #193655;
+  background: var(--v-primary-base) !important;
 }
 .list--item-white {
   color: #fff;
 }
+.v-list-item {
+  border-bottom: 1px #eaeaea solid;
+}
+.stickyHeader {
+  position: -webkit-sticky;
+  position: sticky;
+  background: #f1f1f1;
+  z-index: 1;
+  top: 0;
+  padding: 8px 0 6px 15px;
+  text-transform: capitalize;
+  -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+}
+.stickyHeader span {
+  font-size: 12px;
+  font-weight: 300;
+}
 </style>
-
-<style scoped lang="scss"></style>

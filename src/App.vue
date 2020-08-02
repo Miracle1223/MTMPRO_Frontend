@@ -3,18 +3,20 @@
     <template v-if="!$auth.authLoading">
       <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
         <v-list dense>
-          <v-list-item-group color="primary">
+          <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
-              <v-list-item color="primary" :ripple="false" disabled>
+              <v-list-item :ripple="false" disabled>
                 <v-list-item-content>
-                  <v-list-item-title>Global </v-list-item-title>
+                  <v-list-item-title class="text-uppercase"
+                    >Global
+                  </v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
               <v-divider></v-divider>
               <template v-for="link in globalLinks">
                 <v-list-item :key="'global-' + link.title" :to="link.path" link>
                   <v-list-item-icon>
-                    <v-icon color="primary">{{ link.icon }}</v-icon>
+                    <v-icon>{{ link.icon }}</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-content>
@@ -26,9 +28,11 @@
 
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
               <template v-if="$auth.isGlobalAdmin">
-                <v-list-item color="primary" :ripple="false" disabled>
+                <v-list-item :ripple="false" disabled>
                   <v-list-item-content>
-                    <v-list-item-title>Store</v-list-item-title>
+                    <v-list-item-title class="text-uppercase"
+                      >Store</v-list-item-title
+                    >
                   </v-list-item-content>
                 </v-list-item>
                 <v-divider></v-divider>
@@ -41,7 +45,7 @@
                   :disabled="storeId === null"
                 >
                   <v-list-item-icon>
-                    <v-icon color="primary" :disabled="storeId === null">{{
+                    <v-icon :disabled="storeId === null">{{
                       link.icon
                     }}</v-icon>
                   </v-list-item-icon>
@@ -56,24 +60,35 @@
         </v-list>
       </v-navigation-drawer>
 
-      <v-app-bar app color="primary" dark clipped-left>
+      <!--Header Bar-->
+      <v-app-bar app color="secondary" dark clipped-left>
         <v-img
-          src="./assets/imgs/logo_large.png"
+          src="./assets/imgs/logo_small_wt.png"
           class="shrink mr-4"
           contain
           transition="scale-transition"
-          width="40"
         ></v-img>
-        <v-toolbar-title class="display-1 ">
-          MTM<span class="font-weight-light">PRO</span>
-        </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn v-if="$auth.isAuthenticated" icon to="/profile">
-          <v-icon>mdi-account-circle</v-icon>
-        </v-btn>
+        <v-menu left bottom offset-y v-if="$auth.isAuthenticated">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn icon v-bind="attrs" v-on="on">
+              <v-icon>mdi-account-circle</v-icon>
+            </v-btn>
+          </template>
+
+          <v-list>
+            <v-list-item to="/profile">
+              <v-list-item-title>Profile</v-list-item-title>
+            </v-list-item>
+            <v-list-item @click="logout">
+              <v-list-item-title>Logout</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </v-app-bar>
 
-      <v-content>
+      <!--Content-->
+      <v-content class="grey lighten-4">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay
@@ -90,16 +105,6 @@
           </v-overlay>
         </v-container>
       </v-content>
-
-      <v-footer padless app>
-        <v-col class="text-center overline" cols="12">
-          Website by philbaker.io |
-          <template v-if="!$auth.loading">
-            <a v-if="!$auth.isAuthenticated" @click="login">Log in</a>
-            <a v-if="$auth.isAuthenticated" @click="logout">Log out</a>
-          </template>
-        </v-col>
-      </v-footer>
     </template>
     <template v-else>
       <v-overlay color="primary" opacity="1">
@@ -122,12 +127,14 @@
         Close
       </v-btn>
     </v-snackbar>
+    <Snackbar></Snackbar>
   </v-app>
 </template>
 
 <script lang="ts">
 import Vue from "vue";
 import { mapGetters } from "vuex";
+import Snackbar from "@/components/Snackbar.vue";
 export default Vue.extend({
   name: "App",
 
@@ -170,12 +177,12 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
-        icon: "mdi-account-outline"
+        icon: "mdi-account-multiple"
       },
       {
         title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-open-outline"
+        icon: "mdi-folder-multiple"
       },
       {
         title: "Manage Forms",
@@ -219,8 +226,15 @@ export default Vue.extend({
   },
   computed: {
     ...mapGetters(["storeId"])
-  }
+  },
+  components: { Snackbar }
 });
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+@import "./scss/typography.css";
+.v-item--active .v-list-item__title,
+.v-item--active .v-list-item__icon i {
+  color: var(--v-primary-base) !important;
+}
+</style>

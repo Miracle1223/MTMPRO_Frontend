@@ -1,26 +1,42 @@
 <template>
   <div>
-    <v-card flat outlined width="100%">
-      <v-card-title>
+    <v-card width="100%">
+      <v-card-title pb-3>
         Orders
         <v-spacer />
-        <v-btn :loading="isloadingCO" color="primary" id="add-orders-button" @click="createOrder()">
-          <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Orders
+        <v-btn
+          large
+          :loading="isloadingCO"
+          color="primary"
+          id="add-orders-button"
+          @click="createOrder()"
+        >
+          <v-icon size="22" dark class="mr-2">mdi-folder-plus</v-icon>Create New
+          Order
         </v-btn>
       </v-card-title>
-      <v-card-text class="py-0">
+      <v-card-text py-0 px-0>
         <v-data-table
           :headers="headers"
           :items="items"
           :items-per-page="5"
           sort-by="id"
-          class="elevation-1"
           :loading="false"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
-            <v-btn @click="navToOrderDetail(item.id)" icon>
-              <v-icon small color="grey">mdi-folder-outline</v-icon>
+            <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
+              <v-icon>mdi-folder-edit</v-icon>
+            </v-btn>
+          </template>
+          <template v-slot:item.delete="{ item }">
+            <v-btn
+              :disabled="!!item.garments"
+              class="float-right"
+              color="red"
+              icon
+            >
+              <v-icon>mdi-delete</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -37,8 +53,8 @@ export default {
   props: {
     customer: {
       type: Object,
-      default: ()=> {}
-    },
+      default: () => {}
+    }
   },
   data() {
     return {
@@ -47,7 +63,8 @@ export default {
         { text: "Created", value: "created" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
-        { text: "", value: "action" }
+        { text: "", value: "action" },
+        { text: "", value: "delete" }
       ],
       isloadingCO: false
     };
@@ -55,20 +72,24 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     items() {
-      let items = []
-      if (Object.keys(this.customer).length && this.customer.orders && this.customer.orders.length) {
+      let items = [];
+      if (
+        Object.keys(this.customer).length &&
+        this.customer.orders &&
+        this.customer.orders.length
+      ) {
         this.customer.orders.forEach(item => {
-          let obj = {}
-          obj.id = item.id,
-          obj.created = filters.filteredDate(item.createdDate),
-          obj.reference = item.reference ? item.reference: "N/A",
-          obj.garments = item.garments ? item.garments.length: 0
-          items.push(obj)
+          let obj = {};
+          (obj.id = item.id),
+            (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.reference = item.reference ? item.reference : "N/A"),
+            (obj.garments = item.garments ? item.garments.length : 0);
+          items.push(obj);
         });
-        return items        
+        return items;
       } else {
-        return items
-      } 
+        return items;
+      }
     }
   },
   methods: {
@@ -81,7 +102,7 @@ export default {
           storeId: vm.storeId
         });
         if (resp.status === 201) {
-          vm.navToOrderDetail(resp.data.id)
+          vm.navToOrderDetail(resp.data.id);
         }
         vm.isloadingCO = false;
       } catch (error) {

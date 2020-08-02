@@ -8,20 +8,43 @@
       <div v-if="showWebcam">
         <web-cam @download="webcamImage" ref="webCamera" />
       </div>
-      <v-btn block class="ma-2" v-if="!showWebcam" @click="showWebcam = true, takePhotoToggle()">
+      <v-btn
+        block
+        class="ma-2"
+        v-if="!showWebcam"
+        @click="(showWebcam = true), takePhotoToggle()"
+      >
         <v-icon left>mdi-camera</v-icon>take photo
       </v-btn>
       <v-btn block class="ma-2" v-if="showWebcam" @click="capturePhoto()">
         <v-icon left>mdi-camera</v-icon>capture photo
       </v-btn>
-      <v-btn block class="ma-2" v-if="!showWebcam" @click="$refs.uploadImg.click()">
-        <input type="file" class="d-none" ref="uploadImg" accept="image/*" @change="onFilePicked" />
+      <v-btn
+        block
+        class="ma-2"
+        v-if="!showWebcam"
+        @click="$refs.uploadImg.click()"
+      >
+        <input
+          type="file"
+          class="d-none"
+          ref="uploadImg"
+          accept="image/*"
+          @change="onFilePicked"
+        />
         <v-icon left>mdi-image</v-icon>upload photo
       </v-btn>
-      <v-btn block class="ma-2" v-if="showWebcam" @click="cancelwebcamCapture()">
+      <v-btn
+        block
+        class="ma-2"
+        v-if="showWebcam"
+        @click="cancelwebcamCapture()"
+      >
         <v-icon left>mdi-close</v-icon>cancel
       </v-btn>
-      <v-btn class="float-right mt-2" text @click="clearField()">Clear Field</v-btn>
+      <v-btn class="float-right mt-2" text @click="clearField()"
+        >Clear Field</v-btn
+      >
     </div>
   </div>
 </template>
@@ -59,8 +82,8 @@ export default {
   methods: {
     onFilePicked(e) {
       const files = e.target.files;
-      const webcam = false
-      this.processImage(files[0], webcam)
+      const webcam = false;
+      this.processImage(files[0], webcam);
     },
     async setImgUrlndFile(fr, files) {
       this.imageUrl = fr.result;
@@ -82,8 +105,8 @@ export default {
     },
     webcamImage(val) {
       const files = val;
-      const webcam = true
-      this.processImage(files, webcam)
+      const webcam = true;
+      this.processImage(files, webcam);
     },
     processImage(files, webcam) {
       this.url = URL.createObjectURL(files);
@@ -96,24 +119,22 @@ export default {
         fr.readAsDataURL(files);
         fr.addEventListener(
           "load",
-          () =>
-            this.setImgUrlndFile(fr, files),
+          () => this.setImgUrlndFile(fr, files),
           false
         );
-        if (webcam) this.showWebcam= false;
+        if (webcam) this.showWebcam = false;
       } else {
         this.imageName = "";
         this.imageFile = "";
         this.imageUrl = "";
-        this.url = "",
-        this.showWebcam = false
+        (this.url = ""), (this.showWebcam = false);
       }
     },
-    cancelwebcamCapture(){
-      this.takePhotoToggle(), 
-      setTimeout(() => {
-        this.showWebcam = false
-      }, 100);
+    cancelwebcamCapture() {
+      this.takePhotoToggle(),
+        setTimeout(() => {
+          this.showWebcam = false;
+        }, 100);
     },
     update() {
       let updatedVal = this.item;
@@ -122,10 +143,14 @@ export default {
     },
     setDefault() {
       if (Object.keys(this.item).length) {
-        this.imageFile = this.item.selected;
-        const webcam = false
-        if (this.imageFile) {
-          this.processImage(this.imageFile, webcam)
+        if (typeof this.item.selected === "string") {
+          this.url = this.item.selected;
+        } else {
+          this.imageFile = this.item.selected;
+          const webcam = false;
+          if (this.imageFile) {
+            this.processImage(this.imageFile, webcam);
+          }
         }
       }
     },
@@ -133,9 +158,7 @@ export default {
       this.imageName = "";
       this.imageFile = "";
       this.imageUrl = "";
-      this.url = "",
-      this.showWebcam = false,
-      this.update()
+      (this.url = ""), (this.showWebcam = false), this.update();
     }
   }
 };
@@ -147,8 +170,8 @@ export default {
   width: 90%;
 }
 .uploaded-img {
-  width:90%; 
-  max-height:250px
+  width: 90%;
+  max-height: 250px;
 }
 .container--img-empty {
   width: 100%;

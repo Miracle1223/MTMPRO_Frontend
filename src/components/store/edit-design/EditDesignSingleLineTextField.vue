@@ -1,10 +1,20 @@
 <template>
-  <div class="edit-design-card">
+  <v-col class="px-5">
     <v-card class="pa-5">
-      <v-text-field v-model="singleLine" color="primary"></v-text-field>
+      <v-text-field
+        autofocus
+        v-model="singleLine"
+        color="primary"
+      ></v-text-field>
     </v-card>
-    <v-btn class="float-right mt-2" text @click="singleLine = '', update()">Clear Field</v-btn>
-  </div>
+    <v-btn
+      v-if="showclear"
+      class="float-right mt-2"
+      text
+      @click="(singleLine = ''), update()"
+      >Clear Field</v-btn
+    >
+  </v-col>
 </template>
 
 <script>
@@ -14,6 +24,10 @@ export default {
     item: {
       type: Object,
       default: () => {}
+    },
+    showclear: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -44,9 +58,4 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-.edit-design-card {
-  margin: 0 auto;
-  width: 90%;
-}
-</style>
+<style lang="scss" scoped></style>

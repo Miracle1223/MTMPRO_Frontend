@@ -18,6 +18,7 @@
     "register-service-worker": "^1.6.2",
     "tiptap-vuetify": "^2.23.0",
     "vue": "^2.6.10",
+    "vue-html-to-paper": "^1.3.1",
     "vue-router": "^3.1.3",
     "vuedraggable": "^2.23.2",
     "vuetify": "^2.2.1",

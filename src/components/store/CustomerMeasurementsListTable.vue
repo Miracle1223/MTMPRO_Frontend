@@ -1,43 +1,70 @@
 <template>
   <div>
-    <v-card flat outlined width="100%">
-      <v-card-title>
+    <v-card width="100%">
+      <v-card-title pb-3>
         Measurements
         <v-spacer />
-        <v-btn color="primary" id="add-measurements-button">
-          <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Measurements
+        <v-btn
+          large
+          @click="$refs.addOrderMeasurements.open()"
+          color="primary"
+          id="add-measurements-button"
+        >
+          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add
+          Measurements
         </v-btn>
       </v-card-title>
-      <v-card-text class="py-0">
+      <v-card-text py-0 px-0>
         <v-data-table
           :headers="headers"
           :items="items"
-          :items-per-page="5"
+          :items-per-page="-1"
           sort-by="id"
-          class="elevation-1"
           :loading="false"
           no-data-text="No Data"
+          hide-default-footer
         >
           <template v-slot:item.action>
-            <v-btn icon>
-              <v-icon small color="grey">mdi-pencil</v-icon>
+            <v-btn class="float-right" icon>
+              <v-icon>mdi-pencil</v-icon>
             </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
-    <add-measurements-modal
-      activator="#add-measurements-button"
-    ></add-measurements-modal>
+    <!-- dialogue / modal for selecting garment-type -->
+    <AddOrderMeasurementsModal
+      @continue="openEMModal"
+      :itemsForMeasurements="itemsForMeasurements"
+      ref="addOrderMeasurements"
+    />
+    <!-- full screen dialog for editing Master Measurements -->
+    <edit-measurement-modal
+      :loading="loadingEMModal"
+      :garment="childFields"
+      @done="addMasterMeasurements"
+      ref="addMeasurementsModal"
+    />
   </div>
 </template>
 
 <script>
-import AddMeasurementsModal from "./AddMeasurementsModal.vue";
+import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
+import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
+import mBookendTop from "@/utils/mBookendTop.json";
+import mBookendBottom from "@/utils/mBookendBottom.json";
+import { mapActions } from "vuex";
 export default {
   name: "customerMeasurementsListTable",
   components: {
-    AddMeasurementsModal
+    AddOrderMeasurementsModal,
+    EditMeasurementModal
+  },
+  props: {
+    garmentTypes: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
@@ -58,8 +85,143 @@ export default {
           manufacturer: "Adrian Jules",
           garments: "pant"
         }
-      ]
+      ],
+      childFields: [],
+      loadingEMModal: false
     };
+  },
+  computed: {
+    itemsForMeasurements() {
+      const vm = this;
+      if (vm.garmentTypes && vm.garmentTypes.length) {
+        let output = [];
+        vm.garmentTypes.forEach(element => {
+          output.push({
+            id: element.id,
+            name: element.garmentType.name,
+            manufacturer: element.manufacturer,
+            form: element.garmentType.childFields
+          });
+        });
+        return output;
+      } else {
+        return [];
+      }
+    }
+  },
+  methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload"
+    }),
+    openEMModal(item) {
+      const vm = this;
+      if (item && item.length) {
+        item.forEach(element => {
+          element.form = element.form.filter(el => el.type === "MEASUREMENT");
+        });
+        vm.childFields = item.filter(el => el); // removes any empty value
+        vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+        vm.$refs.addMeasurementsModal.open();
+      }
+    },
+    async addMasterMeasurements(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let payload = [];
+      for (const itemEl of item) {
+        const garmentTypeId = itemEl.id;
+        const manufactureId = itemEl.manufacturer
+          ? itemEl.manufacturer.id
+          : null;
+        const customerId = parseInt(vm.$router.currentRoute.params.id);
+        for (const formEl of itemEl.form) {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = formEl.selected.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              customerId: customerId,
+              manufactureId: manufactureId ? manufactureId : null,
+              garmentTypeId: garmentTypeId ? garmentTypeId : null
+            };
+            payload.push({ ...pair, ...obj });
+          }
+        }
+      }
+      try {
+        const resp = await vm.$http.post("measurement/master", {
+          data: payload.filter(el => !el.type),
+          info: payload.filter(el => el.type)
+        });
+        const obj = {
+          message: "Master measurement has been added",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("updateOngoingCustomer");
+        vm.$refs.addMeasurementsModal.close();
+        vm.loadingEMModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingEMModal = false;
+      }
+    }
   }
 };
 </script>

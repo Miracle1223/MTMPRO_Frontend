@@ -2,7 +2,7 @@
   <v-card style="width:40%" class="ma-4 oh-hidden">
     <div class="d-flex flex-column mh-100 h-100 oh-hidden">
       <v-card-title class="card-title">
-        Fields
+        Available Fields
         <v-btn small class="ml-auto" @click="managing = !managing">
           {{ managing ? "Done" : "Manage" }}</v-btn
         >
@@ -25,18 +25,16 @@
 
           <v-list-item-icon>
             <template v-if="managing">
-              <v-icon color="primary">mdi-eye</v-icon>
+              <!--<v-icon color="primary">mdi-eye</v-icon>-->
 
-              <v-icon color="primary" @click="editField(field)"
-                >mdi-pencil</v-icon
-              >
+              <v-icon class="mr-3" @click="editField(field)">mdi-pencil</v-icon>
 
-              <v-icon color="primary">mdi-delete</v-icon>
+              <v-icon>mdi-delete</v-icon>
             </template>
             <template v-else>
               <div @click="toggleSelected(field)" class="pointer">
                 <v-icon color="primary">{{
-                  field.isSelected ? "mdi-check-circle" : "mdi-plus-circle"
+                  field.isSelected ? "mdi-check" : "mdi-plus-circle"
                 }}</v-icon>
               </div>
             </template>
@@ -121,7 +119,7 @@ export default {
 
 <style scoped lang="scss">
 .card-title {
-  background-color: var(--v-primary-base);
+  background-color: var(--v-secondary-base);
   color: white;
 }
 </style>

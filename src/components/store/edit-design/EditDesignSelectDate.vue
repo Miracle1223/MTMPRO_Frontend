@@ -1,0 +1,88 @@
+<template>
+  <v-col class="px-5">
+    <v-card class="py-1 px-5">
+      <v-menu
+        ref="menu"
+        v-model="menu"
+        :close-on-content-click="false"
+        :return-value.sync="date"
+        transition="scale-transition"
+        offset-y
+        min-width="290px"
+      >
+        <template v-slot:activator="{ on, attrs }">
+          <v-text-field
+            v-model="date"
+            prepend-icon="event"
+            color="blue darken-4"
+            readonly
+            v-bind="attrs"
+            v-on="on"
+          ></v-text-field>
+        </template>
+        <v-date-picker
+          v-model="date"
+          color="blue darken-4"
+          :min="new Date().toISOString().substr(0, 10)"
+          no-title
+          scrollable
+        >
+          <v-spacer></v-spacer>
+          <v-btn text color="primary" @click="menu = false">Cancel</v-btn>
+          <v-btn text color="primary" @click="$refs.menu.save(date)">OK</v-btn>
+        </v-date-picker>
+      </v-menu>
+    </v-card>
+    <v-btn
+      v-if="showclear"
+      class="float-right mt-2"
+      text
+      @click="(date = null), update()"
+      >Clear Field</v-btn
+    >
+  </v-col>
+</template>
+
+<script>
+export default {
+  name: "EditDesignDate",
+  props: {
+    item: {
+      type: Object,
+      default: () => {}
+    },
+    showclear: {
+      type: Boolean,
+      default: true
+    }
+  },
+  data() {
+    return {
+      date: new Date().toISOString().substr(0, 10),
+      menu: false
+    };
+  },
+  mounted() {
+    this.setDefault();
+  },
+  watch: {
+    date() {
+      this.update();
+    }
+  },
+  methods: {
+    update() {
+      let updatedVal = this.item;
+      updatedVal["selected"] = this.date;
+      this.$emit("update", updatedVal);
+    },
+    setDefault() {
+      if (Object.keys(this.item).length) {
+        this.date = this.item.selected;
+      }
+    }
+  }
+};
+</script>
+
+<style lang="css"></style>

@@ -1,0 +1,42 @@
+import { http } from "@/plugins/http";
+
+const actions = {
+  async handleImgUpload({ commit }, imagetobeuploaded) {
+    const options = {
+      headers: {
+        "Content-Type": "multipart/form-data"
+      }
+    };
+    try {
+      const formData = new FormData();
+      formData.append("image", imagetobeuploaded);
+      const resp = await http.post("/garment/upload-image", formData, options);
+      if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+        const obj = {
+          message: "Image has been uploaded",
+          color: "success"
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return resp.data;
+      } else {
+        const obj = {
+          message: "Error uploading image",
+          color: "error"
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return false;
+      }
+    } catch (error) {
+      const obj = {
+        message: `${error.response.status}: ${error.response.statusText}`,
+        color: "error"
+      };
+      commit("snackbar/showMessage", obj, { root: true });
+    }
+  }
+};
+
+export default {
+  namespaced: true,
+  actions
+};

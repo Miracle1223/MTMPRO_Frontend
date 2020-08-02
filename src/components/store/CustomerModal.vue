@@ -11,110 +11,162 @@
           <v-form ref="form" v-model="valid" lazy-validation>
             <v-container>
               <v-row>
-                <v-col cols="12" sm="5" md="5">
+                <!--Name-->
+                <v-col cols="12" sm="8" md="3">
                   <v-text-field
-                    dense
+                    filled
                     v-model="form.firstName"
                     label="First Name*"
                     :rules="[rules.required]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" sm="2" md="2">
+                <v-col cols="12" sm="4" md="3">
                   <v-text-field
-                    dense
+                    filled
                     v-model="form.middleName"
-                    label="Middle Initial"
+                    label="Middle Name or Initial"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" sm="5" md="5">
+                <v-col cols="12" sm="12" md="6">
                   <v-text-field
-                    dense
+                    filled
                     v-model="form.lastName"
                     label="Last Name*"
                     :rules="[rules.required]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12">
+                <!--Company-->
+                <v-col cols="12" md="6">
                   <v-text-field
-                    dense
+                    filled
                     label="Title"
                     v-model="form.title"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12">
+                <v-col cols="12" md="6">
                   <v-text-field
-                    dense
+                    filled
                     label="Company"
                     v-model="form.company"
                   ></v-text-field>
                 </v-col>
+
+                <!--Web presence-->
+                <v-col cols="12" md="6">
+                  <v-text-field
+                    filled
+                    label="Website"
+                    hint="http://www.example.com"
+                    v-model="form.websiteUrl"
+                    :rules="[rules.website]"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" md="6">
+                  <v-text-field
+                    filled
+                    label="LinkedIn"
+                    v-model="form.linkedinUrl"
+                    hint="http://www.linkedin.com/in/..."
+                    :rules="[rules.website]"
+                  ></v-text-field>
+                </v-col>
+
+                <!--Email-->
                 <v-col cols="12">
                   <v-text-field
-                    dense
+                    filled
                     label="Email"
                     v-model="form.email"
                     :rules="[rules.email]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" md="6">
+
+                <!--Primary No.-->
+                <v-col cols="12" md="3">
+                  <v-text-field
+                    filled
+                    label="Primary Phone"
+                    v-model="form.phonePrimary"
+                    :rules="[rules.phone]"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" md="3">
                   <v-select
-                    dense
+                    filled
                     :items="phoneType"
-                    label="Primary Phone Type"
+                    label="Type"
                     v-model="form.phonePrimaryType"
                   ></v-select>
                 </v-col>
-                <v-col cols="12" md="6">
+                <v-col cols="12" md="6" sm="0"></v-col>
+
+                <!--Secondary No.-->
+                <v-col cols="12" md="3">
                   <v-text-field
-                    dense
-                    label="Primary Phone*"
-                    v-model="form.phonePrimary"
-                    :rules="[rules.required, rules.phone]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <v-select
-                    dense
-                    :items="phoneType"
-                    label="Secondary Phone Type"
-                    v-model="form.phoneSecondaryType"
-                  ></v-select>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    dense
+                    filled
                     label="Secondary Phone"
                     v-model="form.phoneSecondary"
                     :rules="[rules.phone]"
                   ></v-text-field>
                 </v-col>
-                <!-- <v-col cols="12">
-                <v-text-field label="Password" type="password" required></v-text-field>
-              </v-col> -->
-                <!-- <v-col cols="12" sm="6">
-                <v-select
-                  :items="['0-17', '18-29', '30-54', '54+']"
-                  label="Age*"
-                  required
-                ></v-select>
-              </v-col> -->
+                <v-col cols="12" md="3">
+                  <v-select
+                    filled
+                    :items="phoneType"
+                    label="Type"
+                    v-model="form.phoneSecondaryType"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" md="6" sm="0"></v-col>
 
+                <!--Address-->
+                <!-- Third address line not needed
                 <v-col cols="12">
                   <v-text-field
-                    dense
-                    label="Website Url"
-                    v-model="form.websiteUrl"
-                    :rules="[rules.website]"
+                    filled
+                    label="Address"
+                    v-model="form.address"
+                  ></v-text-field>
+                </v-col>-->
+                <v-col cols="12">
+                  <v-text-field
+                    filled
+                    label="Address Line 1"
+                    v-model="form.streetl1"
                   ></v-text-field>
                 </v-col>
                 <v-col cols="12">
                   <v-text-field
-                    dense
-                    label="Linkedin Url"
-                    v-model="form.linkedinUrl"
-                    :rules="[rules.website]"
+                    filled
+                    label="Address Line 2"
+                    v-model="form.streetl2"
                   ></v-text-field>
                 </v-col>
+                <v-col cols="12" md="6">
+                  <v-text-field
+                    filled
+                    label="City"
+                    v-model="form.city"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="6" sm="3">
+                  <v-select
+                    filled
+                    :items="states"
+                    label="State"
+                    v-model="form.state"
+                  ></v-select>
+                </v-col>
+                <v-col cols="6" md="3">
+                  <v-text-field
+                    filled
+                    label="ZIP"
+                    v-model="form.zip"
+                    :rules="[rules.zip]"
+                  ></v-text-field>
+                </v-col>
+
+                <!--DOB-->
                 <v-col cols="12">
                   <v-menu
                     ref="menu"
@@ -148,54 +200,10 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-                <v-col cols="12">
-                  <v-text-field
-                    dense
-                    label="Address"
-                    v-model="form.address"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12">
-                  <v-text-field
-                    dense
-                    label="Street 1"
-                    v-model="form.streetl1"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12">
-                  <v-text-field
-                    dense
-                    label="Street 2"
-                    v-model="form.streetl2"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    dense
-                    label="City"
-                    v-model="form.city"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="6" sm="3">
-                  <v-select
-                    dense
-                    :items="states"
-                    label="State"
-                    v-model="form.state"
-                  ></v-select>
-                </v-col>
-                <v-col cols="6" md="3">
-                  <v-text-field
-                    dense
-                    label="ZIP"
-                    v-model="form.zip"
-                    :rules="[rules.zip]"
-                  ></v-text-field>
-                </v-col>
 
                 <v-col cols="12">
                   <!-- <v-textarea
-                    dense
+                    filled
                     label="Notes"
                     v-model="form.notes"
                     auto-grow
@@ -259,12 +267,12 @@ const defaultForm = Object.freeze({
   state: null,
   zip: null,
   phonePrimary: null,
-  phonePrimaryType: "Mobile",
+  phonePrimaryType: "null",
   phoneSecondary: null,
-  phoneSecondaryType: "Mobile",
+  phoneSecondaryType: "null",
   websiteUrl: null,
   linkedinUrl: null,
-  dob: new Date().toISOString().substr(0, 10),
+  dob: null,
   streetl1: null,
   streetl2: null,
   email: null,

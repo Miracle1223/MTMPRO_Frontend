@@ -1,5 +1,10 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" content-class="modal">
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    content-class="modal"
+  >
     <v-card>
       <v-card-title class="headline">Add Garments</v-card-title>
       <v-container no-gutters fluid class="mx-auto">
@@ -8,11 +13,14 @@
             <v-card v-for="(item, index) in items" :key="index" class="mb-4">
               <v-card-title>{{ item.garmentType }}</v-card-title>
               <v-divider></v-divider>
-              <div v-for="(manu, manuIndex) in item.manufacturer" :key="manuIndex">
+              <div
+                v-for="(manu, manuIndex) in item.manufacturer"
+                :key="manuIndex"
+              >
                 <div class="d-flex justify-space-between pa-4">
                   <div>{{ manu.manufacturer }}</div>
                   <div class="d-flex">
-                    <v-btn @click="manu.quantity > 0 ? manu.quantity--: null">
+                    <v-btn @click="manu.quantity > 0 ? manu.quantity-- : null">
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
                     <v-btn class="ml-3" @click="manu.quantity++">
@@ -76,8 +84,8 @@ export default {
       if (this.items && this.items.length) {
         this.items.forEach(element => {
           element.manufacturer.forEach(el => {
-            el.quantity = 0
-          });        
+            el.quantity = 0;
+          });
         });
       }
       this.isOpen = false;
@@ -138,26 +146,26 @@ export default {
     async addToOrder() {
       const vm = this;
       vm.isLoading = true;
-      let formItems = []
-      let arr_quantity = []
-      let arr_formId = []
-      let obj = {}
-      obj["orderId"] = vm.order.id
-      obj["priority"] = "STANDARD"
-      obj["status"] = "NEW"
-      obj["customId"] = vm.order.customId
+      let formItems = [];
+      let arr_quantity = [];
+      let arr_formId = [];
+      let obj = {};
+      obj["orderId"] = vm.order.id;
+      obj["priority"] = "STANDARD";
+      obj["status"] = "NEW";
+      obj["customId"] = vm.order.customId;
       vm.items.forEach(item => {
         item.manufacturer.forEach(element => {
-          if(element.quantity !== 0) arr_quantity.push(element.quantity)
-          if(element.quantity !== 0) arr_formId.push(element.formId)
+          if (element.quantity !== 0) arr_quantity.push(element.quantity);
+          if (element.quantity !== 0) arr_formId.push(element.formId);
         });
-        obj["quantity"] = arr_quantity
-        obj["garmentFormId"] = arr_formId
-      })
-      formItems.push(obj)
+        obj["quantity"] = arr_quantity;
+        obj["garmentFormId"] = arr_formId;
+      });
+      formItems.push(obj);
       try {
         const resp = await vm.$http.post("/garment", formItems[0]);
-        vm.$emit('garments', resp.data)
+        vm.$emit("garments", resp.data);
         vm.isLoading = false;
         vm.closeModal();
       } catch (error) {

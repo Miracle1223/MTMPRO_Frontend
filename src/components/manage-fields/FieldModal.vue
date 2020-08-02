@@ -83,13 +83,6 @@
                   <v-switch inset color="primary" class="pl-4"></v-switch>
                 </div>
               </template>
-              <template v-else-if="field.inputType === 'IMAGE'">
-                <div class="d-flex px-4 align-center">
-                  <span>{{ field.name }}</span>
-                  <v-img src="@/assets/imgs/dummy.jpg" class="ma-2" width="20%" height="200px" ></v-img>
-                </div>
-              </template>
-
               <template
                 v-else-if="
                   field.inputType === 'SINGLE_SELECT' ||
@@ -145,15 +138,14 @@
           <div class="d-flex flex-column">
             <!-- <v-divider></v-divider> -->
             <div class="d-flex justify-space-around ma-2">
-              <v-btn class="w-30" color="error" @click="cancel">Cancel</v-btn>
+              <v-btn class="w-30" text @click="cancel">Cancel</v-btn>
               <v-btn
                 class="w-30"
                 color="success"
                 @click="save"
                 :disabled="!isValid"
+                >Save</v-btn
               >
-                Save
-              </v-btn>
             </div>
           </div>
         </div>
@@ -199,10 +191,6 @@ export default {
         {
           name: "True/False",
           type: "BOOLEAN"
-        },
-        {
-          name: "Image",
-          type: "IMAGE"
         }
       ],
       option: "",

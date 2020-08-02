@@ -1,18 +1,15 @@
 <template>
   <v-card-actions>
     <v-spacer></v-spacer>
-    <v-btn
-      color="error"
-      @click="$emit('cancel')"
-      class="w-50"
-    >
+    <v-btn text large @click="$emit('cancel')" class="px-12 mr-4">
       Cancel
     </v-btn>
     <v-btn
+      large
       color="success"
       @click="$emit('save')"
       :loading="loading"
-      class="w-50"
+      class="px-12"
     >
       {{ saveText }}
     </v-btn>

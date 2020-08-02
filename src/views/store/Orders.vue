@@ -45,24 +45,24 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     items() {
-      let items = []
+      let items = [];
       if (this.orders.length) {
         this.orders.forEach(item => {
-          let obj = {}
-          obj.id = item.id,
-          obj.created = filters.filteredDate(item.createdDate),
-          obj.reference = item.reference ? item.reference: "N/A",
-          obj.garments = item.garments ? item.garments.length: 0
-          obj.user = filters.name(item.customer)
-          obj.phonePrimary = item.customer.phonePrimary
-          obj.address = item.customer.address
-          obj.city = item.customer.city
-          items.push(obj)
+          let obj = {};
+          (obj.id = item.id),
+            (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.reference = item.reference ? item.reference : "N/A"),
+            (obj.garments = item.garments ? item.garments.length : 0);
+          obj.user = filters.name(item.customer);
+          obj.phonePrimary = item.customer.phonePrimary;
+          obj.address = item.customer.address;
+          obj.city = item.customer.city;
+          items.push(obj);
         });
-        return items        
+        return items;
       } else {
-        return items
-      } 
+        return items;
+      }
     }
   },
   data() {
@@ -78,9 +78,9 @@ export default {
         { text: "", value: "action" }
       ],
       orders: [],
-      search: '',
+      search: "",
       loading: false
-    }
+    };
   },
   methods: {
     async fetchAllOrders() {
@@ -90,14 +90,14 @@ export default {
         const resp = await vm.$http.get(
           "/orders/store/" + parseInt(vm.storeId)
         );
-        vm.orders = resp.data
+        vm.orders = resp.data;
         vm.loading = false;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
-        vm.loading = false
+        vm.loading = false;
         vm.$root.openSnackbar(obj);
       }
     },

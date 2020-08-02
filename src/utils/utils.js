@@ -58,7 +58,44 @@ const filters = {
     const d = a.split("-")[2];
     const m = a.split("-")[1];
     const y = a.split("-")[0];
-    return `${d}/${m}/${y}`;
+    return `${m}/${d}/${y}`;
+  },
+  isSelected(value) {
+    const valType = typeof value.selected;
+    if (value && value.selected) {
+      if (
+        valType === "object" &&
+        Object.keys(value.selected).length &&
+        value.inputType !== "IMAGE"
+      ) {
+        return "Selected";
+      }
+      if (
+        valType === "object" &&
+        value.inputType === "IMAGE" &&
+        value.selected.size
+      ) {
+        return "Selected";
+      }
+      if (valType === "boolean" && value.selected) {
+        return "Selected";
+      }
+      if (valType === "number" && value.selected > 0) {
+        return "Selected";
+      }
+      if (valType === "string" && value.selected) {
+        return "Selected";
+      }
+      return "--";
+    } else if (
+      value &&
+      value.inputType === "SINGLE_SELECT" &&
+      value.selected === 0
+    ) {
+      return "Selected";
+    } else {
+      return "--";
+    }
   }
 };
 
