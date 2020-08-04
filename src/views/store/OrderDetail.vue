@@ -1,10 +1,15 @@
 <template>
   <v-container>
-    <v-card class="mx-auto">
+    <v-card outlined flat>
       <v-list-item three-line>
         <v-list-item-content>
           <div class="mb-4">
-            {{ customer | name }}
+            <v-btn
+              text
+              class="btn-link primary--text"
+              :to="'../customers/' + customer.id"
+              >{{ customer | name }}</v-btn
+            >
           </div>
           <v-list-item-title class="headline mb-1">Order</v-list-item-title>
           <v-list-item-subtitle>
