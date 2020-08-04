@@ -1,5 +1,5 @@
 <template>
-  <div class="mb-5">
+  <div>
     <v-divider></v-divider>
     <v-card flat>
       <v-card-title>
@@ -15,7 +15,6 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
-          class="elevation-2"
           :headers="headers"
           :items="items"
           :items-per-page="-1"
@@ -30,21 +29,21 @@
             </v-btn>
           </template>
         </v-data-table>
+        <!-- dialogue / modal for selecting garment-type -->
+        <AddOrderMeasurementsModal
+          @continue="openEMModal"
+          :itemsForMeasurements="itemsForMeasurements"
+          ref="addOrderMeasurements"
+        />
+        <!-- full screen dialog for editing Master Measurements -->
+        <edit-measurement-modal
+          :loading="loadingEMModal"
+          :garment="childFields"
+          @done="addMasterMeasurements"
+          ref="addMeasurementsModal"
+        />
       </v-card-text>
     </v-card>
-    <!-- dialogue / modal for selecting garment-type -->
-    <AddOrderMeasurementsModal
-      @continue="openEMModal"
-      :itemsForMeasurements="itemsForMeasurements"
-      ref="addOrderMeasurements"
-    />
-    <!-- full screen dialog for editing Master Measurements -->
-    <edit-measurement-modal
-      :loading="loadingEMModal"
-      :garment="childFields"
-      @done="addMasterMeasurements"
-      ref="addMeasurementsModal"
-    />
   </div>
 </template>
 

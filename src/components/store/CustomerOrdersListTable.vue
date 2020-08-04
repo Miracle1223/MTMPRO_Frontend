@@ -16,7 +16,6 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
-          outline
           :headers="headers"
           :items="items"
           :items-per-page="5"
