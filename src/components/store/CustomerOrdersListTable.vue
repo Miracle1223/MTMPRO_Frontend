@@ -1,11 +1,10 @@
 <template>
   <div>
-    <v-card width="100%">
-      <v-card-title pb-3>
-        Orders
+    <v-divider></v-divider>
+    <v-card flat>
+      <v-card-title>
         <v-spacer />
         <v-btn
-          large
           :loading="isloadingCO"
           color="primary"
           id="add-orders-button"
@@ -15,8 +14,9 @@
           Order
         </v-btn>
       </v-card-title>
-      <v-card-text py-0 px-0>
+      <v-card-text>
         <v-data-table
+          outline
           :headers="headers"
           :items="items"
           :items-per-page="5"
@@ -47,7 +47,7 @@
 
 <script>
 import { filters } from "../../utils/utils";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
   props: {
@@ -61,6 +61,7 @@ export default {
       stores: null,
       headers: [
         { text: "Created", value: "created" },
+        { text: "Created By", value: "" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
         { text: "", value: "action" },

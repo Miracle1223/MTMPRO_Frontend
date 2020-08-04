@@ -1,197 +1,239 @@
 <template>
   <v-container>
-    <v-row>
-      <v-col>
-        <v-card width="100%">
-          <v-card-title class="text-h4">
-            <v-icon size="42" color="grey" class="mr-3">
-              mdi-account-box-outline
-            </v-icon>
-            {{ customer | name }}
-            <v-spacer />
-            <v-btn color="primary" @click="$refs.customerModal.open(customer)">
-              Edit
-            </v-btn>
-            <!--<v-btn
+    <v-card outlined class="elevation-0">
+      <!--Heading-->
+      <v-card-title class="text-h4 pl-7 pt-5 pb-8">
+        <!--
+				<v-icon size="42" color="grey" class="mr-3">
+					mdi-account-box-outline
+				</v-icon>
+-->
+        {{ customer | name }}
+
+        <!--<v-btn
               icon
               color="red"
               class="ml-3"
               @click="$refs.removeuser.open()">
               <v-icon>mdi-trash-can</v-icon>
             </v-btn>-->
-          </v-card-title>
-          <v-card-text class="px-6">
-            <v-container fluid>
+      </v-card-title>
+
+      <v-tabs>
+        <v-tab class="px-7 tab-format">
+          <v-icon left>mdi-account</v-icon>
+          Customer Details
+        </v-tab>
+        <v-tab class="px-7 tab-format">
+          <v-icon left>mdi-pencil-ruler</v-icon>
+          Measurements
+        </v-tab>
+        <v-tab class="px-7 tab-format">
+          <v-icon left>mdi-folder-open</v-icon>
+          Orders
+        </v-tab>
+        <v-tab-item>
+          <v-divider></v-divider>
+
+          <v-card flat class="mx-2">
+            <v-card-title>
+              <v-spacer />
+              <v-btn
+                color="primary"
+                @click="$refs.customerModal.open(customer)"
+              >
+                <v-icon size="22" dark class="mr-2">mdi-pencil</v-icon>Edit
+                Customer
+              </v-btn>
+            </v-card-title>
+
+            <v-card-text class="px-5">
               <v-row>
-                <!--First Column-->
                 <v-col md="6" sm="12" xs="12">
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Title</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.title | emptify }}
-                    </v-col>
-                  </v-row>
+                  <v-expansion-panels accordion focusable>
+                    <v-expansion-panel>
+                      <v-expansion-panel-header
+                        >Basic Info</v-expansion-panel-header
+                      >
+                      <v-expansion-panel-content class="mt-3">
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Title</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.title | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Company</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.company | emptify }}
-                    </v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Company</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.company | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>DOB</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.dob | filteredDate }}
-                    </v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>DOB</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.dob | filteredDate }}
+                          </v-col>
+                        </v-row>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
 
-                  <v-row>
-                    <v-col cols="12"></v-col>
-                  </v-row>
+                    <v-expansion-panel>
+                      <v-expansion-panel-header
+                        >Contact Info</v-expansion-panel-header
+                      >
+                      <v-expansion-panel-content class="mt-3">
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Primary Phone</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.phonePrimary | emptify }}
+                            {{ customer.phonePrimaryType | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Primary Phone</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.phonePrimary | emptify }}
-                      {{ customer.phonePrimaryType | emptify }}
-                    </v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Secondary Phone</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.phoneSecondary | emptify }}
+                            {{ customer.phoneSecondaryType | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Secondary Phone</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.phoneSecondary | emptify }}
-                      {{ customer.phoneSecondaryType | emptify }}
-                    </v-col>
-                  </v-row>
+                        <v-row>
+                          <v-col cols="12"></v-col>
+                        </v-row>
 
-                  <v-row>
-                    <v-col cols="12"></v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Email</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.email | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Email</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.email | emptify }}
-                    </v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Website</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.websiteUrl | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Website</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.websiteUrl | emptify }}
-                    </v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>LinkedIn</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.linkedinUrl | emptify }}
+                          </v-col>
+                        </v-row>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>LinkedIn</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.linkedinUrl | emptify }}
-                    </v-col>
-                  </v-row>
+                    <v-expansion-panel>
+                      <v-expansion-panel-header
+                        >Address</v-expansion-panel-header
+                      >
+                      <v-expansion-panel-content class="mt-3">
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Street</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.streetl1 | emptify }}
+                          </v-col>
+                        </v-row>
 
-                  <v-row>
-                    <v-col cols="12"></v-col>
-                  </v-row>
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Street</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.streetl2 | emptify }}
+                          </v-col>
+                        </v-row>
+
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>City</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.city | emptify }}
+                          </v-col>
+                        </v-row>
+
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>State</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.state | emptify }}
+                          </v-col>
+                        </v-row>
+
+                        <v-row dense>
+                          <v-col cols="5">
+                            <b>Zipcode</b>
+                          </v-col>
+                          <v-col cols="7">
+                            {{ customer.zip | emptify }}
+                          </v-col>
+                        </v-row>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
+                  </v-expansion-panels>
                 </v-col>
-
                 <!--Second Column-->
                 <v-col md="6" sm="12" xs="12">
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Street</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.streetl1 | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Street</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.streetl2 | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>City</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.city | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>State</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.state | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Zipcode</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.zip | emptify }}
-                    </v-col>
-                  </v-row>
-                </v-col>
-
-                <!-- Column Notes-->
-                <v-col cols="12">
-                  <b>Notes</b>
-                  <p v-html="customer.notes"></p>
+                  <v-card>
+                    <v-card-text>
+                      <b>Notes</b>
+                      <p v-html="customer.notes"></p> </v-card-text
+                  ></v-card>
                 </v-col>
               </v-row>
-            </v-container>
-          </v-card-text>
-          <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
-        </v-card>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col>
-        <CustomerMeasurementsListTable
-          @updateOngoingCustomer="getCustomer()"
-          :garmentTypes="garmentTypes"
-        />
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col>
-        <CustomerOrdersListTable :customer="customer" />
-      </v-col>
-    </v-row>
-    <remove-prompt-modal
-      :isLoading="loading"
-      :headerText="headerText"
-      :bodyText="bodyText"
-      @remove="removeUser()"
-      ref="removeuser"
-    />
+            </v-card-text>
+
+            <CustomerModal
+              ref="customerModal"
+              @customerSaved="updateCustomer"
+            />
+          </v-card>
+        </v-tab-item>
+
+        <!--Measurements-->
+        <v-tab-item>
+          <CustomerMeasurementsListTable
+            @updateOngoingCustomer="getCustomer()"
+            :garmentTypes="garmentTypes"
+          />
+        </v-tab-item>
+        <v-tab-item>
+          <CustomerOrdersListTable :customer="customer" />
+
+          <remove-prompt-modal
+            :isLoading="loading"
+            :headerText="headerText"
+            :bodyText="bodyText"
+            @remove="removeUser()"
+            ref="removeuser"
+          />
+        </v-tab-item>
+      </v-tabs>
+    </v-card>
   </v-container>
 </template>
 
@@ -204,6 +246,11 @@ import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
+  //	data() {
+  //    return {
+  //            expanded: [0]
+  //         }
+  //      },
   name: "CustomerDetails",
   components: {
     CustomerModal,
@@ -311,4 +358,11 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tab.tab-format {
+  letter-spacing: 0.04rem;
+  font-size: 0.95rem;
+  text-transform: none;
+  font-weight: 400;
+}
+</style>

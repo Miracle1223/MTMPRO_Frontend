@@ -1,11 +1,10 @@
 <template>
-  <div>
-    <v-card width="100%">
-      <v-card-title pb-3>
-        Measurements
+  <div class="mb-5">
+    <v-divider></v-divider>
+    <v-card flat>
+      <v-card-title>
         <v-spacer />
         <v-btn
-          large
           @click="$refs.addOrderMeasurements.open()"
           color="primary"
           id="add-measurements-button"
@@ -14,8 +13,9 @@
           Measurements
         </v-btn>
       </v-card-title>
-      <v-card-text py-0 px-0>
+      <v-card-text>
         <v-data-table
+          class="elevation-2"
           :headers="headers"
           :items="items"
           :items-per-page="-1"
