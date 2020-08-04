@@ -3,11 +3,9 @@
     <template v-slot="{ hover }">
       <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
         <v-img
-          class="white--text align-end img-placeholder"
           height="100px"
           :src="Image"
           :class="{ 'default-image': !hasImage }"
-          :contain="!hasImage"
         >
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by | filteredDate }}</span
@@ -124,16 +122,18 @@
         <!--lock containter-->
         <v-card-text class="pa-0" v-if="isReadyForLock">
           <v-btn
-            color="primary"
+            :color="
+              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-2'
+            "
             @click="$refs.reviewAndLock.open()"
-            class="lock-button rounded-t-0 py-8"
+            class="lock-button rounded-t-0 py-8 btn-lower"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
               <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
               and finalize
             </span>
-            <span v-else>
-              <v-icon dark class="mr-2">mdi-file-document</v-icon>
+            <span v-else class="btn-lower">
+              <!--<v-icon dark class="mr-2">mdi-file-document-outline</v-icon>-->
               View report
             </span>
           </v-btn>
@@ -572,10 +572,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.default-image .v-image__image {
-  background-size: auto !important;
+.default-image::v-deep .v-image__image {
+  background-size: 500px !important;
   background-repeat: repeat !important;
-  background-color: red;
+  background-position: center;
 }
 .rush-tag {
   background-color: rgba(183, 36, 36, 0.9);
@@ -596,6 +596,9 @@ export default {
   box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
 }
 .body-1 {
+  font-size: 0.9rem !important;
+}
+.btn-lower {
   font-size: 0.9rem !important;
 }
 </style>
