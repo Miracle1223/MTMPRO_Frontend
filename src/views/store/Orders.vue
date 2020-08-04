@@ -1,37 +1,43 @@
 <template>
-  <div>
-    <v-card class="pb-5" flat outlined width="100%">
-      <v-card-title>
-        Orders
-        <v-spacer />
-        <v-text-field
-          v-model="search"
-          append-icon="mdi-magnify"
-          label="Search"
-          single-line
-          hide-details
-        ></v-text-field>
-      </v-card-title>
-      <v-card-text class="py-0">
+  <v-container>
+    <v-card class="pb-1" flat outlined>
+      <v-row class="align-center px-5">
+        <v-col md="6" sm="4" xs="12">
+          <v-card-title class="pl-0">Orders</v-card-title>
+        </v-col>
+        <v-col md="3" sm="4" xs="12">
+          <v-text-field
+            autofocus
+            v-model="search"
+            outlined
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+            dense
+          ></v-text-field>
+        </v-col>
+        <v-col md="3" sm="4" xs="12" class="text-right"> </v-col>
+      </v-row>
+      <v-card-text>
         <v-data-table
           :headers="headers"
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="id"
-          class="elevation-1"
+          sort-by="created"
+          :sort-desc="true"
+          class="elevation-0"
           :loading="loading"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
-            <v-btn @click="navToOrderDetail(item.id)" icon>
-              <v-icon small color="grey">mdi-folder-outline</v-icon>
+            <v-btn @click="navToOrderDetail(item.id)" icon class="float-right">
+              <v-icon>mdi-folder-edit</v-icon>
             </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
-  </div>
+  </v-container>
 </template>
 
 <script>
@@ -69,12 +75,10 @@ export default {
     return {
       headers: [
         { text: "Created", value: "created" },
-        { text: "Reference#", value: "reference" },
+        { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "user", value: "user" },
-        { text: "phonePrimary", value: "phonePrimary" },
-        { text: "address", value: "address" },
-        { text: "city", value: "city" },
+        { text: "Reference#", value: "reference" },
+        { text: "Created By", value: "" },
         { text: "", value: "action" }
       ],
       orders: [],
