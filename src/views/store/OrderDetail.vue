@@ -424,7 +424,6 @@ export default {
     background: transparent;
   }
 }*/
-
 .add-measurements {
   position: sticky;
   bottom: 29px;
