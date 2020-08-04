@@ -23,10 +23,10 @@
               }}</v-card-title>
               <div class="oh-auto mh-100 pa-4">
                 <v-text-field
+                  autofocus
                   v-model="field.name"
                   label="Field Name"
                   color="primary"
-									autofocus
                 ></v-text-field>
                 <v-select
                   v-model="field.inputType"
