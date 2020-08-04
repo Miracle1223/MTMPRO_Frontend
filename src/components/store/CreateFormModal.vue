@@ -26,11 +26,9 @@
             <v-card
               class="pa-8"
               @click="garmentTypeId = gt.id"
-              :class="
-                gt.id === garmentTypeId
-                  ? 'white--text card-selected'
-                  : 'black--text'
-              "
+              :class="[
+                gt.id === garmentTypeId ? 'card-selected' : 'black--text'
+              ]"
             >
               <v-img
                 contain
@@ -52,7 +50,12 @@
             </div>
           </v-col>
         </v-row>
+        <div class="mt-2 mb-2">
+          *Two and three piece suit forms are automatically created based on
+          your coat, pant, and vest forms.
+        </div>
       </v-card-text>
+
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn text @click="reset" class="px-12">
@@ -181,4 +184,13 @@ export default {
   }
 };
 </script>
-<style lang="scss"></style>
+<style lang="scss" scoped>
+.card-selected {
+  background: #eff5ff !important;
+  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 1px 5px 0 rgba(0, 0, 0, 0.12), inset 0px 0px 0px 2px var(--v-primary-base) !important;
+}
+.v-card--link:focus:before {
+  opacity: 0 !important;
+}
+</style>
