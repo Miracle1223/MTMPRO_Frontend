@@ -1,10 +1,11 @@
 <template>
   <v-app>
     <template v-if="!$auth.authLoading">
-      <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
-        <v-list dense>
-          <v-list-item-group>
-            <template v-if="$auth.isGlobalAdmin">
+      <!--Global Nav Drawer-->
+      <template v-if="$auth.isGlobalAdmin">
+        <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
+          <v-list dense>
+            <v-list-item-group>
               <v-list-item :ripple="false" disabled>
                 <v-list-item-content>
                   <v-list-item-title class="text-uppercase"
@@ -18,51 +19,56 @@
                   <v-list-item-icon>
                     <v-icon>{{ link.icon }}</v-icon>
                   </v-list-item-icon>
-
                   <v-list-item-content>
                     <v-list-item-title>{{ link.title }}</v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
               </template>
-            </template>
+            </v-list-item-group>
+          </v-list>
+        </v-navigation-drawer>
+      </template>
 
-            <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
-              <template v-if="$auth.isGlobalAdmin">
-                <v-list-item :ripple="false" disabled>
-                  <v-list-item-content>
-                    <v-list-item-title class="text-uppercase"
-                      >Store</v-list-item-title
-                    >
-                  </v-list-item-content>
-                </v-list-item>
-                <v-divider></v-divider>
-              </template>
-              <template v-for="link in storeLinks">
-                <v-list-item
-                  :key="'store-' + link.title"
-                  :to="link.path"
-                  link
-                  :disabled="storeId === null"
-                >
-                  <v-list-item-icon>
-                    <v-icon :disabled="storeId === null">{{
-                      link.icon
-                    }}</v-icon>
-                  </v-list-item-icon>
+      <!--Store Responesive Nav-->
 
-                  <v-list-item-content>
-                    <v-list-item-title>{{ link.title }}</v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
+      <template v-if="!$auth.authLoading">
+        <v-navigation-drawer
+          app
+          v-if="$auth.isAuthenticated"
+          v-model="drawer"
+          absolute
+          temporary
+        >
+          <v-list dense>
+            <v-list-item-group color="primary">
+              <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+                <template v-for="link in storeLinks">
+                  <v-list-item
+                    :key="'store-' + link.title"
+                    :to="link.path"
+                    link
+                    :disabled="storeId === null"
+                  >
+                    <v-list-item-icon>
+                      <v-icon color="primary" :disabled="storeId === null">{{
+                        link.icon
+                      }}</v-icon>
+                    </v-list-item-icon>
+
+                    <v-list-item-content>
+                      <v-list-item-title>{{ link.title }}</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </template>
               </template>
-            </template>
-          </v-list-item-group>
-        </v-list>
-      </v-navigation-drawer>
+            </v-list-item-group>
+          </v-list>
+        </v-navigation-drawer>
+      </template>
 
       <!--Header Bar-->
-      <v-app-bar app color="secondary" dark clipped-left>
-        <v-btn icon class="mr-2">
+      <v-app-bar app color="secondary" dark>
+        <v-btn icon class="mr-2" @click.stop="drawer = !drawer">
           <v-icon>mdi-menu</v-icon>
         </v-btn>
         <v-img
@@ -71,8 +77,31 @@
           max-width="220px"
           contain
           transition="scale-transition"
+          class="mr-12"
         ></v-img>
+
+        <!--Store Menu-->
+        <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+          <v-toolbar-items>
+            <template v-for="link in storeLinks">
+              <v-btn
+                large
+                text
+                depressed
+                class="primary-menu"
+                :key="'store-' + link.title"
+                :to="link.path"
+                :disabled="storeId === null"
+              >
+                <!--<v-icon :disabled="storeId === null">{{ link.icon }}</v-icon>-->
+                {{ link.title }}
+              </v-btn>
+            </template>
+          </v-toolbar-items>
+        </template>
+
         <v-spacer></v-spacer>
+
         <v-menu left bottom offset-y v-if="$auth.isAuthenticated">
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon v-bind="attrs" v-on="on">
@@ -98,12 +127,13 @@
           <v-overlay
             v-show="$store.getters.isLoading"
             absolute
-            color="white"
+            color="grey lighten-4"
             opacity="1"
+            style="z-index:0;"
           >
             <v-progress-circular
               indeterminate
-              size="64"
+              size="90"
               color="primary"
             ></v-progress-circular>
           </v-overlay>
@@ -111,8 +141,18 @@
       </v-content>
     </template>
     <template v-else>
-      <v-overlay color="primary" opacity="1">
-        <v-progress-circular indeterminate size="64"></v-progress-circular>
+      <v-overlay
+        v-show="$store.getters.isLoading"
+        absolute
+        color="grey lighten-4"
+        opacity="1"
+        style="z-index:0;"
+      >
+        <v-progress-circular
+          indeterminate
+          size="90"
+          color="primary"
+        ></v-progress-circular>
       </v-overlay>
     </template>
 
@@ -240,5 +280,19 @@ export default Vue.extend({
 .v-item--active .v-list-item__title,
 .v-item--active .v-list-item__icon i {
   color: var(--v-primary-base) !important;
+}
+.primary-menu {
+  text-transform: none;
+  font-size: 0.95rem !important;
+  font-weight: 300;
+  letter-spacing: 0.08rem !important;
+  padding: 0 24px !important;
+}
+
+.theme--dark.v-btn--active:before,
+.theme--dark.v-btn--active:hover:before,
+.theme--dark.v-btn:focus:before {
+  opacity: 0.4 !important;
+  background-color: black !important;
 }
 </style>
