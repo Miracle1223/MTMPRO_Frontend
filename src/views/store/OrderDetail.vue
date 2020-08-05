@@ -41,6 +41,9 @@
           <v-icon dark class="mr-2">mdi-human-male-height</v-icon>
           <span class="d-none d-sm-block">Add Measurements</span>
         </v-btn>
+        <v-btn large text class="align-self-end mb-3 ml-4 error--text">
+          <span class="d-none d-sm-block">Delete Order</span>
+        </v-btn>
       </v-list-item>
     </v-card>
     <div class="card-container my-5">
