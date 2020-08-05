@@ -2,9 +2,10 @@
   <div>
     <v-divider></v-divider>
     <v-card flat>
-      <v-card-title>
+      <v-card-title class="pb-0">
         <v-spacer />
         <v-btn
+          large
           :loading="isloadingCO"
           color="primary"
           id="add-orders-button"
@@ -19,7 +20,8 @@
           :headers="headers"
           :items="items"
           :items-per-page="5"
-          sort-by="id"
+          sort-by="created"
+          :sort-desc="true"
           :loading="false"
           no-data-text="No Data"
         >

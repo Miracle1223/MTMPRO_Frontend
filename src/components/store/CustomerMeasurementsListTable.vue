@@ -2,12 +2,13 @@
   <div>
     <v-divider></v-divider>
     <v-card flat>
-      <v-card-title>
+      <v-card-title class="pb-0">
         <v-spacer />
         <v-btn
           @click="$refs.addOrderMeasurements.open()"
           color="primary"
           id="add-measurements-button"
+          large
         >
           <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add
           Measurements

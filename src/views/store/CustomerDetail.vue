@@ -36,11 +36,12 @@
           <v-divider></v-divider>
 
           <v-card flat class="mx-2">
-            <v-card-title>
+            <v-card-title class="pb-1">
               <v-spacer />
               <v-btn
                 color="primary"
                 @click="$refs.customerModal.open(customer)"
+                large
               >
                 <v-icon size="22" dark class="mr-2">mdi-pencil</v-icon>Edit
                 Customer
