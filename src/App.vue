@@ -92,7 +92,7 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-content class="grey lighten-4">
+      <v-main class="grey lighten-4">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay
@@ -108,7 +108,7 @@
             ></v-progress-circular>
           </v-overlay>
         </v-container>
-      </v-content>
+      </v-main>
     </template>
     <template v-else>
       <v-overlay color="primary" opacity="1">

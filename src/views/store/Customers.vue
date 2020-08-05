@@ -38,7 +38,7 @@
         :items="filteredCustomers"
         :items-per-page="15"
         sort-by="id"
-        :loading="loading"
+        :loading="false"
         no-data-text="No Data"
       >
         <!-- :search="search" -->
