@@ -5,11 +5,10 @@
       persistent
       :activator="activator"
       content-class="modal-editDesign"
-      fullscreen
-      hide-overlay
+      max-width="1185"
     >
       <v-card class="rounded-0">
-        <v-toolbar color="secondary">
+        <v-toolbar color="secondary" class="elevation-2">
           <v-toolbar-title class="white--text">Edit Design</v-toolbar-title>
           <v-spacer></v-spacer>
           <v-btn
@@ -28,20 +27,19 @@
               :key="index"
             >
               <!--Sticky Headings-->
-              <div class="stickyHeader elevation-2">
+              <div class="stickyHeader pl-7">
                 {{ cf.header }}
               </div>
               <v-list-item-group color="primary">
                 <v-list-item
+                  class="px-7"
                   :class="{ 'list-active': cfsubitem.tid === item }"
                   @click="selectedItem(cfsubitem)"
                   v-for="(cfsubitem, i) in cf.form"
                   :key="i"
                 >
                   <v-list-item-content>
-                    <v-list-item-title
-                      class="d-flex justify-space-between pl-2"
-                    >
+                    <v-list-item-title class="d-flex justify-space-between">
                       <span
                         class="d-block text-capitalize"
                         :class="[
@@ -504,7 +502,7 @@ export default {
   z-index: 2;
 }
 .container-left {
-  height: calc(100vh - 64px);
+  height: calc(100vh - 150px);
   background: #fff;
   border-right: 1px solid #d0d0d0;
   overflow-y: scroll;
@@ -512,7 +510,7 @@ export default {
   flex-direction: column;
 }
 .container-right {
-  height: calc(100vh - 64px);
+  height: auto;
   /*background: #f3f3f3;*/
 }
 .floating-btn {
@@ -536,24 +534,25 @@ export default {
   border-bottom: none;
 }
 .stickyHeader {
-  /*border-top: #e8e8e8 solid 1px;*/
+  border-top: #e8e8e8 solid 1px;
+  border-bottom: #e8e8e8 solid 1px;
   position: -webkit-sticky;
   position: sticky;
   background: #f8f8f8;
   z-index: 1;
   top: 0;
-  padding: 12px 0 10px 15px;
-  text-transform: capitalize;
-  -webkit-box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.3);
-  -moz-box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.3);
-  box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.3);
-  letter-spacing: 1px;
+  padding: 30px 0 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.07rem;
   color: #333;
-  font-weight: 500;
-  font-size: 1.1rem;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: #636363;
 }
-.stickyHeader span {
-  font-size: 12px;
-  font-weight: 300;
+.v-list-item__title > span {
+  font-size: 0.9rem;
+}
+.v-list-item__title {
+  overflow: visible !important;
 }
 </style>
