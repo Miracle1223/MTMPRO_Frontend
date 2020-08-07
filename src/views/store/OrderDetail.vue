@@ -8,6 +8,7 @@
               text
               class="btn-link primary--text"
               :to="'../customers/' + customer.id"
+              :ripple="false"
               >{{ customer | name }}</v-btn
             >
           </div>
