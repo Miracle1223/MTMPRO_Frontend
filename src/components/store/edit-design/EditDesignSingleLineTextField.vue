@@ -1,6 +1,6 @@
 <template>
   <v-col class="px-5">
-    <v-card class="pa-5">
+    <v-card flat outlined class="pa-5">
       <v-text-field
         autofocus
         v-model="singleLine"

@@ -1,6 +1,6 @@
 <template>
   <v-col class="px-5">
-    <v-card class="py-1 px-5">
+    <v-card class="py-1 px-5" flat outlined>
       <v-switch
         v-model="switchToggle"
         color="blue darken-4"
