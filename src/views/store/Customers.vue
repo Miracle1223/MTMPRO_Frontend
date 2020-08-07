@@ -1,21 +1,19 @@
 <template>
   <v-container>
-    <v-card width="100%">
+    <v-card outlined flat>
       <v-row class="align-center px-5">
         <v-col md="6" sm="4" xs="12">
           <v-card-title class="pl-0">Customers</v-card-title>
         </v-col>
         <v-col md="3" sm="4" xs="12">
-          <div>
-            <v-text-field
-              v-model="search"
-              outlined
-              label="Search"
-              hide-details
-              prepend-inner-icon="mdi-magnify"
-              dense
-            ></v-text-field>
-          </div>
+          <v-text-field
+            autofocus
+            v-model="search"
+            outlined
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+            dense
+          ></v-text-field>
         </v-col>
         <v-col md="3" sm="4" xs="12" class="text-right">
           <v-btn
@@ -32,27 +30,53 @@
 
       <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
       <!-- @customerSaved="updateCustomer" -->
-
-      <v-data-table
-        :headers="headers"
-        :items="filteredCustomers"
-        :items-per-page="15"
-        sort-by="id"
-        :loading="false"
-        no-data-text="No Data"
-      >
-        <!-- :search="search" -->
-        <template v-slot:item.userName="{ item }">
-          <span>{{ item.firstName }} &nbsp;</span>
-          <span v-if="item.middle">{{ item.middle }}&nbsp;</span>
-          <span v-if="item.lastName">{{ item.lastName }}</span>
-        </template>
-        <template v-slot:item.action="{ item }">
-          <v-btn icon :to="'/customers/' + item.id" class="float-right">
-            <v-icon>mdi-account-arrow-right</v-icon>
-          </v-btn>
-        </template>
-      </v-data-table>
+      <v-card-text>
+        <v-data-table
+          :headers="headers"
+          :items="filteredCustomers"
+          :items-per-page="15"
+          sort-by="id"
+          :loading="false"
+          no-data-text="No Data"
+        >
+          <!-- :search="search" -->
+          <template v-slot:item.userName="{ item }">
+            <v-btn
+              text
+              class="primary--text btn-link"
+              :to="'/customers/' + item.id"
+            >
+              <span style="padding-right: 3px;">{{ item.firstName }}</span>
+              <span v-if="item.middleName"
+                >{{ item.middleName }} &nbsp; &nbsp;</span
+              >
+              <span v-if="item.lastName">{{ item.lastName }}</span>
+            </v-btn>
+          </template>
+          <template v-slot:item.userEmail="{ item }">
+            <v-btn
+              text
+              class="primary--text btn-link"
+              :href="'mailto:' + item.email"
+            >
+              <div>
+                <span style="margin-right: 3px;">{{ item.email }}</span>
+              </div>
+            </v-btn>
+          </template>
+          <template v-slot:item.userPhone="{ item }">
+            <span>{{ item.phonePrimary }} &nbsp; &nbsp;</span>
+            <span v-if="item.middleName" class="phone-type"
+              >({{ item.phonePrimaryType }})</span
+            >
+          </template>
+          <template v-slot:item.action="{ item }">
+            <v-btn icon :to="'/customers/' + item.id" class="float-right">
+              <v-icon>mdi-account-arrow-right</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
     </v-card>
   </v-container>
 </template>
@@ -86,9 +110,9 @@ export default {
       customers: [],
       search: "",
       headers: [
-        { text: "User Name", value: "userName" },
-        { text: "Email", value: "email" },
-        { text: "Number", value: "phonePrimary" },
+        { text: "Name", value: "userName" },
+        { text: "Email", value: "userEmail" },
+        { text: "Primary Number", value: "userPhone" },
         { text: "", value: "action" }
       ]
     };
@@ -127,7 +151,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
-tbody td:first-child {
-  font-weight: 600;
+tbody::v-deep tr td:first-child {
+  background: blue;
+  font-weight: 600 !important;
+}
+.phone-type {
+  text-transform: lowercase;
 }
 </style>

@@ -2,9 +2,10 @@
   <div>
     <v-divider></v-divider>
     <v-card flat>
-      <v-card-title>
+      <v-card-title class="pb-0">
         <v-spacer />
         <v-btn
+          large
           :loading="isloadingCO"
           color="primary"
           id="add-orders-button"
@@ -16,12 +17,12 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
-          v-if="!refreshTable"
           outline
           :headers="headers"
           :items="items"
           :items-per-page="5"
-          sort-by="id"
+          sort-by="created"
+          :sort-desc="true"
           :loading="false"
           no-data-text="No Data"
         >
@@ -30,33 +31,15 @@
               <v-icon>mdi-folder-edit</v-icon>
             </v-btn>
           </template>
-          <!-- <template v-slot:item.delete="{ item }">
-            <v-btn
-              :disabled="!!item.garments"
-              class="float-right"
-              color="red"
-              icon
-              @click="$refs.removeModal.open(), (itemIdtoRem = item.id)"
-            >
-              <v-icon>mdi-delete</v-icon>
-            </v-btn>
-          </template> -->
         </v-data-table>
       </v-card-text>
     </v-card>
-    <!-- MODALS -->
-    <remove-prompt-modal
-      :isLoading="isloadingRemItem"
-      @remove="removeItem()"
-      ref="removeModal"
-    />
   </div>
 </template>
 
 <script>
 import { filters } from "../../utils/utils";
 import { mapActions, mapGetters } from "vuex";
-import RemovePromptModal from "@/components/store/RemovePromptModal";
 export default {
   name: "CustomerOrderListTable",
   props: {
@@ -64,9 +47,6 @@ export default {
       type: Object,
       default: () => {}
     }
-  },
-  components: {
-    RemovePromptModal
   },
   data() {
     return {
@@ -79,10 +59,7 @@ export default {
         { text: "", value: "action" },
         { text: "", value: "delete" }
       ],
-      isloadingCO: false,
-      isloadingRemItem: false,
-      itemIdtoRem: null,
-      refreshTable: false
+      isloadingCO: false
     };
   },
   computed: {
@@ -132,37 +109,6 @@ export default {
     },
     navToOrderDetail(id) {
       this.$router.push(`/orders/${id}`);
-    },
-    async removeItem() {
-      const vm = this;
-      if (!vm.itemIdtoRem) {
-        return;
-      }
-      const itemIndex = vm.items.findIndex(el => el.id === vm.itemIdtoRem);
-      vm.isloadingRemItem = true;
-      try {
-        const resp = await vm.$http.delete(`/orders/${vm.itemIdtoRem}`);
-        const obj = {
-          message: `${resp.data}`,
-          color: "success"
-        };
-        vm.$root.openSnackbar(obj);
-        vm.items.splice(itemIndex, 1);
-        vm.refreshTable = true;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        vm.isloadingRemItem = false;
-        vm.$refs.removeModal.cancel();
-        vm.itemIdtoRem = null;
-        setTimeout(() => {
-          vm.refreshTable = false;
-        }, 0);
-      }
     }
   }
 };

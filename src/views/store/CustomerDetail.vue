@@ -1,10 +1,10 @@
 <template>
   <v-container>
-    <v-card outlined class="elevation-0">
+    <v-card outlined flat>
       <!--Heading-->
-      <v-card-title class="text-h4 pl-7 pt-5 pb-8">
+      <v-card-title class="text-h4 pl-7 pt-5 pb-6">
         <!--
-				<v-icon size="42" color="grey" class="mr-3">
+				<v-icon size="42" dark class="mr-3 grey--text">
 					mdi-account-box-outline
 				</v-icon>
 -->
@@ -21,26 +21,27 @@
 
       <v-tabs>
         <v-tab class="px-7 tab-format">
-          <v-icon left>mdi-account</v-icon>
+          <!--          <v-icon left>mdi-account</v-icon>-->
           Customer Details
         </v-tab>
         <v-tab class="px-7 tab-format">
-          <v-icon left>mdi-pencil-ruler</v-icon>
+          <!--          <v-icon left>mdi-pencil-ruler</v-icon>-->
           Measurements
         </v-tab>
         <v-tab class="px-7 tab-format">
-          <v-icon left>mdi-folder-open</v-icon>
+          <!--          <v-icon left>mdi-folder-open</v-icon>-->
           Orders
         </v-tab>
         <v-tab-item>
           <v-divider></v-divider>
 
           <v-card flat class="mx-2">
-            <v-card-title>
+            <v-card-title class="pb-1">
               <v-spacer />
               <v-btn
                 color="primary"
                 @click="$refs.customerModal.open(customer)"
+                large
               >
                 <v-icon size="22" dark class="mr-2">mdi-pencil</v-icon>Edit
                 Customer
@@ -49,14 +50,14 @@
 
             <v-card-text class="px-5">
               <v-row>
-                <v-col md="6" sm="12" xs="12">
+                <v-col md="6" sm="12" xs="12" class="col-xs-12">
                   <v-expansion-panels accordion focusable>
                     <v-expansion-panel>
                       <v-expansion-panel-header
                         >Basic Info</v-expansion-panel-header
                       >
-                      <v-expansion-panel-content class="mt-3">
-                        <v-row dense>
+                      <v-expansion-panel-content>
+                        <v-row dense class="mt-3">
                           <v-col cols="5">
                             <b>Title</b>
                           </v-col>
@@ -89,8 +90,8 @@
                       <v-expansion-panel-header
                         >Contact Info</v-expansion-panel-header
                       >
-                      <v-expansion-panel-content class="mt-3">
-                        <v-row dense>
+                      <v-expansion-panel-content>
+                        <v-row dense class="mt-3">
                           <v-col cols="5">
                             <b>Primary Phone</b>
                           </v-col>
@@ -147,8 +148,8 @@
                       <v-expansion-panel-header
                         >Address</v-expansion-panel-header
                       >
-                      <v-expansion-panel-content class="mt-3">
-                        <v-row dense>
+                      <v-expansion-panel-content>
+                        <v-row dense class="mt-3">
                           <v-col cols="5">
                             <b>Street</b>
                           </v-col>
@@ -198,10 +199,10 @@
                 </v-col>
                 <!--Second Column-->
                 <v-col md="6" sm="12" xs="12">
-                  <v-card>
-                    <v-card-text>
-                      <b>Notes</b>
-                      <p v-html="customer.notes"></p> </v-card-text
+                  <v-card outlined class="elevation-0">
+                    <div class="v-expansion-panel-header">Notes</div>
+                    <v-card-text class="px-6"
+                      ><p v-html="customer.notes"></p> </v-card-text
                   ></v-card>
                 </v-col>
               </v-row>
@@ -215,13 +216,13 @@
         </v-tab-item>
 
         <!--Measurements-->
-        <v-tab-item>
+        <v-tab-item class="mb-5">
           <CustomerMeasurementsListTable
             @updateOngoingCustomer="getCustomer()"
             :garmentTypes="garmentTypes"
           />
         </v-tab-item>
-        <v-tab-item>
+        <v-tab-item class="mb-1">
           <CustomerOrdersListTable :customer="customer" />
 
           <remove-prompt-modal
@@ -364,5 +365,10 @@ export default {
   font-size: 0.95rem;
   text-transform: none;
   font-weight: 400;
+}
+
+.v-expansion-panel:before {
+  -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1);
 }
 </style>

@@ -1,7 +1,16 @@
 <template>
   <v-app>
     <template v-if="!$auth.authLoading">
-      <v-navigation-drawer app clipped v-if="$auth.isAuthenticated">
+      <v-navigation-drawer
+        v-model="drawer"
+        app
+        clipped
+        v-if="
+          $auth.isAuthenticated &&
+            ($auth.isGlobalAdmin ||
+              ($auth.isStoreAdmin && $vuetify.breakpoint.width <= 800))
+        "
+      >
         <v-list dense>
           <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
@@ -28,7 +37,17 @@
 
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
               <template v-if="$auth.isGlobalAdmin">
-                <v-list-item :ripple="false" disabled>
+                <v-list-item
+                  :class="[
+                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
+                    {
+                      'navigation-drawer-store-menu-store-admin':
+                        $auth.isStoreAdmin
+                    }
+                  ]"
+                  :ripple="false"
+                  disabled
+                >
                   <v-list-item-content>
                     <v-list-item-title class="text-uppercase"
                       >Store</v-list-item-title
@@ -43,6 +62,13 @@
                   :to="link.path"
                   link
                   :disabled="storeId === null"
+                  :class="[
+                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
+                    {
+                      'navigation-drawer-store-menu-store-admin':
+                        $auth.isStoreAdmin
+                    }
+                  ]"
                 >
                   <v-list-item-icon>
                     <v-icon :disabled="storeId === null">{{
@@ -59,20 +85,57 @@
           </v-list-item-group>
         </v-list>
       </v-navigation-drawer>
+      <!-- for store admin -->
 
       <!--Header Bar-->
       <v-app-bar app color="secondary" dark clipped-left>
-        <v-btn icon class="mr-2">
+        <v-btn
+          v-if="$route.path !== '/'"
+          @click.stop="drawer = !drawer"
+          icon
+          :class="[
+            'mr-2',
+            { 'app-bar-hamburger': $auth.isGlobalAdmin },
+            { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin }
+          ]"
+        >
           <v-icon>mdi-menu</v-icon>
         </v-btn>
         <v-img
           src="./assets/imgs/logo_wt.png"
           max-height="48px"
           max-width="220px"
+          class="shrink mr-4"
           contain
           transition="scale-transition"
         ></v-img>
+
+        <!--Store Menu-->
+        <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+          <v-toolbar-items
+            :class="[
+              { 'app-bar-store-menu': $auth.isGlobalAdmin },
+              { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin }
+            ]"
+          >
+            <template v-for="link in storeLinks">
+              <v-btn
+                large
+                text
+                depressed
+                class="primary-menu"
+                :key="'store-' + link.title"
+                :to="link.path"
+                :disabled="storeId === null"
+              >
+                <!--<v-icon :disabled="storeId === null">{{ link.icon }}</v-icon>-->
+                {{ link.title }}
+              </v-btn>
+            </template>
+          </v-toolbar-items>
+        </template>
         <v-spacer></v-spacer>
+
         <v-menu left bottom offset-y v-if="$auth.isAuthenticated">
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon v-bind="attrs" v-on="on">
@@ -92,7 +155,7 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-main class="grey lighten-4">
+      <v-content class="grey lighten-4">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay
@@ -108,7 +171,7 @@
             ></v-progress-circular>
           </v-overlay>
         </v-container>
-      </v-main>
+      </v-content>
     </template>
     <template v-else>
       <v-overlay color="primary" opacity="1">
@@ -141,14 +204,12 @@ import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 export default Vue.extend({
   name: "App",
-
   data: () => ({
     snackbarVisible: false,
     timeout: null,
     snackbarColor: null,
     snackbarMessage: null,
     snackbarCloseButton: false,
-
     globalLinks: [
       {
         title: "Dashboard",
@@ -171,7 +232,6 @@ export default Vue.extend({
         icon: "mdi-tshirt-crew"
       }
     ],
-
     storeLinks: [
       {
         title: "Dashboard",
@@ -193,7 +253,8 @@ export default Vue.extend({
         path: "/manage-forms",
         icon: "mdi-file-document-edit-outline"
       }
-    ]
+    ],
+    drawer: true
   }),
   created() {
     this.resetSnackbar();
@@ -240,5 +301,46 @@ export default Vue.extend({
 .v-item--active .v-list-item__title,
 .v-item--active .v-list-item__icon i {
   color: var(--v-primary-base) !important;
+}
+.app-bar-store-menu {
+  display: flex;
+}
+.app-bar-store-menu-store-admin {
+  display: flex;
+}
+.app-bar-hamburger {
+  display: none;
+}
+// for store admin
+.app-bar-hamburger-store-admin {
+  display: none;
+}
+.navigation-drawer-store-menu {
+  display: none;
+}
+.navigation-drawer-store-menu-store-admin {
+  display: none;
+}
+@media only screen and (max-width: 1263px) {
+  .app-bar-hamburger {
+    display: block;
+  }
+}
+@media only screen and (max-width: 800px) {
+  .app-bar-store-menu {
+    display: none;
+  }
+  .app-bar-store-menu-store-admin {
+    display: none;
+  }
+  .navigation-drawer-store-menu {
+    display: flex;
+  }
+  .navigation-drawer-store-menu-store-admin {
+    display: flex;
+  }
+  .app-bar-hamburger-store-admin {
+    display: block;
+  }
 }
 </style>
