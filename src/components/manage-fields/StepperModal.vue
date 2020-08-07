@@ -7,7 +7,7 @@
       :content-class="contentClass"
       :activator="activator"
     >
-      <v-card style="mh-100 oh-hidden">
+      <v-card class="mh-100 oh-hidden">
         <!-- Top -->
         <stepper-modal-top
           :steps="steps"
