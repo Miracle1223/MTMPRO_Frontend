@@ -45,12 +45,9 @@
               text
               class="primary--text btn-link"
               :to="'/customers/' + item.id"
+              :ripple="false"
             >
-              <span style="padding-right: 3px;">{{ item.firstName }}</span>
-              <span v-if="item.middleName"
-                >{{ item.middleName }} &nbsp; &nbsp;</span
-              >
-              <span v-if="item.lastName">{{ item.lastName }}</span>
+              {{ item | name }}
             </v-btn>
           </template>
           <template v-slot:item.userEmail="{ item }">
@@ -58,6 +55,7 @@
               text
               class="primary--text btn-link"
               :href="'mailto:' + item.email"
+              :ripple="false"
             >
               <div>
                 <span style="margin-right: 3px;">{{ item.email }}</span>

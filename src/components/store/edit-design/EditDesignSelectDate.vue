@@ -1,6 +1,6 @@
 <template>
   <v-col class="px-5">
-    <v-card class="pa-5">
+    <v-card class="pa-5" flat outlined>
       <v-menu
         ref="menu"
         v-model="menu"

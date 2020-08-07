@@ -1,6 +1,6 @@
 <template>
   <v-col class="px-5">
-    <v-card>
+    <v-card outlined flat>
       <v-list flat class="py-0">
         <v-list-item-group v-model="settings" :multiple="false">
           <v-list-item v-for="(op, index) in item.options" :key="index">
