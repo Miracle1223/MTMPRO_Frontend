@@ -15,9 +15,14 @@
           <div class="overline pa-0 align-self-center">
             {{ garment.form.manufacturer.name }}
           </div>
-          <v-menu offset-y>
+          <v-menu offset-x transition="slide-x-transition">
             <template v-slot:activator="{ on, attrs }">
-              <v-icon v-bind="attrs" v-on="on" color="black" class="mt-1 mr-n1"
+              <v-icon
+                v-bind="attrs"
+                v-on="on"
+                color="black"
+                class="mt-1 mr-n1"
+                style="width: 28px"
                 >mdi-dots-vertical</v-icon
               >
             </template>
@@ -26,7 +31,7 @@
                 <v-list-item-title>view report</v-list-item-title>
               </v-list-item>-->
               <v-list-item @click="$refs.removeModal.open()">
-                <v-list-item-title class="error-text"
+                <v-list-item-title class="error--text"
                   >Delete Garment</v-list-item-title
                 >
               </v-list-item>
@@ -98,6 +103,8 @@
                     ? '#AB3636'
                     : garment.garmentStatus === 'locked'
                     ? ''
+                    : garment.statusMeasurement === 'MODIFIED'
+                    ? '#338a6e'
                     : '#65BDA1'
                 "
                 :class="[
