@@ -1,93 +1,90 @@
 <template>
-  <v-row justify="center">
-    <v-dialog
-      v-model="isOpen"
-      persistent
-      :activator="activator"
-      content-class="modal-editMeasurement"
-      fullscreen
-      hide-overlay
-    >
-      <v-card class="rounded-0">
-        <v-toolbar>
-          <v-toolbar-title>Edit Measurements</v-toolbar-title>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            class="white--text"
-            :loading="loading"
-            @click="handleDone()"
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    content-class="modal-editDesign"
+    max-width="1185"
+    class="mobile-expand"
+  >
+    <v-card class="rounded-0">
+      <v-toolbar color="secondary" class="elevation-2">
+        <v-toolbar-title class="white--text">Edit Measurements</v-toolbar-title>
+        <v-spacer></v-spacer>
+        <v-btn color="white" :loading="handleDoneLoading" @click="handleDone()"
+          >Save and Close</v-btn
+        >
+      </v-toolbar>
+      <v-row no-gutters>
+        <!--Left Container-->
+        <v-col class="container-left">
+          <v-list
+            class="py-0"
+            flat
+            v-for="(cf, index) in childFields"
+            :key="index"
           >
-            Save and Close
-          </v-btn>
-        </v-toolbar>
-        <v-row no-gutters>
-          <v-col class="container-left">
-            <v-list
-              class="py-0"
-              flat
-              v-for="(cf, index) in childFields"
-              :key="index"
+            <!--Sticky Header-->
+            <div class="stickyHeader pl-7">
+              {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
+            </div>
+            <v-list-item
+              class="px-7"
+              :class="[
+                cfsubitem.tid === item
+                  ? 'v-list-item--active active-form-item'
+                  : ''
+              ]"
+              @click="selectedItem(cfsubitem)"
+              v-for="(cfsubitem, i) in cf.form"
+              :key="i"
+              :id="'phil-id-' + i"
             >
-              <!--Sticky Header-->
-              <div class="stickyHeader text-h5">
-                {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
-              </div>
-              <v-list-item-group color="primary">
-                <v-list-item
-                  :class="{ 'list-active': cfsubitem.tid === item }"
-                  @click="selectedItem(cfsubitem)"
-                  v-for="(cfsubitem, i) in cf.form"
-                  :key="i"
-                >
-                  <v-list-item-content>
-                    <v-list-item-title class="d-flex justify-space-between">
-                      <span
-                        class="d-block text-capitalize"
-                        :class="{ 'list--item-white': cfsubitem.tid === item }"
-                        >{{ cfsubitem.name }}</span
-                      >
-                      <span
-                        class="d-block"
-                        :class="{ 'list--item-white': cfsubitem.tid === item }"
-                        >{{ cfsubitem | isSelected }}</span
-                      >
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-              </v-list-item-group>
-            </v-list>
-          </v-col>
-          <v-col class="container-right grey lighten-4">
-            <div v-if="selectedChildElement">
-              <!--Item Heading-->
-              <div class="pl-5 pt-5 pb-0 text-capitalize text-h6">
-                {{ selectedChildElement.name }}
-              </div>
-              <component
-                v-if="showComponent"
-                :is="isComponent"
-                :item="selectedChildElement"
-                @update="updateItem"
-              />
+              <!-- Added phil-id-i right here-->
+              <v-list-item-content>
+                <v-list-item-title class="d-flex justify-space-between">
+                  <span class="d-block text-capitalize">{{
+                    cfsubitem.name
+                  }}</span>
+                  <span class="d-block">{{ cfsubitem | isSelected }}</span>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </v-col>
+        <v-col class="container-right grey lighten-4">
+          <div v-if="selectedChildElement">
+            <!--Field Headings-->
+            <div
+              class="pl-6 pt-7 pb-2 text-capitalize text-h5 grey--text text--darken-4"
+            >
+              {{ selectedChildElement.name }}
             </div>
-            <div v-else>Please select an item</div>
-            <div class="floating-btn">
-              <v-btn large fab @click="previousItem()">
-                <v-icon size="35">mdi-chevron-left</v-icon>
-              </v-btn>
-              <v-btn large class="ml-12" fab @click="nextItem()">
-                <v-icon size="35">mdi-chevron-right</v-icon>
-              </v-btn>
-            </div>
-          </v-col>
-        </v-row>
-      </v-card>
-      <v-overlay :value="loading">
-        <v-progress-circular indeterminate size="64"></v-progress-circular>
-      </v-overlay>
-    </v-dialog>
-  </v-row>
+            <component
+              v-if="showComponent"
+              :is="isComponent"
+              :item="selectedChildElement"
+              @update="updateItem"
+            />
+          </div>
+          <div v-else>Please select an item</div>
+          <div class="floating-btn">
+            <v-btn fab large color="white" @click="previousItem()">
+              <v-icon size="35">mdi-chevron-left</v-icon>
+            </v-btn>
+            <v-btn class="ml-8" fab large color="white" @click="nextItem()">
+              <v-icon size="35">mdi-chevron-right</v-icon>
+            </v-btn>
+          </div>
+        </v-col>
+      </v-row>
+    </v-card>
+    <!--
+		<v-overlay :value="loading">
+			<v-progress-circular indeterminate size="64"></v-progress-circular>
+		</v-overlay>
+-->
+  </v-dialog>
 </template>
 
 <script>
@@ -259,52 +256,10 @@ export default {
   filters
 };
 </script>
-
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
-.v-toolbar {
-  position: relative;
-  z-index: 2;
-}
-.container-left {
-  height: calc(100vh - 64px);
-  background: #fff;
-  border-right: 1px solid #d0d0d0;
-  overflow-y: scroll;
-  display: flex;
-  flex-direction: column;
-}
-.container-right {
-  height: calc(100vh - 64px);
-  /*background: #f3f3f3;*/
-}
-.floating-btn {
-  bottom: 50px;
-  right: 30px;
-  position: absolute;
-}
-.list-active {
-  background: var(--v-primary-base) !important;
-}
-.list--item-white {
-  color: #fff;
-}
-.v-list-item {
-  border-bottom: 1px #eaeaea solid;
-}
-.stickyHeader {
-  position: -webkit-sticky;
-  position: sticky;
-  background: #f1f1f1;
-  z-index: 1;
-  top: 0;
-  padding: 8px 0 6px 15px;
-  text-transform: capitalize;
-  -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-}
 .stickyHeader span {
-  font-size: 12px;
-  font-weight: 300;
+  font-size: 0.8em;
+  margin-left: 10px;
 }
 </style>
