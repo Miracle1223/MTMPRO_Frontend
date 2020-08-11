@@ -26,7 +26,6 @@
           sort-by="created"
           :sort-desc="true"
           class="elevation-0"
-          :loading="loading"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
