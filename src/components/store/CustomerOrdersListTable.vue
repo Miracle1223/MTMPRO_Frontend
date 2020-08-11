@@ -56,8 +56,7 @@ export default {
         { text: "Created By", value: "" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
-        { text: "", value: "action" },
-        { text: "", value: "delete" }
+        { text: "", value: "action" }
       ],
       isloadingCO: false
     };
