@@ -11,7 +11,7 @@
               ($auth.isStoreAdmin && $vuetify.breakpoint.width <= 800))
         "
       >
-        <v-list dense>
+        <v-list>
           <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
               <v-list-item :ripple="false" disabled>
@@ -70,11 +70,13 @@
                     }
                   ]"
                 >
+                  <!--
                   <v-list-item-icon>
                     <v-icon :disabled="storeId === null">{{
                       link.icon
                     }}</v-icon>
                   </v-list-item-icon>
+-->
 
                   <v-list-item-content>
                     <v-list-item-title>{{ link.title }}</v-list-item-title>
@@ -113,6 +115,7 @@
         <!--Store Menu-->
         <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
           <v-toolbar-items
+            class="ml-9"
             :class="[
               { 'app-bar-store-menu': $auth.isGlobalAdmin },
               { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin }
@@ -120,10 +123,9 @@
           >
             <template v-for="link in storeLinks">
               <v-btn
-                large
                 text
                 depressed
-                class="primary-menu"
+                class="primary-menu px-5"
                 :key="'store-' + link.title"
                 :to="link.path"
                 :disabled="storeId === null"
@@ -155,27 +157,28 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-content class="grey lighten-4">
+      <v-main class="grey lighten-4">
         <v-container fluid>
           <router-view v-show="!$store.getters.isLoading"></router-view>
-          <v-overlay
-            v-show="$store.getters.isLoading"
-            absolute
-            color="white"
-            opacity="1"
-          >
+          <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
             <v-progress-circular
               indeterminate
-              size="64"
               color="primary"
+              size="70"
+              width="3"
             ></v-progress-circular>
           </v-overlay>
         </v-container>
-      </v-content>
+      </v-main>
     </template>
     <template v-else>
-      <v-overlay color="primary" opacity="1">
-        <v-progress-circular indeterminate size="64"></v-progress-circular>
+      <v-overlay color="grey lighten-4" opacity=".5">
+        <v-progress-circular
+          indeterminate
+          color="primary"
+          size="70"
+          width="3"
+        ></v-progress-circular>
       </v-overlay>
     </template>
 
@@ -254,7 +257,7 @@ export default Vue.extend({
         icon: "mdi-file-document-edit-outline"
       }
     ],
-    drawer: true
+    drawer: false
   }),
   created() {
     this.resetSnackbar();
@@ -284,7 +287,7 @@ export default Vue.extend({
     resetSnackbar() {
       this.snackbarMessage = null;
       this.snackbarColor = null;
-      this.timeout = 3000;
+      this.timeout = 4000;
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     }
@@ -302,9 +305,17 @@ export default Vue.extend({
 .v-item--active .v-list-item__icon i {
   color: var(--v-primary-base) !important;
 }
-.app-bar-store-menu {
-  display: flex;
+.v-snack::v-deep .v-snack__wrapper {
+  margin-bottom: 30px;
+  transition: all 1s ease;
 }
+.primary-menu::v-deep .v-btn__content {
+  text-transform: none;
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
+.app-bar-store-menu,
 .app-bar-store-menu-store-admin {
   display: flex;
 }
@@ -312,15 +323,18 @@ export default Vue.extend({
   display: none;
 }
 // for store admin
-.app-bar-hamburger-store-admin {
-  display: none;
-}
-.navigation-drawer-store-menu {
-  display: none;
-}
+.app-bar-hamburger-store-admin,
+.navigation-drawer-store-menu,
 .navigation-drawer-store-menu-store-admin {
   display: none;
 }
+.theme--dark.v-btn--active:before,
+.theme--dark.v-btn--active:hover:before,
+.theme--dark.v-btn:focus:before {
+  opacity: 0.4 !important;
+  background-color: black !important;
+}
+
 @media only screen and (max-width: 1263px) {
   .app-bar-hamburger {
     display: block;
