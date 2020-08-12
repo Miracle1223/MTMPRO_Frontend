@@ -445,7 +445,7 @@ export default {
           color: "success"
         };
         vm.$root.openSnackbar(obj);
-        vm.$router.push(`/customers/${vm.customer.id}`);
+        vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
