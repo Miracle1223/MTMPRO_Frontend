@@ -472,23 +472,32 @@ export default {
       if (vm.garment.status !== "DRAFT") {
         payload = payload.filter(el => el.value);
       }
-      try {
-        const resp = await vm.$http.put("/garment/assignValue", {
-          data: payload,
-          status: "DRAFT"
-        });
+      if (payload && payload.length) {
+        try {
+          const resp = await vm.$http.put("/garment/assignValue", {
+            data: payload,
+            status: "DRAFT"
+          });
+          const obj = {
+            message: "Update success",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.close();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      } else {
         const obj = {
-          message: "Update success",
-          color: "success"
+          message: "Nothing was saved, Form fields were empty!",
+          color: "blue"
         };
         vm.$root.openSnackbar(obj);
         vm.close();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
       }
       vm.handleDoneLoading = false;
     }

@@ -19,7 +19,7 @@
                   :value="item"
                   class="px-0"
                 >
-                  <template v-slot:default="{ active, toggle }">
+                  <template v-slot:default="{ active }">
                     <div class="w-100">
                       <div class="d-flex pa-5">
                         <v-list-item-content class="text-capitalize">
@@ -32,9 +32,8 @@
                         </v-list-item-content>
                         <v-list-item-action>
                           <v-checkbox
-                            v-model="active"
+                            :input-value="active"
                             color="primary"
-                            @click="toggle"
                           ></v-checkbox>
                         </v-list-item-action>
                       </div>

@@ -4,13 +4,9 @@
       <v-list flat class="py-0">
         <v-list-item-group v-model="settings" :multiple="false">
           <v-list-item v-for="(op, index) in item.options" :key="index">
-            <template v-slot:default="{ active, toggle }">
+            <template v-slot:default="{ active }">
               <v-list-item-action>
-                <v-checkbox
-                  v-model="active"
-                  color="primary"
-                  @click="toggle"
-                ></v-checkbox>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
               </v-list-item-action>
 
               <v-list-item-content>

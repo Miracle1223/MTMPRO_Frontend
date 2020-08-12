@@ -268,6 +268,7 @@ export default Vue.extend({
       this.$auth.logout({
         returnTo: window.location.origin
       });
+      localStorage.removeItem("storeIdLocal");
     },
     openSnackbar(obj) {
       const vm = this;

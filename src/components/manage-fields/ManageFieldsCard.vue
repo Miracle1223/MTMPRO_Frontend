@@ -29,7 +29,10 @@
 
               <v-icon class="mr-3" @click="editField(field)">mdi-pencil</v-icon>
 
-              <v-icon>mdi-delete</v-icon>
+              <v-icon
+                @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                >mdi-delete</v-icon
+              >
             </template>
             <template v-else>
               <div @click="toggleSelected(field)" class="pointer">
@@ -51,16 +54,23 @@
         >Create New Field</v-btn
       >
       <field-modal ref="fieldModal" @fieldCreated="addField"> </field-modal>
+      <remove-prompt-modal
+        :isLoading="loadingRemove"
+        @remove="removeField()"
+        ref="removeModal"
+      />
     </div>
   </v-card>
 </template>
 
 <script>
 import FieldModal from "./FieldModal.vue";
+import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { inputTypeMap } from "@/utils/utils";
 export default {
   components: {
-    FieldModal
+    FieldModal,
+    RemovePromptModal
   },
   props: {
     fields: {
@@ -75,7 +85,9 @@ export default {
   },
   data() {
     return {
-      managing: false
+      managing: false,
+      loadingRemove: false,
+      fieldToBeRemoved: null
     };
   },
   computed: {
@@ -102,8 +114,21 @@ export default {
     },
     addField(field) {
       const fields = [...this.fields];
+      this.$set(field, "isSelected", false);
       fields.push(field);
       this.$emit("update:fields", fields);
+    },
+    removeField() {
+      // when clicked remove --removeModal
+      this.loadingRemove = true;
+      const field = this.fieldToBeRemoved;
+      this.$emit("deletefield", field);
+      this.fieldToBeRemoved = null;
+    },
+    resetRemovePrompt() {
+      // being called via parent ( ManageTemplate.vue )
+      this.loadingRemove = false;
+      this.$refs.removeModal.cancel();
     },
     toggleSelected(field) {
       this.$emit("fieldToggled", field);

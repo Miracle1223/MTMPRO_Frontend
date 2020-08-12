@@ -144,7 +144,8 @@
                 class="w-30"
                 color="success"
                 @click="save"
-                :disabled="!isValid"
+                :loading="loading"
+                :disabled="!isValid || loading"
                 >Save</v-btn
               >
             </div>
@@ -196,7 +197,9 @@ export default {
       ],
       option: "",
 
-      editing: false
+      editing: false,
+
+      loading: false
     };
   },
   methods: {
@@ -226,6 +229,7 @@ export default {
     },
     async save() {
       const vm = this;
+      vm.loading = true;
       const options = {
         headers: {
           "Content-Type": "application/json"
@@ -259,6 +263,8 @@ export default {
             color: "error"
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loading = false;
         }
       } else {
         this.field.options = this.field.options.map((o, i) => {
@@ -279,6 +285,8 @@ export default {
             color: "error"
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loading = false;
         }
       }
       this.isVisible = false;

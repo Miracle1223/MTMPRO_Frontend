@@ -6,7 +6,7 @@
     </v-btn>
     <v-btn
       large
-      color="primary"
+      :color="btnColor"
       @click="$emit('save')"
       :loading="loading"
       class="px-12"
@@ -26,6 +26,10 @@ export default {
     loading: {
       default: false,
       type: Boolean
+    },
+    btnColor: {
+      default: "primary",
+      type: String
     }
   }
 };

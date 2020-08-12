@@ -296,8 +296,7 @@ export default {
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      setOngoingCustomer: "setOngoingCustomer",
-      fetchCustomer: "customer/fetchCustomer",
+      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
       fetchGarmentType: "customer/fetchGarmentType"
     }),
     ...mapMutations({

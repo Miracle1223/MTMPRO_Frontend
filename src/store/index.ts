@@ -10,7 +10,7 @@ export default new Vuex.Store({
   state: {
     loading: false,
 
-    storeId: null,
+    storeId: localStorage.getItem("storeIdLocal") || null,
 
     ongoingCustomer: null
   },

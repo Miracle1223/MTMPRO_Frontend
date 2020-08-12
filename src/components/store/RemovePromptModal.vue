@@ -15,6 +15,7 @@
           @save="removeItem"
           saveText="Remove"
           :loading="isLoading"
+          btnColor="error"
         />
       </v-card-actions>
     </v-card>

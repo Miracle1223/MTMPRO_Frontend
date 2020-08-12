@@ -17,6 +17,8 @@
         :fields.sync="measurementFields"
         :newFieldObject="newMsmntFieldObject"
         @fieldToggled="toggleField"
+        @deletefield="dfMeasurement"
+        ref="mfcMeasurement"
       ></manage-fields-card>
 
       <selected-fields-card
@@ -29,6 +31,8 @@
         :fields.sync="designOptionFields"
         :newFieldObject="newDesignFieldObject"
         @fieldToggled="toggleField"
+        @deletefield="dfDesign"
+        ref="mfcDesign"
       ></manage-fields-card>
 
       <selected-fields-card
@@ -225,6 +229,43 @@ export default {
           color: "error"
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async dfMeasurement(field) {
+      const res = await this.deleteFormField(field.id);
+      if (res) {
+        this.measurementFields = this.measurementFields.filter(
+          f => f.id !== field.id
+        );
+      }
+      this.$refs.mfcMeasurement.resetRemovePrompt();
+    },
+    async dfDesign(field) {
+      const res = await this.deleteFormField(field.id);
+      if (res) {
+        this.designOptionFields = this.designOptionFields.filter(
+          d => d.id !== field.id
+        );
+      }
+      this.$refs.mfcDesign.resetRemovePrompt();
+    },
+    async deleteFormField(id) {
+      const vm = this;
+      try {
+        const res = await vm.$http.delete("/field/" + id);
+        const obj = {
+          message: "Field deleted!",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        return true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
       }
     }
   }

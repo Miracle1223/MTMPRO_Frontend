@@ -280,9 +280,9 @@ export default {
           const foundM = this.ongoingCustomer.mastermeasurement.find(
             f2el => f2el.field.id === el.id
           );
-          found.field = foundM.field;
-          found = foundM.gtfs;
-          if (foundM.field.inputType === "SINGLE_SELECT") {
+          found.field = foundM ? foundM.field : null;
+          found = foundM ? foundM.gtfs : {};
+          if (foundM && foundM.field.inputType === "SINGLE_SELECT") {
             const isInteger = !isNaN(foundM.gtfs.value);
             const unmuted = foundM.gtfs.value;
             if (isInteger) {
@@ -295,7 +295,7 @@ export default {
               );
               found["value"] = foundM.gtfs.value;
             }
-          } else if (foundM.field.inputType === "MULTI_SELECT") {
+          } else if (foundM && foundM.field.inputType === "MULTI_SELECT") {
             const selected = foundM.gtfs.value.split(",");
             const unmuted = foundM.gtfs.value;
             const result = foundM.field.options
@@ -304,17 +304,30 @@ export default {
             found["value"] = result.toString();
             el["selected"] = unmuted.split(",").map(el => parseInt(el));
           } else {
-            el["selected"] = foundM.gtfs.value;
-            found["value"] = foundM.gtfs.value;
+            el["selected"] = foundM ? foundM.gtfs.value : null;
+            found["value"] = foundM ? foundM.gtfs.value : null;
           }
         } else {
           found = this.garment.gtfs.find(ele => ele.fieldId === el.id);
-          found["field"]["options"] = el.options;
-          if (found && found.field.inputType === "SINGLE_SELECT") {
+          if (found === undefined) {
+            found = {};
+            found["field"] = el;
+          } else {
+            found["field"]["options"] = el.options;
+          }
+          if (
+            found &&
+            found.field.inputType === "SINGLE_SELECT" &&
+            found.value
+          ) {
             el["selected"] = found.field.options.findIndex(
               el => el.value === found.value
             );
-          } else if (found && found.field.inputType === "MULTI_SELECT") {
+          } else if (
+            found &&
+            found.field.inputType === "MULTI_SELECT" &&
+            found.value
+          ) {
             const selected = found.value.split(",");
             const result = found.field.options
               .map((x, index) => {

@@ -210,6 +210,10 @@ export default {
       const vm = this;
       vm.hardreload = false;
       let availableMMBookend = [];
+      if (!vm.ongoingCustomer) {
+        vm.$router.replace(`/customers/${vm.customer.id}`);
+        return;
+      }
       if (vm.garmentCards && vm.garmentCards.length) {
         vm.garmentCards.forEach(gCardEl => {
           vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
