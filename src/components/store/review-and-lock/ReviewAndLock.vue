@@ -64,8 +64,9 @@
           </v-col>
         </v-row>
         <!-- COAT / PANT -->
+        <!-- user-generated-form-fields for Measurements only -->
         <user-generated-form-fields
-          :childField="userGeneratedFormFields"
+          :childField="userGeneratedFormFieldsMeasurement"
           :garmentType="garment.form.garmentType.name"
           v-if="showCLI"
           @update="shakeCLI"
@@ -119,6 +120,14 @@
             <img width="100%" class="mt-16" :src="fabricAndButton.img" />
           </v-col>
         </v-row>
+        <!-- user-generated-form-fields for DESIGN only -->
+        <user-generated-form-fields
+          :childField="userGeneratedFormFieldsDesign"
+          :garmentType="garment.form.garmentType.name"
+          v-if="showCLI"
+          @update="shakeCLI"
+          :edit="edit"
+        />
         <div class="px-5 pt-16 pb-5 d-flex justify-end">
           <v-btn
             v-if="garment.garmentStatus !== 'locked'"
@@ -168,7 +177,8 @@ export default {
       dialog: false,
       designBookendGarmentInfoAndGeneralInfo: [],
       measurementsBookendBasicInfo: [],
-      userGeneratedFormFields: [],
+      userGeneratedFormFieldsMeasurement: [],
+      userGeneratedFormFieldsDesign: [],
       backBookendMeasurements: [],
       fabricAndButton: {},
       showCLI: true,
@@ -262,7 +272,8 @@ export default {
       }
     },
     setUserGeneratedFormFields() {
-      this.userGeneratedFormFields = [];
+      this.userGeneratedFormFieldsMeasurement = [];
+      this.userGeneratedFormFieldsDesign = [];
       let childFields_UGF = [];
       this.garment.form.garmentType.childFields.forEach(el => {
         if (el.type === "MEASUREMENT" || el.type === "DESIGN_OPTION") {
@@ -345,7 +356,12 @@ export default {
           return el;
         }
       });
-      this.userGeneratedFormFields = childFields_UGF;
+      this.userGeneratedFormFieldsMeasurement = childFields_UGF.filter(
+        el => el.type === "MEASUREMENT"
+      );
+      this.userGeneratedFormFieldsDesign = childFields_UGF.filter(
+        el => el.type === "DESIGN_OPTION"
+      );
     },
     setBackBookendMeasurements() {
       if (this.garment && Object.keys(this.garment).length) {

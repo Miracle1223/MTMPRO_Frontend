@@ -5,7 +5,6 @@
       persistent
       :activator="activator"
       content-class="modal-editPopupReviewLock"
-      hide-overlay
     >
       <v-card color="grey lighten-3">
         <v-card-title class="headline text-capitalize" v-if="item">{{
@@ -24,11 +23,11 @@
           <v-spacer></v-spacer>
           <!-- <ModalButtons @cancel="close" @save="close" saveText="Close" :loading="false" /> -->
           <v-btn
-            large
+            block
             color="success"
             @click="(isOpen = false), handleSave()"
             class="px-12"
-            >Save</v-btn
+            >Save and Close</v-btn
           >
         </v-card-actions>
       </v-card>
@@ -87,7 +86,11 @@ export default {
     },
     updateItem(val) {
       if (val.inputType === "SINGLE_SELECT") {
-        this.$set(this.item, "selectedItem", val.options[val.selected].value);
+        if (val.selected) {
+          this.$set(this.item, "selectedItem", val.options[val.selected].value);
+        } else {
+          this.$set(this.item, "selectedItem", null);
+        }
       } else if (val.inputType === "MULTI_SELECT") {
         let gtfselArray = null;
         if (typeof val.selected === "string") {
@@ -97,12 +100,16 @@ export default {
         }
         let selectedArray = [];
         if (val.header === "Custom form") {
-          const res = val.options
-            .map((x, index) => {
-              if (gtfselArray.includes(index)) return x.value;
-            })
-            .filter(el => el !== undefined);
-          this.$set(this.item, "selectedItem", res.toString());
+          if (gtfselArray) {
+            const res = val.options
+              .map((x, index) => {
+                if (gtfselArray.includes(index)) return x.value;
+              })
+              .filter(el => el !== undefined);
+            this.$set(this.item, "selectedItem", res.toString());
+          } else {
+            this.$set(this.item, "selectedItem", null);
+          }
         } else {
           val.options.forEach((optionsel, i) => {
             const valFound = gtfselArray.find(str => str === optionsel.value);

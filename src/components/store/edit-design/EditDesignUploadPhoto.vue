@@ -72,6 +72,7 @@
     <v-btn class="float-right mt-4" text @click="clearField()"
       >Clear Field</v-btn
     >
+    <div class="d-block" style="margin-bottom:150px"></div>
   </v-col>
 </template>
 

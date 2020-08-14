@@ -1,58 +1,67 @@
 <template>
   <v-container>
     <v-card outlined flat>
-      <v-list-item three-line>
-        <v-list-item-content>
-          <div class="mb-4">
+      <v-card-text class="px-7 py-3">
+        <v-row>
+          <v-col col="6">
+            <div class="mb-4">
+              <!--Customer Back Button-->
+              <v-btn
+                v-if="customer && customer.id"
+                text
+                class="btn-link primary--text"
+                :to="'../customers/' + customer.id + '?tab=orders'"
+                :ripple="false"
+                >{{ customer | name }}</v-btn
+              >
+            </div>
+            <div class="text-h4 mb-1 d-block">Order</div>
+            <div>
+              Reference No:
+              <v-icon size="20">mdi-pencil</v-icon>
+            </div>
+            <div v-if="order">
+              By {{ $auth.user.nickname }} on
+              {{ order.createdDate | filteredDate }}
+            </div>
+          </v-col>
+          <v-col col="6" class="d-flex align-end flex-column">
+            <!--Delete Button-->
             <v-btn
-              v-if="customer && customer.id"
+              v-if="!garmentCards.length"
+              large
               text
-              class="btn-link primary--text"
-              :to="'../customers/' + customer.id"
-              :ripple="false"
-              >{{ customer | name }}</v-btn
+              class="mb-3 ml-4 error--text"
+              @click="removeItem()"
             >
-          </div>
-          <v-list-item-title class="headline mb-1">Order</v-list-item-title>
-          <v-list-item-subtitle>
-            Reference No:
-            <v-icon size="20">mdi-pencil</v-icon>
-          </v-list-item-subtitle>
-          <v-list-item-subtitle v-if="order"
-            >By {{ $auth.user.nickname }} on
-            {{ order.createdDate | filteredDate }}</v-list-item-subtitle
-          >
-        </v-list-item-content>
+              Delete Blank Order
+            </v-btn>
 
-        <v-btn
-          dark
-          large
-          class="primary align-self-end mb-3"
-          @click="$refs.addGarmentModal.open()"
-        >
-          <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
-          <span class="d-none d-sm-block">Add Garments</span>
-        </v-btn>
-        <v-btn
-          large
-          outlined
-          class="align-self-end mb-3 ml-4 primary--text"
-          @click="$refs.addOrderMeasurements.open()"
-          :disabled="!garForMeasurement.length"
-        >
-          <v-icon dark class="mr-2">mdi-human-male-height</v-icon>
-          <span class="d-none d-sm-block">Add Measurements</span>
-        </v-btn>
-        <v-btn
-          v-if="!garmentCards.length"
-          large
-          text
-          class="align-self-end mb-3 ml-4 error--text"
-          @click="removeItem()"
-        >
-          <span class="d-none d-sm-block">Delete Order</span>
-        </v-btn>
-      </v-list-item>
+            <!--Main Buttons-->
+            <div class="d-flex flex-row mt-auto">
+              <v-btn
+                dark
+                large
+                class="primary d-flex align-self-end"
+                @click="$refs.addGarmentModal.open()"
+              >
+                <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
+                Add Garments
+              </v-btn>
+              <v-btn
+                large
+                outlined
+                class="ml-4 primary--text d-flex align-self-end"
+                @click="$refs.addOrderMeasurements.open()"
+                :disabled="!garForMeasurement.length"
+              >
+                <v-icon dark class="mr-2">mdi-human-male-height</v-icon>
+                Add Measurements
+              </v-btn>
+            </div>
+          </v-col>
+        </v-row>
+      </v-card-text>
     </v-card>
     <div class="card-container my-5">
       <v-row v-if="garmentCards.length && hardreload">
@@ -211,7 +220,7 @@ export default {
       vm.hardreload = false;
       let availableMMBookend = [];
       if (!vm.ongoingCustomer) {
-        vm.$router.replace(`/customers/${vm.customer.id}`);
+        vm.$router.replace(`/customers/${vm.customer.id}?tab=orders`);
         return;
       }
       if (vm.garmentCards && vm.garmentCards.length) {
@@ -409,23 +418,34 @@ export default {
         info: payload.filter(el => el.type),
         status: "AVAILABLE"
       };
-      try {
-        const resp = await vm.$http.post("measurement/master", data);
+      if (data && data.length) {
+        try {
+          const resp = await vm.$http.post("measurement/master", data);
+          const obj = {
+            message: "Master measurement has been added",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.handleUpdateOngoingCustomer();
+          vm.loadingEMModal = false;
+          vm.closeEMModal();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loadingEMModal = false;
+        }
+      } else {
         const obj = {
-          message: "Master measurement has been added",
-          color: "success"
+          message: "Nothing was saved, Form fields were empty!",
+          color: "blue"
         };
         vm.$root.openSnackbar(obj);
         vm.handleUpdateOngoingCustomer();
         vm.loadingEMModal = false;
         vm.closeEMModal();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loadingEMModal = false;
       }
     },
     async removeItem() {
@@ -440,7 +460,7 @@ export default {
           color: "success"
         };
         vm.$root.openSnackbar(obj);
-        vm.$router.push(`/customers/${vm.customer.id}`);
+        vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -467,10 +487,6 @@ export default {
     background: transparent;
   }
 }*/
-.add-measurements {
-  position: sticky;
-  bottom: 29px;
-}
 .empty-card {
   height: 315px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);

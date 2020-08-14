@@ -5,6 +5,22 @@ const isNullish = function(v) {
   return v === null || v === undefined;
 };
 
+const isSelectedMS = function(v) {
+  const { options, selected } = v;
+  const result = options
+    .filter((f, index) => selected.includes(index))
+    .map(el => el.value);
+  if (result && result.length) {
+    return result.join(", ");
+  } else {
+    return "";
+  }
+};
+const isSelectedSS = function(v) {
+  const { options, selected } = v;
+  return options[selected].value;
+};
+
 const inputTypeMap = {
   NUMERIC: "Numeric",
   ALPHA_NUM: "Alphanumeric",
@@ -61,40 +77,52 @@ const filters = {
     return `${m}/${d}/${y}`;
   },
   isSelected(value) {
-    const valType = typeof value.selected;
+    const { inputType } = value || {};
+    let returnVal = "";
+    let stripedVal = "";
     if (value && value.selected) {
-      if (
-        valType === "object" &&
-        Object.keys(value.selected).length &&
-        value.inputType !== "IMAGE"
-      ) {
-        return "Selected";
+      switch (inputType) {
+        case "BOOLEAN":
+          returnVal = value.selected ? "yes" : "no";
+          break;
+        case "MULTI_SELECT":
+          returnVal = isSelectedMS(value);
+          break;
+        case "SINGLE_SELECT":
+          returnVal = isSelectedSS(value);
+          break;
+        case "TEXT":
+          stripedVal = value.selected.replace(/<(.|\n)+?>/g, "");
+          returnVal = stripedVal.length ? stripedVal : "";
+          break;
+        case "DATE":
+          returnVal = value.selected;
+          break;
+        case "ALPHA_NUM":
+          returnVal = value.selected;
+          break;
+        case "IMAGE":
+          returnVal = value.selected ? "selected" : "";
+          break;
+        case "NUMERIC":
+          returnVal = value.selected;
+          break;
+
+        default:
+          returnVal = "";
+          break;
       }
-      if (
-        valType === "object" &&
-        value.inputType === "IMAGE" &&
-        value.selected.size
-      ) {
-        return "Selected";
-      }
-      if (valType === "boolean" && value.selected) {
-        return "Selected";
-      }
-      if (valType === "number" && value.selected > 0) {
-        return "Selected";
-      }
-      if (valType === "string" && value.selected) {
-        return "Selected";
-      }
-      return "--";
+      return returnVal;
     } else if (
       value &&
       value.inputType === "SINGLE_SELECT" &&
       value.selected === 0
     ) {
-      return "Selected";
+      return (returnVal = isSelectedSS(value));
+    } else if (value && value.inputType === "BOOLEAN") {
+      return (returnVal = value.selected ? "yes" : "no");
     } else {
-      return "--";
+      return returnVal;
     }
   }
 };

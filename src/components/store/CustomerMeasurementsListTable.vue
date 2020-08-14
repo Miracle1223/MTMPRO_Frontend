@@ -64,6 +64,10 @@ export default {
     garmentTypes: {
       type: Array,
       default: () => []
+    },
+    tblData: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
@@ -73,18 +77,6 @@ export default {
         { text: "Manufacturer", value: "manufacturer" },
         { text: "Garments", value: "garments" },
         { text: "", value: "action" }
-      ],
-      items: [
-        {
-          id: "1",
-          manufacturer: "Adrian Jules",
-          garments: "coat"
-        },
-        {
-          id: "2",
-          manufacturer: "Adrian Jules",
-          garments: "pant"
-        }
       ],
       childFields: [],
       loadingEMModal: false
@@ -106,6 +98,21 @@ export default {
         return output;
       } else {
         return [];
+      }
+    },
+    items() {
+      let arr = [];
+      if (this.tblData && this.tblData.length) {
+        this.tblData.forEach(el => {
+          let obj = {};
+          (obj["id"] = el.id),
+            (obj["manufacturer"] = el.manufacturer.name),
+            (obj["garments"] = el.parentGarmentType.name);
+          arr.push(obj);
+        });
+        return arr;
+      } else {
+        return arr;
       }
     }
   },

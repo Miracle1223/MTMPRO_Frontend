@@ -26,7 +26,6 @@
           sort-by="created"
           :sort-desc="true"
           class="elevation-0"
-          :loading="loading"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
@@ -82,27 +81,27 @@ export default {
         { text: "", value: "action" }
       ],
       orders: [],
-      search: "",
-      loading: false
+      search: ""
     };
   },
   methods: {
+    ...mapActions(["setLoading"]),
     async fetchAllOrders() {
       const vm = this;
-      vm.loading = true;
+      vm.setLoading(true);
       try {
         const resp = await vm.$http.get(
           "/orders/store/" + parseInt(vm.storeId)
         );
         vm.orders = resp.data;
-        vm.loading = false;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
-        vm.loading = false;
         vm.$root.openSnackbar(obj);
+      } finally {
+        vm.setLoading(false);
       }
     },
     navToOrderDetail(id) {

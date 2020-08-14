@@ -23,7 +23,7 @@
           :items-per-page="5"
           sort-by="created"
           :sort-desc="true"
-          :loading="false"
+          :loading="loadingCOLT"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
@@ -46,6 +46,10 @@ export default {
     customer: {
       type: Object,
       default: () => {}
+    },
+    loadingCOLT: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -56,8 +60,7 @@ export default {
         { text: "Created By", value: "" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
-        { text: "", value: "action" },
-        { text: "", value: "delete" }
+        { text: "", value: "action" }
       ],
       isloadingCO: false
     };

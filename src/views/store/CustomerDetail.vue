@@ -19,20 +19,23 @@
             </v-btn>-->
       </v-card-title>
 
-      <v-tabs>
-        <v-tab class="px-7 tab-format">
+      <v-tabs v-model="tab">
+        <v-tab class="px-7 tab-format" href="#details">
           <!--          <v-icon left>mdi-account</v-icon>-->
           Customer Details
         </v-tab>
-        <v-tab class="px-7 tab-format">
+        <v-tab class="px-7 tab-format" href="#measurements">
           <!--          <v-icon left>mdi-pencil-ruler</v-icon>-->
           Measurements
         </v-tab>
-        <v-tab class="px-7 tab-format">
+        <v-tab class="px-7 tab-format" href="#orders">
           <!--          <v-icon left>mdi-folder-open</v-icon>-->
           Orders
         </v-tab>
-        <v-tab-item>
+      </v-tabs>
+
+      <v-tabs-items :value="tab">
+        <v-tab-item value="details">
           <v-divider></v-divider>
 
           <v-card flat class="mx-2">
@@ -216,14 +219,18 @@
         </v-tab-item>
 
         <!--Measurements-->
-        <v-tab-item class="mb-5">
+        <v-tab-item class="mb-5" value="measurements">
           <CustomerMeasurementsListTable
             @updateOngoingCustomer="getCustomer()"
             :garmentTypes="garmentTypes"
+            :tblData="cmlt"
           />
         </v-tab-item>
-        <v-tab-item class="mb-1">
-          <CustomerOrdersListTable :customer="customer" />
+        <v-tab-item class="mb-1" value="orders">
+          <CustomerOrdersListTable
+            :customer="customer"
+            :loadingCOLT="loadingCOLT"
+          />
 
           <remove-prompt-modal
             :isLoading="loading"
@@ -233,7 +240,7 @@
             ref="removeuser"
           />
         </v-tab-item>
-      </v-tabs>
+      </v-tabs-items>
     </v-card>
   </v-container>
 </template>
@@ -243,7 +250,6 @@ import CustomerModal from "@/components/store/CustomerModal";
 import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
-
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
@@ -269,14 +275,25 @@ export default {
       loading: false,
       headerText: "Delete customer",
       bodyText:
-        "Are you sure you want to delete this customer? This cannot be undone."
+        "Are you sure you want to delete this customer? This cannot be undone.",
+      loadingCOLT: false,
+      cmlt: []
     };
   },
   computed: {
+    tab: {
+      set(tab) {
+        this.$router.replace({ query: { ...this.$route.query, tab } });
+      },
+      get() {
+        return this.$route.query.tab;
+      }
+    },
     ...mapGetters({
       storeId: "storeId",
       customer: "customer/getCustomer",
-      garmentTypes: "customer/getGarmentTypes"
+      garmentTypes: "customer/getGarmentTypes",
+      ongoingCustomer: "ongoingCustomer"
     }),
     address() {
       const vm = this;
@@ -329,7 +346,10 @@ export default {
     },
     async getCustomer() {
       const vm = this;
+      vm.loadingCOLT = true;
       const resp = await this.fetchCustomer({ customerId: vm.id });
+      vm.setCMLT();
+      vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         vm.getGarmentType();
       } else {
@@ -352,6 +372,25 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    setCMLT() {
+      const { mastermeasurement } = this.ongoingCustomer || {};
+      if (mastermeasurement && mastermeasurement.length) {
+        const uniqueData = mastermeasurement.reduce((acc, curr) => {
+          if (curr.parentGarmentType) {
+            let te = acc.findIndex(
+              t => t.parentGarmentType.name == curr.parentGarmentType.name
+            );
+            if (te < 0) {
+              acc.push(curr);
+            }
+            return acc;
+          } else {
+            return acc;
+          }
+        }, []);
+        this.cmlt = uniqueData;
+      }
     }
   },
   filters
@@ -359,6 +398,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-tab::v-deep,
+.v-tabs::v-deep .v-tabs-slider-wrapper {
+}
+
 .v-tab.tab-format {
   letter-spacing: 0.04rem;
   font-size: 0.95rem;

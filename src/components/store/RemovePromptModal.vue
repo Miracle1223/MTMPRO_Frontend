@@ -4,30 +4,46 @@
     persistent
     :activator="activator"
     content-class="modal"
+    max-width="600"
   >
     <v-card>
-      <v-card-title class="headline">{{ headerText }}</v-card-title>
-      <v-card-text>{{ bodyText }}</v-card-text>
+      <!--
+			<v-icon
+				color="grey lighten-3"
+				style="position: absolute; font-size: 130px; top: -19px; right: -35px;"
+				>mdi-alert-outline</v-icon
+			>
+-->
+      <v-card-title class="headline" style="z-index:1; position:relative;">{{
+        headerText
+      }}</v-card-title>
+      <v-card-text style="z-index:1; position:relative;">{{
+        bodyText
+      }}</v-card-text>
+
       <v-card-actions>
         <v-spacer></v-spacer>
-        <ModalButtons
-          @cancel="cancel"
-          @save="removeItem"
-          saveText="Remove"
+        <v-btn text large @click="cancel" class="px-12">
+          Go back
+        </v-btn>
+        <v-btn
+          dark
+          large
+          color="error"
+          @click="removeItem"
           :loading="isLoading"
+          class="px-12"
           btnColor="error"
-        />
+        >
+          Delete this item
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
-  components: {
-    ModalButtons
-  },
   props: {
     activator: String,
     isLoading: {
@@ -36,11 +52,11 @@ export default {
     },
     headerText: {
       type: String,
-      default: "Remove Item"
+      default: "Delete this item?"
     },
     bodyText: {
       type: String,
-      default: "Are you sure you want to delete!"
+      default: "This action cannot be undone."
     }
   },
   data() {
@@ -62,6 +78,9 @@ export default {
 };
 </script>
 <style lang="scss">
+.v-dialog {
+  overflow: hidden;
+}
 .modal {
   width: 40% !important;
   @media screen and (max-width: 600px) {
