@@ -9,6 +9,7 @@
           color="primary"
           id="add-measurements-button"
           large
+          class="btn-xs-100"
         >
           <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add
           Measurements

@@ -10,6 +10,7 @@
           color="primary"
           id="add-orders-button"
           @click="createOrder()"
+          class="btn-xs-100"
         >
           <v-icon size="22" dark class="mr-2">mdi-folder-plus</v-icon>Create New
           Order
@@ -20,12 +21,22 @@
           outline
           :headers="headers"
           :items="items"
-          :items-per-page="5"
+          :items-per-page="-1"
           sort-by="created"
           :sort-desc="true"
           :loading="loadingCOLT"
           no-data-text="No Data"
+          hide-default-footer
         >
+          <template v-slot:item.orderCreated="{ item }">
+            <v-btn
+              @click="navToOrderDetail(item.id)"
+              text
+              class="btn-link primary--text"
+            >
+              {{ item.created }}
+            </v-btn>
+          </template>
           <template v-slot:item.action="{ item }">
             <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
               <v-icon>mdi-folder-edit</v-icon>
@@ -56,7 +67,7 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Created", value: "created" },
+        { text: "Created", value: "orderCreated" },
         { text: "Created By", value: "" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
