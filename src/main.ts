@@ -10,6 +10,7 @@ import "tiptap-vuetify/dist/main.css";
 import "vuetify/dist/vuetify.min.css";
 import "material-design-icons-iconfont/dist/material-design-icons.css";
 import VueHtmlToPaper from "vue-html-to-paper";
+import "./scss/style.scss";
 
 Vue.use(VueHtmlToPaper);
 
