@@ -138,7 +138,13 @@
         </template>
         <v-spacer></v-spacer>
 
-        <v-menu left bottom offset-y v-if="$auth.isAuthenticated">
+        <v-menu
+          left
+          bottom
+          offset-y
+          v-if="$auth.isAuthenticated"
+          transition="slide-y-transition"
+        >
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon v-bind="attrs" v-on="on">
               <v-icon>mdi-account-circle</v-icon>
@@ -157,18 +163,16 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-main class="grey lighten-4">
-        <v-container fluid>
-          <router-view v-show="!$store.getters.isLoading"></router-view>
-          <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
-            <v-progress-circular
-              indeterminate
-              color="primary"
-              size="70"
-              width="3"
-            ></v-progress-circular>
-          </v-overlay>
-        </v-container>
+      <v-main class="grey lighten-4 mt-3">
+        <router-view v-show="!$store.getters.isLoading"></router-view>
+        <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
+          <v-progress-circular
+            indeterminate
+            color="primary"
+            size="60"
+            width="3"
+          ></v-progress-circular>
+        </v-overlay>
       </v-main>
     </template>
     <template v-else>
@@ -176,7 +180,7 @@
         <v-progress-circular
           indeterminate
           color="primary"
-          size="70"
+          size="60"
           width="3"
         ></v-progress-circular>
       </v-overlay>
@@ -257,7 +261,7 @@ export default Vue.extend({
         icon: "mdi-file-document-edit-outline"
       }
     ],
-    drawer: true
+    drawer: false
   }),
   created() {
     this.resetSnackbar();

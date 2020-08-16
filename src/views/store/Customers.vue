@@ -2,12 +2,11 @@
   <v-container>
     <v-card outlined flat>
       <v-row class="align-center px-5">
-        <v-col md="6" sm="4" xs="12">
+        <v-col col="12" md="6" sm="4" class="col-xs-6">
           <v-card-title class="pl-0">Customers</v-card-title>
         </v-col>
-        <v-col md="3" sm="4" xs="12">
+        <v-col col="12" md="3" sm="4" class="col-xs-6">
           <v-text-field
-            autofocus
             v-model="search"
             outlined
             hide-details
@@ -15,7 +14,7 @@
             dense
           ></v-text-field>
         </v-col>
-        <v-col md="3" sm="4" xs="12" class="text-right">
+        <v-col col="12" md="3" sm="4" class="text-right col-xs-12">
           <v-btn
             color="primary"
             large
@@ -64,9 +63,9 @@
           </template>
           <template v-slot:item.userPhone="{ item }">
             <span>{{ item.phonePrimary }} &nbsp; &nbsp;</span>
-            <span v-if="item.middleName" class="phone-type"
-              >({{ item.phonePrimaryType }})</span
-            >
+            <span class="phone-type grey--text">{{
+              item.phonePrimaryType
+            }}</span>
           </template>
           <template v-slot:item.action="{ item }">
             <v-btn icon :to="'/customers/' + item.id" class="float-right">
@@ -155,5 +154,6 @@ tbody::v-deep tr td:first-child {
 }
 .phone-type {
   text-transform: lowercase;
+  margin-left: 10px;
 }
 </style>

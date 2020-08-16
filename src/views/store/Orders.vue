@@ -2,12 +2,11 @@
   <v-container>
     <v-card class="pb-1" flat outlined>
       <v-row class="align-center px-5">
-        <v-col md="6" sm="4" xs="12">
+        <v-col md="6" sm="4" class="col-xs-6">
           <v-card-title class="pl-0">Orders</v-card-title>
         </v-col>
-        <v-col md="3" sm="4" xs="12">
+        <v-col md="3" sm="4" class="col-xs-6">
           <v-text-field
-            autofocus
             v-model="search"
             outlined
             hide-details
@@ -15,7 +14,7 @@
             dense
           ></v-text-field>
         </v-col>
-        <v-col md="3" sm="4" xs="12" class="text-right"> </v-col>
+        <v-col md="3" sm="4" class="mobile-hide"></v-col>
       </v-row>
       <v-card-text>
         <v-data-table
@@ -28,6 +27,16 @@
           class="elevation-0"
           no-data-text="No Data"
         >
+          <template v-slot:item.orderCreated="{ item }">
+            <v-btn
+              @click="navToOrderDetail(item.id)"
+              text
+              class="btn-link primary--text"
+            >
+              {{ item.created }}
+            </v-btn>
+          </template>
+
           <template v-slot:item.action="{ item }">
             <v-btn @click="navToOrderDetail(item.id)" icon class="float-right">
               <v-icon>mdi-folder-edit</v-icon>
@@ -73,7 +82,7 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Created", value: "created" },
+        { text: "Created", value: "orderCreated" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Reference#", value: "reference" },
