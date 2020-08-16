@@ -8,12 +8,7 @@
 .v-btn--disabled.v-btn--outlined {
   background-color: rgba(0,0,0,.05);
 }
-  //Full width mobile
-@media (max-width: 600px) {
-	.btn-xs-100 {
-	width: 100%;
-}
-}
+
 
 // Icons
 .theme--light.v-icon, .theme--light.v-btn.v-btn--icon {
@@ -30,6 +25,17 @@
         }
 	}
 }
+//table row hover color
+.theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background: #f9f9f9;
+}
+.v-chip .v-chip__content {
+    font-weight: 400;
+}
+.v-data-table-header-mobile__wrapper .v-select .v-chip {
+	margin: 12px 10px 8px 0;
+}
+
 .card-selected {
 	-webkit-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
   -moz-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);

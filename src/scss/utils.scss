@@ -23,15 +23,3 @@
 .move {
 	cursor: move;
 }
-.btn-link {
-	text-transform: none;
-	font-size: 0.875rem;
-	letter-spacing: 0px !important;
-	padding: 0px !important;
-}
-.btn-link::v-deep:hover:before {
-	opacity: 0 !important;
-}
-.btn-link:hover span {
-	text-decoration: underline;
-}
