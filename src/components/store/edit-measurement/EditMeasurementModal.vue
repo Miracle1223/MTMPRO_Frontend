@@ -30,11 +30,7 @@
             </div>
             <v-list-item
               class="px-7"
-              :class="[
-                cfsubitem.tid === item
-                  ? 'v-list-item--active active-form-item'
-                  : ''
-              ]"
+              :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
               :key="i"
