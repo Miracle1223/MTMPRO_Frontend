@@ -24,9 +24,8 @@ const localRoutes = [
   // },
   {
     path: "/",
-    name: "store-dashboard",
-    component: Dashboard,
-    redirect: "/store-dashboard",
+    name: "home",
+    component: Landing,
     beforeEnter: authGuard
   },
   {
