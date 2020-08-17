@@ -4,9 +4,13 @@
       <template v-for="f in forms">
         <v-col :key="f.id" cols="12" sm="4" md="3">
           <v-card class="">
-            <v-icon :size="iconSize" color="primary" class=" d-flex">
-              mdi-pencil-outline
-            </v-icon>
+            <v-img
+              v-if="f && f.garmentType && f.garmentType.imgUrl"
+              contain
+              :src="f.garmentType.imgUrl"
+              height="200"
+            ></v-img>
+            <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
             <!-- <v-divider class='mx-5'/> -->
             <v-card-title>
               {{ f.garmentType.name }}
@@ -14,6 +18,11 @@
             <v-card-subtitle>
               {{ f.manufacturer.name }}
             </v-card-subtitle>
+            <v-card-actions class="justify-center">
+              <v-btn class="w-100">
+                Manage Form
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </v-col>
       </template>
@@ -35,6 +44,7 @@
         <create-form-modal
           @newForm="addNewForm"
           ref="createModal"
+          :existingforms="forms"
         ></create-form-modal>
       </v-col>
     </v-row>

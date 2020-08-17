@@ -66,6 +66,7 @@
           @click="createForm"
           :loading="creating"
           class="px-12"
+          :disabled="!manufacturerId || !garmentTypeId"
         >
           <template>
             Add Form
@@ -82,7 +83,11 @@ import Axios from "axios";
 import { isNotNullish, formInputRules } from "../../utils/utils";
 export default {
   props: {
-    activator: String
+    activator: String,
+    existingforms: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     // const defaultForm = Object.freeze({
@@ -118,10 +123,11 @@ export default {
       this.manufacturers = [];
       this.garmentTypes = [];
       this.dialog = false;
+      this.manufacturerId = null;
+      this.garmentTypeId = null;
     },
     async createForm() {
       const vm = this;
-      vm.creating = true;
       const options = {
         headers: {
           "Content-Type": "multipart/form-data"
@@ -132,7 +138,19 @@ export default {
         manufacturerId: vm.manufacturerId,
         garmentTypeId: vm.garmentTypeId
       };
+      const foundGarment = vm.existingforms.find(
+        el => el.garmentType.id === data.garmentTypeId
+      );
+      if (data.manufacturerId === foundGarment.manufacturer.id) {
+        const obj = {
+          message: `${foundGarment.garmentType.name} form for ${foundGarment.manufacturer.name} already exists`,
+          title: "Woah!"
+        };
+        vm.$root.openPrompt(obj);
+        return;
+      }
       // const resp = await vm.$http.post("/forms", data, options);
+      vm.creating = true;
       try {
         const resp = await vm.$http.post("/forms", data);
         vm.$emit("newForm", resp.data);

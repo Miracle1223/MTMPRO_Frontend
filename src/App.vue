@@ -164,6 +164,7 @@
 
       <!--Content-->
       <v-main class="grey lighten-4 mt-3">
+        <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
           <v-progress-circular
@@ -202,6 +203,7 @@
       </v-btn>
     </v-snackbar>
     <Snackbar></Snackbar>
+    <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
   </v-app>
 </template>
 
@@ -209,6 +211,8 @@
 import Vue from "vue";
 import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
+import { getInstance } from "@/auth/index";
+import Prompt from "@/components/Prompt.vue";
 export default Vue.extend({
   name: "App",
   data: () => ({
@@ -216,6 +220,8 @@ export default Vue.extend({
     timeout: null,
     snackbarColor: null,
     snackbarMessage: null,
+    promptMessage: null,
+    promptTitle: null,
     snackbarCloseButton: false,
     globalLinks: [
       {
@@ -289,6 +295,12 @@ export default Vue.extend({
         vm.resetSnackbar();
       }, vm.timeout);
     },
+    openPrompt(obj) {
+      const { message = null, title = null } = obj || {};
+      this.promptMessage = message;
+      this.promptTitle = title;
+      this.$refs.prompt.open();
+    },
     resetSnackbar() {
       this.snackbarMessage = null;
       this.snackbarColor = null;
@@ -298,9 +310,14 @@ export default Vue.extend({
     }
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
+    setDrawer() {
+      const vm = this;
+      vm.drawer = true;
+      return "";
+    }
   },
-  components: { Snackbar }
+  components: { Snackbar, Prompt }
 });
 </script>
 

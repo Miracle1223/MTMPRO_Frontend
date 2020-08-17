@@ -19,14 +19,15 @@ import { storeRoutes } from "./storeRoutes";
 const localRoutes = [
   // {
   //   path: "/",
-  //   name: "home",
-  //   component: Home
+  //   name: "store-dashboard",
+  //   component: Dashboard,
+  //   redirect: "/store-dashboard",
   // },
   {
     path: "/",
     name: "home",
     component: Landing,
-    beforeEnter: authGuard
+    beforeEnter: checkLoginGuard
   },
   {
     path: "/profile",
