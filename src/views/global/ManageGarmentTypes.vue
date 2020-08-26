@@ -2,25 +2,46 @@
   <v-container>
     <v-row>
       <template v-if="garmentTypes">
-        <v-col cols="12" md="3" v-for="(gt, i) in garmentTypes" :key="gt.id">
+        <v-col
+          cols="12"
+          md="3"
+          v-for="(gt, i) in garmentTypes"
+          :key="gt.id + gt.name"
+        >
           <v-card>
             <v-img
               v-if="gt.imgUrl"
               contain
               :src="gt.imgUrl"
-              height="200"
+              :height="gt.childFields ? '200' : '168'"
             ></v-img>
-            <v-img v-else height="200" src="@/assets/imgs/dummy.jpg"></v-img>
+            <v-img
+              v-else
+              :height="gt.childFields ? '200' : '168'"
+              src="@/assets/imgs/dummy.jpg"
+            ></v-img>
+            <v-card-title v-if="!gt.childFields" class="py-0"
+              >Composite garment</v-card-title
+            >
             <v-card-title>{{ gt.name }}</v-card-title>
             <v-divider class="mx-4"></v-divider>
 
             <v-card-text>
               <v-btn
+                v-if="gt.childFields"
                 class="w-100"
                 :id="'manage-def-' + i"
                 @click.stop="manageDefaultTemplate(gt)"
                 >Manage Default Form</v-btn
               >
+              <div v-else class="d-flex justify-center mt-1">
+                <v-chip
+                  class="mx-1"
+                  v-for="(c, cindex) in gt.garmentTypeData"
+                  :key="cindex"
+                  >{{ c.name }}</v-chip
+                >
+              </div>
             </v-card-text>
           </v-card>
         </v-col>
@@ -36,6 +57,7 @@
         <create-garment-type-modal
           activator="#new-garment-type"
           @gtCreated="addNewGT"
+          :garmentTypes="garmentTypes"
         ></create-garment-type-modal>
       </v-col>
     </v-row>

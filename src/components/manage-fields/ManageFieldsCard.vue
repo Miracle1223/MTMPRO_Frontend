@@ -3,7 +3,12 @@
     <div class="d-flex flex-column mh-100 h-100 oh-hidden">
       <v-card-title class="card-title">
         Available Fields
-        <v-btn small class="ml-auto" @click="managing = !managing">
+        <v-btn
+          v-if="showManage"
+          small
+          class="ml-auto"
+          @click="managing = !managing"
+        >
           {{ managing ? "Done" : "Manage" }}</v-btn
         >
       </v-card-title>
@@ -80,6 +85,10 @@ export default {
     newFieldObject: {
       type: Object,
       default: () => {}
+    },
+    showManage: {
+      type: Boolean,
+      default: false
     }
     // set obj with the "parent" properties -- parentGarmentTypeId for global form stuff
   },
@@ -115,6 +124,11 @@ export default {
     addField(field) {
       const fields = [...this.fields];
       this.$set(field, "isSelected", false);
+      if (this.$auth.isGlobalAdmin) {
+        this.$set(field, "createdBy", "mtmproGlobalAdmin");
+      } else {
+        this.$set(field, "createdBy", "mtmproStoreAdmin");
+      }
       fields.push(field);
       this.$emit("update:fields", fields);
     },

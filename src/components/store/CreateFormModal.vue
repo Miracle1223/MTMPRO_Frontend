@@ -138,10 +138,19 @@ export default {
         manufacturerId: vm.manufacturerId,
         garmentTypeId: vm.garmentTypeId
       };
-      const foundGarment = vm.existingforms.find(
-        el => el.garmentType.id === data.garmentTypeId
-      );
-      if (data.manufacturerId === foundGarment.manufacturer.id) {
+      const foundGarment = vm.existingforms.find(el => {
+        if (
+          el.garmentType.id === data.garmentTypeId &&
+          el.manufacturer.id === data.manufacturerId
+        ) {
+          return el;
+        }
+      });
+      if (
+        foundGarment &&
+        foundGarment.manufacturer &&
+        data.manufacturerId === foundGarment.manufacturer.id
+      ) {
         const obj = {
           message: `${foundGarment.garmentType.name} form for ${foundGarment.manufacturer.name} already exists`,
           title: "Woah!"
@@ -181,7 +190,7 @@ export default {
               Axios.spread((gtResp, manuResp) => {
                 // // console.log(gtResp, manuResp);
                 vm.manufacturers = manuResp.data;
-                vm.garmentTypes = gtResp.data;
+                vm.garmentTypes = gtResp.data.filter(el => el.childFields);
               })
             )
             .catch(errors => {

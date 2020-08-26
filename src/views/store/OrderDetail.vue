@@ -225,60 +225,148 @@ export default {
       }
       if (vm.garmentCards && vm.garmentCards.length) {
         vm.garmentCards.forEach(gCardEl => {
-          vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
-            if (
-              ogCustEl.parentGarmentType &&
-              ogCustEl.manufacturer &&
-              ogCustEl.parentGarmentType.name.toLowerCase() ===
-                gCardEl.form.garmentType.name.toLowerCase() &&
-              ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
-            ) {
-              gCardEl["availableMM"] = ogCustEl;
-            } else if (!ogCustEl.parentGarmentType && !ogCustEl.manufacturer) {
-              availableMMBookend.push(ogCustEl);
-              const uniqueData = availableMMBookend.filter(
-                (elem, index, self) =>
-                  self.findIndex(t => t.id == elem.id) === index
-              );
-              gCardEl["availableMMBookend"] = uniqueData;
-            }
-          });
+          if (gCardEl.form.garmentType) {
+            vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
+              if (
+                ogCustEl.parentGarmentType &&
+                ogCustEl.manufacturer &&
+                ogCustEl.parentGarmentType.name.toLowerCase() ===
+                  gCardEl.form.garmentType.name.toLowerCase() &&
+                ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+              ) {
+                gCardEl["availableMM"] = ogCustEl;
+              } else if (
+                !ogCustEl.parentGarmentType &&
+                !ogCustEl.manufacturer
+              ) {
+                availableMMBookend.push(ogCustEl);
+                const uniqueData = availableMMBookend.filter(
+                  (elem, index, self) =>
+                    self.findIndex(t => t.id == elem.id) === index
+                );
+                gCardEl["availableMMBookend"] = uniqueData;
+              }
+            });
+          }
+          // composite garment
+          if (gCardEl.form.compositeGarmentType) {
+            gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+              iterator => {
+                vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
+                  if (
+                    ogCustEl.parentGarmentType &&
+                    ogCustEl.manufacturer &&
+                    ogCustEl.parentGarmentType.name.toLowerCase() ===
+                      iterator.name.toLowerCase() &&
+                    ogCustEl.manufacturer.name ===
+                      gCardEl.form.manufacturer.name
+                  ) {
+                    iterator["availableMM"] = ogCustEl;
+                  } else if (
+                    !ogCustEl.parentGarmentType &&
+                    !ogCustEl.manufacturer
+                  ) {
+                    availableMMBookend.push(ogCustEl);
+                    const uniqueData = availableMMBookend.filter(
+                      (elem, index, self) =>
+                        self.findIndex(t => t.id == elem.id) === index
+                    );
+                    iterator["availableMMBookend"] = uniqueData;
+                  }
+                });
+              }
+            );
+          }
         });
       }
       setTimeout(() => {
         vm.hardreload = true;
       }, 100);
     },
-    setGarForMeasurements() {
+    async setGarForMeasurements() {
       if (this.garmentCards && this.garmentCards.length) {
         let output = [];
         this.garmentCards.forEach(function(item) {
-          let existing = output.filter(function(v, i) {
-            return v.form.garmentType.name == item.form.garmentType.name;
-          });
-          if (existing.length) {
-            var existingIndex = output.indexOf(existing[0]);
-            output[existingIndex].value = output[existingIndex].value.concat(
-              item.form.garmentType.name
-            );
-          } else {
-            if (typeof item.form.garmentType.name == "string")
-              item.value = [item.form.garmentType.name];
-            output.push(item);
+          if (item.form.garmentType) {
+            let existing = output.filter(function(v, i) {
+              if (v.form.garmentType) {
+                return v.form.garmentType.name == item.form.garmentType.name;
+              }
+            });
+            if (existing.length) {
+              var existingIndex = output.indexOf(existing[0]);
+              output[existingIndex].value = output[existingIndex].value.concat(
+                item.form.garmentType.name
+              );
+            } else {
+              if (typeof item.form.garmentType.name == "string")
+                item.value = [item.form.garmentType.name];
+              output.push(item);
+            }
           }
-        });
-        let actualOp = [];
-        output.forEach(el => {
-          if (!el.availableMM) {
-            actualOp.push({
-              name: el.value[0],
-              manufacturer: el.form.manufacturer,
-              form: el.form,
-              garmentId: el.id,
-              garmentType: el.form.garmentType
+          // composite garment add items for modal / popup
+          if (item.form.compositeGarmentType) {
+            let { garmentTypeData } = item.form.compositeGarmentType;
+            garmentTypeData.forEach(el => {
+              el.value = [el.name];
+              el.form = {};
+              el["form"]["garmentType"] = { ...el };
+              el["form"]["manufacturer"] = { ...item.form.manufacturer };
+              el["form"]["id"] = item.form.id;
+              output.push(el);
             });
           }
         });
+        let actualOp = [];
+        for (const el of output) {
+          let cfForCompositeGarment = {};
+          let cfform = {};
+          if (el.form.compositeGarmentType) {
+            cfForCompositeGarment = await el.form.compositeGarmentType.garmentTypeData.find(
+              fel => fel.name === el.value[0]
+            );
+            cfform["garmentType"] = cfForCompositeGarment;
+            cfform["id"] = cfForCompositeGarment.id;
+            cfform["manufacturer"] = el.form.manufacturer;
+          }
+          if (!el.availableMM && el.form.garmentType) {
+            actualOp.push({
+              name: el.value[0],
+              manufacturer: el.form.manufacturer,
+              form: el.form.garmentType ? el.form : cfform,
+              garmentId: el.id,
+              garmentType: el.form.garmentType
+                ? el.form.garmentType
+                : cfForCompositeGarment
+            });
+          }
+          // push for composite garment
+          if (el.form.compositeGarmentType) {
+            const availableMM = el.form.compositeGarmentType.garmentTypeData.filter(
+              el => !el.availableMM
+            );
+            if (availableMM.length) {
+              actualOp.push({
+                name: el.value[0],
+                manufacturer: el.form.manufacturer,
+                form: el.form.garmentType ? el.form : cfform,
+                garmentId: el.id,
+                garmentType: el.form.garmentType
+                  ? el.form.garmentType
+                  : cfForCompositeGarment
+              });
+            }
+          }
+        }
+        actualOp = actualOp.reduce((acc, curr) => {
+          let te = acc.findIndex(el => el.name === curr.name);
+          if (te < 0) {
+            acc.push(curr);
+            return acc;
+          } else {
+            return acc;
+          }
+        }, []);
         return (this.garForMeasurement = actualOp);
       } else {
         return (this.garForMeasurement = []);
@@ -418,7 +506,7 @@ export default {
         info: payload.filter(el => el.type),
         status: "AVAILABLE"
       };
-      if (data && data.length) {
+      if (data && data.data.length) {
         try {
           const resp = await vm.$http.post("measurement/master", data);
           const obj = {

@@ -88,13 +88,15 @@ export default {
       const vm = this;
       if (vm.garmentTypes && vm.garmentTypes.length) {
         let output = [];
-        vm.garmentTypes.forEach(element => {
-          output.push({
-            id: element.id,
-            name: element.garmentType.name,
-            manufacturer: element.manufacturer,
-            form: element.garmentType.childFields
-          });
+        vm.garmentTypes.filter(element => {
+          if (element.garmentType) {
+            output.push({
+              id: element.id,
+              name: element.garmentType.name,
+              manufacturer: element.manufacturer,
+              form: element.garmentType.childFields
+            });
+          }
         });
         return output;
       } else {

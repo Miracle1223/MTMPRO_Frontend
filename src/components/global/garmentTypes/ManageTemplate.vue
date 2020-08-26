@@ -18,6 +18,7 @@
         :newFieldObject="newMsmntFieldObject"
         @fieldToggled="toggleField"
         @deletefield="dfMeasurement"
+        :showManage="true"
         ref="mfcMeasurement"
       ></manage-fields-card>
 
@@ -32,6 +33,7 @@
         :newFieldObject="newDesignFieldObject"
         @fieldToggled="toggleField"
         @deletefield="dfDesign"
+        :showManage="true"
         ref="mfcDesign"
       ></manage-fields-card>
 

@@ -25,7 +25,14 @@
         </v-toolbar>
         <v-row no-gutters class="px-5 pt-6">
           <v-col class="text-capitalize">
-            <div class="text-h4">{{ garment.form.garmentType.name }}</div>
+            <div class="text-h4">
+              <span v-if="garment.form.garmentType">
+                {{ garment.form.garmentType.name }}
+              </span>
+              <span v-if="garment.form.compositeGarmentType">
+                {{ garment.form.compositeGarmentType.name }}
+              </span>
+            </div>
             <div>
               garment {{ garment.garmentNumber }}
               <v-icon v-if="edit" color="black" class="mr-2">mdi-pencil</v-icon>
@@ -67,7 +74,11 @@
         <!-- user-generated-form-fields for Measurements only -->
         <user-generated-form-fields
           :childField="userGeneratedFormFieldsMeasurement"
-          :garmentType="garment.form.garmentType.name"
+          :garmentType="
+            garment.form.garmentType
+              ? garment.form.garmentType.name
+              : garment.form.compositeGarmentType.name
+          "
           v-if="showCLI"
           @update="shakeCLI"
           :edit="edit"
@@ -123,7 +134,11 @@
         <!-- user-generated-form-fields for DESIGN only -->
         <user-generated-form-fields
           :childField="userGeneratedFormFieldsDesign"
-          :garmentType="garment.form.garmentType.name"
+          :garmentType="
+            garment.form.garmentType
+              ? garment.form.garmentType.name
+              : garment.form.compositeGarmentType.name
+          "
           v-if="showCLI"
           @update="shakeCLI"
           :edit="edit"

@@ -126,6 +126,9 @@ export default {
       }
       return new File([ia], "webCamImage.jpeg", { type: mimeString });
     }
+  },
+  beforeDestroy() {
+    this.stopCameraStream();
   }
 };
 </script>

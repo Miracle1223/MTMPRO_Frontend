@@ -181,6 +181,7 @@ export default {
       if (
         vm.garment &&
         Object.keys(vm.garment).length &&
+        vm.garment.form.garmentType &&
         vm.garment.form.garmentType.childFields.length
       ) {
         let tcounter = 0;
@@ -218,6 +219,59 @@ export default {
           return acc;
         }, []);
         const actualCf = [{ header: "Custom Form", form: filteredCf }];
+        let aoutput = actualBT.concat(actualCf, actualBB);
+        aoutput.forEach(el => {
+          return el.form.map(el => {
+            el["tid"] = tcounter++;
+          });
+        });
+        vm.tcounter = tcounter;
+        return aoutput;
+      } else if (
+        vm.garment &&
+        Object.keys(vm.garment).length &&
+        vm.garment.form.compositeGarmentType &&
+        vm.garment.form.compositeGarmentType.garmentTypeData.length
+      ) {
+        const { garmentTypeData } = vm.garment.form.compositeGarmentType;
+        let tcounter = 0;
+        const filteredBT = garmentTypeData[0].childFields.filter(
+          el => el.type === "BOOKEND_DESIGN_TOP"
+        );
+        const actualBT = filteredBT.reduce((acc, curr) => {
+          let te = acc.findIndex(t => t.header == curr.header);
+          if (te < 0) {
+            acc.push({
+              header: curr.header,
+              form: [curr]
+            });
+          } else {
+            acc[te].form.push(curr);
+          }
+          return acc;
+        }, []);
+        let filteredCf = [];
+        garmentTypeData.forEach(el => {
+          let val = null;
+          val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
+          filteredCf.push({ header: el.name, form: val });
+        });
+        const filteredBB = garmentTypeData[0].childFields.filter(
+          el => el.type === "BOOKEND_DESIGN_BOTTOM"
+        );
+        const actualBB = filteredBB.reduce((acc, curr) => {
+          let te = acc.findIndex(t => t.header == curr.header);
+          if (te < 0) {
+            acc.push({
+              header: curr.header,
+              form: [curr]
+            });
+          } else {
+            acc[te].form.push(curr);
+          }
+          return acc;
+        }, []);
+        const actualCf = filteredCf;
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach(el => {
           return el.form.map(el => {
@@ -348,129 +402,290 @@ export default {
       vm.handleDoneLoading = true;
       let payload = [];
       const garmentId = vm.garment.id;
-      for (const element of vm.garment.form.garmentType.childFields) {
-        const typeOF = typeof element.selected;
-        if (
-          typeOF !== "number" &&
-          element.selected &&
-          vm.garment.status !== "DRAFT" &&
-          (element.type === "DESIGN_OPTION" ||
-            element.type === "BOOKEND_DESIGN_TOP" ||
-            element.type === "BOOKEND_DESIGN_BOTTOM")
-        ) {
-          let obj = {};
-          obj["garmentId"] = garmentId;
-          obj["fieldId"] = element.id;
-          if (element.inputType === "IMAGE") {
-            if (typeof element.selected === "object") {
-              let uploadedImage = await vm.handleImgUpload(element.selected);
-              if (uploadedImage && uploadedImage.imgUrl) {
-                obj["value"] = uploadedImage.imgUrl;
-              } else {
-                obj["value"] = null;
-              }
-            } else if (typeof element.selected === "string") {
-              obj["value"] = element.selected;
-            } else {
-              obj["value"] = null;
-            }
-          } else if (element.inputType === "MULTI_SELECT") {
-            let selectedItem = [];
-            for (let i of element.selected) {
-              selectedItem.push(element.options[i].value);
-            }
-            obj["value"] = selectedItem.toString();
-          } else if (element.inputType === "SINGLE_SELECT") {
-            obj["value"] = element.options[element.selected].value.toString();
-          } else {
-            obj["value"] = element.selected ? element.selected.toString() : "";
-          }
-          payload.push(obj);
-        }
-        // for NUMBERS with index 0
-        if (
-          typeOF == "number" &&
-          element.selected >= 0 &&
-          vm.garment.status !== "DRAFT" &&
-          (element.type === "DESIGN_OPTION" ||
-            element.type === "BOOKEND_DESIGN_TOP" ||
-            element.type === "BOOKEND_DESIGN_BOTTOM")
-        ) {
-          let obj = {};
-          obj["garmentId"] = garmentId;
-          obj["fieldId"] = element.id;
-          if (element.inputType === "IMAGE") {
-            if (typeof element.selected === "object") {
-              let uploadedImage = await vm.handleImgUpload(element.selected);
-              if (uploadedImage && uploadedImage.imgUrl) {
-                obj["value"] = uploadedImage.imgUrl;
-              } else {
-                obj["value"] = null;
-              }
-            } else if (typeof element.selected === "string") {
-              obj["value"] = element.selected;
-            } else {
-              obj["value"] = null;
-            }
-          } else if (element.inputType === "MULTI_SELECT") {
-            let selectedItem = [];
-            for (let i of element.selected) {
-              selectedItem.push(element.options[i].value);
-            }
-            obj["value"] = selectedItem.toString();
-          } else if (element.inputType === "SINGLE_SELECT") {
-            obj["value"] = element.options[element.selected].value.toString();
-          } else {
-            obj["value"] = element.selected ? element.selected.toString() : "";
-          }
-          payload.push(obj);
-        }
-        // for status --DRAFT
-        if (
-          vm.garment.status == "DRAFT" &&
-          (element.type === "DESIGN_OPTION" ||
-            element.type === "BOOKEND_DESIGN_TOP" ||
-            element.type === "BOOKEND_DESIGN_BOTTOM")
-        ) {
-          let obj = {};
-          obj["garmentId"] = garmentId;
-          obj["fieldId"] = element.id;
-          if (element.inputType === "IMAGE") {
-            if (typeof element.selected === "object") {
-              let uploadedImage = await vm.handleImgUpload(element.selected);
-              if (uploadedImage && uploadedImage.imgUrl) {
-                obj["value"] = uploadedImage.imgUrl;
-              } else {
-                obj["value"] = null;
-              }
-            } else if (typeof element.selected === "string") {
-              obj["value"] = element.selected;
-            } else {
-              obj["value"] = null;
-            }
-          } else if (
-            element.inputType === "MULTI_SELECT" &&
+      if (
+        vm.garment.form.garmentType &&
+        vm.garment.form.garmentType.childFields
+      ) {
+        for (const element of vm.garment.form.garmentType.childFields) {
+          const typeOF = typeof element.selected;
+          if (
+            typeOF !== "number" &&
             element.selected &&
-            element.selected.length
+            vm.garment.status !== "DRAFT" &&
+            (element.type === "DESIGN_OPTION" ||
+              element.type === "BOOKEND_DESIGN_TOP" ||
+              element.type === "BOOKEND_DESIGN_BOTTOM")
           ) {
-            let selectedItem = [];
-            for (let i of element.selected) {
-              selectedItem.push(element.options[i].value);
-            }
-            obj["value"] = selectedItem.toString();
-          } else if (
-            element.inputType === "SINGLE_SELECT" &&
-            element.selected >= 0
-          ) {
-            obj["value"] =
-              element.options[element.selected] &&
-              element.options[element.selected].value
-                ? element.options[element.selected].value.toString()
+            let obj = {};
+            obj["garmentId"] = garmentId;
+            obj["fieldId"] = element.id;
+            if (element.inputType === "IMAGE") {
+              if (typeof element.selected === "object") {
+                let uploadedImage = await vm.handleImgUpload(element.selected);
+                if (uploadedImage && uploadedImage.imgUrl) {
+                  obj["value"] = uploadedImage.imgUrl;
+                } else {
+                  obj["value"] = null;
+                }
+              } else if (typeof element.selected === "string") {
+                obj["value"] = element.selected;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (element.inputType === "MULTI_SELECT") {
+              let selectedItem = [];
+              for (let i of element.selected) {
+                selectedItem.push(element.options[i].value);
+              }
+              obj["value"] = selectedItem.toString();
+            } else if (element.inputType === "SINGLE_SELECT") {
+              obj["value"] = element.options[element.selected].value.toString();
+            } else {
+              obj["value"] = element.selected
+                ? element.selected.toString()
                 : "";
-          } else {
-            obj["value"] = element.selected ? element.selected.toString() : "";
+            }
+            payload.push(obj);
           }
-          payload.push(obj);
+          // for NUMBERS with index 0
+          if (
+            typeOF == "number" &&
+            element.selected >= 0 &&
+            vm.garment.status !== "DRAFT" &&
+            (element.type === "DESIGN_OPTION" ||
+              element.type === "BOOKEND_DESIGN_TOP" ||
+              element.type === "BOOKEND_DESIGN_BOTTOM")
+          ) {
+            let obj = {};
+            obj["garmentId"] = garmentId;
+            obj["fieldId"] = element.id;
+            if (element.inputType === "IMAGE") {
+              if (typeof element.selected === "object") {
+                let uploadedImage = await vm.handleImgUpload(element.selected);
+                if (uploadedImage && uploadedImage.imgUrl) {
+                  obj["value"] = uploadedImage.imgUrl;
+                } else {
+                  obj["value"] = null;
+                }
+              } else if (typeof element.selected === "string") {
+                obj["value"] = element.selected;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (element.inputType === "MULTI_SELECT") {
+              let selectedItem = [];
+              for (let i of element.selected) {
+                selectedItem.push(element.options[i].value);
+              }
+              obj["value"] = selectedItem.toString();
+            } else if (element.inputType === "SINGLE_SELECT") {
+              obj["value"] = element.options[element.selected].value.toString();
+            } else {
+              obj["value"] = element.selected
+                ? element.selected.toString()
+                : "";
+            }
+            payload.push(obj);
+          }
+          // for status --DRAFT
+          if (
+            vm.garment.status == "DRAFT" &&
+            (element.type === "DESIGN_OPTION" ||
+              element.type === "BOOKEND_DESIGN_TOP" ||
+              element.type === "BOOKEND_DESIGN_BOTTOM")
+          ) {
+            let obj = {};
+            obj["garmentId"] = garmentId;
+            obj["fieldId"] = element.id;
+            if (element.inputType === "IMAGE") {
+              if (typeof element.selected === "object") {
+                let uploadedImage = await vm.handleImgUpload(element.selected);
+                if (uploadedImage && uploadedImage.imgUrl) {
+                  obj["value"] = uploadedImage.imgUrl;
+                } else {
+                  obj["value"] = null;
+                }
+              } else if (typeof element.selected === "string") {
+                obj["value"] = element.selected;
+              } else {
+                obj["value"] = null;
+              }
+            } else if (
+              element.inputType === "MULTI_SELECT" &&
+              element.selected &&
+              element.selected.length
+            ) {
+              let selectedItem = [];
+              for (let i of element.selected) {
+                selectedItem.push(element.options[i].value);
+              }
+              obj["value"] = selectedItem.toString();
+            } else if (
+              element.inputType === "SINGLE_SELECT" &&
+              element.selected >= 0
+            ) {
+              obj["value"] =
+                element.options[element.selected] &&
+                element.options[element.selected].value
+                  ? element.options[element.selected].value.toString()
+                  : "";
+            } else {
+              obj["value"] = element.selected
+                ? element.selected.toString()
+                : "";
+            }
+            payload.push(obj);
+          }
+        }
+      }
+      //composite garment vm.garment.form.compositeGarmentType.garmentTypeData.length
+      if (
+        vm.garment.form.compositeGarmentType &&
+        vm.garment.form.compositeGarmentType.garmentTypeData
+      ) {
+        for (const iterator of vm.garment.form.compositeGarmentType
+          .garmentTypeData) {
+          for (const element of iterator.childFields) {
+            const typeOF = typeof element.selected;
+            if (
+              typeOF !== "number" &&
+              element.selected &&
+              vm.garment.status !== "DRAFT" &&
+              (element.type === "DESIGN_OPTION" ||
+                element.type === "BOOKEND_DESIGN_TOP" ||
+                element.type === "BOOKEND_DESIGN_BOTTOM")
+            ) {
+              let obj = {};
+              obj["garmentId"] = garmentId;
+              obj["fieldId"] = element.id;
+              if (element.inputType === "IMAGE") {
+                if (typeof element.selected === "object") {
+                  let uploadedImage = await vm.handleImgUpload(
+                    element.selected
+                  );
+                  if (uploadedImage && uploadedImage.imgUrl) {
+                    obj["value"] = uploadedImage.imgUrl;
+                  } else {
+                    obj["value"] = null;
+                  }
+                } else if (typeof element.selected === "string") {
+                  obj["value"] = element.selected;
+                } else {
+                  obj["value"] = null;
+                }
+              } else if (element.inputType === "MULTI_SELECT") {
+                let selectedItem = [];
+                for (let i of element.selected) {
+                  selectedItem.push(element.options[i].value);
+                }
+                obj["value"] = selectedItem.toString();
+              } else if (element.inputType === "SINGLE_SELECT") {
+                obj["value"] = element.options[
+                  element.selected
+                ].value.toString();
+              } else {
+                obj["value"] = element.selected
+                  ? element.selected.toString()
+                  : "";
+              }
+              payload.push(obj);
+            }
+            // for NUMBERS with index 0
+            if (
+              typeOF == "number" &&
+              element.selected >= 0 &&
+              vm.garment.status !== "DRAFT" &&
+              (element.type === "DESIGN_OPTION" ||
+                element.type === "BOOKEND_DESIGN_TOP" ||
+                element.type === "BOOKEND_DESIGN_BOTTOM")
+            ) {
+              let obj = {};
+              obj["garmentId"] = garmentId;
+              obj["fieldId"] = element.id;
+              if (element.inputType === "IMAGE") {
+                if (typeof element.selected === "object") {
+                  let uploadedImage = await vm.handleImgUpload(
+                    element.selected
+                  );
+                  if (uploadedImage && uploadedImage.imgUrl) {
+                    obj["value"] = uploadedImage.imgUrl;
+                  } else {
+                    obj["value"] = null;
+                  }
+                } else if (typeof element.selected === "string") {
+                  obj["value"] = element.selected;
+                } else {
+                  obj["value"] = null;
+                }
+              } else if (element.inputType === "MULTI_SELECT") {
+                let selectedItem = [];
+                for (let i of element.selected) {
+                  selectedItem.push(element.options[i].value);
+                }
+                obj["value"] = selectedItem.toString();
+              } else if (element.inputType === "SINGLE_SELECT") {
+                obj["value"] = element.options[
+                  element.selected
+                ].value.toString();
+              } else {
+                obj["value"] = element.selected
+                  ? element.selected.toString()
+                  : "";
+              }
+              payload.push(obj);
+            }
+            // for status --DRAFT
+            if (
+              vm.garment.status == "DRAFT" &&
+              (element.type === "DESIGN_OPTION" ||
+                element.type === "BOOKEND_DESIGN_TOP" ||
+                element.type === "BOOKEND_DESIGN_BOTTOM")
+            ) {
+              let obj = {};
+              obj["garmentId"] = garmentId;
+              obj["fieldId"] = element.id;
+              if (element.inputType === "IMAGE") {
+                if (typeof element.selected === "object") {
+                  let uploadedImage = await vm.handleImgUpload(
+                    element.selected
+                  );
+                  if (uploadedImage && uploadedImage.imgUrl) {
+                    obj["value"] = uploadedImage.imgUrl;
+                  } else {
+                    obj["value"] = null;
+                  }
+                } else if (typeof element.selected === "string") {
+                  obj["value"] = element.selected;
+                } else {
+                  obj["value"] = null;
+                }
+              } else if (
+                element.inputType === "MULTI_SELECT" &&
+                element.selected &&
+                element.selected.length
+              ) {
+                let selectedItem = [];
+                for (let i of element.selected) {
+                  selectedItem.push(element.options[i].value);
+                }
+                obj["value"] = selectedItem.toString();
+              } else if (
+                element.inputType === "SINGLE_SELECT" &&
+                element.selected >= 0
+              ) {
+                obj["value"] =
+                  element.options[element.selected] &&
+                  element.options[element.selected].value
+                    ? element.options[element.selected].value.toString()
+                    : "";
+              } else {
+                obj["value"] = element.selected
+                  ? element.selected.toString()
+                  : "";
+              }
+              payload.push(obj);
+            }
+          }
         }
       }
       if (vm.garment.status !== "DRAFT") {

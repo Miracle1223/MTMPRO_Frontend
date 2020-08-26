@@ -100,18 +100,33 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
-        let filteredItems = [];
+        let singleGarment = [];
+        let compositeGarment = [];
         resp.data.forEach(element => {
-          let obj = {};
-          obj["garmentType"] = element.garmentType.name;
-          obj["manufacturer"] = element.manufacturer.name;
-          obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
-          obj["formId"] = element.id;
-          filteredItems.push(obj);
+          if (element.garmentType) {
+            let obj = {};
+            obj["garmentType"] = element.garmentType
+              ? element.garmentType.name
+              : element.compositeGarmentType.name;
+            obj["manufacturer"] = element.manufacturer.name;
+            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
+            obj["formId"] = element.id;
+            singleGarment.push(obj);
+          } else {
+            element.manufacturer["manufacturer"] = element.manufacturer.name;
+            element.manufacturer["formId"] = element.id;
+            element.manufacturer["quantity"] = 0;
+            let obj = {};
+            obj["garmentType"] = element.compositeGarmentType.name;
+            obj["manufacturer"] = [element.manufacturer];
+            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
+            obj["formId"] = element.id;
+            compositeGarment.push(obj);
+          }
         });
         let output = [];
 
-        filteredItems.forEach(function(item) {
+        singleGarment.forEach(function(item) {
           let existing = output.filter(function(v, i) {
             return v.garmentType == item.garmentType;
           });
@@ -141,6 +156,7 @@ export default {
           }
         });
         vm.items = output;
+        vm.items = [...vm.items, ...compositeGarment];
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,

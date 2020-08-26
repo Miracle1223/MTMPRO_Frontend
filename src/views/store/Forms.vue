@@ -19,7 +19,10 @@
               {{ f.manufacturer.name }}
             </v-card-subtitle>
             <v-card-actions class="justify-center">
-              <v-btn class="w-100">
+              <v-btn
+                class="w-100"
+                @click.stop="manageDefaultTemplate(f.garmentType)"
+              >
                 Manage Form
               </v-btn>
             </v-card-actions>
@@ -48,34 +51,59 @@
         ></create-form-modal>
       </v-col>
     </v-row>
+    <v-row>
+      <template v-for="f in compositeGarments">
+        <v-col :key="f.id" cols="12" sm="4" md="3">
+          <v-card class="">
+            <v-img
+              v-if="f.compositeGarmentType.imgUrl"
+              contain
+              :src="f.compositeGarmentType.imgUrl"
+              :height="f.compositeGarmentType.imgUrl ? '200' : '168'"
+            ></v-img>
+            <v-img
+              v-else
+              :height="f.compositeGarmentType.imgUrl ? '200' : '168'"
+              src="@/assets/imgs/dummy.jpg"
+            ></v-img>
+            <v-card-title class="py-0">
+              {{ f.compositeGarmentType.name }}
+            </v-card-title>
+            <v-card-title class="py-0">
+              {{ f.manufacturer.name }}
+            </v-card-title>
+            <div class="d-flex justify-center py-2">
+              <v-chip
+                class="mx-1"
+                v-for="(c, cindex) in f.compositeGarmentType.garmentTypeData"
+                :key="cindex"
+                >{{ c.name }}</v-chip
+              >
+            </div>
+          </v-card>
+        </v-col>
+      </template>
+    </v-row>
+    <manage-template ref="mt" />
   </v-container>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
 import CreateFormModal from "@/components/store/CreateFormModal";
+import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
 export default {
   components: {
-    CreateFormModal
+    CreateFormModal,
+    ManageTemplate
   },
   async created() {
-    const vm = this;
-    vm.setLoading(true);
-    try {
-      const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-      vm.forms = resp.data;
-      vm.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.fetchForms();
   },
   data() {
     return {
-      forms: []
+      forms: [],
+      compositeGarments: []
     };
   },
   computed: {
@@ -95,6 +123,44 @@ export default {
     ...mapActions(["setLoading"]),
     addNewForm(item) {
       this.forms.push(item);
+      const list = this.forms.map(el => el.manufacturer.name);
+      const dupl = list.reduce((list, item, index, array) => {
+        if (
+          array.indexOf(item, index + 1) !== -1 &&
+          list.indexOf(item) === -1
+        ) {
+          list.push(item);
+        }
+        return list;
+      }, []);
+      if (dupl && dupl.length) {
+        const obj = {
+          message: "Expecting composite garment? Reload once",
+          color: "blue"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    manageDefaultTemplate(gt) {
+      this.$refs.mt.open(gt);
+    },
+    async fetchForms() {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
+        vm.forms = resp.data.filter(el => el.garmentType);
+        vm.compositeGarments = resp.data.filter(el => !el.garmentType);
+        vm.setLoading(false);
+        return true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
     }
   }
 };

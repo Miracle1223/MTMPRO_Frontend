@@ -40,7 +40,14 @@
         </div>
 
         <v-card-title class="font-weight-regular pt-1">
-          <div>{{ garment.form.garmentType.name }}</div>
+          <div>
+            <span v-if="garment.form.garmentType">
+              {{ garment.form.garmentType.name }}
+            </span>
+            <span v-if="garment.form.compositeGarmentType">
+              {{ garment.form.compositeGarmentType.name }}
+            </span>
+          </div>
         </v-card-title>
         <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">{{
           garment.garmentNumber
@@ -254,6 +261,21 @@ export default {
           status = "AVAILABLE";
         }
       }
+      // for composite garment
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.form.compositeGarmentType &&
+        Object.keys(this.garment.form.compositeGarmentType).length
+      ) {
+        const { garmentTypeData } = this.garment.form.compositeGarmentType;
+        const availableMM = garmentTypeData.filter(el => !el.availableMM);
+        if (availableMM.length) {
+          return status;
+        } else {
+          return (status = "AVAILABLE");
+        }
+      }
       if (
         this.garment &&
         Object.keys(this.garment).length &&
@@ -303,40 +325,85 @@ export default {
       const vm = this;
       if (item.statusDesign === "DRAFT") {
         if (vm.garment.gtfs && vm.garment.gtfs.length) {
-          vm.garment.form.garmentType.childFields.map(mapel => {
-            vm.garment.gtfs.forEach(gtfsel => {
-              if (gtfsel.fieldId === mapel.id) {
-                if (mapel.inputType === "MULTI_SELECT") {
-                  const gtfselArray = gtfsel.value.split(",");
-                  let selectedArray = [];
-                  mapel.options.forEach((optionsel, i) => {
-                    const valFound = gtfselArray.find(
-                      str => str === optionsel.value
-                    );
-                    if (valFound) {
-                      selectedArray.push(i);
-                    }
-                  });
-                  mapel["selected"] = selectedArray;
-                } else if (mapel.inputType === "SINGLE_SELECT") {
-                  const gtfselArray = gtfsel.value.split();
-                  let selectedArray = [];
-                  mapel.options.forEach((optionsel, i) => {
-                    const valFound = gtfselArray.find(
-                      str => str === optionsel.value
-                    );
-                    if (valFound) {
-                      selectedArray.push(i);
-                    }
-                  });
-                  mapel["selected"] = selectedArray[0];
-                } else {
-                  mapel["selected"] = gtfsel.value;
+          if (
+            vm.garment.form.garmentType &&
+            vm.garment.form.garmentType.childFields
+          ) {
+            vm.garment.form.garmentType.childFields.map(mapel => {
+              vm.garment.gtfs.forEach(gtfsel => {
+                if (gtfsel.fieldId === mapel.id) {
+                  if (mapel.inputType === "MULTI_SELECT") {
+                    const gtfselArray = gtfsel.value.split(",");
+                    let selectedArray = [];
+                    mapel.options.forEach((optionsel, i) => {
+                      const valFound = gtfselArray.find(
+                        str => str === optionsel.value
+                      );
+                      if (valFound) {
+                        selectedArray.push(i);
+                      }
+                    });
+                    mapel["selected"] = selectedArray;
+                  } else if (mapel.inputType === "SINGLE_SELECT") {
+                    const gtfselArray = gtfsel.value.split();
+                    let selectedArray = [];
+                    mapel.options.forEach((optionsel, i) => {
+                      const valFound = gtfselArray.find(
+                        str => str === optionsel.value
+                      );
+                      if (valFound) {
+                        selectedArray.push(i);
+                      }
+                    });
+                    mapel["selected"] = selectedArray[0];
+                  } else {
+                    mapel["selected"] = gtfsel.value;
+                  }
+                  return mapel;
                 }
-                return mapel;
-              }
+              });
             });
-          });
+          }
+          // composite garment
+          if (vm.garment.form.compositeGarmentType) {
+            for (const iterator of vm.garment.form.compositeGarmentType
+              .garmentTypeData) {
+              iterator.childFields.map(mapel => {
+                vm.garment.gtfs.forEach(gtfsel => {
+                  if (gtfsel.fieldId === mapel.id) {
+                    if (mapel.inputType === "MULTI_SELECT") {
+                      const gtfselArray = gtfsel.value.split(",");
+                      let selectedArray = [];
+                      mapel.options.forEach((optionsel, i) => {
+                        const valFound = gtfselArray.find(
+                          str => str === optionsel.value
+                        );
+                        if (valFound) {
+                          selectedArray.push(i);
+                        }
+                      });
+                      mapel["selected"] = selectedArray;
+                    } else if (mapel.inputType === "SINGLE_SELECT") {
+                      const gtfselArray = gtfsel.value.split();
+                      let selectedArray = [];
+                      mapel.options.forEach((optionsel, i) => {
+                        const valFound = gtfselArray.find(
+                          str => str === optionsel.value
+                        );
+                        if (valFound) {
+                          selectedArray.push(i);
+                        }
+                      });
+                      mapel["selected"] = selectedArray[0];
+                    } else {
+                      mapel["selected"] = gtfsel.value;
+                    }
+                    return mapel;
+                  }
+                });
+              });
+            }
+          }
           setTimeout(() => {
             vm.$refs.editDesign.open();
           }, 0);
