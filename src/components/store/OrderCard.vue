@@ -273,7 +273,11 @@ export default {
         if (availableMM.length) {
           return status;
         } else {
-          return (status = "AVAILABLE");
+          if (this.garment.statusMeasurement === "MODIFIED") {
+            status = "MODIFIED";
+          } else {
+            status = "AVAILABLE";
+          }
         }
       }
       if (
@@ -619,14 +623,22 @@ export default {
     },
     openEMModal(item, emFor) {
       const vm = this;
-      if (item && Object.keys(item).length) {
+      if (emFor === "master-set" && !item.form.garmentType) {
+        const obj = {
+          message: "Option not available for composite garment",
+          color: "blue"
+        };
+        vm.$root.openSnackbar(obj);
+        return;
+      }
+      if (item && Object.keys(item).length && item.form.garmentType) {
         let cfArray = [];
         let obj = {};
         obj["form"] = item.form.garmentType.childFields.filter(
           el => el.type === "MEASUREMENT"
         );
         obj["manufacturer"] = item.form.manufacturer;
-        obj["name"] = item.value[0];
+        obj["name"] = item.value ? item.value[0] : item.form.garmentType.name;
         obj["garmentId"] = item.id;
         obj["emFor"] = emFor;
         obj["garmentType"] = item.form.garmentType;
@@ -635,6 +647,26 @@ export default {
         if (emFor === "master-set") {
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
         }
+        setTimeout(() => {
+          vm.$refs.addMeasurementsModal.open();
+        }, 0);
+      }
+      if (item && Object.keys(item).length && item.form.compositeGarmentType) {
+        const { garmentTypeData } = item.form.compositeGarmentType;
+        let cfArray = [];
+        garmentTypeData.forEach(element => {
+          var obj = {};
+          obj["form"] = element.childFields.filter(
+            el => el.type === "MEASUREMENT"
+          );
+          obj["manufacturer"] = item.form.manufacturer;
+          obj["name"] = item.value ? item.value[0] : element.name;
+          obj["garmentId"] = item.id;
+          obj["emFor"] = emFor;
+          obj["garmentType"] = element;
+          cfArray.push(obj);
+        });
+        vm.childFields = cfArray;
         setTimeout(() => {
           vm.$refs.addMeasurementsModal.open();
         }, 0);
