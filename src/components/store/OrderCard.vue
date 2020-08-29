@@ -12,9 +12,13 @@
           >
         </v-img>
         <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-          <div class="overline pa-0 align-self-center">
-            {{ garment.form.manufacturer.name }}
+          <div
+            class="overline pa-0 align-self-center"
+            v-if="garment.garmentNumber"
+          >
+            {{ garment.garmentNumber }}
           </div>
+          <div v-else class="overline pa-0 align-self-center">--</div>
           <v-menu offset-x transition="slide-x-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-icon
@@ -49,10 +53,9 @@
             </span>
           </div>
         </v-card-title>
-        <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">{{
-          garment.garmentNumber
+        <v-card-subtitle class="pb-3">{{
+          garment.form.manufacturer.name
         }}</v-card-subtitle>
-        <v-card-subtitle v-else class="pb-3">- -</v-card-subtitle>
 
         <v-divider></v-divider>
         <v-card-text class="py-1">
