@@ -1,7 +1,7 @@
 <template>
   <v-hover>
     <template v-slot="{ hover }">
-      <v-card class="mx-auto transition-swing" :elevation="hover ? 6 : 2">
+      <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 6 : 2">
         <v-img
           height="100px"
           :src="Image"
@@ -11,26 +11,20 @@
             >RUSH {{ garment.expected_by | filteredDate }}</span
           >
         </v-img>
-        <div class="d-flex justify-space-between pl-4 pr-4 pt-2">
-          <div
-            class="overline pa-0 align-self-center"
-            v-if="garment.garmentNumber"
-          >
-            {{ garment.garmentNumber }}
-          </div>
-          <div v-else class="overline pa-0 align-self-center">--</div>
+        <div style="position:absolute; right:5px; margin-top: 19px;">
           <v-menu offset-x transition="slide-x-transition">
             <template v-slot:activator="{ on, attrs }">
-              <v-icon
-                v-bind="attrs"
-                v-on="on"
-                color="black"
-                class="mt-1 mr-n1"
-                style="width: 28px"
-                >mdi-dots-vertical</v-icon
+              <v-btn icon>
+                <v-icon
+                  v-bind="attrs"
+                  v-on="on"
+                  size="22"
+                  style="color: #555 !important;"
+                  >mdi-dots-vertical</v-icon
+                ></v-btn
               >
             </template>
-            <v-list>
+            <v-list condensed>
               <!--<v-list-item>
                 <v-list-item-title>view report</v-list-item-title>
               </v-list-item>-->
@@ -43,7 +37,8 @@
           </v-menu>
         </div>
 
-        <v-card-title class="font-weight-regular pt-1">
+        <!--Garment Type-->
+        <v-card-title class="font-weight-regular pt-5">
           <div>
             <span v-if="garment.form.garmentType">
               {{ garment.form.garmentType.name }}
@@ -53,16 +48,19 @@
             </span>
           </div>
         </v-card-title>
-        <v-card-subtitle class="pb-3">{{
+
+        <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">
+          {{ garment.form.manufacturer.name }} <span class="text-sep">·</span>
+          {{ garment.garmentNumber }}
+        </v-card-subtitle>
+        <v-card-subtitle v-else class="pb-3">{{
           garment.form.manufacturer.name
         }}</v-card-subtitle>
 
         <v-divider></v-divider>
         <v-card-text class="py-1">
           <v-row>
-            <v-col col="6" class="body-1 grey--text text--darken-3"
-              >Details</v-col
-            >
+            <v-col col="6" class="grey--text text--darken-3">Details</v-col>
             <v-col col="6" class="d-flex justify-space-between">
               <v-chip
                 label
@@ -81,14 +79,14 @@
                     garment.statusDesign === 'NEW' &&
                       garment.garmentStatus !== 'locked'
                   "
-                  >NONE</span
+                  >None</span
                 >
                 <span
                   v-else-if="garment.garmentStatus === 'locked'"
                   class="grey--text"
-                  >LOCKED</span
+                  >Locked</span
                 >
-                <span v-else>DRAFT</span>
+                <span v-else>Available</span>
               </v-chip>
               <v-icon
                 v-if="garment.garmentStatus !== 'locked'"
@@ -101,7 +99,7 @@
         <v-divider></v-divider>
         <v-card-text class="py-1">
           <v-row>
-            <v-col col="6" class="body-1 grey--text text--darken-3"
+            <v-col col="6" class="grey--text text--darken-3"
               >Measurements</v-col
             >
             <v-col col="6" class="d-flex justify-space-between">
@@ -140,7 +138,7 @@
         <v-card-text class="pa-0" v-if="isReadyForLock">
           <v-btn
             :color="
-              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-2'
+              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-3'
             "
             @click="$refs.reviewAndLock.open()"
             class="lock-button rounded-t-0 py-8 btn-lower"
@@ -151,7 +149,7 @@
             </span>
             <span v-else class="btn-lower">
               <!--<v-icon dark class="mr-2">mdi-file-document-outline</v-icon>-->
-              View report
+              View final order
             </span>
           </v-btn>
         </v-card-text>
@@ -250,7 +248,7 @@ export default {
       //  NONE / AVAILABLE / MODIFIED
       let status = "NONE";
       if (this.garment.garmentStatus === "locked") {
-        return (status = "LOCKED");
+        return (status = "Locked");
       }
       if (
         this.garment &&
@@ -259,9 +257,9 @@ export default {
         Object.keys(this.garment.availableMM).length
       ) {
         if (this.garment.statusMeasurement === "MODIFIED") {
-          status = "MODIFIED";
+          status = "Modified";
         } else {
-          status = "AVAILABLE";
+          status = "Available";
         }
       }
       // for composite garment
@@ -276,7 +274,11 @@ export default {
         if (availableMM.length) {
           return status;
         } else {
-          return (status = "AVAILABLE");
+          if (this.garment.statusMeasurement === "MODIFIED") {
+            status = "Modified";
+          } else {
+            status = "Available";
+          }
         }
       }
       if (
@@ -312,7 +314,7 @@ export default {
         vm.loading = false;
         const obj = {
           message: `${resp.data}`,
-          color: "success"
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.removeModal.cancel();
@@ -436,7 +438,7 @@ export default {
         const resp = await vm.$http.post("garment/lock", payload);
         const obj = {
           message: "Update success",
-          color: "success"
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.reviewAndLock.close();
@@ -506,8 +508,8 @@ export default {
       try {
         const resp = await vm.$http.put("/garment/assignValue", data);
         const obj = {
-          message: "Update success",
-          color: "success"
+          message: "Garment updated",
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.loadingEMModal = false;
@@ -604,8 +606,8 @@ export default {
           info: payload.filter(el => el.type)
         });
         const obj = {
-          message: "Master measurement has been added",
-          color: "success"
+          message: "Measurements added",
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.$emit("updateOngoingCustomer");
@@ -622,14 +624,22 @@ export default {
     },
     openEMModal(item, emFor) {
       const vm = this;
-      if (item && Object.keys(item).length) {
+      if (emFor === "master-set" && !item.form.garmentType) {
+        const obj = {
+          message: "Option not available for composite garment",
+          color: "blue"
+        };
+        vm.$root.openSnackbar(obj);
+        return;
+      }
+      if (item && Object.keys(item).length && item.form.garmentType) {
         let cfArray = [];
         let obj = {};
         obj["form"] = item.form.garmentType.childFields.filter(
           el => el.type === "MEASUREMENT"
         );
         obj["manufacturer"] = item.form.manufacturer;
-        obj["name"] = item.value[0];
+        obj["name"] = item.value ? item.value[0] : item.form.garmentType.name;
         obj["garmentId"] = item.id;
         obj["emFor"] = emFor;
         obj["garmentType"] = item.form.garmentType;
@@ -638,6 +648,26 @@ export default {
         if (emFor === "master-set") {
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
         }
+        setTimeout(() => {
+          vm.$refs.addMeasurementsModal.open();
+        }, 0);
+      }
+      if (item && Object.keys(item).length && item.form.compositeGarmentType) {
+        const { garmentTypeData } = item.form.compositeGarmentType;
+        let cfArray = [];
+        garmentTypeData.forEach(element => {
+          var obj = {};
+          obj["form"] = element.childFields.filter(
+            el => el.type === "MEASUREMENT"
+          );
+          obj["manufacturer"] = item.form.manufacturer;
+          obj["name"] = item.value ? item.value[0] : element.name;
+          obj["garmentId"] = item.id;
+          obj["emFor"] = emFor;
+          obj["garmentType"] = element;
+          cfArray.push(obj);
+        });
+        vm.childFields = cfArray;
         setTimeout(() => {
           vm.$refs.addMeasurementsModal.open();
         }, 0);
@@ -655,7 +685,7 @@ export default {
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(183, 36, 36, 0.9);
+  background-color: rgba(183, 36, 36, 0.85);
   color: white;
   font-weight: 400;
   top: 0px;
@@ -668,14 +698,25 @@ export default {
 }
 .lock-button {
   width: 100%;
+  /*
   -webkit-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
   -moz-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
   box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
+*/
 }
-.body-1 {
-  font-size: 0.9rem !important;
+.v-chip.v-size--small {
+  border-radius: 12px;
+  font-size: 13px;
+  height: 24px;
 }
-.btn-lower {
-  font-size: 0.9rem !important;
+
+.text-sep {
+  display: inline-block;
+  font-size: 30px;
+  line-height: 0;
+  margin: 0px 5px;
+  position: relative;
+  top: 6px;
+  color: #e0e0e0;
 }
 </style>
