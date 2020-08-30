@@ -64,7 +64,7 @@
         </v-row>
       </v-card-text>
     </v-card>
-    <div class="card-container my-5">
+    <div class="card-container my-3">
       <v-row v-if="garmentCards.length && hardreload">
         <v-col
           sm="6"
@@ -286,89 +286,64 @@ export default {
     },
     async setGarForMeasurements() {
       if (this.garmentCards && this.garmentCards.length) {
-        let output = [];
-        this.garmentCards.forEach(function(item) {
-          if (item.form.garmentType) {
-            let existing = output.filter(function(v, i) {
-              if (v.form.garmentType) {
-                return v.form.garmentType.name == item.form.garmentType.name;
-              }
-            });
-            if (existing.length) {
-              var existingIndex = output.indexOf(existing[0]);
-              output[existingIndex].value = output[existingIndex].value.concat(
-                item.form.garmentType.name
-              );
+        const res = this.garmentCards.reduce((a, c, i, array) => {
+          if (c.form.garmentType) {
+            let te = a.findIndex(
+              el =>
+                el.form.manufacturer.name === c.form.manufacturer.name &&
+                el.form.garmentType.name === c.form.garmentType.name
+            );
+            if (te >= 0) {
+              return a;
             } else {
-              if (typeof item.form.garmentType.name == "string")
-                item.value = [item.form.garmentType.name];
-              output.push(item);
+              let obj = {};
+              const { name } = c.form.manufacturer || {};
+              obj.value = [name];
+              array[i].value = [name];
+              obj.name = c.form.garmentType.name;
+              obj.form = {};
+              obj["form"]["garmentType"] = { ...c.form.garmentType };
+              obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+              obj["form"]["id"] = c.form.id;
+              (obj.manufacturer = { ...c.form.manufacturer }),
+                // obj.form = el.form.garmentType ? el.form : cfform,
+                (obj.garmentId = c.id),
+                (obj.garmentType = { ...c.form.garmentType });
+              a.push(obj);
+              return a;
             }
-          }
-          // composite garment add items for modal / popup
-          if (item.form.compositeGarmentType) {
-            let { garmentTypeData } = item.form.compositeGarmentType;
-            garmentTypeData.forEach(el => {
-              el.value = [el.name];
-              el.form = {};
-              el["form"]["garmentType"] = { ...el };
-              el["form"]["manufacturer"] = { ...item.form.manufacturer };
-              el["form"]["id"] = item.form.id;
-              output.push(el);
-            });
-          }
-        });
-        let actualOp = [];
-        for (const el of output) {
-          let cfForCompositeGarment = {};
-          let cfform = {};
-          if (el.form.compositeGarmentType) {
-            cfForCompositeGarment = await el.form.compositeGarmentType.garmentTypeData.find(
-              fel => fel.name === el.value[0]
-            );
-            cfform["garmentType"] = cfForCompositeGarment;
-            cfform["id"] = cfForCompositeGarment.id;
-            cfform["manufacturer"] = el.form.manufacturer;
-          }
-          if (!el.availableMM && el.form.garmentType) {
-            actualOp.push({
-              name: el.value[0],
-              manufacturer: el.form.manufacturer,
-              form: el.form.garmentType ? el.form : cfform,
-              garmentId: el.id,
-              garmentType: el.form.garmentType
-                ? el.form.garmentType
-                : cfForCompositeGarment
-            });
-          }
-          // push for composite garment
-          if (el.form.compositeGarmentType) {
-            const availableMM = el.form.compositeGarmentType.garmentTypeData.filter(
-              el => !el.availableMM
-            );
-            if (availableMM.length) {
-              actualOp.push({
-                name: el.value[0],
-                manufacturer: el.form.manufacturer,
-                form: el.form.garmentType ? el.form : cfform,
-                garmentId: el.id,
-                garmentType: el.form.garmentType
-                  ? el.form.garmentType
-                  : cfForCompositeGarment
-              });
-            }
-          }
-        }
-        actualOp = actualOp.reduce((acc, curr) => {
-          let te = acc.findIndex(el => el.name === curr.name);
-          if (te < 0) {
-            acc.push(curr);
-            return acc;
           } else {
-            return acc;
+            let te = a.findIndex(
+              el =>
+                el.form.manufacturer.name === c.form.manufacturer.name &&
+                c.form.compositeGarmentType.garmentTypeData.find(
+                  ele => ele.name === el.form.garmentType.name
+                ).name === el.form.garmentType.name
+            );
+            if (te >= 0) {
+              return a;
+            } else {
+              c.form.compositeGarmentType.garmentTypeData.forEach(element => {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                obj.value = [name];
+                obj.name = element.name;
+                element.value = [name];
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...element };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  // obj.form = el.form.garmentType ? el.form : cfform,
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...element });
+                a.push(obj);
+              });
+              return a;
+            }
           }
         }, []);
-        return (this.garForMeasurement = actualOp);
+        return (this.garForMeasurement = res);
       } else {
         return (this.garForMeasurement = []);
       }
