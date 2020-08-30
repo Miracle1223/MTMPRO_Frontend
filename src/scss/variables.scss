@@ -1,5 +1,10 @@
 @import './utils.scss';
 
+//fonts {
+.v-card__subtitle, .v-card__text {
+    font-size: .9rem;
+}
+
 // Buttons
 .v-btn {
     font-weight: 400;
@@ -13,6 +18,11 @@
 // Icons
 .theme--light.v-icon, .theme--light.v-btn.v-btn--icon {
 	color: rgba(0,0,0,.78) !important;
+}
+
+// List
+.v-list-item--active {
+	background: #e9f1f9;
 }
 
 // Forms

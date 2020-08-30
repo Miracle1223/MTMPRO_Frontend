@@ -14,11 +14,11 @@ export default new Vuetify({
     },
     themes: {
       light: {
-        primary: "#2b70ab",
+        primary: "#34648c",
         secondary: "#1e2e40",
         accent: "#eff8ff",
         error: "#8e2e30",
-        info: "#eff8ff",
+        info: "#ffffff",
         success: "#3cae7f",
         warning: "#FFC107"
       },
