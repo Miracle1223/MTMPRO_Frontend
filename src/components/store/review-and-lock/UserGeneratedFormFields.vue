@@ -1,40 +1,44 @@
 <template>
-  <v-row no-gutters class="px-5 pt-6 d-block">
+  <v-row class="d-block">
     <v-col>
+      <!--Garment Type Heading-->
+      <div class="pl-7 form-subheading">{{ garmentType }}</div>
       <v-list>
-        <v-list-item class="px-2">
-          <v-list-item-content>
-            <v-list-item-title class="text-h5 text-uppercase">
-              {{ garmentType }}
-            </v-list-item-title>
-          </v-list-item-content>
-        </v-list-item>
-        <v-row no-gutters>
+        <!--Fields-->
+        <v-row>
           <v-col
+            style=""
+            class="py-0"
             cols="6"
-            class="px-2"
             v-for="(item, index) in childField"
             :key="index"
           >
+            <!--Highlight Red-->
             <v-list-item
-              class="d-block px-1"
-              :class="{ 'red lighten-5': !item.selectedItem }"
+              class="d-block px-3 mx-4"
+              :class="{ highlighter: !item.selectedItem }"
             >
+              <!--Fields-->
               <div class="d-flex">
-                <v-list-item-content class="text-h6 grey--text">
+                <!--Field Name-->
+                <v-list-item-content class="text-h6 grey--text text--darken-3">
                   <v-list-item-title>{{ item.name }}</v-list-item-title>
                 </v-list-item-content>
 
-                <v-list-item-content class="text-capitalize grey--text">
-                  <!-- <v-list-item-title>{{item | isSelectedItem}}</v-list-item-title> -->
+                <!--Field Value-->
+                <v-list-item-content
+                  class="form-value text-capitalize grey--text text--darken-3"
+                >
                   <v-list-item-title>{{ item.selectedItem }}</v-list-item-title>
                 </v-list-item-content>
 
+                <!--Edit Icon-->
                 <v-list-item-action v-if="edit" @click="editItem(item)">
                   <v-icon class="edit">mdi-pencil</v-icon>
                 </v-list-item-action>
               </div>
-              <v-divider></v-divider>
+
+              <!--              <v-divider></v-divider>-->
             </v-list-item>
           </v-col>
         </v-row>
@@ -93,7 +97,7 @@ export default {
   }
 };
 </script>
-
+<style lang="scss" scoped src="../../../scss/formreview.scss"></style>
 <style lang="scss" scoped>
 .edit:hover {
   cursor: pointer;
