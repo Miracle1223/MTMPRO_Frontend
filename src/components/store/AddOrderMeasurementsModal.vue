@@ -4,9 +4,14 @@
     persistent
     :activator="activator"
     content-class="modal-addOrder"
+    max-width="600"
   >
     <v-card>
-      <v-card-title class="headline">Add Measurements</v-card-title>
+      <v-card-title
+        class="secondary white--text py-5"
+        style="letter-spacing: 1px; font-weight: 400"
+        >Add Measurements</v-card-title
+      >
       <v-divider></v-divider>
       <v-container no-gutters fluid class="mx-auto py-0">
         <v-row>
@@ -21,9 +26,9 @@
                 >
                   <template v-slot:default="{ active }">
                     <div class="w-100">
-                      <div class="d-flex pa-5">
+                      <div class="d-flex px-5">
                         <v-list-item-content class="text-capitalize">
-                          <v-list-item-title class="text-h5">{{
+                          <v-list-item-title class="text-h6">{{
                             item.name
                           }}</v-list-item-title>
                           <v-list-item-subtitle>{{
@@ -47,7 +52,7 @@
         </v-row>
       </v-container>
 
-      <v-card-actions>
+      <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <ModalButtons
           @cancel="cancel"
@@ -87,7 +92,7 @@ export default {
   methods: {
     open() {
       this.isOpen = true;
-      this.setPreselect();
+      //      this.setPreselect();
     },
     cancel() {
       this.isOpen = false;
@@ -113,16 +118,5 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal-addOrder {
-  width: 32% !important;
-  @media screen and (max-width: 1200px) {
-    width: 45% !important;
-  }
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-}
-</style>
 
 <style scoped lang="scss"></style>
