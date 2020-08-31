@@ -1,11 +1,12 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="1185">
-    <v-card>
+    <v-card class="pa-4">
       <v-card-title class="headline">Add New Form</v-card-title>
       <v-card-text>
         <v-row>
           <v-col>
             <v-autocomplete
+              outlined
               :items="manufacturers"
               item-text="name"
               item-value="id"
@@ -18,13 +19,13 @@
         <v-row>
           <v-col
             cols="12"
-            md="3"
+            md="2"
             v-for="(gt, index) in garmentTypes"
             :key="index"
           >
             <!--Garment Card-->
             <v-card
-              class="pa-8"
+              class="pa-3 garment-card"
               @click="garmentTypeId = gt.id"
               :class="[
                 gt.id === garmentTypeId ? 'card-selected' : 'black--text'
@@ -38,7 +39,7 @@
               ></v-img>
 
               <v-img v-else height="150" src="@/assets/imgs/dummy.jpg"></v-img>
-              <div class="text-h5 text-center pt-4">{{ gt.name }}</div>
+              <div class="text-body-1 text-center pt-2">{{ gt.name }}</div>
             </v-card>
           </v-col>
           <v-col v-if="!garmentTypes.length && loading">
@@ -216,6 +217,10 @@ export default {
   background: #eff5ff !important;
   box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
     0 1px 5px 0 rgba(0, 0, 0, 0.12), inset 0px 0px 0px 2px var(--v-primary-base) !important;
+}
+.garment-card:hover {
+  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 1px 5px 0 rgba(0, 0, 0, 0.12), inset 0px 0px 0px 1px rgba(0, 0, 0, 0.5) !important;
 }
 .v-card--link:focus:before {
   opacity: 0 !important;
