@@ -283,6 +283,7 @@ export default {
       if (
         this.garment &&
         Object.keys(this.garment).length &&
+        this.garment.form.garmentType &&
         !this.garment.availableMM
       ) {
         status = this.garment.statusMeasurement;

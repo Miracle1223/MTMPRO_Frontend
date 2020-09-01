@@ -70,6 +70,7 @@ const filters = {
   },
   filteredDate(date) {
     if (isNullish(date)) return "--";
+    if (date === "") return "";
     const a = date.split("T")[0];
     const d = a.split("-")[2];
     const m = a.split("-")[1];

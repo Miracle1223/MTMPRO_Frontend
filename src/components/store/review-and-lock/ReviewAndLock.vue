@@ -81,14 +81,23 @@
         />
         <!-- for composite garment -->
         <div v-if="showCLI && !garment.form.garmentType">
-          <user-generated-form-fields
-            v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-            :key="i"
-            :childField="n.form.filter(el => el.type === 'MEASUREMENT')"
-            :garmentType="n.garmentName"
-            @update="shakeCLI"
-            :edit="edit"
-          />
+          <div
+            v-for="(garmeasur, indmeasur) in garment.form.compositeGarmentType
+              .garmentTypeData"
+            :key="indmeasur"
+          >
+            <user-generated-form-fields
+              :key="indmeasur"
+              :childField="
+                userGeneratedFormFieldsMeasurement.filter(
+                  el => el.garmentName === garmeasur.name
+                )
+              "
+              :garmentType="garmeasur.name"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </div>
         </div>
         <!-- IMAGES -->
         <v-row no-gutters class="px-5 d-block">
@@ -148,14 +157,23 @@
         />
         <!-- for composite garment -->
         <div v-if="showCLI && !garment.form.garmentType">
-          <user-generated-form-fields
-            v-for="(n, i) in userGeneratedFormFieldsDesign"
-            :key="i"
-            :childField="n.form.filter(el => el.type === 'DESIGN_OPTION')"
-            :garmentType="n.garmentName"
-            @update="shakeCLI"
-            :edit="edit"
-          />
+          <div
+            v-for="(gar, ind) in garment.form.compositeGarmentType
+              .garmentTypeData"
+            :key="ind"
+          >
+            <user-generated-form-fields
+              :key="ind"
+              :childField="
+                userGeneratedFormFieldsDesign.filter(
+                  el => el.garmentName === gar.name
+                )
+              "
+              :garmentType="gar.name"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </div>
         </div>
         <div class="px-5 pt-16 pb-5 d-flex justify-end">
           <v-btn
@@ -432,33 +450,6 @@ export default {
       this.userGeneratedFormFieldsDesign = childFields_UGF.filter(
         el => el.type === "DESIGN_OPTION"
       );
-      // for composite garment
-      if (this.garment.form.compositeGarmentType) {
-        this.userGeneratedFormFieldsMeasurement = childFields_UGF.reduce(
-          (a, c) => {
-            let te = a.findIndex(el => el.garmentName === c.garmentName);
-            if (te < 0) {
-              c["form"] = [{ ...c }];
-              a.push(c);
-            } else {
-              a[te].form.push({ ...c });
-            }
-            return a;
-          },
-          []
-        );
-
-        this.userGeneratedFormFieldsDesign = childFields_UGF.reduce((a, c) => {
-          let te = a.findIndex(el => el.garmentName === c.garmentName);
-          if (te < 0) {
-            c["form"] = [{ ...c }];
-            a.push(c);
-          } else {
-            a[te].form.push({ ...c });
-          }
-          return a;
-        }, []);
-      }
     },
     setBackBookendMeasurements() {
       if (this.garment && Object.keys(this.garment).length) {

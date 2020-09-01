@@ -86,7 +86,8 @@ export default {
     },
     updateItem(val) {
       if (val.inputType === "SINGLE_SELECT") {
-        if (val.selected) {
+        const type = typeof val.selected;
+        if (type === "number" && val.selected >= 0) {
           this.$set(this.item, "selectedItem", val.options[val.selected].value);
         } else {
           this.$set(this.item, "selectedItem", null);
