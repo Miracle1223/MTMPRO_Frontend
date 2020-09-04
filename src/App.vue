@@ -163,7 +163,7 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-main class="grey lighten-4 mt-3">
+      <v-main class="grey lighten-4 fill-height content-main">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
@@ -344,6 +344,10 @@ export default Vue.extend({
 .app-bar-hamburger {
   display: none;
 }
+
+.content-main {
+  min-height: 450px;
+}
 // for store admin
 .app-bar-hamburger-store-admin,
 .navigation-drawer-store-menu,
@@ -356,7 +360,6 @@ export default Vue.extend({
   opacity: 0.4 !important;
   background-color: black !important;
 }
-
 @media only screen and (max-width: 1263px) {
   .app-bar-hamburger {
     display: block;

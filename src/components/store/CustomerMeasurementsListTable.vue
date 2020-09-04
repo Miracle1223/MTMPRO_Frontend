@@ -19,14 +19,15 @@
         <v-data-table
           :headers="headers"
           :items="items"
+          item-key="name+manufacturer.name"
           :items-per-page="-1"
           sort-by="id"
           :loading="false"
           no-data-text="No Data"
           hide-default-footer
         >
-          <template v-slot:item.action>
-            <v-btn class="float-right" icon>
+          <template v-slot:item.action="{ item }">
+            <v-btn class="float-right" icon @click="openEMModal([item])">
               <v-icon>mdi-pencil</v-icon>
             </v-btn>
           </template>
@@ -54,9 +55,11 @@ import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsMo
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
+import mixin from "@/utils/mixin";
 export default {
   name: "customerMeasurementsListTable",
+  mixins: [mixin],
   components: {
     AddOrderMeasurementsModal,
     EditMeasurementModal
@@ -75,8 +78,8 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Manufacturer", value: "manufacturer" },
-        { text: "Garments", value: "garments" },
+        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Garments", value: "name" },
         { text: "", value: "action" }
       ],
       childFields: [],
@@ -84,6 +87,9 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({
+      ongoingCustomer: "ongoingCustomer"
+    }),
     itemsForMeasurements() {
       const vm = this;
       if (vm.garmentTypes && vm.garmentTypes.length) {
@@ -91,7 +97,8 @@ export default {
         vm.garmentTypes.filter(element => {
           if (element.garmentType) {
             output.push({
-              id: element.id,
+              // id: element.id,
+              id: element.garmentType.id,
               name: element.garmentType.name,
               manufacturer: element.manufacturer,
               form: element.garmentType.childFields
@@ -108,10 +115,12 @@ export default {
       if (this.tblData && this.tblData.length) {
         this.tblData.forEach(el => {
           let obj = {};
-          (obj["id"] = el.id),
-            (obj["manufacturer"] = el.manufacturer.name),
-            (obj["garments"] = el.parentGarmentType.name);
-          arr.push(obj);
+          obj["form"] = el.parentGarmentType.childFields;
+          // (obj["id"] = el.id),
+          (obj["id"] = el.parentGarmentType.id),
+            (obj["manufacturer"] = el.manufacturer),
+            (obj["name"] = el.parentGarmentType.name),
+            arr.push(obj);
         });
         return arr;
       } else {
@@ -124,12 +133,66 @@ export default {
       handleImgUpload: "measurement/handleImgUpload"
     }),
     openEMModal(item) {
+      const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       if (item && item.length) {
         item.forEach(element => {
-          element.form = element.form.filter(el => el.type === "MEASUREMENT");
+          element.form = element.form
+            .filter(el => el.type === "MEASUREMENT")
+            .map(ele => {
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.gtfs.fieldId === ele.id &&
+                  elem.manufacturer.name === element.manufacturer.name
+              );
+              if (item) {
+                const { inputType } = item.field;
+                if (inputType === "MULTI_SELECT") {
+                  ele.selected = vm.setValueMultiselect(item);
+                } else if (inputType === "SINGLE_SELECT") {
+                  ele.selected = vm.setValueSingleselect(item);
+                } else {
+                  ele.selected = item.gtfs.value;
+                }
+              }
+              return ele;
+            });
         });
         vm.childFields = item.filter(el => el); // removes any empty value
+        mBookendTop.forEach(el => {
+          el.form.map(mapel => {
+            const { bookendType, inputType, name } = mapel;
+            const item = mastermeasurement.find(
+              elem =>
+                elem.field.type === bookendType &&
+                elem.field.inputType === inputType &&
+                elem.field.name === name
+            );
+            if (item) {
+              mapel.selected = item.gtfs.value;
+            } else {
+              mapel.selected = "";
+            }
+            return mapel;
+          });
+        });
+        mBookendBottom.forEach(el => {
+          el.form.map(mapel => {
+            const { bookendType, inputType, name } = mapel;
+            const item = mastermeasurement.find(
+              elem =>
+                elem.field.type === bookendType &&
+                elem.field.inputType === inputType &&
+                elem.field.name === name
+            );
+            if (item) {
+              mapel.selected = item.gtfs.value;
+            } else {
+              mapel.selected = "";
+            }
+            return mapel;
+          });
+        });
         vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
         vm.$refs.addMeasurementsModal.open();
       }
@@ -210,28 +273,64 @@ export default {
           }
         }
       }
-      try {
-        const resp = await vm.$http.post("measurement/master", {
-          data: payload.filter(el => !el.type),
-          info: payload.filter(el => el.type)
-        });
+      if (payload && payload.length) {
+        try {
+          const resp = await vm.$http.post("measurement/master", {
+            data: payload.filter(el => !el.type),
+            info: payload.filter(el => el.type)
+          });
+          const obj = {
+            message: "Master measurement has been added",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$emit("updateOngoingCustomer");
+          vm.$refs.addMeasurementsModal.close();
+          vm.loadingEMModal = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loadingEMModal = false;
+        }
+      } else {
         const obj = {
-          message: "Master measurement has been added",
-          color: "success"
+          message: "Nothing was saved, Form fields were empty!",
+          color: "blue"
         };
         vm.$root.openSnackbar(obj);
-        vm.$emit("updateOngoingCustomer");
         vm.$refs.addMeasurementsModal.close();
-        vm.loadingEMModal = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
         vm.loadingEMModal = false;
       }
     }
+    // setValueMultiselect(item) {
+    //   let selectedArray = [];
+    //   const { options } = item.field;
+    //   const { value } = item.gtfs;
+    //   const splitedValue = value.split(",");
+    //   options.forEach((optionsel, i) => {
+    //     const valFound = splitedValue.find(str => str === optionsel.value);
+    //     if (valFound) {
+    //       selectedArray.push(i);
+    //     }
+    //   });
+    //   return selectedArray;
+    // },
+    // setValueSingleselect(item) {
+    //   let selectedArray = [];
+    //   const { options } = item.field;
+    //   const { value } = item.gtfs;
+    //   const splitedValue = value.split();
+    //   options.forEach((optionsel, i) => {
+    //     const valFound = splitedValue.find(str => str === optionsel.value);
+    //     if (valFound) {
+    //       selectedArray.push(i);
+    //     }
+    //   });
+    //   return selectedArray[0];
+    // }
   }
 };
 </script>

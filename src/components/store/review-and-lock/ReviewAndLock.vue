@@ -1,75 +1,146 @@
 <template>
-  <v-row justify="center">
-    <v-dialog
-      v-model="dialog"
-      :activator="activator"
-      fullscreen
-      hide-overlay
-      transition="dialog-bottom-transition"
-      persistent
-    >
-      <v-card id="printMe">
-        <v-toolbar
-          v-if="garment.garmentStatus === 'locked'"
-          dark
-          color="primary"
+  <v-dialog
+    v-model="dialog"
+    :activator="activator"
+    fullscreen
+    hide-overlay
+    transition="dialog-bottom-transition"
+    persistent
+  >
+    <v-card id="printMe" color="grey lighten-4">
+      <!--<v-toolbar v-if="garment.garmentStatus === 'locked'" dark color="primary">-->
+      <v-toolbar dark color="secondary" class="elevation-2 mb-3">
+        <v-btn icon dark @click="close()">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+        <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
+        <v-spacer></v-spacer>
+
+        <v-btn
+          v-if="garment.garmentStatus !== 'locked'"
+          class="primary"
+          @click="lockGarment()"
         >
-          <v-btn icon dark @click="close()">
-            <v-icon>mdi-close</v-icon>
-          </v-btn>
-          <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
-          <v-spacer></v-spacer>
-          <v-toolbar-items>
-            <v-btn dark text @click="print">Print</v-btn>
-          </v-toolbar-items>
-        </v-toolbar>
-        <v-row no-gutters class="px-5 pt-6">
-          <v-col class="text-capitalize">
-            <div class="text-h4">
-              <span v-if="garment.form.garmentType">
-                {{ garment.form.garmentType.name }}
-              </span>
-              <span v-if="garment.form.compositeGarmentType">
-                {{ garment.form.compositeGarmentType.name }}
-              </span>
-            </div>
-            <div>
-              garment {{ garment.garmentNumber }}
-              <v-icon v-if="edit" color="black" class="mr-2">mdi-pencil</v-icon>
-            </div>
-          </v-col>
-          <!-- {{garment}} -->
-          <v-col>
-            <v-list>
-              <!-- DesignBookendGarmentInfoAndGeneralInfo -->
-              <custom-list-item
-                :items="designBookendGarmentInfoAndGeneralInfo"
-                v-if="showCLI"
-                @update="shakeCLI"
-                :edit="edit"
-              />
-            </v-list>
-          </v-col>
-        </v-row>
-        <v-row no-gutters class="px-5 pt-6">
-          <v-col cols="6">
-            <v-list>
-              <v-list-item class="px-2">
-                <v-list-item-content>
-                  <v-list-item-title class="text-h5 text-uppercase"
-                    >Measurements</v-list-item-title
+          <v-icon class="mr-2">mdi-lock</v-icon>lock garment
+        </v-btn>
+        <v-btn dark text @click="print">Print</v-btn>
+      </v-toolbar>
+
+      <v-container>
+        <v-card outlined class="px-3 mb-3">
+          <v-row>
+            <!--Garment Name-->
+            <v-col>
+              <v-card-title class="text-h4 pl-7">
+                <span v-if="garment.form.garmentType">
+                  {{ garment.form.garmentType.name }}
+                </span>
+                <span v-if="garment.form.compositeGarmentType">
+                  {{ garment.form.compositeGarmentType.name }}
+                </span>
+              </v-card-title>
+            </v-col>
+
+            <!--Garment Info-->
+            <v-col>
+              <v-list>
+                <v-list-item class="mx-4 px-3">
+                  <div class="d-flex">
+                    <!--Field Name-->
+                    <v-list-item-content
+                      class="text-capitalize text-h6 grey--text text--darken-3"
+                    >
+                      <v-list-item-title>Store</v-list-item-title>
+                    </v-list-item-content>
+
+                    <!--Field Value-->
+                    <v-list-item-content
+                      class="form-value text-capitalize grey--text text--darken-3"
+                    >
+                      <v-list-item-title>
+                        <span>
+                          {{ $auth.user.nickname }}
+                        </span>
+                      </v-list-item-title>
+                    </v-list-item-content>
+
+                    <v-list-item-action v-if="edit" @click="editItem(item)">
+                      <v-icon class="edit">mdi-pencil</v-icon>
+                    </v-list-item-action>
+                  </div>
+                </v-list-item>
+                <!-- DesignBookendGarmentInfoAndGeneralInfo -->
+                <custom-list-item
+                  :items="designBookendGarmentInfoAndGeneralInfo"
+                  v-if="showCLI"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </v-list>
+            </v-col>
+          </v-row>
+        </v-card>
+
+        <div style="page-break-before: always;"></div>
+
+        <!--GARMENT DETAILS-->
+        <v-card outlined class="px-3 py-5 mb-3">
+          <v-card-title class="text-h5 pl-7">Garment Details</v-card-title>
+
+          <v-row>
+            <v-col col="6">
+              <div class="pl-7 form-subheading">Fabric Info</div>
+              <v-list>
+                <custom-list-item
+                  :items="fabricAndButton.childField"
+                  v-if="showCLI"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </v-list>
+            </v-col>
+
+            <v-col cols="6" class="pr-7">
+              <!-- <img width="100%" class="mt-16" src="../../../assets/imgs/dummy.jpg" /> -->
+              <img width="100%" :src="fabricAndButton.img" class="photo" />
+            </v-col>
+          </v-row>
+          <v-row class="px-3">
+            <v-col>
+              <v-list>
+                <!-- user-generated-form-fields for DESIGN only -->
+                <user-generated-form-fields
+                  :childField="userGeneratedFormFieldsDesign"
+                  :garmentType="garment.form.garmentType.name"
+                  v-if="showCLI && garment.form.garmentType"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+                <!-- for composite garment -->
+                <div v-if="showCLI && !garment.form.garmentType">
+                  <div
+                    v-for="(gar, ind) in garment.form.compositeGarmentType
+                      .garmentTypeData"
+                    :key="ind"
                   >
-                </v-list-item-content>
-              </v-list-item>
-              <custom-list-item
-                :items="measurementsBookendBasicInfo"
-                v-if="showCLI"
-                @update="shakeCLI"
-                :edit="edit"
-              />
-            </v-list>
-          </v-col>
-        </v-row>
+                    <!-- v-for="(n, i) in userGeneratedFormFieldsDesign" -->
+                    <user-generated-form-fields
+                      :key="ind"
+                      :childField="
+                        userGeneratedFormFieldsDesign.filter(
+                          el => el.garmentName === gar.name
+                        )
+                      "
+                      :garmentType="gar.name"
+                      @update="shakeCLI"
+                      :edit="edit"
+                    />
+                  </div>
+                </div>
+              </v-list>
+            </v-col>
+          </v-row>
+        </v-card>
         <!-- COAT / PANT -->
         <!-- user-generated-form-fields for Measurements only -->
         <user-generated-form-fields
@@ -175,27 +246,28 @@
             />
           </div>
         </div>
-        <div class="px-5 pt-16 pb-5 d-flex justify-end">
-          <v-btn
-            v-if="garment.garmentStatus !== 'locked'"
-            class="primary"
-            @click="lockGarment()"
-          >
-            <v-icon class="mr-2">mdi-lock</v-icon>lock garment
-          </v-btn>
-          <v-btn
-            v-if="garment.garmentStatus === 'locked'"
-            class="primary"
-            @click="close()"
-            >close</v-btn
-          >
-        </div>
-      </v-card>
-      <v-overlay :value="!showCLI || loading" color="primary" opacity="1">
-        <v-progress-circular indeterminate size="64"></v-progress-circular>
-      </v-overlay>
-    </v-dialog>
-  </v-row>
+      </v-container>
+      <div class="px-5 pt-16 pb-5 d-flex justify-end">
+        <v-btn
+          v-if="garment.garmentStatus !== 'locked'"
+          class="primary"
+          @click="lockGarment()"
+        >
+          <v-icon class="mr-2">mdi-lock</v-icon>lock garment
+        </v-btn>
+        <v-btn
+          v-if="garment.garmentStatus === 'locked'"
+          class="primary"
+          @click="close()"
+          >close</v-btn
+        >
+      </div>
+    </v-card>
+    <v-overlay :value="!showCLI || loading" color="primary" opacity="1">
+      <v-progress-circular indeterminate size="64"></v-progress-circular>
+    </v-overlay>
+    <!-- </v-card> -->
+  </v-dialog>
 </template>
 
 <script>
@@ -575,7 +647,6 @@ export default {
         });
       }
       data = data.filter(el => el.value);
-
       const payload = {
         data,
         garmentId: this.garment.id
@@ -584,10 +655,51 @@ export default {
     },
     print() {
       // Pass the element id here
-      this.$htmlToPaper("printMe");
+      window.print("printMe");
+      // this.$htmlToPaper('printMe');
     }
   }
 };
 </script>
+<style lang="scss" scoped src="../../../scss/formreview.scss"></style>
+<style lang="scss" scoped>
+.modal-body {
+  overflow-y: auto;
+}
+.photo {
+  border-radius: 5px;
+  margin-bottom: 8px;
+}
+@media print {
+  .v-toolbar {
+    display: none;
+  }
+  #printMe {
+    background: #fff !important;
+    zoom: 75%;
+    height: auto;
+    overflow: visible;
+  }
+}
+</style>
 
-<style lang="scss" scoped></style>
+<!--Print screen not scoped-->
+<style lang="scss">
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printMe,
+  #printMe * {
+    visibility: visible;
+  }
+  #printMe {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .v-toolbar {
+    display: none;
+  }
+}
+</style>

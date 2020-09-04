@@ -4,7 +4,8 @@
       <v-card-text class="px-7 py-3">
         <v-row>
           <v-col col="6">
-            <div class="mb-4">
+            <v-card-title class="pa-0" style="color: #222">Order</v-card-title>
+            <div class="mb-4 mt-n1">
               <!--Customer Back Button-->
               <v-btn
                 v-if="customer && customer.id"
@@ -15,34 +16,35 @@
                 >{{ customer | name }}</v-btn
               >
             </div>
-            <div class="text-h4 mb-1 d-block">Order</div>
-            <div>
-              Reference No:
-              <v-icon size="20">mdi-pencil</v-icon>
-            </div>
-            <div v-if="order">
-              By {{ $auth.user.nickname }} on
-              {{ order.createdDate | filteredDate }}
+
+            <v-avatar size="52" class="mr-3 mt-n6" style="border:2px #ddd"
+              ><img :src="$auth.user.picture"
+            /></v-avatar>
+            <div class="d-inline-block">
+              By {{ $auth.user.nickname }}<br />
+              <span v-if="order && order.createdDate">
+                {{ order.createdDate | filteredDate }}
+              </span>
             </div>
           </v-col>
-          <v-col col="6" class="d-flex align-end flex-column">
+          <v-col col="6" class="d-flex align-end flex-column flex-wrap">
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
               large
               text
-              class="mb-3 ml-4 error--text"
+              class="mb-3 ml-4 error--text responsive-button above"
               @click="removeItem()"
             >
               Delete Blank Order
             </v-btn>
 
             <!--Main Buttons-->
-            <div class="d-flex flex-row mt-auto">
+            <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
               <v-btn
                 dark
                 large
-                class="primary d-flex align-self-end"
+                class="primary align-self-end responsive-button above button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
                 <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
@@ -51,7 +53,7 @@
               <v-btn
                 large
                 outlined
-                class="ml-4 primary--text d-flex align-self-end"
+                class="primary--text align-self-end responsive-button"
                 @click="$refs.addOrderMeasurements.open()"
                 :disabled="!garForMeasurement.length"
               >
@@ -63,7 +65,7 @@
         </v-row>
       </v-card-text>
     </v-card>
-    <div class="card-container my-5">
+    <div class="card-container my-3">
       <v-row v-if="garmentCards.length && hardreload">
         <v-col
           sm="6"
@@ -118,8 +120,10 @@ import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
+import mixin from "@/utils/mixin";
 export default {
   name: "OrderDetail",
+  mixins: [mixin],
   components: {
     OrderCard,
     AddGarmentModal,
@@ -348,12 +352,30 @@ export default {
       }
     },
     openEMModal(item) {
+      const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       if (item && item.length) {
         item.map(el => {
-          el["form"] = el.form.garmentType.childFields.filter(
-            el => el.type === "MEASUREMENT"
-          );
+          el["form"] = el.form.garmentType.childFields
+            .filter(el => el.type === "MEASUREMENT")
+            .map(ele => {
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.gtfs.fieldId === ele.id &&
+                  elem.manufacturer.name === el.manufacturer.name
+              );
+              if (item) {
+                const { inputType } = item.field;
+                if (inputType === "MULTI_SELECT") {
+                  ele.selected = vm.setValueMultiselect(item);
+                } else if (inputType === "SINGLE_SELECT") {
+                  ele.selected = vm.setValueSingleselect(item);
+                } else {
+                  ele.selected = item.gtfs.value;
+                }
+              }
+              return ele;
+            });
           el.manufacturer;
           el.name;
           el.garmentId;
@@ -361,6 +383,36 @@ export default {
         });
         vm.childFields = item.filter(el => el); // removes any empty value
         vm.childFields = item;
+        mBookendTop.forEach(el => {
+          el.form.map(mapel => {
+            const { bookendType, inputType, name } = mapel;
+            const item = mastermeasurement.find(
+              elem =>
+                elem.field.type === bookendType &&
+                elem.field.inputType === inputType &&
+                elem.field.name === name
+            );
+            if (item) {
+              mapel.selected = item.gtfs.value;
+            }
+            return mapel;
+          });
+        });
+        mBookendBottom.forEach(el => {
+          el.form.map(mapel => {
+            const { bookendType, inputType, name } = mapel;
+            const item = mastermeasurement.find(
+              elem =>
+                elem.field.type === bookendType &&
+                elem.field.inputType === inputType &&
+                elem.field.name === name
+            );
+            if (item) {
+              mapel.selected = item.gtfs.value;
+            }
+            return mapel;
+          });
+        });
         vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
         setTimeout(() => {
           vm.$refs.addMeasurementsModal.open();
@@ -554,5 +606,23 @@ export default {
   height: 315px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
+}
+@media only screen and (max-width: 1260px) {
+  .responsive-button {
+    width: 260px;
+  }
+  .responsive-button.above {
+    margin-bottom: 10px;
+  }
+}
+@media only screen and (min-width: 1260px) {
+  .button-spacer {
+    margin-right: 12px;
+  }
+}
+@media only screen and (max-width: 600px) {
+  .responsive-button {
+    width: 100%;
+  }
 }
 </style>

@@ -9,6 +9,9 @@
   >
     <v-card class="rounded-0">
       <v-toolbar color="secondary" class="elevation-2">
+        <v-btn icon dark @click="close()">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
         <v-toolbar-title class="white--text">Edit Measurements</v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn color="white" :loading="loading" @click="handleDone()"

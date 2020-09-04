@@ -85,7 +85,7 @@ export default {
         { text: "Created", value: "orderCreated" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "Reference#", value: "reference" },
+        //      { text: "Reference#", value: "reference" },
         { text: "Created By", value: "" },
         { text: "", value: "action" }
       ],

@@ -155,6 +155,15 @@ export default {
             output.push(item);
           }
         });
+        compositeGarment = compositeGarment.reduce((acc, curr) => {
+          const te = acc.findIndex(el => el.garmentType === curr.garmentType);
+          if (te > -1) {
+            acc[te].manufacturer.push(...curr.manufacturer);
+            return acc;
+          }
+          acc.push(curr);
+          return acc;
+        }, []);
         vm.items = output;
         vm.items = [...vm.items, ...compositeGarment];
       } catch (error) {

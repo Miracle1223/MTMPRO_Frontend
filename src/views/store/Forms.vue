@@ -1,5 +1,82 @@
 <template>
   <v-container>
+    <!--BEGIN UI TEMPLATE-->
+    <v-card outlined flat>
+      <v-row class="align-center px-5">
+        <v-col col="12" md="6" sm="4" class="col-xs-6">
+          <v-card-title class="pl-0">Manage Forms</v-card-title>
+        </v-col>
+        <v-col col="12" md="3" sm="4" class="col-xs-6">
+          <v-text-field
+            v-model="search"
+            outlined
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+            dense
+          ></v-text-field>
+        </v-col>
+        <v-col col="12" md="3" sm="4" class="text-right col-xs-12">
+          <v-btn
+            color="primary"
+            large
+            id="new-form"
+            @click="$refs.createModal.open()"
+            class="btn-xs-100"
+          >
+            <v-icon size="22" dark class="mr-2">mdi-file-plus</v-icon>Add New
+            Form
+          </v-btn>
+        </v-col>
+      </v-row>
+
+      <v-card-text>
+        <v-data-table
+          :headers="headers"
+          :sort-desc="true"
+          :items="formsfortable"
+          :items-per-page="15"
+          sort-by="id"
+          :loading="false"
+          no-data-text="No Data"
+          :search="search"
+        >
+          <template v-slot:item.garment="{ item }">
+            <span v-if="item.garmentType">{{ item.garmentType.name }}</span>
+            <span v-else>
+              <span
+                v-for="(gar, index) in item.compositeGarmentType
+                  .garmentTypeData"
+                :key="index"
+              >
+                {{ gar.name }} &nbsp;
+                <span
+                  v-if="
+                    index !==
+                      item.compositeGarmentType.garmentTypeData.length - 1
+                  "
+                  >,</span
+                >
+              </span>
+            </span>
+          </template>
+          <template v-slot:item.garmentType="{ item }">
+            <span v-if="item.garmentType">Single</span>
+            <span v-else>Composite</span>
+          </template>
+          <template v-slot:item.action="{ item }">
+            <v-btn
+              icon
+              @click.stop="manageDefaultTemplate(item.garmentType)"
+              class="float-right"
+              :disabled="!item.garmentType"
+            >
+              <v-icon>mdi-file-edit</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+    </v-card>
+    <!--END UI TEMPLATE-->
     <v-row>
       <template v-for="f in forms">
         <v-col :key="f.id" cols="12" sm="4" md="3">
@@ -103,7 +180,15 @@ export default {
   data() {
     return {
       forms: [],
-      compositeGarments: []
+      formsfortable: [],
+      compositeGarments: [],
+      headers: [
+        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Garment", value: "garment" },
+        { text: "Garment Type", value: "garmentType" },
+        { text: "", value: "action" }
+      ],
+      search: ""
     };
   },
   computed: {
@@ -150,6 +235,7 @@ export default {
       try {
         const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
         vm.forms = resp.data.filter(el => el.garmentType);
+        vm.formsfortable = resp.data;
         vm.compositeGarments = resp.data.filter(el => !el.garmentType);
         vm.setLoading(false);
         return true;

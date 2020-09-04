@@ -379,7 +379,9 @@ export default {
         const uniqueData = mastermeasurement.reduce((acc, curr) => {
           if (curr.parentGarmentType) {
             let te = acc.findIndex(
-              t => t.parentGarmentType.name == curr.parentGarmentType.name
+              t =>
+                t.parentGarmentType.name == curr.parentGarmentType.name &&
+                t.manufacturer.name === curr.manufacturer.name
             );
             if (te < 0) {
               acc.push(curr);
