@@ -6,47 +6,49 @@
     content-class="modal"
     max-width="600"
   >
-    <v-card>
+    <v-card class="px-5 pt-5 pb-2 grey lighten-4">
       <!--      <v-card-title class="headline">Add Garments</v-card-title>-->
-      <v-container no-gutters fluid class="mx-auto">
-        <v-row>
-          <v-col>
-            <v-card v-for="(item, index) in items" :key="index" class="mb-4">
-              <v-card-title class="secondary white--text py-3">{{
-                item.garmentType
-              }}</v-card-title>
-              <v-divider></v-divider>
-              <div
-                v-for="(manu, manuIndex) in item.manufacturer"
-                :key="manuIndex"
-              >
-                <div class="d-flex justify-space-between pa-4">
-                  <div class="mt-2">{{ manu.manufacturer }}</div>
-                  <div class="d-flex">
-                    <v-btn
-                      icon
-                      @click="manu.quantity > 0 ? manu.quantity-- : null"
-                    >
-                      <v-icon>mdi-minus</v-icon>
-                    </v-btn>
-                    <v-btn icon class="ml-3" @click="manu.quantity++">
-                      <v-icon>mdi-plus</v-icon>
-                    </v-btn>
-                    <input
-                      class="custom-text-field ml-3 text-center"
-                      v-model="manu.quantity"
-                      disabled="true"
-                      type="text"
-                    />
-                  </div>
+
+      <v-expansion-panels multiple>
+        <v-expansion-panel v-for="(item, index) in items" :key="index">
+          <v-expansion-panel-header class="text-body-1 font-weight-medium">{{
+            item.garmentType
+          }}</v-expansion-panel-header>
+          <v-expansion-panel-content class="mx-0 manf-panel">
+            <div
+              v-for="(manu, manuIndex) in item.manufacturer"
+              :key="manuIndex"
+            >
+              <div class="d-flex justify-space-between py-4 px-6 manf-row">
+                <div class="mt-2" style="font-size:.9rem">
+                  {{ manu.manufacturer }}
                 </div>
-                <v-divider></v-divider>
+                <div class="d-flex">
+                  <v-btn
+                    icon
+                    @click="manu.quantity > 0 ? manu.quantity-- : null"
+                  >
+                    <v-icon>mdi-minus</v-icon>
+                  </v-btn>
+                  <v-btn icon class="ml-3" @click="manu.quantity++">
+                    <v-icon>mdi-plus</v-icon>
+                  </v-btn>
+
+                  <input
+                    class="custom-text-field ml-3 text-center"
+                    v-model="manu.quantity"
+                    disabled="true"
+                    type="text"
+                  />
+                </div>
               </div>
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-container>
+            </div>
+          </v-expansion-panel-content>
+        </v-expansion-panel>
+      </v-expansion-panels>
+
       <ModalButtons
+        class="mt-3 px-0"
         @cancel="closeModal"
         @save="addToOrder"
         saveText="Add to order"
@@ -212,6 +214,9 @@ export default {
 };
 </script>
 <style lang="scss">
+.manf-panel > .v-expansion-panel-content__wrap {
+  padding: 0 !important;
+}
 .modal {
   width: 50% !important;
   @media screen and (max-width: 600px) {
@@ -231,6 +236,13 @@ export default {
     outline: none;
   }
 }
-</style>
+.manf-panel .manf-row {
+  border-top: 1px solid #eee;
+}
+/*	.manf-row:nth-last-of-type(1) {border: none;}*/
 
-<style scoped lang="scss"></style>
+.v-expansion-panel:before {
+  -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+}
+</style>
