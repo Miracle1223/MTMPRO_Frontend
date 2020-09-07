@@ -8,7 +8,6 @@
               <v-list-item-action>
                 <v-checkbox :input-value="active" color="primary"></v-checkbox>
               </v-list-item-action>
-
               <v-list-item-content>
                 <v-list-item-title>{{ op.value }}</v-list-item-title>
               </v-list-item-content>
@@ -69,4 +68,11 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.v-input--checkbox::v-deep .mdi-checkbox-marked::before {
+  content: "\F133";
+}
+.v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
+  content: "\F130";
+}
+</style>
