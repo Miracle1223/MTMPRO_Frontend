@@ -49,7 +49,7 @@
                       >mdi-check-circle</v-icon
                     ></span
                   >
-                  <span class="d-block" v-else>{{
+                  <span class="d-block form-value" v-else>{{
                     cfsubitem | isSelected
                   }}</span>
                 </v-list-item-title>
