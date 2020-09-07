@@ -4,6 +4,10 @@
 .v-card__subtitle, .v-card__text {
     font-size: .9rem;
 }
+.v-card__title {
+	font-weight: 400;
+}
+
 
 // Buttons
 .v-btn {
@@ -21,9 +25,9 @@
 }
 
 // List
-.v-list-item--active {
-	background: #e9f1f9;
-}
+//.v-list-item--active {
+//	background: #e9f1f9;
+//}
 
 // Forms
 .theme--light.v-text-field--filled {
