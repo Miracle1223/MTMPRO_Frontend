@@ -79,7 +79,7 @@
                     garment.statusDesign === 'NEW' &&
                       garment.garmentStatus !== 'locked'
                   "
-                  >NONE</span
+                  >None</span
                 >
                 <span
                   v-else-if="garment.garmentStatus === 'locked'"
@@ -120,8 +120,10 @@
                     ? 'white--text'
                     : 'grey--text'
                 ]"
-                >{{ isMasterMeasurementAvailable }}</v-chip
               >
+                <span v-if="isMasterMeasurementAvailable === 'NONE'">None</span>
+                <span v-else>{{ isMasterMeasurementAvailable }}</span>
+              </v-chip>
               <v-icon
                 v-if="
                   isMasterMeasurementAvailable !== 'NONE' &&
@@ -249,7 +251,7 @@ export default {
     },
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
-      let status = "NONE";
+      let status = "None";
       if (this.garment.garmentStatus === "locked") {
         return (status = "Locked");
       }
@@ -530,8 +532,8 @@ export default {
         }
       } else {
         const obj = {
-          message: "Nothing was saved, Form fields were empty!",
-          color: "blue"
+          message: "Fields were empty. No information saved",
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.loadingEMModal = false;
@@ -801,6 +803,6 @@ export default {
   margin: 0px 5px;
   position: relative;
   top: 6px;
-  color: #e0e0e0;
+  color: #9e9e9e;
 }
 </style>
