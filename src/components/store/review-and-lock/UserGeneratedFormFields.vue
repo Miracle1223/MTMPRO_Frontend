@@ -5,11 +5,9 @@
       <div class="pl-7 form-subheading">{{ garmentType }}</div>
       <v-list>
         <!--Fields-->
-        <v-row>
+        <v-row class="form-row">
           <v-col
-            style=""
-            class="py-0"
-            cols="6"
+            class="py-0 d-inline-block"
             v-for="(item, index) in childField"
             :key="index"
           >
