@@ -7,9 +7,7 @@
     max-width="600"
   >
     <v-card>
-      <v-card-title
-        class="secondary white--text py-5"
-        style="letter-spacing: 1px; font-weight: 400"
+      <v-card-title class="secondary white--text py-5"
         >Add Measurements</v-card-title
       >
       <v-divider></v-divider>
@@ -28,9 +26,10 @@
                     <div class="w-100">
                       <div class="d-flex px-5">
                         <v-list-item-content class="text-capitalize">
-                          <v-list-item-title class="text-h6">{{
-                            item.name
-                          }}</v-list-item-title>
+                          <v-list-item-title
+                            class="title font-weight-regular"
+                            >{{ item.name }}</v-list-item-title
+                          >
                           <v-list-item-subtitle>{{
                             item.manufacturer.name
                           }}</v-list-item-subtitle>
@@ -42,7 +41,6 @@
                           ></v-checkbox>
                         </v-list-item-action>
                       </div>
-                      <v-divider></v-divider>
                     </div>
                   </template>
                 </v-list-item>
@@ -119,4 +117,13 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.theme--light.v-list-item--active:before,
+.theme--light.v-list-item--active:hover:before,
+.theme--light.v-list-item:focus:before {
+  opacity: 0.06;
+}
+.v-list-item {
+  border-bottom: 1px solid #ddd;
+}
+</style>
