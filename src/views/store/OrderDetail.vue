@@ -538,7 +538,7 @@ export default {
           const resp = await vm.$http.post("measurement/master", data);
           const obj = {
             message: "Master measurement has been added",
-            color: "success"
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           vm.handleUpdateOngoingCustomer();
@@ -572,7 +572,7 @@ export default {
         );
         const obj = {
           message: `${resp.data}`,
-          color: "success"
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);

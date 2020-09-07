@@ -377,7 +377,7 @@ export default {
         if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
           const obj = {
             message: "Image has been uploaded",
-            color: "success"
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           return resp.data;
@@ -742,8 +742,8 @@ export default {
             status: "DRAFT"
           });
           const obj = {
-            message: "Update success",
-            color: "success"
+            message: "Garment details updated",
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           vm.close();
@@ -756,8 +756,8 @@ export default {
         }
       } else {
         const obj = {
-          message: "Nothing was saved, Form fields were empty!",
-          color: "blue"
+          message: "Fields empty. No information saved.",
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.close();
