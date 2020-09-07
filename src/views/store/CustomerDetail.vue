@@ -4,11 +4,10 @@
       <v-card outlined flat>
         <!--Heading-->
         <v-card-title class="text-h4 pl-7 pt-5 pb-6 customer-name">
-          <!--
-				<v-icon size="42" dark class="mr-3 grey--text">
-					mdi-account-box-outline
-				</v-icon>
--->
+          <v-icon size="38" dark class="mr-3 pt-1" color="grey lighten-1">
+            mdi-account-circle
+          </v-icon>
+
           {{ customer | name }}
 
           <!--<v-btn
