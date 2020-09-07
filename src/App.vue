@@ -146,9 +146,9 @@
           transition="slide-y-transition"
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon v-bind="attrs" v-on="on">
-              <v-icon>mdi-account-circle</v-icon>
-            </v-btn>
+            <v-avatar size="48" v-bind="attrs" v-on="on"
+              ><img :src="$auth.user.picture"
+            /></v-avatar>
           </template>
 
           <v-list>
@@ -163,7 +163,7 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-main class="grey lighten-4 fill-height content-main">
+      <v-main class="grey lighten-4 fill-height content-main mt-2">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
@@ -191,8 +191,12 @@
       v-model="snackbarVisible"
       :timeout="timeout"
       :color="snackbarColor"
+      transition="slide-y-reverse-transition"
+      light
+      elevation="4"
     >
       {{ snackbarMessage }}
+      <!--
       <v-btn
         v-if="snackbarCloseButton"
         color="white"
@@ -201,8 +205,9 @@
       >
         Close
       </v-btn>
+-->
     </v-snackbar>
-    <Snackbar></Snackbar>
+    <Snackbar transition="slide-y-reverse-transition"></Snackbar>
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
   </v-app>
 </template>
@@ -213,6 +218,10 @@ import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
+import Hotjar from "vue-hotjar";
+Vue.use(Hotjar, {
+  id: "1954207" // Hotjar Site ID
+});
 export default Vue.extend({
   name: "App",
   data: () => ({
@@ -304,7 +313,7 @@ export default Vue.extend({
     resetSnackbar() {
       this.snackbarMessage = null;
       this.snackbarColor = null;
-      this.timeout = 4000;
+      this.timeout = 8000;
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     }
@@ -323,13 +332,14 @@ export default Vue.extend({
 
 <style lang="scss" scoped>
 @import "./scss/typography.css";
+
 .v-item--active .v-list-item__title,
 .v-item--active .v-list-item__icon i {
   color: var(--v-primary-base) !important;
 }
 .v-snack::v-deep .v-snack__wrapper {
   margin-bottom: 30px;
-  transition: all 1s ease;
+  padding: 10px;
 }
 .primary-menu::v-deep .v-btn__content {
   text-transform: none;
@@ -360,6 +370,7 @@ export default Vue.extend({
   opacity: 0.4 !important;
   background-color: black !important;
 }
+
 @media only screen and (max-width: 1263px) {
   .app-bar-hamburger {
     display: block;
