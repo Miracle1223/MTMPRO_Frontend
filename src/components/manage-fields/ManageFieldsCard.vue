@@ -1,15 +1,16 @@
 <template>
-  <v-card style="width:40%" class="ma-4 oh-hidden">
-    <div class="d-flex flex-column mh-100 h-100 oh-hidden">
+  <v-col col="6">
+    <v-card class="oh-hidden d-flex flex-column mh-100 h-100">
       <v-card-title class="card-title">
         Available Fields
         <v-btn
-          v-if="showManage"
           small
+          v-if="showManage"
           class="ml-auto"
           @click="managing = !managing"
         >
-          {{ managing ? "Done" : "Manage" }}</v-btn
+          <!--					<v-icon size="1" dark class="mr-2">mdi-cog</v-icon>-->
+          {{ managing ? "Done" : " Manage" }}</v-btn
         >
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
@@ -49,28 +50,34 @@
           </v-list-item-icon>
         </v-list-item>
       </v-list>
-      <v-btn
-        v-show="managing"
-        id="newFieldDialog"
-        color="primary"
-        dark
-        class="ma-2 flex-grow-0"
-        @click="createNewField"
-        >Create New Field</v-btn
-      >
+      <v-slide-y-reverse-transition>
+        <v-btn
+          v-show="managing"
+          id="newFieldDialog"
+          color="primary"
+          dark
+          large
+          depressed
+          class="ma-2 flex-grow-0"
+          transition="slide-y-reverse-transition"
+          @click="createNewField"
+          >Create New Field</v-btn
+        >
+      </v-slide-y-reverse-transition>
       <field-modal ref="fieldModal" @fieldCreated="addField"> </field-modal>
       <remove-prompt-modal
         :isLoading="loadingRemove"
         @remove="removeField()"
         ref="removeModal"
       />
-    </div>
-  </v-card>
+    </v-card>
+  </v-col>
 </template>
 
 <script>
 import FieldModal from "./FieldModal.vue";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
+
 import { inputTypeMap } from "@/utils/utils";
 export default {
   components: {
@@ -164,6 +171,14 @@ export default {
 </style>
 
 <style lang="scss">
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.5s;
+}
+.fade-enter, .fade-leave-to /* .fade-leave-active below version 2.1.8 */ {
+  opacity: 0;
+}
+
 .center-container {
   justify-content: space-around;
 }

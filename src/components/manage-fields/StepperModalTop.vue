@@ -1,34 +1,40 @@
 <template>
   <div>
-    <v-row align="center" class="px-10 py-5" no-gutters>
-      <template v-for="(step, i) in steps">
-        <v-icon
-          :color="currentStep > i || i === currentStep ? 'primary' : 'grey'"
-          :key="'icon' + step.name"
-        >
-          {{
-            currentStep > i
-              ? "mdi-check-circle"
-              : "mdi-checkbox-blank-circle-outline"
-          }}
-        </v-icon>
-        <div
-          class="pl-1 title"
-          :key="'name' + step.name"
-          :style="
-            'color:' +
-              (currentStep > i || i === currentStep ? theme.primary : 'grey')
-          "
-        >
-          {{ step.name }}
-        </div>
-        <v-divider
-          class="mx-5"
-          :key="'div' + step.name"
-          v-if="i !== steps.length - 1"
-        ></v-divider>
-      </template>
-    </v-row>
+    <v-card-text>
+      <v-row align="center" class="px-12 pt-4 mb-0">
+        <template v-for="(step, i) in steps">
+          <v-icon
+            :color="
+              currentStep > i || i === currentStep
+                ? 'primary'
+                : 'grey lighten-2'
+            "
+            :key="'icon' + step.name"
+          >
+            {{
+              currentStep >= i
+                ? "mdi-check-circle"
+                : "mdi-checkbox-blank-circle-outline"
+            }}
+          </v-icon>
+          <div
+            class="pl-1 text-body-1"
+            :key="'name' + step.name"
+            :style="
+              'color:' +
+                (currentStep > i || i === currentStep ? theme.primary : 'grey')
+            "
+          >
+            {{ step.name }}
+          </div>
+          <v-divider
+            class="mx-5"
+            :key="'div' + step.name"
+            v-if="i !== steps.length - 1"
+          ></v-divider>
+        </template>
+      </v-row>
+    </v-card-text>
   </div>
 </template>
 

@@ -6,6 +6,7 @@
       scrollable
       :content-class="contentClass"
       :activator="activator"
+      max-width="1185"
     >
       <v-card class="mh-100 oh-hidden">
         <!-- Top -->
@@ -14,28 +15,40 @@
           :currentStep="currentStep"
         ></stepper-modal-top>
         <!-- Center -->
-        <div class="mh-100 oh-hidden center-container">
-          <slot name="modal-content" :currentStep="currentStep"> </slot>
-        </div>
+        <v-card-text class="pb-0"
+          ><v-row class="h-100">
+            <slot name="modal-content" :currentStep="currentStep">
+            </slot> </v-row
+        ></v-card-text>
         <!-- Bottom -->
         <div>
-          <v-row class="no-gutters">
-            <v-divider></v-divider>
-          </v-row>
-          <v-row>
-            <v-col class="d-flex justify-space-between">
-              <v-btn
+          <v-row class="px-3 mt-n1 mb-1">
+            <v-col col="4"
+              ><v-btn
                 class="ml-3"
                 color="primary"
                 :disabled="currentStep !== 1"
                 @click="currentStep -= 1"
+                ><v-icon size="22" dark class="mr-2 ml-n1"
+                  >mdi-chevron-left</v-icon
                 >Previous</v-btn
-              >
-              <v-btn text @click="close">Cancel</v-btn>
+              ></v-col
+            >
+            <v-col col="4" class="text-center"
+              ><v-btn text @click="close">Cancel</v-btn></v-col
+            >
+            <v-col col="4" class="text-right">
               <v-btn class="mr-3" color="primary" @click="forwardClick">
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"
                 }}
+                <v-icon
+                  size="22"
+                  dark
+                  class="ml-2 mr-n1"
+                  v-if="currentStep !== 1"
+                  >mdi-chevron-right</v-icon
+                >
               </v-btn>
             </v-col>
           </v-row>
@@ -94,14 +107,11 @@ export default {
   }
 };
 </script>
-<style>
-.stepper-modal {
-  width: 80%;
-  height: 80%;
-}
-</style>
 
 <style lang="scss">
+.stepper-modal {
+  height: 100%;
+}
 .center-container {
   position: relative;
   display: flex;

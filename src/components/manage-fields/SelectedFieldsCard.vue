@@ -1,8 +1,8 @@
 <template>
-  <v-card style="width:40%" class="ma-4 oh-hidden">
-    <div class="d-flex flex-column mh-100 h-100 oh-hidden">
+  <v-col col="6">
+    <v-card class="oh-hidden d-flex flex-column mh-100 h-100">
       <v-card-title class="card-title">
-        My Selected Fields
+        My Form Fields
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
         <v-list-item v-if="fields.length === 0" disabled>
@@ -38,8 +38,8 @@
           </v-list-item>
         </draggable>
       </v-list>
-    </div>
-  </v-card>
+    </v-card>
+  </v-col>
 </template>
 
 <script>
