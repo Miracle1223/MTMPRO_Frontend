@@ -17,9 +17,17 @@
               >
             </div>
 
-            <v-avatar size="52" class="mr-3 mt-n6" style="border:2px #ddd"
-              ><img :src="order.storeUserPicture"
-            /></v-avatar>
+            <v-avatar
+              size="52"
+              class="mr-3 mt-n6"
+              style="border:2px #ddd"
+              :class="{ primary: !order.storeUserNickName }"
+              ><img
+                v-if="order.storeUserPicture"
+                :src="order.storeUserPicture"
+              />
+              <v-icon dark v-else>mdi mdi-account</v-icon>
+            </v-avatar>
             <div class="d-inline-block">
               By {{ order.storeUserNickName }}<br />
               <span v-if="order && order.createdDate">
