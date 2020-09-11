@@ -22,6 +22,8 @@
         v-show="!isPhotoTaken"
         ref="camera"
         class="video-canvas"
+        :width="450"
+        :height="337.5"
         autoplay
       ></video>
 
@@ -30,6 +32,8 @@
         id="photoTaken"
         ref="canvas"
         class="video-canvas"
+        :width="450"
+        :height="337.5"
       ></canvas>
     </div>
   </div>

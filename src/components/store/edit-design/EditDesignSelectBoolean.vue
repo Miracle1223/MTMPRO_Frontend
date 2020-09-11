@@ -18,8 +18,10 @@
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignBoolean",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -35,7 +37,8 @@ export default {
   },
   data() {
     return {
-      switchToggle: false
+      switchToggle: false,
+      initialVal: null
     };
   },
   methods: {
@@ -47,6 +50,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.switchToggle = this.item.selected;
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
     }
   }

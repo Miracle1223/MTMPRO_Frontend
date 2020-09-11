@@ -7,10 +7,10 @@
     transition="dialog-bottom-transition"
     persistent
   >
-    <v-card id="printMe" color="grey lighten-4" class="rounded-0">
+    <v-card id="print-container" color="grey lighten-4" class="rounded-0">
       <!--<v-toolbar v-if="garment.garmentStatus === 'locked'" dark color="primary">-->
       <v-toolbar dark color="secondary" class="elevation-2 mb-3" dense>
-        <v-btn icon dark @click="close()">
+        <v-btn icon dark @click="close(), $emit('modalhide')">
           <v-icon>mdi-close</v-icon>
         </v-btn>
         <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
@@ -26,7 +26,7 @@
         <v-btn dark text @click="print">Print</v-btn>
       </v-toolbar>
 
-      <v-container>
+      <v-container id="printMe">
         <v-card outlined class="px-3 mb-3">
           <v-row>
             <!--Garment Name-->
@@ -105,6 +105,9 @@
               <img width="100%" :src="fabricAndButton.img" class="photo" />
             </v-col>
           </v-row>
+
+          <div style="page-break-before:always"></div>
+
           <v-row class="px-3">
             <!-- user-generated-form-fields for DESIGN only -->
             <user-generated-form-fields
@@ -166,6 +169,7 @@
             />
           </div>
           <!-- Measurement Photos -->
+          <div style="page-break-before:always"></div>
           <v-row>
             <v-col class="px-5">
               <div
@@ -611,8 +615,10 @@ export default {
       this.$emit("done", payload);
     },
     print() {
-      // Pass the element id here
-      window.print("printMe");
+      document.getElementById("printable").innerHTML = "";
+      const printContent = document.getElementById("print-container").innerHTML;
+      document.getElementById("printable").innerHTML = printContent;
+      window.print("#printable");
     }
   }
 };
@@ -637,27 +643,32 @@ export default {
   }
   #printMe {
     background: #fff !important;
-    zoom: 60%;
+    zoom: 75%;
   }
 }
 </style>
 
 <!--Print screen not scoped-->
 <style lang="scss">
+#printable {
+  display: none;
+}
 @media print {
-  body * {
-    visibility: hidden;
+  #printable {
+    display: block;
   }
-  #printMe,
-  #printMe * {
-    visibility: visible;
+  .v-list-item div {
+    display: flex !important;
+    align-content: space-between !important;
   }
-  #printMe {
-    position: absolute;
-    left: 0;
-    top: 0;
+  .v-list-item__content {
+    display: flex;
+    width: 200px !important;
   }
   .v-toolbar {
+    display: none;
+  }
+  #screen {
     display: none;
   }
 }

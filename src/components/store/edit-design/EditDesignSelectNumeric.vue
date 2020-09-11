@@ -14,8 +14,10 @@
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
-  name: "EditDesignBoolean",
+  name: "EditDesignSelectNumeric",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -28,7 +30,8 @@ export default {
   },
   data() {
     return {
-      numeric: null
+      numeric: null,
+      initialVal: null
     };
   },
   mounted() {
@@ -48,6 +51,13 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.numeric = this.item.selected;
+        // this.initialVal = this.item.selected ? this.item.selected : -1;
+        const typeOfSelectedVal = typeof this.item.selected;
+        if (typeOfSelectedVal !== "number") {
+          this.initialVal = -1;
+        } else {
+          this.initialVal = this.item.selected ? this.item.selected : -1;
+        }
       }
     }
   }

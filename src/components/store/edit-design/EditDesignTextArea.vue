@@ -24,8 +24,10 @@ import {
   HorizontalRule,
   History
 } from "tiptap-vuetify";
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignTextArea",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -42,7 +44,8 @@ export default {
   data() {
     return {
       textarea: "",
-      extensions: [Bold, ListItem, BulletList, HorizontalRule, History]
+      extensions: [Bold, ListItem, BulletList, HorizontalRule, History],
+      initialVal: null
     };
   },
   mounted() {
@@ -62,6 +65,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.textarea = this.item.selected;
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
     }
   }

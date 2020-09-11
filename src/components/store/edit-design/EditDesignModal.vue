@@ -9,9 +9,22 @@
   >
     <v-card class="rounded-0">
       <v-toolbar color="secondary" class="elevation-2">
+        <v-btn icon dark @click="close()">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
         <v-toolbar-title class="white--text">Edit Design</v-toolbar-title>
+        <v-progress-linear
+          :active="linearLoading"
+          :indeterminate="linearLoading"
+          absolute
+          bottom
+          color="white"
+        ></v-progress-linear>
         <v-spacer></v-spacer>
-        <v-btn color="white" :loading="handleDoneLoading" @click="handleDone()"
+        <v-btn
+          color="white"
+          :loading="handleDoneLoading"
+          @click="handleDone({ loading: true })"
           >Save and Close</v-btn
         >
       </v-toolbar>
@@ -71,6 +84,7 @@
               :is="isComponent"
               :item="selectedChildElement"
               @update="updateItem"
+              @beforeExit="handleDone({ loading: false })"
             />
           </div>
           <div v-else>Please select an item</div>
@@ -133,7 +147,8 @@ export default {
       isComponent: null,
       handleDoneLoading: false,
       showComponent: true,
-      tcounter: 0
+      tcounter: 0,
+      linearLoading: false
     };
   },
   watch: {
@@ -397,9 +412,14 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async handleDone() {
+    async handleDone(status) {
+      const { loading } = status;
       const vm = this;
-      vm.handleDoneLoading = true;
+      if (loading) {
+        vm.handleDoneLoading = true;
+      } else {
+        vm.linearLoading = true;
+      }
       let payload = [];
       const garmentId = vm.garment.id;
       if (
@@ -484,7 +504,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
-              if (element.selected && element.selected >= 0) {
+              if (element.selected >= 0) {
                 for (let i of element.selected) {
                   selectedItem.push(element.options[i].value);
                 }
@@ -493,7 +513,7 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (element.selected && element.selected >= 0) {
+              if (element.selected >= 0) {
                 obj["value"] = element.options[
                   element.selected
                 ].value.toString();
@@ -745,8 +765,10 @@ export default {
             message: "Garment details updated",
             color: "info"
           };
-          vm.$root.openSnackbar(obj);
-          vm.close();
+          if (loading) {
+            vm.$root.openSnackbar(obj);
+            vm.close();
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
@@ -755,14 +777,17 @@ export default {
           vm.$root.openSnackbar(obj);
         }
       } else {
-        const obj = {
-          message: "Fields empty. No information saved.",
-          color: "info"
-        };
-        vm.$root.openSnackbar(obj);
-        vm.close();
+        if (loading) {
+          const obj = {
+            message: "Fields empty. No information saved.",
+            color: "info"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.close();
+        }
       }
       vm.handleDoneLoading = false;
+      vm.linearLoading = false;
     }
   },
   filters
