@@ -18,8 +18,10 @@
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignSingleLineTextField",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -32,7 +34,8 @@ export default {
   },
   data() {
     return {
-      singleLine: ""
+      singleLine: "",
+      initialVal: null
     };
   },
   mounted() {
@@ -52,6 +55,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.singleLine = this.item.selected;
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
     }
   }

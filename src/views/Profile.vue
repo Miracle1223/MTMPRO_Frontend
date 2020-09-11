@@ -22,7 +22,6 @@
             <v-card-title class="pl-0 black--text">
               My Profile
             </v-card-title>
-
             <v-row>
               <v-col class="col-md-4">
                 <v-text-field

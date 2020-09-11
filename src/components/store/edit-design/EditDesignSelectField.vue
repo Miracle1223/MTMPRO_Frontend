@@ -27,8 +27,10 @@
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignSelectField",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -41,7 +43,8 @@ export default {
   },
   data() {
     return {
-      settings: null
+      settings: null,
+      initialVal: null
     };
   },
   mounted() {
@@ -61,6 +64,13 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
+        const typeOfSelectedVal = typeof this.item.selected;
+        if (typeOfSelectedVal !== "number") {
+          // this.initialVal = this.item.selected ? this.item.selected : -1;
+          this.initialVal = -1;
+        } else {
+          this.initialVal = this.item.selected >= 0 ? this.item.selected : -1;
+        }
         this.$forceUpdate();
       }
     }

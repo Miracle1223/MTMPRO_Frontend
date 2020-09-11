@@ -78,8 +78,10 @@
 
 <script>
 import WebCam from "@/components/store/edit-design/WebCam.vue";
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignUploadPhoto",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -95,7 +97,8 @@ export default {
       imageUrl: "",
       imageFile: "",
       url: "",
-      showWebcam: false
+      showWebcam: false,
+      initialVal: null
     };
   },
   mounted() {
@@ -172,6 +175,7 @@ export default {
       if (Object.keys(this.item).length) {
         if (typeof this.item.selected === "string") {
           this.url = this.item.selected;
+          this.initialVal = this.item.selected ? this.item.selected : "";
         } else {
           this.imageFile = this.item.selected;
           const webcam = false;

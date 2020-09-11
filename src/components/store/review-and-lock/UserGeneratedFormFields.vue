@@ -5,39 +5,50 @@
       <div class="pl-7 form-subheading">{{ garmentType }}</div>
       <v-list>
         <!--Fields-->
-        <v-row class="form-row">
+        <v-row>
           <v-col
-            class="py-0 d-inline-block"
-            v-for="(item, index) in childField"
+            class="pa-0 d-inline-block"
+            v-for="(cf, index) in splittedcf"
             :key="index"
           >
-            <!--Highlight Red-->
-            <v-list-item
-              class="d-block px-3 mx-4"
-              :class="{ highlighter: !item.selectedItem }"
+            <v-col
+              class="py-0"
+              :cols="childField.length >= 3 ? 12 : 6"
+              v-for="(item, index) in cf"
+              :key="index"
             >
-              <!--Fields-->
-              <div class="d-flex">
-                <!--Field Name-->
-                <v-list-item-content class="text-h6 grey--text text--darken-3">
-                  <v-list-item-title>{{ item.name }}</v-list-item-title>
-                </v-list-item-content>
+              <!--Highlight Red-->
+              <v-list-item
+                class="d-block px-3 mx-4"
+                :class="{ highlighter: !item.selectedItem }"
+              >
+                <!--Fields-->
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content
+                    class="text-h6 grey--text text--darken-3"
+                  >
+                    <v-list-item-title>{{ item.name }}</v-list-item-title>
+                  </v-list-item-content>
 
-                <!--Field Value-->
-                <v-list-item-content
-                  class="form-value text-capitalize grey--text text--darken-3"
-                >
-                  <v-list-item-title>{{ item.selectedItem }}</v-list-item-title>
-                </v-list-item-content>
+                  <!--Field Value-->
+                  <v-list-item-content
+                    class="form-value text-capitalize grey--text text--darken-3"
+                  >
+                    <v-list-item-title>{{
+                      item.selectedItem
+                    }}</v-list-item-title>
+                  </v-list-item-content>
 
-                <!--Edit Icon-->
-                <v-list-item-action v-if="edit" @click="editItem(item)">
-                  <v-icon class="edit">mdi-pencil</v-icon>
-                </v-list-item-action>
-              </div>
+                  <!--Edit Icon-->
+                  <v-list-item-action v-if="edit" @click="editItem(item)">
+                    <v-icon class="edit">mdi-pencil</v-icon>
+                  </v-list-item-action>
+                </div>
 
-              <!--              <v-divider></v-divider>-->
-            </v-list-item>
+                <!--              <v-divider></v-divider>-->
+              </v-list-item>
+            </v-col>
           </v-col>
         </v-row>
       </v-list>
@@ -64,6 +75,7 @@
 
 <script>
 import EditPopupReviewLock from "./EditPopupReviewLock";
+import chunk from "chunk";
 import { filters } from "@/utils/utils";
 export default {
   name: "",
@@ -83,6 +95,11 @@ export default {
   },
   components: {
     EditPopupReviewLock
+  },
+  computed: {
+    splittedcf() {
+      return chunk(this.childField, 3);
+    }
   },
   filters,
   methods: {

@@ -182,6 +182,7 @@
           :garment="garment"
           @done="handleReviewAndLock"
           ref="reviewAndLock"
+          @modalhide="$emit('softreset')"
         />
       </v-card>
     </template>

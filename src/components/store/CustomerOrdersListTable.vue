@@ -68,7 +68,7 @@ export default {
       stores: null,
       headers: [
         { text: "Created", value: "orderCreated" },
-        { text: "Created By", value: "" },
+        { text: "Created By", value: "createdBy" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
         { text: "", value: "action" }
@@ -89,6 +89,7 @@ export default {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.createdBy = item.storeUserNickName),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garments ? item.garments.length : 0);
           items.push(obj);
@@ -106,7 +107,11 @@ export default {
       try {
         const resp = await vm.$http.post("/orders", {
           customerId: parseInt(vm.$router.currentRoute.params.id),
-          storeId: vm.storeId
+          storeId: vm.storeId,
+          storeUserName: this.$auth.user.name,
+          storeUserNickName: this.$auth.user.nickname,
+          storeUserPicture: this.$auth.user.picture,
+          storeUserEmail: this.$auth.user.email
         });
         if (resp.status === 201) {
           vm.navToOrderDetail(resp.data.id);

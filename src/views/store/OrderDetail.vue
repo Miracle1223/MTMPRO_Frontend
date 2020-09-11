@@ -17,11 +17,19 @@
               >
             </div>
 
-            <v-avatar size="52" class="mr-3 mt-n6" style="border:2px #ddd"
-              ><img :src="$auth.user.picture"
-            /></v-avatar>
+            <v-avatar
+              size="52"
+              class="mr-3 mt-n6"
+              style="border:2px #ddd"
+              :class="{ primary: !order.storeUserNickName }"
+              ><img
+                v-if="order.storeUserPicture"
+                :src="order.storeUserPicture"
+              />
+              <v-icon dark v-else>mdi mdi-account</v-icon>
+            </v-avatar>
             <div class="d-inline-block">
-              By {{ $auth.user.nickname }}<br />
+              By {{ order.storeUserNickName }}<br />
               <span v-if="order && order.createdDate">
                 {{ order.createdDate | filteredDate }}
               </span>
@@ -80,6 +88,7 @@
             @updateCard="updateCard"
             @reviewed="handleReviewed"
             @updateOngoingCustomer="handleUpdateOngoingCustomer"
+            @softreset="softreset"
           />
         </v-col>
       </v-row>
@@ -139,7 +148,7 @@ export default {
   data() {
     return {
       customer: null,
-      order: null,
+      order: {},
       garmentCards: [],
       garForMeasurement: [],
       childFields: [],
@@ -429,6 +438,10 @@ export default {
       await this.fetchGarmentType();
       this.setAvailableMM();
       this.setGarForMeasurements();
+    },
+    softreset() {
+      const customerId = this.ongoingCustomer.id;
+      this.fetchCustomer({ customerId });
     },
     async handleReviewed() {
       this.setLoading(true);

@@ -9,30 +9,66 @@ export default {
       document.documentElement.style.overflow = "scroll";
     },
     setValueMultiselect(item) {
-      // let selectedArray = [];
-      // const { options } = item.field;
       const { value } = item.gtfs;
       const splitedValue = value.split(",").map(el => parseInt(el));
-      // options.forEach((optionsel, i) => {
-      //   const valFound = splitedValue.find(str => str === optionsel.value);
-      //   if (valFound) {
-      //     selectedArray.push(i);
-      //   }
-      // });
       return splitedValue;
     },
     setValueSingleselect(item) {
-      // let selectedArray = [];
-      // const { options } = item.field;
       const { value } = item.gtfs;
       const splitedValue = value.split().map(el => parseInt(el));
-      // options.forEach((optionsel, i) => {
-      //   const valFound = splitedValue.find(str => str === optionsel.value);
-      //   if (valFound) {
-      //     selectedArray.push(i);
-      //   }
-      // });
       return splitedValue[0];
+    },
+    arraysEqual(a, b) {
+      if (a == null || b == null) return false;
+      for (var i = 0; i < a.length; ++i) {
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    }
+  },
+  beforeDestroy() {
+    const item = this.item ? this.item : null;
+    const typeOfInitialVal = typeof this.initialVal;
+    if (item && this.item.selected !== undefined) {
+      if (
+        typeOfInitialVal === "string" &&
+        this.item.selected !== this.initialVal
+      ) {
+        this.$emit("beforeExit", this.item);
+      } else if (
+        typeOfInitialVal === "number" &&
+        this.item.selected !== this.initialVal &&
+        this.item.selected >= 0 &&
+        this.item.selected !== ""
+      ) {
+        this.$emit("beforeExit", this.item);
+      } else if (
+        typeOfInitialVal === "object" &&
+        this.item.inputType !== "IMAGE"
+      ) {
+        if (this.initialVal.length > this.item.selected.length) {
+          const areEqual = this.arraysEqual(
+            this.initialVal,
+            this.item.selected
+          );
+          if (!areEqual) {
+            this.$emit("beforeExit", this.item);
+          }
+        } else {
+          const areEqual = this.arraysEqual(
+            this.item.selected,
+            this.initialVal
+          );
+          if (!areEqual) {
+            this.$emit("beforeExit", this.item);
+          }
+        }
+      } else if (
+        typeOfInitialVal === "object" &&
+        this.item.inputType === "IMAGE"
+      ) {
+        // do nothing
+      }
     }
   }
 };

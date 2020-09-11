@@ -45,8 +45,10 @@
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignDate",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -60,7 +62,8 @@ export default {
   data() {
     return {
       date: new Date().toISOString().substr(0, 10),
-      menu: false
+      menu: false,
+      initialVal: null
     };
   },
   mounted() {
@@ -80,6 +83,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.date = this.item.selected;
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
     }
   }
