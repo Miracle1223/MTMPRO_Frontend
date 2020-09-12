@@ -550,7 +550,7 @@ export default {
         try {
           const resp = await vm.$http.post("measurement/master", data);
           const obj = {
-            message: "Master measurement has been added",
+            message: "Measurements updated",
             color: "info"
           };
           vm.$root.openSnackbar(obj);
@@ -568,7 +568,7 @@ export default {
       } else {
         const obj = {
           message: "Nothing was saved, Form fields were empty!",
-          color: "blue"
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.handleUpdateOngoingCustomer();

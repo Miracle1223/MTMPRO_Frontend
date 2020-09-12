@@ -533,7 +533,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Fields were empty. No information saved",
+          message: "Fields were empty. No information saved.",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -624,7 +624,7 @@ export default {
             info: payload.filter(el => el.type)
           });
           const obj = {
-            message: "Measurements added",
+            message: "Measurements updated",
             color: "info"
           };
           vm.$root.openSnackbar(obj);
@@ -641,8 +641,8 @@ export default {
         }
       } else {
         const obj = {
-          message: "Nothing was saved, Form fields were empty!",
-          color: "blue"
+          message: "Fields were empty. No information saved.",
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.addMeasurementsModal.close();
