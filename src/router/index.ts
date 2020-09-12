@@ -3,26 +3,16 @@ import VueRouter from "vue-router";
 import Home from "../views/Home.vue";
 import Landing from "../views/Landing.vue";
 import Profile from "../views/Profile.vue";
-
 import StoreManagement from "../views/StoreManagement.vue";
 import Unauthorized from "../views/Unauthorized.vue";
-
 import { authGuard } from "../auth/authGuard";
-
 import { adminGuard } from "../auth/adminGuard";
 import { multiguard } from "../auth/multiguard";
 import { checkLoginGuard } from "../auth/checkLoginGuard";
 Vue.use(VueRouter);
-
 import { globalRoutes } from "./globalRoutes";
 import { storeRoutes } from "./storeRoutes";
 const localRoutes = [
-  // {
-  //   path: "/",
-  //   name: "store-dashboard",
-  //   component: Dashboard,
-  //   redirect: "/store-dashboard",
-  // },
   {
     path: "/",
     name: "home",
