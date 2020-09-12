@@ -262,11 +262,11 @@ export default Vue.extend({
       }
     ],
     storeLinks: [
-      {
-        title: "Dashboard",
-        path: "/store-dashboard",
-        icon: "mdi-view-dashboard"
-      },
+      //      {
+      //        title: "Dashboard",
+      //        path: "/store-dashboard",
+      //        icon: "mdi-view-dashboard"
+      //      },
       {
         title: "Customers",
         path: "/customers",
