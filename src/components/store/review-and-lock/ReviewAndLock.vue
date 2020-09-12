@@ -39,12 +39,16 @@
                   {{ garment.form.compositeGarmentType.name }}
                 </span>
               </v-card-title>
+              <v-card-subtitle
+                class="mt-n1 pl-7 text-h5 grey--text font-weight-regular"
+                >{{ garment.form.manufacturer.name }}
+              </v-card-subtitle>
             </v-col>
 
             <!--GARMENT INFO (UPRIGHT)-->
             <v-col>
               <v-list>
-                <v-list-item class="mx-4 px-3">
+                <v-list-item class="mx-4 px-3 d-block">
                   <div class="d-flex">
                     <!--Field Name-->
                     <v-list-item-content
@@ -63,10 +67,52 @@
                         </span>
                       </v-list-item-title>
                     </v-list-item-content>
+                    <v-list-item-action></v-list-item-action>
+                  </div>
+                </v-list-item>
+                <v-list-item class="mx-4 px-3 d-block">
+                  <div class="d-flex">
+                    <!--Field Name-->
+                    <v-list-item-content
+                      class="text-capitalize text-h6 grey--text text--darken-3"
+                    >
+                      <v-list-item-title>Sales Rep</v-list-item-title>
+                    </v-list-item-content>
 
-                    <v-list-item-action v-if="edit" @click="editItem(item)">
-                      <v-icon class="edit">mdi-pencil</v-icon>
-                    </v-list-item-action>
+                    <!--Field Value-->
+                    <v-list-item-content
+                      class="form-value text-capitalize grey--text text--darken-3"
+                    >
+                      <v-list-item-title>
+                        <span>
+                          {{ $auth.user.nickname }}
+                        </span>
+                      </v-list-item-title>
+                    </v-list-item-content>
+
+                    <v-list-item-action></v-list-item-action>
+                  </div> </v-list-item
+                ><v-list-item class="mx-4 px-3 d-block">
+                  <div class="d-flex">
+                    <!--Field Name-->
+                    <v-list-item-content
+                      class="text-capitalize text-h6 grey--text text--darken-3"
+                    >
+                      <v-list-item-title>Customer</v-list-item-title>
+                    </v-list-item-content>
+
+                    <!--Field Value-->
+                    <v-list-item-content
+                      class="form-value text-capitalize grey--text text--darken-3"
+                    >
+                      <v-list-item-title>
+                        <span>
+                          {{ $auth.user.nickname }}
+                        </span>
+                      </v-list-item-title>
+                    </v-list-item-content>
+
+                    <v-list-item-action></v-list-item-action>
                   </div>
                 </v-list-item>
                 <!-- DesignBookendGarmentInfoAndGeneralInfo -->
@@ -80,8 +126,6 @@
             </v-col>
           </v-row>
         </v-card>
-
-        <div style="page-break-before:always"></div>
 
         <!--GARMENT DETAILS-->
         <v-card outlined class="px-3 py-5 mb-3">
@@ -102,12 +146,14 @@
 
             <v-col cols="6" class="pr-7">
               <!-- <img width="100%" class="mt-16" src="../../../assets/imgs/dummy.jpg" /> -->
-              <img width="100%" :src="fabricAndButton.img" class="photo" />
+              <div
+                width="100%"
+                :style="{ backgroundImage: `url(${fabricAndButton.img})` }"
+                style="height: 290px; background-size: cover; background-position: center center;"
+                class="photo elevation-3"
+              ></div>
             </v-col>
           </v-row>
-
-          <div style="page-break-before:always"></div>
-
           <v-row class="px-3">
             <!-- user-generated-form-fields for DESIGN only -->
             <user-generated-form-fields
@@ -128,6 +174,32 @@
                 :edit="edit"
               />
             </div>
+          </v-row>
+
+          <!-- Design Photos -->
+          <div style="page-break-before:always"></div>
+          <v-row>
+            <v-col class="px-5">
+              <div class="pl-4 pt-2 form-subheading" v-if="XXXXXXX">
+                Photos
+              </div>
+              <v-list>
+                <v-row no-gutters>
+                  <v-col
+                    cols="6"
+                    class="px-2"
+                    v-for="(n, index) in XXXXXXXXX"
+                    :key="index"
+                  >
+                    <img
+                      width="100%"
+                      :src="imgSrc(n.selectedItem)"
+                      class="photo elevation-3"
+                    />
+                  </v-col>
+                </v-row>
+              </v-list>
+            </v-col>
           </v-row>
         </v-card>
 
@@ -172,10 +244,7 @@
           <div style="page-break-before:always"></div>
           <v-row>
             <v-col class="px-5">
-              <div
-                class="pl-7 pt-2 form-subheading"
-                v-if="backBookendMeasurements"
-              >
+              <div class="pl-4 pt-2 form-subheading" v-if="XXXXXXX">
                 Photos
               </div>
               <v-list>
@@ -189,7 +258,7 @@
                     <img
                       width="100%"
                       :src="imgSrc(n.selectedItem)"
-                      class="photo"
+                      class="photo elevation-3"
                     />
                   </v-col>
                 </v-row>
