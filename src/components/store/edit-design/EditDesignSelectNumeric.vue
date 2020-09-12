@@ -1,7 +1,11 @@
 <template>
   <v-col class="px-5">
     <v-card flat outlined class="pa-5">
-      <v-text-field autofocus type="number" v-model="numeric" />
+      <v-text-field
+        autofocus
+        v-model="numeric"
+        v-on:keypress="isNumber(event)"
+      />
     </v-card>
     <v-btn
       v-if="showclear"
@@ -43,6 +47,19 @@ export default {
     }
   },
   methods: {
+    isNumber: function(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
     update() {
       let updatedVal = this.item;
       updatedVal["selected"] = this.numeric;
