@@ -9,11 +9,24 @@
   >
     <v-card class="rounded-0">
       <v-toolbar color="secondary" class="elevation-2">
+        <!--
         <v-btn icon dark @click="close()">
           <v-icon>mdi-close</v-icon>
         </v-btn>
+-->
         <v-toolbar-title class="white--text">Edit Measurements</v-toolbar-title>
         <v-spacer></v-spacer>
+        <v-div class="mr-4 white--text autosave"
+          >Autosave
+          <v-progress-circular
+            :active="linearLoading"
+            :indeterminate="linearLoading"
+            color="success"
+            size="20"
+            width="2"
+            class="ml-1 mt-n1 autosave-spinner"
+          ></v-progress-circular>
+        </v-div>
         <v-btn color="white" :loading="loading" @click="handleDone()"
           >Save and Close</v-btn
         >
@@ -135,7 +148,8 @@ export default {
       selectedChildElement: null,
       isComponent: null,
       tcounter: 0,
-      showComponent: true
+      showComponent: true,
+      linearLoading: false
     };
   },
   watch: {
@@ -172,8 +186,12 @@ export default {
   created() {
     window.addEventListener("keyup", event => {
       const vm = this;
-      if (event.keyCode === 13) {
+      if (event.keyCode === 40) {
         vm.nextItem();
+      } else if (event.keyCode === 13) {
+        vm.nextItem();
+      } else if (event.keyCode === 38) {
+        vm.previousItem();
       }
     });
   },
