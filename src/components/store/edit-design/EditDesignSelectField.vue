@@ -3,7 +3,11 @@
     <v-card outlined flat>
       <v-list flat class="py-0">
         <v-list-item-group v-model="settings" :multiple="false">
-          <v-list-item v-for="(op, index) in item.options" :key="index">
+          <v-list-item
+            v-for="(op, index) in item.options"
+            :key="index"
+            tabindex="-1"
+          >
             <template v-slot:default="{ active }">
               <v-list-item-action>
                 <v-checkbox :input-value="active" color="primary"></v-checkbox>
