@@ -262,11 +262,11 @@ export default Vue.extend({
       }
     ],
     storeLinks: [
-      {
-        title: "Dashboard",
-        path: "/store-dashboard",
-        icon: "mdi-view-dashboard"
-      },
+      //      {
+      //        title: "Dashboard",
+      //        path: "/store-dashboard",
+      //        icon: "mdi-view-dashboard"
+      //      },
       {
         title: "Customers",
         path: "/customers",
@@ -320,7 +320,7 @@ export default Vue.extend({
     resetSnackbar() {
       this.snackbarMessage = null;
       this.snackbarColor = null;
-      this.timeout = 8000;
+      this.timeout = 5000;
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     }

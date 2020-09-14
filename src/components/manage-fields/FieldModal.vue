@@ -5,6 +5,7 @@
       persistent
       scrollable
       content-class="field-dialog-container"
+      max-width="1100"
     >
       <v-card
         v-if="field"
@@ -18,17 +19,19 @@
         >
           <div class="mh-100 oh-hidden d-flex flex-grow  opt-col">
             <v-card class="mh-100 oh-hidden ma-3 w-100">
-              <v-card-title color="primary" :style="cardTitle">{{
+              <v-card-title class="secondary white--text">{{
                 editing ? "Edit Field" : "New Field"
               }}</v-card-title>
-              <div class="oh-auto mh-100 pa-4">
+              <div class="oh-auto mh-100 pa-6">
                 <v-text-field
                   autofocus
+                  filled
                   v-model="field.name"
                   label="Field Name"
                   color="primary"
                 ></v-text-field>
                 <v-select
+                  filled
                   v-model="field.inputType"
                   :items="inputTypes"
                   item-text="name"
@@ -44,13 +47,15 @@
                   <v-text-field
                     label="Option Name"
                     v-model="option"
+                    filled
                   ></v-text-field>
                   <v-btn
+                    large
                     color="primary"
-                    class="w-100 "
+                    class="w-100"
                     :disabled="option.length === 0"
                     @click="addOption"
-                    >Add</v-btn
+                    >Add Option</v-btn
                   >
                 </template>
               </div>
@@ -59,7 +64,7 @@
 
           <div class="mh-100 oh-hidden w-100 d-flex opt-col">
             <v-card class="mh-100 oh-hidden ma-3 w-100">
-              <v-card-title color="primary" :style="cardTitle"
+              <v-card-title class="secondary white--text rounded-t"
                 >Preview</v-card-title
               >
               <v-text-field
@@ -80,8 +85,8 @@
               ></v-textarea>
               <template v-else-if="field.inputType === 'BOOLEAN'">
                 <div class="d-flex px-4 align-center">
-                  <span>{{ field.name }}</span>
-                  <v-switch inset color="primary" class="pl-4"></v-switch>
+                  <v-checkbox color="primary" class="pl-4"></v-checkbox
+                  ><span>{{ field.name }}</span>
                 </div>
               </template>
               <template
@@ -135,21 +140,16 @@
           </div>
         </div>
         <!-- Bottom -->
-        <div>
-          <div class="d-flex flex-column">
-            <!-- <v-divider></v-divider> -->
-            <div class="d-flex justify-space-around ma-2">
-              <v-btn class="w-30" text @click="cancel">Cancel</v-btn>
-              <v-btn
-                class="w-30"
-                color="success"
-                @click="save"
-                :loading="loading"
-                :disabled="!isValid || loading"
-                >Save</v-btn
-              >
-            </div>
-          </div>
+        <div class="text-right px-3 mt-n1 mb-1 py-3">
+          <v-btn class="px-12 mr-3" text @click="cancel">Cancel</v-btn>
+          <v-btn
+            class="px-12"
+            color="primary"
+            @click="save"
+            :loading="loading"
+            :disabled="!isValid || loading"
+            >Save</v-btn
+          >
         </div>
       </v-card>
     </v-dialog>
@@ -171,16 +171,12 @@ export default {
       field: null,
       inputTypes: [
         {
-          name: "Numeric Input",
+          name: "Measurement or Number",
           type: "NUMERIC"
         },
         {
-          name: "Text Input",
+          name: "Text",
           type: "ALPHA_NUM"
-        },
-        {
-          name: "Large Text Field",
-          type: "TEXT"
         },
         {
           name: "Single Select",
@@ -191,8 +187,12 @@ export default {
           type: "MULTI_SELECT"
         },
         {
-          name: "True/False",
+          name: "Checkbox",
           type: "BOOLEAN"
+        },
+        {
+          name: "Large Text Area",
+          type: "TEXT"
         }
       ],
       option: "",
@@ -274,8 +274,8 @@ export default {
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {
-            message: "Field created!",
-            color: "success"
+            message: "Field created",
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           vm.$emit("fieldCreated", resp.data);
@@ -316,12 +316,6 @@ export default {
     },
     theme() {
       return this.$vuetify.theme.themes.light;
-    },
-    cardTitle() {
-      return {
-        color: "white",
-        background: this.theme.primary
-      };
     }
   }
 };

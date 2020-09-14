@@ -327,7 +327,7 @@ export default {
       try {
         const resp = await vm.$http.delete("/customers/" + vm.id);
         const obj = {
-          message: `Customer has been successfully deleted!`,
+          message: `Customer deleted`,
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -405,7 +405,7 @@ export default {
 
 .v-tab.tab-format {
   letter-spacing: 0.04rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   text-transform: none;
   font-weight: 400;
 }

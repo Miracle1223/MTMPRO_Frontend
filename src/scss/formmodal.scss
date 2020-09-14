@@ -2,6 +2,18 @@
 	position: relative;
 	z-index: 2;
 }
+.autosave {
+	background:rgba(255,255,255,.1);
+	padding:8px 18px 6px 25px;
+	border-radius: 5px;
+	font-weight: 300;
+	letter-spacing:.04rem;
+	font-size:.95rem;
+	cursor:default;
+}
+.autosave-spinner::v-deep .v-progress-circular__underlay {
+    stroke: rgba(0,0,0,.35) !important;
+}
 .container-left {
 	height: calc(100vh - 152px);
 	background: #fff;
@@ -61,7 +73,7 @@
 .v-list-item__title {
 	overflow: visible;
 }
-@media only screen and (max-width: 144px) {
+@media only screen and (max-width: 1440px) {
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
 		min-width: 100% !important;
