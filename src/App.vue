@@ -320,7 +320,7 @@ export default Vue.extend({
     resetSnackbar() {
       this.snackbarMessage = null;
       this.snackbarColor = null;
-      this.timeout = 8000;
+      this.timeout = 5000;
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     }
