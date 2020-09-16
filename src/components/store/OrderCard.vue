@@ -107,7 +107,7 @@
                 label
                 small
                 :color="
-                  isMasterMeasurementAvailable === 'NONE'
+                  isMasterMeasurementAvailable.toLowerCase() === 'none'
                     ? '#AB3636'
                     : garment.garmentStatus === 'locked'
                     ? ''
@@ -121,12 +121,15 @@
                     : 'grey--text'
                 ]"
               >
-                <span v-if="isMasterMeasurementAvailable === 'NONE'">None</span>
+                <span
+                  v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+                  >None</span
+                >
                 <span v-else>{{ isMasterMeasurementAvailable }}</span>
               </v-chip>
               <v-icon
                 v-if="
-                  isMasterMeasurementAvailable !== 'NONE' &&
+                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
                     garment.garmentStatus !== 'locked'
                 "
                 @click="$refs.editMeasurements.open()"
@@ -300,7 +303,7 @@ export default {
     isReadyForLock() {
       let isready = false;
       if (
-        this.isMasterMeasurementAvailable !== "NONE" &&
+        this.isMasterMeasurementAvailable.toLowerCase() !== "none" &&
         this.garment.statusDesign !== "NEW"
       ) {
         isready = true;

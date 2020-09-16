@@ -101,6 +101,8 @@ export const useAuth0 = ({
         domain: options.domain,
         client_id: options.clientId,
         audience: options.audience,
+        scope:
+          "openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata",
         redirect_uri: redirectUri,
         leeway: 500
       });

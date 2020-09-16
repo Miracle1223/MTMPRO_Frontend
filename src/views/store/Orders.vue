@@ -29,7 +29,7 @@
         >
           <template v-slot:item.orderCreated="{ item }">
             <v-btn
-              @click="navToOrderDetail(item.id)"
+              @click="navToOrderDetail(item.id, item.customer)"
               text
               class="btn-link primary--text"
             >
@@ -38,7 +38,11 @@
           </template>
 
           <template v-slot:item.action="{ item }">
-            <v-btn @click="navToOrderDetail(item.id)" icon class="float-right">
+            <v-btn
+              @click="navToOrderDetail(item.id, item.customer)"
+              icon
+              class="float-right"
+            >
               <v-icon>mdi-folder-edit</v-icon>
             </v-btn>
           </template>
@@ -57,7 +61,7 @@ export default {
     this.fetchAllOrders();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
       let items = [];
       if (this.orders.length) {
@@ -71,6 +75,7 @@ export default {
           obj.phonePrimary = item.customer.phonePrimary;
           obj.address = item.customer.address;
           obj.city = item.customer.city;
+          obj.customer = item.customer;
           items.push(obj);
         });
         return items;
@@ -94,7 +99,10 @@ export default {
     };
   },
   methods: {
-    ...mapActions(["setLoading"]),
+    ...mapActions({
+      setLoading: "setLoading",
+      fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
+    }),
     async fetchAllOrders() {
       const vm = this;
       vm.setLoading(true);
@@ -113,8 +121,13 @@ export default {
         vm.setLoading(false);
       }
     },
-    navToOrderDetail(id) {
-      this.$router.push(`/orders/${id}`);
+    async navToOrderDetail(id, customer) {
+      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
+        this.$router.push(`/orders/${id}`);
+      } else {
+        await this.fetchCustomer({ customerId: customer.id });
+        this.$router.push(`/orders/${id}`);
+      }
     }
   }
 };

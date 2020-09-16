@@ -4,7 +4,7 @@
       <v-text-field
         autofocus
         v-model="numeric"
-        v-on:keypress="isNumber(event)"
+        v-on:keypress="isNumber($event)"
       />
     </v-card>
     <v-btn
@@ -47,7 +47,7 @@ export default {
     }
   },
   methods: {
-    isNumber: function(evt) {
+    isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
       if (

@@ -16,8 +16,8 @@
 -->
         <v-toolbar-title class="white--text">Edit Measurements</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-div class="mr-4 white--text autosave"
-          >Autosave
+        <div class="mr-4 white--text autosave">
+          Autosave
           <v-progress-circular
             :active="linearLoading"
             :indeterminate="linearLoading"
@@ -26,7 +26,7 @@
             width="2"
             class="ml-1 mt-n1 autosave-spinner"
           ></v-progress-circular>
-        </v-div>
+        </div>
         <v-btn color="white" :loading="loading" @click="handleDone()"
           >Save and Close</v-btn
         >

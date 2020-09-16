@@ -16,8 +16,8 @@
 -->
         <v-toolbar-title class="white--text">Edit Design</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-div class="mr-4 white--text autosave"
-          >Autosave
+        <div class="mr-4 white--text autosave">
+          Autosave
           <v-progress-circular
             :active="linearLoading"
             :indeterminate="linearLoading"
@@ -26,7 +26,7 @@
             width="2"
             class="ml-1 mt-n1 autosave-spinner"
           ></v-progress-circular>
-        </v-div>
+        </div>
         <v-btn
           color="white"
           :loading="handleDoneLoading"
@@ -90,7 +90,7 @@
               :is="isComponent"
               :item="selectedChildElement"
               @update="updateItem"
-              @beforeExit="handleDone({ loading: false })"
+              @beforeExit="saveIndividual"
             />
           </div>
           <div v-else>Please select an item</div>
@@ -421,6 +421,50 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async saveIndividual(val) {
+      const vm = this;
+      vm.linearLoading = true;
+      let payload = [];
+      let obj = {};
+      obj["garmentId"] = vm.garment.id;
+      obj["fieldId"] = val.id;
+      if (val.inputType === "SINGLE_SELECT") {
+        if (val.selected >= 0) {
+          obj["value"] = val.options[val.selected].value.toString();
+        }
+      } else if (val.inputType === "MULTI_SELECT") {
+        let selectedItem = [];
+        if (val.selected) {
+          for (let i of val.selected) {
+            selectedItem.push(val.options[i].value);
+          }
+          obj["value"] = selectedItem.toString();
+        }
+      } else {
+        obj["value"] = val.selected.toString();
+      }
+      payload.push(obj);
+      if (payload && payload.length) {
+        try {
+          const resp = await vm.$http.put("/garment/assignValue", {
+            data: payload,
+            status: "NONE"
+          });
+          const obj = {
+            message: `${val.name} auto saved`,
+            color: "info"
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+      vm.linearLoading = false;
     },
     async handleDone(status) {
       const { loading } = status;

@@ -166,11 +166,7 @@ export default {
         return list;
       }, []);
       if (dupl && dupl.length) {
-        const obj = {
-          message: "Expecting composite garment? Reload once",
-          color: "blue"
-        };
-        this.$root.openSnackbar(obj);
+        this.fetchForms();
       }
     },
     manageDefaultTemplate(gt) {

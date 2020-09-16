@@ -180,7 +180,10 @@
           <div style="page-break-before:always"></div>
           <v-row>
             <v-col class="px-5">
-              <div class="pl-4 pt-2 form-subheading" v-if="XXXXXXX">
+              <div
+                class="pl-4 pt-2 form-subheading"
+                v-if="backBookendDesign && backBookendDesign.length"
+              >
                 Photos
               </div>
               <v-list>
@@ -188,7 +191,7 @@
                   <v-col
                     cols="6"
                     class="px-2"
-                    v-for="(n, index) in XXXXXXXXX"
+                    v-for="(n, index) in backBookendDesign"
                     :key="index"
                   >
                     <img
@@ -244,7 +247,10 @@
           <div style="page-break-before:always"></div>
           <v-row>
             <v-col class="px-5">
-              <div class="pl-4 pt-2 form-subheading" v-if="XXXXXXX">
+              <div
+                class="pl-4 pt-2 form-subheading"
+                v-if="backBookendMeasurements.length"
+              >
                 Photos
               </div>
               <v-list>
@@ -303,6 +309,7 @@ export default {
       userGeneratedFormFieldsMeasurement: [],
       userGeneratedFormFieldsDesign: [],
       backBookendMeasurements: [],
+      backBookendDesign: [],
       fabricAndButton: {},
       showCLI: true,
       edit: true
@@ -321,6 +328,7 @@ export default {
       this.setItemMeasurementBasicInfo();
       this.setUserGeneratedFormFields();
       this.setBackBookendMeasurements();
+      this.setBackBookendDesign();
       this.setFabricAndButton();
     },
     close() {
@@ -409,13 +417,18 @@ export default {
         }
         if (this.garment.form.compositeGarmentType) {
           let { garmentTypeData } = this.garment.form.compositeGarmentType;
-          garmentTypeData[0].availableMMBookend.map(el => {
-            if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
-              el["field"]["selected"] = el.gtfs.value;
-              el["field"]["selectedItem"] = el.gtfs.value;
-              childFields_MBT.push(el.field);
-            }
-          });
+          if (
+            garmentTypeData[0].availableMMBookend &&
+            garmentTypeData[0].availableMMBookend.length
+          ) {
+            garmentTypeData[0].availableMMBookend.map(el => {
+              if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
+                el["field"]["selected"] = el.gtfs.value;
+                el["field"]["selectedItem"] = el.gtfs.value;
+                childFields_MBT.push(el.field);
+              }
+            });
+          }
         }
         this.measurementsBookendBasicInfo = childFields_MBT;
       }
@@ -567,14 +580,65 @@ export default {
         }
         if (this.garment.form.compositeGarmentType) {
           let { garmentTypeData } = this.garment.form.compositeGarmentType;
-          garmentTypeData[0].availableMMBookend.map(el => {
-            if (el.field.type === "BOOKEND_MEASUREMENT_BOTTOM") {
-              el["field"]["selectedItem"] = el.gtfs.value;
-              childFields_MBB.push(el.field);
-            }
-          });
+          if (
+            garmentTypeData[0].availableMMBookend &&
+            garmentTypeData[0].availableMMBookend.length
+          ) {
+            garmentTypeData[0].availableMMBookend.map(el => {
+              if (el.field.type === "BOOKEND_MEASUREMENT_BOTTOM") {
+                el["field"]["selectedItem"] = el.gtfs.value;
+                childFields_MBB.push(el.field);
+              }
+            });
+          }
         }
         this.backBookendMeasurements = childFields_MBB;
+      }
+    },
+    setBackBookendDesign() {
+      if (this.garment && Object.keys(this.garment).length) {
+        this.backBookendDesign = [];
+        let childFields_MBB = [];
+        if (!this.garment.form.compositeGarmentType) {
+          const { childFields } = this.garment.form.garmentType;
+          if (childFields.length) {
+            childFields_MBB = childFields
+              .filter(
+                el =>
+                  el.type === "BOOKEND_DESIGN_BOTTOM" &&
+                  el.header === "design photos"
+              )
+              .map(el => {
+                const foundVal = this.garment.gtfs.find(
+                  gel => gel.field.id === el.id
+                );
+                el.selectedItem = foundVal ? foundVal.value : null;
+                return el;
+              });
+          }
+        }
+        if (this.garment.form.compositeGarmentType) {
+          let { garmentTypeData } = this.garment.form.compositeGarmentType;
+          if (
+            garmentTypeData[0].childFields &&
+            garmentTypeData[0].childFields.length
+          ) {
+            childFields_MBB = garmentTypeData[0].childFields
+              .filter(
+                el =>
+                  el.type === "BOOKEND_DESIGN_BOTTOM" &&
+                  el.header === "design photos"
+              )
+              .map(el => {
+                const foundVal = this.garment.gtfs.find(
+                  gel => gel.field.id === el.id
+                );
+                el.selectedItem = foundVal ? foundVal.value : null;
+                return el;
+              });
+          }
+        }
+        this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
       }
     },
     imgSrc(item) {

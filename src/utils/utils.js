@@ -55,6 +55,10 @@ const formInputRules = {
     //eslint-disable-next-line
     const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
     return pattern.test(value) || "Invalid url";
+  },
+  minpwd: value => {
+    if (value === "" || !value) return true;
+    return (value && value.length >= 6) || "Min 6 characters";
   }
 };
 
