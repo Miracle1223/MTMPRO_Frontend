@@ -477,9 +477,11 @@ export default {
                 selectedItem.push(formEl.options[i].value);
               }
               obj["value"] = selectedItem.toString();
-            } else if (formEl.inputType === "SINGLE_SELECT") {
-              obj["value"] = formEl.options[formEl.selected].value.toString();
-            } else {
+            }
+            //  else if (formEl.inputType === "SINGLE_SELECT") {
+            //   obj["value"] = formEl.options[formEl.selected].value.toString();
+            // }
+            else {
               obj["value"] = formEl.selected.toString();
             }
           }
@@ -499,7 +501,8 @@ export default {
             !formEl.bookendType
           ) {
             obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.options[formEl.selected].value.toString();
+            // obj["value"] = formEl.options[formEl.selected].value.toString();
+            obj["value"] = formEl.selected.toString();
           }
           if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
             obj["fieldId"] = null;

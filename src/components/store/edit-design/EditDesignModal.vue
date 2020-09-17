@@ -154,7 +154,7 @@ export default {
       handleDoneLoading: false,
       showComponent: true,
       tcounter: 0,
-      linearLoading: false
+      linearLoading: 0
     };
   },
   watch: {
@@ -424,7 +424,7 @@ export default {
     },
     async saveIndividual(val) {
       const vm = this;
-      vm.linearLoading = true;
+      vm.linearLoading++;
       let payload = [];
       let obj = {};
       obj["garmentId"] = vm.garment.id;
@@ -464,15 +464,15 @@ export default {
           vm.$root.openSnackbar(obj);
         }
       }
-      vm.linearLoading = false;
+      if (vm.linearLoading > 0) {
+        vm.linearLoading--;
+      }
     },
     async handleDone(status) {
       const { loading } = status;
       const vm = this;
       if (loading) {
         vm.handleDoneLoading = true;
-      } else {
-        vm.linearLoading = true;
       }
       let payload = [];
       const garmentId = vm.garment.id;
@@ -841,7 +841,6 @@ export default {
         }
       }
       vm.handleDoneLoading = false;
-      vm.linearLoading = false;
     }
   },
   filters
