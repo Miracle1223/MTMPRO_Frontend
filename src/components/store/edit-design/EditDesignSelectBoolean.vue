@@ -1,11 +1,11 @@
 <template>
   <v-col class="px-5">
     <v-card class="py-1 px-5" flat outlined>
-      <v-switch
+      <v-checkbox
         v-model="switchToggle"
-        color="blue darken-4"
+        color="primary"
         @change="update()"
-      ></v-switch>
+      ></v-checkbox>
     </v-card>
     <v-btn
       v-if="showclear"
