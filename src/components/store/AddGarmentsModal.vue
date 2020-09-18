@@ -215,6 +215,9 @@ export default {
 };
 </script>
 <style lang="scss">
+.v-dialog {
+  overflow-y: auto;
+}
 .manf-panel > .v-expansion-panel-content__wrap {
   padding: 0 !important;
 }
