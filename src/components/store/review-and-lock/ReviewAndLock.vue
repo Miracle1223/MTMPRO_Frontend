@@ -759,8 +759,8 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/formreview.scss"></style>
 <style lang="scss" scoped>
-.modal-body {
-  overflow-y: auto;
+.v-dialog--fullscreen {
+  overflow-y: auto !important;
 }
 .v-dialog > .v-card > .v-toolbar {
   position: sticky;

@@ -1,11 +1,12 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1185">
-    <v-card class="pa-4">
-      <v-card-title class="headline">Add New Form</v-card-title>
-      <v-card-text>
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
+    <v-card>
+      <v-card-title class="py-5 pl-8">Add New Forms</v-card-title>
+      <v-card-text class="px-8">
         <v-row>
           <v-col>
             <v-autocomplete
+              prepend-inner-icon="mdi-magnify"
               outlined
               :items="manufacturers"
               item-text="name"
@@ -16,14 +17,28 @@
             ></v-autocomplete>
           </v-col>
         </v-row>
-        <v-row>
+
+        <v-row class="garmentlist d-block">
           <v-col
+            v-for="(gt, index) in garmentTypes"
+            :key="index"
+            class="col-6 py-0"
+          >
+            <v-list-item class="d-inline-block">
+              <v-checkbox
+                @click="garmentTypeId = gt.id"
+                :label="gt.name"
+              ></v-checkbox>
+            </v-list-item>
+          </v-col>
+
+          <!--<v-col
             cols="12"
             md="2"
             v-for="(gt, index) in garmentTypes"
             :key="index"
           >
-            <!--Garment Card-->
+            Garment Card
             <v-card
               class="pa-3 garment-card"
               @click="garmentTypeId = gt.id"
@@ -41,23 +56,25 @@
               <v-img v-else height="150" src="@/assets/imgs/dummy.jpg"></v-img>
               <div class="text-body-1 text-center pt-2">{{ gt.name }}</div>
             </v-card>
-          </v-col>
-          <v-col v-if="!garmentTypes.length && loading">
-            <div class="text-center">
-              <v-progress-circular
-                indeterminate
-                color="primary"
-              ></v-progress-circular>
-            </div>
-          </v-col>
+          </v-col>-->
         </v-row>
-        <div class="mt-2 mb-2">
-          *Two and three piece suit forms are automatically created based on
+        <v-col class="col-12" v-if="!garmentTypes.length && loading">
+          <div class="text-center">
+            <v-progress-circular
+              indeterminate
+              color="primary"
+              width="2"
+              size="50"
+            ></v-progress-circular>
+          </div>
+        </v-col>
+        <div class="mt-8 mb-2">
+          *Two and three piece suit forms are automatically generated based on
           your coat, pant, and vest forms.
         </div>
       </v-card-text>
 
-      <v-card-actions>
+      <v-card-actions class="px-5 pb-5">
         <v-spacer></v-spacer>
         <v-btn text @click="reset" class="px-12">
           Cancel
@@ -213,6 +230,20 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.garmentlist {
+  -webkit-columns: 2;
+  -moz-columns: 2;
+  columns: 2;
+  -webkit-column-gap: 0;
+  -moz-column-gap: 0;
+  column-gap: 0;
+}
+.v-list-item::v-deep {
+  height: 35px;
+}
+.v-input--selection-controls::v-deep {
+  /*    margin-top: 0;*/
+}
 .card-selected {
   background: #eff5ff !important;
   box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
