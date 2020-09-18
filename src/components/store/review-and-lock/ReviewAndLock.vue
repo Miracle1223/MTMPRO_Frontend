@@ -85,7 +85,7 @@
                     >
                       <v-list-item-title>
                         <span>
-                          {{ $auth.user.nickname }}
+                          {{ garment.order.storeUserName }}
                         </span>
                       </v-list-item-title>
                     </v-list-item-content>
@@ -107,7 +107,8 @@
                     >
                       <v-list-item-title>
                         <span>
-                          {{ $auth.user.nickname }}
+                          {{ ongoingCustomer.firstName }}
+                          {{ ongoingCustomer.lastName }}
                         </span>
                       </v-list-item-title>
                     </v-list-item-content>

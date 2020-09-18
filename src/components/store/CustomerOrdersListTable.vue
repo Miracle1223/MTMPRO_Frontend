@@ -109,6 +109,10 @@ export default {
           customerId: parseInt(vm.$router.currentRoute.params.id),
           storeId: vm.storeId,
           storeUserName: this.$auth.user.name,
+          storeUserFirstName: this.$auth.user[
+            "https://api.mtmpro.com/firstName"
+          ],
+          storeUserLastName: this.$auth.user["https://api.mtmpro.com/lastName"],
           storeUserNickName: this.$auth.user.nickname,
           storeUserPicture: this.$auth.user.picture,
           storeUserEmail: this.$auth.user.email
