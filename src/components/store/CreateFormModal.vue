@@ -22,9 +22,9 @@
           <v-col
             v-for="(gt, index) in garmentTypes"
             :key="index"
-            class="col-6 py-0"
+            class="d-inline-block col-12 py-0"
           >
-            <v-list-item class="d-inline-block">
+            <v-list-item>
               <v-checkbox
                 @click="garmentTypeId = gt.id"
                 :label="gt.name"
@@ -87,7 +87,7 @@
           :disabled="!manufacturerId || !garmentTypeId"
         >
           <template>
-            Add Form
+            Add Forms
           </template>
         </v-btn>
       </v-card-actions>
@@ -231,9 +231,9 @@ export default {
 </script>
 <style lang="scss" scoped>
 .garmentlist {
-  -webkit-columns: 2;
-  -moz-columns: 2;
-  columns: 2;
+  -webkit-columns: 3;
+  -moz-columns: 3;
+  columns: 3;
   -webkit-column-gap: 0;
   -moz-column-gap: 0;
   column-gap: 0;
