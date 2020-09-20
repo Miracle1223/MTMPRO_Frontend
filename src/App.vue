@@ -202,7 +202,7 @@
               <v-progress-circular
                 indeterminate
                 color="primary"
-                size="60"
+                size="50"
                 width="3"
               ></v-progress-circular>
             </v-overlay>
@@ -213,7 +213,7 @@
             <v-progress-circular
               indeterminate
               color="primary"
-              size="60"
+              size="50"
               width="3"
             ></v-progress-circular>
           </v-overlay>
