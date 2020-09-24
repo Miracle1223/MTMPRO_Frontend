@@ -92,7 +92,7 @@ export default {
         { text: "Garments", value: "garments" },
         //      { text: "Reference#", value: "reference" },
         { text: "Created By", value: "" },
-        { text: "", value: "action" }
+        { text: "", value: "action", sortable: false }
       ],
       orders: [],
       search: ""

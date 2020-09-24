@@ -71,7 +71,7 @@ export default {
         { text: "Created By", value: "createdBy" },
         { text: "Reference#", value: "reference" },
         { text: "Garments", value: "garments" },
-        { text: "", value: "action" }
+        { text: "", value: "action", sortable: false }
       ],
       isloadingCO: false
     };

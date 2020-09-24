@@ -110,7 +110,7 @@ export default {
         { text: "Name", value: "userName" },
         { text: "Email", value: "userEmail" },
         { text: "Primary Number", value: "userPhone" },
-        { text: "", value: "action" }
+        { text: "", value: "action", sortable: false }
       ]
     };
   },

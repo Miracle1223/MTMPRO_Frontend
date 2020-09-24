@@ -20,10 +20,10 @@
           :headers="headers"
           :items="items"
           item-key="name+manufacturer.name"
-          :items-per-page="-1"
           sort-by="id"
           :loading="false"
           no-data-text="No Data"
+          :items-per-page="-1"
           hide-default-footer
         >
           <template v-slot:item.action="{ item }">
@@ -80,7 +80,7 @@ export default {
       headers: [
         { text: "Manufacturer", value: "manufacturer.name" },
         { text: "Garments", value: "name" },
-        { text: "", value: "action" }
+        { text: "", value: "action", sortable: false }
       ],
       childFields: [],
       loadingEMModal: false
