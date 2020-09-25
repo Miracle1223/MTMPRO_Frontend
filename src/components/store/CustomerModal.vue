@@ -1,235 +1,233 @@
 <template>
   <v-row justify="center">
-    <v-dialog v-model="isOpen" persistent max-width="800px" scrollable>
+    <v-dialog v-model="isOpen" persistent max-width="1000px" scrollable>
       <v-card>
-        <v-card-title class="primary-card-title">
-          <span class="headline"
-            >{{ editing ? "Editing" : "New" }} Customer</span
-          >
+        <v-card-title class="secondary white--text">
+          {{ editing ? "Editing" : "Add" }} Customer
         </v-card-title>
         <v-card-text>
-          <v-form ref="form" v-model="valid" lazy-validation>
-            <v-container>
-              <v-row>
-                <!--Name-->
-                <v-col cols="12" sm="8" md="3">
-                  <v-text-field
-                    filled
-                    v-model="form.firstName"
-                    label="First Name*"
-                    :rules="[rules.required]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" sm="4" md="3">
-                  <v-text-field
-                    filled
-                    v-model="form.middleName"
-                    label="Middle Name or Initial"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" sm="12" md="6">
-                  <v-text-field
-                    filled
-                    v-model="form.lastName"
-                    label="Last Name*"
-                    :rules="[rules.required]"
-                  ></v-text-field>
-                </v-col>
-                <!--Company-->
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    filled
-                    label="Title"
-                    v-model="form.title"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    filled
-                    label="Company"
-                    v-model="form.company"
-                  ></v-text-field>
-                </v-col>
+          <v-form ref="form" v-model="valid">
+            <v-row class="pt-10">
+              <!--Name-->
+              <v-col class="py-0" cols="12" sm="8" md="3">
+                <v-text-field
+                  outlined
+                  v-model="form.firstName"
+                  label="First Name*"
+                  :rules="[rules.required]"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" sm="4" md="3">
+                <v-text-field
+                  outlined
+                  v-model="form.middleName"
+                  label="Middle Name or Initial"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" sm="12" md="6">
+                <v-text-field
+                  outlined
+                  v-model="form.lastName"
+                  label="Last Name*"
+                  :rules="[rules.required]"
+                ></v-text-field>
+              </v-col>
+              <!--Company-->
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  outlined
+                  label="Title"
+                  v-model="form.title"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  outlined
+                  label="Company"
+                  v-model="form.company"
+                ></v-text-field>
+              </v-col>
+              <!--DOB-->
+              <v-col class="py-0" cols="12">
+                <v-menu
+                  ref="menu"
+                  v-model="dobmenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="form.dob"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="290px"
+                >
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      outlined
+                      v-model="form.dob"
+                      label="Date of Birth"
+                      prepend-inner-icon="event"
+                      readonly
+                      v-on="on"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker v-model="form.dob" no-title scrollable>
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="dobmenu = false"
+                      >Cancel</v-btn
+                    >
+                    <v-btn color="primary" @click="$refs.menu.save(form.dob)"
+                      >OK</v-btn
+                    >
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
 
-                <!--Web presence-->
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    filled
-                    label="Website"
-                    hint="http://www.example.com"
-                    v-model="form.websiteUrl"
-                    :rules="[rules.website]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    filled
-                    label="LinkedIn"
-                    v-model="form.linkedinUrl"
-                    hint="http://www.linkedin.com/in/..."
-                    :rules="[rules.website]"
-                  ></v-text-field>
-                </v-col>
+              <!--								<v-col cols="12" class="no-gutters px-0 mx-0 mt-6"></v-col>	-->
 
-                <!--Email-->
-                <v-col cols="12">
-                  <v-text-field
-                    filled
-                    label="Email"
-                    v-model="form.email"
-                    :rules="[rules.email]"
-                  ></v-text-field>
-                </v-col>
+              <v-col cols="12" class="title mt-3 mb-3">Contact Info</v-col>
 
-                <!--Primary No.-->
-                <v-col cols="12" md="3">
-                  <v-text-field
-                    filled
-                    label="Primary Phone"
-                    v-model="form.phonePrimary"
-                    :rules="[rules.phone]"
-                    @change="
-                      updatePhoneType(form.phonePrimary, 'phonePrimaryType')
-                    "
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="3">
-                  <v-select
-                    filled
-                    :items="phoneType"
-                    label="Type"
-                    v-model="form.phonePrimaryType"
-                  ></v-select>
-                </v-col>
-                <v-col cols="12" md="6" sm="0"></v-col>
+              <!--Primary No.-->
+              <v-col class="py-0" cols="12" md="3">
+                <v-text-field
+                  outlined
+                  prepend-inner-icon="phone"
+                  label="Primary Phone"
+                  v-model="form.phonePrimary"
+                  :rules="[rules.phone]"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="3">
+                <v-select
+                  outlined
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phonePrimaryType"
+                ></v-select>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
 
-                <!--Secondary No.-->
-                <v-col cols="12" md="3">
-                  <v-text-field
-                    filled
-                    label="Secondary Phone"
-                    v-model="form.phoneSecondary"
-                    :rules="[rules.phone]"
-                    @change="
-                      updatePhoneType(form.phoneSecondary, 'phoneSecondaryType')
-                    "
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="3">
-                  <v-select
-                    filled
-                    :items="phoneType"
-                    label="Type"
-                    v-model="form.phoneSecondaryType"
-                  ></v-select>
-                </v-col>
-                <v-col cols="12" md="6" sm="0"></v-col>
+              <!--Secondary No.-->
+              <v-col class="py-0" cols="12" md="3">
+                <v-text-field
+                  outlined
+                  prepend-inner-icon="phone"
+                  label="Secondary Phone"
+                  v-model="form.phoneSecondary"
+                  :rules="[rules.phone]"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="3">
+                <v-select
+                  outlined
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phoneSecondaryType"
+                ></v-select>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
 
-                <!--Address-->
-                <!-- Third address line not needed
-                <v-col cols="12">
+              <!--Email-->
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  prepend-inner-icon="email"
+                  outlined
+                  label="Email"
+                  v-model="form.email"
+                  :rules="[rules.email]"
+                ></v-text-field>
+              </v-col>
+
+              <!--Web presence-->
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  outlined
+                  prepend-inner-icon="mdi-earth"
+                  label="Website"
+                  v-model="form.websiteUrl"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  outlined
+                  prepend-inner-icon="mdi-linkedin"
+                  label="LinkedIn"
+                  v-model="form.linkedinUrl"
+                  hint="linkedin.com/in/..."
+                ></v-text-field>
+              </v-col>
+              <!--Address-->
+              <!-- Third address line not needed
+                <v-col class="py-0" cols="12">
                   <v-text-field
-                    filled
+                    outlined
                     label="Address"
                     v-model="form.address"
                   ></v-text-field>
                 </v-col>-->
-                <v-col cols="12">
-                  <v-text-field
-                    filled
-                    label="Address Line 1"
-                    v-model="form.streetl1"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12">
-                  <v-text-field
-                    filled
-                    label="Address Line 2"
-                    v-model="form.streetl2"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <v-text-field
-                    filled
-                    label="City"
-                    v-model="form.city"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="6" sm="3">
-                  <v-select
-                    filled
-                    :items="states"
-                    label="State"
-                    v-model="form.state"
-                  ></v-select>
-                </v-col>
-                <v-col cols="6" md="3">
-                  <v-text-field
-                    filled
-                    label="ZIP"
-                    v-model="form.zip"
-                    :rules="[rules.zip]"
-                  ></v-text-field>
-                </v-col>
 
-                <!--DOB-->
-                <v-col cols="12">
-                  <v-menu
-                    ref="menu"
-                    v-model="dobmenu"
-                    :close-on-content-click="false"
-                    :return-value.sync="form.dob"
-                    transition="scale-transition"
-                    offset-y
-                    min-width="290px"
-                  >
-                    <template v-slot:activator="{ on }">
-                      <v-text-field
-                        v-model="form.dob"
-                        label="Date of Birth"
-                        prepend-icon="event"
-                        readonly
-                        v-on="on"
-                      ></v-text-field>
-                    </template>
-                    <v-date-picker v-model="form.dob" no-title scrollable>
-                      <v-spacer></v-spacer>
-                      <v-btn text color="primary" @click="dobmenu = false"
-                        >Cancel</v-btn
-                      >
-                      <v-btn
-                        text
-                        color="primary"
-                        @click="$refs.menu.save(form.dob)"
-                        >OK</v-btn
-                      >
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
+              <v-col cols="12" class="title mt-3 mb-3">Address</v-col>
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  outlined
+                  label="Address Line 1"
+                  v-model="form.streetl1"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  outlined
+                  label="Address Line 2"
+                  v-model="form.streetl2"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  outlined
+                  label="City"
+                  v-model="form.city"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" sm="3">
+                <v-select
+                  outlined
+                  :items="states"
+                  label="State"
+                  v-model="form.state"
+                ></v-select>
+              </v-col>
+              <v-col class="py-0" cols="6" md="3">
+                <v-text-field
+                  outlined
+                  label="ZIP"
+                  v-model="form.zip"
+                  :rules="[rules.zip]"
+                ></v-text-field>
+              </v-col>
 
-                <v-col cols="12">
-                  <!-- <v-textarea
-                    filled
+              <v-col class="py-0" cols="12">
+                <!-- <v-textarea
+                    outlined
                     label="Notes"
                     v-model="form.notes"
                     auto-grow
                     row-height="4px"
                   ></v-textarea> -->
-                  <v-label>Notes</v-label>
-                  <tiptap-vuetify
-                    v-model="form.notes"
-                    :extensions="extensions"
-                  />
-                </v-col>
-              </v-row>
-            </v-container>
-            <small>*indicates required field</small>
+                <v-col cols="12" class="title mt-3 mb-3">Notes</v-col>
+                <tiptap-vuetify v-model="form.notes" :extensions="extensions" />
+              </v-col>
+            </v-row>
+
+            <small class="pt-2">*indicates required field</small>
           </v-form>
         </v-card-text>
         <modal-buttons
           @cancel="editing ? (isOpen = false) : resetForm()"
           @save="saveCustomer"
-          :saveText="editing ? 'Save' : 'Create'"
+          :saveText="editing ? 'Save' : 'Add Customer'"
           :loading="saving"
         />
       </v-card>
@@ -300,12 +298,11 @@ export default {
     isOpen: false,
     phoneType: ["Mobile", "Work", "Home", "Other"],
     extensions: [
-      History,
-      Blockquote,
       Link,
+
+      Bold,
       Underline,
       Strike,
-      Italic,
       ListItem,
       BulletList,
       OrderedList,
@@ -317,10 +314,7 @@ export default {
           }
         }
       ],
-      Bold,
-      Code,
       HorizontalRule,
-      Paragraph,
       HardBreak
     ],
     dobmenu: false
@@ -362,7 +356,7 @@ export default {
             );
             const obj = {
               message: "Customer saved",
-              color: "success"
+              color: "info"
             };
             vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
@@ -379,8 +373,8 @@ export default {
           try {
             const resp = await vm.$http.post("/customers", vm.form, options);
             const obj = {
-              message: "Customer created!",
-              color: "success"
+              message: "New customer created",
+              color: "info"
             };
             vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
@@ -406,9 +400,16 @@ export default {
 };
 </script>
 
-<style lang="scss">
-.primary-card-title {
-  background-color: var(--v-primary-base);
-  color: white;
+<style scoped lang="scss">
+.v-card__text {
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+.v-input::v-deep .v-input__prepend-inner {
+  padding-right: 10px !important;
+  margin-top: 16px;
+}
+.v-input::v-deep .v-input__icon--prepend-inner > .theme--light.v-icon {
+  color: rgba(0, 0, 0, 0.65);
 }
 </style>

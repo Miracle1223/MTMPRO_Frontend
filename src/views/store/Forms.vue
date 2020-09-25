@@ -33,12 +33,14 @@
         <v-data-table
           :headers="headers"
           :items="formsfortable"
-          :items-per-page="15"
-          :sort-by="['manufacturer.name', 'garment']"
+          :sort-by="['garment', 'manufacturer.name']"
           :sort-desc="[false, false]"
           :loading="false"
           no-data-text="No Data"
           :search="search"
+          class="sortable searchable"
+          :items-per-page="-1"
+          hide-default-footer
         >
           <template v-slot:item.garment="{ item }">
             <span v-if="item.garmentType">
@@ -132,7 +134,7 @@ export default {
         { text: "Manufacturer", value: "manufacturer.name" },
         { text: "Garment", value: "garment" },
         //        { text: "Garment Type", value: "garmentType" },
-        { text: "", value: "action" }
+        { text: "", value: "action", sortable: false }
       ],
       search: ""
     };

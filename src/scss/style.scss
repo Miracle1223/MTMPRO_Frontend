@@ -1,3 +1,12 @@
+//Fonts
+.v-card__text a {
+	text-decoration: none;
+}
+.v-card__text a:hover {
+	text-decoration: underline !important;
+}
+
+
 /*Hotjar label*/
 div#_hj-f5b2a1eb-9b07_feedback_minimized {
     bottom: 10vh !important;
