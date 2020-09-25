@@ -115,6 +115,8 @@
       :loading="loadingEMModal"
       :garment="childFields"
       @done="editMasterMeasurements"
+      @beforeExit="saveIndividual"
+      :linearLoading="linearLoading"
       ref="addMeasurementsModal"
     />
   </v-container>
@@ -153,7 +155,8 @@ export default {
       garForMeasurement: [],
       childFields: [],
       loadingEMModal: false,
-      hardreload: true
+      hardreload: true,
+      linearLoading: 0
     };
   },
   computed: {
@@ -454,6 +457,88 @@ export default {
       this.setLoading(false);
       this.setAvailableMM();
       this.setGarForMeasurements();
+    },
+    async saveIndividual(item) {
+      const vm = this;
+      const formEl = item.val;
+      const itemEl = item.res;
+      vm.linearLoading++;
+      let payload = [];
+      const garmentTypeId = itemEl.id;
+      const manufactureId = itemEl.manufacturer ? itemEl.manufacturer.id : null;
+      const customerId = this.ongoingCustomer.id;
+      const typeOF = typeof formEl.selected;
+      let obj = {};
+      if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = formEl.selected.toString();
+      }
+      if (
+        typeOF == "object" &&
+        formEl.selected &&
+        formEl.inputType === "IMAGE" &&
+        !formEl.bookendType
+      ) {
+        obj["fieldId"] = formEl.id;
+        let uploadedImage = await vm.handleImgUpload(formEl.selected);
+        obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+      }
+      if (typeOF == "number" && formEl.selected >= 0 && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = formEl.selected.toString();
+      }
+      if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+        obj["fieldId"] = null;
+        obj["fieldName"] = formEl.name;
+        obj["inputType"] = formEl.inputType;
+        obj["type"] = formEl.bookendType;
+        obj["value"] = formEl.selected.toString();
+      }
+      if (
+        typeOF == "object" &&
+        formEl.selected &&
+        formEl.inputType === "IMAGE" &&
+        formEl.bookendType
+      ) {
+        obj["fieldId"] = null;
+        obj["fieldName"] = formEl.name;
+        obj["inputType"] = formEl.inputType;
+        obj["type"] = formEl.bookendType;
+        let uploadedImage = await vm.handleImgUpload(formEl.selected);
+        obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+      }
+      if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
+        obj["fieldId"] = null;
+        obj["fieldName"] = formEl.name;
+        obj["inputType"] = formEl.inputType;
+        obj["type"] = formEl.bookendType;
+        obj["value"] = formEl.selected.toString();
+      }
+      if (Object.keys(obj).length) {
+        const pair = {
+          customerId: customerId,
+          manufactureId: manufactureId ? manufactureId : null,
+          garmentTypeId: garmentTypeId ? garmentTypeId : null
+        };
+        payload.push({ ...pair, ...obj });
+      }
+      if (payload && payload.length) {
+        try {
+          const resp = await vm.$http.post("measurement/master", {
+            data: payload.filter(el => !el.type),
+            info: payload.filter(el => el.type)
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+      if (vm.linearLoading > 0) {
+        vm.linearLoading--;
+      }
     },
     async editMasterMeasurements(item) {
       const vm = this;

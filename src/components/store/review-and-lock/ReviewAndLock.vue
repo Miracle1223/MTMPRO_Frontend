@@ -62,8 +62,10 @@
                       class="form-value text-capitalize grey--text text--darken-3"
                     >
                       <v-list-item-title>
-                        <span>
-                          {{ $auth.user.nickname }}
+                        <span
+                          v-if="garment.order.store && garment.order.store.name"
+                        >
+                          {{ garment.order.store.name }}
                         </span>
                       </v-list-item-title>
                     </v-list-item-content>
@@ -85,7 +87,8 @@
                     >
                       <v-list-item-title>
                         <span>
-                          {{ garment.order.storeUserName }}
+                          {{ garment.order.storeUserFirstName }}
+                          {{ garment.order.storeUserLastName }}
                         </span>
                       </v-list-item-title>
                     </v-list-item-content>
@@ -370,7 +373,7 @@ export default {
         }
         childFields_BDT.map(el => {
           const found = this.garment.gtfs.find(ele => ele.fieldId === el.id);
-          if (el.inputType === "MULTI_SELECT") {
+          if (el.inputType === "MULTI_SELECT" && found) {
             const gtfselArray = found.value.split(",");
             let selectedArray = [];
             el.options.forEach((optionsel, i) => {
@@ -380,7 +383,7 @@ export default {
               }
             });
             el["selected"] = selectedArray;
-          } else if (el.inputType === "SINGLE_SELECT") {
+          } else if (el.inputType === "SINGLE_SELECT" && found) {
             const gtfselArray = found.value.split();
             let selectedArray = [];
             el.options.forEach((optionsel, i) => {

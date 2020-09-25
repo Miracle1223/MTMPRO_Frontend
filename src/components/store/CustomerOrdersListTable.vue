@@ -104,15 +104,19 @@ export default {
     async createOrder() {
       const vm = this;
       vm.isloadingCO = true;
+      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
+        ? this.$auth.user["https://api.mtmpro.com/firstName"]
+        : "firstName";
+      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
+        ? this.$auth.user["https://api.mtmpro.com/lastName"]
+        : "lastName";
       try {
         const resp = await vm.$http.post("/orders", {
           customerId: parseInt(vm.$router.currentRoute.params.id),
           storeId: vm.storeId,
           storeUserName: this.$auth.user.name,
-          storeUserFirstName: this.$auth.user[
-            "https://api.mtmpro.com/firstName"
-          ],
-          storeUserLastName: this.$auth.user["https://api.mtmpro.com/lastName"],
+          storeUserFirstName: fname,
+          storeUserLastName: lname,
           storeUserNickName: this.$auth.user.nickname,
           storeUserPicture: this.$auth.user.picture,
           storeUserEmail: this.$auth.user.email

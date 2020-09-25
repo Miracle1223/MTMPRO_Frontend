@@ -88,6 +88,9 @@
                     label="Primary Phone"
                     v-model="form.phonePrimary"
                     :rules="[rules.phone]"
+                    @change="
+                      updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                    "
                   ></v-text-field>
                 </v-col>
                 <v-col cols="12" md="3">
@@ -107,6 +110,9 @@
                     label="Secondary Phone"
                     v-model="form.phoneSecondary"
                     :rules="[rules.phone]"
+                    @change="
+                      updatePhoneType(form.phoneSecondary, 'phoneSecondaryType')
+                    "
                   ></v-text-field>
                 </v-col>
                 <v-col cols="12" md="3">
@@ -390,6 +396,11 @@ export default {
         }
       }
       vm.saving = false;
+    },
+    updatePhoneType(val, item) {
+      if (!val) {
+        this.form[item] = null;
+      }
     }
   }
 };

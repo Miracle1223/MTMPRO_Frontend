@@ -35,9 +35,9 @@
                   <v-list-item-content
                     class="form-value text-capitalize grey--text text--darken-3"
                   >
-                    <v-list-item-title>{{
-                      item.selectedItem
-                    }}</v-list-item-title>
+                    <v-list-item-title
+                      v-html="item.selectedItem"
+                    ></v-list-item-title>
                   </v-list-item-content>
 
                   <!--Edit Icon-->

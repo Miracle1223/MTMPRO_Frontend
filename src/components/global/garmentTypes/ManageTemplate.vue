@@ -122,8 +122,9 @@ export default {
         );
         const gtFields = gtReq.data;
 
+        // `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
         const gttReq = await vm.$http.get(
-          `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
+          `/garment-type-templates/fields/${vm.garmentTypeId}`
         );
         const gttFields = gttReq.data;
 

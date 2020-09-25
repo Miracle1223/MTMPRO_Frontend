@@ -14,6 +14,7 @@
               label="Manufacturer"
               v-model="manufacturerId"
               :rules="[rules.required]"
+              @change="garmentTypeId = []"
             ></v-autocomplete>
           </v-col>
         </v-row>
@@ -26,8 +27,10 @@
           >
             <v-list-item>
               <v-checkbox
-                @click="garmentTypeId = gt.id"
+                :value="gt.id"
+                v-model="garmentTypeId"
                 :label="gt.name"
+                :disabled="!manufacturerId || alreadyExist(gt)"
               ></v-checkbox>
             </v-list-item>
           </v-col>
@@ -84,7 +87,7 @@
           @click="createForm"
           :loading="creating"
           class="px-12"
-          :disabled="!manufacturerId || !garmentTypeId"
+          :disabled="!manufacturerId || !garmentTypeId.length"
         >
           <template>
             Add Forms
@@ -117,7 +120,7 @@ export default {
       manufacturers: [],
       garmentTypes: [],
       manufacturerId: null,
-      garmentTypeId: null,
+      garmentTypeId: [],
       creating: false,
       //   valid: true,
       //   form: Object.assign({}, defaultForm),
@@ -142,7 +145,7 @@ export default {
       this.garmentTypes = [];
       this.dialog = false;
       this.manufacturerId = null;
-      this.garmentTypeId = null;
+      this.garmentTypeId = [];
     },
     async createForm() {
       const vm = this;
@@ -156,26 +159,6 @@ export default {
         manufacturerId: vm.manufacturerId,
         garmentTypeId: vm.garmentTypeId
       };
-      const foundGarment = vm.existingforms.find(el => {
-        if (
-          el.garmentType.id === data.garmentTypeId &&
-          el.manufacturer.id === data.manufacturerId
-        ) {
-          return el;
-        }
-      });
-      if (
-        foundGarment &&
-        foundGarment.manufacturer &&
-        data.manufacturerId === foundGarment.manufacturer.id
-      ) {
-        const obj = {
-          message: `${foundGarment.garmentType.name} form for ${foundGarment.manufacturer.name} already exists`,
-          title: "Woah!"
-        };
-        vm.$root.openPrompt(obj);
-        return;
-      }
       // const resp = await vm.$http.post("/forms", data, options);
       vm.creating = true;
       try {
@@ -190,6 +173,26 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.creating = false;
+      }
+    },
+    alreadyExist(gt) {
+      const vm = this;
+      const foundGarment = vm.existingforms.find(el => {
+        if (
+          el.garmentType.id === gt.id &&
+          el.manufacturer.id === vm.manufacturerId
+        ) {
+          return el;
+        }
+      });
+      if (
+        foundGarment &&
+        foundGarment.manufacturer &&
+        vm.manufacturerId === foundGarment.manufacturer.id
+      ) {
+        return true;
+      } else {
+        return false;
       }
     }
   },

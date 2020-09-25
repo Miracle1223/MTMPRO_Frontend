@@ -19,15 +19,19 @@
         <div class="mr-4 white--text autosave">
           Autosave
           <v-progress-circular
-            :active="linearLoading"
-            :indeterminate="linearLoading"
+            :indeterminate="linearLoading > 0"
             color="success"
             size="20"
             width="2"
             class="ml-1 mt-n1 autosave-spinner"
           ></v-progress-circular>
         </div>
-        <v-btn color="white" :loading="loading" @click="handleDone()"
+        <v-btn
+          color="white"
+          :loading="loading"
+          @click="handleDone()"
+          :disabled="linearLoading > 0"
+          :dark="linearLoading > 0"
           >Save and Close</v-btn
         >
       </v-toolbar>
@@ -86,6 +90,7 @@
               :is="isComponent"
               :item="selectedChildElement"
               @update="updateItem"
+              @beforeExit="saveIndividual"
             />
           </div>
           <div v-else>Please select an item</div>
@@ -130,6 +135,10 @@ export default {
     loading: {
       type: Boolean,
       default: false
+    },
+    linearLoading: {
+      type: Number,
+      default: 0
     }
   },
   components: {
@@ -148,8 +157,7 @@ export default {
       selectedChildElement: null,
       isComponent: null,
       tcounter: 0,
-      showComponent: true,
-      linearLoading: false
+      showComponent: true
     };
   },
   watch: {
@@ -284,6 +292,19 @@ export default {
     },
     updateItem(val) {
       this.$forceUpdate();
+    },
+    saveIndividual(val) {
+      if (!this.isOpen) return;
+      const res = this.garment.find(el => {
+        if (el.form && el.form.length) {
+          return el.form.find(el => {
+            if (el.id === val.id && el.name === val.name) return el;
+          });
+        }
+      });
+      setTimeout(() => {
+        this.$emit("beforeExit", { val, res });
+      }, 0);
     }
   },
   filters

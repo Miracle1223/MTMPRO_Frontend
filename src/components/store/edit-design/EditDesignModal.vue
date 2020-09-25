@@ -19,8 +19,7 @@
         <div class="mr-4 white--text autosave">
           Autosave
           <v-progress-circular
-            :active="linearLoading"
-            :indeterminate="linearLoading"
+            :indeterminate="linearLoading > 0"
             color="success"
             size="20"
             width="2"
@@ -31,6 +30,8 @@
           color="white"
           :loading="handleDoneLoading"
           @click="handleDone({ loading: true })"
+          :dark="linearLoading > 0"
+          :disabled="linearLoading > 0"
           >Save and Close</v-btn
         >
       </v-toolbar>
@@ -185,11 +186,17 @@ export default {
   created() {
     window.addEventListener("keyup", event => {
       const vm = this;
-      if (event.keyCode === 40) {
+      if (event.keyCode === 40 && vm.isComponent !== "EditDesignTextArea") {
         vm.nextItem();
-      } else if (event.keyCode === 13) {
+      } else if (
+        event.keyCode === 13 &&
+        vm.isComponent !== "EditDesignTextArea"
+      ) {
         vm.nextItem();
-      } else if (event.keyCode === 38) {
+      } else if (
+        event.keyCode === 38 &&
+        vm.isComponent !== "EditDesignTextArea"
+      ) {
         vm.previousItem();
       }
     });
@@ -424,6 +431,7 @@ export default {
     },
     async saveIndividual(val) {
       const vm = this;
+      if (!vm.isOpen) return;
       vm.linearLoading++;
       let payload = [];
       let obj = {};

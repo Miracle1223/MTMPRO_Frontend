@@ -69,12 +69,12 @@ export default {
       if (Object.keys(this.item).length) {
         this.numeric = this.item.selected;
         // this.initialVal = this.item.selected ? this.item.selected : -1;
-        const typeOfSelectedVal = typeof this.item.selected;
-        if (typeOfSelectedVal !== "number") {
-          this.initialVal = -1;
-        } else {
-          this.initialVal = this.item.selected ? this.item.selected : -1;
-        }
+        // const typeOfSelectedVal = typeof this.item.selected;
+        // if (typeOfSelectedVal !== "number") {
+        //   this.initialVal = -1;
+        // } else {
+        this.initialVal = this.item.selected ? this.item.selected : -1;
+        // }
       }
     }
   }
