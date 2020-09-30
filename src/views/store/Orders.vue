@@ -76,6 +76,8 @@ export default {
           obj.address = item.customer.address;
           obj.city = item.customer.city;
           obj.customer = item.customer;
+          obj.createdBy =
+            item.storeUserFirstName + " " + item.storeUserLastName;
           items.push(obj);
         });
         return items;
@@ -91,7 +93,7 @@ export default {
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         //      { text: "Reference#", value: "reference" },
-        { text: "Created By", value: "" },
+        { text: "Created By", value: "createdBy" },
         { text: "", value: "action", sortable: false }
       ],
       orders: [],

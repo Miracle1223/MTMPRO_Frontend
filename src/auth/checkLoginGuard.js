@@ -14,7 +14,8 @@ export const checkLoginGuard = (to, from, next) => {
       next({ name: "global-dashboard" });
       return;
     } else if (authService.isStoreAdmin) {
-      next({ name: "store-dashboard" });
+      // next({ name: "store-dashboard" });
+      next({ name: "customers" });
       return;
     }
 

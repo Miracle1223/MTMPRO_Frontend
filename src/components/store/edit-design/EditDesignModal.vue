@@ -457,7 +457,8 @@ export default {
         try {
           const resp = await vm.$http.put("/garment/assignValue", {
             data: payload,
-            status: "NONE"
+            status: "NONE", // will be rejected
+            gstatus: "DRAFT"
           });
           const obj = {
             message: `${val.name} auto saved`,
@@ -818,13 +819,18 @@ export default {
       //   payload = payload.filter(el => el.value);
       // }
       if (payload && payload.length) {
+        const isValAvailable = payload.filter(el => el.value);
         try {
           const resp = await vm.$http.put("/garment/assignValue", {
             data: payload,
-            status: "DRAFT"
+            status: "NONE", // will be rejected
+            gstatus: isValAvailable.length ? "DRAFT" : "NONE"
           });
+          // Fields were empty. No information saved.
           const obj = {
-            message: "Garment details updated",
+            message: isValAvailable.length
+              ? "Garment details updated"
+              : "Fields were empty. No information saved",
             color: "info"
           };
           if (loading) {

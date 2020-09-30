@@ -32,7 +32,12 @@
             </v-hover>
             <v-slide-x-transition>
               <div class="mt-5" v-if="uploadedImg && saved == false">
-                <v-btn class="primary">Save Image</v-btn>
+                <v-btn
+                  class="primary"
+                  :loading="loadingSaveImg"
+                  @click="updUserDetails('save-img')"
+                  >Save Image</v-btn
+                >
               </div>
             </v-slide-x-transition>
           </v-col>
@@ -73,16 +78,18 @@
                     :rules="[rules.required, rules.email]"
                     outlined
                     label="Email"
+                    disabled
                   ></v-text-field> </v-col
               ></v-row>
               <v-row>
                 <v-col class="col-md-8">
                   <v-btn
                     :loading="loadingSave"
-                    @click="updUserDetails"
+                    @click="updUserDetails('save-profile')"
                     tabindex="4"
                     color="primary"
                     class="btn-xs-100"
+                    :disabled="loadingSaveImg"
                   >
                     Save
                   </v-btn>
@@ -159,6 +166,7 @@
 
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
+import { mapActions } from "vuex";
 export default {
   data() {
     return {
@@ -171,6 +179,7 @@ export default {
       },
       validFormUserDetails: true,
       loadingSave: false,
+      loadingSaveImg: false,
       formUpdPwd: {
         oldPwd: null,
         password: null,
@@ -181,6 +190,7 @@ export default {
       rules: formInputRules,
       maxSize: 1024,
       uploadedImg: null,
+      imgToUpload: null,
       saved: false
     };
   },
@@ -196,6 +206,10 @@ export default {
     }
   },
   methods: {
+    ...mapActions({
+      setLoading: "setLoading",
+      handleImgUpload: "measurement/handleImgUpload"
+    }),
     setDefault() {
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"] || null;
       const lname = this.$auth.user["https://api.mtmpro.com/lastName"] || null;
@@ -225,20 +239,79 @@ export default {
           const formData = new FormData();
           const imageURL = URL.createObjectURL(imageFile);
           this.uploadedImg = imageURL;
+          this.imgToUpload = imageFile;
           formData.append(fieldName, imageFile);
           // this.$emit('input', { formData, imageURL })
         }
       }
     },
-    updPwd() {
-      // if (this.$refs.formUpdPwd.validate()) {
-      // } else {
-      // }
+    async updPwd() {
+      const vm = this;
+      if (this.$refs.formUpdPwd.validate()) {
+        const { password } = vm.formUpdPwd;
+        vm.loadingUpdPwd = true;
+        const { sub } = this.$auth.user;
+        try {
+          const resp = await vm.$http.put("stores/user-update/password", {
+            userId: sub,
+            password: password
+          });
+          const obj = {
+            message: "Password has been updated",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.setLoading(true);
+          location.reload();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loadingUpdPwd = false;
+        }
+      }
     },
-    updUserDetails() {
-      // if (this.$refs.formUserDetails.validate()) {
-      // } else {
-      // }
+    async updUserDetails(val) {
+      const vm = this;
+      if (this.$refs.formUserDetails.validate()) {
+        const { fname, lname, email } = this.formUserDetails;
+        const { sub, picture } = this.$auth.user;
+        let profileImage = picture;
+        if (val === "save-img") {
+          vm.loadingSaveImg = true;
+          const img = await vm.handleImgUpload(vm.imgToUpload);
+          profileImage = img.imgUrl;
+        } else {
+          vm.loadingSave = true;
+        }
+        try {
+          const resp = await vm.$http.put("stores/user-update", {
+            firstName: fname,
+            userId: sub,
+            lastName: lname,
+            profileImage: profileImage
+          });
+          const obj = {
+            message: "Profile has been updated",
+            color: "success"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.setLoading(true);
+          location.reload();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loadingSave = false;
+          vm.loadingSaveImg = false;
+        }
+      }
     },
     updateImage() {
       const { accessToken } = this.$auth;

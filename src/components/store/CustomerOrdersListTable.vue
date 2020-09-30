@@ -89,7 +89,8 @@ export default {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
-            (obj.createdBy = item.storeUserNickName),
+            (obj.createdBy =
+              item.storeUserFirstName + " " + item.storeUserLastName),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garments ? item.garments.length : 0);
           items.push(obj);

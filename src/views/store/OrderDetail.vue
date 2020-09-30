@@ -29,7 +29,8 @@
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
             <div class="d-inline-block">
-              By {{ order.storeUserNickName }}<br />
+              By {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
+              <br />
               <span v-if="order && order.createdDate">
                 {{ order.createdDate | filteredDate }}
               </span>

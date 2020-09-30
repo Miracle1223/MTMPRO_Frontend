@@ -66,7 +66,8 @@
                 label
                 small
                 :color="
-                  garment.statusDesign === 'NEW'
+                  garment.statusDesign === 'NEW' ||
+                  garment.statusDesign === 'NONE'
                     ? '#AB3636'
                     : garment.garmentStatus === 'locked'
                     ? ''
@@ -76,7 +77,8 @@
               >
                 <span
                   v-if="
-                    garment.statusDesign === 'NEW' &&
+                    (garment.statusDesign === 'NEW' ||
+                      garment.statusDesign === 'NONE') &&
                       garment.garmentStatus !== 'locked'
                   "
                   >None</span
@@ -308,7 +310,8 @@ export default {
       let isready = false;
       if (
         this.isMasterMeasurementAvailable.toLowerCase() !== "none" &&
-        this.garment.statusDesign !== "NEW"
+        this.garment.statusDesign !== "NEW" &&
+        this.garment.statusDesign !== "NONE"
       ) {
         isready = true;
       }
@@ -516,7 +519,8 @@ export default {
       }
       const data = {
         data: payload,
-        status: "MODIFIED"
+        status: "MODIFIED",
+        gstatus: "NONE" // will be rejected
       };
       if (payload && payload.length) {
         try {
@@ -740,14 +744,6 @@ export default {
     openEMModal(item, emFor) {
       const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
-      if (emFor === "master-set" && !item.form.garmentType) {
-        const obj = {
-          message: "Option not available for composite garment",
-          color: "blue"
-        };
-        vm.$root.openSnackbar(obj);
-        return;
-      }
       if (item && Object.keys(item).length && item.form.garmentType) {
         const { manufacturer } = item.form;
         let cfArray = [];
@@ -829,12 +825,40 @@ export default {
       }
       if (item && Object.keys(item).length && item.form.compositeGarmentType) {
         const { garmentTypeData } = item.form.compositeGarmentType;
+        const { manufacturer } = item.form;
         let cfArray = [];
         garmentTypeData.forEach(element => {
           var obj = {};
-          obj["form"] = element.childFields.filter(
-            el => el.type === "MEASUREMENT"
-          );
+          obj["form"] = element.childFields
+            .filter(el => el.type === "MEASUREMENT")
+            .map(ele => {
+              let item = null;
+              if (vm.garment.statusMeasurement !== "MODIFIED") {
+                item = mastermeasurement.find(
+                  elem =>
+                    elem.gtfs.fieldId === ele.id &&
+                    elem.manufacturer.name === manufacturer.name
+                );
+              } else {
+                item = vm.garment.gtfs.find(
+                  elem =>
+                    elem.fieldId === ele.id &&
+                    vm.garment.form.manufacturer.name === manufacturer.name
+                );
+                item.gtfs = { ...item };
+              }
+              if (item) {
+                const { inputType } = item.field;
+                if (inputType === "MULTI_SELECT") {
+                  ele.selected = vm.setValueMultiselect(item);
+                } else if (inputType === "SINGLE_SELECT") {
+                  ele.selected = vm.setValueSingleselect(item);
+                } else {
+                  ele.selected = item.gtfs.value;
+                }
+              }
+              return ele;
+            });
           obj["manufacturer"] = item.form.manufacturer;
           obj["name"] = item.value ? item.value[0] : element.name;
           obj["garmentId"] = item.id;
@@ -843,6 +867,39 @@ export default {
           cfArray.push(obj);
         });
         vm.childFields = cfArray;
+        if (emFor === "master-set") {
+          mBookendTop.forEach(el => {
+            el.form.map(mapel => {
+              const { bookendType, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.field.type === bookendType &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+              }
+              return mapel;
+            });
+          });
+          mBookendBottom.forEach(el => {
+            el.form.map(mapel => {
+              const { bookendType, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.field.type === bookendType &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+              }
+              return mapel;
+            });
+          });
+          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+        }
         setTimeout(() => {
           vm.$refs.addMeasurementsModal.open();
         }, 0);
