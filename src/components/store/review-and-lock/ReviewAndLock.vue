@@ -168,16 +168,16 @@
               :edit="edit"
             />
             <!-- for composite garment -->
-            <div v-if="showCLI && !garment.form.garmentType">
+            <v-col class="pa-0" v-if="showCLI && !garment.form.garmentType">
               <user-generated-form-fields
                 v-for="(n, i) in userGeneratedFormFieldsDesign"
                 :key="i"
                 :childField="n.form.filter(el => el.type === 'DESIGN_OPTION')"
-                :garmentType="n.garmentName"
+                :garmentType="n.gType"
                 @update="shakeCLI"
                 :edit="edit"
               />
-            </div>
+            </v-col>
           </v-row>
 
           <!-- Design Photos -->
@@ -242,7 +242,7 @@
               v-for="(n, i) in userGeneratedFormFieldsMeasurement"
               :key="i"
               :childField="n.form.filter(el => el.type === 'MEASUREMENT')"
-              :garmentType="n.garmentName"
+              :garmentType="n.gType"
               @update="shakeCLI"
               :edit="edit"
             />
@@ -456,6 +456,7 @@ export default {
               el["garmentName"] = element.value
                 ? element.value[0]
                 : element.name;
+              el["gType"] = element.name;
               childFields_UGF.push(el);
             }
           });
@@ -547,7 +548,9 @@ export default {
       if (this.garment.form.compositeGarmentType) {
         this.userGeneratedFormFieldsMeasurement = childFields_UGF.reduce(
           (a, c) => {
-            let te = a.findIndex(el => el.garmentName === c.garmentName);
+            let te = a.findIndex(
+              el => el.garmentName === c.garmentName && el.gType === c.gType
+            );
             if (te < 0) {
               c["form"] = [{ ...c }];
               a.push(c);
@@ -559,7 +562,9 @@ export default {
           []
         );
         this.userGeneratedFormFieldsDesign = childFields_UGF.reduce((a, c) => {
-          let te = a.findIndex(el => el.garmentName === c.garmentName);
+          let te = a.findIndex(
+            el => el.garmentName === c.garmentName && el.gType === c.gType
+          );
           if (te < 0) {
             c["form"] = [{ ...c }];
             a.push(c);
