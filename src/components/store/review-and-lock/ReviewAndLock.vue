@@ -151,6 +151,7 @@
             <v-col cols="6" class="pr-7">
               <!-- <img width="100%" class="mt-16" src="../../../assets/imgs/dummy.jpg" /> -->
               <div
+                v-if="fabricAndButton.img"
                 width="100%"
                 :style="{ backgroundImage: `url(${fabricAndButton.img})` }"
                 style="height: 290px; background-size: cover; background-position: center center;"
