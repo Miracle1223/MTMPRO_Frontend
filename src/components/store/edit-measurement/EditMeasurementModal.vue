@@ -31,7 +31,7 @@
           :loading="loading"
           @click="handleDone()"
           :disabled="linearLoading > 0"
-          :dark="linearLoading > 0"
+          class="save-close"
           >Save and Close</v-btn
         >
       </v-toolbar>

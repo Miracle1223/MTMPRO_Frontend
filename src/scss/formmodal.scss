@@ -14,6 +14,11 @@
 .autosave-spinner::v-deep .v-progress-circular__underlay {
     stroke: rgba(0,0,0,.35) !important;
 }
+//Disabled save button style override
+.save-close.theme--light.v-btn.v-btn--disabled:not(.v-btn--flat):not(.v-btn--text):not(.v-btn--outlined) {
+	background-color: #ffffff !important;
+	color:#9b9b9b !important;
+}
 .container-left {
 	height: calc(100vh - 152px);
 	background: #fff;

@@ -30,8 +30,8 @@
           color="white"
           :loading="handleDoneLoading"
           @click="handleDone({ loading: true })"
-          :dark="linearLoading > 0"
           :disabled="linearLoading > 0"
+          class="save-close"
           >Save and Close</v-btn
         >
       </v-toolbar>
