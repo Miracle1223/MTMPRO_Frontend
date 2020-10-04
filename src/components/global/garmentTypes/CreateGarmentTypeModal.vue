@@ -39,7 +39,6 @@
                 ref="img"
                 accept="image/*"
                 label="Image"
-                :rules="[rules.imgRequired]"
                 v-model="form.image"
               ></v-file-input>
             </v-col>
