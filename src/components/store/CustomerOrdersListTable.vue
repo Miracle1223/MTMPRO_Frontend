@@ -22,7 +22,7 @@
           :headers="headers"
           :items="items"
           :items-per-page="-1"
-          sort-by="created"
+          sort-by="orderCreated"
           :sort-desc="true"
           :loading="loadingCOLT"
           no-data-text="No Data"
@@ -67,9 +67,8 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Created", value: "orderCreated" },
-        { text: "Created By", value: "createdBy" },
-        { text: "Reference#", value: "reference" },
+        { text: "Date", value: "orderCreated" },
+        { text: "Sales Rep", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "", value: "action", sortable: false }
       ],

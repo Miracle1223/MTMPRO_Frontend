@@ -22,7 +22,7 @@
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="created"
+          sort-by="orderCreated"
           :sort-desc="true"
           class="elevation-0"
           no-data-text="No Data"
@@ -89,11 +89,10 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Created", value: "orderCreated" },
+        { text: "Date", value: "orderCreated" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        //      { text: "Reference#", value: "reference" },
-        { text: "Created By", value: "createdBy" },
+        { text: "Sales Rep", value: "createdBy" },
         { text: "", value: "action", sortable: false }
       ],
       orders: [],
