@@ -62,10 +62,10 @@
             </v-btn>
           </template>
           <template v-slot:item.userPhone="{ item }">
-            <span>{{ item.phonePrimary }} &nbsp; &nbsp;</span>
-            <span class="phone-type grey--text">{{
-              item.phonePrimaryType
-            }}</span>
+            <span>{{ item.phonePrimary }}</span>
+            <span v-if="item.phonePrimaryType" class="phone-type"
+              >({{ item.phonePrimaryType }})</span
+            >
           </template>
           <template v-slot:item.action="{ item }">
             <v-btn icon :to="'/customers/' + item.id" class="float-right">
@@ -154,6 +154,7 @@ tbody::v-deep tr td:first-child {
 }
 .phone-type {
   text-transform: lowercase;
-  margin-left: 10px;
+  margin-left: 6px;
+  color: rgba(0, 0, 0, 0.6);
 }
 </style>
