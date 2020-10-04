@@ -27,10 +27,16 @@
           >
             <v-list-item>
               <v-checkbox
-                :value="gt.id"
-                v-model="garmentTypeId"
+                v-if="alreadyExist(gt)"
+                v-model="selected"
                 :label="gt.name"
                 :disabled="!manufacturerId || alreadyExist(gt)"
+              ></v-checkbox>
+              <v-checkbox
+                v-else
+                v-model="garmentTypeId"
+                :value="gt.id"
+                :label="gt.name"
               ></v-checkbox>
             </v-list-item>
           </v-col>
@@ -130,7 +136,8 @@ export default {
       //   snackbarColor: null,
       //   timeout: 4000,
       //   createStatus: ""
-      loading: false
+      loading: false,
+      selected: true
     };
   },
   computed: {
