@@ -11,7 +11,7 @@
               <!--Name-->
               <v-col class="py-0" cols="12" sm="8" md="3">
                 <v-text-field
-                  outlined
+                  filled
                   v-model="form.firstName"
                   label="First Name*"
                   :rules="[rules.required]"
@@ -19,14 +19,14 @@
               </v-col>
               <v-col class="py-0" cols="12" sm="4" md="3">
                 <v-text-field
-                  outlined
+                  filled
                   v-model="form.middleName"
                   label="Middle Name or Initial"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" sm="12" md="6">
                 <v-text-field
-                  outlined
+                  filled
                   v-model="form.lastName"
                   label="Last Name*"
                   :rules="[rules.required]"
@@ -35,20 +35,20 @@
               <!--Company-->
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  outlined
+                  filled
                   label="Title"
                   v-model="form.title"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  outlined
+                  filled
                   label="Company"
                   v-model="form.company"
                 ></v-text-field>
               </v-col>
               <!--DOB-->
-              <v-col class="py-0" cols="12">
+              <v-col class="py-0" cols="6">
                 <v-menu
                   ref="menu"
                   v-model="dobmenu"
@@ -60,7 +60,7 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
-                      outlined
+                      filled
                       v-model="form.dob"
                       label="Date of Birth"
                       prepend-inner-icon="event"
@@ -87,7 +87,7 @@
               <!--Primary No.-->
               <v-col class="py-0" cols="12" md="3">
                 <v-text-field
-                  outlined
+                  filled
                   prepend-inner-icon="phone"
                   label="Primary Phone"
                   v-model="form.phonePrimary"
@@ -99,7 +99,7 @@
               </v-col>
               <v-col class="py-0" cols="12" md="3">
                 <v-select
-                  outlined
+                  filled
                   :items="phoneType"
                   label="Type"
                   v-model="form.phonePrimaryType"
@@ -110,7 +110,7 @@
               <!--Secondary No.-->
               <v-col class="py-0" cols="12" md="3">
                 <v-text-field
-                  outlined
+                  filled
                   prepend-inner-icon="phone"
                   label="Secondary Phone"
                   v-model="form.phoneSecondary"
@@ -122,7 +122,7 @@
               </v-col>
               <v-col class="py-0" cols="12" md="3">
                 <v-select
-                  outlined
+                  filled
                   :items="phoneType"
                   label="Type"
                   v-model="form.phoneSecondaryType"
@@ -134,7 +134,7 @@
               <v-col class="py-0" cols="12">
                 <v-text-field
                   prepend-inner-icon="email"
-                  outlined
+                  filled
                   label="Email"
                   v-model="form.email"
                   :rules="[rules.email]"
@@ -144,7 +144,7 @@
               <!--Web presence-->
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  outlined
+                  filled
                   prepend-inner-icon="mdi-earth"
                   label="Website"
                   v-model="form.websiteUrl"
@@ -152,7 +152,7 @@
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  outlined
+                  filled
                   prepend-inner-icon="mdi-linkedin"
                   label="LinkedIn"
                   v-model="form.linkedinUrl"
@@ -163,7 +163,7 @@
               <!-- Third address line not needed
                 <v-col class="py-0" cols="12">
                   <v-text-field
-                    outlined
+                    filled
                     label="Address"
                     v-model="form.address"
                   ></v-text-field>
@@ -172,28 +172,28 @@
               <v-col cols="12" class="title mt-3 mb-3">Address</v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
-                  outlined
+                  filled
                   label="Address Line 1"
                   v-model="form.streetl1"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
-                  outlined
+                  filled
                   label="Address Line 2"
                   v-model="form.streetl2"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  outlined
+                  filled
                   label="City"
                   v-model="form.city"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="3">
                 <v-select
-                  outlined
+                  filled
                   :items="states"
                   label="State"
                   v-model="form.state"
@@ -201,7 +201,7 @@
               </v-col>
               <v-col class="py-0" cols="6" md="3">
                 <v-text-field
-                  outlined
+                  filled
                   label="ZIP"
                   v-model="form.zip"
                   :rules="[rules.zip]"
@@ -210,7 +210,7 @@
 
               <v-col class="py-0" cols="12">
                 <!-- <v-textarea
-                    outlined
+                    filled
                     label="Notes"
                     v-model="form.notes"
                     auto-grow
@@ -237,7 +237,6 @@
 
 <script>
 import { mapGetters } from "vuex";
-
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, stateAbbrs } from "../../utils/utils";
 import {
@@ -299,7 +298,6 @@ export default {
     phoneType: ["Mobile", "Work", "Home", "Other"],
     extensions: [
       Link,
-
       Bold,
       Underline,
       Strike,
