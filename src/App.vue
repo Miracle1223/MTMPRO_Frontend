@@ -109,6 +109,11 @@
             >
               <v-icon>mdi-menu</v-icon>
             </v-btn>
+            <!--
+            <div class="store-name">
+               Store Name
+						</div>
+-->
             <v-img
               src="./assets/imgs/logo_wt.png"
               max-height="48px"
@@ -224,7 +229,7 @@
           :timeout="timeout"
           :color="snackbarColor"
           transition="slide-y-reverse-transition"
-          light
+          dark
           elevation="4"
         >
           {{ snackbarMessage }}
@@ -351,7 +356,7 @@ export default Vue.extend({
     resetSnackbar() {
       this.snackbarMessage = null;
       this.snackbarColor = null;
-      this.timeout = 5000;
+      this.timeout = 4000;
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     },
@@ -377,6 +382,19 @@ export default Vue.extend({
 
 <style lang="scss" scoped>
 @import "./scss/typography.css";
+.store-name {
+  font-family: montserrat;
+  font-weight: 300;
+  font-size: 1.45rem;
+  margin-right: 15px;
+  letter-spacing: 0.03rem;
+  margin-left: 2px;
+  text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
+}
+.v-snack::v-deep .v-snack__wrapper {
+  background-color: rgba(30, 30, 30, 0.9) !important;
+}
+
 .v-item--active .v-list-item__title,
 .v-item--active .v-list-item__icon i {
   color: var(--v-primary-base) !important;
