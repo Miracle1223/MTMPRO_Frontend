@@ -28,26 +28,17 @@
             <v-col cols="12" class="py-0">
               <v-text-field
                 label="Address "
-                :rules="[rules.required]"
                 v-model="form.address"
-                required
               ></v-text-field>
             </v-col>
             <v-col cols="12" md="8" class="py-0">
-              <v-text-field
-                label="City"
-                :rules="[rules.required]"
-                v-model="form.city"
-                required
-              ></v-text-field>
+              <v-text-field label="City" v-model="form.city"></v-text-field>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
               <v-select
                 :items="states"
                 label="State"
                 v-model="form.state"
-                :rules="[rules.required]"
-                required
               ></v-select>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
@@ -55,7 +46,6 @@
                 label="Zip"
                 :rules="[rules.required]"
                 v-model="form.zip"
-                required
               ></v-text-field>
             </v-col>
           </v-row>
@@ -124,8 +114,8 @@ export default {
         try {
           const resp = await vm.$http.post("/stores", vm.form, options);
           const obj = {
-            message: "Store created!",
-            color: "success"
+            message: "Store created",
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.form.reset();
