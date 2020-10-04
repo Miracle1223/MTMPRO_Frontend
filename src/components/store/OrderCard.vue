@@ -11,17 +11,16 @@
             >RUSH {{ garment.expected_by | filteredDate }}</span
           >
         </v-img>
-        <div style="position:absolute; right:5px; margin-top: 19px;">
+        <div style="position:absolute; right:12px; margin-top: 19px;">
           <v-menu offset-x transition="slide-x-transition">
             <template v-slot:activator="{ on, attrs }">
-              <v-btn icon>
-                <v-icon
-                  v-bind="attrs"
-                  v-on="on"
-                  size="22"
-                  style="color: #555 !important;"
-                  >mdi-dots-vertical</v-icon
-                ></v-btn
+              <v-btn
+                icon
+                :disabled="garment.garmentStatus === 'locked'"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-icon size="22">mdi-dots-vertical</v-icon></v-btn
               >
             </template>
             <v-list condensed>
@@ -49,13 +48,18 @@
           </div>
         </v-card-title>
 
-        <v-card-subtitle v-if="garment.garmentNumber" class="pb-3">
-          {{ garment.form.manufacturer.name }} <span class="text-sep">·</span>
+        <!--Name Name and Garment Number-->
+        <v-card-subtitle class="pb-3" style="min-height:34px">
+          <v-fade-transition leave-absolute
+            ><span v-if="visible"
+              >{{ garment.form.manufacturer.name
+              }}<span class="text-sep" v-if="garment.garmentNumber"
+                >·</span
+              ></span
+            ></v-fade-transition
+          >
           {{ garment.garmentNumber }}
         </v-card-subtitle>
-        <v-card-subtitle v-else class="pb-3">{{
-          garment.form.manufacturer.name
-        }}</v-card-subtitle>
 
         <v-divider></v-divider>
         <v-card-text class="py-1">
@@ -90,10 +94,12 @@
                 >
                 <span v-else>Available</span>
               </v-chip>
-              <v-icon
+              <v-btn
+                icon
                 v-if="garment.garmentStatus !== 'locked'"
                 @click="openEditDesignModal(garment)"
-                >mdi-pencil</v-icon
+                class="edit-pencil"
+                ><v-icon>mdi-pencil</v-icon></v-btn
               >
             </v-col>
           </v-row>
@@ -129,14 +135,17 @@
                 >
                 <span v-else>{{ isMasterMeasurementAvailable }}</span>
               </v-chip>
-              <v-icon
+              <v-btn
+                icon
+                class="edit-pencil"
                 v-if="
                   isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
                     garment.garmentStatus !== 'locked'
                 "
                 @click="openEMModal(garment, 'master-set')"
-                >mdi-pencil</v-icon
               >
+                <v-icon>mdi-pencil</v-icon>
+              </v-btn>
               <!-- @click="$refs.editMeasurements.open()" -->
             </v-col>
           </v-row>
@@ -146,7 +155,7 @@
         <v-card-text class="pa-0" v-if="isReadyForLock">
           <v-btn
             :color="
-              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-3'
+              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-4'
             "
             @click="$refs.reviewAndLock.open()"
             class="lock-button rounded-t-0 py-8 btn-lower"
@@ -155,9 +164,9 @@
               <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
               and finalize
             </span>
-            <span v-else class="btn-lower">
+            <span v-else class="btn-lower primary--text">
               <!--<v-icon dark class="mr-2">mdi-file-document-outline</v-icon>-->
-              View final order
+              View report
             </span>
           </v-btn>
         </v-card-text>
@@ -222,6 +231,10 @@ export default {
     garment: {
       type: Object,
       default: () => {}
+    },
+    visible: {
+      type: Boolean,
+      required: true
     }
   },
   data() {
@@ -318,6 +331,7 @@ export default {
       return isready;
     }
   },
+
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
@@ -950,5 +964,10 @@ export default {
   position: relative;
   top: 6px;
   color: #9e9e9e;
+}
+.edit-pencil {
+  position: absolute;
+  right: 12px;
+  margin-top: -6px;
 }
 </style>

@@ -3,7 +3,7 @@
     <v-card outlined flat>
       <v-card-text class="px-7 py-3">
         <v-row>
-          <v-col col="6">
+          <v-col class="col-4">
             <v-card-title class="pa-0" style="color: #222">Order</v-card-title>
             <div class="mb-4 mt-n1">
               <!--Customer Back Button-->
@@ -18,8 +18,8 @@
             </div>
 
             <v-avatar
-              size="52"
-              class="mr-3 mt-n6"
+              size="54"
+              class="mr-4 mt-n6 elevation-3"
               style="border:2px #ddd"
               :class="{ primary: !order.storeUserNickName }"
               ><img
@@ -29,14 +29,14 @@
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
             <div class="d-inline-block">
-              By {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
+              by {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
               <br />
               <span v-if="order && order.createdDate">
                 {{ order.createdDate | filteredDate }}
               </span>
             </div>
           </v-col>
-          <v-col col="6" class="d-flex align-end flex-column flex-wrap">
+          <v-col class="col-8 d-flex align-end flex-column flex-wrap">
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
@@ -50,10 +50,17 @@
 
             <!--Main Buttons-->
             <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
+              <!--switch-->
+              <v-switch
+                class="align-self-end d-inline-block mr-10 switch-manf"
+                style="margin-bottom: -20px"
+                label="Hide manf."
+                @click="hideManf = !hideManf"
+              ></v-switch>
               <v-btn
                 dark
                 large
-                class="primary align-self-end responsive-button above button-spacer"
+                class="primary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
                 <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
@@ -83,6 +90,7 @@
           :key="index"
         >
           <order-card
+            :visible="hideManf"
             :garment="garment"
             @delete="deleteCard"
             @closeEditDesign="fetchAllDetails"
@@ -157,7 +165,8 @@ export default {
       childFields: [],
       loadingEMModal: false,
       hardreload: true,
-      linearLoading: 0
+      linearLoading: 0,
+      hideManf: true
     };
   },
   computed: {
@@ -710,6 +719,14 @@ export default {
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
 }
+.switch-manf::v-deep > .v-input__control {
+  bottom: -5px;
+  position: relative;
+}
+.switch-manf::v-deep .v-label {
+  font-size: 0.9rem;
+}
+
 @media only screen and (max-width: 1260px) {
   .responsive-button {
     width: 260px;
