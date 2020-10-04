@@ -3,29 +3,29 @@
     <v-lazy>
       <v-card outlined flat>
         <!--Heading-->
-        <v-card-title class="text-h4 pl-7 pt-5 pb-6 customer-name d-block">
+        <v-card-title class="text-h4 pl-6 pt-7 pb-9 customer-name d-block">
           <v-icon
-            size="60"
+            size="62"
             dark
-            class="mr-4 pt-1"
+            class="mr-4"
             color="grey lighten-2 d-inline-block"
-            style="vertical-align: top; top: -2px;"
+            style="vertical-align: top"
           >
             mdi-account-circle
           </v-icon>
           <div class="d-inline-block">
-            <div class="flex-row">{{ customer | name }}</div>
+            <div>{{ customer | name }}</div>
+
             <div
               class="d-block v-card__text pt-1 grey--text text--darken-1 pa-0"
             >
               {{ customer.title }}
-              <span v-if="customer.company !== null">
+              <span v-if="customer.company" style="line-height: 1.7rem">
                 at {{ customer.company }}</span
               >
-            </div>
-
-            <div class="d-block v-card__text pa-0 grey--text text--darken-1">
-              {{ customer.dob }}
+              <span v-if="customer.dob" class="d-block">
+                {{ customer.dob | filteredDate }}
+              </span>
             </div>
           </div>
 
@@ -39,17 +39,18 @@
         </v-card-title>
 
         <v-tabs v-model="tab">
-          <v-tab class="px-7 tab-format" href="#details">
-            <v-icon left class="pr-1">mdi-account</v-icon>
+          <v-tab class="px-9 tab-format" href="#details">
+            <v-icon left class="pr-1" size="22">mdi-account</v-icon>
             Customer Details
           </v-tab>
-          <v-tab class="px-7 tab-format" href="#measurements">
-            <v-icon left class="pr-1">mdi-human-male-height</v-icon>
-            Measurements
-          </v-tab>
-          <v-tab class="px-7 tab-format" href="#orders">
-            <v-icon left class="pr-1">mdi-folder</v-icon>
+          <v-tab class="px-9 tab-format" href="#orders">
+            <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
             Orders
+            <div class="order-count">{{ customer.orders.length }}</div>
+          </v-tab>
+          <v-tab class="px-9 tab-format" href="#measurements">
+            <v-icon left class="pr-1" size="22">mdi-human-male-height</v-icon>
+            Measurements
           </v-tab>
         </v-tabs>
 
@@ -74,7 +75,7 @@
               <v-card-text class="px-5">
                 <v-row>
                   <v-col cols="12" md="6" sm="6" class="col-xs-12">
-                    <v-card outlined class="mb-4"
+                    <v-card outlined class="contact-card-height px-3 py-1"
                       ><v-card-title>Contact Info</v-card-title
                       ><v-card-text>
                         <v-row dense class="hover-row">
@@ -173,8 +174,11 @@
                         </v-row>
                       </v-card-text></v-card
                     >
+                  </v-col>
 
-                    <v-card outlined class="mb-4"
+                  <!--Second Column-->
+                  <v-col cols="12" md="6" sm="6" class="col-xs-12">
+                    <v-card outlined class="contact-card-height px-3 py-1"
                       ><v-card-title>Address</v-card-title
                       ><v-card-text class="pt-0">
                         <v-row dense class="hover-row">
@@ -224,10 +228,10 @@
                       </v-card-text></v-card
                     >
                   </v-col>
-
-                  <!--Second Column-->
-                  <v-col cols="12" md="6" sm="6" class="col-xs-12">
-                    <v-card outlined class="elevation-0">
+                </v-row>
+                <v-row>
+                  <v-col>
+                    <v-card outlined class="mb-4">
                       <v-card-title>Notes</v-card-title>
                       <v-card-text class="px-6"
                         ><p v-html="customer.notes"></p> </v-card-text
@@ -243,15 +247,7 @@
             </v-card>
           </v-tab-item>
 
-          <!--Measurements-->
-          <v-tab-item value="measurements">
-            <CustomerMeasurementsListTable
-              @updateOngoingCustomer="getCustomer()"
-              :garmentTypes="garmentTypes"
-              :tblData="cmlt"
-            />
-            <v-spacer class="pb-10"></v-spacer>
-          </v-tab-item>
+          <!--Orders-->
           <v-tab-item value="orders">
             <CustomerOrdersListTable
               :customer="customer"
@@ -265,6 +261,15 @@
               @remove="removeUser()"
               ref="removeuser"
             />
+          </v-tab-item>
+          <!--Measurements-->
+          <v-tab-item value="measurements">
+            <CustomerMeasurementsListTable
+              @updateOngoingCustomer="getCustomer()"
+              :garmentTypes="garmentTypes"
+              :tblData="cmlt"
+            />
+            <v-spacer class="pb-10"></v-spacer>
           </v-tab-item>
         </v-tabs-items>
       </v-card>
@@ -422,9 +427,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-tab::v-deep,
-.v-tabs::v-deep .v-tabs-slider-wrapper {
-}
 .v-tabs::v-deep .v-slide-group__prev.v-slide-group__prev--disabled {
   display: none !important;
 }
@@ -438,9 +440,22 @@ export default {
   color: var(--v-primary-base) !important;
 }
 .v-tab::v-deep > .theme--light.v-icon {
-  color: #777 !important;
+  color: #aaa !important;
 }
-
+.order-count {
+  background: #f2f2f2;
+  font-size: 0.85rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 20px;
+  margin-left: 9px;
+  vertical-align: middle;
+  padding-top: 4px;
+  font-weight: 500;
+}
+.contact-card-height {
+  min-height: 265px;
+}
 .hover-row:hover {
   background: {
     color: #f8f8f8;
