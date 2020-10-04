@@ -5,13 +5,14 @@
         <v-row>
           <v-col class="col-md-2 text-md-right pr-8 pt-9">
             <v-hover v-slot:default="{ hover }">
-              <v-avatar size="120" class="elevation-8" style="cursor:pointer">
+              <v-avatar size="120" class="elevation-8">
                 <img v-if="!uploadedImg" :src="$auth.user.picture" />
                 <img v-else :src="uploadedImg" />
                 <v-expand-transition>
                   <div
                     v-if="hover"
                     class="transition-fast-in-fast-out white--text edit-tab"
+                    style="cursor:pointer"
                   >
                     <input
                       type="file"

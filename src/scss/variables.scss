@@ -23,10 +23,16 @@
 	color: rgba(0,0,0,.78) !important;
 }
 
+// Avatar
+.v-avatar > img {
+width: auto;
+}
 // List
 //.v-list-item--active {
 //	background: #e9f1f9;
 //}
+
+
 
 // Forms
 .theme--light.v-text-field--filled {
