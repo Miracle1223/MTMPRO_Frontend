@@ -46,7 +46,9 @@
           <v-tab class="px-9 tab-format" href="#orders">
             <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
             Orders
-            <div class="order-count">{{ customer.orders.length }}</div>
+            <div class="order-count" v-if="customer && customer.orders">
+              {{ customer.orders.length }}
+            </div>
           </v-tab>
           <v-tab class="px-9 tab-format" href="#measurements">
             <v-icon left class="pr-1" size="22">mdi-human-male-height</v-icon>

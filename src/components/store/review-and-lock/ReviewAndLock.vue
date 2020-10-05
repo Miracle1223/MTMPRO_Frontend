@@ -23,10 +23,17 @@
         >
           <v-icon class="mr-2">mdi-lock</v-icon>lock garment
         </v-btn>
-        <v-btn dark text @click="print">Print</v-btn>
+        <!-- <v-btn dark text @click="print">Print</v-btn> -->
+        <v-btn dark text @click="(loadingImg = true), capture()">Print</v-btn>
+        <a
+          v-show="false"
+          :download="fileName"
+          :href="outputImage"
+          ref="saveImage"
+        ></a>
       </v-toolbar>
 
-      <v-container id="printMe">
+      <v-container id="printMe" ref="capture">
         <v-card outlined class="px-3 mb-3">
           <v-row>
             <!--Garment Name-->
@@ -278,7 +285,11 @@
           </v-row>
         </v-card>
       </v-container>
-      <v-overlay :value="!showCLI || loading" color="primary" opacity="1">
+      <v-overlay
+        :value="!showCLI || loading || loadingImg"
+        color="primary"
+        opacity="1"
+      >
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay>
     </v-card>
@@ -288,6 +299,7 @@
 <script>
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
+import html2canvas from "html2canvas";
 import { mapGetters } from "vuex";
 export default {
   name: "ReviewAndLock",
@@ -317,11 +329,22 @@ export default {
       backBookendDesign: [],
       fabricAndButton: {},
       showCLI: true,
-      edit: true
+      edit: true,
+      outputImage: "",
+      loadingImg: false
     };
   },
   computed: {
-    ...mapGetters(["ongoingCustomer"])
+    ...mapGetters(["ongoingCustomer"]),
+    fileName() {
+      if (this.garment.form.garmentType) {
+        return `${this.garment.form.garmentType.name}.png`;
+      }
+      if (this.garment.form.compositeGarmentType) {
+        return `${this.garment.form.compositeGarmentType.name}.png`;
+      }
+      return "overview.png";
+    }
   },
   methods: {
     open() {
@@ -762,6 +785,38 @@ export default {
       const printContent = document.getElementById("print-container").innerHTML;
       document.getElementById("printable").innerHTML = printContent;
       window.print("#printable");
+    },
+    capture() {
+      var screenshot = {};
+      this.outputImage = "";
+      html2canvas(this.$refs.capture, {
+        type: "dataURL",
+        backgroundColor: "#fff",
+        useCORS: true
+      })
+        .then(canvas => {
+          // this.debugBase64(screenshot.img) // iframe new tab
+          screenshot.img = canvas.toDataURL("image/png");
+          screenshot.data = { image: screenshot.img };
+          this.outputImage = screenshot.img.replace(
+            /^data:image\/[^;]+/,
+            "data:application/octet-stream"
+          );
+          setTimeout(() => {
+            if (this.outputImage.length) {
+              this.$refs.saveImage.click();
+            } else {
+              const obj = {
+                message: "Something went wrong please try again later.",
+                color: "info"
+              };
+              this.$root.openSnackbar(obj);
+            }
+          }, 1000);
+        })
+        .finally(() => {
+          this.loadingImg = false;
+        });
     }
   }
 };
