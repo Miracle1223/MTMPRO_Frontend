@@ -7,7 +7,7 @@
     transition="dialog-bottom-transition"
     persistent
   >
-    <v-card id="print-container" color="grey lighten-4" class="rounded-0">
+    <v-card color="grey lighten-4" class="rounded-0">
       <!--<v-toolbar v-if="garment.garmentStatus === 'locked'" dark color="primary">-->
       <v-toolbar dark color="secondary" class="elevation-2 mb-3" dense>
         <v-btn icon dark @click="close(), $emit('modalhide')">
@@ -136,7 +136,7 @@
           <v-card-title class="text-h5 pl-7">Garment Details</v-card-title>
 
           <v-row>
-            <v-col col="6">
+            <v-col class="col-6">
               <div class="pl-7 form-subheading">Fabric Info</div>
               <v-list>
                 <custom-list-item
@@ -148,7 +148,7 @@
               </v-list>
             </v-col>
 
-            <v-col cols="6" class="pr-7">
+            <v-col class="pr-7 col-6">
               <!-- <img width="100%" class="mt-16" src="../../../assets/imgs/dummy.jpg" /> -->
               <div
                 v-if="fabricAndButton.img"
@@ -167,6 +167,7 @@
               v-if="showCLI && garment.form.garmentType"
               @update="shakeCLI"
               :edit="edit"
+              id="testMe"
             />
             <!-- for composite garment -->
             <v-col class="pa-0" v-if="showCLI && !garment.form.garmentType">
@@ -758,10 +759,8 @@ export default {
       this.$emit("done", payload);
     },
     print() {
-      document.getElementById("printable").innerHTML = "";
-      const printContent = document.getElementById("print-container").innerHTML;
-      document.getElementById("printable").innerHTML = printContent;
-      window.print("#printable");
+      window.print("#printMe");
+      document.getElementById("testMe").style.columnCount = "2";
     }
   }
 };
@@ -779,6 +778,8 @@ export default {
 .photo {
   border-radius: 5px;
   margin-bottom: 8px;
+  -webkit-print-color-adjust: exact !important;
+  color-adjust: exact !important;
 }
 @media print {
   .v-toolbar {
@@ -790,28 +791,10 @@ export default {
   }
 }
 </style>
-
 <!--Print screen not scoped-->
 <style lang="scss">
-#printable {
-  display: none;
-}
 @media print {
-  #printable {
-    display: block;
-  }
-  .v-list-item div {
-    display: flex !important;
-    align-content: space-between !important;
-  }
-  .v-list-item__content {
-    display: flex;
-    width: 200px !important;
-  }
   .v-toolbar {
-    display: none;
-  }
-  #screen {
     display: none;
   }
 }
