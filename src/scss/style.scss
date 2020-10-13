@@ -5,20 +5,25 @@
 .v-card__text a:hover {
 	text-decoration: underline !important;
 }
-
-
+.v-data-table .btn-link{
+	font-size: inherit !important;
+}
 /*Hotjar label*/
 div#_hj-f5b2a1eb-9b07_feedback_minimized {
     bottom: 10vh !important;
 	}
+//Button Link:
 .btn-link {
 	text-transform: none;
-	font-size: 0.9rem;
+	font-size: inherit;
 	letter-spacing: 0px !important;
 	padding: 0px !important;
 }
+.v-data-table .btn-link{
+	font-size: inherit !important;
+}
 .v-card__text .btn-link {
-	font-size: 0.9rem !important;
+	font-size: 0.9rem;
 }
 .btn-link:hover:before {
 	opacity: 0 !important;
@@ -34,7 +39,7 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 		width: 100%;
 		margin: 10px 0;
 	}
-	/*Mobile Tables*/
+/*Mobile Tables*/
 	.v-data-table {
 		margin-top: 15px;
 	}
