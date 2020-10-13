@@ -109,19 +109,19 @@
             >
               <v-icon>mdi-menu</v-icon>
             </v-btn>
-            <!--
+
             <div class="store-name">
-               Store Name
-						</div>
--->
-            <v-img
+              store.name
+            </div>
+
+            <!-- <v-img
               src="./assets/imgs/logo_wt.png"
               max-height="48px"
               max-width="220px"
               class="shrink mr-4"
               contain
               transition="scale-transition"
-            ></v-img>
+            ></v-img> -->
 
             <!--Store Menu-->
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
