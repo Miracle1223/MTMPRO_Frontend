@@ -6,6 +6,7 @@
           height="100px"
           :src="Image"
           :class="{ 'default-image': !hasImage }"
+          class="handle"
         >
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by | filteredDate }}</span
@@ -927,6 +928,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.handle {
+  cursor: move;
+}
 .default-image::v-deep .v-image__image {
   background-size: 500px !important;
   background-repeat: repeat !important;

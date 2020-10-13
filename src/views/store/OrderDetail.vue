@@ -45,7 +45,7 @@
               class="mb-3 ml-4 error--text responsive-button above"
               @click="removeItem()"
             >
-              Delete Blank Order
+              Delete Empty Order
             </v-btn>
 
             <!--Main Buttons-->
@@ -85,25 +85,34 @@
       </v-card-text>
     </v-card>
     <div class="card-container my-3">
-      <v-row v-if="garmentCards.length && hardreload">
-        <v-col
-          sm="6"
-          md="4"
-          v-for="(garment, index) in garmentCards"
-          :key="index"
+      <div v-if="garmentCards.length && hardreload">
+        <draggable
+          tag="v-layout"
+          v-model="garmentCards"
+          ghost-class="ghost"
+          @start="drag = true"
+          @end="drag = false"
+          handle=".handle"
+          class="row wrap"
+          :options="{ animation: 300 }"
         >
-          <order-card
-            :visible="hideManf"
-            :garment="garment"
-            @delete="deleteCard"
-            @closeEditDesign="fetchAllDetails"
-            @updateCard="updateCard"
-            @reviewed="handleReviewed"
-            @updateOngoingCustomer="handleUpdateOngoingCustomer"
-            @softreset="softreset"
-          />
-        </v-col>
-      </v-row>
+          <v-col
+            class="col-md-4 col-sm-6 col-xs-12"
+            v-for="(garment, index) in garmentCards"
+            :key="index"
+          >
+            <order-card
+              :visible="hideManf"
+              :garment="garment"
+              @delete="deleteCard"
+              @closeEditDesign="fetchAllDetails"
+              @updateCard="updateCard"
+              @reviewed="handleReviewed"
+              @updateOngoingCustomer="handleUpdateOngoingCustomer"
+              @softreset="softreset"
+            /> </v-col
+        ></draggable>
+      </div>
       <v-row v-else>
         <v-col sm="6" md="4">
           <div class="empty-card"></div>
@@ -135,6 +144,7 @@
 </template>
 
 <script>
+import draggable from "vuedraggable";
 import OrderCard from "@/components/store/OrderCard.vue";
 import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
 import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
@@ -151,7 +161,8 @@ export default {
     OrderCard,
     AddGarmentModal,
     AddOrderMeasurementsModal,
-    EditMeasurementModal
+    EditMeasurementModal,
+    draggable
   },
   created() {
     this.fetchAllDetails();
@@ -717,6 +728,9 @@ export default {
     background: transparent;
   }
 }*/
+.ghost {
+  opacity: 1 !important;
+}
 .empty-card {
   height: 315px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
