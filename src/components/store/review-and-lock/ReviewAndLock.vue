@@ -9,21 +9,22 @@
   >
     <v-card color="grey lighten-4" class="rounded-0">
       <!--<v-toolbar v-if="garment.garmentStatus === 'locked'" dark color="primary">-->
-      <v-toolbar dark color="secondary" class="elevation-2 mb-3" dense>
-        <v-btn icon dark @click="close(), $emit('modalhide')">
+      <v-toolbar dark color="secondary" class="mb-3">
+        <v-btn icon @click="close(), $emit('modalhide')">
           <v-icon>mdi-close</v-icon>
         </v-btn>
         <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
         <v-spacer></v-spacer>
-
+        <v-btn tile outlined @click="print" class="mr-3">Print</v-btn>
         <v-btn
+          tile
+          light
+          color="white"
           v-if="garment.garmentStatus !== 'locked'"
-          class="primary"
           @click="lockGarment()"
         >
-          <v-icon class="mr-2">mdi-lock</v-icon>lock garment
+          <v-icon class="mr-2" size="20">mdi-lock</v-icon>lock garment
         </v-btn>
-        <v-btn dark text @click="print">Print</v-btn>
       </v-toolbar>
 
       <v-container id="printMe">
@@ -40,7 +41,7 @@
                 </span>
               </v-card-title>
               <v-card-subtitle
-                class="mt-n1 pl-7 text-h5 grey--text font-weight-regular"
+                class="mt-n2 pl-7 text-h5 grey--text font-weight-regular"
                 >{{ garment.form.manufacturer.name }}
               </v-card-subtitle>
             </v-col>
