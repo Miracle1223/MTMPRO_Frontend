@@ -204,22 +204,36 @@
             <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
             <router-view v-show="!$store.getters.isLoading"></router-view>
             <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
+              <div class="load-ico">
+                <v-img
+                  src="./assets/imgs/load_ico.png"
+                  max-height="25px"
+                  max-width="28px"
+                ></v-img>
+              </div>
               <v-progress-circular
                 indeterminate
                 color="primary"
-                size="50"
-                width="3"
+                size="70"
+                width="2"
               ></v-progress-circular>
             </v-overlay>
           </v-main>
         </template>
         <template v-else>
           <v-overlay color="grey lighten-4" opacity=".5">
+            <div class="load-ico">
+              <v-img
+                src="./assets/imgs/load_ico.png"
+                max-height="25px"
+                max-width="28px"
+              ></v-img>
+            </div>
             <v-progress-circular
               indeterminate
               color="primary"
-              size="50"
-              width="3"
+              size="70"
+              width="2"
             ></v-progress-circular>
           </v-overlay>
         </template>
@@ -390,6 +404,12 @@ export default Vue.extend({
   letter-spacing: 0.03rem;
   margin-left: 2px;
   text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
+}
+.load-ico {
+  position: absolute;
+  margin-top: 22px;
+  margin-left: 21px;
+  opacity: 0.7;
 }
 .v-snack::v-deep .v-snack__wrapper {
   background-color: rgba(30, 30, 30, 0.9) !important;

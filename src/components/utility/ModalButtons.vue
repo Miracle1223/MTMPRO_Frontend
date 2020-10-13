@@ -5,6 +5,7 @@
       Cancel
     </v-btn>
     <v-btn
+      tile
       large
       :color="btnColor"
       @click="$emit('save')"
@@ -28,7 +29,7 @@ export default {
       type: Boolean
     },
     btnColor: {
-      default: "primary",
+      default: "secondary",
       type: String
     }
   }

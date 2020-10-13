@@ -16,7 +16,8 @@
         </v-col>
         <v-col col="12" md="3" sm="4" class="text-right col-xs-12">
           <v-btn
-            color="primary"
+            color="secondary"
+            tile
             large
             @click="$refs.customerModal.open()"
             class="btn-xs-100"

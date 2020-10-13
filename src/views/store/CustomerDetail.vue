@@ -46,7 +46,11 @@
           <v-tab class="px-9 tab-format" href="#orders">
             <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
             Orders
-            <div class="order-count">{{ customer.orders.length }}</div>
+            <div class="order-count d-flex justify-center align-center">
+              <span style="top:-2px; position:relative;">{{
+                customer.orders.length
+              }}</span>
+            </div>
           </v-tab>
           <v-tab class="px-9 tab-format" href="#measurements">
             <v-icon left class="pr-1" size="22">mdi-human-male-height</v-icon>
@@ -62,7 +66,8 @@
               <v-card-title class="pb-1">
                 <v-spacer />
                 <v-btn
-                  color="primary"
+                  tile
+                  color="secondary"
                   @click="$refs.customerModal.open(customer)"
                   large
                   class="btn-xs-100"

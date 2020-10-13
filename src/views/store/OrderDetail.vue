@@ -5,7 +5,7 @@
         <v-row>
           <v-col class="col-4">
             <v-card-title class="pa-0" style="color: #222">Order</v-card-title>
-            <div class="mb-4 mt-n1">
+            <div class="mb-5 mt-n2">
               <!--Customer Back Button-->
               <v-btn
                 v-if="customer && customer.id"
@@ -54,22 +54,25 @@
               <v-switch
                 class="align-self-end d-inline-block mr-10 switch-manf"
                 style="margin-bottom: -20px"
+                color="secondary"
                 label="Hide manf."
                 @click="hideManf = !hideManf"
               ></v-switch>
               <v-btn
+                tile
                 dark
                 large
-                class="primary align-self-end above responsive-button button-spacer"
+                class="secondary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
                 <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
                 Add Garments
               </v-btn>
               <v-btn
+                tile
                 large
                 outlined
-                class="primary--text align-self-end responsive-button"
+                class="secondary--text align-self-end responsive-button"
                 @click="$refs.addOrderMeasurements.open()"
                 :disabled="!garForMeasurement.length"
               >

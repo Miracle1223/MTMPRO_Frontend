@@ -155,7 +155,9 @@
         <v-card-text class="pa-0" v-if="isReadyForLock">
           <v-btn
             :color="
-              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-4'
+              garment.garmentStatus !== 'locked'
+                ? 'secondary'
+                : 'grey lighten-4'
             "
             @click="$refs.reviewAndLock.open()"
             class="lock-button rounded-t-0 py-8 btn-lower"
@@ -931,7 +933,7 @@ export default {
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(183, 36, 36, 0.85);
+  background-color: rgba(166, 31, 31, 0.85);
   color: white;
   font-weight: 400;
   top: 0px;

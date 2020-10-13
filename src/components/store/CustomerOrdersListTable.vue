@@ -6,8 +6,9 @@
         <v-spacer />
         <v-btn
           large
+          tile
           :loading="isloadingCO"
-          color="primary"
+          color="secondary"
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"
