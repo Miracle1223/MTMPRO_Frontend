@@ -21,7 +21,7 @@
           light
           color="white"
           v-if="garment.garmentStatus !== 'locked'"
-          @click="lockGarment()"
+          @click="$refs.lockPromptModal.open()"
         >
           <v-icon class="mr-2" size="20">mdi-lock</v-icon>lock garment
         </v-btn>
@@ -279,6 +279,8 @@
             </v-col>
           </v-row>
         </v-card>
+        <!-- dialogue confirm lock -->
+        <LockPromptModal ref="lockPromptModal" @lockConfirm="lockGarment()" />
       </v-container>
       <v-overlay :value="!showCLI || loading" color="primary" opacity="1">
         <v-progress-circular indeterminate size="64"></v-progress-circular>
@@ -290,6 +292,7 @@
 <script>
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
+import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import { mapGetters } from "vuex";
 export default {
   name: "ReviewAndLock",
@@ -305,6 +308,7 @@ export default {
     }
   },
   components: {
+    LockPromptModal,
     CustomListItem,
     UserGeneratedFormFields
   },
