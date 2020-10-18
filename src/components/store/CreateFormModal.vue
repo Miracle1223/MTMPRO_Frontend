@@ -8,7 +8,7 @@
             <v-autocomplete
               prepend-inner-icon="mdi-magnify"
               outlined
-              :items="manufacturers"
+              :items="sortedArray"
               item-text="name"
               item-value="id"
               label="Manufacturer"
@@ -141,7 +141,15 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
+    sortedArray: function() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      return this.manufacturers.slice().sort(compare);
+    }
   },
   methods: {
     open() {
