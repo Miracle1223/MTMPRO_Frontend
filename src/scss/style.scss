@@ -1,11 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&display=swap');
+
+//Loder logo
+
+.load-ico {
+	// animation: appear 500ms ease-out;
+}
+@keyframes appear {
+	0%   {opacity: 0; transform: translatey(5px); }
+	100% {opacity: 1; transform: translatey(0px); }
+  }
 //Fonts
 .v-card__text a {
 	text-decoration: none;
 }
-.v-card__text a:hover {
+.v-card__text a:not(.v-btn):hover {
 	text-decoration: underline !important;
 }
-.v-data-table .btn-link{
+.v-data-table .btn-link {
 	font-size: inherit !important;
 }
 /*Hotjar label*/
