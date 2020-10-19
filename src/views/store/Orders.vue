@@ -18,32 +18,32 @@
       </v-row>
       <v-card-text>
         <v-data-table
+          dense
           :headers="headers"
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="orderCreated"
+          sort-by="created"
           :sort-desc="true"
-          class="elevation-0"
+          class="elevation-0 actionable"
           no-data-text="No Data"
         >
-          <template v-slot:item.orderCreated="{ item }">
-            <v-btn
+          <!-- <template v-slot:item.orderCreated="{ item }">
+            <a 
               @click="navToOrderDetail(item.id, item.customer)"
               text
               class="btn-link primary--text"
             >
               {{ item.created }}
-            </v-btn>
-          </template>
-
+            </a>
+          </template> -->
           <template v-slot:item.action="{ item }">
             <v-btn
               @click="navToOrderDetail(item.id, item.customer)"
               icon
               class="float-right"
             >
-              <v-icon>mdi-folder-edit</v-icon>
+              <v-icon>mdi-folder</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -89,7 +89,7 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Date", value: "orderCreated" },
+        { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Sales Rep", value: "createdBy" },

@@ -12,6 +12,7 @@
             hide-details
             prepend-inner-icon="mdi-magnify"
             dense
+            autofocus
           ></v-text-field>
         </v-col>
         <v-col col="12" md="3" sm="4" class="text-right col-xs-12">
@@ -32,6 +33,7 @@
       <!-- @customerSaved="updateCustomer" -->
       <v-card-text>
         <v-data-table
+          dense
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="15"
@@ -51,16 +53,15 @@
             </v-btn>
           </template>
           <template v-slot:item.userEmail="{ item }">
-            <v-btn
-              text
-              class="primary--text btn-link"
+            <a
+              class="primary--text"
               :href="'mailto:' + item.email"
               :ripple="false"
             >
               <div>
                 <span style="margin-right: 3px;">{{ item.email }}</span>
               </div>
-            </v-btn>
+            </a>
           </template>
           <template v-slot:item.userPhone="{ item }">
             <span>{{ item.phonePrimary }}</span>
@@ -70,7 +71,7 @@
           </template>
           <template v-slot:item.action="{ item }">
             <v-btn icon :to="'/customers/' + item.id" class="float-right">
-              <v-icon>mdi-account-arrow-right</v-icon>
+              <v-icon>mdi-account</v-icon>
             </v-btn>
           </template>
         </v-data-table>
