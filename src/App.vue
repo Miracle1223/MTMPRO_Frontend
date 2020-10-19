@@ -153,7 +153,7 @@
                 <v-btn
                   icon
                   @click="toggle"
-                  class="mr-3"
+                  class="mr-3 full-ico"
                   v-bind="attrs"
                   v-on="on"
                 >
@@ -272,11 +272,11 @@ import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
-import Hotjar from "vue-hotjar";
+// import Hotjar from "vue-hotjar";
 import fullscreen from "vue-fullscreen";
-Vue.use(Hotjar, {
-  id: "1954207" // Hotjar Site ID
-});
+// Vue.use(Hotjar, {
+//   id: "1954207" // Hotjar Site ID
+// });
 Vue.use(fullscreen);
 export default Vue.extend({
   name: "App",
@@ -476,6 +476,12 @@ export default Vue.extend({
   }
   .app-bar-hamburger-store-admin {
     display: block;
+  }
+  .full-ico {
+    display: none;
+  }
+  .store-name::v-deep {
+    font-size: 1rem;
   }
 }
 </style>
