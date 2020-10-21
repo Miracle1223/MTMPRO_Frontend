@@ -1,5 +1,6 @@
 <template>
   <fullscreen ref="fullscreen" @change="fullscreenChange">
+    <add-to-homescreen />
     <div>
       <v-app id="screen">
         <template v-if="!$auth.authLoading">
@@ -269,12 +270,14 @@ import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
-// import Hotjar from "vue-hotjar";
+import VueAddtohomescreen from "@owliehq/vue-addtohomescreen";
+Vue.use(VueAddtohomescreen);
 import fullscreen from "vue-fullscreen";
+Vue.use(fullscreen);
+// import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID
 // });
-Vue.use(fullscreen);
 export default Vue.extend({
   name: "App",
   data: () => ({
