@@ -732,7 +732,7 @@ export default {
   opacity: 1 !important;
 }
 .empty-card {
-  height: 315px;
+  height: 300px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
 }

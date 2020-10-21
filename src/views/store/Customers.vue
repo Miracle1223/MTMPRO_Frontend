@@ -46,7 +46,7 @@
             <v-btn
               text
               class="primary--text btn-link"
-              :to="'/customers/' + item.id"
+              :to="'/customers/' + item.id + '?tab=details'"
               :ripple="false"
             >
               {{ item | name }}
@@ -70,7 +70,11 @@
             >
           </template>
           <template v-slot:item.action="{ item }">
-            <v-btn icon :to="'/customers/' + item.id" class="float-right">
+            <v-btn
+              icon
+              :to="'/customers/' + item.id + '?tab=details'"
+              class="float-right"
+            >
               <v-icon>mdi-account</v-icon>
             </v-btn>
           </template>

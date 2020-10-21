@@ -73,10 +73,10 @@
                 :color="
                   garment.statusDesign === 'NEW' ||
                   garment.statusDesign === 'NONE'
-                    ? '#AB3636'
+                    ? '#984040'
                     : garment.garmentStatus === 'locked'
                     ? ''
-                    : '#65BDA1'
+                    : '#6fbda3'
                 "
                 :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
               >
@@ -117,12 +117,12 @@
                 small
                 :color="
                   isMasterMeasurementAvailable.toLowerCase() === 'none'
-                    ? '#AB3636'
+                    ? '#984040'
                     : garment.garmentStatus === 'locked'
                     ? ''
                     : garment.statusMeasurement === 'MODIFIED'
                     ? '#338a6e'
-                    : '#65BDA1'
+                    : '#6fbda3'
                 "
                 :class="[
                   garment.garmentStatus !== 'locked'
@@ -937,13 +937,13 @@ export default {
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(166, 31, 31, 0.85);
+  background-color: rgba(160, 30, 30, 0.69);
   color: white;
-  font-weight: 400;
+  font-weight: 300;
   top: 0px;
   right: 0px;
   position: absolute;
-  font-size: 14px;
+  font-size: 0.88rem;
   letter-spacing: 0.08rem;
   border-bottom-left-radius: 5px;
   padding: 8px 24px;
