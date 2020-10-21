@@ -1,6 +1,5 @@
 <template>
   <fullscreen ref="fullscreen" @change="fullscreenChange">
-    <add-to-homescreen />
     <div>
       <v-app id="screen">
         <template v-if="!$auth.authLoading">
@@ -339,6 +338,9 @@ export default Vue.extend({
     this.resetSnackbar();
   },
   methods: {
+    mounted() {
+      this.$addToHomescreen.mount();
+    },
     login() {
       this.$auth.loginWithRedirect();
     },
