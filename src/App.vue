@@ -197,10 +197,7 @@
           </v-app-bar>
 
           <!--Content-->
-          <v-main
-            class="grey lighten-4 fill-height content-main mt-2"
-            style="height: calc(100vh - 8px);"
-          >
+          <v-main class="grey lighten-4 fill-height content-main mt-2">
             <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
             <router-view v-show="!$store.getters.isLoading"></router-view>
             <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
