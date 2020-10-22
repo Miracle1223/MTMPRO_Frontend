@@ -336,9 +336,6 @@ export default Vue.extend({
     this.resetSnackbar();
   },
   methods: {
-    mounted() {
-      this.$addToHomescreen.mount();
-    },
     login() {
       this.$auth.loginWithRedirect();
     },
