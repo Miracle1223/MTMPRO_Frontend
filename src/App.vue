@@ -172,6 +172,7 @@
               <span v-if="fullscreen === false">Fullscreen</span>
               <span v-else>Exit Fullscreen</span>
             </v-tooltip>
+            <add-to-homescreen />
             <v-menu
               left
               bottom
