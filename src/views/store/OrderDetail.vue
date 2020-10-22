@@ -3,7 +3,7 @@
     <v-card outlined flat>
       <v-card-text class="px-7 py-3">
         <v-row>
-          <v-col class="col-4">
+          <v-col class="col-12 col-sm-6 col-md-4">
             <v-card-title class="pa-0" style="color: #222">Order</v-card-title>
             <div class="mb-5 mt-n2">
               <!--Customer Back Button-->
@@ -36,7 +36,9 @@
               </span>
             </div>
           </v-col>
-          <v-col class="col-8 d-flex align-end flex-column flex-wrap">
+          <v-col
+            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column flex-wrap"
+          >
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
@@ -52,8 +54,7 @@
             <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
               <!--switch-->
               <v-switch
-                class="align-self-end d-inline-block mr-10 switch-manf"
-                style="margin-bottom: -20px"
+                class="align-self-end switch-manf responsive-button"
                 color="secondary"
                 label="Hide manf."
                 @click="hideManf = !hideManf"
@@ -718,16 +719,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-/*.card-container {
-  height: calc(100vh - 400px);
-  overflow-y: scroll;
-  overflow-x: hidden;
-  -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
-  }
-}*/
 .ghost {
   opacity: 1 !important;
 }
@@ -736,25 +727,41 @@ export default {
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
 }
-.switch-manf::v-deep > .v-input__control {
-  bottom: -5px;
-  position: relative;
+.button-spacer {
+  margin-right: 12px;
 }
-.switch-manf::v-deep .v-label {
-  font-size: 0.9rem;
+.switch-manf::v-deep {
+  margin: 0 28px -20px 0;
+  display: inline-block;
+  .v-label {
+    font-size: 0.9rem;
+  }
+  .v-input__control {
+    bottom: -5px;
+    position: relative;
+  }
 }
-
 @media only screen and (max-width: 1260px) {
   .responsive-button {
     width: 260px;
   }
+  .button-spacer {
+    margin-right: 10px;
+  }
+  .switch-manf::v-deep {
+    display: block;
+    margin: 0;
+  }
+}
+@media only screen and (max-width: 960px) {
+  .switch-manf::v-deep {
+    display: inline-block;
+  }
   .responsive-button.above {
     margin-bottom: 10px;
   }
-}
-@media only screen and (min-width: 1260px) {
   .button-spacer {
-    margin-right: 12px;
+    margin-right: 0;
   }
 }
 @media only screen and (max-width: 600px) {

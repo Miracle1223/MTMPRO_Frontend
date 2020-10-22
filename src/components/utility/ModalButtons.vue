@@ -1,5 +1,5 @@
 <template>
-  <v-card-actions>
+  <v-card-actions class="modal-buttons">
     <v-spacer></v-spacer>
     <v-btn text large @click="$emit('cancel')" class="px-12">
       Cancel

@@ -2,10 +2,10 @@
   <v-container>
     <v-card class="pb-1" flat outlined>
       <v-row class="align-center px-5">
-        <v-col md="6" sm="4" class="col-xs-6">
+        <v-col class="col-12 col-sm-6 col-md-6">
           <v-card-title class="pl-0">Orders</v-card-title>
         </v-col>
-        <v-col md="3" sm="4" class="col-xs-6">
+        <v-col class="col-12 col-sm-6 col-md-3  mobile-pad-col">
           <v-text-field
             v-model="search"
             outlined
@@ -14,7 +14,7 @@
             dense
           ></v-text-field>
         </v-col>
-        <v-col md="3" sm="4" class="mobile-hide"></v-col>
+        <v-col class="mobile-hide col-sm-0 col-md-3"></v-col>
       </v-row>
       <v-card-text>
         <v-data-table
