@@ -5,7 +5,7 @@
     max-width: 1185px;
 }
 .v-application {
-    height: calc(100vh - 8px);
+    min-height: calc(100vh - 8px);
 }
 
 // Fonts
