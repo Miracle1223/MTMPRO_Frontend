@@ -172,7 +172,6 @@
               <span v-if="fullscreen === false">Fullscreen</span>
               <span v-else>Exit Fullscreen</span>
             </v-tooltip>
-            <add-to-homescreen />
             <v-menu
               left
               bottom
@@ -270,8 +269,6 @@ import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
-import VueAddtohomescreen from "@owliehq/vue-addtohomescreen";
-Vue.use(VueAddtohomescreen);
 import fullscreen from "vue-fullscreen";
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
