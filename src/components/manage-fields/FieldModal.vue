@@ -283,7 +283,6 @@ export default {
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
           vm.field.globalStatus = false;
         }
-        console.log("%c --vm.field", "color: #40fff2", vm.field);
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {

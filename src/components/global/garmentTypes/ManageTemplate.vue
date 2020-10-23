@@ -236,7 +236,6 @@ export default {
         payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
         payload["storeId"] = vm.storeId;
       }
-      console.log("%c --payload", "color: #cc0036", payload);
       try {
         const gttfReq = await vm.$http.put(
           "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
