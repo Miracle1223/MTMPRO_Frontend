@@ -460,11 +460,6 @@ export default {
             status: "NONE", // will be rejected
             gstatus: "DRAFT"
           });
-          const obj = {
-            message: `${val.name} auto saved`,
-            color: "info"
-          };
-          vm.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,

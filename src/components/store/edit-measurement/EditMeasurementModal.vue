@@ -194,11 +194,17 @@ export default {
   created() {
     window.addEventListener("keyup", event => {
       const vm = this;
-      if (event.keyCode === 40) {
+      if (event.keyCode === 40 && vm.isComponent !== "EditDesignTextArea") {
         vm.nextItem();
-      } else if (event.keyCode === 13) {
+      } else if (
+        event.keyCode === 13 &&
+        vm.isComponent !== "EditDesignTextArea"
+      ) {
         vm.nextItem();
-      } else if (event.keyCode === 38) {
+      } else if (
+        event.keyCode === 38 &&
+        vm.isComponent !== "EditDesignTextArea"
+      ) {
         vm.previousItem();
       }
     });

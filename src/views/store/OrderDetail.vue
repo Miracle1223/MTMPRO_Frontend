@@ -170,7 +170,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["ongoingCustomer"])
+    ...mapGetters({
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId"
+    })
   },
   methods: {
     ...mapActions({
@@ -198,7 +201,9 @@ export default {
     async fetchGarmentCards() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/garment/${vm.order.id}`);
+        const resp = await vm.$http.get(
+          `/garment/${vm.order.id}/${vm.storeId.toString()}`
+        );
         vm.garmentCards = resp.data;
         vm.setAvailableMM();
         vm.setGarForMeasurements();

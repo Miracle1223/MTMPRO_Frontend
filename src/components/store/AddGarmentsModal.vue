@@ -188,6 +188,7 @@ export default {
       obj["priority"] = "STANDARD";
       obj["status"] = "NEW";
       obj["customId"] = vm.order.customId;
+      obj["storeId"] = vm.storeId;
       vm.items.forEach(item => {
         item.manufacturer.forEach(element => {
           if (element.quantity !== 0) arr_quantity.push(element.quantity);

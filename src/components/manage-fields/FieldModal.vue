@@ -158,6 +158,7 @@
 
 <script lang="ts">
 import draggable from "vuedraggable";
+import { mapGetters } from "vuex";
 export default {
   components: {
     draggable
@@ -246,6 +247,10 @@ export default {
         vm.field.parentGarmentTypeId = vm.field.parentGarmentType
           ? vm.field.parentGarmentType.id
           : null;
+        if (vm.$route.name === "manage-forms") {
+          vm.field.storeId = vm.storeId;
+          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+        }
         try {
           const resp = await vm.$http.put(
             "/field/" + vm.field.id,
@@ -271,6 +276,14 @@ export default {
           o.displayOrder = i;
           return o;
         });
+        const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+        vm.field.globalStatus = true;
+        if (vm.$route.name === "manage-forms") {
+          vm.field.storeId = vm.storeId;
+          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+          vm.field.globalStatus = false;
+        }
+        console.log("%c --vm.field", "color: #40fff2", vm.field);
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {
@@ -305,6 +318,10 @@ export default {
     }
   },
   computed: {
+    ...mapGetters({
+      parentGarInfo: "parentGarInfo",
+      storeId: "storeId"
+    }),
     isValid() {
       return (
         this.field.inputType &&

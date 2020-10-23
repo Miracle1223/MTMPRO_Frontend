@@ -5,21 +5,12 @@
       <div class="pl-7 form-subheading">{{ garmentType }}</div>
       <v-list>
         <!--Fields-->
-        <v-row>
-          <v-col
-            class="pa-0 d-inline-block"
-            v-for="(cf, index) in splittedcf"
-            :key="index"
-          >
-            <v-col
-              class="py-0"
-              :cols="childField.length >= 3 ? 12 : 6"
-              v-for="(item, index) in cf"
-              :key="index"
-            >
+        <div class="container">
+          <div class="col pl-0" v-for="(cf, key) in columns" :key="key">
+            <div class="py-0" v-for="(item, index) in cf" :key="index">
               <!--Highlight Red-->
               <v-list-item
-                class="d-block px-3 mx-4"
+                class="d-block px-3"
                 :class="{ highlighter: !item.selectedItem }"
               >
                 <!--Fields-->
@@ -48,27 +39,11 @@
 
                 <!--              <v-divider></v-divider>-->
               </v-list-item>
-            </v-col>
-          </v-col>
-        </v-row>
+            </div>
+          </div>
+        </div>
       </v-list>
     </v-col>
-    <!-- <v-col>
-      <v-list-item-content class="text-h6 px-3">
-        <v-list-item-title>
-          Notes
-          <v-icon>mdi-pencil</v-icon>
-        </v-list-item-title>
-      </v-list-item-content>
-      <v-list-item-content class="pl-3 pt-0">
-        <p>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit.
-          Temporibus hic corporis quidem suscipit, ut provident,
-          totam nulla culpa, nemo sunt harum cumque aperiam perspiciatis
-          eos asperiores. Explicabo rem libero dolore!
-        </p>
-      </v-list-item-content>
-    </v-col>-->
     <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" />
   </v-row>
 </template>
@@ -78,6 +53,11 @@ import EditPopupReviewLock from "./EditPopupReviewLock";
 import chunk from "chunk";
 import { filters } from "@/utils/utils";
 export default {
+  data: function() {
+    return {
+      cols: 2
+    };
+  },
   name: "",
   props: {
     childField: {
@@ -97,8 +77,13 @@ export default {
     EditPopupReviewLock
   },
   computed: {
-    splittedcf() {
-      return chunk(this.childField, 3);
+    columns() {
+      let columns = [];
+      let mid = Math.ceil(this.childField.length / this.cols);
+      for (let col = 0; col < this.cols; col++) {
+        columns.push(this.childField.slice(col * mid, col * mid + mid));
+      }
+      return columns;
     }
   },
   filters,
@@ -114,6 +99,14 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/formreview.scss"></style>
 <style lang="scss" scoped>
+.container {
+  display: flex;
+}
+.col {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
 .edit:hover {
   cursor: pointer;
 }

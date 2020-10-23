@@ -119,7 +119,8 @@ export default {
           storeUserLastName: lname,
           storeUserNickName: this.$auth.user.nickname,
           storeUserPicture: this.$auth.user.picture,
-          storeUserEmail: this.$auth.user.email
+          storeUserEmail: this.$auth.user.email,
+          storeUserId: this.$auth.user.sub
         });
         if (resp.status === 201) {
           vm.navToOrderDetail(resp.data.id);

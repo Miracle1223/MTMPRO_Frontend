@@ -50,6 +50,7 @@ import StepperModal from "@/components/manage-fields/StepperModal.vue";
 import ManageFieldsCard from "@/components/manage-fields/ManageFieldsCard.vue";
 import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
+import { mapActions, mapGetters } from "vuex";
 export default {
   components: {
     StepperModal,
@@ -78,6 +79,10 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({
+      parentGarInfo: "parentGarInfo",
+      storeId: "storeId"
+    }),
     isReady() {
       return (
         !this.isLoading &&
@@ -92,7 +97,14 @@ export default {
     }
   },
   methods: {
-    async open(gt) {
+    ...mapActions({
+      setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
+    }),
+    async open(gt, item = null) {
+      if (item) {
+        // update this to store
+        this.setParGarInfo(item);
+      }
       const vm = this;
       vm.isLoading = true;
       vm.$refs.modal.open();
@@ -115,16 +127,21 @@ export default {
         type: "DESIGN_OPTION",
         parentGarmentTypeId: this.garmentTypeId
       };
-
+      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+      let apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
+      if (vm.$route.name === "manage-forms") {
+        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
+        gttfbody["parentManufacturerId"] = item.manufacturer.id;
+        gttfbody["storeId"] = vm.storeId;
+      }
       try {
-        const gtReq = await vm.$http.get(
-          `/field?parentGarmentTypeId=${vm.garmentTypeId}`
-        );
+        const gtReq = await vm.$http.get(apiUrl);
         const gtFields = gtReq.data;
 
-        // `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
-        const gttReq = await vm.$http.get(
-          `/garment-type-templates/fields/${vm.garmentTypeId}`
+        const gttReq = await vm.$http.post(
+          `/garment-type-templates/fields`,
+          gttfbody
         );
         const gttFields = gttReq.data;
 
@@ -197,6 +214,7 @@ export default {
           "Content-Type": "application/json"
         }
       };
+      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       const msmntGttToFields = vm.activeMeasurementFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
@@ -211,12 +229,18 @@ export default {
       });
 
       const gttToFields = msmntGttToFields.concat(designGttToFields);
+      let payload = {
+        fields: gttToFields
+      };
+      if (vm.$route.name === "manage-forms") {
+        payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
+        payload["storeId"] = vm.storeId;
+      }
+      console.log("%c --payload", "color: #cc0036", payload);
       try {
         const gttfReq = await vm.$http.put(
           "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
-          {
-            fields: gttToFields
-          },
+          payload,
           options
         );
         const obj = {

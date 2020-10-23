@@ -92,7 +92,7 @@
           <template v-slot:item.action="{ item }">
             <v-btn
               icon
-              @click.stop="manageDefaultTemplate(item.garmentType)"
+              @click.stop="manageDefaultTemplate(item.garmentType, item)"
               class="float-right"
               :disabled="!item.garmentType"
             >
@@ -173,8 +173,8 @@ export default {
         this.fetchForms();
       }
     },
-    manageDefaultTemplate(gt) {
-      this.$refs.mt.open(gt);
+    manageDefaultTemplate(gt, item) {
+      this.$refs.mt.open(gt, item);
     },
     async fetchForms() {
       const vm = this;
