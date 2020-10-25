@@ -358,4 +358,11 @@ export default {
   opacity: 0.5;
   background: #eff8ff;
 }
+@media only screen and (max-width: 1260px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
+    border-radius: 0px;
+  }
+}
 </style>

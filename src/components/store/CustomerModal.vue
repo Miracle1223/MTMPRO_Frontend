@@ -410,10 +410,11 @@ export default {
 .v-input::v-deep .v-input__icon--prepend-inner > .theme--light.v-icon {
   color: rgba(0, 0, 0, 0.65);
 }
-@media only screen and (max-width: 1440px) {
+@media only screen and (max-width: 1260px) {
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
     min-width: 100% !important;
+    border-radius: 0px;
   }
 }
 </style>
