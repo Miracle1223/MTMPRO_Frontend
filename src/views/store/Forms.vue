@@ -3,10 +3,10 @@
     <!--BEGIN UI TEMPLATE-->
     <v-card outlined flat>
       <v-row class="align-center px-5">
-        <v-col col="12" md="6" sm="4" class="col-xs-6">
+        <v-col class="col-12 col-sm-4 col-md-6 mobile-pad-col">
           <v-card-title class="pl-0">Manage Forms</v-card-title>
         </v-col>
-        <v-col col="12" md="3" sm="4" class="col-xs-6">
+        <v-col col="12" sm="4" md="3" class="mobile-pad-col">
           <v-text-field
             v-model="search"
             outlined
@@ -15,9 +15,10 @@
             dense
           ></v-text-field>
         </v-col>
-        <v-col col="12" md="3" sm="4" class="text-right col-xs-12">
+        <v-col class="text-right col-12 col-sm-4 col-md-3">
           <v-btn
-            color="primary"
+            tile
+            color="secondary"
             large
             id="new-form"
             @click="$refs.createModal.open()"
@@ -31,14 +32,15 @@
 
       <v-card-text>
         <v-data-table
+          dense
+          class="searchable sortable"
           :headers="headers"
           :items="formsfortable"
-          :sort-by="['garment', 'manufacturer.name']"
-          :sort-desc="[false, false]"
+          sort-by="manufacturer.name"
+          sort-asc="false"
           :loading="false"
           no-data-text="No Data"
           :search="search"
-          class="sortable searchable"
           :items-per-page="-1"
           hide-default-footer
         >
@@ -81,14 +83,6 @@
               ></span
             >
           </template>
-
-          <!--
-          <template v-slot:item.garmentType="{ item }">
-            <span v-if="item.garmentType">Single</span>
-            <span v-else>Composite</span>
-          </template>
--->
-
           <template v-slot:item.action="{ item }">
             <v-btn
               icon
@@ -96,7 +90,8 @@
               class="float-right"
               :disabled="!item.garmentType"
             >
-              <v-icon>mdi-file-edit</v-icon>
+              <v-icon v-if="item.garmentType">mdi-file-edit</v-icon>
+              <v-icon v-else size="20">mdi-file-multiple</v-icon>
             </v-btn>
           </template>
         </v-data-table>

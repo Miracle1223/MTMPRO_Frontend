@@ -1,6 +1,17 @@
 @import './utils.scss';
 
-//fonts {
+// Layout
+.container {
+    max-width: 1185px;
+}
+.v-application {
+    min-height: calc(100vh - 8px);
+}
+.v-main {
+    min-height: fit-content;
+}
+
+// Fonts
 .v-card__subtitle, .v-card__text {
     font-size: .9rem;
 }
@@ -16,7 +27,6 @@
 .v-btn--disabled.v-btn--outlined {
   background-color: rgba(0,0,0,.05);
 }
-
 
 // Icons
 .theme--light.v-icon, .theme--light.v-btn.v-btn--icon {
@@ -45,7 +55,13 @@ width: auto;
 	}
 }
 // Tabs
-.v-tabs-slider-wrapper {height: 3px !important}
+.v-tabs-slider-wrapper {height: 2px !important}
+
+//Tables
+.v-data-table>.v-data-table__wrapper>table>tbody>tr>td, .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td, .v-data-table>.v-data-table__wrapper>table>thead>tr>td {
+    font-size: .88rem;
+}
+
 
 //table row hover color
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {

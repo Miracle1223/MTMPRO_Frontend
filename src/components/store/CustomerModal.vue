@@ -9,7 +9,7 @@
           <v-form ref="form" v-model="valid">
             <v-row class="pt-10">
               <!--Name-->
-              <v-col class="py-0" cols="12" sm="8" md="3">
+              <v-col class="py-0" cols="12" sm="6" md="3">
                 <v-text-field
                   filled
                   v-model="form.firstName"
@@ -17,7 +17,7 @@
                   :rules="[rules.required]"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" sm="4" md="3">
+              <v-col class="py-0" cols="12" sm="6" md="3">
                 <v-text-field
                   filled
                   v-model="form.middleName"
@@ -48,7 +48,7 @@
                 ></v-text-field>
               </v-col>
               <!--DOB-->
-              <v-col class="py-0" cols="6">
+              <v-col class="py-0 col-12 col-md-6">
                 <v-menu
                   ref="menu"
                   v-model="dobmenu"
@@ -191,7 +191,7 @@
                   v-model="form.city"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="6" sm="3">
+              <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-select
                   filled
                   :items="states"
@@ -199,7 +199,7 @@
                   v-model="form.state"
                 ></v-select>
               </v-col>
-              <v-col class="py-0" cols="6" md="3">
+              <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-text-field
                   filled
                   label="ZIP"
@@ -238,7 +238,7 @@
 <script>
 import { mapGetters } from "vuex";
 import ModalButtons from "@/components/utility/ModalButtons.vue";
-import { formInputRules, stateAbbrs } from "../../utils/utils";
+import { formInputRules, stateAbbrs, filters } from "../../utils/utils";
 import {
   TiptapVuetify,
   Heading,
@@ -409,5 +409,12 @@ export default {
 }
 .v-input::v-deep .v-input__icon--prepend-inner > .theme--light.v-icon {
   color: rgba(0, 0, 0, 0.65);
+}
+@media only screen and (max-width: 1260px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
+    border-radius: 0px;
+  }
 }
 </style>

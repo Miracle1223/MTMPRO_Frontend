@@ -6,6 +6,7 @@
           height="100px"
           :src="Image"
           :class="{ 'default-image': !hasImage }"
+          class="handle"
         >
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by | filteredDate }}</span
@@ -72,10 +73,10 @@
                 :color="
                   garment.statusDesign === 'NEW' ||
                   garment.statusDesign === 'NONE'
-                    ? '#AB3636'
+                    ? '#984040'
                     : garment.garmentStatus === 'locked'
                     ? ''
-                    : '#65BDA1'
+                    : '#6fbda3'
                 "
                 :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
               >
@@ -116,12 +117,12 @@
                 small
                 :color="
                   isMasterMeasurementAvailable.toLowerCase() === 'none'
-                    ? '#AB3636'
+                    ? '#984040'
                     : garment.garmentStatus === 'locked'
                     ? ''
                     : garment.statusMeasurement === 'MODIFIED'
                     ? '#338a6e'
-                    : '#65BDA1'
+                    : '#6fbda3'
                 "
                 :class="[
                   garment.garmentStatus !== 'locked'
@@ -155,7 +156,9 @@
         <v-card-text class="pa-0" v-if="isReadyForLock">
           <v-btn
             :color="
-              garment.garmentStatus !== 'locked' ? 'primary' : 'grey lighten-4'
+              garment.garmentStatus !== 'locked'
+                ? 'secondary'
+                : 'grey lighten-4'
             "
             @click="$refs.reviewAndLock.open()"
             class="lock-button rounded-t-0 py-8 btn-lower"
@@ -925,19 +928,22 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.handle {
+  cursor: move;
+}
 .default-image::v-deep .v-image__image {
   background-size: 500px !important;
   background-repeat: repeat !important;
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(183, 36, 36, 0.85);
+  background-color: rgba(160, 30, 30, 0.69);
   color: white;
-  font-weight: 400;
+  font-weight: 300;
   top: 0px;
   right: 0px;
   position: absolute;
-  font-size: 14px;
+  font-size: 0.88rem;
   letter-spacing: 0.08rem;
   border-bottom-left-radius: 5px;
   padding: 8px 24px;

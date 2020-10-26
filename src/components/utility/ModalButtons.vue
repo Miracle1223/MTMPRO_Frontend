@@ -1,10 +1,11 @@
 <template>
-  <v-card-actions>
+  <v-card-actions class="modal-buttons">
     <v-spacer></v-spacer>
-    <v-btn text large @click="$emit('cancel')" class="px-12">
+    <v-btn text tile large @click="$emit('cancel')" class="px-12">
       Cancel
     </v-btn>
     <v-btn
+      tile
       large
       :color="btnColor"
       @click="$emit('save')"
@@ -28,7 +29,7 @@ export default {
       type: Boolean
     },
     btnColor: {
-      default: "primary",
+      default: "secondary",
       type: String
     }
   }

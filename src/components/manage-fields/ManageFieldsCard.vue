@@ -3,8 +3,23 @@
     <v-card class="oh-hidden d-flex flex-column mh-100 h-100">
       <v-card-title class="card-title">
         Available Fields
+        <v-slide-x-reverse-transition>
+          <v-btn
+            small
+            tile
+            outlined
+            v-show="managing"
+            id="newFieldDialog"
+            color="primary"
+            class="mr-2 flex-grow-0"
+            transition="slide-x-reverse-transition"
+            @click="createNewField"
+            >Add New Field</v-btn
+          >
+        </v-slide-x-reverse-transition>
         <v-btn
           small
+          tile
           v-if="showManage"
           class="ml-auto"
           @click="managing = !managing"
@@ -50,20 +65,6 @@
           </v-list-item-icon>
         </v-list-item>
       </v-list>
-      <v-slide-y-reverse-transition>
-        <v-btn
-          v-show="managing"
-          id="newFieldDialog"
-          color="primary"
-          dark
-          large
-          depressed
-          class="ma-2 flex-grow-0"
-          transition="slide-y-reverse-transition"
-          @click="createNewField"
-          >Create New Field</v-btn
-        >
-      </v-slide-y-reverse-transition>
       <field-modal ref="fieldModal" @fieldCreated="addField"> </field-modal>
       <remove-prompt-modal
         :isLoading="loadingRemove"

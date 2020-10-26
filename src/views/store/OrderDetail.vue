@@ -3,9 +3,9 @@
     <v-card outlined flat>
       <v-card-text class="px-7 py-3">
         <v-row>
-          <v-col class="col-4">
+          <v-col class="col-12 col-sm-6 col-md-4">
             <v-card-title class="pa-0" style="color: #222">Order</v-card-title>
-            <div class="mb-4 mt-n1">
+            <div class="mb-5 mt-n2">
               <!--Customer Back Button-->
               <v-btn
                 v-if="customer && customer.id"
@@ -36,7 +36,9 @@
               </span>
             </div>
           </v-col>
-          <v-col class="col-8 d-flex align-end flex-column flex-wrap">
+          <v-col
+            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column flex-wrap"
+          >
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
@@ -45,31 +47,33 @@
               class="mb-3 ml-4 error--text responsive-button above"
               @click="removeItem()"
             >
-              Delete Blank Order
+              Delete Empty Order
             </v-btn>
 
             <!--Main Buttons-->
             <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
               <!--switch-->
               <v-switch
-                class="align-self-end d-inline-block mr-10 switch-manf"
-                style="margin-bottom: -20px"
+                class="align-self-end switch-manf responsive-button"
+                color="secondary"
                 label="Hide manf."
                 @click="hideManf = !hideManf"
               ></v-switch>
               <v-btn
+                tile
                 dark
                 large
-                class="primary align-self-end above responsive-button button-spacer"
+                class="secondary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
                 <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
                 Add Garments
               </v-btn>
               <v-btn
+                tile
                 large
                 outlined
-                class="primary--text align-self-end responsive-button"
+                class="secondary--text align-self-end responsive-button"
                 @click="$refs.addOrderMeasurements.open()"
                 :disabled="!garForMeasurement.length"
               >
@@ -82,25 +86,34 @@
       </v-card-text>
     </v-card>
     <div class="card-container my-3">
-      <v-row v-if="garmentCards.length && hardreload">
-        <v-col
-          sm="6"
-          md="4"
-          v-for="(garment, index) in garmentCards"
-          :key="index"
+      <div v-if="garmentCards.length && hardreload">
+        <!-- tag="v-layout" -->
+        <draggable
+          v-model="garmentCards"
+          ghost-class="ghost"
+          @start="drag = true"
+          @end="drag = false"
+          handle=".handle"
+          class="row wrap"
+          :options="{ animation: 300 }"
         >
-          <order-card
-            :visible="hideManf"
-            :garment="garment"
-            @delete="deleteCard"
-            @closeEditDesign="fetchAllDetails"
-            @updateCard="updateCard"
-            @reviewed="handleReviewed"
-            @updateOngoingCustomer="handleUpdateOngoingCustomer"
-            @softreset="softreset"
-          />
-        </v-col>
-      </v-row>
+          <v-col
+            class="col-md-4 col-sm-6 col-xs-12"
+            v-for="(garment, index) in garmentCards"
+            :key="index"
+          >
+            <order-card
+              :visible="hideManf"
+              :garment="garment"
+              @delete="deleteCard"
+              @closeEditDesign="fetchAllDetails"
+              @updateCard="updateCard"
+              @reviewed="handleReviewed"
+              @updateOngoingCustomer="handleUpdateOngoingCustomer"
+              @softreset="softreset"
+            /> </v-col
+        ></draggable>
+      </div>
       <v-row v-else>
         <v-col sm="6" md="4">
           <div class="empty-card"></div>
@@ -132,6 +145,7 @@
 </template>
 
 <script>
+import draggable from "vuedraggable";
 import OrderCard from "@/components/store/OrderCard.vue";
 import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
 import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
@@ -148,7 +162,8 @@ export default {
     OrderCard,
     AddGarmentModal,
     AddOrderMeasurementsModal,
-    EditMeasurementModal
+    EditMeasurementModal,
+    draggable
   },
   created() {
     this.fetchAllDetails();
@@ -709,40 +724,49 @@ export default {
 </script>
 
 <style scoped lang="scss">
-/*.card-container {
-  height: calc(100vh - 400px);
-  overflow-y: scroll;
-  overflow-x: hidden;
-  -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
-  }
-}*/
+.ghost {
+  opacity: 1 !important;
+}
 .empty-card {
-  height: 315px;
+  height: 300px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
 }
-.switch-manf::v-deep > .v-input__control {
-  bottom: -5px;
-  position: relative;
+.button-spacer {
+  margin-right: 12px;
 }
-.switch-manf::v-deep .v-label {
-  font-size: 0.9rem;
+.switch-manf::v-deep {
+  margin: 0 28px -20px 0;
+  display: inline-block;
+  .v-label {
+    font-size: 0.9rem;
+  }
+  .v-input__control {
+    bottom: -5px;
+    position: relative;
+  }
 }
-
 @media only screen and (max-width: 1260px) {
   .responsive-button {
     width: 260px;
   }
+  .button-spacer {
+    margin-right: 10px;
+  }
+  .switch-manf::v-deep {
+    display: block;
+    margin: 0;
+  }
+}
+@media only screen and (max-width: 960px) {
+  .switch-manf::v-deep {
+    display: inline-block;
+  }
   .responsive-button.above {
     margin-bottom: 10px;
   }
-}
-@media only screen and (min-width: 1260px) {
   .button-spacer {
-    margin-right: 12px;
+    margin-right: 0;
   }
 }
 @media only screen and (max-width: 600px) {

@@ -6,8 +6,9 @@
         <v-spacer />
         <v-btn
           large
+          tile
           :loading="isloadingCO"
-          color="primary"
+          color="secondary"
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"
@@ -18,17 +19,17 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
-          outline
+          outlined
           :headers="headers"
           :items="items"
           :items-per-page="-1"
-          sort-by="orderCreated"
+          sort-by="created"
           :sort-desc="true"
           :loading="loadingCOLT"
           no-data-text="No Data"
           hide-default-footer
         >
-          <template v-slot:item.orderCreated="{ item }">
+          <!-- <template v-slot:item.orderCreated="{ item }">
             <v-btn
               @click="navToOrderDetail(item.id)"
               text
@@ -36,10 +37,10 @@
             >
               {{ item.created }}
             </v-btn>
-          </template>
+          </template> -->
           <template v-slot:item.action="{ item }">
             <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
-              <v-icon>mdi-folder-edit</v-icon>
+              <v-icon>mdi-folder</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -67,7 +68,7 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Date", value: "orderCreated" },
+        { text: "Date", value: "created" },
         { text: "Sales Rep", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "", value: "action", sortable: false }

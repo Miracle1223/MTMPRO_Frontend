@@ -7,23 +7,24 @@
     transition="dialog-bottom-transition"
     persistent
   >
-    <v-card id="print-container" color="grey lighten-4" class="rounded-0">
+    <v-card color="grey lighten-4" class="rounded-0">
       <!--<v-toolbar v-if="garment.garmentStatus === 'locked'" dark color="primary">-->
-      <v-toolbar dark color="secondary" class="elevation-2 mb-3" dense>
-        <v-btn icon dark @click="close(), $emit('modalhide')">
+      <v-toolbar dark color="secondary" class="mb-3">
+        <v-btn icon @click="close(), $emit('modalhide')">
           <v-icon>mdi-close</v-icon>
         </v-btn>
         <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
         <v-spacer></v-spacer>
-
+        <v-btn tile outlined @click="print" class="mr-3">Print</v-btn>
         <v-btn
+          tile
+          light
+          color="white"
           v-if="garment.garmentStatus !== 'locked'"
-          class="primary"
-          @click="lockGarment()"
+          @click="$refs.lockPromptModal.open()"
         >
-          <v-icon class="mr-2">mdi-lock</v-icon>lock garment
+          <v-icon class="mr-2" size="20">mdi-lock</v-icon>lock garment
         </v-btn>
-        <v-btn dark text @click="print">Print</v-btn>
       </v-toolbar>
 
       <v-container id="printMe" ref="capture">
@@ -40,7 +41,7 @@
                 </span>
               </v-card-title>
               <v-card-subtitle
-                class="mt-n1 pl-7 text-h5 grey--text font-weight-regular"
+                class="mt-n2 pl-7 text-h5 grey--text font-weight-regular"
                 >{{ garment.form.manufacturer.name }}
               </v-card-subtitle>
             </v-col>
@@ -136,7 +137,7 @@
           <v-card-title class="text-h5 pl-7">Garment Details</v-card-title>
 
           <v-row>
-            <v-col col="6">
+            <v-col class="col-6">
               <div class="pl-7 form-subheading">Fabric Info</div>
               <v-list>
                 <custom-list-item
@@ -148,7 +149,7 @@
               </v-list>
             </v-col>
 
-            <v-col cols="6" class="pr-7">
+            <v-col class="pr-7 col-6">
               <!-- <img width="100%" class="mt-16" src="../../../assets/imgs/dummy.jpg" /> -->
               <div
                 v-if="fabricAndButton.img"
@@ -167,6 +168,7 @@
               v-if="showCLI && garment.form.garmentType"
               @update="shakeCLI"
               :edit="edit"
+              id="testMe"
             />
             <!-- for composite garment -->
             <v-col class="pa-0" v-if="showCLI && !garment.form.garmentType">
@@ -285,6 +287,8 @@
       <v-overlay :value="!showCLI || loading" color="primary" opacity="1">
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay>
+      <!-- dialogue confirm lock -->
+      <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment()" />
     </v-card>
   </v-dialog>
 </template>
@@ -292,6 +296,7 @@
 <script>
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
+import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import { mapGetters } from "vuex";
 export default {
   name: "ReviewAndLock",
@@ -307,6 +312,7 @@ export default {
     }
   },
   components: {
+    LockPromptModal,
     CustomListItem,
     UserGeneratedFormFields
   },
@@ -707,6 +713,7 @@ export default {
     },
     async lockGarment() {
       const vm = this;
+      vm.$refs.lockPromptModal.close();
       let data = [];
       // for custom garments & non master measurements
       if (this.garment.form.garmentType) {
@@ -760,6 +767,7 @@ export default {
         data,
         garmentId: this.garment.id
       };
+      vm.$refs.lockPromptModal.close();
       this.$emit("done", payload);
     },
     print() {
@@ -784,6 +792,8 @@ export default {
 .photo {
   border-radius: 5px;
   margin-bottom: 8px;
+  -webkit-print-color-adjust: exact !important;
+  color-adjust: exact !important;
 }
 @media print {
   .v-toolbar {
@@ -795,7 +805,6 @@ export default {
   }
 }
 </style>
-
 <!--Print screen not scoped-->
 <style lang="scss">
 #printable {

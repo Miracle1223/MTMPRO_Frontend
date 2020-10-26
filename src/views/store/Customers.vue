@@ -2,21 +2,23 @@
   <v-container>
     <v-card outlined flat>
       <v-row class="align-center px-5">
-        <v-col col="12" md="6" sm="4" class="col-xs-6">
+        <v-col class="col-12 col-sm-4 col-md-6 mobile-pad-col">
           <v-card-title class="pl-0">Customers</v-card-title>
         </v-col>
-        <v-col col="12" md="3" sm="4" class="col-xs-6">
+        <v-col class="col-12 col-sm-4 col-md-3 mobile-pad-col">
           <v-text-field
             v-model="search"
             outlined
             hide-details
             prepend-inner-icon="mdi-magnify"
             dense
+            autofocus
           ></v-text-field>
         </v-col>
-        <v-col col="12" md="3" sm="4" class="text-right col-xs-12">
+        <v-col class="text-right col-12 col-sm-4 col-md-3">
           <v-btn
-            color="primary"
+            color="secondary"
+            tile
             large
             @click="$refs.customerModal.open()"
             class="btn-xs-100"
@@ -31,6 +33,7 @@
       <!-- @customerSaved="updateCustomer" -->
       <v-card-text>
         <v-data-table
+          dense
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="15"
@@ -43,23 +46,22 @@
             <v-btn
               text
               class="primary--text btn-link"
-              :to="'/customers/' + item.id"
+              :to="'/customers/' + item.id + '?tab=details'"
               :ripple="false"
             >
               {{ item | name }}
             </v-btn>
           </template>
           <template v-slot:item.userEmail="{ item }">
-            <v-btn
-              text
-              class="primary--text btn-link"
+            <a
+              class="primary--text"
               :href="'mailto:' + item.email"
               :ripple="false"
             >
               <div>
                 <span style="margin-right: 3px;">{{ item.email }}</span>
               </div>
-            </v-btn>
+            </a>
           </template>
           <template v-slot:item.userPhone="{ item }">
             <span>{{ item.phonePrimary }}</span>
@@ -68,8 +70,12 @@
             >
           </template>
           <template v-slot:item.action="{ item }">
-            <v-btn icon :to="'/customers/' + item.id" class="float-right">
-              <v-icon>mdi-account-arrow-right</v-icon>
+            <v-btn
+              icon
+              :to="'/customers/' + item.id + '?tab=details'"
+              class="float-right"
+            >
+              <v-icon>mdi-account</v-icon>
             </v-btn>
           </template>
         </v-data-table>

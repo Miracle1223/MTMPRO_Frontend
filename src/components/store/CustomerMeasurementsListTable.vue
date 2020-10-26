@@ -5,8 +5,9 @@
       <v-card-title class="pb-0">
         <v-spacer />
         <v-btn
+          tile
           @click="$refs.addOrderMeasurements.open()"
-          color="primary"
+          color="secondary"
           id="add-measurements-button"
           large
           class="btn-xs-100"

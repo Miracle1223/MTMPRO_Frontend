@@ -1,281 +1,276 @@
 <template>
   <v-container>
-    <v-lazy>
-      <v-card outlined flat>
-        <!--Heading-->
-        <v-card-title class="text-h4 pl-6 pt-7 pb-9 customer-name d-block">
-          <v-icon
-            size="62"
-            dark
-            class="mr-4"
-            color="grey lighten-2 d-inline-block"
-            style="vertical-align: top"
-          >
-            mdi-account-circle
-          </v-icon>
-          <div class="d-inline-block">
-            <div>{{ customer | name }}</div>
+    <v-card outlined flat>
+      <!--Heading-->
+      <v-card-title class="text-h4 pl-6 pt-7 pb-9 customer-name d-block">
+        <v-icon
+          size="62"
+          dark
+          class="mr-4"
+          color="grey lighten-2 d-inline-block"
+          style="vertical-align: top"
+        >
+          mdi-account-circle
+        </v-icon>
+        <div class="d-inline-block">
+          <div>{{ customer | name }}</div>
 
-            <div
-              class="d-block v-card__text pt-1 grey--text text--darken-1 pa-0"
+          <div class="d-block v-card__text pt-1 grey--text text--darken-1 pa-0">
+            {{ customer.title }}
+            <span v-if="customer.company" style="line-height: 1.7rem">
+              at {{ customer.company }}</span
             >
-              {{ customer.title }}
-              <span v-if="customer.company" style="line-height: 1.7rem">
-                at {{ customer.company }}</span
-              >
-              <span v-if="customer.dob" class="d-block">
-                {{ customer.dob | filteredDate }}
-              </span>
-            </div>
+            <span v-if="customer.dob" class="d-block">
+              {{ customer.dob | filteredDate }}
+            </span>
           </div>
+        </div>
 
-          <!--<v-btn
+        <!--<v-btn
               icon
               color="red"
               class="ml-3"
               @click="$refs.removeuser.open()">
               <v-icon>mdi-trash-can</v-icon>
             </v-btn>-->
-        </v-card-title>
+      </v-card-title>
 
-        <v-tabs v-model="tab">
-          <v-tab class="px-9 tab-format" href="#details">
-            <v-icon left class="pr-1" size="22">mdi-account</v-icon>
-            Customer Details
-          </v-tab>
-          <v-tab class="px-9 tab-format" href="#orders">
-            <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
-            Orders
-            <div class="order-count" v-if="customer && customer.orders">
-              {{ customer.orders.length }}
-            </div>
-          </v-tab>
-          <v-tab class="px-9 tab-format" href="#measurements">
-            <v-icon left class="pr-1" size="22">mdi-human-male-height</v-icon>
-            Measurements
-          </v-tab>
-        </v-tabs>
+      <v-tabs v-model="tab">
+        <v-tab class="px-9 tab-format" href="#details">
+          <v-icon left class="pr-1" size="22">mdi-account</v-icon>
+          Customer Details
+        </v-tab>
+        <v-tab class="px-9 tab-format" href="#orders">
+          <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
+          Orders
+          <div class="order-count d-flex justify-center align-center">
+            <span v-if="customer.orders" style="top:-2px; position:relative;">{{
+              customer.orders.length
+            }}</span>
+          </div>
+        </v-tab>
+        <v-tab class="px-9 tab-format" href="#measurements">
+          <v-icon left class="pr-1" size="22">mdi-human-male-height</v-icon>
+          Measurements
+        </v-tab>
+      </v-tabs>
 
-        <v-tabs-items :value="tab">
-          <v-tab-item value="details">
-            <v-divider></v-divider>
+      <v-tabs-items :value="tab">
+        <v-tab-item value="details">
+          <v-divider></v-divider>
 
-            <v-card flat class="mx-2">
-              <v-card-title class="pb-1">
-                <v-spacer />
-                <v-btn
-                  color="primary"
-                  @click="$refs.customerModal.open(customer)"
-                  large
-                  class="btn-xs-100"
-                >
-                  <v-icon size="22" dark class="mr-2">mdi-pencil</v-icon>Edit
-                  Customer
-                </v-btn>
-              </v-card-title>
+          <v-card flat class="mx-2">
+            <v-card-title class="pb-1">
+              <v-spacer />
+              <v-btn
+                tile
+                color="secondary"
+                @click="$refs.customerModal.open(customer)"
+                large
+                class="btn-xs-100"
+              >
+                <v-icon size="22" dark class="mr-2">mdi-pencil</v-icon>Edit
+                Customer
+              </v-btn>
+            </v-card-title>
 
-              <v-card-text class="px-5">
-                <v-row>
-                  <v-col cols="12" md="6" sm="6" class="col-xs-12">
-                    <v-card outlined class="contact-card-height px-3 py-1"
-                      ><v-card-title>Contact Info</v-card-title
-                      ><v-card-text>
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Primary Phone</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a :href="'tel:' + customer.phonePrimary">{{
-                              customer.phonePrimary
-                            }}</a
-                            ><span
-                              v-if="customer.phonePrimaryType !== null"
-                              style="text-transform:lowercase;"
+            <v-card-text class="px-5">
+              <v-row>
+                <v-col cols="12" md="6" sm="6" class="col-xs-12">
+                  <v-card outlined class="contact-card-height px-3 py-1"
+                    ><v-card-title>Contact Info</v-card-title
+                    ><v-card-text>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Primary Phone</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'tel:' + customer.phonePrimary">{{
+                            customer.phonePrimary
+                          }}</a
+                          ><span
+                            v-if="customer.phonePrimaryType !== null"
+                            style="text-transform:lowercase;"
+                            class="pl-1"
+                            >({{ customer.phonePrimaryType }})</span
+                          >
+                        </v-col>
+                      </v-row>
+
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Secondary Phone</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'tel:' + customer.phoneSecondary">{{
+                            customer.phoneSecondary
+                          }}</a>
+                          <span
+                            v-if="customer.phoneSecondaryType !== null"
+                            style="text-transform:lowercase;"
+                            class="pl-1"
+                            >({{ customer.phoneSecondaryType }})</span
+                          >
+                        </v-col>
+                      </v-row>
+
+                      <v-row>
+                        <v-col cols="12"></v-col>
+                      </v-row>
+
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Email</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'mailto:' + customer.email">
+                            {{ customer.email
+                            }}<v-icon
+                              size="16"
                               class="pl-1"
-                              >({{ customer.phonePrimaryType }})</span
-                            >
-                          </v-col>
-                        </v-row>
+                              v-if="customer.email !== null"
+                              color="grey darken-2"
+                              dark
+                              >mdi-email</v-icon
+                            ></a
+                          >
+                        </v-col>
+                      </v-row>
 
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Secondary Phone</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a :href="'tel:' + customer.phoneSecondary">{{
-                              customer.phoneSecondary
-                            }}</a>
-                            <span
-                              v-if="customer.phoneSecondaryType !== null"
-                              style="text-transform:lowercase;"
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Website</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'//' + customer.websiteUrl" target="_blank"
+                            >{{ customer.websiteUrl
+                            }}<v-icon
+                              size="16"
                               class="pl-1"
-                              >({{ customer.phoneSecondaryType }})</span
-                            >
-                          </v-col>
-                        </v-row>
+                              v-if="customer.websiteUrl !== ''"
+                              >mdi-open-in-new</v-icon
+                            ></a
+                          >
+                        </v-col>
+                      </v-row>
 
-                        <v-row>
-                          <v-col cols="12"></v-col>
-                        </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>LinkedIn</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'//' + customer.linkedinUrl" target="_blank"
+                            >{{ customer.linkedinUrl
+                            }}<v-icon
+                              size="16"
+                              class="pl-1"
+                              v-if="customer.linkedinUrl !== null"
+                              >mdi-open-in-new</v-icon
+                            ></a
+                          >
+                        </v-col>
+                      </v-row>
+                    </v-card-text></v-card
+                  >
+                </v-col>
 
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Email</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a :href="'mailto:' + customer.email">
-                              {{ customer.email
-                              }}<v-icon
-                                size="16"
-                                class="pl-1"
-                                v-if="customer.email !== null"
-                                color="grey darken-2"
-                                dark
-                                >mdi-email</v-icon
-                              ></a
-                            >
-                          </v-col>
-                        </v-row>
+                <!--Second Column-->
+                <v-col cols="12" md="6" sm="6" class="col-xs-12">
+                  <v-card outlined class="contact-card-height px-3 py-1"
+                    ><v-card-title>Address</v-card-title
+                    ><v-card-text class="pt-0">
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Street</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.streetl1 }}
+                        </v-col>
+                      </v-row>
 
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Website</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a
-                              :href="'//' + customer.websiteUrl"
-                              target="_blank"
-                              >{{ customer.websiteUrl
-                              }}<v-icon
-                                size="16"
-                                class="pl-1"
-                                v-if="customer.websiteUrl !== ''"
-                                >mdi-open-in-new</v-icon
-                              ></a
-                            >
-                          </v-col>
-                        </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Street</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.streetl2 }}
+                        </v-col>
+                      </v-row>
 
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>LinkedIn</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a
-                              :href="'//' + customer.linkedinUrl"
-                              target="_blank"
-                              >{{ customer.linkedinUrl
-                              }}<v-icon
-                                size="16"
-                                class="pl-1"
-                                v-if="customer.linkedinUrl !== null"
-                                >mdi-open-in-new</v-icon
-                              ></a
-                            >
-                          </v-col>
-                        </v-row>
-                      </v-card-text></v-card
-                    >
-                  </v-col>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>City</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.city }}
+                        </v-col>
+                      </v-row>
 
-                  <!--Second Column-->
-                  <v-col cols="12" md="6" sm="6" class="col-xs-12">
-                    <v-card outlined class="contact-card-height px-3 py-1"
-                      ><v-card-title>Address</v-card-title
-                      ><v-card-text class="pt-0">
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Street</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.streetl1 }}
-                          </v-col>
-                        </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>State</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.state }}
+                        </v-col>
+                      </v-row>
 
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Street</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.streetl2 }}
-                          </v-col>
-                        </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Zipcode</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.zip }}
+                        </v-col>
+                      </v-row>
+                    </v-card-text></v-card
+                  >
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <v-card outlined class="mb-4">
+                    <v-card-title>Notes</v-card-title>
+                    <v-card-text class="px-6"
+                      ><p v-html="customer.notes"></p> </v-card-text
+                  ></v-card>
+                </v-col>
+              </v-row>
+            </v-card-text>
 
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>City</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.city }}
-                          </v-col>
-                        </v-row>
-
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>State</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.state }}
-                          </v-col>
-                        </v-row>
-
-                        <v-row dense class="hover-row">
-                          <v-col cols="5">
-                            <b>Zipcode</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.zip }}
-                          </v-col>
-                        </v-row>
-                      </v-card-text></v-card
-                    >
-                  </v-col>
-                </v-row>
-                <v-row>
-                  <v-col>
-                    <v-card outlined class="mb-4">
-                      <v-card-title>Notes</v-card-title>
-                      <v-card-text class="px-6"
-                        ><p v-html="customer.notes"></p> </v-card-text
-                    ></v-card>
-                  </v-col>
-                </v-row>
-              </v-card-text>
-
-              <CustomerModal
-                ref="customerModal"
-                @customerSaved="updateCustomer"
-              />
-            </v-card>
-          </v-tab-item>
-
-          <!--Orders-->
-          <v-tab-item value="orders">
-            <CustomerOrdersListTable
-              :customer="customer"
-              :loadingCOLT="loadingCOLT"
+            <CustomerModal
+              ref="customerModal"
+              @customerSaved="updateCustomer"
             />
-            <v-spacer class="pb-10"></v-spacer>
-            <remove-prompt-modal
-              :isLoading="loading"
-              :headerText="headerText"
-              :bodyText="bodyText"
-              @remove="removeUser()"
-              ref="removeuser"
-            />
-          </v-tab-item>
-          <!--Measurements-->
-          <v-tab-item value="measurements">
-            <CustomerMeasurementsListTable
-              @updateOngoingCustomer="getCustomer()"
-              :garmentTypes="garmentTypes"
-              :tblData="cmlt"
-            />
-            <v-spacer class="pb-10"></v-spacer>
-          </v-tab-item>
-        </v-tabs-items>
-      </v-card>
-    </v-lazy>
+          </v-card>
+        </v-tab-item>
+
+        <!--Orders-->
+        <v-tab-item value="orders">
+          <CustomerOrdersListTable
+            :customer="customer"
+            :loadingCOLT="loadingCOLT"
+          />
+          <v-spacer class="pb-10"></v-spacer>
+          <remove-prompt-modal
+            :isLoading="loading"
+            :headerText="headerText"
+            :bodyText="bodyText"
+            @remove="removeUser()"
+            ref="removeuser"
+          />
+        </v-tab-item>
+        <!--Measurements-->
+        <v-tab-item value="measurements">
+          <CustomerMeasurementsListTable
+            @updateOngoingCustomer="getCustomer()"
+            :garmentTypes="garmentTypes"
+            :tblData="cmlt"
+          />
+          <v-spacer class="pb-10"></v-spacer>
+        </v-tab-item>
+      </v-tabs-items>
+    </v-card>
   </v-container>
 </template>
 

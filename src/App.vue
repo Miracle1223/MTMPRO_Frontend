@@ -109,19 +109,19 @@
             >
               <v-icon>mdi-menu</v-icon>
             </v-btn>
-            <!--
+
             <div class="store-name">
-               Store Name
-						</div>
--->
-            <v-img
+              store.name
+            </div>
+
+            <!-- <v-img
               src="./assets/imgs/logo_wt.png"
               max-height="48px"
               max-width="220px"
               class="shrink mr-4"
               contain
               transition="scale-transition"
-            ></v-img>
+            ></v-img> -->
 
             <!--Store Menu-->
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
@@ -153,7 +153,7 @@
                 <v-btn
                   icon
                   @click="toggle"
-                  class="mr-3"
+                  class="mr-3 full-ico"
                   v-bind="attrs"
                   v-on="on"
                 >
@@ -197,29 +197,40 @@
           </v-app-bar>
 
           <!--Content-->
-          <v-main
-            class="grey lighten-4 fill-height content-main mt-2"
-            style="height: calc(100vh - 8px);"
-          >
+          <v-main class="grey lighten-4 fill-height content-main mt-2">
             <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
             <router-view v-show="!$store.getters.isLoading"></router-view>
             <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
+              <div class="load-ico">
+                <v-img
+                  src="./assets/imgs/load_ico.png"
+                  max-height="25px"
+                  max-width="28px"
+                ></v-img>
+              </div>
               <v-progress-circular
                 indeterminate
                 color="primary"
-                size="50"
-                width="3"
+                size="70"
+                width="2"
               ></v-progress-circular>
             </v-overlay>
           </v-main>
         </template>
         <template v-else>
           <v-overlay color="grey lighten-4" opacity=".5">
+            <div class="load-ico">
+              <v-img
+                src="./assets/imgs/load_ico.png"
+                max-height="25px"
+                max-width="28px"
+              ></v-img>
+            </div>
             <v-progress-circular
               indeterminate
               color="primary"
-              size="50"
-              width="3"
+              size="70"
+              width="2"
             ></v-progress-circular>
           </v-overlay>
         </template>
@@ -258,12 +269,12 @@ import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
-import Hotjar from "vue-hotjar";
 import fullscreen from "vue-fullscreen";
-Vue.use(Hotjar, {
-  id: "1954207" // Hotjar Site ID
-});
 Vue.use(fullscreen);
+// import Hotjar from "vue-hotjar";
+// Vue.use(Hotjar, {
+//   id: "1954207" // Hotjar Site ID
+// });
 export default Vue.extend({
   name: "App",
   data: () => ({
@@ -391,6 +402,12 @@ export default Vue.extend({
   margin-left: 2px;
   text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
+.load-ico {
+  position: absolute;
+  margin-top: 22px;
+  margin-left: 21px;
+  opacity: 0.7;
+}
 .v-snack::v-deep .v-snack__wrapper {
   background-color: rgba(30, 30, 30, 0.9) !important;
 }
@@ -456,6 +473,12 @@ export default Vue.extend({
   }
   .app-bar-hamburger-store-admin {
     display: block;
+  }
+  .full-ico {
+    display: none;
+  }
+  .store-name::v-deep {
+    font-size: 1rem;
   }
 }
 </style>
