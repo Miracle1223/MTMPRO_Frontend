@@ -1,0 +1,34 @@
+
+.v-list-item {
+	min-height: 56px;
+	max-height: 56px;
+	padding-left: 20px;
+	padding-right: 20px;
+}
+.v-list-item:hover {
+		background: #f7f7f7;
+	}
+.handle.move {
+	margin: 4px 18px 6px -4px;
+	cursor: default;
+	cursor: -moz-pointer;
+	cursor: -webkit-pointer;
+}
+// .handle:active {
+// 	cursor: grabbing !important;
+//     cursor: -moz-grabbing;
+//     cursor: -webkit-grabbing;
+// }
+.sortable-ghost, .sortable-chosen {
+	// cursor: grabbing !important;
+    // cursor: -moz-grabbing;
+	// cursor: -webkit-grabbing;
+	background: #f9f9f9 !important;
+}
+.v-list-item__icon {
+	margin: 10px 0 !important;
+}
+.ghost {
+	opacity: 0.5;
+	background: #eff8ff;
+  }

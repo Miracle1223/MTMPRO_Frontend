@@ -1,31 +1,30 @@
 <template>
-  <v-col col="6">
-    <v-card class="oh-hidden d-flex flex-column mh-100 h-100">
-      <v-card-title class="card-title">
-        Available Fields
+  <v-col col="6" class="pt-1">
+    <v-card class="oh-hidden mh-100 h-100">
+      <v-card-title class="py-3 secondary white--text">
+        Template Fields
+        <v-spacer></v-spacer>
         <v-slide-x-reverse-transition>
           <v-btn
-            small
-            tile
+            dark
             outlined
             v-show="managing"
             id="newFieldDialog"
-            color="primary"
-            class="mr-2 flex-grow-0"
+            class="mr-2 ml-auto"
             transition="slide-x-reverse-transition"
             @click="createNewField"
             >Add New Field</v-btn
           >
         </v-slide-x-reverse-transition>
         <v-btn
-          small
-          tile
           v-if="showManage"
-          class="ml-auto"
+          class="inline-block float-right"
           @click="managing = !managing"
         >
-          <!--					<v-icon size="1" dark class="mr-2">mdi-cog</v-icon>-->
-          {{ managing ? "Done" : " Manage" }}</v-btn
+          <v-icon v-if="managing !== true" size="20" class="mr-2"
+            >mdi-cog</v-icon
+          >
+          {{ managing ? "Done" : "Manage" }}</v-btn
         >
       </v-card-title>
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
@@ -44,22 +43,42 @@
             </v-list-item-title>
           </v-list-item-content>
 
+          <!-- Buttons -->
           <v-list-item-icon>
             <template v-if="managing">
-              <!--<v-icon color="primary">mdi-eye</v-icon>-->
-
-              <v-icon class="mr-3" @click="editField(field)">mdi-pencil</v-icon>
-
-              <v-icon
-                @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
-                >mdi-delete</v-icon
-              >
+              <v-fade-transition enter-absolute leave-absolute
+                ><v-btn icon class="mr-1" @click="editField(field)"
+                  ><v-icon>mdi-pencil</v-icon>
+                </v-btn>
+              </v-fade-transition>
+              <v-fade-transition leave-absolute>
+                <v-btn
+                  icon
+                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                >
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+              </v-fade-transition>
             </template>
             <template v-else>
-              <div @click="toggleSelected(field)" class="pointer">
-                <v-icon color="primary">{{
-                  field.isSelected ? "mdi-check" : "mdi-plus-circle"
-                }}</v-icon>
+              <div @click="toggleSelected(field)">
+                <v-fade-transition leave-absolute>
+                  <v-tooltip bottom>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-btn
+                        v-bind="attrs"
+                        v-on="on"
+                        icon
+                        :disabled="field.isSelected"
+                      >
+                        <v-icon color="primary">{{
+                          field.isSelected ? "mdi-check" : "mdi-plus-circle"
+                        }}</v-icon>
+                      </v-btn>
+                    </template>
+                    <span>Add to form</span>
+                  </v-tooltip>
+                </v-fade-transition>
               </div>
             </template>
           </v-list-item-icon>
@@ -164,6 +183,7 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
 <style scoped lang="scss">
 .card-title {
   background-color: var(--v-secondary-base);
@@ -172,14 +192,6 @@ export default {
 </style>
 
 <style lang="scss">
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.5s;
-}
-.fade-enter, .fade-leave-to /* .fade-leave-active below version 2.1.8 */ {
-  opacity: 0;
-}
-
 .center-container {
   justify-content: space-around;
 }

@@ -1,29 +1,30 @@
 <template>
   <div>
-    <v-card-text>
-      <v-row align="center" class="px-12 pt-4 mb-0">
+    <v-card-text class="py-1">
+      <v-row
+        align="center"
+        class="pt-5 pb-0 mb-0"
+        style="width: 60%; margin: 0 auto;"
+      >
         <template v-for="(step, i) in steps">
           <v-icon
-            :color="
-              currentStep > i || i === currentStep
-                ? 'primary'
-                : 'grey lighten-2'
-            "
+            size="32"
+            class="mr-1"
+            :color="i === currentStep ? 'primary' : 'grey lighten-1'"
             :key="'icon' + step.name"
           >
             {{
-              currentStep >= i
-                ? "mdi-check-circle"
+              i === currentStep
+                ? "mdi-circle-edit-outline"
+                : currentStep >= i
+                ? "mdi-check-circle-outline"
                 : "mdi-checkbox-blank-circle-outline"
             }}
           </v-icon>
           <div
             class="pl-1 text-body-1"
             :key="'name' + step.name"
-            :style="
-              'color:' +
-                (currentStep > i || i === currentStep ? theme.primary : 'grey')
-            "
+            :class="i === currentStep ? 'primary--text' : 'grey--text'"
           >
             {{ step.name }}
           </div>
@@ -43,13 +44,7 @@ export default {
   props: {
     currentStep: Number,
     steps: Array
-  },
-  computed: {
-    theme() {
-      return this.$vuetify.theme.themes.light;
-    }
   }
 };
 </script>
-
 <style scoped lang="scss"></style>
