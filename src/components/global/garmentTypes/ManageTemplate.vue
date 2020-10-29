@@ -5,11 +5,12 @@
     :steps="steps"
     @save="save"
   >
-    <v-overlay absolute="" :value="!isReady" color="white">
+    <v-overlay absolute="" :value="!isReady" color="grey lighten-4">
       <v-progress-circular
         indeterminate
-        size="64"
         color="primary"
+        size="60"
+        width="2"
       ></v-progress-circular>
     </v-overlay>
     <template v-if="slotProps.currentStep === 0 && isReady">
@@ -243,7 +244,7 @@ export default {
           options
         );
         const obj = {
-          message: "Default form updated!",
+          message: "Default form updated",
           color: "success"
         };
 
@@ -280,7 +281,7 @@ export default {
       try {
         const res = await vm.$http.delete("/field/" + id);
         const obj = {
-          message: "Field deleted!",
+          message: "Field deleted",
           color: "success"
         };
         vm.$root.openSnackbar(obj);
