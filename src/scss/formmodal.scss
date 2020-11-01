@@ -141,6 +141,9 @@
 	}
 }
 @media only screen and (max-width: 600px) {
+	.v-toolbar {
+		position: sticky;
+	}
 	.scroll-target {
 		position: absolute;
 		top: -55px !important;
@@ -168,11 +171,12 @@
 		font-size: .95rem;
 	}
 	.container-left {
-		max-height: calc(58vh - 56px) !important;
+		margin-top: 0px;
+		max-height: 58vh !important;
 		min-width: 100% !important;
 	}
 	.container-right {
-		min-height: 42vh;
+		min-height: 44vh;
 		height: auto;
 		position: relative;
 		-webkit-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
