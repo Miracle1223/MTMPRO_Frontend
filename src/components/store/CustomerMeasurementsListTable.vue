@@ -5,7 +5,6 @@
       <v-card-title class="pb-0">
         <v-spacer />
         <v-btn
-          tile
           @click="$refs.addOrderMeasurements.open()"
           color="secondary"
           id="add-measurements-button"
@@ -18,6 +17,7 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
+          class="action-icon"
           :headers="headers"
           :items="items"
           item-key="name+manufacturer.name"
@@ -366,7 +366,7 @@ export default {
             info: payload.filter(el => el.type)
           });
           const obj = {
-            message: "Master measurement has been added",
+            message: "Measurements added",
             color: "success"
           };
           vm.$root.openSnackbar(obj);
@@ -383,8 +383,8 @@ export default {
         }
       } else {
         const obj = {
-          message: "Nothing was saved, Form fields were empty!",
-          color: "blue"
+          message: "Form was empty. No information saved.",
+          color: "info"
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.addMeasurementsModal.close();

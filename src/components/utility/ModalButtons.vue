@@ -1,11 +1,10 @@
 <template>
   <v-card-actions class="modal-buttons">
     <v-spacer></v-spacer>
-    <v-btn text tile large @click="$emit('cancel')" class="px-12">
+    <v-btn text large @click="$emit('cancel')" class="px-12">
       Cancel
     </v-btn>
     <v-btn
-      tile
       large
       :color="btnColor"
       @click="$emit('save')"

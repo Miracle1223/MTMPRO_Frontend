@@ -1,13 +1,14 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="850">
     <v-card>
-      <v-card-title class="py-5 pl-8">Add New Forms</v-card-title>
+      <v-card-title class="secondary white--text">Add New Forms</v-card-title>
       <v-card-text class="px-8">
         <v-row>
           <v-col>
             <v-autocomplete
+              class="mt-4"
               prepend-inner-icon="mdi-magnify"
-              outlined
+              filled
               :items="sortedArray"
               item-text="name"
               item-value="id"
@@ -19,29 +20,33 @@
           </v-col>
         </v-row>
 
-        <v-row class="garmentlist d-block">
-          <v-col
-            v-for="(gt, index) in garmentTypes"
-            :key="index"
-            class="d-inline-block col-12 py-0"
+        <v-slide-y-reverse-transition>
+          <v-row
+            class="garmentlist d-block"
+            v-if="garmentTypes.length && !loading"
           >
-            <v-list-item>
-              <v-checkbox
-                v-if="alreadyExist(gt)"
-                v-model="selected"
-                :label="gt.name"
-                :disabled="!manufacturerId || alreadyExist(gt)"
-              ></v-checkbox>
-              <v-checkbox
-                v-else
-                v-model="garmentTypeId"
-                :value="gt.id"
-                :label="gt.name"
-              ></v-checkbox>
-            </v-list-item>
-          </v-col>
+            <v-col
+              v-for="(gt, index) in garmentTypes"
+              :key="index"
+              class="d-inline-block col-12 py-0"
+            >
+              <v-list-item>
+                <v-checkbox
+                  v-if="alreadyExist(gt)"
+                  v-model="selected"
+                  :label="gt.name"
+                  :disabled="!manufacturerId || alreadyExist(gt)"
+                ></v-checkbox>
+                <v-checkbox
+                  v-else
+                  v-model="garmentTypeId"
+                  :value="gt.id"
+                  :label="gt.name"
+                ></v-checkbox>
+              </v-list-item>
+            </v-col>
 
-          <!--<v-col
+            <!--<v-col
             cols="12"
             md="2"
             v-for="(gt, index) in garmentTypes"
@@ -61,26 +66,28 @@
                 :src="gt.imgUrl"
                 height="150"
               ></v-img>
-
               <v-img v-else height="150" src="@/assets/imgs/dummy.jpg"></v-img>
               <div class="text-body-1 text-center pt-2">{{ gt.name }}</div>
             </v-card>
           </v-col>-->
-        </v-row>
-        <v-col class="col-12" v-if="!garmentTypes.length && loading">
-          <div class="text-center">
-            <v-progress-circular
-              indeterminate
-              color="primary"
-              width="2"
-              size="50"
-            ></v-progress-circular>
-          </div>
-        </v-col>
-        <div class="mt-8 mb-2">
+          </v-row>
+        </v-slide-y-reverse-transition>
+        <div class="mt-8 mb-2" v-if="garmentTypes.length && !loading">
           *Two and three piece suit forms are automatically generated based on
           your coat, pant, and vest forms.
         </div>
+
+        <v-col
+          class="col-12 text-center"
+          v-if="!garmentTypes.length && loading"
+        >
+          <v-progress-circular
+            indeterminate
+            color="primary"
+            width="2"
+            size="65"
+          ></v-progress-circular>
+        </v-col>
       </v-card-text>
 
       <v-card-actions class="px-5 pb-5">
@@ -89,7 +96,7 @@
           Cancel
         </v-btn>
         <v-btn
-          color="primary"
+          color="secondary"
           @click="createForm"
           :loading="creating"
           class="px-12"
@@ -258,9 +265,6 @@ export default {
 }
 .v-list-item::v-deep {
   height: 35px;
-}
-.v-input--selection-controls::v-deep {
-  /*    margin-top: 0;*/
 }
 .card-selected {
   background: #eff5ff !important;

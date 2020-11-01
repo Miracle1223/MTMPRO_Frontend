@@ -560,7 +560,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Fields were empty. No information saved.",
+          message: "Form was empty. No information saved.",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -750,7 +750,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Fields were empty. No information saved.",
+          message: "Form was empty. No information saved.",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
