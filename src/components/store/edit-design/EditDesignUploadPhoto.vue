@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3" style="max-height: 425px;">
     <div class="container--img-empty mb-3" v-if="!url && !showWebcam"></div>
     <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
       <img :src="url" class="uploaded-img" />
@@ -15,7 +15,7 @@
           block
           large
           dark
-          color="primary"
+          color="secondary"
           v-if="!showWebcam"
           @click="(showWebcam = true), takePhotoToggle()"
         >
@@ -23,14 +23,15 @@
         </v-btn>
         <!--Capture Photo-->
         <v-btn
+          depressed
           block
           large
           dark
-          color="success"
+          class="photo-btn"
           v-if="showWebcam"
           @click="capturePhoto()"
         >
-          <v-icon class="white--text mr-2" size="22">mdi-crop-free</v-icon
+          <v-icon class="white--text mr-2" size="22">mdi-camera-iris</v-icon
           >Capture Photo
         </v-btn>
       </v-col>
@@ -41,7 +42,7 @@
           block
           large
           outlined
-          class="primary--text"
+          class="secondary--text"
           v-if="!showWebcam"
           @click="$refs.uploadImg.click()"
         >
@@ -52,7 +53,7 @@
             accept="image/*"
             @change="onFilePicked"
           />
-          <v-icon dark class="primary--text mr-2" size="22">mdi-image</v-icon
+          <v-icon color="secondary" class="mr-2" size="22">mdi-image</v-icon
           >Upload Photo
         </v-btn>
         <!--Cancel Capture-->
@@ -65,11 +66,12 @@
           v-if="showWebcam"
           @click="cancelwebcamCapture()"
         >
-          <v-icon class="primary--text mr-2" size="22">mdi-close</v-icon>Cancel
+          <v-icon color="secondary" class="mr-2" size="22">mdi-close</v-icon
+          >Cancel
         </v-btn>
       </v-col>
     </v-row>
-    <v-btn class="float-right mt-4" text @click="clearField()"
+    <v-btn class="float-right mt-5 btn-darken" text @click="clearField()"
       >Clear Field</v-btn
     >
     <div class="d-block" style="margin-bottom:150px"></div>
@@ -212,5 +214,20 @@ export default {
 .container--img {
   width: 100%;
   height: 250px;
+}
+.photo-btn {
+  -webkit-animation: color_change 1s infinite alternate;
+  -moz-animation: color_change 1s infinite alternate;
+  -ms-animation: color_change 1s infinite alternate;
+  -o-animation: color_change 1s infinite alternate;
+  animation: color_change 1s infinite alternate;
+}
+@-webkit-keyframes color_change {
+  from {
+    background-color: #4aaa7c;
+  }
+  to {
+    background-color: #3c8662;
+  }
 }
 </style>

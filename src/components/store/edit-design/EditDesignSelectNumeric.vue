@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3">
     <v-card flat outlined class="pa-5">
       <v-text-field
         autofocus
@@ -9,7 +9,7 @@
     </v-card>
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(numeric = null), update()"
       >Clear Field</v-btn

@@ -8,13 +8,15 @@
     class="mobile-expand"
   >
     <v-card class="rounded-0">
-      <v-toolbar color="secondary" class="elevation-2">
+      <v-toolbar color="secondary" class="elevation-2 px-2">
         <!--
         <v-btn icon dark @click="close()">
           <v-icon>mdi-close</v-icon>
         </v-btn>
 -->
-        <v-toolbar-title class="white--text">Edit Design</v-toolbar-title>
+        <v-toolbar-title class="white--text mobile-hide"
+          >Edit Design</v-toolbar-title
+        >
         <v-spacer></v-spacer>
         <div class="mr-4 white--text autosave">
           Autosave
@@ -48,15 +50,18 @@
             <div class="stickyHeader pl-7">
               {{ cf.header }}
             </div>
+
+            <!--List Item-->
             <v-list-item
               class="px-7"
               :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
               :key="i"
-              :id="'scroll-to-' + cfsubitem.tid"
-            >
-              <!-- Added scroll-to-i right here-->
+              ><div
+                class="scroll-target"
+                :id="'scroll-to-' + cfsubitem.tid"
+              ></div>
               <v-list-item-content>
                 <v-list-item-title class="d-flex justify-space-between">
                   <span class="d-block text-capitalize">{{
@@ -65,9 +70,7 @@
                   <span
                     class="d-block"
                     v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected"
-                    ><v-icon color="teal accent-4"
-                      >mdi-check-circle</v-icon
-                    ></span
+                    ><v-icon class="image-check">mdi-check</v-icon></span
                   >
                   <span class="d-block form-value" v-else>{{
                     cfsubitem | isSelected
@@ -82,7 +85,7 @@
           <div v-if="selectedChildElement">
             <!--Field Headings-->
             <div
-              class="pl-6 pt-7 pb-2 text-capitalize text-h5 grey--text text--darken-4"
+              class="ml-7 mt-7 mb-n2 text-capitalize text-h5 grey--text text--darken-3"
             >
               {{ selectedChildElement.name }}
             </div>
@@ -825,7 +828,7 @@ export default {
           const obj = {
             message: isValAvailable.length
               ? "Garment details updated"
-              : "Fields were empty. No information saved",
+              : "Form was empty. No information saved.",
             color: "info"
           };
           if (loading) {
@@ -842,7 +845,7 @@ export default {
       } else {
         if (loading) {
           const obj = {
-            message: "Fields empty. No information saved.",
+            message: "Form was empty. No information saved.",
             color: "info"
           };
           vm.$root.openSnackbar(obj);
