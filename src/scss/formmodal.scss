@@ -141,59 +141,64 @@
 	}
 }
 @media only screen and (max-width: 600px) {
+	
+	// TOOLBAR
 	.v-toolbar {
 		position: sticky;
 	}
-	.scroll-target {
-		position: absolute;
-		top: -55px !important;
-	}
-	.image-check {
-		top: -2px;
-    	position: absolute !important;
-	}
-	.v-list-item {
-		min-height: 50px;
-	}
-	.v-list-item__content {
-		padding: 15px 0;
-	}
-	.v-list-item span {
-		font-size: .95rem;
-		letter-spacing: .03rem;
-		line-height: 1.2rem;
-		margin-bottom: 1px;
-		position: relative;
-	}
-	.stickyHeader {
-		padding-top: 16px !important;
-		padding-bottom: 16px !important;
-		font-size: .95rem;
-	}
+
 	.container-left {
 		margin-top: 0px;
-		max-height: 58vh !important;
+		max-height: calc(60vh - 56px);
 		min-width: 100% !important;
+	
+		.stickyHeader {
+			padding-top: 16px !important;
+			padding-bottom: 16px !important;
+			font-size: .95rem;
+		}	
+		.image-check {
+			top: -2px;
+			position: absolute !important;
+		}
+		.v-list-item {
+			min-height: 50px;
+
+			.scroll-target {
+				position: absolute;
+				top: -55px !important;
+			}
+
+			.v-list-item__content {
+				padding: 15px 0;
+			}
+			.v-list-item span {
+				font-size: .95rem;
+				letter-spacing: .03rem;
+				line-height: 1.2rem;
+				margin-bottom: 1px;
+				position: relative;
+			}	
+		}
 	}
+	
 	.container-right {
-		min-height: 44vh;
-		height: auto;
-		position: relative;
+		height: 40vh;
+		z-index: 2;
+		overflow-y: scroll;
+		position: fixed;
+		bottom: 0;
 		-webkit-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
 		-moz-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
 		box-shadow: 0px 0px 12px 0px rgba(0,0,0,0.75);
-		z-index: 2;
 
 		.right-child {
 			display: none;
 		}
-		.btn-darken {
-			margin-bottom: 50px !important;
-		}
-
 		// floating buttons
 		.floating-btn {
 			position: absolute;
+			z-index: 3;
 			top: -84px;
 			left: auto;
 			right: 25px;
@@ -207,6 +212,12 @@
 			}
 
 		}
+
+		.btn-darken {
+			margin-bottom: 50px !important;
+		}
+
+		
 	}
 
 	}

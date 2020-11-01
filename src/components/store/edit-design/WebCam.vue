@@ -8,6 +8,7 @@
         indeterminate
         color="white"
         class="circular-load"
+        width="2"
       ></v-progress-circular>
     </div>
     <div
