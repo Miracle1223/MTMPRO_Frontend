@@ -32,3 +32,10 @@
 	opacity: 0.5;
 	background: #eff8ff;
   }
+.center-container {
+display: flex;
+flex-grow: 1;
+.opt-col {
+	width: 50%;
+}
+}

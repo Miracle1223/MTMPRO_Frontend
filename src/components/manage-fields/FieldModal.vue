@@ -51,7 +51,8 @@
                   ></v-text-field>
                   <v-btn
                     large
-                    color="primary"
+                    outlined
+                    color="secondary"
                     class="w-100 add-option"
                     :disabled="option.length === 0"
                     @click="addOption"

@@ -23,7 +23,7 @@
           ></v-card-text>
         </div>
         <!-- Bottom -->
-        <div class="grey lighten-3">
+        <div class="grey lighten-3 stepper-actions">
           <v-row class="px-3 mt-0 mb-0">
             <v-col col="4"
               ><v-btn
@@ -112,8 +112,12 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-div.scrollable {
+.stepper-actions {
+  z-index: 999;
+}
+.scrollable {
   overflow-y: scroll;
+  overflow-x: hidden;
 }
 .v-dialog__content::v-deep .v-dialog {
   height: 100%;

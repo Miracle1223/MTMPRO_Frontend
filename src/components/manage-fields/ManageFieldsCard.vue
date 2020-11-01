@@ -71,7 +71,7 @@
                         icon
                         :disabled="field.isSelected"
                       >
-                        <v-icon color="primary">{{
+                        <v-icon>{{
                           field.isSelected ? "mdi-check" : "mdi-plus-circle"
                         }}</v-icon>
                       </v-btn>
@@ -188,11 +188,5 @@ export default {
 .card-title {
   background-color: var(--v-secondary-base);
   color: white;
-}
-</style>
-
-<style lang="scss">
-.center-container {
-  justify-content: space-around;
 }
 </style>
