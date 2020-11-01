@@ -17,7 +17,6 @@
         </v-col>
         <v-col class="text-right col-12 col-sm-4 col-md-3">
           <v-btn
-            tile
             color="secondary"
             large
             id="new-form"
@@ -32,7 +31,6 @@
 
       <v-card-text>
         <v-data-table
-          dense
           class="searchable sortable"
           :headers="headers"
           :items="formsfortable"
@@ -90,8 +88,8 @@
               class="float-right"
               :disabled="!item.garmentType"
             >
-              <v-icon v-if="item.garmentType">mdi-file-edit</v-icon>
-              <v-icon v-else size="20">mdi-file-multiple</v-icon>
+              <v-icon size="26" v-if="item.garmentType">mdi-file-edit</v-icon>
+              <v-icon size="23" v-else>mdi-file-multiple</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -194,10 +192,4 @@ export default {
 };
 </script>
 
-<style scoped lang="scss">
-.new-form-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-</style>
+<style scoped lang="scss"></style>

@@ -18,12 +18,11 @@
         <v-col class="text-right col-12 col-sm-4 col-md-3">
           <v-btn
             color="secondary"
-            tile
             large
             @click="$refs.customerModal.open()"
             class="btn-xs-100"
           >
-            <v-icon size="22" dark class="mr-2">mdi-account-plus</v-icon>Add
+            <v-icon size="20" dark class="mr-2">mdi-account-plus</v-icon>Add
             Customer
           </v-btn>
         </v-col>
@@ -33,7 +32,7 @@
       <!-- @customerSaved="updateCustomer" -->
       <v-card-text>
         <v-data-table
-          dense
+          class="action-icon"
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="15"
@@ -75,7 +74,7 @@
               :to="'/customers/' + item.id + '?tab=details'"
               class="float-right"
             >
-              <v-icon>mdi-account</v-icon>
+              <v-icon size="28">mdi-account</v-icon>
             </v-btn>
           </template>
         </v-data-table>
