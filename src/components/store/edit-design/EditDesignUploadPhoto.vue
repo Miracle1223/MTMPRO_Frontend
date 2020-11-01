@@ -197,6 +197,7 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
 .container--img-empty,
 .uploaded-img {

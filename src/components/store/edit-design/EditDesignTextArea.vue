@@ -73,7 +73,8 @@ export default {
 };
 </script>
 
-<style lang="css">
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="css" scoped>
 .tip-tap-editor-text-area .tiptap-vuetify-editor__content {
   min-height: 200px;
   max-height: 300px;
