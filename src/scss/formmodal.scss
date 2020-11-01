@@ -103,8 +103,9 @@
 			overflow: hidden !important;
 		}
 	}
+}
 	// CONTAINER RIGHT
-	.container-right {
+.container-right {
 	height: auto;
 
 		// floating buttons
@@ -116,11 +117,10 @@
 		.v-list-item::v-deep .v-list-item__action {
 			margin-right: 22px !important;
 		}
-}
-
+	}
 
 	
-}
+
 @media only screen and (max-width: 1440px) {
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
