@@ -120,8 +120,6 @@
 	position: absolute;
 }
 
-	
-
 @media only screen and (max-width: 1440px) {
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
@@ -142,7 +140,6 @@
 	}
 }
 @media only screen and (max-width: 600px) {
-	
 	// TOOLBAR
 	.v-toolbar {
 		position: sticky;
@@ -167,7 +164,7 @@
 
 			.scroll-target {
 				position: absolute;
-				top: -55px !important;
+				top: -51px !important;
 			}
 
 			.v-list-item__content {
@@ -175,7 +172,7 @@
 			}
 			.v-list-item span {
 				font-size: .95rem;
-				letter-spacing: .03rem;
+				letter-spacing: .02rem;
 				line-height: 1.2rem;
 				margin-bottom: 1px;
 				position: relative;
@@ -198,17 +195,16 @@
 		}
 		.btn-darken {
 			margin-bottom: 50px !important;
-		}
-
-		
+		}		
 	}
+
 	// floating buttons
 	.floating-btn {
 		position: absolute;
 		z-index: 3;
 		bottom: 20px;
 		left: auto;
-		right: 40px;
+		right: 20px !important;
 		.v-btn--fab.v-size--large {
 			height: 60px;
 			width: 60px;

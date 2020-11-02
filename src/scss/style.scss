@@ -92,21 +92,24 @@ width: auto;
 	float: right;
 }
 
-.v-data-table.action-icon>.v-data-table__wrapper>table>thead>tr>td.v-data-table__mobile-row:last-of-type {
+//mobile
+.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td.v-data-table__mobile-row {
+	// horizontal line full width
 	width: auto;
-}
-.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td.v-data-table__mobile-row:last-of-type {
-	margin: 5px 0px !important;
-
-	.v-btn--icon.v-size--default {
-		height: 40px;
-		width: 40px;
-		i {
-			font-size: 30px !important;
-			padding: 5px !important;
-		}	
+	// btn ico
+	&:last-of-type {
+		margin: 5px 0px !important;
+	
+		// adjust mobile icon size
+		.v-btn--icon.v-size--default {
+			height: 40px;
+			width: 40px;
+			i {
+				font-size: 30px !important;
+				padding: 5px !important;
+			}	
+		}
 	}
-
 }
 
 //FORMS
