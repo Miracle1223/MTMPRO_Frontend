@@ -98,15 +98,15 @@
             />
           </div>
           <div v-else>Please select an item</div>
-          <div class="floating-btn">
-            <v-btn fab large color="white" @click="previousItem()">
-              <v-icon size="35">mdi-chevron-left</v-icon>
-            </v-btn>
-            <v-btn class="ml-8" fab large color="white" @click="nextItem()">
-              <v-icon size="35">mdi-chevron-right</v-icon>
-            </v-btn>
-          </div>
         </v-col>
+        <div class="floating-btn">
+          <v-btn fab large color="white" @click="previousItem()">
+            <v-icon size="35">mdi-chevron-left</v-icon>
+          </v-btn>
+          <v-btn class="ml-8" fab large color="white" @click="nextItem()">
+            <v-icon size="35">mdi-chevron-right</v-icon>
+          </v-btn>
+        </div>
       </v-row>
     </v-card>
     <!--
