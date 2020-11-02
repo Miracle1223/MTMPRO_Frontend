@@ -26,7 +26,7 @@
         </v-btn>
       </v-toolbar>
 
-      <v-container id="printMe" ref="capture">
+      <v-container ref="capture" id="printMe">
         <v-card outlined class="px-3 mb-3">
           <v-row>
             <!--Garment Name-->
@@ -348,7 +348,6 @@ export default {
     close() {
       this.dialog = false;
       this.edit = true;
-      document.getElementById("printable").innerHTML = "";
     },
     shakeCLI(val) {
       this.showCLI = false;
@@ -770,23 +769,21 @@ export default {
       this.$emit("done", payload);
     },
     print() {
-      document.getElementById("printable").innerHTML = "";
-      const printContent = this.$refs.capture.innerHTML;
-      document.getElementById("printable").innerHTML = printContent;
-      window.print("#printable");
+      // document.getElementById("printable").innerHTML = "";
+      // const printContent = this.$refs.capture.innerHTML;
+      // document.getElementById("printable").innerHTML = printContent;
+      // window.print("#printable");
+      window.print("printMe");
     }
   }
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formreview.scss"></style>
 <style lang="scss" scoped>
-.v-dialog--fullscreen {
-  overflow-y: auto !important;
-}
-.v-dialog > .v-card > .v-toolbar {
+.v-toolbar {
   position: sticky;
   top: 0;
-  z-index: 999;
+  z-index: 1;
 }
 .photo {
   border-radius: 5px;
@@ -794,38 +791,25 @@ export default {
   -webkit-print-color-adjust: exact !important;
   color-adjust: exact !important;
 }
+
 @media print {
+  .v-dialog__content::v-deep .v-dialog {
+    overflow-y: visible !important;
+  }
   .v-toolbar {
     display: none;
   }
   #printMe {
     background: #fff !important;
     zoom: 75%;
+    width: 100%;
   }
 }
 </style>
-<!--Print screen not scoped-->
+
 <style lang="scss">
-#printable {
-  display: none;
-}
 @media print {
-  #printable {
-    display: block;
-  }
-  .v-list-item div {
-    display: flex !important;
-    align-content: space-between !important;
-  }
-  .v-list-item__content {
-    display: flex;
-    width: 200px !important;
-  }
-  .v-toolbar {
-    display: none;
-  }
-  #screen {
-    display: none;
+  body {
   }
 }
 </style>
