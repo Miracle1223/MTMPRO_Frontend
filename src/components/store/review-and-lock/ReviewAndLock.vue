@@ -15,9 +15,8 @@
         </v-btn>
         <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
         <v-spacer></v-spacer>
-        <v-btn tile outlined @click="print" class="mr-3">Print</v-btn>
+        <v-btn outlined @click="print" class="mr-3">Print</v-btn>
         <v-btn
-          tile
           light
           color="white"
           v-if="garment.garmentStatus !== 'locked'"
