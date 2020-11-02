@@ -40,7 +40,7 @@
         <!--Garment Type-->
         <v-card-title class="font-weight-regular pt-5">
           <div>
-            <span v-if="garment.form.garmentType">
+            <span v-if="garment.form.garmentType" style="margin-left: -4px">
               {{ garment.form.garmentType.name }}
             </span>
             <span v-if="garment.form.compositeGarmentType">
