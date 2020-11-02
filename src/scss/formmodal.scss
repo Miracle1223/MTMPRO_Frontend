@@ -150,7 +150,7 @@
 
 	.container-left {
 		margin-top: 0px;
-		max-height: calc(60vh - 56px);
+		max-height: calc(65vh - 56px);
 		min-width: 100% !important;
 	
 		.stickyHeader {
@@ -184,7 +184,7 @@
 	}
 	
 	.container-right {
-		height: 40vh;
+		height: 35vh;
 		z-index: 2;
 		overflow-y: scroll;
 		position: fixed;
