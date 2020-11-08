@@ -161,13 +161,13 @@
                 : 'grey lighten-4'
             "
             @click="$refs.reviewAndLock.open()"
-            class="lock-button rounded-t-0 py-8 btn-lower"
+            class="lock-button rounded-t-0 py-8"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
               <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
               and finalize
             </span>
-            <span v-else class="btn-lower primary--text">
+            <span v-else class="primary--text">
               <!--<v-icon dark class="mr-2">mdi-file-document-outline</v-icon>-->
               View report
             </span>

@@ -27,6 +27,7 @@
           {{ managing ? "Done" : "Manage" }}</v-btn
         >
       </v-card-title>
+
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
         <v-list-item v-if="sortedFields.length === 0" disabled>
           <v-list-item-content>
