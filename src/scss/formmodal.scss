@@ -76,7 +76,7 @@
 		// font
 		span {
 			font-size: .97rem;
-			letter-spacing: .04rem;
+			letter-spacing: .02rem;
 			line-height: 1.2rem;
 			margin-bottom: 1px;
 			position: relative;
@@ -120,7 +120,7 @@
 	position: absolute;
 }
 
-@media only screen and (max-width: 1440px) {
+@media only screen and (max-width: 1536px) {
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
 		min-width: 100% !important;
