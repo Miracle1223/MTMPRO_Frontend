@@ -2,7 +2,7 @@
   <v-col col="6" class="pt-1">
     <v-card class="oh-hidden mh-100 h-100">
       <v-card-title class="py-3 secondary white--text">
-        Template Fields
+        Available Fields
         <v-spacer></v-spacer>
         <v-slide-x-reverse-transition>
           <v-btn
@@ -27,6 +27,15 @@
           {{ managing ? "Done" : "Manage" }}</v-btn
         >
       </v-card-title>
+      <!-- <v-toolbar color="white" class="elevation-0">
+          <v-text-field class="mt-6" 
+          outlined
+          dense
+          label="Search" 
+          prepend-inner-icon="search" 
+          v-model="search" 
+          clearable @click:clear="clearSearch"></v-text-field>
+          </v-toolbar> -->
 
       <v-list subheader class="w-100 mh-100 oh-auto h-100">
         <v-list-item v-if="sortedFields.length === 0" disabled>

@@ -138,8 +138,8 @@
                             :key="i"
                           >
                             <v-list-item-icon>
-                              <v-icon class="handle move" size="28"
-                                >mdi-drag</v-icon
+                              <v-icon class="handle move" size="24"
+                                >mdi-drag-horizontal-variant</v-icon
                               >
                             </v-list-item-icon>
                             <v-list-item-content>
