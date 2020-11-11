@@ -33,7 +33,7 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <!-- <v-row>
+          <v-row>
             <v-col>
               <v-file-input
                 ref="img"
@@ -42,7 +42,7 @@
                 v-model="form.image"
               ></v-file-input>
             </v-col>
-          </v-row> -->
+          </v-row>
           <v-row v-if="form.gType === 'composite'">
             <v-col cols="12" class="py-0">
               <v-select
@@ -157,7 +157,7 @@ export default {
         };
         var formData = new FormData();
         formData.append("name", vm.form.name);
-        // formData.append("image", vm.form.image);
+        formData.append("image", vm.form.image);
         var endpoint = "/garment-types";
         if (vm.form.gType === "composite") {
           if (vm.form.selected.length >= 2 && vm.form.selected.length <= 3) {
@@ -187,11 +187,8 @@ export default {
           vm.dialog = false;
           vm.$emit("gtCreated", resp.data);
         } catch (error) {
-          const { message } = error.response.data || { message: null };
           const obj = {
-            message: message
-              ? message
-              : `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
