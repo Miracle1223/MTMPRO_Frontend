@@ -6,28 +6,32 @@
                 "name": "Photo 1",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM"
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 1
             },
             {
                 "inputType": "IMAGE",
                 "name": "Photo 2",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM"
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 2
             },
             {
                 "inputType": "IMAGE",
                 "name": "Photo 3",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM"
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 3
             },
             {
                 "inputType": "IMAGE",
                 "name": "Photo 4",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM"
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 4
             }
         ],
         "manufacturer": {

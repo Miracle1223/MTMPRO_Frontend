@@ -329,51 +329,53 @@ export default {
     },
     async setGarForMeasurements() {
       if (this.garmentCards && this.garmentCards.length) {
-        const res = this.garmentCards.reduce((a, c, i, array) => {
-          if (c.form.garmentType) {
-            let te = a.findIndex(
-              el =>
-                el.form.manufacturer.name === c.form.manufacturer.name &&
-                el.form.garmentType.name === c.form.garmentType.name
-            );
-            if (te >= 0) {
-              return a;
+        const res = this.garmentCards
+          .filter(el => el.garmentStatus === "unlocked")
+          .reduce((a, c, i, array) => {
+            if (c.form.garmentType) {
+              let te = a.findIndex(
+                el =>
+                  el.form.manufacturer.name === c.form.manufacturer.name &&
+                  el.form.garmentType.name === c.form.garmentType.name
+              );
+              if (te >= 0) {
+                return a;
+              } else {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                obj.value = [name];
+                array[i].value = [name];
+                obj.name = c.form.garmentType.name;
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...c.form.garmentType };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...c.form.garmentType });
+                a.push(obj);
+                return a;
+              }
             } else {
-              let obj = {};
-              const { name } = c.form.manufacturer || {};
-              obj.value = [name];
-              array[i].value = [name];
-              obj.name = c.form.garmentType.name;
-              obj.form = {};
-              obj["form"]["garmentType"] = { ...c.form.garmentType };
-              obj["form"]["manufacturer"] = { ...c.form.manufacturer };
-              obj["form"]["id"] = c.form.id;
-              (obj.manufacturer = { ...c.form.manufacturer }),
-                (obj.garmentId = c.id),
-                (obj.garmentType = { ...c.form.garmentType });
-              a.push(obj);
+              c.form.compositeGarmentType.garmentTypeData.forEach(element => {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                obj.value = [name];
+                obj.name = element.name;
+                element.value = [name];
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...element };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...element });
+                a.push(obj);
+                return a;
+              });
               return a;
             }
-          } else {
-            c.form.compositeGarmentType.garmentTypeData.forEach(element => {
-              let obj = {};
-              const { name } = c.form.manufacturer || {};
-              obj.value = [name];
-              obj.name = element.name;
-              element.value = [name];
-              obj.form = {};
-              obj["form"]["garmentType"] = { ...element };
-              obj["form"]["manufacturer"] = { ...c.form.manufacturer };
-              obj["form"]["id"] = c.form.id;
-              (obj.manufacturer = { ...c.form.manufacturer }),
-                (obj.garmentId = c.id),
-                (obj.garmentType = { ...element });
-              a.push(obj);
-              return a;
-            });
-            return a;
-          }
-        }, []);
+          }, []);
         const finalres = res.reduce((a, c) => {
           let te = a.findIndex(
             el =>
@@ -521,6 +523,7 @@ export default {
         obj["inputType"] = formEl.inputType;
         obj["type"] = formEl.bookendType;
         obj["value"] = formEl.selected.toString();
+        obj["sortOrder"] = formEl.sortOrder;
       }
       if (
         typeOF == "object" &&
@@ -534,6 +537,7 @@ export default {
         obj["type"] = formEl.bookendType;
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+        obj["sortOrder"] = formEl.sortOrder;
       }
       if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
         obj["fieldId"] = null;
@@ -541,6 +545,7 @@ export default {
         obj["inputType"] = formEl.inputType;
         obj["type"] = formEl.bookendType;
         obj["value"] = formEl.selected.toString();
+        obj["sortOrder"] = formEl.sortOrder;
       }
       if (Object.keys(obj).length) {
         const pair = {
@@ -623,6 +628,7 @@ export default {
             obj["inputType"] = formEl.inputType;
             obj["type"] = formEl.bookendType;
             obj["value"] = formEl.selected.toString();
+            obj["sortOrder"] = formEl.sortOrder;
           }
           if (
             typeOF == "object" &&
@@ -636,6 +642,7 @@ export default {
             obj["type"] = formEl.bookendType;
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+            obj["sortOrder"] = formEl.sortOrder;
           }
           if (
             typeOF == "number" &&
@@ -647,6 +654,7 @@ export default {
             obj["inputType"] = formEl.inputType;
             obj["type"] = formEl.bookendType;
             obj["value"] = formEl.selected.toString();
+            obj["sortOrder"] = formEl.sortOrder;
           }
           if (Object.keys(obj).length) {
             const pair = {

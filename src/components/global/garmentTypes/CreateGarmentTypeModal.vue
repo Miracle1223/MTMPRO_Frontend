@@ -187,8 +187,11 @@ export default {
           vm.dialog = false;
           vm.$emit("gtCreated", resp.data);
         } catch (error) {
+          const { message } = error.response.data || { message: null };
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: message
+              ? message
+              : `${error.response.status}: ${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
