@@ -641,7 +641,10 @@ export default {
       if (this.garment && Object.keys(this.garment).length) {
         this.backBookendMeasurements = [];
         let childFields_MBB = [];
-        if (this.garment.availableMMBookend) {
+        if (
+          this.garment.availableMMBookend &&
+          this.garment.garmentStatus !== "locked"
+        ) {
           this.garment.availableMMBookend.map(el => {
             if (el.field.type === "BOOKEND_MEASUREMENT_BOTTOM") {
               el["field"]["selectedItem"] = el.gtfs.value;
@@ -649,7 +652,10 @@ export default {
             }
           });
         }
-        if (this.garment.form.compositeGarmentType) {
+        if (
+          this.garment.form.compositeGarmentType &&
+          this.garment.garmentStatus !== "locked"
+        ) {
           let { garmentTypeData } = this.garment.form.compositeGarmentType;
           if (
             garmentTypeData[0].availableMMBookend &&
@@ -662,6 +668,15 @@ export default {
               }
             });
           }
+        }
+        if (this.garment.garmentStatus == "locked") {
+          //for locked reports
+          this.garment.lockedMeasurmentGtFs.map(el => {
+            if (el.field.type === "BOOKEND_MEASUREMENT_BOTTOM") {
+              el["field"]["selectedItem"] = el.gtfs.value;
+              childFields_MBB.push(el.field);
+            }
+          });
         }
         this.backBookendMeasurements = childFields_MBB;
       }
@@ -777,17 +792,21 @@ export default {
             );
           }
           obj["id"] = foundId ? foundId.id : foundId2 ? foundId2.gtfs.id : "";
-          obj["value"] = el.selectedItem;
+          obj["value"] = el.selectedItem ? el.selectedItem : "";
           obj["fieldId"] = foundId
             ? foundId.field.id
             : foundId2
             ? foundId2.field.id
+            : el.type === "MEASUREMENT"
+            ? el.id
             : null;
           obj["fieldtype"] = foundId
             ? foundId.field.type
             : foundId2
             ? foundId2.field.type
-            : "";
+            : el.type === "MEASUREMENT"
+            ? "MEASUREMENT"
+            : null;
           obj["garmentTypeId"] = this.garment.form.garmentType.id;
           data.push(obj);
         });
@@ -817,17 +836,21 @@ export default {
               );
             }
             obj["id"] = foundId ? foundId.id : foundId2 ? foundId2.gtfs.id : "";
-            obj["value"] = el.selectedItem;
+            obj["value"] = el.selectedItem ? el.selectedItem : "";
             obj["fieldId"] = foundId
               ? foundId.field.id
               : foundId2
               ? foundId2.field.id
+              : el.type === "MEASUREMENT"
+              ? el.id
               : null;
             obj["fieldtype"] = foundId
               ? foundId.field.type
               : foundId2
               ? foundId2.field.type
-              : "";
+              : el.type === "MEASUREMENT"
+              ? "MEASUREMENT"
+              : null;
             obj["garmentTypeId"] = element.id;
             data.push(obj);
           });

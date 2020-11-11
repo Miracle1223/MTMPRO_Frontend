@@ -6,27 +6,30 @@
                 "name": "Height",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_TOP"
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 1
             },
             {
                 "inputType": "NUMERIC",
                 "name": "Weight",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_TOP"
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 2
             },
             {
                 "inputType": "NUMERIC",
                 "name": "Shoe Size",
                 "options": [],
                 "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_TOP"
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 3
             }
         ],
         "manufacturer": {
             "name": ""
         },
         "name": "basic info",
-        "bookendType": "BOOKEND_MEASUREMENT_TOP"     
+        "bookendType": "BOOKEND_MEASUREMENT_TOP"
     }
 ]
