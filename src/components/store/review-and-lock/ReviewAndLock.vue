@@ -187,10 +187,8 @@
           <v-row>
             <v-col class="px-5">
               <div style="page-break-after:always"></div>
-              <div
-                class="pl-4 pt-2 form-subheading"
-                v-if="backBookendDesign && backBookendDesign.length"
-              >
+              <div class="pl-4 pt-2 form-subheading">
+                <!-- v-if="backBookendDesign && backBookendDesign.length" -->
                 Photos
               </div>
               <v-list>
@@ -540,7 +538,7 @@ export default {
           if (foundM && foundM.field.inputType === "SINGLE_SELECT") {
             const isInteger = !isNaN(foundM.gtfs.value);
             const unmuted = foundM.gtfs.value;
-            if (isInteger) {
+            if (isInteger && foundM.gtfs.value !== "") {
               found["value"] =
                 foundM.field.options[parseInt(foundM.gtfs.value)].value;
               el["selected"] = parseInt(unmuted);
@@ -724,7 +722,8 @@ export default {
               });
           }
         }
-        this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
+        // this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
+        this.backBookendDesign = childFields_MBB;
       }
     },
     imgSrc(item) {

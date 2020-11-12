@@ -59,6 +59,7 @@ import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasur
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { mapActions, mapGetters } from "vuex";
+import { isNotNullish } from "@/utils/utils.js";
 import mixin from "@/utils/mixin";
 export default {
   name: "customerMeasurementsListTable",
@@ -302,6 +303,9 @@ export default {
           if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
+          } else if (typeOF !== "number" && !formEl.bookendType) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = "";
           }
           if (
             typeOF == "object" &&
@@ -312,6 +316,13 @@ export default {
             obj["fieldId"] = formEl.id;
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          } else if (
+            typeOF == "object" &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = "";
           }
           if (
             typeOF == "number" &&
@@ -320,6 +331,9 @@ export default {
           ) {
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
+          } else if (typeOF == "number" && !formEl.bookendType) {
+            obj["fieldId"] = formEl.id;
+            obj["value"] = "";
           }
           if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
             obj["fieldId"] = null;
@@ -328,6 +342,13 @@ export default {
             obj["type"] = formEl.bookendType;
             obj["value"] = formEl.selected.toString();
             obj["sortOrder"] = formEl.sortOrder;
+          } else if (typeOF !== "number" && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = "";
+            obj["sortOrder"] = formEl.sortOrder;
           }
           if (
             typeOF == "object" &&
@@ -342,6 +363,17 @@ export default {
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
             obj["sortOrder"] = formEl.sortOrder;
+          } else if (
+            typeOF == "object" &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = "";
+            obj["sortOrder"] = formEl.sortOrder;
           }
           if (
             typeOF == "number" &&
@@ -353,6 +385,13 @@ export default {
             obj["inputType"] = formEl.inputType;
             obj["type"] = formEl.bookendType;
             obj["value"] = formEl.selected.toString();
+            obj["sortOrder"] = formEl.sortOrder;
+          } else if (typeOF == "number" && formEl.bookendType) {
+            obj["fieldId"] = null;
+            obj["fieldName"] = formEl.name;
+            obj["inputType"] = formEl.inputType;
+            obj["type"] = formEl.bookendType;
+            obj["value"] = "";
             obj["sortOrder"] = formEl.sortOrder;
           }
           if (Object.keys(obj).length) {
