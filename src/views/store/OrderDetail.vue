@@ -496,7 +496,7 @@ export default {
       const itemEl = item.res;
       vm.linearLoading++;
       let payload = [];
-      const garmentTypeId = itemEl.id;
+      const garmentTypeId = itemEl.garmentId;
       const manufactureId = itemEl.manufacturer ? itemEl.manufacturer.id : null;
       const customerId = this.ongoingCustomer.id;
       const typeOF = typeof formEl.selected;
@@ -504,6 +504,9 @@ export default {
       if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
+      } else if (typeOF !== "number" && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = "";
       }
       if (
         typeOF == "object" &&
@@ -514,10 +517,20 @@ export default {
         obj["fieldId"] = formEl.id;
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+      } else if (
+        typeOF == "object" &&
+        formEl.inputType === "IMAGE" &&
+        !formEl.bookendType
+      ) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = "";
       }
       if (typeOF == "number" && formEl.selected >= 0 && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
+      } else if (typeOF == "number" && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = "";
       }
       if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
         obj["fieldId"] = null;
@@ -525,6 +538,13 @@ export default {
         obj["inputType"] = formEl.inputType;
         obj["type"] = formEl.bookendType;
         obj["value"] = formEl.selected.toString();
+        obj["sortOrder"] = formEl.sortOrder;
+      } else if (typeOF !== "number" && formEl.bookendType) {
+        obj["fieldId"] = null;
+        obj["fieldName"] = formEl.name;
+        obj["inputType"] = formEl.inputType;
+        obj["type"] = formEl.bookendType;
+        obj["value"] = "";
         obj["sortOrder"] = formEl.sortOrder;
       }
       if (
@@ -540,6 +560,17 @@ export default {
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
         obj["sortOrder"] = formEl.sortOrder;
+      } else if (
+        typeOF == "object" &&
+        formEl.inputType === "IMAGE" &&
+        formEl.bookendType
+      ) {
+        obj["fieldId"] = null;
+        obj["fieldName"] = formEl.name;
+        obj["inputType"] = formEl.inputType;
+        obj["type"] = formEl.bookendType;
+        obj["value"] = "";
+        obj["sortOrder"] = formEl.sortOrder;
       }
       if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
         obj["fieldId"] = null;
@@ -547,6 +578,13 @@ export default {
         obj["inputType"] = formEl.inputType;
         obj["type"] = formEl.bookendType;
         obj["value"] = formEl.selected.toString();
+        obj["sortOrder"] = formEl.sortOrder;
+      } else if (typeOF == "number" && formEl.bookendType) {
+        obj["fieldId"] = null;
+        obj["fieldName"] = formEl.name;
+        obj["inputType"] = formEl.inputType;
+        obj["type"] = formEl.bookendType;
+        obj["value"] = "";
         obj["sortOrder"] = formEl.sortOrder;
       }
       if (Object.keys(obj).length) {
