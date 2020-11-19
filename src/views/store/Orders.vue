@@ -18,14 +18,13 @@
       </v-row>
       <v-card-text>
         <v-data-table
-          dense
           :headers="headers"
           :items="items"
           :items-per-page="10"
           :search="search"
           sort-by="created"
           :sort-desc="true"
-          class="elevation-0 actionable"
+          class="elevation-0 action-icon"
           no-data-text="No Data"
         >
           <!-- <template v-slot:item.orderCreated="{ item }">
@@ -43,7 +42,7 @@
               icon
               class="float-right"
             >
-              <v-icon>mdi-folder</v-icon>
+              <v-icon size="25">mdi-folder-open</v-icon>
             </v-btn>
           </template>
         </v-data-table>

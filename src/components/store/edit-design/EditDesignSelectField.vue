@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3">
     <v-card outlined flat>
       <v-list flat class="py-0">
         <v-list-item-group v-model="settings" :multiple="false">
@@ -22,7 +22,7 @@
     </v-card>
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(settings = null), update()"
       >Clear Field</v-btn
@@ -82,6 +82,7 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   content: "\F133";

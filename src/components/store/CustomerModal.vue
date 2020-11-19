@@ -414,7 +414,9 @@ export default {
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
     min-width: 100% !important;
-    border-radius: 0px;
+    .v-sheet.v-card {
+      border-radius: 0px !important;
+    }
   }
 }
 </style>

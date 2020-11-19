@@ -212,7 +212,7 @@ export default {
           options
         );
         const obj = {
-          message: "Default form updated!",
+          message: "Form updated",
           color: "success"
         };
 

@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3">
     <v-card class="py-1 px-5" flat outlined>
       <v-checkbox
         v-model="switchToggle"
@@ -9,7 +9,7 @@
     </v-card>
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(switchToggle = false), update()"
       >Clear Field</v-btn
@@ -57,4 +57,5 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="css"></style>

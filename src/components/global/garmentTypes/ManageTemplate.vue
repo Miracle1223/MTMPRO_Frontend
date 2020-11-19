@@ -5,43 +5,52 @@
     :steps="steps"
     @save="save"
   >
-    <v-overlay absolute="" :value="!isReady" color="white">
+    <v-overlay absolute="" :value="!isReady" color="grey lighten-4">
       <v-progress-circular
         indeterminate
-        size="64"
         color="primary"
+        size="60"
+        width="2"
       ></v-progress-circular>
     </v-overlay>
-    <template v-if="slotProps.currentStep === 0 && isReady">
-      <manage-fields-card
-        :fields.sync="measurementFields"
-        :newFieldObject="newMsmntFieldObject"
-        @fieldToggled="toggleField"
-        @deletefield="dfMeasurement"
-        :showManage="true"
-        ref="mfcMeasurement"
-      ></manage-fields-card>
 
-      <selected-fields-card
-        :fields="activeMeasurementFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </template>
-    <template v-if="slotProps.currentStep === 1 && isReady">
-      <manage-fields-card
-        :fields.sync="designOptionFields"
-        :newFieldObject="newDesignFieldObject"
-        @fieldToggled="toggleField"
-        @deletefield="dfDesign"
-        :showManage="true"
-        ref="mfcDesign"
-      ></manage-fields-card>
+    <!--step 0-->
+    <v-scroll-x-reverse-transition hide-on-leave>
+      <v-row class="px-3" v-if="slotProps.currentStep === 0 && isReady">
+        <manage-fields-card
+          :fields.sync="measurementFields"
+          :newFieldObject="newMsmntFieldObject"
+          @fieldToggled="toggleField"
+          @deletefield="dfMeasurement"
+          :showManage="true"
+          ref="mfcMeasurement"
+        ></manage-fields-card>
 
-      <selected-fields-card
-        :fields="activeDesignOptionFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </template>
+        <selected-fields-card
+          :fields="activeMeasurementFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </v-row>
+    </v-scroll-x-reverse-transition>
+
+    <!--step 1-->
+    <v-scroll-x-reverse-transition hide-on-leave>
+      <v-row class="px-3" v-if="slotProps.currentStep === 1 && isReady">
+        <manage-fields-card
+          :fields.sync="designOptionFields"
+          :newFieldObject="newDesignFieldObject"
+          @fieldToggled="toggleField"
+          @deletefield="dfDesign"
+          :showManage="true"
+          ref="mfcDesign"
+        ></manage-fields-card>
+
+        <selected-fields-card
+          :fields="activeDesignOptionFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </v-row>
+    </v-scroll-x-reverse-transition>
   </stepper-modal>
 </template>
 
@@ -68,7 +77,7 @@ export default {
           name: "Measurements"
         },
         {
-          name: "Design"
+          name: "Details"
         }
       ],
       measurementFields: null,
@@ -243,7 +252,7 @@ export default {
           options
         );
         const obj = {
-          message: "Default form updated!",
+          message: "Form updated",
           color: "success"
         };
 
@@ -280,7 +289,7 @@ export default {
       try {
         const res = await vm.$http.delete("/field/" + id);
         const obj = {
-          message: "Field deleted!",
+          message: "Field deleted",
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -298,4 +307,12 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.scroll-fade-enter-active {
+  transition: all 2s ease;
+  animation-delay: 2s;
+}
+.scroll-fade-leave-active {
+  transition: all 2s ease;
+}
+</style>

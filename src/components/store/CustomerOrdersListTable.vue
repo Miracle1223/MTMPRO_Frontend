@@ -6,7 +6,6 @@
         <v-spacer />
         <v-btn
           large
-          tile
           :loading="isloadingCO"
           color="secondary"
           id="add-orders-button"
@@ -19,6 +18,7 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
+          class="action-icon"
           outlined
           :headers="headers"
           :items="items"
@@ -40,7 +40,7 @@
           </template> -->
           <template v-slot:item.action="{ item }">
             <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
-              <v-icon>mdi-folder</v-icon>
+              <v-icon size="25">mdi-folder-open</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -69,8 +69,8 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "Sales Rep", value: "createdBy" },
         { text: "Garments", value: "garments" },
+        { text: "Sales Rep", value: "createdBy" },
         { text: "", value: "action", sortable: false }
       ],
       isloadingCO: false

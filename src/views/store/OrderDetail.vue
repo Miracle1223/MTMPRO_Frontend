@@ -60,7 +60,6 @@
                 @click="hideManf = !hideManf"
               ></v-switch>
               <v-btn
-                tile
                 dark
                 large
                 class="secondary align-self-end above responsive-button button-spacer"
@@ -70,7 +69,6 @@
                 Add Garments
               </v-btn>
               <v-btn
-                tile
                 large
                 outlined
                 class="secondary--text align-self-end responsive-button"
@@ -770,7 +768,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Nothing was saved, Form fields were empty!",
+          message: "Form was empty. No information saved.",
           color: "info"
         };
         vm.$root.openSnackbar(obj);

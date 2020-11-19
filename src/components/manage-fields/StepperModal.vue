@@ -8,28 +8,31 @@
       :activator="activator"
       max-width="1185"
     >
-      <v-card class="mh-100 oh-hidden">
-        <!-- Top -->
-        <stepper-modal-top
-          :steps="steps"
-          :currentStep="currentStep"
-        ></stepper-modal-top>
-        <!-- Center -->
-        <v-card-text class="pb-0"
-          ><v-row class="h-100">
-            <slot name="modal-content" :currentStep="currentStep">
-            </slot> </v-row
-        ></v-card-text>
+      <v-card class="mh-100 oh-hidden grey lighten-4">
+        <div class="scrollable h-100">
+          <!-- Top -->
+          <stepper-modal-top
+            :steps="steps"
+            :currentStep="currentStep"
+          ></stepper-modal-top>
+          <!-- Center -->
+          <v-card-text class="pb-0 px-6"
+            ><v-row class="h-100">
+              <slot name="modal-content" :currentStep="currentStep">
+              </slot> </v-row
+          ></v-card-text>
+        </div>
         <!-- Bottom -->
-        <div>
-          <v-row class="px-3 mt-n1 mb-1">
+        <div class="grey lighten-3 stepper-actions">
+          <v-row class="px-3 mt-0 mb-0">
             <v-col col="4"
               ><v-btn
+                text
                 class="ml-3"
-                color="primary"
+                color="secondary"
                 :disabled="currentStep !== 1"
                 @click="currentStep -= 1"
-                ><v-icon size="22" dark class="mr-2 ml-n1"
+                ><v-icon size="22" dark class="mr-1 ml-n2"
                   >mdi-chevron-left</v-icon
                 >Previous</v-btn
               ></v-col
@@ -38,14 +41,14 @@
               ><v-btn text @click="close">Cancel</v-btn></v-col
             >
             <v-col col="4" class="text-right">
-              <v-btn class="mr-3" color="primary" @click="forwardClick">
+              <v-btn class="mr-3" color="secondary" @click="forwardClick">
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"
                 }}
                 <v-icon
                   size="22"
                   dark
-                  class="ml-2 mr-n1"
+                  class="ml-1 mr-n2"
                   v-if="currentStep !== 1"
                   >mdi-chevron-right</v-icon
                 >
@@ -71,7 +74,7 @@ export default {
       type: String
     },
     finalButtonText: {
-      default: "save",
+      default: "Save all",
       type: String
     },
     steps: Array
@@ -108,21 +111,25 @@ export default {
 };
 </script>
 
-<style lang="scss">
-.stepper-modal {
+<style lang="scss" scoped>
+.stepper-actions {
+  z-index: 999;
+}
+.scrollable {
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+.v-dialog__content::v-deep .v-dialog {
   height: 100%;
 }
-.center-container {
-  position: relative;
-  display: flex;
-  flex-grow: 1;
-  .opt-col {
-    width: 40%;
+@media only screen and (max-width: 1260px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh;
+    min-width: 100%;
+    border-radius: 0px;
+    > .v-card {
+      border-radius: 0px;
+    }
   }
-}
-
-.ghost {
-  opacity: 0.5;
-  background: #eff8ff;
 }
 </style>

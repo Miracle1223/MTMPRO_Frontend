@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3">
     <v-card flat outlined>
       <v-list flat class="py-0">
         <v-list-item-group v-model="settings" :multiple="true">
@@ -23,7 +23,7 @@
     </v-card>
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(settings = []), update()"
       >Clear Field</v-btn
@@ -83,4 +83,5 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped></style>

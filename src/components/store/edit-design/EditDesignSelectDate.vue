@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3">
     <v-card class="pa-5" flat outlined>
       <v-menu
         ref="menu"
@@ -15,7 +15,7 @@
             autofocus
             v-model="date"
             prepend-icon="event"
-            color="blue darken-4"
+            color="primary"
             readonly
             v-bind="attrs"
             v-on="on"
@@ -23,7 +23,7 @@
         </template>
         <v-date-picker
           v-model="date"
-          color="blue darken-4"
+          color="primary"
           :min="new Date().toISOString().substr(0, 10)"
           no-title
           scrollable
@@ -36,7 +36,7 @@
     </v-card>
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(date = null), update()"
       >Clear Field</v-btn
@@ -90,4 +90,5 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="css"></style>

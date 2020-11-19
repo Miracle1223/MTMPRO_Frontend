@@ -422,7 +422,8 @@ export default Vue.extend({
 }
 .primary-menu::v-deep .v-btn__content {
   text-transform: none;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
+  letter-spacing: 0.05rem;
   font-weight: 300;
 }
 

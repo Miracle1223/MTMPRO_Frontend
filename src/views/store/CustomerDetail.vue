@@ -63,7 +63,6 @@
             <v-card-title class="pb-1">
               <v-spacer />
               <v-btn
-                tile
                 color="secondary"
                 @click="$refs.customerModal.open(customer)"
                 large
@@ -428,7 +427,7 @@ export default {
   display: none !important;
 }
 .v-tab.tab-format {
-  letter-spacing: 0.04rem;
+  letter-spacing: 0.025rem;
   font-size: 1rem;
   text-transform: none;
   font-weight: 400;

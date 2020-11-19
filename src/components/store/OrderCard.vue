@@ -40,7 +40,7 @@
         <!--Garment Type-->
         <v-card-title class="font-weight-regular pt-5">
           <div>
-            <span v-if="garment.form.garmentType">
+            <span v-if="garment.form.garmentType" style="margin-left: -4px">
               {{ garment.form.garmentType.name }}
             </span>
             <span v-if="garment.form.compositeGarmentType">
@@ -161,13 +161,13 @@
                 : 'grey lighten-4'
             "
             @click="$refs.reviewAndLock.open()"
-            class="lock-button rounded-t-0 py-8 btn-lower"
+            class="lock-button rounded-t-0 py-8"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
               <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
               and finalize
             </span>
-            <span v-else class="btn-lower primary--text">
+            <span v-else class="primary--text">
               <!--<v-icon dark class="mr-2">mdi-file-document-outline</v-icon>-->
               View report
             </span>
@@ -470,7 +470,7 @@ export default {
       try {
         const resp = await vm.$http.post("garment/lock", payload);
         const obj = {
-          message: "Update success",
+          message: "Garment locked",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -560,7 +560,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Fields were empty. No information saved.",
+          message: "Form was empty. No information saved.",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -838,7 +838,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Fields were empty. No information saved.",
+          message: "Form was empty. No information saved.",
           color: "info"
         };
         vm.$root.openSnackbar(obj);

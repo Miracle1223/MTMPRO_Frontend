@@ -1,13 +1,14 @@
 <template>
-  <v-col class="px-5">
+  <v-col class="px-6 mt-3">
     <tiptap-vuetify
+      placeholder="Add notes..."
       class="tip-tap-editor-text-area"
       v-model="textarea"
       :extensions="extensions"
-    />
+    /><!-- :class="[ focusArea ? 'tiptap-focus' : 'tiptap-unfocus' ]" -->
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(textarea = ''), update()"
       >Clear Field</v-btn
@@ -19,9 +20,9 @@
 import {
   TiptapVuetify,
   Bold,
-  BulletList,
   ListItem,
-  HorizontalRule,
+  BulletList,
+  OrderedList,
   History
 } from "tiptap-vuetify";
 import mixin from "@/utils/mixin";
@@ -44,7 +45,7 @@ export default {
   data() {
     return {
       textarea: "",
-      extensions: [Bold, ListItem, BulletList, HorizontalRule, History],
+      extensions: [Bold, ListItem, BulletList, OrderedList, History],
       initialVal: null
     };
   },
@@ -72,11 +73,23 @@ export default {
 };
 </script>
 
-<style lang="css">
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="css" scoped>
 .tip-tap-editor-text-area .tiptap-vuetify-editor__content {
   min-height: 200px;
   max-height: 300px;
   max-width: 400px;
+}
+.ProseMirror {
+  min-height: 150px;
+}
+.tiptap-focus {
+  border: 2px solid;
+  border-color: var(--v-primary-base);
+  border-radius: 5px;
+}
+.tiptap-unfocus {
+  border-color: transparent;
 }
 @media screen and (max-width: 700px) {
   .tip-tap-editor-text-area .tiptap-vuetify-editor__content {
