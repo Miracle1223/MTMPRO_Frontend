@@ -95,6 +95,8 @@
               :item="selectedChildElement"
               @update="updateItem"
               @beforeExit="saveIndividual"
+              @focus="istaf = true"
+              @blur="istaf = false"
             />
           </div>
           <div v-else>Please select an item</div>
@@ -158,7 +160,8 @@ export default {
       handleDoneLoading: false,
       showComponent: true,
       tcounter: 0,
-      linearLoading: 0
+      linearLoading: 0,
+      istaf: false
     };
   },
   watch: {
@@ -189,17 +192,11 @@ export default {
   created() {
     window.addEventListener("keyup", event => {
       const vm = this;
-      if (event.keyCode === 40 && vm.isComponent !== "EditDesignTextArea") {
+      if (event.keyCode === 40 && !vm.istaf) {
         vm.nextItem();
-      } else if (
-        event.keyCode === 13 &&
-        vm.isComponent !== "EditDesignTextArea"
-      ) {
+      } else if (event.keyCode === 13 && !vm.istaf) {
         vm.nextItem();
-      } else if (
-        event.keyCode === 38 &&
-        vm.isComponent !== "EditDesignTextArea"
-      ) {
+      } else if (event.keyCode === 38 && !vm.istaf) {
         vm.previousItem();
       }
     });
@@ -209,6 +206,7 @@ export default {
   },
   beforeDestroy() {
     this.resetDocScroll();
+    window.removeEventListener("keyup", null);
   },
   computed: {
     childFields() {

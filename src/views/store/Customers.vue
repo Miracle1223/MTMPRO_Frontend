@@ -98,6 +98,14 @@ export default {
     try {
       const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
       vm.customers = resp.data;
+      localStorage.setItem("storeName", resp.data[0].store.name);
+      window.dispatchEvent(
+        new CustomEvent("storeName-ls", {
+          detail: {
+            storage: localStorage.getItem("storeName")
+          }
+        })
+      );
       vm.setLoading(false);
     } catch (error) {
       const obj = {

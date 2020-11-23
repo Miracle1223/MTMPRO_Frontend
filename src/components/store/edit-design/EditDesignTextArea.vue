@@ -5,7 +5,10 @@
       class="tip-tap-editor-text-area"
       v-model="textarea"
       :extensions="extensions"
-    /><!-- :class="[ focusArea ? 'tiptap-focus' : 'tiptap-unfocus' ]" -->
+      @focus="(isFocused = true), $emit('focus')"
+      @blur="(isFocused = false), $emit('blur')"
+      :class="{ 'tiptap-focus': isFocused }"
+    />
     <v-btn
       v-if="showclear"
       class="float-right mt-4 btn-darken"
@@ -46,7 +49,8 @@ export default {
     return {
       textarea: "",
       extensions: [Bold, ListItem, BulletList, OrderedList, History],
-      initialVal: null
+      initialVal: null,
+      isFocused: false
     };
   },
   mounted() {

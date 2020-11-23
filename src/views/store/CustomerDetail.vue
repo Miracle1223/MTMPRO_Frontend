@@ -21,7 +21,7 @@
               at {{ customer.company }}</span
             >
             <span v-if="customer.dob" class="d-block">
-              {{ customer.dob | filteredDate }}
+              {{ customer.dob }}
             </span>
           </div>
         </div>

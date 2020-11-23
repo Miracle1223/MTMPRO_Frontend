@@ -24,6 +24,20 @@ export default {
         if (a[i] !== b[i]) return false;
       }
       return true;
+    },
+    setStoreNameGlobalAdmin(item) {
+      if (item && item.length) {
+        const storeId = this.$auth.user["https://api.mtmpro.com/storeId"];
+        const store = item.find(el => el.id === storeId);
+        localStorage.setItem("storeName", store.name);
+        window.dispatchEvent(
+          new CustomEvent("storeName-ls", {
+            detail: {
+              storage: localStorage.getItem("storeName")
+            }
+          })
+        );
+      }
     }
   },
   beforeDestroy() {

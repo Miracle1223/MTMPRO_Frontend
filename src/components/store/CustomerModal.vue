@@ -68,7 +68,11 @@
                       v-on="on"
                     ></v-text-field>
                   </template>
-                  <v-date-picker v-model="form.dob" no-title scrollable>
+                  <v-date-picker
+                    v-model="defaultFormatDate"
+                    no-title
+                    scrollable
+                  >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="dobmenu = false"
                       >Cancel</v-btn
@@ -192,12 +196,11 @@
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
-                <v-select
+                <v-text-field
                   filled
-                  :items="states"
                   label="State"
                   v-model="form.state"
-                ></v-select>
+                ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-text-field
@@ -238,7 +241,7 @@
 <script>
 import { mapGetters } from "vuex";
 import ModalButtons from "@/components/utility/ModalButtons.vue";
-import { formInputRules, stateAbbrs, filters } from "../../utils/utils";
+import { formInputRules, filters } from "../../utils/utils";
 import {
   TiptapVuetify,
   Heading,
@@ -289,7 +292,6 @@ export default {
   },
   data: () => ({
     rules: formInputRules,
-    states: stateAbbrs,
     editing: false,
     valid: true,
     form: Object.assign({}, defaultForm),
@@ -315,10 +317,16 @@ export default {
       HorizontalRule,
       HardBreak
     ],
-    dobmenu: false
+    dobmenu: false,
+    defaultFormatDate: ""
   }),
   computed: {
     ...mapGetters(["storeId"])
+  },
+  watch: {
+    defaultFormatDate(value) {
+      this.form.dob = this.formatDate(value);
+    }
   },
   methods: {
     open(cust = null) {
@@ -393,6 +401,11 @@ export default {
       if (!val) {
         this.form[item] = null;
       }
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };

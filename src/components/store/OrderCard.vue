@@ -9,7 +9,7 @@
           class="handle"
         >
           <span v-if="garment.priority === 'rush'" class="rush-tag"
-            >RUSH {{ garment.expected_by | filteredDate }}</span
+            >RUSH {{ garment.expected_by }}</span
           >
         </v-img>
         <div style="position:absolute; right:12px; margin-top: 19px;">

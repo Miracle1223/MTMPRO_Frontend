@@ -22,7 +22,7 @@
           ></v-text-field>
         </template>
         <v-date-picker
-          v-model="date"
+          v-model="defaultFormatDate"
           color="primary"
           :min="new Date().toISOString().substr(0, 10)"
           no-title
@@ -61,7 +61,8 @@ export default {
   },
   data() {
     return {
-      date: new Date().toISOString().substr(0, 10),
+      date: null,
+      defaultFormatDate: null,
       menu: false,
       initialVal: null
     };
@@ -70,7 +71,8 @@ export default {
     this.setDefault();
   },
   watch: {
-    date() {
+    defaultFormatDate(value) {
+      this.date = this.formatDate(value);
       this.update();
     }
   },
@@ -85,6 +87,11 @@ export default {
         this.date = this.item.selected;
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };

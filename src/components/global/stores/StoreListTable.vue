@@ -55,7 +55,9 @@
 <script lang="ts">
 import CreateStoreModal from "./CreateStoreModal.vue";
 import { mapActions } from "vuex";
+import mixin from "@/utils/mixin";
 export default {
+  mixins: [mixin],
   components: {
     CreateStoreModal
   },
@@ -77,6 +79,7 @@ export default {
     try {
       const resp = await vm.$http.get("/stores");
       vm.stores = resp.data;
+      vm.setStoreNameGlobalAdmin(resp.data);
     } catch (error) {
       const obj = {
         message: `${error.response.status}: ${error.response.statusText}`,

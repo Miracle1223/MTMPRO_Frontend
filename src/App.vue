@@ -111,7 +111,7 @@
             </v-btn>
 
             <div class="store-name">
-              store.name
+              {{ storeName }}
             </div>
 
             <!-- <v-img
@@ -330,10 +330,16 @@ export default Vue.extend({
         icon: "mdi-file-document-edit-outline"
       }
     ],
-    drawer: false
+    drawer: false,
+    storeName: localStorage.getItem("storeName") || ""
   }),
   created() {
     this.resetSnackbar();
+  },
+  mounted() {
+    window.addEventListener("storeName-ls", event => {
+      this.storeName = event["detail"].storage;
+    });
   },
   methods: {
     login() {
@@ -345,6 +351,7 @@ export default Vue.extend({
         returnTo: window.location.origin
       });
       localStorage.removeItem("storeIdLocal");
+      localStorage.removeItem("storeName");
     },
     openSnackbar(obj) {
       const vm = this;
