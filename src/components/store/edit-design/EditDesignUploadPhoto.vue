@@ -5,11 +5,28 @@
       <img :src="url" class="uploaded-img" />
     </div>
     <div v-if="showWebcam">
-      <web-cam @download="webcamImage" ref="webCamera" />
+      <web-cam
+        @download="webcamImage"
+        :device-id="deviceId"
+        @cameras="onCameras"
+        @camera-change="onCameraChange"
+        ref="webCamera"
+      />
     </div>
-
     <v-row>
-      <v-col md="6" sm="12">
+      <v-col cols="12" class="pb-0" v-if="showWebcam">
+        <v-select
+          :items="devices"
+          item-text="label"
+          item-value="deviceId"
+          label="Select Camera"
+          v-model="camera"
+          outlined
+          dense
+        >
+        </v-select>
+      </v-col>
+      <v-col md="6" sm="12" class="pt-0">
         <!--Take Photo-->
         <v-btn
           block
@@ -36,7 +53,7 @@
         </v-btn>
       </v-col>
 
-      <v-col md="6" sm="12">
+      <v-col md="6" sm="12" class="pt-0">
         <!--Upload Image-->
         <v-btn
           block
@@ -100,7 +117,10 @@ export default {
       imageFile: "",
       url: "",
       showWebcam: false,
-      initialVal: null
+      initialVal: null,
+      camera: null,
+      deviceId: null,
+      devices: []
     };
   },
   mounted() {
@@ -109,9 +129,27 @@ export default {
   watch: {
     imageFile() {
       this.update();
+    },
+    camera(id) {
+      this.deviceId = id;
+    },
+    devices() {
+      // Once we have a list select the first one`
+      const [first, ...tail] = this.devices;
+      if (first) {
+        this.camera = first.deviceId;
+        this.deviceId = first.deviceId;
+      }
     }
   },
   methods: {
+    onCameras(cameras) {
+      this.devices = cameras;
+    },
+    onCameraChange(deviceId) {
+      this.deviceId = deviceId;
+      this.camera = deviceId;
+    },
     onFilePicked(e) {
       const files = e.target.files;
       const webcam = false;
