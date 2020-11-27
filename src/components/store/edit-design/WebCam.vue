@@ -25,6 +25,8 @@
         class="video-canvas"
         :width="450"
         :height="337.5"
+        :src="source"
+        :playsinline="playsinline"
         autoplay
       ></video>
 
@@ -47,8 +49,40 @@ export default {
       isCameraOpen: false,
       isPhotoTaken: false,
       isShotPhoto: false,
-      isLoading: false
+      isLoading: false,
+      source: null,
+      camerasListEmitted: false,
+      cameras: []
     };
+  },
+  props: {
+    selectFirstDevice: {
+      type: Boolean,
+      default: false
+    },
+    deviceId: {
+      type: String,
+      default: null
+    },
+    playsinline: {
+      type: Boolean,
+      default: true
+    },
+    resolution: {
+      type: Object,
+      default: null,
+      validator: value => {
+        return value.height && value.width;
+      }
+    }
+  },
+  mounted() {
+    this.setupMedia();
+  },
+  watch: {
+    deviceId(id) {
+      this.changeCamera(id);
+    }
   },
   methods: {
     toggleCamera() {
@@ -104,6 +138,122 @@ export default {
 
       const context = this.$refs.canvas.getContext("2d");
       context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
+    },
+    setupMedia() {
+      if (navigator.mediaDevices === undefined) {
+        navigator.mediaDevices = {};
+      }
+
+      if (navigator.mediaDevices.getUserMedia === undefined) {
+        navigator.mediaDevices.getUserMedia = this.legacyGetUserMediaSupport();
+      }
+
+      this.testMediaAccess();
+    },
+
+    /**
+     * load available cameras
+     */
+    loadCameras() {
+      navigator.mediaDevices
+        .enumerateDevices()
+        .then(deviceInfos => {
+          for (let i = 0; i !== deviceInfos.length; ++i) {
+            let deviceInfo = deviceInfos[i];
+            if (deviceInfo.kind === "videoinput") {
+              this.cameras.push(deviceInfo);
+            }
+          }
+        })
+        .then(() => {
+          if (!this.camerasListEmitted) {
+            if (this.selectFirstDevice && this.cameras.length > 0) {
+              this.deviceId = this.cameras[0].deviceId;
+            }
+
+            this.$emit("cameras", this.cameras);
+            this.camerasListEmitted = true;
+          }
+        })
+        .catch(error => {
+          const obj = {
+            message: "notsupported",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        });
+    },
+    testMediaAccess() {
+      let constraints = { video: true };
+
+      if (this.resolution) {
+        constraints.video = {};
+        constraints.video.height = this.resolution.height;
+        constraints.video.width = this.resolution.width;
+      }
+
+      navigator.mediaDevices
+        .getUserMedia(constraints)
+        .then(stream => {
+          //Make sure to stop this MediaStream
+          let tracks = stream.getTracks();
+          tracks.forEach(track => {
+            track.stop();
+          });
+          this.loadCameras();
+        })
+        .catch(error => {
+          const obj = {
+            message: "error",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        });
+    },
+
+    /**
+     * load the camera passed as index!
+     */
+    loadCamera(device) {
+      let constraints = { video: { deviceId: { exact: device } } };
+
+      if (this.resolution) {
+        constraints.video.height = this.resolution.height;
+        constraints.video.width = this.resolution.width;
+      }
+
+      navigator.mediaDevices
+        .getUserMedia(constraints)
+        .then(stream => this.loadSrcStream(stream))
+        .catch(error => {
+          const obj = {
+            message: "error",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        });
+    },
+
+    changeCamera(deviceId) {
+      this.stopCameraStream();
+      this.$emit("camera-change", deviceId);
+      this.loadCamera(deviceId);
+    },
+
+    loadSrcStream(stream) {
+      if ("srcObject" in this.$refs.camera) {
+        // new browsers api
+        this.$refs.camera.srcObject = stream;
+      } else {
+        // old broswers
+        this.source = window.HTMLMediaElement.srcObject(stream);
+      }
+      // Emit video start/live event
+      this.$refs.camera.onloadedmetadata = () => {
+        this.$emit("video-live", stream);
+      };
+
+      this.$emit("started", stream);
     },
 
     async downloadImage() {
