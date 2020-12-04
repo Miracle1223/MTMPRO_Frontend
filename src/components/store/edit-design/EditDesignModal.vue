@@ -60,7 +60,7 @@
               :key="i"
               ><div
                 class="scroll-target"
-                :id="'scroll-to-' + cfsubitem.tid"
+                :ref="'scroll-to-' + cfsubitem.tid"
               ></div>
               <v-list-item-content>
                 <v-list-item-title class="d-flex justify-space-between">
@@ -174,8 +174,8 @@ export default {
       });
       this.setComponent();
 
-      if (index < this.tcounter - 1) {
-        this.$vuetify.goTo(`#scroll-to-${index}`, {
+      if (index < this.tcounter - 1 && Object.keys(this.$refs).length) {
+        this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".container-left",
           easing: "easeInOutCubic"
         });
