@@ -150,6 +150,7 @@ export default {
     },
     addNewCustomer(cust) {
       this.customers.push(cust);
+      this.$router.push("/customers/" + cust.id + "?tab=details");
     }
     // updateCustomer(cust) {
     //   const i = this.customers.indexOf(c => (c.id = cust.id));

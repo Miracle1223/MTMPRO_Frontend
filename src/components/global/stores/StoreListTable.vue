@@ -15,7 +15,7 @@
     <v-data-table
       :headers="headers"
       :items="stores ? stores : []"
-      :items-per-page="5"
+      :items-per-page="6"
       sort-by="id"
       class="elevation-1"
       :loading="stores === null"
@@ -36,6 +36,11 @@
           </v-col>
         </v-toolbar>
       </template>
+      <template v-slot:item.edit="{ item }">
+        <v-icon small color="grey" @click="editManu(item)"
+          >> mdi-pencil
+        </v-icon>
+      </template>
       <template v-slot:item.action="{ item }">
         <v-btn icon @click="navToStore(item)">
           <v-icon small color="grey">
@@ -47,7 +52,10 @@
 
     <create-store-modal
       activator="#create-store-button"
+      :editingManu="editingManu"
       @storeCreated="addStore"
+      @storeUpdated="storeUpdated"
+      ref="modal"
     ></create-store-modal>
   </v-card>
 </template>
@@ -69,9 +77,12 @@ export default {
         { text: "Name", value: "name" },
         { text: "City", value: "city" },
         { text: "State", value: "state" },
+        { text: "Edit", value: "edit" },
         { text: "", value: "action" }
       ],
-      search: ""
+      search: "",
+      editedIndex: -1,
+      editingManu: null
     };
   },
   async created() {
@@ -97,6 +108,14 @@ export default {
       this.setStoreId(store.id);
       localStorage.setItem("storeIdLocal", store.id);
       this.$router.push("customers");
+    },
+    storeUpdated(manu) {
+      Object.assign(this.stores[this.editedIndex], manu);
+    },
+    editManu(param) {
+      this.editedIndex = this.stores.indexOf(param);
+      const editingManu = Object.assign({}, param);
+      this.$refs.modal.open(editingManu);
     }
   }
 };

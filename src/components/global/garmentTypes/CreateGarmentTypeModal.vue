@@ -8,7 +8,7 @@
     <v-card>
       <v-card-title class="headline">New Garment Type</v-card-title>
       <v-card-text>
-        <v-form ref="form" v-model="valid" lazy-validation>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row>
             <v-col cols="12" class="py-0">
               <v-select

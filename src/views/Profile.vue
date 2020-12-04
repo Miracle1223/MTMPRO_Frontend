@@ -47,6 +47,7 @@
               My Profile
             </v-card-title>
             <v-form
+              autocomplete="off"
               ref="formUserDetails"
               v-model="validFormUserDetails"
               lazy-validation
@@ -101,7 +102,12 @@
             <v-card-title class="mt-5 pl-0 black--text">
               Update Password
             </v-card-title>
-            <v-form ref="formUpdPwd" v-model="validFormUpdPwd" lazy-validation>
+            <v-form
+              autocomplete="off"
+              ref="formUpdPwd"
+              v-model="validFormUpdPwd"
+              lazy-validation
+            >
               <v-row
                 ><v-col class="col-md-8">
                   <v-text-field

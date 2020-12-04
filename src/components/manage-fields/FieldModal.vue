@@ -238,7 +238,7 @@ export default {
         field.globalFieldId === field.id;
         field.id = null;
       }
-      this.field = field;
+      this.field = Object.assign({}, field);
       this.isVisible = true;
     },
     addOption() {
@@ -282,6 +282,7 @@ export default {
             vm.field,
             options
           );
+          vm.$emit("fieldUpdated", resp.data);
           const obj = {
             message: "Field updated",
             color: "success"

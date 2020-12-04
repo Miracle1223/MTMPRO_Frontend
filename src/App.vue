@@ -1,6 +1,10 @@
 <template>
-  <fullscreen ref="fullscreen" @change="fullscreenChange">
-    <div>
+  <fullscreen
+    ref="fullscreen"
+    @change="fullscreenChange"
+    v-if="$auth.isAuthenticated"
+  >
+    <div v-if="$auth.isAuthenticated">
       <v-app id="screen">
         <template v-if="!$auth.authLoading">
           <v-navigation-drawer
@@ -216,6 +220,7 @@
               ></v-progress-circular>
             </v-overlay>
           </v-main>
+          <download-popup></download-popup>
         </template>
         <template v-else>
           <v-overlay color="grey lighten-4" opacity=".5">
@@ -270,6 +275,7 @@ import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
+import DownloadPopup from "@/components/DownloadPopup.vue";
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
@@ -394,7 +400,7 @@ export default Vue.extend({
       return "";
     }
   },
-  components: { Snackbar, Prompt }
+  components: { Snackbar, Prompt, DownloadPopup }
 });
 </script>
 

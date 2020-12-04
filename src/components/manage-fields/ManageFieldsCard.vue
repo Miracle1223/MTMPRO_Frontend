@@ -94,7 +94,12 @@
           </v-list-item-icon>
         </v-list-item>
       </v-list>
-      <field-modal ref="fieldModal" @fieldCreated="addField"> </field-modal>
+      <field-modal
+        ref="fieldModal"
+        @fieldCreated="addField"
+        @fieldUpdated="fieldUpdate"
+      >
+      </field-modal>
       <remove-prompt-modal
         :isLoading="loadingRemove"
         @remove="removeField()"
@@ -133,7 +138,8 @@ export default {
     return {
       managing: false,
       loadingRemove: false,
-      fieldToBeRemoved: null
+      fieldToBeRemoved: null,
+      editedIndex: -1
     };
   },
   computed: {
@@ -149,6 +155,7 @@ export default {
       });
     }
   },
+
   methods: {
     createNewField() {
       const field = { ...this.newFieldObject };
@@ -157,6 +164,14 @@ export default {
     },
     editField(field) {
       this.$refs.fieldModal.open(field, true);
+    },
+    fieldUpdate(field) {
+      const fields = [...this.fields];
+      fields.forEach(el => {
+        if (el.id == field.id) {
+          el.name = field.name;
+        }
+      });
     },
     addField(field) {
       const fields = [...this.fields];

@@ -6,7 +6,7 @@
           {{ editing ? "Editing" : "Add" }} Customer
         </v-card-title>
         <v-card-text>
-          <v-form ref="form" v-model="valid">
+          <v-form autocomplete="off" ref="form" v-model="valid">
             <v-row class="pt-10">
               <!--Name-->
               <v-col class="py-0" cols="12" sm="6" md="3">
@@ -50,7 +50,7 @@
               <!--DOB-->
               <v-col class="py-0 col-12 col-md-6">
                 <v-menu
-                  ref="menu"
+                  ref="dobmenu"
                   v-model="dobmenu"
                   :close-on-content-click="false"
                   :return-value.sync="form.dob"
@@ -69,6 +69,7 @@
                     ></v-text-field>
                   </template>
                   <v-date-picker
+                    ref="picker"
                     v-model="defaultFormatDate"
                     no-title
                     scrollable
@@ -77,7 +78,7 @@
                     <v-btn text color="primary" @click="dobmenu = false"
                       >Cancel</v-btn
                     >
-                    <v-btn color="primary" @click="$refs.menu.save(form.dob)"
+                    <v-btn color="primary" @click="$refs.dobmenu.save(form.dob)"
                       >OK</v-btn
                     >
                   </v-date-picker>
@@ -326,6 +327,9 @@ export default {
   watch: {
     defaultFormatDate(value) {
       this.form.dob = this.formatDate(value);
+    },
+    dobmenu(val) {
+      val && setTimeout(() => (this.$refs.picker.activePicker = "YEAR"));
     }
   },
   methods: {
