@@ -1,5 +1,7 @@
 <template>
-  <router-view></router-view>
+  <v-app id="screen">
+    <router-view></router-view>
+  </v-app>
 </template>
 
 <script>
