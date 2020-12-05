@@ -93,7 +93,7 @@
           @end="drag = false"
           handle=".handle"
           class="row wrap"
-          :options="{ animation: 300 }"
+          :options="{ animation: 200, scroll: true }"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"

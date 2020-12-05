@@ -17,7 +17,6 @@
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          :forceFallback="true"
         >
           <v-list-item v-for="field in fields" :key="field.id">
             <v-list-item-icon>

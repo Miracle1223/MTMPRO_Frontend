@@ -1,15 +1,17 @@
 <template>
   <v-hover>
     <template v-slot="{ hover }">
-      <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 6 : 2">
+      <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 10 : 2">
         <v-img
           height="100px"
           :src="Image"
           :class="{ 'default-image': !hasImage }"
-          class="handle"
         >
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by }}</span
+          >
+          <span class="handle"
+            ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
         </v-img>
         <div style="position:absolute; right:12px; margin-top: 19px;">
@@ -1018,6 +1020,12 @@ export default {
 <style lang="scss" scoped>
 .handle {
   cursor: move;
+  text-shadow: black 0px 1px 3px;
+  opacity: 0.7;
+  transition: all 0.2s ease;
+  &:hover {
+    opacity: 1;
+  }
 }
 .default-image::v-deep .v-image__image {
   background-size: 500px !important;
