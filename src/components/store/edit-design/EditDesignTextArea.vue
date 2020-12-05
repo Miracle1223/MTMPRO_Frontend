@@ -78,23 +78,4 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped>
-.tiptap-vuetify-editor.tip-tap-editor-text-area {
-  border: 2px solid transparent;
-}
-.tiptap-focus {
-  border: 2px solid;
-  border-color: var(--v-primary-base);
-  border-radius: 5px;
-}
-@media screen and (max-width: 700px) {
-  .tip-tap-editor-text-area .tiptap-vuetify-editor__content {
-    max-width: 200px;
-  }
-}
-</style>
-<style lang="scss">
-.ProseMirror {
-  min-height: 150px;
-}
-</style>
+<style lang="scss" scoped></style>
