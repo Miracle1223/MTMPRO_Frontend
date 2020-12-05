@@ -221,7 +221,15 @@
                     row-height="4px"
                   ></v-textarea> -->
                 <v-col cols="12" class="title mt-3 mb-3">Notes</v-col>
-                <tiptap-vuetify v-model="form.notes" :extensions="extensions" />
+                <tiptap-vuetify :extensions="extensions" />
+                <tiptap-vuetify
+                  placeholder="Add notes..."
+                  v-model="form.notes"
+                  @focus="isFocused = true"
+                  @blur="isFocused = false"
+                  :extensions="extensions"
+                  :class="{ 'tiptap-focus': isFocused }"
+                />
               </v-col>
             </v-row>
 
@@ -229,6 +237,7 @@
           </v-form>
         </v-card-text>
         <modal-buttons
+          class="grey lighten-3"
           @cancel="editing ? (isOpen = false) : resetForm()"
           @save="saveCustomer"
           :saveText="editing ? 'Save' : 'Add Customer'"
@@ -292,6 +301,7 @@ export default {
     TiptapVuetify
   },
   data: () => ({
+    isFocused: false,
     rules: formInputRules,
     editing: false,
     valid: true,
