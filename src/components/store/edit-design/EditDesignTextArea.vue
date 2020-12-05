@@ -2,7 +2,6 @@
   <v-col class="px-6 mt-3">
     <tiptap-vuetify
       placeholder="Add notes..."
-      class="tip-tap-editor-text-area"
       v-model="textarea"
       :extensions="extensions"
       @focus="(isFocused = true), $emit('focus')"
