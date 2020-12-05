@@ -221,7 +221,6 @@
                     row-height="4px"
                   ></v-textarea> -->
                 <v-col cols="12" class="title mt-3 mb-3">Notes</v-col>
-                <tiptap-vuetify :extensions="extensions" />
                 <tiptap-vuetify
                   placeholder="Add notes..."
                   v-model="form.notes"
