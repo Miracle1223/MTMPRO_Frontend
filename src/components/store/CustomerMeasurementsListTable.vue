@@ -138,6 +138,7 @@ export default {
       handleImgUpload: "measurement/handleImgUpload"
     }),
     openEMModal(item) {
+      console.log(item);
       const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       if (item && item.length) {

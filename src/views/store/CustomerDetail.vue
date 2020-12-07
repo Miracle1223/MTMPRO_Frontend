@@ -44,8 +44,8 @@
           <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
           Orders
           <div class="order-count d-flex justify-center align-center">
-            <span v-if="customer.orders" style="top:-2px; position:relative;">{{
-              customer.orders.length
+            <span style="top:-2px; position:relative;">{{
+              customer.orderCount
             }}</span>
           </div>
         </v-tab>
@@ -247,7 +247,7 @@
         <!--Orders-->
         <v-tab-item value="orders">
           <CustomerOrdersListTable
-            :customer="customer"
+            :customer="customerOrder"
             :loadingCOLT="loadingCOLT"
           />
           <v-spacer class="pb-10"></v-spacer>
@@ -300,12 +300,19 @@ export default {
       bodyText:
         "Are you sure you want to delete this customer? This cannot be undone.",
       loadingCOLT: false,
-      cmlt: []
+      cmlt: [],
+      customerOrder: {}
     };
   },
   computed: {
     tab: {
       set(tab) {
+        console.log(tab);
+        if (tab === "orders") {
+          this.getCustomerOrder();
+        } else if (tab === "measurements") {
+          this.fetchGarmentType();
+        }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
       get() {
@@ -331,8 +338,13 @@ export default {
     }
   },
   created() {
-    this.getCustomer();
+    if (this.tab === "orders") {
+      this.getCustomerOrder();
+    } else {
+      this.getCustomer();
+    }
   },
+
   methods: {
     ...mapActions({
       setLoading: "setLoading",
@@ -374,7 +386,7 @@ export default {
       vm.setCMLT();
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        vm.getGarmentType();
+        // vm.getGarmentType();
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
@@ -383,11 +395,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async getGarmentType() {
+    async getCustomerOrder() {
       const vm = this;
-      const resp = await this.fetchGarmentType();
+      vm.customerOrder = {};
+      vm.loadingCOLT = true;
+      const resp = await vm.$http.get("/orders/customer/" + vm.id);
+      // vm.setCMLT();
+      vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        // vm.garmentTypes = resp.data;
+        vm.customerOrder = { orders: resp.data };
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
@@ -396,6 +412,19 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    // async getGarmentType() {
+    //   const vm = this;
+    //   const resp = await this.fetchGarmentType();
+    //   if (resp.status >= 200 && resp.status < 400) {
+    //     // vm.garmentTypes = resp.data;
+    //   } else {
+    //     const obj = {
+    //       message: `${resp.response.status}: ${resp.response.statusText}`,
+    //       color: "error"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
     setCMLT() {
       const { mastermeasurement } = this.ongoingCustomer || {};
       if (mastermeasurement && mastermeasurement.length) {

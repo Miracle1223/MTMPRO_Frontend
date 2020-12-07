@@ -92,7 +92,7 @@ export default {
             (obj.createdBy =
               item.storeUserFirstName + " " + item.storeUserLastName),
             (obj.reference = item.reference ? item.reference : "N/A"),
-            (obj.garments = item.garments ? item.garments.length : 0);
+            (obj.garments = item.garmentCount);
           items.push(obj);
         });
         return items;
