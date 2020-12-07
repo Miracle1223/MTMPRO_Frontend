@@ -1,9 +1,6 @@
 <template>
   <div class="phil">
-    <!-- <PhilPdf /> -->
-    <!-- <template v-if='garment'>
-      <PrintGarment :garment='garment' />
-    </template> -->
+    <!-- RAHUL TODO: RENDER THE GARMENT IN DESIRED PDF FORMAT -->
     <div class="container" id="printMe">
       <div class="px-3 mb-3 v-card v-sheet v-sheet--outlined theme--light">
         <div class="row">
@@ -1169,13 +1166,8 @@
 </template>
 
 <script>
-// import PhilPdf from '@/components/store/PhilPdf.vue'
-// import PrintGarment from '@/components/store/PrintGarment.vue'
 export default {
-  components: {
-    // PhilPdf,
-    // PrintGarment
-  },
+  components: {},
   data() {
     return {
       garment: null
@@ -1188,13 +1180,13 @@ export default {
     async fetchGarmentCards() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/garment/1/1`);
-        console.log({ resp });
-        console.log(resp.data[0]);
-        this.garment = resp.data[0];
-        // vm.garmentCards = resp.data;
-        // vm.setAvailableMM();
-        // vm.setGarForMeasurements();
+        const resp = await vm.$http.get(
+          `/garment/pdf-data/${this.$route.query.garmentId}?token=${this.$route.query.token}`
+        );
+        // RAHUL TODO
+        // USE THE DATA TO RENDER THE ORDER FORM CORRECTLY
+        // console.info({ resp });
+        // this.garment = resp.data
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
