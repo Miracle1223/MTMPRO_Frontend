@@ -1021,11 +1021,8 @@ export default {
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 3px;
-  opacity: 0.7;
+  opacity: 0.65;
   transition: all 0.2s ease;
-  &:hover {
-    opacity: 1;
-  }
 }
 .default-image::v-deep .v-image__image {
   background-size: 500px !important;

@@ -161,7 +161,6 @@
                   prepend-inner-icon="mdi-linkedin"
                   label="LinkedIn"
                   v-model="form.linkedinUrl"
-                  hint="linkedin.com/in/..."
                 ></v-text-field>
               </v-col>
               <!--Address-->
@@ -236,7 +235,6 @@
           </v-form>
         </v-card-text>
         <modal-buttons
-          class="grey lighten-3"
           @cancel="editing ? (isOpen = false) : resetForm()"
           @save="saveCustomer"
           :saveText="editing ? 'Save' : 'Add Customer'"
