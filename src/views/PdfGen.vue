@@ -1181,7 +1181,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `/garment/pdf-data/${this.$route.query.garmentId}?token=${this.$route.query.token}`
+          `/garment/get-pdf-data?token=${this.$route.query.token}`
         );
         // RAHUL TODO
         // USE THE DATA TO RENDER THE ORDER FORM CORRECTLY
