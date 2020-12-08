@@ -177,6 +177,7 @@
               <span v-else>Exit Fullscreen</span>
             </v-tooltip>
             <v-menu
+              open-on-hover
               left
               bottom
               offset-y
