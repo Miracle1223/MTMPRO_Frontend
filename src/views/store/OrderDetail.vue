@@ -55,14 +55,14 @@
               <!--switch-->
               <v-switch
                 class="align-self-end switch-manf responsive-button"
-                color="secondary"
+                color="primary"
                 label="Hide manf."
                 @click="hideManf = !hideManf"
               ></v-switch>
               <v-btn
                 dark
                 large
-                class="secondary align-self-end above responsive-button button-spacer"
+                class="primary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
                 <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
@@ -71,7 +71,7 @@
               <v-btn
                 large
                 outlined
-                class="secondary--text align-self-end responsive-button"
+                class="primary--text align-self-end responsive-button"
                 @click="$refs.addOrderMeasurements.open()"
                 :disabled="!garForMeasurement.length"
               >

@@ -63,7 +63,7 @@
             <v-card-title class="pb-1">
               <v-spacer />
               <v-btn
-                color="secondary"
+                color="primary"
                 @click="$refs.customerModal.open(customer)"
                 large
                 class="btn-xs-100"

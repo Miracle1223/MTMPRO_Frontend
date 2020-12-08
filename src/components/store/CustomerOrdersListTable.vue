@@ -7,7 +7,7 @@
         <v-btn
           large
           :loading="isloadingCO"
-          color="secondary"
+          color="primary"
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"

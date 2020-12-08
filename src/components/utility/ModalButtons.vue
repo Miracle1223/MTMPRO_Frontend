@@ -28,7 +28,7 @@ export default {
       type: Boolean
     },
     btnColor: {
-      default: "secondary",
+      default: "primary",
       type: String
     }
   }

@@ -29,7 +29,7 @@
               ><v-btn
                 text
                 class="ml-3"
-                color="secondary"
+                color="primary"
                 :disabled="currentStep !== 1"
                 @click="currentStep -= 1"
                 ><v-icon size="22" dark class="mr-1 ml-n2"
@@ -41,7 +41,7 @@
               ><v-btn text @click="close">Cancel</v-btn></v-col
             >
             <v-col col="4" class="text-right">
-              <v-btn class="mr-3" color="secondary" @click="forwardClick">
+              <v-btn class="mr-3" color="primary" @click="forwardClick">
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"
                 }}

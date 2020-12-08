@@ -17,7 +17,7 @@
         </v-col>
         <v-col class="text-right col-12 col-sm-4 col-md-3">
           <v-btn
-            color="secondary"
+            color="primary"
             large
             @click="$refs.customerModal.open()"
             class="btn-xs-100"

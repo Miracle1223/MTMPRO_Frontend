@@ -6,7 +6,7 @@
         <v-spacer />
         <v-btn
           @click="$refs.addOrderMeasurements.open()"
-          color="secondary"
+          color="primary"
           id="add-measurements-button"
           large
           class="btn-xs-100"

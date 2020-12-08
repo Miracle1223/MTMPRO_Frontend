@@ -96,7 +96,7 @@
           Cancel
         </v-btn>
         <v-btn
-          color="secondary"
+          color="primary"
           @click="createForm"
           :loading="creating"
           class="px-12"
