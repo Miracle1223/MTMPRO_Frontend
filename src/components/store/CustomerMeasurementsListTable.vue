@@ -93,7 +93,8 @@ export default {
   },
   computed: {
     ...mapGetters({
-      ongoingCustomer: "ongoingCustomer"
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId"
     }),
     itemsForMeasurements() {
       const vm = this;
@@ -137,70 +138,72 @@ export default {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
     }),
-    openEMModal(item) {
-      console.log(item);
-      const { mastermeasurement } = this.ongoingCustomer || {};
+    async openEMModal(item) {
+      const mastermeasurement = this.ongoingCustomer;
       const vm = this;
-      if (item && item.length) {
-        item.forEach(element => {
-          element.form = element.form
-            .filter(el => el.type === "MEASUREMENT")
-            .map(ele => {
-              const item = mastermeasurement.find(
-                elem =>
-                  elem.gtfs.fieldId === ele.id &&
-                  elem.manufacturer.name === element.manufacturer.name
-              );
-              if (item) {
-                const { inputType } = item.field;
-                if (inputType === "MULTI_SELECT") {
-                  ele.selected = vm.setValueMultiselect(item);
-                } else if (inputType === "SINGLE_SELECT") {
-                  ele.selected = vm.setValueSingleselect(item);
-                } else {
-                  ele.selected = item.gtfs.value;
+      try {
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        const obj = {
+          message: `Measurement Added`,
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        console.log(resp.data);
+        if (item && item.length) {
+          item.forEach(element => {
+            element.form = element.form
+              .filter(el => el.type === "MEASUREMENT")
+              .map(ele => {
+                const item = mastermeasurement;
+                if (ele) {
+                  const inputType = ele.field;
+                  if (inputType === "MULTI_SELECT") {
+                    ele.selected = vm.setValueMultiselect(ele);
+                  } else if (inputType === "SINGLE_SELECT") {
+                    ele.selected = vm.setValueSingleselect(ele);
+                  } else {
+                    ele.selected = ele.gtfs.value;
+                  }
                 }
+                return ele;
+              });
+          });
+          vm.childFields = item.filter(el => el); // removes any empty value
+          mBookendTop.forEach(el => {
+            el.form.map(mapel => {
+              const item = mastermeasurement;
+              if (item) {
+                console.log(item);
+                mapel.selected = item.gtfs.value;
+              } else {
+                mapel.selected = "";
               }
-              return ele;
+              return mapel;
             });
-        });
-        vm.childFields = item.filter(el => el); // removes any empty value
-        mBookendTop.forEach(el => {
-          el.form.map(mapel => {
-            const { bookendType, inputType, name } = mapel;
-            const item = mastermeasurement.find(
-              elem =>
-                elem.field.type === bookendType &&
-                elem.field.inputType === inputType &&
-                elem.field.name === name
-            );
-            if (item) {
-              mapel.selected = item.gtfs.value;
-            } else {
-              mapel.selected = "";
-            }
-            return mapel;
           });
-        });
-        mBookendBottom.forEach(el => {
-          el.form.map(mapel => {
-            const { bookendType, inputType, name } = mapel;
-            const item = mastermeasurement.find(
-              elem =>
-                elem.field.type === bookendType &&
-                elem.field.inputType === inputType &&
-                elem.field.name === name
-            );
-            if (item) {
-              mapel.selected = item.gtfs.value;
-            } else {
-              mapel.selected = "";
-            }
-            return mapel;
+          mBookendBottom.forEach(el => {
+            el.form.map(mapel => {
+              const item = mastermeasurement;
+              if (item) {
+                mapel.selected = item.gtfs.value;
+              } else {
+                mapel.selected = "";
+              }
+              return mapel;
+            });
           });
-        });
-        vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
-        vm.$refs.addMeasurementsModal.open();
+          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          vm.$refs.addMeasurementsModal.open();
+        }
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error}: ${error}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async saveIndividual(item) {

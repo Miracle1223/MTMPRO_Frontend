@@ -307,7 +307,6 @@ export default {
   computed: {
     tab: {
       set(tab) {
-        console.log(tab);
         if (tab === "orders") {
           this.getCustomerOrder();
         } else if (tab === "measurements") {
@@ -400,7 +399,7 @@ export default {
       vm.customerOrder = {};
       vm.loadingCOLT = true;
       const resp = await vm.$http.get("/orders/customer/" + vm.id);
-      // vm.setCMLT();
+      vm.setCMLT();
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         vm.customerOrder = { orders: resp.data };
@@ -426,7 +425,7 @@ export default {
     //   }
     // },
     setCMLT() {
-      const { mastermeasurement } = this.ongoingCustomer || {};
+      const mastermeasurement = this.ongoingCustomer;
       if (mastermeasurement && mastermeasurement.length) {
         const uniqueData = mastermeasurement.reduce((acc, curr) => {
           if (curr.parentGarmentType) {

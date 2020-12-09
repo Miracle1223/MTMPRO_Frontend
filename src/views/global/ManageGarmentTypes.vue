@@ -20,7 +20,7 @@
               :height="gt.garmentTypeData ? '200' : '168'"
               src="@/assets/imgs/dummy.jpg"
             ></v-img>
-            <v-card-title v-if="!gt.garmentTypeData" class="py-0"
+            <v-card-title v-if="gt.garmentTypeData" class="py-0"
               >Composite garment</v-card-title
             >
             <v-card-title>{{ gt.name }}</v-card-title>
