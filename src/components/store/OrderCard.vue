@@ -250,7 +250,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["ongoingCustomer"]),
+    ...mapGetters({
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId"
+    }),
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
         return this.garment;
@@ -846,95 +849,20 @@ export default {
         vm.loadingEMModal = false;
       }
     },
-    openEMModal(item, emFor) {
-      const { mastermeasurement } = this.ongoingCustomer || {};
+    async openEMModal(item, emFor) {
+      // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
-      if (item && Object.keys(item).length && item.form.garmentType) {
-        const { manufacturer } = item.form;
-        let cfArray = [];
-        let obj = {};
-        obj["form"] = item.form.garmentType.childFields
-          .filter(el => el.type === "MEASUREMENT")
-          .map(ele => {
-            let item = null;
-            if (vm.garment.statusMeasurement !== "MODIFIED") {
-              item = mastermeasurement.find(
-                elem =>
-                  elem.gtfs.fieldId === ele.id &&
-                  elem.manufacturer.name === manufacturer.name
-              );
-            } else {
-              item = vm.garment.gtfs.find(
-                elem =>
-                  elem.fieldId === ele.id &&
-                  vm.garment.form.manufacturer.name === manufacturer.name
-              );
-              item.gtfs = { ...item };
-            }
-            if (item) {
-              const { inputType } = item.field;
-              if (inputType === "MULTI_SELECT") {
-                ele.selected = vm.setValueMultiselect(item);
-              } else if (inputType === "SINGLE_SELECT") {
-                ele.selected = vm.setValueSingleselect(item);
-              } else {
-                ele.selected = item.gtfs.value;
-              }
-            }
-            return ele;
-          });
-        obj["manufacturer"] = item.form.manufacturer;
-        // obj["name"] = item.value ? item.value[0] : item.form.garmentType.name;
-        obj["name"] = item.form.garmentType.name;
-        obj["garmentId"] = item.id;
-        obj["emFor"] = emFor;
-        obj["garmentType"] = item.form.garmentType;
-        cfArray.push(obj);
-        vm.childFields = cfArray;
-        if (emFor === "master-set") {
-          mBookendTop.forEach(el => {
-            el.form.map(mapel => {
-              const { bookendType, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                elem =>
-                  elem.field.type === bookendType &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-              }
-              return mapel;
-            });
-          });
-          mBookendBottom.forEach(el => {
-            el.form.map(mapel => {
-              const { bookendType, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                elem =>
-                  elem.field.type === bookendType &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-              }
-              return mapel;
-            });
-          });
-          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
-        }
-        setTimeout(() => {
-          vm.$refs.addMeasurementsModal.open();
-        }, 0);
-      }
-      if (item && Object.keys(item).length && item.form.compositeGarmentType) {
-        const { garmentTypeData } = item.form.compositeGarmentType;
-        const { manufacturer } = item.form;
-        let cfArray = [];
-        garmentTypeData.forEach(element => {
-          var obj = {};
-          obj["form"] = element.childFields
+      try {
+        console.log("CALLED FROM ORDER-CARD");
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        const mastermeasurement = resp.data;
+        if (item && Object.keys(item).length && item.form.garmentType) {
+          const { manufacturer } = item.form;
+          let cfArray = [];
+          let obj = {};
+          obj["form"] = item.form.garmentType.childFields
             .filter(el => el.type === "MEASUREMENT")
             .map(ele => {
               let item = null;
@@ -965,49 +893,141 @@ export default {
               return ele;
             });
           obj["manufacturer"] = item.form.manufacturer;
-          obj["name"] = item.value ? item.value[0] : element.name;
+          // obj["name"] = item.value ? item.value[0] : item.form.garmentType.name;
+          obj["name"] = item.form.garmentType.name;
           obj["garmentId"] = item.id;
           obj["emFor"] = emFor;
-          obj["garmentType"] = element;
+          obj["garmentType"] = item.form.garmentType;
           cfArray.push(obj);
-        });
-        vm.childFields = cfArray;
-        if (emFor === "master-set") {
-          mBookendTop.forEach(el => {
-            el.form.map(mapel => {
-              const { bookendType, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                elem =>
-                  elem.field.type === bookendType &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-              }
-              return mapel;
+          vm.childFields = cfArray;
+          if (emFor === "master-set") {
+            mBookendTop.forEach(el => {
+              el.form.map(mapel => {
+                const { bookendType, inputType, name } = mapel;
+                const item = mastermeasurement.find(
+                  elem =>
+                    elem.field.type === bookendType &&
+                    elem.field.inputType === inputType &&
+                    elem.field.name === name
+                );
+                if (item) {
+                  mapel.selected = item.gtfs.value;
+                }
+                return mapel;
+              });
             });
-          });
-          mBookendBottom.forEach(el => {
-            el.form.map(mapel => {
-              const { bookendType, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                elem =>
-                  elem.field.type === bookendType &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-              }
-              return mapel;
+            mBookendBottom.forEach(el => {
+              el.form.map(mapel => {
+                const { bookendType, inputType, name } = mapel;
+                const item = mastermeasurement.find(
+                  elem =>
+                    elem.field.type === bookendType &&
+                    elem.field.inputType === inputType &&
+                    elem.field.name === name
+                );
+                if (item) {
+                  mapel.selected = item.gtfs.value;
+                }
+                return mapel;
+              });
             });
-          });
-          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+            vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          }
+          setTimeout(() => {
+            vm.$refs.addMeasurementsModal.open();
+          }, 0);
         }
-        setTimeout(() => {
-          vm.$refs.addMeasurementsModal.open();
-        }, 0);
+        if (
+          item &&
+          Object.keys(item).length &&
+          item.form.compositeGarmentType
+        ) {
+          const { garmentTypeData } = item.form.compositeGarmentType;
+          const { manufacturer } = item.form;
+          let cfArray = [];
+          garmentTypeData.forEach(element => {
+            var obj = {};
+            obj["form"] = element.childFields
+              .filter(el => el.type === "MEASUREMENT")
+              .map(ele => {
+                let item = null;
+                if (vm.garment.statusMeasurement !== "MODIFIED") {
+                  item = mastermeasurement.find(
+                    elem =>
+                      elem.gtfs.fieldId === ele.id &&
+                      elem.manufacturer.name === manufacturer.name
+                  );
+                } else {
+                  item = vm.garment.gtfs.find(
+                    elem =>
+                      elem.fieldId === ele.id &&
+                      vm.garment.form.manufacturer.name === manufacturer.name
+                  );
+                  item.gtfs = { ...item };
+                }
+                if (item) {
+                  const { inputType } = item.field;
+                  if (inputType === "MULTI_SELECT") {
+                    ele.selected = vm.setValueMultiselect(item);
+                  } else if (inputType === "SINGLE_SELECT") {
+                    ele.selected = vm.setValueSingleselect(item);
+                  } else {
+                    ele.selected = item.gtfs.value;
+                  }
+                }
+                return ele;
+              });
+            obj["manufacturer"] = item.form.manufacturer;
+            obj["name"] = item.value ? item.value[0] : element.name;
+            obj["garmentId"] = item.id;
+            obj["emFor"] = emFor;
+            obj["garmentType"] = element;
+            cfArray.push(obj);
+          });
+          vm.childFields = cfArray;
+          if (emFor === "master-set") {
+            mBookendTop.forEach(el => {
+              el.form.map(mapel => {
+                const { bookendType, inputType, name } = mapel;
+                const item = mastermeasurement.find(
+                  elem =>
+                    elem.field.type === bookendType &&
+                    elem.field.inputType === inputType &&
+                    elem.field.name === name
+                );
+                if (item) {
+                  mapel.selected = item.gtfs.value;
+                }
+                return mapel;
+              });
+            });
+            mBookendBottom.forEach(el => {
+              el.form.map(mapel => {
+                const { bookendType, inputType, name } = mapel;
+                const item = mastermeasurement.find(
+                  elem =>
+                    elem.field.type === bookendType &&
+                    elem.field.inputType === inputType &&
+                    elem.field.name === name
+                );
+                if (item) {
+                  mapel.selected = item.gtfs.value;
+                }
+                return mapel;
+              });
+            });
+            vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          }
+          setTimeout(() => {
+            vm.$refs.addMeasurementsModal.open();
+          }, 0);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
     }
   },

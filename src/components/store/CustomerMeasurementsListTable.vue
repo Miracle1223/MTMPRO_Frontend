@@ -139,32 +139,37 @@ export default {
       handleImgUpload: "measurement/handleImgUpload"
     }),
     async openEMModal(item) {
-      const mastermeasurement = this.ongoingCustomer;
+      // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       try {
+        console.log("CALLED FROM CUSTOMER-MEASUREMENT-LIST-TABLE");
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
         const obj = {
-          message: `Measurement Added`,
+          message: `Measurements added`,
           color: "success"
         };
         vm.$root.openSnackbar(obj);
-        console.log(resp.data);
+        const mastermeasurement = resp.data;
         if (item && item.length) {
           item.forEach(element => {
             element.form = element.form
               .filter(el => el.type === "MEASUREMENT")
               .map(ele => {
-                const item = mastermeasurement;
-                if (ele) {
-                  const inputType = ele.field;
+                const item = mastermeasurement.find(
+                  elem =>
+                    elem.gtfs.fieldId === ele.id &&
+                    elem.manufacturer.name === element.manufacturer.name
+                );
+                if (item) {
+                  const { inputType } = item.field;
                   if (inputType === "MULTI_SELECT") {
-                    ele.selected = vm.setValueMultiselect(ele);
+                    ele.selected = vm.setValueMultiselect(item);
                   } else if (inputType === "SINGLE_SELECT") {
-                    ele.selected = vm.setValueSingleselect(ele);
+                    ele.selected = vm.setValueSingleselect(item);
                   } else {
-                    ele.selected = ele.gtfs.value;
+                    ele.selected = item.gtfs.value;
                   }
                 }
                 return ele;
@@ -173,9 +178,14 @@ export default {
           vm.childFields = item.filter(el => el); // removes any empty value
           mBookendTop.forEach(el => {
             el.form.map(mapel => {
-              const item = mastermeasurement;
+              const { bookendType, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.field.type === bookendType &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
               if (item) {
-                console.log(item);
                 mapel.selected = item.gtfs.value;
               } else {
                 mapel.selected = "";
@@ -185,7 +195,13 @@ export default {
           });
           mBookendBottom.forEach(el => {
             el.form.map(mapel => {
-              const item = mastermeasurement;
+              const { bookendType, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.field.type === bookendType &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
               if (item) {
                 mapel.selected = item.gtfs.value;
               } else {
@@ -198,9 +214,8 @@ export default {
           vm.$refs.addMeasurementsModal.open();
         }
       } catch (error) {
-        console.log(error);
         const obj = {
-          message: `${error}: ${error}`,
+          message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);

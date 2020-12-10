@@ -239,6 +239,7 @@ export default {
       items.forEach(element => {
         this.garmentCards.push(element);
       });
+      console.log(this.garmentCards);
       this.setAvailableMM();
       this.setGarForMeasurements();
     },
@@ -259,7 +260,7 @@ export default {
       await this.fetchGarmentCards();
       this.setLoading(false);
     },
-    setAvailableMM() {
+    async setAvailableMM() {
       const vm = this;
       vm.hardreload = false;
       let availableMMBookend = [];
@@ -267,61 +268,73 @@ export default {
         vm.$router.replace(`/customers/${vm.customer.id}?tab=orders`);
         return;
       }
-      if (vm.garmentCards && vm.garmentCards.length) {
-        vm.garmentCards.forEach(gCardEl => {
-          if (gCardEl.form.garmentType) {
-            vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
-              if (
-                ogCustEl.parentGarmentType &&
-                ogCustEl.manufacturer &&
-                ogCustEl.parentGarmentType.name.toLowerCase() ===
-                  gCardEl.form.garmentType.name.toLowerCase() &&
-                ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
-              ) {
-                gCardEl["availableMM"] = ogCustEl;
-              } else if (
-                !ogCustEl.parentGarmentType &&
-                !ogCustEl.manufacturer
-              ) {
-                availableMMBookend.push(ogCustEl);
-                const uniqueData = availableMMBookend.filter(
-                  (elem, index, self) =>
-                    self.findIndex(t => t.id == elem.id) === index
-                );
-                gCardEl["availableMMBookend"] = uniqueData;
-              }
-            });
-          }
-          // composite garment
-          if (gCardEl.form.compositeGarmentType) {
-            gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
-              iterator => {
-                vm.ongoingCustomer.mastermeasurement.forEach(ogCustEl => {
-                  if (
-                    ogCustEl.parentGarmentType &&
-                    ogCustEl.manufacturer &&
-                    ogCustEl.parentGarmentType.name.toLowerCase() ===
-                      iterator.name.toLowerCase() &&
-                    ogCustEl.manufacturer.name ===
-                      gCardEl.form.manufacturer.name
-                  ) {
-                    iterator["availableMM"] = ogCustEl;
-                  } else if (
-                    !ogCustEl.parentGarmentType &&
-                    !ogCustEl.manufacturer
-                  ) {
-                    availableMMBookend.push(ogCustEl);
-                    const uniqueData = availableMMBookend.filter(
-                      (elem, index, self) =>
-                        self.findIndex(t => t.id == elem.id) === index
-                    );
-                    iterator["availableMMBookend"] = uniqueData;
-                  }
-                });
-              }
-            );
-          }
-        });
+      try {
+        console.log("CALLED FROM ORDER-DETAIL setAvailableMM");
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        if (vm.garmentCards && vm.garmentCards.length) {
+          vm.garmentCards.forEach(gCardEl => {
+            if (gCardEl.form.garmentType) {
+              resp.data.forEach(ogCustEl => {
+                if (
+                  ogCustEl.parentGarmentType !== null &&
+                  ogCustEl.manufacturer !== null &&
+                  ogCustEl.parentGarmentType.name.toLowerCase() ===
+                    gCardEl.form.garmentType.name.toLowerCase() &&
+                  ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+                ) {
+                  gCardEl["availableMM"] = ogCustEl;
+                } else if (
+                  !ogCustEl.parentGarmentType &&
+                  !ogCustEl.manufacturer
+                ) {
+                  availableMMBookend.push(ogCustEl);
+                  const uniqueData = availableMMBookend.filter(
+                    (elem, index, self) =>
+                      self.findIndex(t => t.id == elem.id) === index
+                  );
+                  gCardEl["availableMMBookend"] = uniqueData;
+                }
+              });
+            }
+            // composite garment
+            if (gCardEl.form.compositeGarmentType) {
+              gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+                iterator => {
+                  resp.data.forEach(ogCustEl => {
+                    if (
+                      ogCustEl.parentGarmentType &&
+                      ogCustEl.manufacturer &&
+                      ogCustEl.parentGarmentType.name.toLowerCase() ===
+                        iterator.name.toLowerCase() &&
+                      ogCustEl.manufacturer.name ===
+                        gCardEl.form.manufacturer.name
+                    ) {
+                      iterator["availableMM"] = ogCustEl;
+                    } else if (
+                      !ogCustEl.parentGarmentType &&
+                      !ogCustEl.manufacturer
+                    ) {
+                      availableMMBookend.push(ogCustEl);
+                      const uniqueData = availableMMBookend.filter(
+                        (elem, index, self) =>
+                          self.findIndex(t => t.id == elem.id) === index
+                      );
+                      iterator["availableMMBookend"] = uniqueData;
+                    }
+                  });
+                }
+              );
+            }
+          });
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
       setTimeout(() => {
         vm.hardreload = true;
@@ -332,7 +345,7 @@ export default {
         const res = this.garmentCards
           .filter(el => el.garmentStatus === "unlocked")
           .reduce((a, c, i, array) => {
-            if (c.form.garmentType) {
+            if (c.form && c.form.garmentType) {
               let te = a.findIndex(
                 el =>
                   el.form.manufacturer.name === c.form.manufacturer.name &&
@@ -394,72 +407,85 @@ export default {
         return (this.garForMeasurement = []);
       }
     },
-    openEMModal(item) {
-      const { mastermeasurement } = this.ongoingCustomer || {};
+    async openEMModal(item) {
+      // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
-      if (item && item.length) {
-        item.map(el => {
-          el["form"] = el.form.garmentType.childFields
-            .filter(el => el.type === "MEASUREMENT")
-            .map(ele => {
+      try {
+        console.log("CALLED FROM ORDER-DETAIL openEMModal");
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        const mastermeasurement = resp.data;
+        if (item && item.length) {
+          item.map(el => {
+            el["form"] = el.form.garmentType.childFields
+              .filter(el => el.type === "MEASUREMENT")
+              .map(ele => {
+                const item = mastermeasurement.find(
+                  elem =>
+                    elem.gtfs.fieldId === ele.id &&
+                    elem.manufacturer.name === el.manufacturer.name
+                );
+                if (item) {
+                  const { inputType } = item.field;
+                  if (inputType === "MULTI_SELECT") {
+                    ele.selected = vm.setValueMultiselect(item);
+                  } else if (inputType === "SINGLE_SELECT") {
+                    ele.selected = vm.setValueSingleselect(item);
+                  } else {
+                    ele.selected = item.gtfs.value;
+                  }
+                }
+                return ele;
+              });
+            el.manufacturer;
+            el.name;
+            el.garmentId;
+            el.garmentType;
+          });
+          vm.childFields = item.filter(el => el); // removes any empty value
+          vm.childFields = item;
+          mBookendTop.forEach(el => {
+            el.form.map(mapel => {
+              const { bookendType, inputType, name } = mapel;
               const item = mastermeasurement.find(
                 elem =>
-                  elem.gtfs.fieldId === ele.id &&
-                  elem.manufacturer.name === el.manufacturer.name
+                  elem.field.type === bookendType &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
               );
               if (item) {
-                const { inputType } = item.field;
-                if (inputType === "MULTI_SELECT") {
-                  ele.selected = vm.setValueMultiselect(item);
-                } else if (inputType === "SINGLE_SELECT") {
-                  ele.selected = vm.setValueSingleselect(item);
-                } else {
-                  ele.selected = item.gtfs.value;
-                }
+                mapel.selected = item.gtfs.value;
               }
-              return ele;
+              return mapel;
             });
-          el.manufacturer;
-          el.name;
-          el.garmentId;
-          el.garmentType;
-        });
-        vm.childFields = item.filter(el => el); // removes any empty value
-        vm.childFields = item;
-        mBookendTop.forEach(el => {
-          el.form.map(mapel => {
-            const { bookendType, inputType, name } = mapel;
-            const item = mastermeasurement.find(
-              elem =>
-                elem.field.type === bookendType &&
-                elem.field.inputType === inputType &&
-                elem.field.name === name
-            );
-            if (item) {
-              mapel.selected = item.gtfs.value;
-            }
-            return mapel;
           });
-        });
-        mBookendBottom.forEach(el => {
-          el.form.map(mapel => {
-            const { bookendType, inputType, name } = mapel;
-            const item = mastermeasurement.find(
-              elem =>
-                elem.field.type === bookendType &&
-                elem.field.inputType === inputType &&
-                elem.field.name === name
-            );
-            if (item) {
-              mapel.selected = item.gtfs.value;
-            }
-            return mapel;
+          mBookendBottom.forEach(el => {
+            el.form.map(mapel => {
+              const { bookendType, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                elem =>
+                  elem.field.type === bookendType &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+              }
+              return mapel;
+            });
           });
-        });
-        vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
-        setTimeout(() => {
-          vm.$refs.addMeasurementsModal.open();
-        }, 0);
+          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          setTimeout(() => {
+            vm.$refs.addMeasurementsModal.open();
+          }, 0);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     closeEMModal() {

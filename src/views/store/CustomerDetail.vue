@@ -399,7 +399,7 @@ export default {
       vm.customerOrder = {};
       vm.loadingCOLT = true;
       const resp = await vm.$http.get("/orders/customer/" + vm.id);
-      vm.setCMLT();
+      // vm.setCMLT();
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         vm.customerOrder = { orders: resp.data };
@@ -424,25 +424,41 @@ export default {
     //     vm.$root.openSnackbar(obj);
     //   }
     // },
-    setCMLT() {
-      const mastermeasurement = this.ongoingCustomer;
-      if (mastermeasurement && mastermeasurement.length) {
-        const uniqueData = mastermeasurement.reduce((acc, curr) => {
-          if (curr.parentGarmentType) {
-            let te = acc.findIndex(
-              t =>
-                t.parentGarmentType.name == curr.parentGarmentType.name &&
-                t.manufacturer.name === curr.manufacturer.name
-            );
-            if (te < 0) {
-              acc.push(curr);
-            }
-            return acc;
-          } else {
-            return acc;
+    async setCMLT() {
+      if (this.tab !== "details") {
+        try {
+          console.log("CALLED FROM CUSTOMER-DETAIL");
+          const resp = await this.$http.get(
+            `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          );
+          // const mastermeasurement = this.ongoingCustomer;
+          if (resp && resp.data) {
+            const uniqueData = resp.data.reduce((acc, curr) => {
+              if (curr.parentGarmentType) {
+                let te = acc.findIndex(
+                  t =>
+                    t.parentGarmentType.name == curr.parentGarmentType.name &&
+                    t.manufacturer.name === curr.manufacturer.name
+                );
+                if (te < 0) {
+                  acc.push(curr);
+                }
+                return acc;
+              } else {
+                return acc;
+              }
+            }, []);
+            this.cmlt = uniqueData;
           }
-        }, []);
-        this.cmlt = uniqueData;
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loading = false;
+        }
       }
     }
   },
