@@ -311,6 +311,7 @@ export default {
           this.getCustomerOrder();
         } else if (tab === "measurements") {
           this.fetchGarmentType();
+          this.setCMLT();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
@@ -339,6 +340,7 @@ export default {
   created() {
     if (this.tab === "orders") {
       this.getCustomerOrder();
+      this.getCustomer();
     } else {
       this.getCustomer();
     }
@@ -427,7 +429,7 @@ export default {
     async setCMLT() {
       if (this.tab !== "details") {
         try {
-          console.log("CALLED FROM CUSTOMER-DETAIL");
+          console.log("CALLED FROM CUSTOMER-DETAIL  setCMLT");
           const resp = await this.$http.get(
             `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
           );
@@ -451,7 +453,6 @@ export default {
             this.cmlt = uniqueData;
           }
         } catch (error) {
-          console.log(error);
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"

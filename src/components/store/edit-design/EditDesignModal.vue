@@ -139,6 +139,10 @@ export default {
     garment: {
       type: Object,
       default: () => {}
+    },
+    fields: {
+      type: Object,
+      default: () => {}
     }
   },
   components: {
@@ -214,11 +218,11 @@ export default {
       if (
         vm.garment &&
         Object.keys(vm.garment).length &&
-        vm.garment.form.garmentType &&
-        vm.garment.form.garmentType.childFields.length
+        vm.fields.garmentType &&
+        vm.fields.garmentType.childFields.length
       ) {
         let tcounter = 0;
-        const filteredBT = vm.garment.form.garmentType.childFields.filter(
+        const filteredBT = vm.fields.garmentType.childFields.filter(
           el => el.type === "BOOKEND_DESIGN_TOP"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
@@ -233,10 +237,10 @@ export default {
           }
           return acc;
         }, []);
-        const filteredCf = vm.garment.form.garmentType.childFields.filter(
+        const filteredCf = vm.fields.garmentType.childFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
-        const filteredBB = vm.garment.form.garmentType.childFields.filter(
+        const filteredBB = vm.fields.garmentType.childFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
         const actualBB = filteredBB.reduce((acc, curr) => {
@@ -263,10 +267,10 @@ export default {
       } else if (
         vm.garment &&
         Object.keys(vm.garment).length &&
-        vm.garment.form.compositeGarmentType &&
-        vm.garment.form.compositeGarmentType.garmentTypeData.length
+        vm.fields.compositeGarmentType &&
+        vm.fields.compositeGarmentType.garmentTypeData.length
       ) {
-        const { garmentTypeData } = vm.garment.form.compositeGarmentType;
+        const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         const filteredBT = garmentTypeData[0].childFields.filter(
           el => el.type === "BOOKEND_DESIGN_TOP"
@@ -390,6 +394,7 @@ export default {
       }, 0);
     },
     updateItem(val) {
+      console.log(val);
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {

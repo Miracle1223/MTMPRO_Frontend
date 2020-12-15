@@ -302,6 +302,7 @@ export default {
       this.$emit("done", this.garment);
     },
     updateItem(val) {
+      console.log(val);
       this.$forceUpdate();
     },
     saveIndividual(val) {

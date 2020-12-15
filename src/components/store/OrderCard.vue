@@ -160,7 +160,7 @@
                 ? 'secondary'
                 : 'grey lighten-4'
             "
-            @click="$refs.reviewAndLock.open()"
+            @click.prevent="$refs.reviewAndLock.open()"
             class="lock-button rounded-t-0 py-8"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
@@ -184,6 +184,7 @@
         />
         <edit-design-modal
           :garment="editGarment"
+          :fields="fields"
           @close="close"
           ref="editDesign"
         />
@@ -200,6 +201,7 @@
         <review-and-lock
           :loading="loadingRLModal"
           :garment="garment"
+          :order="order"
           @done="handleReviewAndLock"
           ref="reviewAndLock"
           @modalhide="$emit('softreset')"
@@ -235,6 +237,10 @@ export default {
       type: Object,
       default: () => {}
     },
+    order: {
+      type: Object,
+      default: () => {}
+    },
     visible: {
       type: Boolean,
       required: true
@@ -246,7 +252,8 @@ export default {
       loadingEMModal: false,
       loadingRLModal: false,
       childFields: [],
-      linearLoading: 0
+      linearLoading: 0,
+      fields: {}
     };
   },
   computed: {
@@ -363,16 +370,49 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    openEditDesignModal(item) {
+    async getGTFS() {
       const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async getFieldsData(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async openEditDesignModal(item) {
+      console.log(item);
+      const vm = this;
+      const gtfs = await vm.getGTFS();
+      const data = await vm.getFieldsData(item.form.manufacturer);
+      console.log(gtfs);
+      console.log(data);
+      this.fields = data;
       if (item.statusDesign === "DRAFT") {
-        if (vm.garment.gtfs && vm.garment.gtfs.length) {
-          if (
-            vm.garment.form.garmentType &&
-            vm.garment.form.garmentType.childFields
-          ) {
-            vm.garment.form.garmentType.childFields.map(mapel => {
-              vm.garment.gtfs.forEach(gtfsel => {
+        if (gtfs && gtfs.length) {
+          if (data.garmentType && data.garmentType.childFields) {
+            data.garmentType.childFields.map(mapel => {
+              gtfs.forEach(gtfsel => {
                 if (gtfsel.fieldId === mapel.id) {
                   if (mapel.inputType === "MULTI_SELECT") {
                     const gtfselArray = gtfsel.value.split(",");
@@ -407,11 +447,10 @@ export default {
             });
           }
           // composite garment
-          if (vm.garment.form.compositeGarmentType) {
-            for (const iterator of vm.garment.form.compositeGarmentType
-              .garmentTypeData) {
+          if (data.compositeGarmentType) {
+            for (const iterator of data.compositeGarmentType.garmentTypeData) {
               iterator.childFields.map(mapel => {
-                vm.garment.gtfs.forEach(gtfsel => {
+                gtfs.forEach(gtfsel => {
                   if (gtfsel.fieldId === mapel.id) {
                     if (mapel.inputType === "MULTI_SELECT") {
                       const gtfselArray = gtfsel.value.split(",");
@@ -852,17 +891,19 @@ export default {
     async openEMModal(item, emFor) {
       // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
+      const gtfs = await vm.getGTFS();
+      const data = await vm.getFieldsData(item.form.manufacturer);
       try {
-        console.log("CALLED FROM ORDER-CARD");
+        console.log("CALLED FROM ORDER-CARD  openEMModal");
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
         const mastermeasurement = resp.data;
-        if (item && Object.keys(item).length && item.form.garmentType) {
+        if (item && Object.keys(item).length && data && data.garmentType) {
           const { manufacturer } = item.form;
           let cfArray = [];
           let obj = {};
-          obj["form"] = item.form.garmentType.childFields
+          obj["form"] = data.garmentType.childFields
             .filter(el => el.type === "MEASUREMENT")
             .map(ele => {
               let item = null;
@@ -873,7 +914,7 @@ export default {
                     elem.manufacturer.name === manufacturer.name
                 );
               } else {
-                item = vm.garment.gtfs.find(
+                item = gtfs.find(
                   elem =>
                     elem.fieldId === ele.id &&
                     vm.garment.form.manufacturer.name === manufacturer.name
@@ -893,11 +934,11 @@ export default {
               return ele;
             });
           obj["manufacturer"] = item.form.manufacturer;
-          // obj["name"] = item.value ? item.value[0] : item.form.garmentType.name;
-          obj["name"] = item.form.garmentType.name;
+          // obj["name"] = item.value ? item.value[0] : data.garmentType.name;
+          obj["name"] = data.garmentType.name;
           obj["garmentId"] = item.id;
           obj["emFor"] = emFor;
-          obj["garmentType"] = item.form.garmentType;
+          obj["garmentType"] = data.garmentType;
           cfArray.push(obj);
           vm.childFields = cfArray;
           if (emFor === "master-set") {
@@ -940,9 +981,10 @@ export default {
         if (
           item &&
           Object.keys(item).length &&
-          item.form.compositeGarmentType
+          data &&
+          data.compositeGarmentType
         ) {
-          const { garmentTypeData } = item.form.compositeGarmentType;
+          const { garmentTypeData } = data.compositeGarmentType;
           const { manufacturer } = item.form;
           let cfArray = [];
           garmentTypeData.forEach(element => {
@@ -958,7 +1000,7 @@ export default {
                       elem.manufacturer.name === manufacturer.name
                   );
                 } else {
-                  item = vm.garment.gtfs.find(
+                  item = gtfs.find(
                     elem =>
                       elem.fieldId === ele.id &&
                       vm.garment.form.manufacturer.name === manufacturer.name

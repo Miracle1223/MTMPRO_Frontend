@@ -87,8 +87,8 @@
                     >
                       <v-list-item-title>
                         <span>
-                          {{ garment.order.storeUserFirstName }}
-                          {{ garment.order.storeUserLastName }}
+                          {{ order.storeUserFirstName }}
+                          {{ order.storeUserLastName }}
                         </span>
                       </v-list-item-title>
                     </v-list-item-content>
@@ -303,6 +303,10 @@ export default {
       type: Object,
       default: () => {}
     },
+    order: {
+      type: Object,
+      default: () => {}
+    },
     loading: {
       type: Boolean,
       default: false
@@ -316,6 +320,7 @@ export default {
   data() {
     return {
       dialog: false,
+      MMdata: [],
       designBookendGarmentInfoAndGeneralInfo: [],
       measurementsBookendBasicInfo: [],
       userGeneratedFormFieldsMeasurement: [],
@@ -328,7 +333,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["ongoingCustomer"])
+    ...mapGetters({ storeId: "storeId", ongoingCustomer: "ongoingCustomer" })
   },
   methods: {
     open() {
@@ -465,7 +470,8 @@ export default {
         this.measurementsBookendBasicInfo = childFields_MBT;
       }
     },
-    setUserGeneratedFormFields() {
+    async setUserGeneratedFormFields() {
+      await this.fetchMMData();
       this.userGeneratedFormFieldsMeasurement = [];
       this.userGeneratedFormFieldsDesign = [];
       let childFields_UGF = [];
@@ -476,8 +482,8 @@ export default {
           }
         });
         if (this.garment.garmentStatus === "locked") {
-          const lockedMeasurements = this.garment.lockedMeasurmentFields.filter(
-            el => el.type === "MEASUREMENT"
+          const lockedMeasurements = this.garment.lockedMeasurmentGtFs.filter(
+            el => el.field.type === "MEASUREMENT"
           );
           childFields_UGF = childFields_UGF.concat(lockedMeasurements);
         }
@@ -495,11 +501,11 @@ export default {
             }
           });
           if (this.garment.garmentStatus === "locked") {
-            const lockedMeasurements = this.garment.lockedMeasurmentFields
+            const lockedMeasurements = this.garment.gtfs
               .filter(
                 el =>
-                  el.type === "MEASUREMENT" &&
-                  el.parentGarmentType.id === element.id
+                  el.field.type === "MEASUREMENT" &&
+                  el.field.parentGarmentType.id === element.id
               )
               .map(el => {
                 el["garmentName"] = element.value
@@ -527,9 +533,7 @@ export default {
             );
             foundM = JSON.parse(JSON.stringify(foundM));
           } else {
-            foundM = this.ongoingCustomer.mastermeasurement.find(
-              f2el => f2el.field.id === el.id
-            );
+            foundM = this.MMdata.find(f2el => f2el.field.id === el.id);
           }
           found.field = foundM ? foundM.field : null;
           found = foundM ? foundM.gtfs : {};
@@ -774,6 +778,7 @@ export default {
       }
     },
     async lockGarment() {
+      await this.fetchMMData();
       const vm = this;
       vm.$refs.lockPromptModal.close();
       let data = [];
@@ -784,9 +789,7 @@ export default {
           let foundId = this.garment.gtfs.find(fel => fel.fieldId === el.id);
           let foundId2 = null;
           if (!foundId) {
-            foundId2 = this.ongoingCustomer.mastermeasurement.find(
-              f2el => f2el.field.id === el.id
-            );
+            foundId2 = this.MMdata.find(f2el => f2el.field.id === el.id);
           }
           obj["id"] = foundId ? foundId.id : foundId2 ? foundId2.gtfs.id : "";
           obj["value"] = el.selectedItem ? el.selectedItem : "";
@@ -828,9 +831,7 @@ export default {
             let foundId = this.garment.gtfs.find(fel => fel.fieldId === el.id);
             let foundId2 = null;
             if (!foundId) {
-              foundId2 = this.ongoingCustomer.mastermeasurement.find(
-                f2el => f2el.field.id === el.id
-              );
+              foundId2 = this.MMdata.find(f2el => f2el.field.id === el.id);
             }
             obj["id"] = foundId ? foundId.id : foundId2 ? foundId2.gtfs.id : "";
             obj["value"] = el.selectedItem ? el.selectedItem : "";
@@ -870,6 +871,20 @@ export default {
       };
       vm.$refs.lockPromptModal.close();
       this.$emit("done", payload);
+    },
+    async fetchMMData() {
+      try {
+        const resp = await this.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        this.MMdata = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     print() {
       // document.getElementById("printable").innerHTML = "";

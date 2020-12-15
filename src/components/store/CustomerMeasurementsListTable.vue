@@ -142,15 +142,10 @@ export default {
       // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       try {
-        console.log("CALLED FROM CUSTOMER-MEASUREMENT-LIST-TABLE");
+        console.log("CALLED FROM CUSTOMER-MEASUREMENT-LIST-TABLE  openEMModal");
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
-        const obj = {
-          message: `Measurements added`,
-          color: "success"
-        };
-        vm.$root.openSnackbar(obj);
         const mastermeasurement = resp.data;
         if (item && item.length) {
           item.forEach(element => {
