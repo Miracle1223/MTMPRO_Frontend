@@ -439,7 +439,7 @@ export default Vue.extend({
 //   color: var(--v-primary-base) !important;
 // }
 .v-snack::v-deep .v-snack__wrapper {
-  // background-color: rgba(0,0,0,.75) !important;
+  background-color: rgba(0, 0, 0, 0.75) !important;
   padding: 10px;
 }
 
