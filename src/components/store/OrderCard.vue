@@ -42,7 +42,7 @@
         <!--Garment Type-->
         <v-card-title class="font-weight-regular pt-5">
           <div>
-            <span v-if="garment.form.garmentType" style="margin-left: -4px">
+            <span v-if="garment.form.garmentType">
               {{ garment.form.garmentType.name }}
             </span>
             <span v-if="garment.form.compositeGarmentType">
@@ -51,52 +51,66 @@
           </div>
         </v-card-title>
 
-        <!--Name Name and Garment Number-->
+        <!--Name and Garment Number-->
         <v-card-subtitle class="pb-3" style="min-height:34px">
-          <v-fade-transition leave-absolute
+          <v-status-transition leave-absolute
             ><span v-if="visible"
               >{{ garment.form.manufacturer.name
               }}<span class="text-sep" v-if="garment.garmentNumber"
                 >·</span
               ></span
-            ></v-fade-transition
-          >
-          {{ garment.garmentNumber }}
+            ></v-status-transition
+          >{{ garment.garmentNumber }}
         </v-card-subtitle>
 
         <v-divider></v-divider>
-        <v-card-text class="py-1">
+        <v-card-text class="py-0">
           <v-row>
             <v-col col="6" class="grey--text text--darken-3">Details</v-col>
             <v-col col="6" class="d-flex justify-space-between">
-              <v-chip
-                label
-                small
-                :color="
-                  garment.statusDesign === 'NEW' ||
-                  garment.statusDesign === 'NONE'
-                    ? '#984040'
-                    : garment.garmentStatus === 'locked'
-                    ? ''
-                    : '#6fbda3'
-                "
-                :class="{ 'white--text': garment.garmentStatus !== 'locked' }"
-              >
-                <span
+              <transition name="slide-fade" mode="out-in">
+                <!-- details none -->
+                <v-chip
+                  key="1"
                   v-if="
                     (garment.statusDesign === 'NEW' ||
                       garment.statusDesign === 'NONE') &&
                       garment.garmentStatus !== 'locked'
                   "
-                  >None</span
-                >
-                <span
+                  small
+                  pill
+                  id="status-none"
+                  >None
+                </v-chip>
+                <!-- details locked -->
+                <v-chip
+                  key="2"
                   v-else-if="garment.garmentStatus === 'locked'"
+                  small
+                  pill
                   class="grey--text"
-                  >Locked</span
-                >
-                <span v-else>Available</span>
-              </v-chip>
+                  >Locked
+                </v-chip>
+                <!-- details available -->
+                <v-chip key="3" v-else small pill id="status-available"
+                  >Available
+                </v-chip>
+              </transition>
+              <!-- <v-chip
+                key=0
+                :id="(garment.statusDesign === 'NEW' ||
+                      garment.statusDesign === 'NONE') &&
+                      garment.garmentStatus !== 'locked'
+                    ? 'status-none'
+                    : garment.garmentStatus === 'locked'
+                    ? 'status-locked'
+                    : 'status-available'"
+                small
+                pill 
+              >
+              text
+              </v-chip> -->
+
               <v-btn
                 icon
                 v-if="garment.garmentStatus !== 'locked'"
@@ -108,36 +122,43 @@
           </v-row>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-text class="py-1">
+        <v-card-text class="py-0">
           <v-row>
             <v-col col="6" class="grey--text text--darken-3"
               >Measurements</v-col
             >
             <v-col col="6" class="d-flex justify-space-between">
-              <v-chip
-                label
-                small
-                :color="
-                  isMasterMeasurementAvailable.toLowerCase() === 'none'
-                    ? '#984040'
-                    : garment.garmentStatus === 'locked'
-                    ? ''
-                    : garment.statusMeasurement === 'MODIFIED'
-                    ? '#338a6e'
-                    : '#6fbda3'
-                "
-                :class="[
-                  garment.garmentStatus !== 'locked'
-                    ? 'white--text'
-                    : 'grey--text'
-                ]"
-              >
-                <span
+              <transition name="slide-fade" mode="out-in">
+                <!-- measurements none -->
+                <v-chip
                   v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
-                  >None</span
-                >
-                <span v-else>{{ isMasterMeasurementAvailable }}</span>
-              </v-chip>
+                  small
+                  pill
+                  id="status-none"
+                  >None
+                </v-chip>
+                <!-- measurements locked -->
+                <v-chip
+                  v-else-if="garment.garmentStatus === 'locked'"
+                  small
+                  pill
+                  class="grey--text"
+                  >Locked
+                </v-chip>
+                <!-- measurements modified -->
+                <v-chip
+                  v-else-if="garment.statusMeasurement === 'MODIFIED'"
+                  small
+                  pill
+                  id="status-modified"
+                  >Modified
+                </v-chip>
+                <!-- measurements available -->
+                <v-chip v-else small pill id="status-available"
+                  >Available
+                </v-chip>
+              </transition>
+
               <v-btn
                 icon
                 class="edit-pencil"
@@ -153,25 +174,23 @@
             </v-col>
           </v-row>
         </v-card-text>
+        <v-divider></v-divider>
 
-        <!--lock containter-->
-        <v-card-text class="pa-0" v-if="isReadyForLock">
+        <!--lock button-->
+        <v-card-text v-if="isReadyForLock" class="pa-3">
           <v-btn
-            :color="
-              garment.garmentStatus !== 'locked'
-                ? 'secondary'
-                : 'grey lighten-4'
-            "
+            large
+            :depressed="garment.garmentStatus !== 'locked'"
+            :outlined="garment.garmentStatus == 'locked'"
+            color="primary"
             @click="$refs.reviewAndLock.open()"
-            class="lock-button rounded-t-0 py-8"
+            class="w-100 py-6"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
-              <!--<v-icon small class="mr-2 white--text">mdi-lock</v-icon>-->Review
-              and finalize
+              Review and Lock
             </span>
             <span v-else class="primary--text">
-              <!--<v-icon dark class="mr-2">mdi-file-document-outline</v-icon>-->
-              View report
+              View Garment
             </span>
           </v-btn>
         </v-card-text>
@@ -562,7 +581,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Form was empty. No information saved.",
+          message: "Form is empty",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -840,7 +859,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Form was empty. No information saved.",
+          message: "Form is empty",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -1018,6 +1037,45 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+#status-none {
+  background-color: #a15454;
+  color: white;
+}
+#status-available {
+  background: #6da192;
+  color: white;
+}
+#status-modified {
+  background: #338a6e;
+  color: white;
+}
+
+.slide-fade-enter-active {
+  transition: all 2s ease;
+}
+.slide-fade-leave-active {
+  transition: all 0.8s cubic-bezier(1, 0.5, 0.8, 1);
+  transition-delay: 2s;
+}
+.slide-fade-enter,
+.slide-fade-leave-to {
+  opacity: 0;
+}
+.slide-fade-enter {
+  transform: translatex(-8px);
+}
+.slide-fade-leave-to {
+  transform: translatex(8px);
+}
+
+.v-chip.v-size--small {
+  font-size: 13px;
+  height: 24px;
+}
+.theme--light.v-divider {
+  border-color: rgba(0, 0, 0, 0.08);
+  border-width: 1px 0 0 0;
+}
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 3px;
@@ -1030,39 +1088,26 @@ export default {
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(160, 30, 30, 0.69);
+  background-color: rgba(135, 25, 25, 0.72);
   color: white;
-  font-weight: 300;
+  font-weight: 400;
   top: 0px;
   right: 0px;
   position: absolute;
   font-size: 0.88rem;
-  letter-spacing: 0.08rem;
-  border-bottom-left-radius: 5px;
-  padding: 8px 24px;
-}
-.lock-button {
-  width: 100%;
-  /*
-  -webkit-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
-  -moz-box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
-  box-shadow: inset 0px 8px 8px -9px rgba(0, 0, 0, 0.4);
-*/
-}
-.v-chip.v-size--small {
-  border-radius: 12px;
-  font-size: 13px;
-  height: 24px;
+  letter-spacing: 0.05rem;
+  border-bottom-left-radius: 10px;
+  padding: 12px 24px;
 }
 
 .text-sep {
   display: inline-block;
-  font-size: 30px;
+  font-size: 23px;
   line-height: 0;
-  margin: 0px 5px;
+  margin: 0px 8px;
   position: relative;
-  top: 6px;
-  color: #9e9e9e;
+  top: 2px;
+  opacity: 0.3;
 }
 .edit-pencil {
   position: absolute;
