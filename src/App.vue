@@ -3,6 +3,7 @@
     ref="fullscreen"
     @change="fullscreenChange"
     v-if="$auth.isAuthenticated"
+    class="background"
   >
     <div v-if="$auth.isAuthenticated">
       <v-app id="screen">
@@ -100,7 +101,14 @@
           <!-- for store admin -->
 
           <!--Header Bar-->
-          <v-app-bar app color="secondary" dark clipped-left>
+          <v-app-bar
+            app
+            color="secondary"
+            absolute
+            dark
+            clipped-left
+            class="mb-4"
+          >
             <v-btn
               v-if="$route.path !== '/'"
               @click.stop="drawer = !drawer"
@@ -113,21 +121,10 @@
             >
               <v-icon>mdi-menu</v-icon>
             </v-btn>
-
+            <!-- Store Name -->
             <div class="store-name">
               {{ storeName }}
             </div>
-
-            <!-- <v-img
-              src="./assets/imgs/logo_wt.png"
-              max-height="48px"
-              max-width="220px"
-              class="shrink mr-4"
-              contain
-              transition="scale-transition"
-            ></v-img> -->
-
-            <!--Store Menu-->
             <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
               <v-toolbar-items
                 class="ml-9"
@@ -164,11 +161,11 @@
                   <v-icon
                     v-if="fullscreen === false"
                     dark
-                    color="grey lighten-4"
+                    color="background"
                     size="30"
                     >mdi-fullscreen</v-icon
                   >
-                  <v-icon v-else dark color="grey lighten-4" size="30"
+                  <v-icon v-else dark color="background" size="30"
                     >mdi-fullscreen-exit</v-icon
                   >
                 </v-btn>
@@ -207,10 +204,14 @@
           </v-app-bar>
 
           <!--Content-->
-          <v-main class="grey lighten-4 fill-height content-main mt-2">
+          <v-main class="background mt-3">
             <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
             <router-view v-show="!$store.getters.isLoading"></router-view>
-            <v-overlay v-show="$store.getters.isLoading" absolute opacity="0">
+            <v-overlay
+              v-show="$store.getters.isLoading"
+              opacity="0"
+              z-index="0"
+            >
               <div class="load-ico">
                 <v-img
                   src="./assets/imgs/load_ico.png"
@@ -220,7 +221,7 @@
               </div>
               <v-progress-circular
                 indeterminate
-                color="primary"
+                color="accent"
                 size="70"
                 width="2"
               ></v-progress-circular>
@@ -229,7 +230,7 @@
           <download-popup></download-popup>
         </template>
         <template v-else>
-          <v-overlay color="grey lighten-4" opacity=".5">
+          <v-overlay opacity="0" z-index="0">
             <div class="load-ico">
               <v-img
                 src="./assets/imgs/load_ico.png"
@@ -239,7 +240,7 @@
             </div>
             <v-progress-circular
               indeterminate
-              color="primary"
+              color="accent"
               size="70"
               width="2"
             ></v-progress-circular>
@@ -400,8 +401,7 @@ export default Vue.extend({
       this.snackbarVisible = false;
     },
     toggle() {
-      this.$refs["fullscreen"].toggle(); // recommended
-      // this.fullscreen = !this.fullscreen // deprecated
+      this.$refs["fullscreen"].toggle();
     },
     fullscreenChange(fullscreen) {
       this.fullscreen = fullscreen;
@@ -420,14 +420,12 @@ export default Vue.extend({
 </script>
 
 <style lang="scss" scoped>
-@import "./scss/typography.css";
+//@import "./scss/typography.css";
 .store-name {
-  font-family: montserrat;
-  font-weight: 300;
-  font-size: 1.45rem;
-  margin-right: 15px;
-  letter-spacing: 0.03rem;
-  margin-left: 2px;
+  font-family: "Lusitana";
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+  font-size: 1.08rem;
   text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {
@@ -436,23 +434,13 @@ export default Vue.extend({
   margin-left: 21px;
   opacity: 0.7;
 }
+// .v-item--active .v-list-item__title,
+// .v-item--active .v-list-item__icon i {
+//   color: var(--v-primary-base) !important;
+// }
 .v-snack::v-deep .v-snack__wrapper {
-  background-color: rgba(30, 30, 30, 0.9) !important;
-}
-
-.v-item--active .v-list-item__title,
-.v-item--active .v-list-item__icon i {
-  color: var(--v-primary-base) !important;
-}
-.v-snack::v-deep .v-snack__wrapper {
-  margin-bottom: 30px;
+  // background-color: rgba(0,0,0,.75) !important;
   padding: 10px;
-}
-.primary-menu::v-deep .v-btn__content {
-  text-transform: none;
-  font-size: 0.96rem;
-  letter-spacing: 0.05rem;
-  font-weight: 300;
 }
 
 .app-bar-store-menu,
@@ -463,18 +451,14 @@ export default Vue.extend({
   display: none;
 }
 
-.content-main {
-  min-height: 450px;
-}
-.fullscreen {
-  background: rgb(245, 245, 245);
-}
 // for store admin
 .app-bar-hamburger-store-admin,
 .navigation-drawer-store-menu,
 .navigation-drawer-store-menu-store-admin {
   display: none;
 }
+
+// active primary menu item (default bg is light)
 .theme--dark.v-btn--active:before,
 .theme--dark.v-btn--active:hover:before,
 .theme--dark.v-btn:focus:before {
