@@ -1,29 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&display=swap');
 
 //LAYOUT
 
-.container {
-    max-width: 1185px;
+html {
+	overflow-y: auto;
 }
-.v-application {
-    min-height: calc(100vh - 8px);
+//container overwrites vuetify.css 25684
+@media (min-width: 1904px) {
+	.container {
+	  max-width: 1185px;
+	}
+  }
+//global background color
+.background {
+	background: var(--v-background-base) !important;
 }
-.v-main {
-    min-height: fit-content;
-}
-
 .v-list-item__content {
 	.v-list-item__title {
 		overflow: visible;
 	}
 }
-// Tabs
-.v-tabs-slider-wrapper {height: 2px !important}
 
-// v-chips
-.v-chip .v-chip__content {
-	font-weight: 400;
+// FONTS
+
+// titles
+.v-card__title {
+	color: rgba(0, 0, 0, 0.87);
 }
+//card element padding
+.v-card__subtitle, .v-card__text, .v-card__title {
+	padding: 16px 20px;
+}
+//overwrite y-padding on dark card titles
+.v-card__title.secondary {
+	padding: 14px 20px !important;
+}
+.v-card__title.headline {
+	letter-spacing: $card-title-letter-spacing !important;
+}
+.v-toolbar__title {
+	font-size: 1.15rem;
+	letter-spacing: $card-title-letter-spacing;;
+}
+
+// Tabs
+.v-tabs-slider-wrapper {height: 3px !important}
+
+// V-chips
 .v-data-table-header-mobile__wrapper .v-select .v-chip {
 	margin: 12px 10px 8px 0;
 }
@@ -31,13 +53,10 @@
 .v-avatar > img {
 width: auto;
 }
-// tiptap
+// TIPTAP
 .tiptap-vuetify-editor__toolbar > header.v-sheet.v-toolbar {
 	border-top-left-radius: 5px;
 	border-top-right-radius: 5px;
-}
-.ProseMirror {
-	min-height: 150px;
 }
 .tiptap-vuetify-editor {
 	border-radius: 5px;
@@ -47,37 +66,14 @@ width: auto;
 		border-color: var(--v-primary-base);
 	  }
   }
-@media screen and (max-width: 700px) {
-	.tip-tap-editor-text-area .tiptap-vuetify-editor__content {
-	  max-width: 200px;
-	}
-  }
-
-// FONTS
-
-// Card title
-.v-dialog>.v-card>.v-card__title,
-.v-card__title,
-.v-toolbar__title
- {
-	font-weight: 400;
-	font-size: 1.1rem;
-	letter-spacing: .03rem;
+.ProseMirror {
+	min-height: 150px;
 }
-.v-dialog>.v-card>.v-card__title,
-.v-card__title {
-	padding: 14px 20px;
-}
-// card text
-.v-card__subtitle, .v-card__text {
-    font-size: .9rem;
-}
-.v-card__text a {
-	text-decoration: none;
-}
-.v-card__text a:not(.v-btn):hover {
-	text-decoration: underline !important;
-}
+// @media screen and (max-width: 700px) {
+// 	.tip-tap-editor-text-area .tiptap-vuetify-editor__content {
+// 	  max-width: 200px;
+// 	}
+//   }
 
 // TABLES
 // table row hover color
@@ -86,12 +82,6 @@ width: auto;
 }
 
 //Table font size
-.v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
-.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td,
-.v-data-table>.v-data-table__wrapper>table>thead>tr>td {
-    font-size: .88rem;
-}
-
 .v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td:last-of-type,
 .v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>th:last-of-type,
 .v-data-table.action-icon>.v-data-table__wrapper>table>tfoot>tr>td:last-of-type,
@@ -130,44 +120,11 @@ width: auto;
 }
 
 //FORMS
-	//Filled
-	.v-text-field--filled .v-label:not(.v-label--active) {
-		top:21px;
-	}
-	.v-text-field--filled {
-	//background tint/hover
-	>.v-input__control {
-		>.v-input__slot {
-			background: rgba(0,0,0,.04) !important;
-        &:hover {
-			background: rgba(0,0,0,.07) !important;
-		}
-		&:before {
-			border-color: rgba(0, 0, 0, 0.25) !important;
-		}
-        }
-	}
-	//height
-	.v-input__slot {
-		min-height: 60px !important;
-		}
-	//label transform
-	.v-label--active, .v-text-field--full-width .v-label--active {
-		-webkit-transform: translateY(-9px) scale(.85);
-		transform: translateY(-9px) scale(.85);
-	}
-	//selector text height
-	.v-select__selection--comma {
-		margin: 12px 4px 10px 0;
-		overflow: visible;
-	}
-	//text height
-	.v-text-field__slot input {
-		padding: 18px 4px 10px 0;
-		overflow: visible;
-	}
+//adjust for cleaner text-field underline
+.v-text-field > .v-input__control > .v-input__slot:after {
+    border-width: 0px 0 3px 0;
+    bottom: -2px;
 }
-
 //Loader logo
 // .load-ico {
 // 	// animation: appear 500ms ease-out;
@@ -183,44 +140,30 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 	}
 
 // BUTTONS
-// icon colors
-.theme--light.v-icon, .theme--light.v-btn.v-btn--icon {
-	color: rgba(0,0,0,.75) !important;
-}
-// btn font
 .v-btn {
-    font-weight: 400;
-    letter-spacing: .06rem;
+	font-family: $body-font-family;
 }
-// default border radius
-.v-btn:not(.v-btn--icon):not(.v-btn--round):not(.v-btn--rounded) {
-	border-radius: 3px;
+// icon colors
+.theme--light.v-icon,
+.theme--light.v-btn.v-btn--icon {
+	color: rgba(0,0,0,.7);
 }
+//outline background
+.v-btn.v-btn--outlined:after {
+	content: '';
+	display: block;
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	background-color: var(--v-primary-base);
+	opacity: .05;
+  }
 .v-btn--disabled.v-btn--outlined {
   background-color: rgba(0,0,0,.05);
 }
 //darken option
 .theme--light.v-btn.btn-darken {
 	background-color: rgba(0,0,0,.04) !important;
-}
-// Button Link
-.btn-link {
-	text-transform: none;
-	font-size: inherit;
-	letter-spacing: 0px !important;
-	padding: 0px !important;
-}
-.v-data-table .btn-link{
-	font-size: inherit !important;
-}
-.v-card__text .btn-link {
-	font-size: 0.9rem;
-}
-.btn-link:hover:before {
-	opacity: 0 !important;
-}
-.btn-link:hover span {
-	text-decoration: underline;
 }
 // selected card (not in use)
 .card-selected {
@@ -229,11 +172,6 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
 background-color: #eff5ff;
 }
-
-
-
-
-
 
 @media only screen and (max-width: 600px) {
 	.mobile-hide {
@@ -246,10 +184,7 @@ background-color: #eff5ff;
 	.mobile-pad-col {
 		padding: 0 10px;
 	}
-/*Modal Buttons*/
-	.modal-buttons .v-btn {
-		padding: 0 25px !important;
-		}
+
 /*Mobile Tables*/
 	.v-data-table {
 		margin-top: 15px;
@@ -271,10 +206,5 @@ background-color: #eff5ff;
 	}
 	.v-data-table .v-data-table__mobile-row:nth-child(1) {
 		margin-top: 10px;
-	}
-	.v-data-table .v-data-table__mobile-row:nth-last-of-type(1) {
-		margin-bottom: 0px;
-		color: blue !important;
-		height: 60px;
 	}
 }
