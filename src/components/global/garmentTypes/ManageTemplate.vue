@@ -5,35 +5,16 @@
     :steps="steps"
     @save="save"
   >
-    <v-overlay absolute="" :value="!isReady" color="grey lighten-4">
+    <v-overlay absolute="" :value="!isReady" color="background">
       <v-progress-circular
         indeterminate
-        color="primary"
-        size="60"
+        color="accent"
+        size="65"
         width="2"
       ></v-progress-circular>
     </v-overlay>
 
     <!--step 0-->
-    <v-scroll-x-reverse-transition hide-on-leave>
-      <v-row class="px-3" v-if="slotProps.currentStep === 0 && isReady">
-        <manage-fields-card
-          :fields.sync="measurementFields"
-          :newFieldObject="newMsmntFieldObject"
-          @fieldToggled="toggleField"
-          @deletefield="dfMeasurement"
-          :showManage="true"
-          ref="mfcMeasurement"
-        ></manage-fields-card>
-
-        <selected-fields-card
-          :fields="activeMeasurementFields"
-          @fieldToggled="toggleField"
-        ></selected-fields-card>
-      </v-row>
-    </v-scroll-x-reverse-transition>
-
-    <!--step 1-->
     <v-scroll-x-reverse-transition hide-on-leave>
       <v-row class="px-3" v-if="slotProps.currentStep === 1 && isReady">
         <manage-fields-card
@@ -47,6 +28,25 @@
 
         <selected-fields-card
           :fields="activeDesignOptionFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </v-row>
+    </v-scroll-x-reverse-transition>
+
+    <!--step 1-->
+    <v-scroll-x-reverse-transition hide-on-leave>
+      <v-row class="px-3" v-if="slotProps.currentStep === 0 && isReady">
+        <manage-fields-card
+          :fields.sync="measurementFields"
+          :newFieldObject="newMsmntFieldObject"
+          @fieldToggled="toggleField"
+          @deletefield="dfMeasurement"
+          :showManage="true"
+          ref="mfcMeasurement"
+        ></manage-fields-card>
+
+        <selected-fields-card
+          :fields="activeMeasurementFields"
           @fieldToggled="toggleField"
         ></selected-fields-card>
       </v-row>
@@ -74,10 +74,10 @@ export default {
       newDesignFieldObject: null,
       steps: [
         {
-          name: "Measurements"
+          name: "Details"
         },
         {
-          name: "Details"
+          name: "Measurements"
         }
       ],
       measurementFields: null,

@@ -9,7 +9,7 @@
     >
       <v-card
         v-if="field"
-        class="mh-100 oh-hidden grey lighten-4 px-3 pt-3 pb-1"
+        class="mh-100 oh-hidden background px-3 pt-3 pb-1"
         style="position:relative; "
         @keydown.enter="addOption"
       >
@@ -17,7 +17,7 @@
         <div
           class="mh-100 oh-hidden center-container d-flex justify-space-around "
         >
-          <div class="mh-100 oh-hidden d-flex flex-grow  opt-col">
+          <div class="mh-100 oh-hidden d-flex flex-grow opt-col">
             <v-card class="mh-100 oh-hidden ma-3 w-100">
               <v-card-title class="secondary white--text">{{
                 editing ? "Edit Field" : "New Field"
@@ -25,13 +25,11 @@
               <div class="oh-auto mh-100 pa-6">
                 <v-text-field
                   autofocus
-                  filled
                   v-model="field.name"
                   label="Field Name"
                   color="primary"
                 ></v-text-field>
                 <v-select
-                  filled
                   v-model="field.inputType"
                   :items="inputTypes"
                   item-text="name"
@@ -45,15 +43,14 @@
                   "
                 >
                   <v-text-field
-                    filled
                     label="Option Name"
                     v-model="option"
                   ></v-text-field>
                   <v-btn
                     large
-                    outlined
-                    color="secondary"
-                    class="w-100 add-option"
+                    depressed
+                    color="primary"
+                    class="w-100 add-option py-5"
                     :disabled="option.length === 0"
                     @click="addOption"
                     >Add Option [enter]</v-btn
@@ -366,7 +363,6 @@ export default {
 <style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
 <style lang="scss" scoped>
 .v-dialog__content::v-deep .v-dialog {
-  // width: 60%;
   min-height: 530px;
   height: 75%;
   max-height: 90%;
