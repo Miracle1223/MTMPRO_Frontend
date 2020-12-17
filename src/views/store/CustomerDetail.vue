@@ -2,19 +2,18 @@
   <v-container>
     <v-card outlined flat>
       <!--Heading-->
-      <v-card-title class="text-h4 pl-6 pt-7 pb-9 customer-name d-block">
+      <v-row class="pl-6 pt-7 pb-3 d-block">
         <v-icon
           size="62"
           dark
-          class="mr-4"
+          class="ml-2 mr-4"
           color="grey lighten-2 d-inline-block"
           style="vertical-align: top"
         >
           mdi-account-circle
         </v-icon>
         <div class="d-inline-block">
-          <div>{{ customer | name }}</div>
-
+          <div class="headline">{{ customer | name }}</div>
           <div class="d-block v-card__text pt-1 grey--text text--darken-1 pa-0">
             {{ customer.title }}
             <span v-if="customer.company" style="line-height: 1.7rem">
@@ -33,7 +32,7 @@
               @click="$refs.removeuser.open()">
               <v-icon>mdi-trash-can</v-icon>
             </v-btn>-->
-      </v-card-title>
+      </v-row>
 
       <v-tabs v-model="tab">
         <v-tab class="px-9 tab-format" href="#details">
@@ -59,25 +58,23 @@
         <v-tab-item value="details">
           <v-divider></v-divider>
 
-          <v-card flat class="mx-2">
-            <v-card-title class="pb-1">
-              <v-spacer />
+          <v-card flat>
+            <v-card-text class="text-right">
               <v-btn
                 color="primary"
+                depressed
                 @click="$refs.customerModal.open(customer)"
                 large
                 class="btn-xs-100"
               >
-                <v-icon size="22" dark class="mr-2">mdi-pencil</v-icon>Edit
-                Customer
+                <v-icon dark class="mr-3">mdi-pencil</v-icon>Edit Customer
               </v-btn>
-            </v-card-title>
-
-            <v-card-text class="px-5">
+            </v-card-text>
+            <v-card-text class="pt-0">
               <v-row>
-                <v-col cols="12" md="6" sm="6" class="col-xs-12">
+                <v-col cols="12" md="6" sm="6" class="col-xs-12 pt-0">
                   <v-card outlined class="contact-card-height px-3 py-1"
-                    ><v-card-title>Contact Info</v-card-title
+                    ><v-card-title class="title-sm">Contact Info</v-card-title
                     ><v-card-text>
                       <v-row dense class="hover-row">
                         <v-col cols="5">
@@ -174,9 +171,9 @@
                 </v-col>
 
                 <!--Second Column-->
-                <v-col cols="12" md="6" sm="6" class="col-xs-12">
+                <v-col cols="12" md="6" sm="6" class="col-xs-12 pt-0">
                   <v-card outlined class="contact-card-height px-3 py-1"
-                    ><v-card-title>Address</v-card-title
+                    ><v-card-title class="title-sm">Address</v-card-title
                     ><v-card-text class="pt-0">
                       <v-row dense class="hover-row">
                         <v-col cols="5">
@@ -229,7 +226,7 @@
               <v-row>
                 <v-col>
                   <v-card outlined class="mb-4">
-                    <v-card-title>Notes</v-card-title>
+                    <v-card-title class="title-sm">Notes</v-card-title>
                     <v-card-text class="px-6"
                       ><p v-html="customer.notes"></p> </v-card-text
                   ></v-card>
@@ -427,7 +424,7 @@ export default {
   display: none !important;
 }
 .v-tab.tab-format {
-  letter-spacing: 0.025rem;
+  letter-spacing: 0.02rem;
   font-size: 1rem;
   text-transform: none;
   font-weight: 400;
@@ -465,7 +462,7 @@ export default {
   display: inline;
 }
 @media only screen and (max-width: 600px) {
-  .text-h4.customer-name {
+  .customer-name {
     font-size: 1.6rem !important;
   }
 }

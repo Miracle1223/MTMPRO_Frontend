@@ -2,11 +2,12 @@
   <v-container>
     <v-card outlined flat>
       <v-row class="align-center px-5">
-        <v-col class="col-12 col-sm-4 col-md-6 mobile-pad-col">
-          <v-card-title class="pl-0">Customers</v-card-title>
+        <v-col class="col-12 col-sm-4 col-md-4 mobile-pad-col mr-auto pl-0">
+          <v-card-title class="headline">Customers</v-card-title>
         </v-col>
         <v-col class="col-12 col-sm-4 col-md-3 mobile-pad-col">
           <v-text-field
+            placeholder="Search Customers"
             v-model="search"
             outlined
             hide-details
@@ -15,48 +16,41 @@
             autofocus
           ></v-text-field>
         </v-col>
-        <v-col class="text-right col-12 col-sm-4 col-md-3">
+        <v-col
+          class="text-right col-12 col-sm-4 col-md-2"
+          style="min-width: fit-content;"
+        >
           <v-btn
             color="primary"
+            depressed
             large
             @click="$refs.customerModal.open()"
             class="btn-xs-100"
           >
-            <v-icon size="20" dark class="mr-2">mdi-account-plus</v-icon>Add
-            Customer
+            <v-icon dark class="mr-3">mdi-account-plus</v-icon>Add Customer
           </v-btn>
         </v-col>
       </v-row>
-
       <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
       <!-- @customerSaved="updateCustomer" -->
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
           class="action-icon"
           :headers="headers"
           :items="filteredCustomers"
-          :items-per-page="15"
+          :items-per-page="10"
           sort-by="id"
           :loading="false"
           no-data-text="No Data"
         >
           <!-- :search="search" -->
           <template v-slot:item.userName="{ item }">
-            <v-btn
-              text
-              class="primary--text btn-link"
-              :to="'/customers/' + item.id + '?tab=details'"
-              :ripple="false"
-            >
+            <a :href="'/customers/' + item.id + '?tab=details'">
               {{ item | name }}
-            </v-btn>
+            </a>
           </template>
           <template v-slot:item.userEmail="{ item }">
-            <a
-              class="primary--text"
-              :href="'mailto:' + item.email"
-              :ripple="false"
-            >
+            <a :href="'mailto:' + item.email">
               <div>
                 <span style="margin-right: 3px;">{{ item.email }}</span>
               </div>
@@ -125,7 +119,7 @@ export default {
         { text: "Name", value: "userName" },
         { text: "Email", value: "userEmail" },
         { text: "Primary Number", value: "userPhone" },
-        { text: "", value: "action", sortable: false }
+        { text: "View", value: "action", sortable: false }
       ]
     };
   },

@@ -4,17 +4,12 @@
       <v-card-text class="px-7 py-3">
         <v-row>
           <v-col class="col-12 col-sm-6 col-md-4">
-            <v-card-title class="pa-0" style="color: #222">Order</v-card-title>
-            <div class="mb-5 mt-n2">
+            <v-card-title class="pa-0 headline">Order</v-card-title>
+            <div class="mb-8">
               <!--Customer Back Button-->
-              <v-btn
-                v-if="customer && customer.id"
-                text
-                class="btn-link primary--text"
-                :to="'../customers/' + customer.id + '?tab=orders'"
-                :ripple="false"
-                >{{ customer | name }}</v-btn
-              >
+              <a :href="'../customers/' + customer.id + '?tab=orders'">{{
+                customer | name
+              }}</a>
             </div>
 
             <v-avatar
@@ -62,10 +57,11 @@
               <v-btn
                 dark
                 large
+                depressed
                 class="primary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
-                <v-icon dark class="mr-2">mdi-plus-circle</v-icon>
+                <v-icon dark class="mr-3">mdi-plus-circle</v-icon>
                 Add Garments
               </v-btn>
               <v-btn
@@ -75,7 +71,7 @@
                 @click="$refs.addOrderMeasurements.open()"
                 :disabled="!garForMeasurement.length"
               >
-                <v-icon dark class="mr-2">mdi-human-male-height</v-icon>
+                <v-icon dark class="mr-3">mdi-human-male-height</v-icon>
                 Add Measurements
               </v-btn>
             </div>
@@ -473,10 +469,10 @@ export default {
       this.setAvailableMM();
       this.setGarForMeasurements();
     },
-    softreset() {
-      const customerId = this.ongoingCustomer.id;
-      this.fetchCustomer({ customerId });
-    },
+    // softreset() {
+    //   const customerId = this.ongoingCustomer.id;
+    //   this.fetchCustomer({ customerId });
+    // },
     async handleReviewed() {
       this.setLoading(true);
       const customerId = this.ongoingCustomer.id;
@@ -768,7 +764,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Form was empty. No information saved.",
+          message: "Form is empty",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
