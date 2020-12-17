@@ -13,7 +13,15 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
 
-        <v-toolbar-title class="mobile-hide">Edit Details</v-toolbar-title>
+        <v-toolbar-title class="mobile-hide"
+          ><span v-if="garment.form.garmentType">
+            {{ garment.form.garmentType.name }}
+          </span>
+          <span v-if="garment.form.compositeGarmentType">
+            {{ garment.form.compositeGarmentType.name }}
+          </span>
+          Details</v-toolbar-title
+        >
         <!-- {{garment.form.garmentType.name || garment.form.compositeGarmentType.name}}  -->
         <v-toolbar-items class="ml-auto">
           <div class="autosave d-flex align-center">
