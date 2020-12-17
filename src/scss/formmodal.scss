@@ -7,9 +7,9 @@
 	// autosave
 	.autosave {
 		background:rgba(255,255,255,.1);
-		padding:8px 18px 6px 25px;
-		border-radius: 3px;
-		font-weight: 300;
+		padding:0px 25px;
+		height: -webkit-fill-available;
+		font-weight: 400;
 		letter-spacing:.04rem;
 		font-size:.95rem;
 		cursor:default;
@@ -18,11 +18,8 @@
 			stroke: rgba(0,0,0,.35) !important;
 		}
 	}
-
-	// disabled save button style
-	.save-close.theme--light.v-btn.v-btn--disabled:not(.v-btn--flat):not(.v-btn--text):not(.v-btn--outlined) {
-		background-color: #ffffff !important;
-		color:#9b9b9b !important;
+	.save-opacity {
+		opacity: .5;
 	}
 }
 
@@ -55,12 +52,12 @@
 	
 	// active list item color
 	.active-form-item {
-	background: #e9f1f9;
+	background: #f8f4e5;
 	span {
 		color: var(--v-primary-base);
 		}
 	}
-
+	
 	// list items
 	.v-list-item {
 		border-bottom: 1px #eaeaea solid;
