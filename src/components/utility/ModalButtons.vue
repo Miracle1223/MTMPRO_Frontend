@@ -1,11 +1,12 @@
 <template>
-  <v-card-actions class="modal-buttons">
+  <v-card-actions>
     <v-spacer></v-spacer>
     <v-btn text large @click="$emit('cancel')" class="px-12">
       Cancel
     </v-btn>
     <v-btn
       large
+      depressed
       :color="btnColor"
       @click="$emit('save')"
       :loading="loading"
@@ -35,16 +36,4 @@ export default {
 };
 </script>
 
-<style scoped lang="scss">
-.w-20 {
-  width: 20%;
-}
-
-.w-30 {
-  width: 30%;
-}
-
-.w-50 {
-  width: 50%;
-}
-</style>
+<style scoped lang="scss"></style>

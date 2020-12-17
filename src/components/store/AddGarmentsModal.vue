@@ -3,34 +3,36 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal"
-    max-width="600"
+    max-width="500"
+    scrollable
   >
-    <v-card class="px-5 pt-5 pb-2 grey lighten-4">
-      <!--      <v-card-title class="headline">Add Garments</v-card-title>-->
-
-      <v-expansion-panels multiple>
-        <v-expansion-panel v-for="(item, index) in items" :key="index">
-          <v-expansion-panel-header class="text-body-1 font-weight-medium">{{
-            item.garmentType
-          }}</v-expansion-panel-header>
-          <v-expansion-panel-content class="mx-0 manf-panel">
-            <div
-              v-for="(manu, manuIndex) in item.manufacturer"
-              :key="manuIndex"
-            >
-              <div class="d-flex justify-space-between py-4 px-6 manf-row">
-                <div class="mt-2" style="font-size:.9rem">
+    <v-card class="background">
+      <v-card-title class="secondary white--text">
+        Add Garments
+      </v-card-title>
+      <v-card-text class="scrollable">
+        <v-expansion-panels v-model="panel" multiple focusable>
+          <v-expansion-panel v-for="(item, index) in items" :key="index">
+            <v-expansion-panel-header>{{
+              item.garmentType
+            }}</v-expansion-panel-header>
+            <v-expansion-panel-content class="mx-0 manf-panel">
+              <div
+                v-for="(manu, manuIndex) in item.manufacturer"
+                :key="manuIndex"
+                class="d-flex justify-space-between px-6 py-2 manf-row"
+              >
+                <div class="d-flex align-center">
                   {{ manu.manufacturer }}
                 </div>
-                <div class="d-flex">
+                <div class="d-flex align-center">
                   <v-btn
                     icon
                     @click="manu.quantity > 0 ? manu.quantity-- : null"
                   >
                     <v-icon>mdi-minus</v-icon>
                   </v-btn>
-                  <v-btn icon class="ml-3" @click="manu.quantity++">
+                  <v-btn icon class="ml-2" @click="manu.quantity++">
                     <v-icon>mdi-plus</v-icon>
                   </v-btn>
 
@@ -42,16 +44,14 @@
                   />
                 </div>
               </div>
-            </div>
-          </v-expansion-panel-content>
-        </v-expansion-panel>
-      </v-expansion-panels>
-
+            </v-expansion-panel-content>
+          </v-expansion-panel>
+        </v-expansion-panels>
+      </v-card-text>
       <ModalButtons
-        class="mt-3 px-0"
         @cancel="closeModal"
         @save="addToOrder"
-        saveText="Add to order"
+        saveText="Add to Order"
         :loading="isLoading"
       />
     </v-card>
@@ -71,6 +71,7 @@ export default {
   },
   data() {
     return {
+      panel: [],
       isOpen: false,
       isLoading: false,
       quantity: [],
@@ -87,6 +88,9 @@ export default {
     open() {
       this.isOpen = true;
     },
+    collapse() {
+      this.items = [];
+    },
     closeModal() {
       // reset quantity
       if (this.items && this.items.length) {
@@ -96,6 +100,7 @@ export default {
           });
         });
       }
+      this.panel = [];
       this.isOpen = false;
     },
     async getGarments() {
@@ -215,20 +220,22 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.v-dialog {
-  overflow-y: auto;
-}
-.manf-panel > .v-expansion-panel-content__wrap {
-  padding: 0 !important;
-}
-.modal {
-  width: 50% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
+<style scoped lang="scss">
+.v-expansion-panel-header--active::v-deep {
+  background-color: var(--v-secondary-base);
+  color: white;
+  min-height: 52px;
+  transition: all 0.3s ease;
+  i {
+    color: white !important;
   }
-  @media screen and (min-width: 1904px) {
-    width: 30% !important;
+}
+.manf-panel::v-deep {
+  .manf-row {
+    border-top: 1px solid #eee;
+  }
+  > .v-expansion-panel-content__wrap {
+    padding: 0 !important;
   }
 }
 .custom-text-field {
@@ -241,11 +248,7 @@ export default {
     outline: none;
   }
 }
-.manf-panel .manf-row {
-  border-top: 1px solid #eee;
-}
-/*	.manf-row:nth-last-of-type(1) {border: none;}*/
-
+//:not(.v-item--active)
 .v-expansion-panel:before {
   -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
   box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;

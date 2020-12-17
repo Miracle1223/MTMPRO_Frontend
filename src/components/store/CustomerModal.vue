@@ -1,32 +1,32 @@
 <template>
   <v-row justify="center">
-    <v-dialog v-model="isOpen" persistent max-width="1000px" scrollable>
+    <v-dialog v-model="isOpen" persistent max-width="500" scrollable>
       <v-card>
         <v-card-title class="secondary white--text">
           {{ editing ? "Editing" : "Add" }} Customer
         </v-card-title>
-        <v-card-text>
-          <v-form autocomplete="off" ref="form" v-model="valid">
-            <v-row class="pt-10">
+        <v-card-text class="scrollable">
+          <v-form ref="form" v-model="valid">
+            <v-row>
               <!--Name-->
-              <v-col class="py-0" cols="12" sm="6" md="3">
+              <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   v-model="form.firstName"
                   label="First Name*"
                   :rules="[rules.required]"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" sm="6" md="3">
+              <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   v-model="form.middleName"
                   label="Middle Name or Initial"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" sm="12" md="6">
+              <v-col class="py-0" cols="12" sm="12" md="12">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   v-model="form.lastName"
                   label="Last Name*"
                   :rules="[rules.required]"
@@ -35,14 +35,14 @@
               <!--Company-->
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="Title"
                   v-model="form.title"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="Company"
                   v-model="form.company"
                 ></v-text-field>
@@ -50,6 +50,8 @@
               <!--DOB-->
               <v-col class="py-0 col-12 col-md-6">
                 <v-menu
+                  clearable
+                  autocomplete="new-password"
                   ref="dobmenu"
                   v-model="dobmenu"
                   :close-on-content-click="false"
@@ -60,10 +62,10 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
-                      filled
+                      autocomplete="new-password"
                       v-model="form.dob"
                       label="Date of Birth"
-                      prepend-inner-icon="event"
+                      prepend-icon="mdi-calendar-star"
                       readonly
                       v-on="on"
                     ></v-text-field>
@@ -85,49 +87,48 @@
                 </v-menu>
               </v-col>
 
-              <!--								<v-col cols="12" class="no-gutters px-0 mx-0 mt-6"></v-col>	-->
-
-              <v-col cols="12" class="title mt-3 mb-3">Contact Info</v-col>
+              <!-- Contact Info -->
+              <v-col cols="12">
+                <v-card-title class="pl-0 pb-0">Contact Info</v-card-title>
+              </v-col>
 
               <!--Primary No.-->
-              <v-col class="py-0" cols="12" md="3">
+              <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  filled
-                  prepend-inner-icon="phone"
+                  autocomplete="new-password"
+                  prepend-icon="phone"
                   label="Primary Phone"
                   v-model="form.phonePrimary"
-                  :rules="[rules.phone]"
                   @change="
                     updatePhoneType(form.phonePrimary, 'phonePrimaryType')
                   "
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="3">
+              <v-col class="py-0" cols="12" md="6">
                 <v-select
-                  filled
+                  clearable
                   :items="phoneType"
                   label="Type"
                   v-model="form.phonePrimaryType"
                 ></v-select>
               </v-col>
-              <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
+              <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
               <!--Secondary No.-->
-              <v-col class="py-0" cols="12" md="3">
+              <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  filled
-                  prepend-inner-icon="phone"
+                  autocomplete="new-password"
+                  prepend-icon="phone"
                   label="Secondary Phone"
                   v-model="form.phoneSecondary"
-                  :rules="[rules.phone]"
                   @change="
                     updatePhoneType(form.phonePrimary, 'phonePrimaryType')
                   "
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="3">
+              <v-col class="py-0" cols="12" md="6">
                 <v-select
-                  filled
+                  clearable
                   :items="phoneType"
                   label="Type"
                   v-model="form.phoneSecondaryType"
@@ -138,8 +139,8 @@
               <!--Email-->
               <v-col class="py-0" cols="12">
                 <v-text-field
-                  prepend-inner-icon="email"
-                  filled
+                  autocomplete="new-password"
+                  prepend-icon="email"
                   label="Email"
                   v-model="form.email"
                   :rules="[rules.email]"
@@ -147,18 +148,18 @@
               </v-col>
 
               <!--Web presence-->
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="12">
                 <v-text-field
-                  filled
-                  prepend-inner-icon="mdi-earth"
+                  autocomplete="new-password"
+                  prepend-icon="mdi-earth"
                   label="Website"
                   v-model="form.websiteUrl"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="12">
                 <v-text-field
-                  filled
-                  prepend-inner-icon="mdi-linkedin"
+                  autocomplete="new-password"
+                  prepend-icon="mdi-linkedin"
                   label="LinkedIn"
                   v-model="form.linkedinUrl"
                 ></v-text-field>
@@ -167,59 +168,54 @@
               <!-- Third address line not needed
                 <v-col class="py-0" cols="12">
                   <v-text-field
-                    filled
+                    
                     label="Address"
                     v-model="form.address"
                   ></v-text-field>
                 </v-col>-->
 
-              <v-col cols="12" class="title mt-3 mb-3">Address</v-col>
+              <v-col cols="12">
+                <v-card-title class="pl-0 pb-0">Address</v-card-title>
+              </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="Address Line 1"
                   v-model="form.streetl1"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="Address Line 2"
                   v-model="form.streetl2"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="City"
                   v-model="form.city"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="State"
                   v-model="form.state"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-text-field
-                  filled
+                  autocomplete="new-password"
                   label="ZIP"
                   v-model="form.zip"
                   :rules="[rules.zip]"
                 ></v-text-field>
               </v-col>
 
-              <v-col class="py-0" cols="12">
-                <!-- <v-textarea
-                    filled
-                    label="Notes"
-                    v-model="form.notes"
-                    auto-grow
-                    row-height="4px"
-                  ></v-textarea> -->
-                <v-col cols="12" class="title mt-3 mb-3">Notes</v-col>
+              <v-col cols="12">
+                <v-card-title class="pl-0">Notes</v-card-title>
                 <tiptap-vuetify
                   placeholder="Add notes..."
                   v-model="form.notes"
@@ -423,18 +419,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-card__text {
-  overflow-x: hidden;
-  overflow-y: scroll;
-}
-.v-input::v-deep .v-input__prepend-inner {
-  padding-right: 10px !important;
-  margin-top: 16px;
-}
-.v-input::v-deep .v-input__icon--prepend-inner > .theme--light.v-icon {
-  color: rgba(0, 0, 0, 0.65);
-}
-@media only screen and (max-width: 1260px) {
+@media only screen and (max-width: 540px) {
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
     min-width: 100% !important;
