@@ -125,11 +125,10 @@
         </div>
       </v-row>
     </v-card>
-    <!--
-		<v-overlay :value="handleDoneLoading">
+
+    <!-- <v-overlay :value="handleDoneLoading">
 			<v-progress-circular indeterminate size="64"></v-progress-circular>
-		</v-overlay>
--->
+		</v-overlay> -->
   </v-dialog>
 </template>
 
@@ -153,6 +152,14 @@ export default {
     garment: {
       type: Object,
       default: () => {}
+    },
+    fields: {
+      type: Object,
+      default: () => {}
+    },
+    gtfsData: {
+      type: Array,
+      default: () => []
     }
   },
   components: {
@@ -228,11 +235,11 @@ export default {
       if (
         vm.garment &&
         Object.keys(vm.garment).length &&
-        vm.garment.form.garmentType &&
-        vm.garment.form.garmentType.childFields.length
+        vm.fields.garmentType &&
+        vm.fields.garmentType.childFields.length
       ) {
         let tcounter = 0;
-        const filteredBT = vm.garment.form.garmentType.childFields.filter(
+        const filteredBT = vm.fields.garmentType.childFields.filter(
           el => el.type === "BOOKEND_DESIGN_TOP"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
@@ -247,10 +254,10 @@ export default {
           }
           return acc;
         }, []);
-        const filteredCf = vm.garment.form.garmentType.childFields.filter(
+        const filteredCf = vm.fields.garmentType.childFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
-        const filteredBB = vm.garment.form.garmentType.childFields.filter(
+        const filteredBB = vm.fields.garmentType.childFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
         const actualBB = filteredBB.reduce((acc, curr) => {
@@ -277,10 +284,10 @@ export default {
       } else if (
         vm.garment &&
         Object.keys(vm.garment).length &&
-        vm.garment.form.compositeGarmentType &&
-        vm.garment.form.compositeGarmentType.garmentTypeData.length
+        vm.fields.compositeGarmentType &&
+        vm.fields.compositeGarmentType.garmentTypeData.length
       ) {
-        const { garmentTypeData } = vm.garment.form.compositeGarmentType;
+        const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         const filteredBT = garmentTypeData[0].childFields.filter(
           el => el.type === "BOOKEND_DESIGN_TOP"
@@ -367,6 +374,20 @@ export default {
         this.setComponent();
       }
     },
+    async getGTFS() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
     setComponent() {
       this.showComponent = false;
       switch (this.selectedChildElement.inputType) {
@@ -448,9 +469,7 @@ export default {
       const vm = this;
       if (!vm.isOpen) return;
       vm.linearLoading++;
-      let payload = [];
       let obj = {};
-      obj["garmentId"] = vm.garment.id;
       obj["fieldId"] = val.id;
       if (val.inputType === "SINGLE_SELECT") {
         if (val.selected >= 0) {
@@ -467,14 +486,31 @@ export default {
       } else {
         obj["value"] = val.selected.toString();
       }
-      payload.push(obj);
-      if (payload && payload.length) {
+      if (obj) {
+        if (val.gtfsId) {
+          obj["gtfsId"] = val.gtfsId;
+          var payload = {
+            status: "NONE",
+            gstatus: "DRAFT",
+            garmentId: vm.garment.id,
+            create: [],
+            update: []
+          };
+          payload.update.push(obj);
+        } else {
+          payload = {
+            status: "NONE",
+            gstatus: "DRAFT",
+            garmentId: vm.garment.id,
+            create: [],
+            update: []
+          };
+          payload.create.push(obj);
+        }
+      }
+      if (payload) {
         try {
-          const resp = await vm.$http.put("/garment/assignValue", {
-            data: payload,
-            status: "NONE", // will be rejected
-            gstatus: "DRAFT"
-          });
+          const resp = await vm.$http.put("/garment/solo/editValue", payload);
         } catch (error) {
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
@@ -487,6 +523,42 @@ export default {
         vm.linearLoading--;
       }
     },
+    //     removeDuplicateData(data){
+    //     if (data.length === 2) {
+    //       let final = []
+    //      final = final.concat(data[0].childFields)
+    //       for (let val of data[1].childFields){
+    //        let exist = final.filter((el) => {
+    //       return el.name === data.name
+    //     })
+    //       if (!exist.length) {
+    //           final.push(data)
+    //         }
+    //        }
+    //        return final
+    //     } else {
+    //             let final = []
+    //      final = final.concat(data[0].childFields)
+    //       for (let val of data[1].childFields){
+    //        let exist = final.filter((el) => {
+    //       return el.name === data.name
+    //     })
+    //       if (!exist.length) {
+    //           final.push(data)
+    //         }
+    //        }
+
+    //        for (let val of data[2].childFields){
+    //         let exist = final.filter((el) => {
+    //        return el.name === data.name
+    //         })
+    //         if (!exist.length) {
+    //           final.push(data)
+    //           }
+    //        }
+    //        return final
+    //     }
+    // },
     async handleDone(status) {
       const { loading } = status;
       const vm = this;
@@ -495,11 +567,8 @@ export default {
       }
       let payload = [];
       const garmentId = vm.garment.id;
-      if (
-        vm.garment.form.garmentType &&
-        vm.garment.form.garmentType.childFields
-      ) {
-        for (const element of vm.garment.form.garmentType.childFields) {
+      if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
+        for (const element of vm.fields.garmentType.childFields) {
           const typeOF = typeof element.selected;
           if (
             typeOF !== "number" &&
@@ -510,7 +579,6 @@ export default {
               element.type === "BOOKEND_DESIGN_BOTTOM")
           ) {
             let obj = {};
-            obj["garmentId"] = garmentId;
             obj["fieldId"] = element.id;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
@@ -560,7 +628,6 @@ export default {
               element.type === "BOOKEND_DESIGN_BOTTOM")
           ) {
             let obj = {};
-            obj["garmentId"] = garmentId;
             obj["fieldId"] = element.id;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
@@ -608,7 +675,6 @@ export default {
               element.type === "BOOKEND_DESIGN_BOTTOM")
           ) {
             let obj = {};
-            obj["garmentId"] = garmentId;
             obj["fieldId"] = element.id;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
@@ -657,11 +723,10 @@ export default {
       }
       //composite garment
       if (
-        vm.garment.form.compositeGarmentType &&
-        vm.garment.form.compositeGarmentType.garmentTypeData
+        vm.fields.compositeGarmentType &&
+        vm.fields.compositeGarmentType.garmentTypeData
       ) {
-        for (const iterator of vm.garment.form.compositeGarmentType
-          .garmentTypeData) {
+        for (const iterator of vm.fields.compositeGarmentType.garmentTypeData) {
           for (const element of iterator.childFields) {
             const typeOF = typeof element.selected;
             if (
@@ -673,7 +738,7 @@ export default {
                 element.type === "BOOKEND_DESIGN_BOTTOM")
             ) {
               let obj = {};
-              obj["garmentId"] = garmentId;
+              obj["name"] = element.name;
               obj["fieldId"] = element.id;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
@@ -725,7 +790,7 @@ export default {
                 element.type === "BOOKEND_DESIGN_BOTTOM")
             ) {
               let obj = {};
-              obj["garmentId"] = garmentId;
+              obj["name"] = element.name;
               obj["fieldId"] = element.id;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
@@ -775,7 +840,7 @@ export default {
                 element.type === "BOOKEND_DESIGN_BOTTOM")
             ) {
               let obj = {};
-              obj["garmentId"] = garmentId;
+              obj["name"] = element.name;
               obj["fieldId"] = element.id;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
