@@ -15,12 +15,12 @@
             :items="sortedArray"
             item-text="name"
             item-value="id"
-            label="Manufacturer"
+            label="Type a manufacturer name"
             v-model="manufacturerId"
             @change="garmentTypeId = []"
           ></v-autocomplete>
-          <div class="text-right mt-n5 mb-10" style="position: relative;">
-            <a href="#">I can't find my manufacturer</a>
+          <div class="text-right mb-6" style="position: relative;">
+            <a href="#">my manufacturer is not listed</a>
           </div>
           <div class="text-right">
             <v-btn
@@ -46,9 +46,9 @@
         </v-stepper-content>
         <v-stepper-step step="2">
           <span v-if="manufacturerId"
-            >Select garment forms for {{ manufacturerId }}</span
+            >Select garments for {{ manufacturerId }}</span
           >
-          <span v-else>Select garment forms</span>
+          <span v-else>Select garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-row class="garmentlist d-block">
