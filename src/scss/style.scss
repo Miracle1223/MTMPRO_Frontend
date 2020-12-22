@@ -28,11 +28,11 @@ html {
 }
 //card element padding
 .v-card__subtitle, .v-card__text, .v-card__title {
-	padding: 16px 20px;
+	padding: 16px 24px;
 }
 //overwrite y-padding on dark card titles
 .v-card__title.secondary {
-	padding: 14px 20px !important;
+	padding: 14px 24px !important;
 }
 .v-card__title.headline {
 	letter-spacing: $card-title-letter-spacing !important;
