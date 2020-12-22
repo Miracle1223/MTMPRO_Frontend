@@ -1,10 +1,5 @@
 <template>
-  <v-dialog
-    v-model="isOpen"
-    persistent
-    :activator="activator"
-    content-class="modal"
-  >
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
       <v-card-title class="headline"
         >{{ editing ? "Edit" : "New" }} Store</v-card-title
@@ -186,16 +181,4 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 50% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-  @media screen and (min-width: 1904px) {
-    width: 30% !important;
-  }
-}
-</style>
-
 <style scoped lang="scss"></style>

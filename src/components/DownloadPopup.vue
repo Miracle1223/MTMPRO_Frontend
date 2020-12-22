@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" persistent content-class="modal">
+  <v-dialog v-model="isOpen" persistent>
     <v-card class="pt-8">
       <v-img
         :src="require('../assets/imgs/logo_wt.png')"
@@ -77,14 +77,4 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 50% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-  @media screen and (min-width: 1904px) {
-    width: 30% !important;
-  }
-}
-</style>
+<style lang="scss"></style>

@@ -1,22 +1,9 @@
 <template>
-  <v-col col="6" class="pt-1">
-    <v-card class="oh-hidden mh-100 h-100">
-      <v-card-title class="py-3 secondary white--text">
+  <v-col col="4" class="pt-1 col-sm-6 col-md-5 col-12">
+    <v-card>
+      <v-card-title class="secondary white--text">
         Available Fields
-        <v-spacer></v-spacer>
-        <v-slide-x-reverse-transition>
-          <v-btn
-            dark
-            outlined
-            v-show="managing"
-            id="newFieldDialog"
-            class="mr-2 ml-auto"
-            transition="slide-x-reverse-transition"
-            @click="createNewField"
-            >Add New Field</v-btn
-          >
-        </v-slide-x-reverse-transition>
-        <v-btn
+        <!-- <v-btn
           v-if="showManage"
           class="inline-block float-right"
           @click="managing = !managing"
@@ -25,74 +12,71 @@
             >mdi-cog</v-icon
           >
           {{ managing ? "Done" : "Manage" }}</v-btn
-        >
+        > -->
       </v-card-title>
-      <!-- <v-toolbar color="white" class="elevation-0">
-          <v-text-field class="mt-6" 
+      <v-sheet class="pa-3">
+        <v-btn
+          large
+          color="primary"
           outlined
-          dense
-          label="Search" 
-          prepend-inner-icon="search" 
-          v-model="search" 
-          clearable @click:clear="clearSearch"></v-text-field>
-          </v-toolbar> -->
+          id="newFieldDialog"
+          class="w-100"
+          transition="slide-x-reverse-transition"
+          @click="createNewField"
+        >
+          <v-icon class="mr-3" color="primary">mdi-plus</v-icon>Add Field</v-btn
+        >
+      </v-sheet>
 
-      <v-list subheader class="w-100 mh-100 oh-auto h-100">
+      <v-list class="pb-0">
         <v-list-item v-if="sortedFields.length === 0" disabled>
           <v-list-item-content>
-            <v-list-item-title v-text="'No Fields'"></v-list-item-title>
+            <v-list-item-title>No Fields</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
-        <v-list-item v-for="field in sortedFields" :key="field.id">
-          <v-list-item-content>
-            <v-list-item-title>
-              {{ field.name }}
-              <span class="caption pl-2">{{
-                field.inputType | inputType
-              }}</span>
-            </v-list-item-title>
-          </v-list-item-content>
 
-          <!-- Buttons -->
-          <v-list-item-icon>
-            <template v-if="managing">
-              <v-fade-transition enter-absolute leave-absolute
-                ><v-btn icon class="mr-1" @click="editField(field)"
-                  ><v-icon>mdi-pencil</v-icon>
-                </v-btn>
-              </v-fade-transition>
-              <v-fade-transition leave-absolute>
-                <v-btn
-                  icon
-                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
-                >
-                  <v-icon>mdi-delete</v-icon>
-                </v-btn>
-              </v-fade-transition>
-            </template>
-            <template v-else>
+        <!--Field Item-->
+        <transition-group name="fade" tag="div">
+          <v-list-item v-for="field in sortedFields" :key="field.id">
+            <v-list-item-content>
+              <v-list-item-title>
+                {{ field.name }}
+                <span class="caption pl-2">{{
+                  field.inputType | inputType
+                }}</span>
+              </v-list-item-title>
+            </v-list-item-content>
+
+            <!-- Buttons -->
+            <v-list-item-icon>
+              <v-btn
+                icon
+                class="mr-2"
+                @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+              >
+                <v-icon>mdi-delete</v-icon>
+              </v-btn>
+              <v-btn icon class="mr-2" @click="editField(field)"
+                ><v-icon>mdi-pencil</v-icon>
+              </v-btn>
               <div @click="toggleSelected(field)">
-                <v-fade-transition leave-absolute>
-                  <v-tooltip bottom>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-btn
-                        v-bind="attrs"
-                        v-on="on"
-                        icon
-                        :disabled="field.isSelected"
-                      >
-                        <v-icon>{{
-                          field.isSelected ? "mdi-check" : "mdi-plus-circle"
-                        }}</v-icon>
-                      </v-btn>
-                    </template>
-                    <span>Add to form</span>
-                  </v-tooltip>
-                </v-fade-transition>
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      v-bind="attrs"
+                      v-on="on"
+                      icon
+                      :disabled="field.isSelected"
+                    >
+                      <v-icon>mdi-plus-circle</v-icon>
+                    </v-btn>
+                  </template>
+                  <span>Add to form</span>
+                </v-tooltip>
               </div>
-            </template>
-          </v-list-item-icon>
-        </v-list-item>
+            </v-list-item-icon>
+          </v-list-item>
+        </transition-group>
       </v-list>
       <field-modal
         ref="fieldModal"
@@ -112,7 +96,6 @@
 <script>
 import FieldModal from "./FieldModal.vue";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
-
 import { inputTypeMap } from "@/utils/utils";
 export default {
   components: {
@@ -127,16 +110,16 @@ export default {
     newFieldObject: {
       type: Object,
       default: () => {}
-    },
-    showManage: {
-      type: Boolean,
-      default: false
     }
+    // showManage: {
+    //   type: Boolean,
+    //   default: false
+    // }
     // set obj with the "parent" properties -- parentGarmentTypeId for global form stuff
   },
   data() {
     return {
-      managing: false,
+      // managing: false,
       loadingRemove: false,
       fieldToBeRemoved: null,
       editedIndex: -1
@@ -145,7 +128,10 @@ export default {
   computed: {
     sortedFields() {
       const fields = [...this.fields];
-      return fields.sort((a, b) => {
+      const filteredFields = fields.filter(
+        (field, isSelected) => field.isSelected !== true
+      );
+      return filteredFields.sort((a, b) => {
         if (a.name > b.name) {
           return 1;
         } else if (a.name < b.name) {
@@ -155,7 +141,6 @@ export default {
       });
     }
   },
-
   methods: {
     createNewField() {
       const field = { ...this.newFieldObject };
@@ -209,9 +194,4 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
-<style scoped lang="scss">
-.card-title {
-  background-color: var(--v-secondary-base);
-  color: white;
-}
-</style>
+<style scoped lang="scss"></style>

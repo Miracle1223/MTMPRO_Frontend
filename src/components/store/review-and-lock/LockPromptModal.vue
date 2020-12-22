@@ -1,34 +1,17 @@
 <template>
-  <v-dialog
-    v-model="isOpen"
-    persistent
-    :activator="activator"
-    content-class="modal-addOrder"
-  >
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <!--
-			<v-icon
-				color="grey lighten-3"
-				style="position: absolute; font-size: 130px; top: -19px; right: -35px;"
-				>mdi-alert-outline</v-icon
-			>
--->
       <v-card-title>Lock Garment?</v-card-title>
-      <v-card-text>
-        This will create a permanent report of the garment's design and
-        measurements. Once locked, you will not be able to make additional edits
-        to this garment.
+      <v-card-text class="pt-0">
+        This will create a permanent record of the garment's measurements and
+        design details. Once locked, you will not be able to make additional
+        edits, or delete this garment.
       </v-card-text>
-
-      <v-card-actions>
-        <v-spacer></v-spacer>
-
-        <modal-buttons
-          @cancel="close()"
-          @save="$emit('lock-confirm')"
-          :saveText="'Lock Garment'"
-        />
-      </v-card-actions>
+      <modal-buttons
+        @cancel="close()"
+        @save="$emit('lock-confirm')"
+        :saveText="'Lock Garment'"
+      />
     </v-card>
   </v-dialog>
 </template>

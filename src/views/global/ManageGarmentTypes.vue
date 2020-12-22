@@ -72,6 +72,9 @@ import CreateGarmentTypeModal from "@/components/global/garmentTypes/CreateGarme
 import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
 import { mapActions } from "vuex";
 export default {
+  props: {
+    to: String
+  },
   components: {
     IconCard,
     CreateGarmentTypeModal,
@@ -115,7 +118,7 @@ export default {
   flex-direction: column;
 }
 
-::v-deep .icon-card-icon {
-  flex-grow: 1;
-}
+// ::v-deep .icon-card-icon {
+//   flex-grow: 1;
+// }
 </style>

@@ -8,34 +8,25 @@
     class="mobile-expand"
   >
     <v-card class="rounded-0">
-      <v-toolbar color="secondary" class="elevation-2 px-2">
-        <!--
-        <v-btn icon dark @click="close()">
+      <v-toolbar dark color="secondary">
+        <v-btn icon @click="handleDone({ loading: true })">
           <v-icon>mdi-close</v-icon>
         </v-btn>
--->
-        <v-toolbar-title class="white--text mobile-hide"
-          >Edit Measurements</v-toolbar-title
-        >
-        <v-spacer></v-spacer>
-        <div class="mr-4 white--text autosave">
-          Autosave
-          <v-progress-circular
-            :indeterminate="linearLoading > 0"
-            color="success"
-            size="20"
-            width="2"
-            class="ml-1 mt-n1 autosave-spinner"
-          ></v-progress-circular>
-        </div>
-        <v-btn
-          color="white"
-          :loading="loading"
-          @click="handleDone()"
-          :disabled="linearLoading > 0"
-          class="save-close"
-          >Save and Close</v-btn
-        >
+
+        <v-toolbar-title class="mobile-hide">Edit Measurements</v-toolbar-title>
+        <v-toolbar-items class="ml-auto">
+          <div class="autosave d-flex align-center">
+            <v-icon size="24" v-if="linearLoading > 0">
+              mdi-cloud-sync
+            </v-icon>
+            <v-icon size="24" v-else>
+              mdi-cloud-check
+            </v-icon>
+            <span :class="linearLoading > 0 ? 'save-opacity' : ''" class="ml-3">
+              Saved
+            </span>
+          </div>
+        </v-toolbar-items>
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
@@ -79,7 +70,7 @@
             </v-list-item>
           </v-list>
         </v-col>
-        <v-col class="container-right grey lighten-4">
+        <v-col class="container-right background">
           <div v-if="selectedChildElement">
             <!--Field Headings-->
             <div

@@ -9,21 +9,23 @@
       <v-progress-circular
         indeterminate
         size="64"
-        color="primary"
+        color="accent"
       ></v-progress-circular>
     </v-overlay>
-    <template v-if="slotProps.currentStep === 0 && isReady">
-      <manage-fields-card
-        :fields.sync="measurementFields"
-        :newFieldObject="newMsmntFieldObject"
-        @fieldToggled="toggleField"
-      ></manage-fields-card>
+    <v-container>
+      <template v-if="slotProps.currentStep === 0 && isReady">
+        <manage-fields-card
+          :fields.sync="measurementFields"
+          :newFieldObject="newMsmntFieldObject"
+          @fieldToggled="toggleField"
+        ></manage-fields-card>
 
-      <selected-fields-card
-        :fields="activeMeasurementFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </template>
+        <selected-fields-card
+          :fields="activeMeasurementFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </template>
+    </v-container>
     <template v-if="slotProps.currentStep === 1 && isReady">
       <manage-fields-card
         :fields.sync="designOptionFields"
@@ -217,7 +219,7 @@ export default {
         };
 
         vm.$root.openSnackbar(obj);
-        vm.$refs.modal.close();
+        // vm.$refs.modal.close();
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,

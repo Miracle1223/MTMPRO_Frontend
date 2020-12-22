@@ -3,62 +3,43 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal-addOrder"
-    max-width="600"
+    max-width="500"
+    scrollable
   >
     <v-card>
-      <v-card-title class="secondary white--text py-5"
+      <v-card-title class="secondary white--text"
         >Add Measurements</v-card-title
       >
-      <v-divider></v-divider>
-      <v-container no-gutters fluid class="mx-auto py-0">
-        <v-row>
-          <v-col class="pa-0">
-            <div class="mb-4">
-              <v-list-item-group v-model="allowSpaces" multiple>
-                <v-list-item
-                  v-for="(item, index) in itemsForMeasurements"
-                  :key="index"
-                  :value="item"
-                  class="px-0"
-                >
-                  <template v-slot:default="{ active }">
-                    <div class="w-100">
-                      <div class="d-flex px-5">
-                        <v-list-item-content class="text-capitalize">
-                          <v-list-item-title
-                            class="title font-weight-regular"
-                            >{{ item.name }}</v-list-item-title
-                          >
-                          <v-list-item-subtitle>{{
-                            item.manufacturer.name
-                          }}</v-list-item-subtitle>
-                        </v-list-item-content>
-                        <v-list-item-action>
-                          <v-checkbox
-                            :input-value="active"
-                            color="primary"
-                          ></v-checkbox>
-                        </v-list-item-action>
-                      </div>
-                    </div>
-                  </template>
-                </v-list-item>
-              </v-list-item-group>
-            </div>
-          </v-col>
-        </v-row>
-      </v-container>
-
-      <v-card-actions class="pt-0">
-        <v-spacer></v-spacer>
-        <ModalButtons
-          @cancel="cancel"
-          @save="continueAddOrder"
-          saveText="continue"
-          :goodLoading="isLoading"
-        />
-      </v-card-actions>
+      <v-card-text class="scrollable pa-0">
+        <v-list-item-group v-model="allowSpaces" multiple>
+          <v-list-item
+            v-for="(item, index) in itemsForMeasurements"
+            :key="index"
+            :value="item"
+            class="px-5"
+          >
+            <template v-slot:default="{ active }">
+              <v-list-item-content class="text-capitalize">
+                <v-list-item-title class="title font-weight-regular">{{
+                  item.name
+                }}</v-list-item-title>
+                <v-list-item-subtitle>{{
+                  item.manufacturer.name
+                }}</v-list-item-subtitle>
+              </v-list-item-content>
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+            </template>
+          </v-list-item>
+        </v-list-item-group>
+      </v-card-text>
+      <ModalButtons
+        @cancel="cancel"
+        @save="continueAddOrder"
+        saveText="Continue"
+        :goodLoading="isLoading"
+      />
     </v-card>
   </v-dialog>
 </template>
@@ -121,7 +102,8 @@ export default {
 .theme--light.v-list-item--active:before,
 .theme--light.v-list-item--active:hover:before,
 .theme--light.v-list-item:focus:before {
-  opacity: 0.06;
+  opacity: 0.08;
+  background-color: var(--v-primary-base);
 }
 .v-list-item {
   border-bottom: 1px solid #ddd;

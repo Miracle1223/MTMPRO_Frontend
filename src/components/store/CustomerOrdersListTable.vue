@@ -2,21 +2,21 @@
   <div>
     <v-divider></v-divider>
     <v-card flat>
-      <v-card-title class="pb-0">
-        <v-spacer />
+      <v-card-text class="text-right">
         <v-btn
+          color="primary"
           large
+          depressed
           :loading="isloadingCO"
-          color="secondary"
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"
         >
-          <v-icon size="22" dark class="mr-2">mdi-folder-plus</v-icon>Create New
+          <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Create New
           Order
         </v-btn>
-      </v-card-title>
-      <v-card-text>
+      </v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
           class="action-icon"
           outlined
@@ -29,15 +29,6 @@
           no-data-text="No Data"
           hide-default-footer
         >
-          <!-- <template v-slot:item.orderCreated="{ item }">
-            <v-btn
-              @click="navToOrderDetail(item.id)"
-              text
-              class="btn-link primary--text"
-            >
-              {{ item.created }}
-            </v-btn>
-          </template> -->
           <template v-slot:item.action="{ item }">
             <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
               <v-icon size="25">mdi-folder-open</v-icon>
@@ -71,7 +62,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "Garments", value: "garments" },
         { text: "Sales Rep", value: "createdBy" },
-        { text: "", value: "action", sortable: false }
+        { text: "View", value: "action", sortable: false }
       ],
       isloadingCO: false
     };
