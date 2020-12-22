@@ -310,6 +310,7 @@ export default {
         if (tab === "orders") {
           this.getCustomerOrder();
         } else if (tab === "measurements") {
+          this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
         }
@@ -427,39 +428,36 @@ export default {
     //   }
     // },
     async setCMLT() {
-      if (this.tab !== "details") {
-        try {
-          console.log("CALLED FROM CUSTOMER-DETAIL  setCMLT");
-          const resp = await this.$http.get(
-            `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
-          );
-          // const mastermeasurement = this.ongoingCustomer;
-          if (resp && resp.data) {
-            const uniqueData = resp.data.reduce((acc, curr) => {
-              if (curr.parentGarmentType) {
-                let te = acc.findIndex(
-                  t =>
-                    t.parentGarmentType.name == curr.parentGarmentType.name &&
-                    t.manufacturer.name === curr.manufacturer.name
-                );
-                if (te < 0) {
-                  acc.push(curr);
-                }
-                return acc;
-              } else {
-                return acc;
+      try {
+        const resp = await this.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        // const mastermeasurement = this.ongoingCustomer;
+        if (resp && resp.data) {
+          const uniqueData = resp.data.reduce((acc, curr) => {
+            if (curr.parentGarmentType) {
+              let te = acc.findIndex(
+                t =>
+                  t.parentGarmentType.name == curr.parentGarmentType.name &&
+                  t.manufacturer.name === curr.manufacturer.name
+              );
+              if (te < 0) {
+                acc.push(curr);
               }
-            }, []);
-            this.cmlt = uniqueData;
-          }
-        } catch (error) {
-          const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
-            color: "error"
-          };
-          vm.$root.openSnackbar(obj);
-          vm.loading = false;
+              return acc;
+            } else {
+              return acc;
+            }
+          }, []);
+          this.cmlt = uniqueData;
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
       }
     }
   },

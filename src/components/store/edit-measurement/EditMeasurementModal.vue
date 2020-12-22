@@ -170,7 +170,10 @@ export default {
       this.childFields.forEach(element => {
         let founditem = element.form.find(el => el.tid === index);
         if (founditem) {
-          if (founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT")) {
+          if (
+            founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
+            founditem.selected
+          ) {
             founditem.selected = founditem.selected.filter(
               value => !Number.isNaN(value)
             );
@@ -302,7 +305,6 @@ export default {
       this.$emit("done", this.garment);
     },
     updateItem(val) {
-      console.log(val);
       this.$forceUpdate();
     },
     saveIndividual(val) {

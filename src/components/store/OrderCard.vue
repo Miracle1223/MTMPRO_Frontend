@@ -160,7 +160,7 @@
                 ? 'secondary'
                 : 'grey lighten-4'
             "
-            @click.prevent="$refs.reviewAndLock.open()"
+            @click.prevent="openReviewLock(garment)"
             class="lock-button rounded-t-0 py-8"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
@@ -185,6 +185,7 @@
         <edit-design-modal
           :garment="editGarment"
           :fields="fields"
+          :gtfsData="gtfsData"
           @close="close"
           ref="editDesign"
         />
@@ -201,7 +202,10 @@
         <review-and-lock
           :loading="loadingRLModal"
           :garment="garment"
+          :fields="fields"
+          :gtfsData="gtfsData"
           :order="order"
+          :viewReport="viewReport"
           @done="handleReviewAndLock"
           ref="reviewAndLock"
           @modalhide="$emit('softreset')"
@@ -253,7 +257,10 @@ export default {
       loadingRLModal: false,
       childFields: [],
       linearLoading: 0,
-      fields: {}
+      fields: {},
+      gtfsData: [],
+      MMformData: [],
+      viewReport: []
     };
   },
   computed: {
@@ -370,6 +377,21 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async openReviewLock(item) {
+      const vm = this;
+      if (vm.garment.garmentStatus === "locked") {
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        vm.viewReport = data;
+      } else {
+        const gtfs = await vm.getGTFS();
+        vm.gtfsData = gtfs;
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        vm.fields = data;
+      }
+      setTimeout(() => {
+        vm.$refs.reviewAndLock.open();
+      }, 0);
+    },
     async getGTFS() {
       const vm = this;
       try {
@@ -401,12 +423,10 @@ export default {
       }
     },
     async openEditDesignModal(item) {
-      console.log(item);
       const vm = this;
       const gtfs = await vm.getGTFS();
+      this.gtfsData = gtfs;
       const data = await vm.getFieldsData(item.form.manufacturer);
-      console.log(gtfs);
-      console.log(data);
       this.fields = data;
       if (item.statusDesign === "DRAFT") {
         if (gtfs && gtfs.length) {
@@ -441,6 +461,7 @@ export default {
                   } else {
                     mapel["selected"] = gtfsel.value;
                   }
+                  mapel["gtfsId"] = gtfsel.id;
                   return mapel;
                 }
               });
@@ -479,6 +500,7 @@ export default {
                     } else {
                       mapel["selected"] = gtfsel.value;
                     }
+                    mapel["gtfsId"] = gtfsel.id;
                     return mapel;
                   }
                 });
@@ -490,7 +512,9 @@ export default {
           }, 0);
         }
       } else {
-        vm.$refs.editDesign.open();
+        setTimeout(() => {
+          vm.$refs.editDesign.open();
+        }, 0);
       }
     },
     close() {
@@ -529,87 +553,87 @@ export default {
         vm.loadingRLModal = false;
       }
     },
-    async addSpecificMeasurements(item) {
-      const vm = this;
-      vm.loadingEMModal = true;
-      let payload = [];
-      for (const itemEl of item) {
-        const garmentId = item.garmentId;
-        const manufactureId = itemEl.manufacturer.id;
-        const customerId = this.ongoingCustomer.id;
-        for (const formEl of itemEl.form) {
-          const typeOF = typeof formEl.selected;
-          let obj = {};
-          if (typeOF !== "number" && formEl.selected) {
-            obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.selected.toString();
-            if (formEl.inputType === "MULTI_SELECT") {
-              let selectedItem = [];
-              for (let i of formEl.selected) {
-                selectedItem.push(formEl.options[i].value);
-              }
-              obj["value"] = selectedItem.toString();
-            } else if (formEl.inputType === "SINGLE_SELECT") {
-              obj["value"] = formEl.options[formEl.selected].value.toString();
-            } else {
-              obj["value"] = formEl.selected.toString();
-            }
-          }
-          if (
-            typeOF == "object" &&
-            formEl.selected &&
-            formEl.inputType === "IMAGE"
-          ) {
-            obj["fieldId"] = formEl.id;
-            var uploadedImage = await vm.handleImgUpload(formEl.selected);
-            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
-          }
-          if (typeOF == "number" && formEl.selected >= 0) {
-            obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.options[formEl.selected].value.toString();
-          }
-          if (Object.keys(obj).length) {
-            const pair = {
-              garmentId: itemEl.garmentId
-            };
-            payload.push({ ...pair, ...obj });
-          }
-        }
-      }
-      const data = {
-        data: payload,
-        status: "MODIFIED",
-        gstatus: "NONE" // will be rejected
-      };
-      if (payload && payload.length) {
-        try {
-          const resp = await vm.$http.put("/garment/assignValue", data);
-          const obj = {
-            message: "Garment updated",
-            color: "info"
-          };
-          vm.$root.openSnackbar(obj);
-          vm.loadingEMModal = false;
-          vm.$refs.addMeasurementsModal.close();
-          vm.$emit("updateCard", resp.data);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
-            color: "error"
-          };
-          vm.loadingEMModal = false;
-          vm.$root.openSnackbar(obj);
-        }
-      } else {
-        const obj = {
-          message: "Form was empty. No information saved.",
-          color: "info"
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loadingEMModal = false;
-        vm.$refs.addMeasurementsModal.close();
-      }
-    },
+    // async addSpecificMeasurements(item) {
+    //   const vm = this;
+    //   vm.loadingEMModal = true;
+    //   let payload = [];
+    //   for (const itemEl of item) {
+    //     const garmentId = item.garmentId;
+    //     const manufactureId = itemEl.manufacturer.id;
+    //     const customerId = this.ongoingCustomer.id;
+    //     for (const formEl of itemEl.form) {
+    //       const typeOF = typeof formEl.selected;
+    //       let obj = {};
+    //       if (typeOF !== "number" && formEl.selected) {
+    //         obj["fieldId"] = formEl.id;
+    //         obj["value"] = formEl.selected.toString();
+    //         if (formEl.inputType === "MULTI_SELECT") {
+    //           let selectedItem = [];
+    //           for (let i of formEl.selected) {
+    //             selectedItem.push(formEl.options[i].value);
+    //           }
+    //           obj["value"] = selectedItem.toString();
+    //         } else if (formEl.inputType === "SINGLE_SELECT") {
+    //           obj["value"] = formEl.options[formEl.selected].value.toString();
+    //         } else {
+    //           obj["value"] = formEl.selected.toString();
+    //         }
+    //       }
+    //       if (
+    //         typeOF == "object" &&
+    //         formEl.selected &&
+    //         formEl.inputType === "IMAGE"
+    //       ) {
+    //         obj["fieldId"] = formEl.id;
+    //         var uploadedImage = await vm.handleImgUpload(formEl.selected);
+    //         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+    //       }
+    //       if (typeOF == "number" && formEl.selected >= 0) {
+    //         obj["fieldId"] = formEl.id;
+    //         obj["value"] = formEl.options[formEl.selected].value.toString();
+    //       }
+    //       if (Object.keys(obj).length) {
+    //         const pair = {
+    //           garmentId: itemEl.garmentId
+    //         };
+    //         payload.push({ ...pair, ...obj });
+    //       }
+    //     }
+    //   }
+    //   const data = {
+    //     data: payload,
+    //     status: "MODIFIED",
+    //     gstatus: "NONE" // will be rejected
+    //   };
+    //   if (payload && payload.length) {
+    //     try {
+    //       const resp = await vm.$http.put("/garment/assignValue", data);
+    //       const obj = {
+    //         message: "Garment updated",
+    //         color: "info"
+    //       };
+    //       vm.$root.openSnackbar(obj);
+    //       vm.loadingEMModal = false;
+    //       vm.$refs.addMeasurementsModal.close();
+    //       vm.$emit("updateCard", resp.data);
+    //     } catch (error) {
+    //       const obj = {
+    //         message: `${error.response.status}: ${error.response.statusText}`,
+    //         color: "error"
+    //       };
+    //       vm.loadingEMModal = false;
+    //       vm.$root.openSnackbar(obj);
+    //     }
+    //   } else {
+    //     const obj = {
+    //       message: "Form was empty. No information saved.",
+    //       color: "info"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     vm.loadingEMModal = false;
+    //     vm.$refs.addMeasurementsModal.close();
+    //   }
+    // },
     async saveIndividual(item) {
       const vm = this;
       const formEl = item.val;
@@ -618,12 +642,11 @@ export default {
       let payload = [];
       //check for composite
       let garmentTypeId = null;
-      if (this.garment.form.compositeGarmentType) {
+      if (this.MMformData.compositeGarmentType && itemEl.garmentType) {
         garmentTypeId = itemEl.garmentType.id;
-      } else {
-        garmentTypeId = itemEl.garmentId;
       }
       const manufactureId = itemEl.manufacturer ? itemEl.manufacturer.id : null;
+      const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
       const customerId = this.ongoingCustomer.id;
       const typeOF = typeof formEl.selected;
       let obj = {};
@@ -659,19 +682,11 @@ export default {
         obj["value"] = "";
       }
       if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
-        obj["fieldId"] = null;
-        obj["fieldName"] = formEl.name;
-        obj["inputType"] = formEl.inputType;
-        obj["type"] = formEl.bookendType;
+        obj["fieldId"] = formEl.fieldId;
         obj["value"] = formEl.selected.toString();
-        obj["sortOrder"] = formEl.sortOrder;
       } else if (typeOF !== "number" && formEl.bookendType) {
-        obj["fieldId"] = null;
-        obj["fieldName"] = formEl.name;
-        obj["inputType"] = formEl.inputType;
-        obj["type"] = formEl.bookendType;
+        obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
-        obj["sortOrder"] = formEl.sortOrder;
       }
       if (
         typeOF == "object" &&
@@ -679,54 +694,54 @@ export default {
         formEl.inputType === "IMAGE" &&
         formEl.bookendType
       ) {
-        obj["fieldId"] = null;
-        obj["fieldName"] = formEl.name;
-        obj["inputType"] = formEl.inputType;
-        obj["type"] = formEl.bookendType;
+        obj["fieldId"] = formEl.fieldId;
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
-        obj["sortOrder"] = formEl.sortOrder;
       } else if (
         typeOF == "object" &&
         formEl.inputType === "IMAGE" &&
         formEl.bookendType
       ) {
-        obj["fieldId"] = null;
-        obj["fieldName"] = formEl.name;
-        obj["inputType"] = formEl.inputType;
-        obj["type"] = formEl.bookendType;
+        obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
-        obj["sortOrder"] = formEl.sortOrder;
       }
       if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
-        obj["fieldId"] = null;
-        obj["fieldName"] = formEl.name;
-        obj["inputType"] = formEl.inputType;
-        obj["type"] = formEl.bookendType;
+        obj["fieldId"] = formEl.fieldId;
         obj["value"] = formEl.selected.toString();
-        obj["sortOrder"] = formEl.sortOrder;
       } else if (typeOF == "number" && formEl.bookendType) {
-        obj["fieldId"] = null;
-        obj["fieldName"] = formEl.name;
-        obj["inputType"] = formEl.inputType;
-        obj["type"] = formEl.bookendType;
+        obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
-        obj["sortOrder"] = formEl.sortOrder;
       }
       if (Object.keys(obj).length) {
         const pair = {
           customerId: customerId,
           manufactureId: manufactureId ? manufactureId : null,
-          garmentTypeId: garmentTypeId ? garmentTypeId : null
+          garmentTypeId: garmentTypeId ? garmentTypeId : null,
+          gtfsId: gtfsId ? gtfsId : null
         };
         payload.push({ ...pair, ...obj });
       }
       if (payload && payload.length) {
+        const param = {
+          customerId: payload[0].customerId,
+          update: [],
+          create: []
+        };
+        if (payload[0].gtfsId) {
+          param.update[0] = {
+            gtfsId: payload[0].gtfsId,
+            value: payload[0].value
+          };
+        } else {
+          param.create[0] = {
+            manufactureId: payload[0].manufactureId,
+            garmentTypeId: payload[0].garmentTypeId,
+            fieldId: payload[0].fieldId,
+            value: payload[0].value
+          };
+        }
         try {
-          const resp = await vm.$http.post("measurement/master", {
-            data: payload.filter(el => !el.type),
-            info: payload.filter(el => el.type)
-          });
+          const resp = await vm.$http.post("measurement/master/solo", param);
         } catch (error) {
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
@@ -753,9 +768,15 @@ export default {
           const typeOF = typeof formEl.selected;
           let obj = {};
           if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
           } else if (typeOF !== "number" && !formEl.bookendType) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
             obj["fieldId"] = formEl.id;
             obj["value"] = "";
           }
@@ -765,6 +786,9 @@ export default {
             formEl.inputType === "IMAGE" &&
             !formEl.bookendType
           ) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
             obj["fieldId"] = formEl.id;
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
@@ -773,6 +797,9 @@ export default {
             formEl.inputType === "IMAGE" &&
             !formEl.bookendType
           ) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
             obj["fieldId"] = formEl.id;
             obj["value"] = "";
           }
@@ -781,26 +808,26 @@ export default {
             formEl.selected >= 0 &&
             !formEl.bookendType
           ) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
           } else if (typeOF == "number" && !formEl.bookendType) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
             obj["fieldId"] = formEl.id;
             obj["value"] = "";
           }
           if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
-            obj["fieldId"] = null;
-            obj["fieldName"] = formEl.name;
-            obj["inputType"] = formEl.inputType;
-            obj["type"] = formEl.bookendType;
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = formEl.fieldId;
             obj["value"] = formEl.selected.toString();
-            obj["sortOrder"] = formEl.sortOrder;
           } else if (typeOF !== "number" && formEl.bookendType) {
-            obj["fieldId"] = null;
-            obj["fieldName"] = formEl.name;
-            obj["inputType"] = formEl.inputType;
-            obj["type"] = formEl.bookendType;
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
-            obj["sortOrder"] = formEl.sortOrder;
           }
           if (
             typeOF == "object" &&
@@ -808,43 +835,31 @@ export default {
             formEl.inputType === "IMAGE" &&
             formEl.bookendType
           ) {
-            obj["fieldId"] = null;
-            obj["fieldName"] = formEl.name;
-            obj["inputType"] = formEl.inputType;
-            obj["type"] = formEl.bookendType;
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = formEl.fieldId;
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
-            obj["sortOrder"] = formEl.sortOrder;
           } else if (
             typeOF == "object" &&
             formEl.inputType === "IMAGE" &&
             formEl.bookendType
           ) {
-            obj["fieldId"] = null;
-            obj["fieldName"] = formEl.name;
-            obj["inputType"] = formEl.inputType;
-            obj["type"] = formEl.bookendType;
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
-            obj["sortOrder"] = formEl.sortOrder;
           }
           if (
             typeOF == "number" &&
             formEl.selected >= 0 &&
             formEl.bookendType
           ) {
-            obj["fieldId"] = null;
-            obj["fieldName"] = formEl.name;
-            obj["inputType"] = formEl.inputType;
-            obj["type"] = formEl.bookendType;
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = formEl.fieldId;
             obj["value"] = formEl.selected.toString();
-            obj["sortOrder"] = formEl.sortOrder;
           } else if (typeOF == "number" && formEl.bookendType) {
-            obj["fieldId"] = null;
-            obj["fieldName"] = formEl.name;
-            obj["inputType"] = formEl.inputType;
-            obj["type"] = formEl.bookendType;
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
-            obj["sortOrder"] = formEl.sortOrder;
           }
           if (Object.keys(obj).length) {
             const pair = {
@@ -857,11 +872,17 @@ export default {
         }
       }
       if (payload && payload.length) {
+        const param = {
+          customerId: payload[0].customerId,
+          update: [],
+          create: []
+        };
+        param.create = payload.filter(
+          el => el.gtfsId == null && el.gtfsId == undefined
+        );
+        param.update = payload.filter(el => el.gtfsId || el.gtfsId === "");
         try {
-          const resp = await vm.$http.post("measurement/master", {
-            data: payload.filter(el => !el.type),
-            info: payload.filter(el => el.type)
-          });
+          const resp = await vm.$http.post("measurement/master", param);
           const obj = {
             message: "Measurements updated",
             color: "info"
@@ -888,13 +909,27 @@ export default {
         vm.loadingEMModal = false;
       }
     },
+    async getMMdata() {
+      try {
+        const resp = await this.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async openEMModal(item, emFor) {
       // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
+      this.MMformData = data;
       try {
-        console.log("CALLED FROM ORDER-CARD  openEMModal");
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
@@ -925,9 +960,12 @@ export default {
                 const { inputType } = item.field;
                 if (inputType === "MULTI_SELECT") {
                   ele.selected = vm.setValueMultiselect(item);
+                  ele.gtfsId = item.gtfs.id;
                 } else if (inputType === "SINGLE_SELECT") {
                   ele.selected = vm.setValueSingleselect(item);
+                  ele.gtfsId = item.gtfs.id;
                 } else {
+                  ele.gtfsId = item.gtfs.id;
                   ele.selected = item.gtfs.value;
                 }
               }
@@ -944,30 +982,36 @@ export default {
           if (emFor === "master-set") {
             mBookendTop.forEach(el => {
               el.form.map(mapel => {
-                const { bookendType, inputType, name } = mapel;
+                const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
                   elem =>
-                    elem.field.type === bookendType &&
+                    elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
                 );
                 if (item) {
                   mapel.selected = item.gtfs.value;
+                  mapel["gtfsId"] = item.gtfs.id;
+                  mapel["fieldId"] = item.field.id;
+                  mapel["garmentType"] = item.garmentType;
                 }
                 return mapel;
               });
             });
             mBookendBottom.forEach(el => {
               el.form.map(mapel => {
-                const { bookendType, inputType, name } = mapel;
+                const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
                   elem =>
-                    elem.field.type === bookendType &&
+                    elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
                 );
                 if (item) {
                   mapel.selected = item.gtfs.value;
+                  mapel["gtfsId"] = item.gtfs.id;
+                  mapel["fieldId"] = item.field.id;
+                  mapel["garmentType"] = item.garmentType;
                 }
                 return mapel;
               });
@@ -1011,10 +1055,13 @@ export default {
                   const { inputType } = item.field;
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
+                    ele.gtfsId = item.gtfs.id;
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
+                    ele.gtfsId = item.gtfs.id;
                   } else {
                     ele.selected = item.gtfs.value;
+                    ele.gtfsId = item.gtfs.id;
                   }
                 }
                 return ele;
@@ -1030,30 +1077,36 @@ export default {
           if (emFor === "master-set") {
             mBookendTop.forEach(el => {
               el.form.map(mapel => {
-                const { bookendType, inputType, name } = mapel;
+                const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
                   elem =>
-                    elem.field.type === bookendType &&
+                    elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
                 );
                 if (item) {
                   mapel.selected = item.gtfs.value;
+                  mapel["gtfsId"] = item.gtfs.id;
+                  mapel["fieldId"] = item.field.id;
+                  mapel["garmentType"] = item.garmentType;
                 }
                 return mapel;
               });
             });
             mBookendBottom.forEach(el => {
               el.form.map(mapel => {
-                const { bookendType, inputType, name } = mapel;
+                const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
                   elem =>
-                    elem.field.type === bookendType &&
+                    elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
                 );
                 if (item) {
                   mapel.selected = item.gtfs.value;
+                  mapel["gtfsId"] = item.gtfs.id;
+                  mapel["fieldId"] = item.field.id;
+                  mapel["garmentType"] = item.garmentType;
                 }
                 return mapel;
               });
