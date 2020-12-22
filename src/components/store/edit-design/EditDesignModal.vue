@@ -894,13 +894,72 @@ export default {
       //   payload = payload.filter(el => el.value);
       // }
       if (payload && payload.length) {
-        const isValAvailable = payload.filter(el => el.value);
-        try {
-          const resp = await vm.$http.put("/garment/assignValue", {
-            data: payload,
-            status: "NONE", // will be rejected
-            gstatus: isValAvailable.length ? "DRAFT" : "NONE"
+        if (payload[0].name) {
+          let arrayData = [];
+          let duplicateData = [];
+          for (let i = 0; i < payload.length; i++) {
+            let flag = false;
+            for (let j = 0; j < payload.length; j++) {
+              if (payload[i].name === payload[j].name && i !== j) {
+                flag = true;
+              }
+            }
+            if (!flag) {
+              arrayData.push(payload[i]);
+              flag = false;
+            } else {
+              duplicateData.push(payload[i]);
+            }
+          }
+          let denominator = 0;
+          for (let k = 0; k < arrayData.length; k++) {
+            if (arrayData[k] === "garment number") {
+              denominator++;
+            }
+          }
+          payload = arrayData;
+          for (let i = 0; i < duplicateData.length / denominator; i++) {
+            payload.push(duplicateData[i]);
+          }
+        }
+        payload.map(mapel => {
+          vm.gtfsData.forEach(gtfsel => {
+            if (gtfsel.fieldId === mapel.fieldId) {
+              mapel["gtfsId"] = gtfsel.id;
+            }
+            return mapel;
           });
+        });
+        const isValAvailable = payload.filter(el => el.value);
+        const data = {
+          status: "NONE",
+          gstatus: isValAvailable.length ? "DRAFT" : "NONE",
+          garmentId: vm.garment.id,
+          create: [],
+          update: []
+        };
+        const resp = await vm.getGTFS();
+        if (resp && resp.length) {
+          let filterData = payload.filter(el => !el.gtfsId);
+          data.update = payload.filter(el => el.gtfsId);
+          for (let i = 0; i < filterData.length; i++) {
+            let flag = false;
+            for (let j = 0; j < resp.length; j++) {
+              if (filterData[i].fieldId == resp[j].fieldId) {
+                flag = true;
+              }
+            }
+            if (!flag) {
+              data.create.push(filterData[i]);
+              flag = false;
+            }
+          }
+        } else {
+          data.create = payload.filter(el => !el.gtfsId);
+          data.update = payload.filter(el => el.gtfsId);
+        }
+        try {
+          const resp = await vm.$http.put("/garment/assignValue", data);
           // Form is empty
           const obj = {
             message: isValAvailable.length

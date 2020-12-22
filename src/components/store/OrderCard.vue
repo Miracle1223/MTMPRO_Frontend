@@ -183,7 +183,7 @@
             :depressed="garment.garmentStatus !== 'locked'"
             :outlined="garment.garmentStatus == 'locked'"
             color="primary"
-            @click="$refs.reviewAndLock.open()"
+            @click.prevent="openReviewLock(garment)"
             class="w-100 py-6"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
@@ -574,87 +574,87 @@ export default {
         vm.loadingRLModal = false;
       }
     },
-    async addSpecificMeasurements(item) {
-      const vm = this;
-      vm.loadingEMModal = true;
-      let payload = [];
-      for (const itemEl of item) {
-        const garmentId = item.garmentId;
-        const manufactureId = itemEl.manufacturer.id;
-        const customerId = this.ongoingCustomer.id;
-        for (const formEl of itemEl.form) {
-          const typeOF = typeof formEl.selected;
-          let obj = {};
-          if (typeOF !== "number" && formEl.selected) {
-            obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.selected.toString();
-            if (formEl.inputType === "MULTI_SELECT") {
-              let selectedItem = [];
-              for (let i of formEl.selected) {
-                selectedItem.push(formEl.options[i].value);
-              }
-              obj["value"] = selectedItem.toString();
-            } else if (formEl.inputType === "SINGLE_SELECT") {
-              obj["value"] = formEl.options[formEl.selected].value.toString();
-            } else {
-              obj["value"] = formEl.selected.toString();
-            }
-          }
-          if (
-            typeOF == "object" &&
-            formEl.selected &&
-            formEl.inputType === "IMAGE"
-          ) {
-            obj["fieldId"] = formEl.id;
-            var uploadedImage = await vm.handleImgUpload(formEl.selected);
-            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
-          }
-          if (typeOF == "number" && formEl.selected >= 0) {
-            obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.options[formEl.selected].value.toString();
-          }
-          if (Object.keys(obj).length) {
-            const pair = {
-              garmentId: itemEl.garmentId
-            };
-            payload.push({ ...pair, ...obj });
-          }
-        }
-      }
-      const data = {
-        data: payload,
-        status: "MODIFIED",
-        gstatus: "NONE" // will be rejected
-      };
-      if (payload && payload.length) {
-        try {
-          const resp = await vm.$http.put("/garment/assignValue", data);
-          const obj = {
-            message: "Garment updated",
-            color: "info"
-          };
-          vm.$root.openSnackbar(obj);
-          vm.loadingEMModal = false;
-          vm.$refs.addMeasurementsModal.close();
-          vm.$emit("updateCard", resp.data);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
-            color: "error"
-          };
-          vm.loadingEMModal = false;
-          vm.$root.openSnackbar(obj);
-        }
-      } else {
-        const obj = {
-          message: "Form is empty",
-          color: "info"
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loadingEMModal = false;
-        vm.$refs.addMeasurementsModal.close();
-      }
-    },
+    // async addSpecificMeasurements(item) {
+    //   const vm = this;
+    //   vm.loadingEMModal = true;
+    //   let payload = [];
+    //   for (const itemEl of item) {
+    //     const garmentId = item.garmentId;
+    //     const manufactureId = itemEl.manufacturer.id;
+    //     const customerId = this.ongoingCustomer.id;
+    //     for (const formEl of itemEl.form) {
+    //       const typeOF = typeof formEl.selected;
+    //       let obj = {};
+    //       if (typeOF !== "number" && formEl.selected) {
+    //         obj["fieldId"] = formEl.id;
+    //         obj["value"] = formEl.selected.toString();
+    //         if (formEl.inputType === "MULTI_SELECT") {
+    //           let selectedItem = [];
+    //           for (let i of formEl.selected) {
+    //             selectedItem.push(formEl.options[i].value);
+    //           }
+    //           obj["value"] = selectedItem.toString();
+    //         } else if (formEl.inputType === "SINGLE_SELECT") {
+    //           obj["value"] = formEl.options[formEl.selected].value.toString();
+    //         } else {
+    //           obj["value"] = formEl.selected.toString();
+    //         }
+    //       }
+    //       if (
+    //         typeOF == "object" &&
+    //         formEl.selected &&
+    //         formEl.inputType === "IMAGE"
+    //       ) {
+    //         obj["fieldId"] = formEl.id;
+    //         var uploadedImage = await vm.handleImgUpload(formEl.selected);
+    //         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+    //       }
+    //       if (typeOF == "number" && formEl.selected >= 0) {
+    //         obj["fieldId"] = formEl.id;
+    //         obj["value"] = formEl.options[formEl.selected].value.toString();
+    //       }
+    //       if (Object.keys(obj).length) {
+    //         const pair = {
+    //           garmentId: itemEl.garmentId
+    //         };
+    //         payload.push({ ...pair, ...obj });
+    //       }
+    //     }
+    //   }
+    //   const data = {
+    //     data: payload,
+    //     status: "MODIFIED",
+    //     gstatus: "NONE" // will be rejected
+    //   };
+    //   if (payload && payload.length) {
+    //     try {
+    //       const resp = await vm.$http.put("/garment/assignValue", data);
+    //       const obj = {
+    //         message: "Garment updated",
+    //         color: "info"
+    //       };
+    //       vm.$root.openSnackbar(obj);
+    //       vm.loadingEMModal = false;
+    //       vm.$refs.addMeasurementsModal.close();
+    //       vm.$emit("updateCard", resp.data);
+    //     } catch (error) {
+    //       const obj = {
+    //         message: `${error.response.status}: ${error.response.statusText}`,
+    //         color: "error"
+    //       };
+    //       vm.loadingEMModal = false;
+    //       vm.$root.openSnackbar(obj);
+    //     }
+    //   } else {
+    //     const obj = {
+    //       message: "Form was empty. No information saved.",
+    //       color: "info"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     vm.loadingEMModal = false;
+    //     vm.$refs.addMeasurementsModal.close();
+    //   }
+    // },
     async saveIndividual(item) {
       const vm = this;
       const formEl = item.val;
