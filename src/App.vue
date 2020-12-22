@@ -189,14 +189,23 @@
 
               <v-list>
                 <v-list-item to="/profile">
-                  <v-list-item-title>Profile</v-list-item-title>
+                  <v-list-item-icon class="mr-5">
+                    <v-icon color="grey lighten-1">mdi-account-circle</v-icon>
+                  </v-list-item-icon>
+                  <v-list-item-title>My Profile</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item @click="openSupportSite">
-                  <v-list-item-title>Help</v-list-item-title>
+                  <v-list-item-icon class="mr-5">
+                    <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
+                  </v-list-item-icon>
+                  <v-list-item-title>Help and Support</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item @click="logout">
+                  <v-list-item-icon class="mr-5">
+                    <v-icon color="grey lighten-1">mdi-logout</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-title>Logout</v-list-item-title>
                 </v-list-item>
               </v-list>
@@ -204,7 +213,7 @@
           </v-app-bar>
 
           <!--Content-->
-          <v-main class="background mt-3">
+          <v-main class="background mt-3 pb-5">
             <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
             <router-view v-show="!$store.getters.isLoading"></router-view>
             <v-overlay
