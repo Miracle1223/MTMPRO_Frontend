@@ -8,8 +8,9 @@
               <v-avatar size="120" class="elevation-8 mt-1">
                 <img v-if="!uploadedImg" :src="$auth.user.picture" />
                 <img v-else :src="uploadedImg" />
-                <v-expand-transition bottom="0">
+                <v-expand-transition>
                   <div
+                    v-ripple
                     @click="$refs.file.click()"
                     v-if="hover"
                     class="edit-tab"
