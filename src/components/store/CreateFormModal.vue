@@ -19,6 +19,9 @@
             v-model="manufacturerId"
             @change="garmentTypeId = []"
           ></v-autocomplete>
+          <div class="text-right mt-n5 mb-10" style="position: relative;">
+            <a href="#">I can't find my manufacturer</a>
+          </div>
           <div class="text-right">
             <v-btn
               text
@@ -34,7 +37,7 @@
               depressed
               :disabled="manufacturerId == null || manufacturerId == ''"
               @click="formStep = 2"
-              class="mr-2 px-12"
+              class="px-12"
             >
               <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
               Next

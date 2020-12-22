@@ -229,6 +229,9 @@ export default {
   i {
     color: white !important;
   }
+  &:before {
+    background-color: transparent !important;
+  }
 }
 .manf-panel::v-deep {
   .manf-row {
