@@ -118,7 +118,7 @@ export default {
       vm.isLoading = true;
       vm.$refs.modal.open();
       vm.garmentTypeId = gt.id;
-      vm.garmentTypeTemplateId = gt.templates[0].id;
+      vm.garmentTypeTemplateId = gt.id;
 
       vm.newMsmntFieldObject = {
         name: "",

@@ -90,7 +90,7 @@ export default {
     try {
       const resp = await vm.$http.get("/stores");
       vm.stores = resp.data;
-      vm.setStoreNameGlobalAdmin(resp.data);
+      // vm.setStoreNameGlobalAdmin(resp.data);
     } catch (error) {
       const obj = {
         message: `${error.response.status}: ${error.response.statusText}`,

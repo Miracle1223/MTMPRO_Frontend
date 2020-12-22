@@ -13,14 +13,14 @@
               v-if="gt.imgUrl"
               contain
               :src="gt.imgUrl"
-              :height="gt.childFields ? '200' : '168'"
+              :height="gt.garmentTypeData ? '200' : '168'"
             ></v-img>
             <v-img
               v-else
-              :height="gt.childFields ? '200' : '168'"
+              :height="gt.garmentTypeData ? '200' : '168'"
               src="@/assets/imgs/dummy.jpg"
             ></v-img>
-            <v-card-title v-if="!gt.childFields" class="py-0"
+            <v-card-title v-if="gt.garmentTypeData" class="py-0"
               >Composite garment</v-card-title
             >
             <v-card-title>{{ gt.name }}</v-card-title>
@@ -28,7 +28,7 @@
 
             <v-card-text>
               <v-btn
-                v-if="gt.childFields"
+                v-if="!gt.garmentTypeData"
                 class="w-100"
                 :id="'manage-def-' + i"
                 @click.stop="manageDefaultTemplate(gt)"

@@ -43,8 +43,8 @@
           <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
           Orders
           <div class="order-count d-flex justify-center align-center">
-            <span v-if="customer.orders" style="top:-2px; position:relative;">{{
-              customer.orders.length
+            <span style="top:-2px; position:relative;">{{
+              customer.orderCount
             }}</span>
           </div>
         </v-tab>
@@ -244,7 +244,7 @@
         <!--Orders-->
         <v-tab-item value="orders">
           <CustomerOrdersListTable
-            :customer="customer"
+            :customer="customerOrder"
             :loadingCOLT="loadingCOLT"
           />
           <v-spacer class="pb-10"></v-spacer>
@@ -297,12 +297,20 @@ export default {
       bodyText:
         "Are you sure you want to delete this customer? This cannot be undone.",
       loadingCOLT: false,
-      cmlt: []
+      cmlt: [],
+      customerOrder: {}
     };
   },
   computed: {
     tab: {
       set(tab) {
+        if (tab === "orders") {
+          this.getCustomerOrder();
+        } else if (tab === "measurements") {
+          this.getCustomerOrder();
+          this.fetchGarmentType();
+          this.setCMLT();
+        }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
       get() {
@@ -328,8 +336,14 @@ export default {
     }
   },
   created() {
-    this.getCustomer();
+    if (this.tab === "orders") {
+      this.getCustomerOrder();
+      this.getCustomer();
+    } else {
+      this.getCustomer();
+    }
   },
+
   methods: {
     ...mapActions({
       setLoading: "setLoading",
@@ -371,7 +385,7 @@ export default {
       vm.setCMLT();
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        vm.getGarmentType();
+        // vm.getGarmentType();
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
@@ -380,11 +394,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async getGarmentType() {
+    async getCustomerOrder() {
       const vm = this;
-      const resp = await this.fetchGarmentType();
+      vm.customerOrder = {};
+      vm.loadingCOLT = true;
+      const resp = await vm.$http.get("/orders/customer/" + vm.id);
+      // vm.setCMLT();
+      vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        // vm.garmentTypes = resp.data;
+        vm.customerOrder = { orders: resp.data };
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
@@ -393,25 +411,50 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    setCMLT() {
-      const { mastermeasurement } = this.ongoingCustomer || {};
-      if (mastermeasurement && mastermeasurement.length) {
-        const uniqueData = mastermeasurement.reduce((acc, curr) => {
-          if (curr.parentGarmentType) {
-            let te = acc.findIndex(
-              t =>
-                t.parentGarmentType.name == curr.parentGarmentType.name &&
-                t.manufacturer.name === curr.manufacturer.name
-            );
-            if (te < 0) {
-              acc.push(curr);
+    // async getGarmentType() {
+    //   const vm = this;
+    //   const resp = await this.fetchGarmentType();
+    //   if (resp.status >= 200 && resp.status < 400) {
+    //     // vm.garmentTypes = resp.data;
+    //   } else {
+    //     const obj = {
+    //       message: `${resp.response.status}: ${resp.response.statusText}`,
+    //       color: "error"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    async setCMLT() {
+      try {
+        const resp = await this.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        // const mastermeasurement = this.ongoingCustomer;
+        if (resp && resp.data) {
+          const uniqueData = resp.data.reduce((acc, curr) => {
+            if (curr.parentGarmentType) {
+              let te = acc.findIndex(
+                t =>
+                  t.parentGarmentType.name == curr.parentGarmentType.name &&
+                  t.manufacturer.name === curr.manufacturer.name
+              );
+              if (te < 0) {
+                acc.push(curr);
+              }
+              return acc;
+            } else {
+              return acc;
             }
-            return acc;
-          } else {
-            return acc;
-          }
-        }, []);
-        this.cmlt = uniqueData;
+          }, []);
+          this.cmlt = uniqueData;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
       }
     }
   },
