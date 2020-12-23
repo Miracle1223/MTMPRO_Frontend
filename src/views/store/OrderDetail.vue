@@ -5,7 +5,7 @@
         <v-row>
           <v-col class="col-12 col-sm-6 col-md-4">
             <v-card-title class="pa-0 headline">Order</v-card-title>
-            <div class="mb-8">
+            <div class="mb-8" v-if="customer && customer.id">
               <!--Customer Back Button-->
               <a :href="'../customers/' + customer.id + '?tab=orders'">{{
                 customer | name
@@ -110,8 +110,15 @@
         ></draggable>
       </div>
       <v-row v-else>
-        <v-col sm="6" md="4">
+        <v-col sm="6" md="4" v-if="!loadCards">
           <div class="empty-card"></div>
+        </v-col>
+        <v-col class="d-flex justify-center" v-else>
+          <v-progress-circular
+            :size="50"
+            color="primary"
+            indeterminate
+          ></v-progress-circular>
         </v-col>
       </v-row>
     </div>
@@ -176,7 +183,8 @@ export default {
       loadingEMModal: false,
       hardreload: true,
       linearLoading: 0,
-      hideManf: true
+      hideManf: true,
+      loadCards: false
     };
   },
   computed: {
@@ -194,6 +202,7 @@ export default {
     }),
     async fetchOrders() {
       const vm = this;
+      vm.loadCards = true;
       try {
         const resp = await vm.$http.get(
           "/orders/" + vm.$router.currentRoute.params.id
@@ -207,9 +216,11 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.loadCards = false;
     },
     async fetchGarmentCards() {
       const vm = this;
+      vm.loadCards = true;
       try {
         const resp = await vm.$http.get(`/garment/details/${vm.order.id}`);
         vm.garmentCards = resp.data;
@@ -222,10 +233,10 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.loadCards = false;
     },
     async getFieldsData(param) {
       const vm = this;
-      vm.load = true;
       try {
         const resp = await vm.$http.get(
           `/garment/form/${this.storeId}/${param.garmentId}/${param.form.manufacturer.id}`
@@ -237,25 +248,29 @@ export default {
           color: "error"
         };
         vm.$root.openSnackbar(obj);
-        vm.load = false;
         return false;
       }
     },
     deleteCard(id) {
+      this.loadCards = true;
       this.garmentCards = this.garmentCards.filter(
         element => element.id !== id
       );
       this.setAvailableMM();
       this.setGarForMeasurements();
+      this.loadCards = false;
     },
     addToGarments(items) {
+      this.loadCards = true;
       items.forEach(element => {
         this.garmentCards.push(element);
       });
       this.setAvailableMM();
       this.setGarForMeasurements();
+      this.loadCards = false;
     },
     updateCard(item) {
+      this.loadCards = true;
       const found = this.garmentCards.find(o => o.id === item.id);
       if (found) {
         this.garmentCards = this.garmentCards.map(el => {
@@ -265,6 +280,7 @@ export default {
       }
       this.setAvailableMM();
       this.setGarForMeasurements();
+      this.loadCards = false;
     },
     async fetchAllDetails() {
       this.setLoading(true);
@@ -649,10 +665,10 @@ export default {
       this.setAvailableMM();
       this.setGarForMeasurements();
     },
-    // softreset() {
-    //   const customerId = this.ongoingCustomer.id;
-    //   this.fetchCustomer({ customerId });
-    // },
+    softreset() {
+      const customerId = this.ongoingCustomer.id;
+      this.fetchCustomer({ customerId });
+    },
     async handleReviewed() {
       this.setLoading(true);
       const customerId = this.ongoingCustomer.id;

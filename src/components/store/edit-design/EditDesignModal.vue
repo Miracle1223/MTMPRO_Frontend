@@ -902,6 +902,7 @@ export default {
             for (let j = 0; j < payload.length; j++) {
               if (payload[i].name === payload[j].name && i !== j) {
                 flag = true;
+                return;
               }
             }
             if (!flag) {

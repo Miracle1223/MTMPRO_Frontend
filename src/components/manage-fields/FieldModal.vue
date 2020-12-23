@@ -286,6 +286,7 @@ export default {
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
+          console.log(error);
           const obj = {
             message: `${error.response.status}: ${error.response.statusText}`,
             color: "error"

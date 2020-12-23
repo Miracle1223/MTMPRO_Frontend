@@ -297,7 +297,7 @@
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay> -->
       <!-- dialogue confirm lock -->
-      <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment()" />
+      <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
     </v-card>
   </v-dialog>
 </template>
@@ -1003,6 +1003,7 @@ export default {
           for (let j = 0; j < data.length; j++) {
             if (data[i].name === data[j].name && i !== j) {
               flag = true;
+              return;
             }
           }
           if (!flag) {
@@ -1012,16 +1013,16 @@ export default {
             duplicateData.push(data[i]);
           }
         }
+        let denominator = 0;
+        for (let k = 0; k < arrayData.length; k++) {
+          if (arrayData[k] === "garment number") {
+            denominator++;
+          }
+        }
         data = arrayData;
-        for (let i = 0; i < duplicateData.length / 2; i++) {
+        for (let i = 0; i < duplicateData.length / denominator; i++) {
           data.push(duplicateData[i]);
         }
-        // garmentTypeData[0].availableMMBookend.forEach(el => {
-        //   let obj = {};
-        //   obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
-        //   obj["fieldId"] = el.field.id;
-        //   data.push(obj);
-        // });
         if (
           this.garment.form.compositeGarmentType &&
           this.garment.form.compositeGarmentType.garmentTypeData

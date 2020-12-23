@@ -102,12 +102,7 @@
           </v-list-item-content>
         </v-list-item>
       </v-list>
-      <field-modal
-        ref="fieldModal"
-        @fieldCreated="addField"
-        @fieldUpdated="fieldUpdate"
-      >
-      </field-modal>
+      <field-modal ref="fieldModal" @fieldUpdated="fieldUpdate"> </field-modal>
     </v-card>
   </v-col>
 </template>
