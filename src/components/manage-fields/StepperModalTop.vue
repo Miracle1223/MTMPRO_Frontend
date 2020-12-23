@@ -4,7 +4,7 @@
       <v-row
         align="center"
         class="pt-5 pb-0 mb-0"
-        style="width: 60%; margin: 0 auto;"
+        style="width: 60%; margin: 0 auto; max-width: 500px;"
       >
         <template v-for="(step, i) in steps">
           <v-icon
@@ -15,7 +15,7 @@
           >
             {{
               i === currentStep
-                ? "mdi-circle-edit-outline"
+                ? "mdi-check-circle-outline"
                 : currentStep >= i
                 ? "mdi-check-circle-outline"
                 : "mdi-checkbox-blank-circle-outline"

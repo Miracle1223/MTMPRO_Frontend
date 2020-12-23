@@ -7,22 +7,34 @@
     transition="dialog-bottom-transition"
     persistent
   >
-    <v-card color="grey lighten-4" class="rounded-0">
+    <v-card color="background" class="rounded-0">
       <!--<v-toolbar v-if="garment.garmentStatus === 'locked'" dark color="primary">-->
-      <v-toolbar dark color="secondary" class="mb-3">
+      <v-toolbar dark color="secondary" class="mb-4">
         <v-btn icon @click="close(), $emit('modalhide')">
+          <!-- modalhide necessary? links to softreset() -->
           <v-icon>mdi-close</v-icon>
         </v-btn>
-        <!-- <v-toolbar-title>Settings</v-toolbar-title> -->
+        <v-toolbar-title>
+          {{ garment.form.manufacturer.name }}
+          <span v-if="garment.form.garmentType">
+            {{ garment.form.garmentType.name }}
+          </span>
+          <span v-if="garment.form.compositeGarmentType">
+            {{ garment.form.compositeGarmentType.name }}
+          </span>
+          {{ garment.form.garmentNumber }}
+        </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn outlined @click="print" class="mr-3">Print</v-btn>
+        <v-btn large text @click="print" class="mr-3">
+          <v-icon class="mr-3">mdi-download</v-icon>Download PDF
+        </v-btn>
         <v-btn
-          light
-          color="white"
+          large
+          text
           v-if="garment.garmentStatus !== 'locked'"
           @click="$refs.lockPromptModal.open()"
         >
-          <v-icon class="mr-2" size="20">mdi-lock</v-icon>lock garment
+          <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
         </v-btn>
       </v-toolbar>
 
@@ -59,6 +71,8 @@
 
                     <!--Field Value-->
                     <v-list-item-content
+                      @click="copy(this)"
+                      style="cursor: pointer;"
                       class="form-value text-capitalize grey--text text--darken-3"
                     >
                       <v-list-item-title>
@@ -279,9 +293,9 @@
           </v-row>
         </v-card>
       </v-container>
-      <v-overlay :value="!showCLI || loading" color="primary" opacity="1">
+      <!-- <v-overlay :value="!showCLI || loading" color="primary" opacity="1"> //REVISE
         <v-progress-circular indeterminate size="64"></v-progress-circular>
-      </v-overlay>
+      </v-overlay> -->
       <!-- dialogue confirm lock -->
       <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment()" />
     </v-card>
@@ -347,6 +361,16 @@ export default {
     ...mapGetters({ storeId: "storeId", ongoingCustomer: "ongoingCustomer" })
   },
   methods: {
+    //copy to clipboard
+    copy(that) {
+      var inp = document.createElement("input");
+      document.body.appendChild(inp);
+      inp.value = that.textContent;
+      inp.select();
+      document.execCommand("copy", false);
+      inp.remove();
+    },
+
     open() {
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;

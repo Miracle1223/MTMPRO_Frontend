@@ -6,21 +6,24 @@
       scrollable
       :content-class="contentClass"
       :activator="activator"
-      max-width="1185"
+      fullscreen
+      transition="dialog-bottom-transition"
     >
-      <v-card class="mh-100 oh-hidden grey lighten-4">
+      <v-card class="mh-100 oh-hidden background">
         <div class="scrollable h-100">
           <!-- Top -->
           <stepper-modal-top
             :steps="steps"
             :currentStep="currentStep"
           ></stepper-modal-top>
-          <!-- Center -->
-          <v-card-text class="pb-0 px-6"
-            ><v-row class="h-100">
-              <slot name="modal-content" :currentStep="currentStep">
-              </slot> </v-row
-          ></v-card-text>
+          <!-- Middle -->
+          <v-container>
+            <div class="pb-0 px-6">
+              <v-row class="h-100">
+                <slot name="modal-content" :currentStep="currentStep"> </slot>
+              </v-row>
+            </div>
+          </v-container>
         </div>
         <!-- Bottom -->
         <div class="grey lighten-3 stepper-actions">
@@ -29,7 +32,7 @@
               ><v-btn
                 text
                 class="ml-3"
-                color="secondary"
+                color="primary"
                 :disabled="currentStep !== 1"
                 @click="currentStep -= 1"
                 ><v-icon size="22" dark class="mr-1 ml-n2"
@@ -41,7 +44,12 @@
               ><v-btn text @click="close">Cancel</v-btn></v-col
             >
             <v-col col="4" class="text-right">
-              <v-btn class="mr-3" color="secondary" @click="forwardClick">
+              <v-btn
+                depressed
+                class="mr-3"
+                color="primary"
+                @click="forwardClick"
+              >
                 {{
                   currentStep === steps.length - 1 ? finalButtonText : "Next"
                 }}
@@ -122,14 +130,14 @@ export default {
 .v-dialog__content::v-deep .v-dialog {
   height: 100%;
 }
-@media only screen and (max-width: 1260px) {
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh;
-    min-width: 100%;
-    border-radius: 0px;
-    > .v-card {
-      border-radius: 0px;
-    }
-  }
-}
+// @media only screen and (max-width: 1536px) {
+//   .v-dialog__content::v-deep .v-dialog {
+//     min-height: 100vh;
+//     min-width: 100%;
+//     border-radius: 0px;
+//     > .v-card {
+//       border-radius: 0px;
+//     }
+//   }
+// }
 </style>

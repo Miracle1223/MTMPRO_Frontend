@@ -1,19 +1,23 @@
 <template>
   <v-container>
-    <v-card flat outlined class="pb-4 mb-6">
-      <v-card-text>
-        <v-row>
-          <v-col class="col-md-2 text-md-right pr-8 pt-9">
+    <v-card flat outlined class="pb-4 pr-0">
+      <v-row>
+        <v-col class="col-12 col-md-2 text-center">
+          <v-card-text>
             <v-hover v-slot:default="{ hover }">
-              <v-avatar size="120" class="elevation-8">
+              <v-avatar size="120" class="elevation-8 mt-1">
                 <img v-if="!uploadedImg" :src="$auth.user.picture" />
                 <img v-else :src="uploadedImg" />
                 <v-expand-transition>
                   <div
+                    v-ripple
+                    @click="$refs.file.click()"
                     v-if="hover"
-                    class="transition-fast-in-fast-out white--text edit-tab"
-                    style="cursor:pointer"
+                    class="edit-tab"
                   >
+                    <div class="pt-3">
+                      <v-icon size="22" dark>mdi-pencil</v-icon>
+                    </div>
                     <input
                       type="file"
                       ref="file"
@@ -24,28 +28,27 @@
                       accept="image/x-png,image/jpeg"
                       style="display:none"
                     />
-                    <v-icon @click="$refs.file.click()" size="22" dark
-                      >mdi-pencil</v-icon
-                    >
                   </div>
                 </v-expand-transition>
               </v-avatar>
             </v-hover>
-            <v-slide-x-transition>
-              <div class="mt-5" v-if="uploadedImg && saved == false">
-                <v-btn
-                  class="primary"
-                  :loading="loadingSaveImg"
-                  @click="updUserDetails('save-img')"
-                  >Save Image</v-btn
-                >
-              </div>
-            </v-slide-x-transition>
-          </v-col>
-          <v-col class="col-md-10 pl-4">
-            <v-card-title class="pl-0 black--text">
-              My Profile
-            </v-card-title>
+          </v-card-text>
+          <v-slide-x-transition>
+            <div class="mt-5" v-if="uploadedImg && saved == false">
+              <v-btn
+                class="primary"
+                :loading="loadingSaveImg"
+                @click="updUserDetails('save-img')"
+                >Save Image</v-btn
+              >
+            </div>
+          </v-slide-x-transition>
+        </v-col>
+        <v-col class="col-12 col-md-10">
+          <v-card-title class="headline pb-7">
+            My Profile
+          </v-card-title>
+          <v-card-text>
             <v-form
               autocomplete="off"
               ref="formUserDetails"
@@ -53,39 +56,37 @@
               lazy-validation
             >
               <v-row>
-                <v-col class="col-md-4">
+                <v-col class="col-12 col-md-4 py-0">
                   <v-text-field
                     tabindex="1"
                     v-model="formUserDetails.fname"
-                    outlined
                     :rules="[rules.required]"
                     label="First Name"
                   ></v-text-field>
                 </v-col>
-                <v-col class="col-md-4">
+                <v-col class="col-12 col-md-4 pt-0">
                   <v-text-field
                     tabindex="2"
                     v-model="formUserDetails.lname"
-                    outlined
-                    hide-details
+                    :rules="[rules.required]"
                     label="Last Name"
                   ></v-text-field>
                 </v-col>
               </v-row>
               <v-row
-                ><v-col class="col-md-8">
+                ><v-col class="col-12 col-md-8 py-0">
                   <v-text-field
                     tabindex="3"
                     v-model="formUserDetails.email"
                     :rules="[rules.required, rules.email]"
-                    outlined
                     label="Email"
                     disabled
                   ></v-text-field> </v-col
               ></v-row>
               <v-row>
-                <v-col class="col-md-8">
+                <v-col class="col-12 col-md-8">
                   <v-btn
+                    depressed
                     :loading="loadingSave"
                     @click="updUserDetails('save-profile')"
                     tabindex="4"
@@ -98,10 +99,12 @@
                 </v-col>
               </v-row>
             </v-form>
-            <v-divider class="mt-4"></v-divider>
-            <v-card-title class="mt-5 pl-0 black--text">
-              Update Password
-            </v-card-title>
+          </v-card-text>
+          <v-divider class="mt-4"></v-divider>
+          <v-card-title class="mt-3">
+            Update Password
+          </v-card-title>
+          <v-card-text>
             <v-form
               autocomplete="off"
               ref="formUpdPwd"
@@ -109,38 +112,33 @@
               lazy-validation
             >
               <v-row
-                ><v-col class="col-md-8">
+                ><v-col class="col-md-8 py-0">
                   <v-text-field
                     tabindex="5"
-                    outlined
                     v-model="formUpdPwd.oldPwd"
                     :rules="[rules.required]"
-                    hide-details
-                    label="Old Password"
+                    label="Current Password"
                   ></v-text-field> </v-col
               ></v-row>
               <v-row
-                ><v-col class="col-md-8">
+                ><v-col class="col-md-8 py-0">
                   <!--New Password-->
                   <v-text-field
                     tabindex="6"
-                    outlined
                     v-model="formUpdPwd.password"
                     :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
                     :rules="[rules.required, rules.minpwd]"
                     :type="show1 ? 'text' : 'password'"
                     label="New Password"
-                    hint="At least 6 characters"
+                    hint="Minimum 6 characters"
                     counter
                     @click:append="show1 = !show1"
-                    class="mb-n3"
                   ></v-text-field> </v-col
               ></v-row>
               <v-row
-                ><v-col class="col-md-8">
+                ><v-col class="col-md-8 pt-0">
                   <v-text-field
                     tabindex="7"
-                    outlined
                     v-model="formUpdPwd.rePassword"
                     :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show2 ? 'text' : 'password'"
@@ -153,6 +151,7 @@
               <v-row
                 ><v-col class="col-md-6">
                   <v-btn
+                    depressed
                     @click="updPwd"
                     :loading="loadingUpdPwd"
                     tabindex="8"
@@ -164,9 +163,9 @@
                 </v-col></v-row
               >
             </v-form>
-          </v-col>
-        </v-row>
-      </v-card-text>
+          </v-card-text>
+        </v-col>
+      </v-row>
     </v-card>
   </v-container>
 </template>
@@ -232,7 +231,7 @@ export default {
         const size = imageFile.size / this.maxSize / this.maxSize;
         if (!imageFile.type.match("image.*")) {
           const obj = {
-            message: "Please choose an image file",
+            message: "Please select an image file",
             color: "info"
           };
           this.$root.openSnackbar(obj);
@@ -329,10 +328,15 @@ export default {
 
 <style scoped lang="scss">
 .edit-tab {
-  height: 45px;
+  cursor: pointer;
+  height: 50px;
   position: absolute;
   bottom: 0;
-  width: 130px;
-  background: rgba(0, 0, 0, 0.3);
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  transition: all 0.3s;
+  &:hover {
+    background: rgba(0, 0, 0, 0.55);
+  }
 }
 </style>

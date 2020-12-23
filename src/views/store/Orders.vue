@@ -1,12 +1,13 @@
 <template>
   <v-container>
-    <v-card class="pb-1" flat outlined>
+    <v-card outlined flat>
       <v-row class="align-center px-5">
-        <v-col class="col-12 col-sm-6 col-md-6">
-          <v-card-title class="pl-0">Orders</v-card-title>
+        <v-col class="col-12 col-sm-4 col-md-4 mobile-pad-col mr-auto pl-0">
+          <v-card-title class="headline">Orders</v-card-title>
         </v-col>
-        <v-col class="col-12 col-sm-6 col-md-3  mobile-pad-col">
+        <v-col class="col-12 col-sm-6 col-md-3 mobile-pad-col">
           <v-text-field
+            placeholder="Search Orders"
             v-model="search"
             outlined
             hide-details
@@ -14,9 +15,8 @@
             dense
           ></v-text-field>
         </v-col>
-        <v-col class="mobile-hide col-sm-0 col-md-3"></v-col>
       </v-row>
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
           :items="items"
@@ -27,15 +27,6 @@
           class="elevation-0 action-icon"
           no-data-text="No Data"
         >
-          <!-- <template v-slot:item.orderCreated="{ item }">
-            <a 
-              @click="navToOrderDetail(item.id, item.customer)"
-              text
-              class="btn-link primary--text"
-            >
-              {{ item.created }}
-            </a>
-          </template> -->
           <template v-slot:item.action="{ item }">
             <v-btn
               @click="navToOrderDetail(item.id, item.customer)"
@@ -92,7 +83,7 @@ export default {
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Sales Rep", value: "createdBy" },
-        { text: "", value: "action", sortable: false }
+        { text: "View", value: "action", sortable: false }
       ],
       orders: [],
       search: ""

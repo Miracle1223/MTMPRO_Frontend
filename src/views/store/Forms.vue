@@ -1,13 +1,13 @@
 <template>
   <v-container>
-    <!--BEGIN UI TEMPLATE-->
     <v-card outlined flat>
       <v-row class="align-center px-5">
-        <v-col class="col-12 col-sm-4 col-md-6 mobile-pad-col">
-          <v-card-title class="pl-0">Manage Forms</v-card-title>
+        <v-col class="col-12 col-sm-4 col-md-4 mobile-pad-col mr-auto pl-0">
+          <v-card-title class="headline">Manage Forms</v-card-title>
         </v-col>
         <v-col col="12" sm="4" md="3" class="mobile-pad-col">
           <v-text-field
+            placeholder="Search Garment Forms"
             v-model="search"
             outlined
             hide-details
@@ -15,9 +15,13 @@
             dense
           ></v-text-field>
         </v-col>
-        <v-col class="text-right col-12 col-sm-4 col-md-3">
+        <v-col
+          class="text-right col-12 col-sm-4 col-md-2"
+          style="min-width: fit-content;"
+        >
           <v-btn
-            color="secondary"
+            color="primary"
+            depressed
             large
             id="new-form"
             @click="$refs.createModal.open()"
@@ -28,10 +32,9 @@
           </v-btn>
         </v-col>
       </v-row>
-
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
-          class="searchable sortable"
+          class="action-icon"
           :headers="headers"
           :items="formsfortable"
           sort-by="manufacturer.name"
@@ -95,7 +98,6 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <!--END UI TEMPLATE-->
 
     <create-form-modal
       @newForm="addNewForm"
@@ -127,23 +129,23 @@ export default {
         { text: "Manufacturer", value: "manufacturer.name" },
         { text: "Garment", value: "garment" },
         //        { text: "Garment Type", value: "garmentType" },
-        { text: "", value: "action", sortable: false }
+        { text: "Manage", value: "action", sortable: false }
       ],
       search: ""
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
-    iconSize() {
-      switch (this.$vuetify.breakpoint.name) {
-        case "sm":
-          return "100px";
-        case "xs":
-          return "100px";
-        default:
-          return "150px";
-      }
-    }
+    ...mapGetters(["storeId"])
+    // iconSize() {
+    //   switch (this.$vuetify.breakpoint.name) {
+    //     case "sm":
+    //       return "100px";
+    //     case "xs":
+    //       return "100px";
+    //     default:
+    //       return "150px";
+    //   }
+    // }
   },
   methods: {
     ...mapActions(["setLoading"]),

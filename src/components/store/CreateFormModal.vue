@@ -1,36 +1,64 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="850">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title class="secondary white--text">Add New Forms</v-card-title>
-      <v-card-text class="px-8">
-        <v-row>
-          <v-col>
-            <v-autocomplete
-              class="mt-4"
-              prepend-inner-icon="mdi-magnify"
-              filled
-              :items="sortedArray"
-              item-text="name"
-              item-value="id"
-              label="Manufacturer"
-              v-model="manufacturerId"
-              :rules="[rules.required]"
-              @change="garmentTypeId = []"
-            ></v-autocomplete>
-          </v-col>
-        </v-row>
-
-        <v-slide-y-reverse-transition>
-          <v-row
-            class="garmentlist d-block"
-            v-if="garmentTypes.length && !loading"
+      <v-stepper class="pb-5" v-model="formStep" vertical>
+        <v-stepper-step dark step="1" :complete="formStep > 1">
+          Select a manufacturer
+        </v-stepper-step>
+        <v-stepper-content step="1">
+          <v-autocomplete
+            class="pb-5"
+            prepend-inner-icon="mdi-magnify"
+            clearable
+            @click:clear="resetManf()"
+            :items="sortedArray"
+            item-text="name"
+            item-value="id"
+            label="Type a manufacturer name"
+            v-model="manufacturerId"
+            @change="garmentTypeId = []"
+          ></v-autocomplete>
+          <div class="text-right mb-6" style="position: relative;">
+            <a href="#">my manufacturer is not listed</a>
+          </div>
+          <div class="text-right">
+            <v-btn
+              text
+              class="mr-2 px-12"
+              @click="
+                reset();
+                resetManf();
+              "
+            >
+              Cancel </v-btn
+            ><v-btn
+              color="primary"
+              depressed
+              :disabled="manufacturerId == null || manufacturerId == ''"
+              @click="formStep = 2"
+              class="px-12"
+            >
+              <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+              Next
+            </v-btn>
+          </div>
+        </v-stepper-content>
+        <v-stepper-step step="2">
+          <span v-if="manufacturerId"
+            >Select garments for {{ manufacturerId }}</span
           >
+          <span v-else>Select garments</span>
+        </v-stepper-step>
+        <v-stepper-content step="2">
+          <v-row class="garmentlist d-block">
             <v-col
+              col="12"
               v-for="(gt, index) in garmentTypes"
               :key="index"
-              class="d-inline-block col-12 py-0"
+              class="py-0"
             >
-              <v-list-item>
+              <v-list-item class="d-inline-block">
                 <v-checkbox
                   v-if="alreadyExist(gt)"
                   v-model="selected"
@@ -45,68 +73,35 @@
                 ></v-checkbox>
               </v-list-item>
             </v-col>
-
-            <!--<v-col
-            cols="12"
-            md="2"
-            v-for="(gt, index) in garmentTypes"
-            :key="index"
-          >
-            Garment Card
-            <v-card
-              class="pa-3 garment-card"
-              @click="garmentTypeId = gt.id"
-              :class="[
-                gt.id === garmentTypeId ? 'card-selected' : 'black--text'
-              ]"
-            >
-              <v-img
-                contain
-                v-if="gt.imgUrl"
-                :src="gt.imgUrl"
-                height="150"
-              ></v-img>
-              <v-img v-else height="150" src="@/assets/imgs/dummy.jpg"></v-img>
-              <div class="text-body-1 text-center pt-2">{{ gt.name }}</div>
-            </v-card>
-          </v-col>-->
           </v-row>
-        </v-slide-y-reverse-transition>
-        <div class="mt-8 mb-2" v-if="garmentTypes.length && !loading">
-          *Two and three piece suit forms are automatically generated based on
-          your coat, pant, and vest forms.
-        </div>
-
-        <v-col
-          class="col-12 text-center"
-          v-if="!garmentTypes.length && loading"
-        >
-          <v-progress-circular
-            indeterminate
-            color="primary"
-            width="2"
-            size="65"
-          ></v-progress-circular>
-        </v-col>
-      </v-card-text>
-
-      <v-card-actions class="px-5 pb-5">
-        <v-spacer></v-spacer>
-        <v-btn text @click="reset" class="px-12">
-          Cancel
-        </v-btn>
-        <v-btn
-          color="secondary"
-          @click="createForm"
-          :loading="creating"
-          class="px-12"
-          :disabled="!manufacturerId || !garmentTypeId.length"
-        >
-          <template>
-            Add Forms
-          </template>
-        </v-btn>
-      </v-card-actions>
+          <v-card-subtitle class="px-0 pt-1 pb-6">
+            <v-row
+              ><v-col>
+                *Two- and three-piece suit forms are automatically generated
+                based on Coat, Pant, and Vest forms.</v-col
+              ></v-row
+            ></v-card-subtitle
+          >
+          <div class="text-right">
+            <v-btn text @click="formStep = 1" class="mr-2 px-12">
+              Back
+            </v-btn>
+            <v-btn
+              color="primary"
+              depressed
+              @click="
+                createForm;
+                reset;
+              "
+              :loading="creating"
+              class="px-12"
+              :disabled="!manufacturerId || !garmentTypeId.length"
+            >
+              Add Forms
+            </v-btn>
+          </div>
+        </v-stepper-content>
+      </v-stepper>
     </v-card>
   </v-dialog>
 </template>
@@ -129,6 +124,8 @@ export default {
     //   image: null
     // });
     return {
+      formStep: 1,
+      steps: 2,
       dialog: false,
       manufacturers: [],
       garmentTypes: [],
@@ -161,6 +158,10 @@ export default {
   methods: {
     open() {
       this.dialog = true;
+    },
+    resetManf() {
+      this.manufacturerId = null;
+      this.manufacturerId = "";
     },
     reset() {
       this.manufacturers = [];
@@ -265,17 +266,5 @@ export default {
 }
 .v-list-item::v-deep {
   height: 35px;
-}
-.card-selected {
-  background: #eff5ff !important;
-  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
-    0 1px 5px 0 rgba(0, 0, 0, 0.12), inset 0px 0px 0px 2px var(--v-primary-base) !important;
-}
-.garment-card:hover {
-  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
-    0 1px 5px 0 rgba(0, 0, 0, 0.12), inset 0px 0px 0px 1px rgba(0, 0, 0, 0.5) !important;
-}
-.v-card--link:focus:before {
-  opacity: 0 !important;
 }
 </style>

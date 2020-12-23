@@ -1,15 +1,57 @@
 <template>
-  <v-col col="6" class="pt-1">
-    <v-card class="oh-hidden d-flex flex-column mh-100 h-100">
-      <v-card-title class="secondary white--text" style="padding: 14px 18px">
-        My Form Fields
+  <v-col col="12" class="pt-1 col-sm-6 col-md-7">
+    <v-card>
+      <v-card-title class="secondary white--text">
+        My Form
       </v-card-title>
-      <v-list subheader class="w-100 mh-100 oh-auto h-100">
+      <v-list subheader class="pb-0">
+        <!-- Top Design Bookened -->
+        <template v-if="currentStep === 0">
+          <v-list-item disabled>
+            <v-list-item-icon>
+              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title
+                >Order Info (Garment Number, Rush Status, Expected
+                Date)</v-list-item-title
+              >
+            </v-list-item-content>
+          </v-list-item>
+          <v-list-item disabled>
+            <v-list-item-icon>
+              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title
+                >Fabric Info (Image, Supplier, Fabric Number,
+                Length)</v-list-item-title
+              >
+            </v-list-item-content>
+          </v-list-item>
+        </template>
+        <!-- Top Bookened -->
+        <template v-else>
+          <v-list-item disabled>
+            <v-list-item-icon>
+              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title
+                >Basic Customer Dimentions (Height, Weight, Shoe
+                Size)</v-list-item-title
+              >
+            </v-list-item-content>
+          </v-list-item>
+        </template>
+
+        <!-- Empty State -->
         <v-list-item v-if="fields.length === 0" disabled id="list">
           <v-list-item-content>
-            <v-list-item-title v-text="'No Fields'"></v-list-item-title>
+            <v-list-item-title>No Fields</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
+        <v-divider></v-divider>
         <draggable
           :list="fields"
           ghost-class="ghost"
@@ -17,52 +59,87 @@
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          :forceFallback="true"
         >
-          <v-list-item v-for="field in fields" :key="field.id">
-            <v-list-item-icon>
-              <v-icon class="handle move" size="24"
-                >mdi-drag-horizontal-variant</v-icon
-              >
-            </v-list-item-icon>
-            <v-list-item-content>
-              <v-list-item-title>
-                {{ field.name }}
-                <span class="caption pl-2">{{
-                  field.inputType | inputType
-                }}</span>
-              </v-list-item-title>
-            </v-list-item-content>
+          <transition-group name="fade" tag="div">
+            <v-list-item v-for="field in fields" :key="field.id">
+              <v-list-item-icon>
+                <v-icon class="handle move" size="24"
+                  >mdi-drag-horizontal-variant</v-icon
+                >
+              </v-list-item-icon>
+              <v-list-item-content>
+                <v-list-item-title>
+                  {{ field.name }}
+                  <span class="caption pl-2">{{
+                    field.inputType | inputType
+                  }}</span>
+                </v-list-item-title>
+              </v-list-item-content>
 
-            <v-list-item-icon>
-              <v-btn icon @click="toggleSelected(field)">
-                <v-icon>{{
-                  field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
-                }}</v-icon>
-              </v-btn>
-            </v-list-item-icon>
-          </v-list-item>
+              <v-list-item-icon>
+                <v-btn icon class="mr-2" @click="editField(field)"
+                  ><v-icon>mdi-pencil</v-icon>
+                </v-btn>
+                <v-btn icon @click="toggleSelected(field)">
+                  <v-icon>{{
+                    field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
+                  }}</v-icon>
+                </v-btn>
+              </v-list-item-icon>
+            </v-list-item>
+          </transition-group>
         </draggable>
+        <v-divider></v-divider>
+        <!--Bookend Footer-->
+        <v-list-item disabled>
+          <v-list-item-icon>
+            <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+          </v-list-item-icon>
+          <v-list-item-content>
+            <v-list-item-title
+              >{{ currentStep === 0 ? "Design Photos" : "Customer Photos" }}
+            </v-list-item-title>
+          </v-list-item-content>
+        </v-list-item>
       </v-list>
+      <field-modal
+        ref="fieldModal"
+        @fieldCreated="addField"
+        @fieldUpdated="fieldUpdate"
+      >
+      </field-modal>
     </v-card>
   </v-col>
 </template>
 
 <script>
+import FieldModal from "./FieldModal.vue";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
-
 export default {
   components: {
+    FieldModal,
     draggable
   },
   props: {
+    currentStep: Number,
     fields: {
       type: Array,
       default: () => []
     }
   },
   methods: {
+    editField(field) {
+      this.$refs.fieldModal.open(field, true);
+    },
+    fieldUpdate(field) {
+      const fields = [...this.fields];
+      fields.forEach(el => {
+        if (el.id == field.id) {
+          el.name = field.name;
+        }
+      });
+    },
     toggleSelected(field) {
       this.$emit("fieldToggled", field);
     }
@@ -77,11 +154,6 @@ export default {
 
 <style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
 <style scoped lang="scss">
-.card-title {
-  background-color: var(--v-secondary-base);
-  color: white;
-}
-
 .ghost {
   opacity: 1;
   background: #eff8ff;

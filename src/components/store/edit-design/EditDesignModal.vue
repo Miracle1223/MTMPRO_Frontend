@@ -3,39 +3,53 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal-editDesign"
     max-width="1185"
     class="mobile-expand"
+    transition="dialog-bottom-transition"
   >
     <v-card class="rounded-0">
-      <v-toolbar color="secondary" class="elevation-2 px-2">
-        <!--
-        <v-btn icon dark @click="close()">
+      <v-toolbar dark color="secondary">
+        <v-btn icon @click="handleDone({ loading: true })">
           <v-icon>mdi-close</v-icon>
         </v-btn>
--->
-        <v-toolbar-title class="white--text mobile-hide"
-          >Edit Design</v-toolbar-title
+
+        <v-toolbar-title class="mobile-hide"
+          ><span v-if="garment.form.garmentType">
+            {{ garment.form.garmentType.name }}
+          </span>
+          <span v-if="garment.form.compositeGarmentType">
+            {{ garment.form.compositeGarmentType.name }}
+          </span>
+          Details</v-toolbar-title
         >
-        <v-spacer></v-spacer>
-        <div class="mr-4 white--text autosave">
-          Autosave
-          <v-progress-circular
+        <!-- {{garment.form.garmentType.name || garment.form.compositeGarmentType.name}}  -->
+        <v-toolbar-items class="ml-auto">
+          <div class="autosave d-flex align-center">
+            <!-- <v-progress-circular
             :indeterminate="linearLoading > 0"
-            color="success"
+            color="white"
             size="20"
             width="2"
-            class="ml-1 mt-n1 autosave-spinner"
-          ></v-progress-circular>
-        </div>
-        <v-btn
-          color="white"
+            class="mr-3 mt-n1 autosave-spinner"
+          ></v-progress-circular> -->
+            <v-icon size="24" v-if="linearLoading > 0">
+              mdi-cloud-sync
+            </v-icon>
+            <v-icon size="24" v-else>
+              mdi-cloud-check
+            </v-icon>
+            <span :class="linearLoading > 0 ? 'save-opacity' : ''" class="ml-3">
+              Saved
+            </span>
+          </div>
+        </v-toolbar-items>
+        <!-- <v-btn
+          large
+          text
           :loading="handleDoneLoading"
           @click="handleDone({ loading: true })"
-          :disabled="linearLoading > 0"
-          class="save-close"
-          >Save and Close</v-btn
-        >
+          >Close</v-btn
+        > -->
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
@@ -81,7 +95,7 @@
           </v-list>
         </v-col>
         <!--Container Right-->
-        <v-col class="container-right grey lighten-4">
+        <v-col class="container-right background">
           <div v-if="selectedChildElement">
             <!--Field Headings-->
             <div
@@ -946,11 +960,11 @@ export default {
         }
         try {
           const resp = await vm.$http.put("/garment/assignValue", data);
-          // Fields were empty. No information saved.
+          // Form is empty
           const obj = {
             message: isValAvailable.length
               ? "Garment details updated"
-              : "Form was empty. No information saved.",
+              : "Form is empty",
             color: "info"
           };
           if (loading) {
@@ -967,7 +981,7 @@ export default {
       } else {
         if (loading) {
           const obj = {
-            message: "Form was empty. No information saved.",
+            message: "Form is empty",
             color: "info"
           };
           vm.$root.openSnackbar(obj);

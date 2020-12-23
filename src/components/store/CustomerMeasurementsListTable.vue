@@ -2,20 +2,20 @@
   <div>
     <v-divider></v-divider>
     <v-card flat>
-      <v-card-title class="pb-0">
-        <v-spacer />
+      <v-card-text class="text-right">
         <v-btn
-          @click="$refs.addOrderMeasurements.open()"
-          color="secondary"
-          id="add-measurements-button"
+          color="primary"
           large
+          depressed
+          @click="$refs.addOrderMeasurements.open()"
+          id="add-measurements-button"
           class="btn-xs-100"
         >
-          <v-icon size="22" dark class="mr-2">mdi-human-male-height</v-icon>Add
+          <v-icon size="22" dark class="mr-3">mdi-human-male-height</v-icon>Add
           Measurements
         </v-btn>
-      </v-card-title>
-      <v-card-text>
+      </v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
           class="action-icon"
           :headers="headers"
@@ -84,7 +84,7 @@ export default {
       headers: [
         { text: "Manufacturer", value: "manufacturer.name" },
         { text: "Garments", value: "name" },
-        { text: "", value: "action", sortable: false }
+        { text: "Edit", value: "action", sortable: false }
       ],
       childFields: [],
       loadingEMModal: false,
@@ -514,7 +514,7 @@ export default {
         }
       } else {
         const obj = {
-          message: "Form was empty. No information saved.",
+          message: "Form is empty",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
