@@ -1,15 +1,17 @@
 <template>
   <v-col col="12" class="pt-1 col-sm-6 col-md-7">
-    <v-card>
+    <v-card class="pb-4">
       <v-card-title class="secondary white--text">
         My Form
       </v-card-title>
       <v-list subheader class="pb-0">
         <!-- Top Design Bookened -->
-        <template v-if="currentStep === 0">
+        <template v-if="currentStep === 1">
           <v-list-item disabled>
             <v-list-item-icon>
-              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+              <v-icon disabled class="handle move" size="24"
+                >mdi-drag-horizontal-variant</v-icon
+              >
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title
@@ -20,7 +22,9 @@
           </v-list-item>
           <v-list-item disabled>
             <v-list-item-icon>
-              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+              <v-icon disabled class="handle move" size="24"
+                >mdi-drag-horizontal-variant</v-icon
+              >
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title
@@ -34,7 +38,9 @@
         <template v-else>
           <v-list-item disabled>
             <v-list-item-icon>
-              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+              <v-icon disabled class="handle move" size="24"
+                >mdi-drag-horizontal-variant</v-icon
+              >
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title
@@ -46,12 +52,11 @@
         </template>
 
         <!-- Empty State -->
-        <v-list-item v-if="fields.length === 0" disabled id="list">
+        <v-list-item v-if="fields.length === 1" disabled id="list">
           <v-list-item-content>
             <v-list-item-title>No Fields</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
-        <v-divider></v-divider>
         <draggable
           :list="fields"
           ghost-class="ghost"
@@ -78,10 +83,10 @@
 
               <v-list-item-icon>
                 <v-btn icon class="mr-2" @click="editField(field)"
-                  ><v-icon>mdi-pencil</v-icon>
+                  ><v-icon size="22">mdi-pencil</v-icon>
                 </v-btn>
                 <v-btn icon @click="toggleSelected(field)">
-                  <v-icon>{{
+                  <v-icon size="22">{{
                     field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
                   }}</v-icon>
                 </v-btn>
@@ -89,11 +94,12 @@
             </v-list-item>
           </transition-group>
         </draggable>
-        <v-divider></v-divider>
         <!--Bookend Footer-->
         <v-list-item disabled>
           <v-list-item-icon>
-            <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            <v-icon disabled class="handle move" size="24"
+              >mdi-drag-horizontal-variant</v-icon
+            >
           </v-list-item-icon>
           <v-list-item-content>
             <v-list-item-title

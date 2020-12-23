@@ -163,10 +163,11 @@
         </div>
         <!-- Bottom -->
         <div class="text-right px-3 mt-n1 mb-1 py-3">
-          <v-btn class="px-12 mr-3" text @click="cancel">Cancel</v-btn>
+          <v-btn class="px-12 mr-2" text @click="cancel">Cancel</v-btn>
           <v-btn
             class="px-12"
-            color="secondary"
+            color="primary"
+            depressed
             @click="save"
             :loading="loading"
             :disabled="!isValid || loading"

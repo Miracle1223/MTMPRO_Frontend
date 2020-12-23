@@ -18,6 +18,25 @@
     <v-scroll-x-reverse-transition hide-on-leave>
       <v-row class="px-3" v-if="slotProps.currentStep === 0 && isReady">
         <manage-fields-card
+          :fields.sync="measurementFields"
+          :newFieldObject="newMsmntFieldObject"
+          @fieldToggled="toggleField"
+          @deletefield="dfMeasurement"
+          :showManage="true"
+          ref="mfcMeasurement"
+        ></manage-fields-card>
+
+        <selected-fields-card
+          :fields="activeMeasurementFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </v-row>
+    </v-scroll-x-reverse-transition>
+
+    <!--step 1-->
+    <v-scroll-x-reverse-transition hide-on-leave>
+      <v-row class="px-3" v-if="slotProps.currentStep === 1 && isReady">
+        <manage-fields-card
           :fields.sync="designOptionFields"
           :newFieldObject="newDesignFieldObject"
           @fieldToggled="toggleField"
@@ -29,25 +48,6 @@
         <selected-fields-card
           :currentStep="slotProps.currentStep"
           :fields="activeDesignOptionFields"
-          @fieldToggled="toggleField"
-        ></selected-fields-card>
-      </v-row>
-    </v-scroll-x-reverse-transition>
-
-    <!--step 1-->
-    <v-scroll-x-reverse-transition hide-on-leave>
-      <v-row class="px-3" v-if="slotProps.currentStep === 1 && isReady">
-        <manage-fields-card
-          :fields.sync="measurementFields"
-          :newFieldObject="newMsmntFieldObject"
-          @fieldToggled="toggleField"
-          @deletefield="dfMeasurement"
-          :showManage="true"
-          ref="mfcMeasurement"
-        ></manage-fields-card>
-
-        <selected-fields-card
-          :fields="activeMeasurementFields"
           @fieldToggled="toggleField"
         ></selected-fields-card>
       </v-row>
@@ -75,10 +75,10 @@ export default {
       newDesignFieldObject: null,
       steps: [
         {
-          name: "Details"
+          name: "Measurements"
         },
         {
-          name: "Measurements"
+          name: "Garment Details"
         }
       ],
       measurementFields: null,
@@ -199,7 +199,7 @@ export default {
       field.isSelected = !field.isSelected;
       if (field.type === "MEASUREMENT") {
         if (field.isSelected) {
-          this.activeMeasurementFields.push(field);
+          this.activeMeasurementFields.unshift(field);
         } else {
           const index = this.activeMeasurementFields.findIndex(
             f => f.id === field.id
@@ -208,7 +208,7 @@ export default {
         }
       } else if (field.type === "DESIGN_OPTION") {
         if (field.isSelected) {
-          this.activeDesignOptionFields.push(field);
+          this.activeDesignOptionFields.unshift(field);
         } else {
           const index = this.activeDesignOptionFields.findIndex(
             f => f.id === field.id

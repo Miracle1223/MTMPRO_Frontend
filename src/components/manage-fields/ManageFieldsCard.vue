@@ -1,6 +1,6 @@
 <template>
   <v-col col="4" class="pt-1 col-sm-6 col-md-5 col-12">
-    <v-card>
+    <v-card class="pb-4">
       <v-card-title class="secondary white--text">
         Available Fields
         <!-- <v-btn
@@ -54,25 +54,25 @@
                 class="mr-2"
                 @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
               >
-                <v-icon>mdi-delete</v-icon>
+                <v-icon size="22">mdi-delete</v-icon>
               </v-btn>
               <v-btn icon class="mr-2" @click="editField(field)"
-                ><v-icon>mdi-pencil</v-icon>
+                ><v-icon size="22">mdi-pencil</v-icon>
               </v-btn>
               <div @click="toggleSelected(field)">
-                <v-tooltip bottom>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                      v-bind="attrs"
-                      v-on="on"
-                      icon
-                      :disabled="field.isSelected"
-                    >
-                      <v-icon>mdi-plus-circle</v-icon>
-                    </v-btn>
-                  </template>
-                  <span>Add to form</span>
-                </v-tooltip>
+                <!-- <v-tooltip bottom> -->
+                <!-- <template v-slot:activator="{ on, attrs }"> -->
+                <v-btn
+                  v-bind="attrs"
+                  v-on="on"
+                  icon
+                  :disabled="field.isSelected"
+                >
+                  <v-icon size="22">mdi-plus-circle</v-icon>
+                </v-btn>
+                <!-- </template> -->
+                <!-- <span>Add to form</span> -->
+                <!-- </v-tooltip> -->
               </div>
             </v-list-item-icon>
           </v-list-item>
