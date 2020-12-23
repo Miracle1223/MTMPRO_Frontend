@@ -42,11 +42,23 @@ const localRoutes = [
 ];
 
 const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
-
+import InternalApp from "@/views/InternalApp.vue";
+import PdfGen from "@/views/PdfGen.vue";
+const newR = [
+  {
+    path: "/",
+    component: InternalApp,
+    children: routes
+  },
+  {
+    path: "/pdf-gen",
+    component: PdfGen
+  }
+];
 const router = new VueRouter({
   mode: "history",
   base: process.env.BASE_URL,
-  routes
+  routes: newR
 });
 
 export default router;
