@@ -5,36 +5,53 @@
         My Form
       </v-card-title>
       <v-list subheader class="pb-0">
+        <!-- Top Design Bookened -->
+        <template v-if="currentStep === 0">
+          <v-list-item disabled>
+            <v-list-item-icon>
+              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title
+                >Order Info (Garment Number, Rush Status, Expected
+                Date)</v-list-item-title
+              >
+            </v-list-item-content>
+          </v-list-item>
+          <v-list-item disabled>
+            <v-list-item-icon>
+              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title
+                >Fabric Info (Image, Supplier, Fabric Number,
+                Length)</v-list-item-title
+              >
+            </v-list-item-content>
+          </v-list-item>
+        </template>
         <!-- Top Bookened -->
-        <v-list-item disabled>
-          <v-list-item-icon>
-            <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
-          </v-list-item-icon>
-          <v-list-item-content>
-            <v-list-item-title
-              >Order Information (Garment Number, Rush
-              Status)</v-list-item-title
-            >
-          </v-list-item-content>
-        </v-list-item>
-        <v-list-item disabled>
-          <v-list-item-icon>
-            <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
-          </v-list-item-icon>
-          <v-list-item-content>
-            <v-list-item-title
-              >Fabric Information (Fabric Number, Photo, Supplier,
-              Etc.)</v-list-item-title
-            >
-          </v-list-item-content>
-        </v-list-item>
+        <template v-else>
+          <v-list-item disabled>
+            <v-list-item-icon>
+              <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title
+                >Basic Customer Dimentions (Height, Weight, Shoe
+                Size)</v-list-item-title
+              >
+            </v-list-item-content>
+          </v-list-item>
+        </template>
+
         <!-- Empty State -->
         <v-list-item v-if="fields.length === 0" disabled id="list">
           <v-list-item-content>
             <v-list-item-title>No Fields</v-list-item-title>
           </v-list-item-content>
         </v-list-item>
-
+        <v-divider></v-divider>
         <draggable
           :list="fields"
           ghost-class="ghost"
@@ -72,14 +89,16 @@
             </v-list-item>
           </transition-group>
         </draggable>
-
+        <v-divider></v-divider>
         <!--Bookend Footer-->
         <v-list-item disabled>
           <v-list-item-icon>
             <v-icon disabled class="locked" size="21">mdi-lock</v-icon>
           </v-list-item-icon>
           <v-list-item-content>
-            <v-list-item-title>Design Photos</v-list-item-title>
+            <v-list-item-title
+              >{{ currentStep === 0 ? "Design Photos" : "Customer Photos" }}
+            </v-list-item-title>
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -103,6 +122,7 @@ export default {
     draggable
   },
   props: {
+    currentStep: Number,
     fields: {
       type: Array,
       default: () => []

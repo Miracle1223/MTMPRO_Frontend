@@ -189,21 +189,21 @@
 
               <v-list>
                 <v-list-item to="/profile">
-                  <v-list-item-icon class="mr-5">
+                  <v-list-item-icon class="mr-4">
                     <v-icon color="grey lighten-1">mdi-account-circle</v-icon>
                   </v-list-item-icon>
                   <v-list-item-title>My Profile</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item @click="openSupportSite">
-                  <v-list-item-icon class="mr-5">
+                  <v-list-item-icon class="mr-4">
                     <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
                   </v-list-item-icon>
                   <v-list-item-title>Help and Support</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item @click="logout">
-                  <v-list-item-icon class="mr-5">
+                  <v-list-item-icon class="mr-4">
                     <v-icon color="grey lighten-1">mdi-logout</v-icon>
                   </v-list-item-icon>
                   <v-list-item-title>Logout</v-list-item-title>
@@ -239,7 +239,7 @@
           <download-popup></download-popup>
         </template>
         <template v-else>
-          <v-overlay opacity="0" z-index="0">
+          <v-overlay>
             <div class="load-ico">
               <v-img
                 src="./assets/imgs/load_ico.png"
