@@ -1192,7 +1192,6 @@ export default {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
-        console.error(error);
         // vm.$root.openSnackbar(obj);
       }
     }
