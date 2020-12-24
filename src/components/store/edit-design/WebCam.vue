@@ -158,7 +158,7 @@ export default {
       navigator.mediaDevices
         .enumerateDevices()
         .then(deviceInfos => {
-          for (let i = 0; i !== deviceInfos.length; ++i) {
+          for (let i = 0; i !== deviceInfos.length; i++) {
             let deviceInfo = deviceInfos[i];
             if (deviceInfo.kind === "videoinput") {
               this.cameras.push(deviceInfo);
