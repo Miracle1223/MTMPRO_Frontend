@@ -303,7 +303,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 500);
+    }, 800);
   },
   computed: {
     tab: {
