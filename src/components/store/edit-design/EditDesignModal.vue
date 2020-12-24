@@ -948,6 +948,7 @@ export default {
             for (let j = 0; j < resp.length; j++) {
               if (filterData[i].fieldId == resp[j].fieldId) {
                 flag = true;
+                break;
               }
             }
             if (!flag) {
