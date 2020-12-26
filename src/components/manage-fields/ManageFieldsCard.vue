@@ -62,12 +62,7 @@
               <div @click="toggleSelected(field)">
                 <!-- <v-tooltip bottom> -->
                 <!-- <template v-slot:activator="{ on, attrs }"> -->
-                <v-btn
-                  v-bind="attrs"
-                  v-on="on"
-                  icon
-                  :disabled="field.isSelected"
-                >
+                <v-btn icon :disabled="field.isSelected">
                   <v-icon size="22">mdi-plus-circle</v-icon>
                 </v-btn>
                 <!-- </template> -->

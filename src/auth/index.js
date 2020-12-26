@@ -49,7 +49,6 @@ export const useAuth0 = ({
           await this.auth0Client.loginWithPopup(o);
         } catch (e) {
           // eslint-disable-next-line
-          console.error(e);
         } finally {
           this.popupOpen = false;
         }

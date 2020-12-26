@@ -33,8 +33,7 @@
               <v-icon>mdi-trash-can</v-icon>
             </v-btn>-->
       </v-row>
-
-      <v-tabs v-model="tab">
+      <v-tabs ref="tabs" v-model="tab">
         <v-tab class="px-9 tab-format" href="#details">
           <v-icon left class="pr-1" size="22">mdi-account</v-icon>
           Customer Details
@@ -300,6 +299,11 @@ export default {
       cmlt: [],
       customerOrder: {}
     };
+  },
+  mounted() {
+    setTimeout(() => {
+      this.$refs.tabs.callSlider();
+    }, 800);
   },
   computed: {
     tab: {

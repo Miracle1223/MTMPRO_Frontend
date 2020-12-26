@@ -1,6 +1,6 @@
 <template>
   <v-hover>
-    <template v-slot="{ hover }">
+    <template v-slot="{ hover }" v-if="garment && order">
       <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 10 : 2">
         <v-img
           height="100px"

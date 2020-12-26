@@ -400,6 +400,7 @@ export default {
           if (el.inputType === "IMAGE") {
             el["field"] = {};
             el["field"]["selectedItem"] = el.value;
+            el["selectedItem"] = el.value;
             this.backBookendMeasurements.push(el);
           } else if (
             el.name === "Shoe Size" ||
@@ -943,16 +944,15 @@ export default {
     async lockGarment() {
       await this.fetchMMData();
       const vm = this;
-      vm.$refs.lockPromptModal.close();
       let data = [];
       // for custom garments & non master measurements
-      if (this.fields.garmentType) {
-        this.fields.garmentType.childFields.forEach(el => {
+      if (vm.fields.garmentType) {
+        vm.fields.garmentType.childFields.forEach(el => {
           let obj = {};
-          let foundId = this.gtfsData.find(fel => fel.fieldId === el.id);
+          let foundId = vm.gtfsData.find(fel => fel.fieldId === el.id);
           let foundId2 = null;
           if (!foundId) {
-            foundId2 = this.MMdata.find(f2el => f2el.field.id === el.id);
+            foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
           }
           obj["value"] = el.selectedItem ? el.selectedItem : "";
           obj["fieldId"] = foundId
@@ -964,8 +964,8 @@ export default {
             : el.id;
           data.push(obj);
         });
-        if (this.garment.availableMMBookend) {
-          this.garment.availableMMBookend.forEach(el => {
+        if (vm.garment.availableMMBookend) {
+          vm.garment.availableMMBookend.forEach(el => {
             let obj = {};
             obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
             obj["fieldId"] = el.field.id;
@@ -974,15 +974,15 @@ export default {
         }
       }
       // for composite garment
-      if (this.fields && this.fields.compositeGarmentType) {
-        let { garmentTypeData } = this.fields.compositeGarmentType;
+      if (vm.fields && vm.fields.compositeGarmentType) {
+        let { garmentTypeData } = vm.fields.compositeGarmentType;
         garmentTypeData.forEach(element => {
           element.childFields.forEach(el => {
             let obj = {};
-            let foundId = this.gtfsData.find(fel => fel.fieldId === el.id);
+            let foundId = vm.gtfsData.find(fel => fel.fieldId === el.id);
             let foundId2 = null;
             if (!foundId) {
-              foundId2 = this.MMdata.find(f2el => f2el.field.id === el.id);
+              foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
             }
             obj["name"] = el.name ? el.name : null;
             obj["value"] = el.selectedItem ? el.selectedItem : "";
@@ -998,35 +998,36 @@ export default {
         });
         let arrayData = [];
         let duplicateData = [];
-        for (let i = 0; i < data.length; i++) {
+        for (let i of data) {
           let flag = false;
-          for (let j = 0; j < data.length; j++) {
-            if (data[i].name === data[j].name && i !== j) {
+          for (let j of data) {
+            if (i.name === j.name && i.fieldId !== j.fieldId) {
               flag = true;
+              break;
             }
           }
-          if (!flag) {
-            arrayData.push(data[i]);
+          if (flag) {
+            duplicateData.push(i);
             flag = false;
           } else {
-            duplicateData.push(data[i]);
+            arrayData.push(i);
+          }
+        }
+        let denominator = 0;
+        for (let k of duplicateData) {
+          if (k.name === "garment number") {
+            denominator++;
           }
         }
         data = arrayData;
-        for (let i = 0; i < duplicateData.length / 2; i++) {
+        for (let i = 0; i < duplicateData.length / denominator; i++) {
           data.push(duplicateData[i]);
         }
-        // garmentTypeData[0].availableMMBookend.forEach(el => {
-        //   let obj = {};
-        //   obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
-        //   obj["fieldId"] = el.field.id;
-        //   data.push(obj);
-        // });
         if (
-          this.garment.form.compositeGarmentType &&
-          this.garment.form.compositeGarmentType.garmentTypeData
+          vm.garment.form.compositeGarmentType &&
+          vm.garment.form.compositeGarmentType.garmentTypeData
         ) {
-          this.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
+          vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
             el => {
               let obj = {};
               obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
@@ -1039,19 +1040,20 @@ export default {
       // data = data.filter(el => el.value);
       const payload = {
         data,
-        garmentId: this.garment.id,
-        customerId: this.ongoingCustomer.id
+        garmentId: vm.garment.id,
+        customerId: vm.ongoingCustomer.id
       };
       vm.$refs.lockPromptModal.close();
-      this.$emit("done", payload);
+      vm.$emit("done", payload);
     },
 
     async fetchMMData() {
+      const vm = this;
       try {
-        const resp = await this.$http.get(
+        const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
-        this.MMdata = resp.data;
+        vm.MMdata = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,

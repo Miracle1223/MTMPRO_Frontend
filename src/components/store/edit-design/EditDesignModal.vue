@@ -902,18 +902,19 @@ export default {
             for (let j = 0; j < payload.length; j++) {
               if (payload[i].name === payload[j].name && i !== j) {
                 flag = true;
+                break;
               }
             }
             if (!flag) {
               arrayData.push(payload[i]);
-              flag = false;
             } else {
               duplicateData.push(payload[i]);
+              flag = false;
             }
           }
           let denominator = 0;
-          for (let k = 0; k < arrayData.length; k++) {
-            if (arrayData[k] === "garment number") {
+          for (let k = 0; k < duplicateData.length; k++) {
+            if (duplicateData[k].name === "garment number") {
               denominator++;
             }
           }
@@ -947,6 +948,7 @@ export default {
             for (let j = 0; j < resp.length; j++) {
               if (filterData[i].fieldId == resp[j].fieldId) {
                 flag = true;
+                break;
               }
             }
             if (!flag) {

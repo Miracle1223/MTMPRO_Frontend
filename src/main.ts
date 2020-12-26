@@ -51,10 +51,10 @@ new Vue({
   },
   methods: {
     openSnackbar(obj) {
-      this.$children[0].openSnackbar(obj);
+      this.$children[0].$children[0].$children[0].openSnackbar(obj);
     },
     openPrompt(obj) {
-      this.$children[0].openPrompt(obj);
+      this.$children[0].$children[0].$children[0].openPrompt(obj);
     }
   }
 }).$mount("#app");
