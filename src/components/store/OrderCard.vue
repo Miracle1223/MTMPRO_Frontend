@@ -53,13 +53,13 @@
 
         <!--Name and Garment Number-->
         <v-card-subtitle class="pb-3" style="min-height:34px">
-          <v-status-transition leave-absolute
+          <v-fade-transition leave-absolute
             ><span v-if="visible"
               >{{ garment.form.manufacturer.name
               }}<span class="text-sep" v-if="garment.garmentNumber"
                 >·</span
               ></span
-            ></v-status-transition
+            ></v-fade-transition
           >{{ garment.garmentNumber }}
         </v-card-subtitle>
 
@@ -131,6 +131,7 @@
               <transition name="slide-fade" mode="out-in">
                 <!-- measurements none -->
                 <v-chip
+                  key="1"
                   v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
                   small
                   pill
@@ -139,6 +140,7 @@
                 </v-chip>
                 <!-- measurements locked -->
                 <v-chip
+                  key="2"
                   v-else-if="garment.garmentStatus === 'locked'"
                   small
                   pill
@@ -147,6 +149,7 @@
                 </v-chip>
                 <!-- measurements modified -->
                 <v-chip
+                  key="3"
                   v-else-if="garment.statusMeasurement === 'MODIFIED'"
                   small
                   pill
@@ -154,7 +157,7 @@
                   >Modified
                 </v-chip>
                 <!-- measurements available -->
-                <v-chip v-else small pill id="status-available"
+                <v-chip key="4" v-else small pill id="status-available"
                   >Available
                 </v-chip>
               </transition>
@@ -1166,11 +1169,11 @@ export default {
 }
 
 .slide-fade-enter-active {
-  transition: all 2s ease;
+  transition: all 0.5s ease;
 }
 .slide-fade-leave-active {
-  transition: all 0.8s cubic-bezier(1, 0.5, 0.8, 1);
-  transition-delay: 2s;
+  transition: all 0.5s cubic-bezier(1, 0.5, 0.8, 1);
+  transition-delay: 1s;
 }
 .slide-fade-enter,
 .slide-fade-leave-to {
