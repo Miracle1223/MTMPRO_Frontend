@@ -386,7 +386,7 @@ export default {
           try {
             const resp = await vm.$http.post("/customers", vm.form, options);
             const obj = {
-              message: "New customer created",
+              message: "Customer added",
               color: "info"
             };
             vm.$root.openSnackbar(obj);
