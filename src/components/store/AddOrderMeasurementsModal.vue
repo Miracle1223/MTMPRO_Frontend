@@ -12,7 +12,7 @@
         class="secondary white--text"
         >Add Measurements</v-card-title
       >
-      <v-card-title v-else>Garment form required</v-card-title>
+      <v-card-title v-else>Garment Form Required</v-card-title>
       <v-card-text
         v-if="itemsForMeasurements.length !== 0"
         class="scrollable pa-0"
@@ -41,8 +41,8 @@
         </v-list-item-group>
       </v-card-text>
       <v-card-text v-else class="pt-0 pb-8">
-        You must <a href="../manage-forms">add a garment form</a> before you can
-        add any customer measurements.
+        You must first <a href="../manage-forms">add a garment form</a> before
+        you can add any customer measurements.
       </v-card-text>
       <template v-if="itemsForMeasurements.length !== 0">
         <ModalButtons
