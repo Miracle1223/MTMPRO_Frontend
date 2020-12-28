@@ -1062,12 +1062,17 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    print() {
-      // document.getElementById("printable").innerHTML = "";
-      // const printContent = this.$refs.capture.innerHTML;
-      // document.getElementById("printable").innerHTML = printContent;
-      // window.print("#printable");
-      window.print("printMe");
+    async print() {
+      const resp = await this.$http.post("/garment/download-garment-pdf/1");
+      const arr = new Uint8Array(resp.data.data);
+      const blob = new Blob([arr], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.style.display = "none";
+      const url = window.URL.createObjectURL(blob);
+      a.href = url;
+      a.download = "test.pdf";
+      a.click();
+      window.URL.revokeObjectURL(url);
     }
   }
 };
