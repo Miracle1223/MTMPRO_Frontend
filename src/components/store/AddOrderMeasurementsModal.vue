@@ -7,10 +7,16 @@
     scrollable
   >
     <v-card>
-      <v-card-title class="secondary white--text"
+      <v-card-title
+        v-if="itemsForMeasurements.length !== 0"
+        class="secondary white--text"
         >Add Measurements</v-card-title
       >
-      <v-card-text class="scrollable pa-0">
+      <v-card-title v-else>Garment form required</v-card-title>
+      <v-card-text
+        v-if="itemsForMeasurements.length !== 0"
+        class="scrollable pa-0"
+      >
         <v-list-item-group v-model="allowSpaces" multiple>
           <v-list-item
             v-for="(item, index) in itemsForMeasurements"
@@ -34,12 +40,35 @@
           </v-list-item>
         </v-list-item-group>
       </v-card-text>
-      <ModalButtons
-        @cancel="cancel"
-        @save="continueAddOrder"
-        saveText="Continue"
-        :goodLoading="isLoading"
-      />
+      <v-card-text v-else class="pt-0 pb-8">
+        You must <a href="../manage-forms">add a garment form</a> before you can
+        add any customer measurements.
+      </v-card-text>
+      <template v-if="itemsForMeasurements.length !== 0">
+        <ModalButtons
+          @cancel="cancel"
+          @save="continueAddOrder"
+          saveText="Continue"
+          :goodLoading="isLoading"
+        />
+      </template>
+      <template v-else>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text large @click="cancel()" class="px-12">
+            Cancel
+          </v-btn>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            :href="'../manage-forms'"
+            class="px-12"
+          >
+            Add A Form
+          </v-btn>
+        </v-card-actions>
+      </template>
     </v-card>
   </v-dialog>
 </template>
