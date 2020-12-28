@@ -7,10 +7,13 @@
     scrollable
   >
     <v-card class="background">
-      <v-card-title class="secondary white--text">
+      <v-card-title v-if="items.length !== 0" class="secondary white--text">
         Add Garments
       </v-card-title>
-      <v-card-text class="scrollable">
+      <v-card-title v-else>
+        Garment Form Required
+      </v-card-title>
+      <v-card-text v-if="items.length !== 0" class="scrollable">
         <v-expansion-panels v-model="panel" multiple focusable>
           <v-expansion-panel v-for="(item, index) in items" :key="index">
             <v-expansion-panel-header>{{
@@ -48,12 +51,35 @@
           </v-expansion-panel>
         </v-expansion-panels>
       </v-card-text>
-      <ModalButtons
-        @cancel="closeModal"
-        @save="addToOrder"
-        saveText="Add to Order"
-        :loading="isLoading"
-      />
+      <v-card-text v-else class="pt-0 pb-8">
+        You must first <a href="../manage-forms">add a garment form</a> before
+        adding garments to this order.
+      </v-card-text>
+      <template v-if="items.length !== 0">
+        <ModalButtons
+          @cancel="closeModal"
+          @save="addToOrder"
+          saveText="Add to Order"
+          :loading="isLoading"
+        />
+      </template>
+      <template v-else>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text large @click="closeModal()" class="px-12">
+            Cancel
+          </v-btn>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            :href="'../manage-forms'"
+            class="px-12"
+          >
+            Add A Form
+          </v-btn>
+        </v-card-actions>
+      </template>
     </v-card>
   </v-dialog>
 </template>
