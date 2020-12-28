@@ -89,10 +89,7 @@
             <v-btn
               color="primary"
               depressed
-              @click="
-                createForm;
-                reset;
-              "
+              @click="createForm"
               :loading="creating"
               class="px-12"
               :disabled="!manufacturerId || !garmentTypeId.length"
@@ -195,6 +192,7 @@ export default {
           color: "error"
         };
         vm.$root.openSnackbar(obj);
+        vm.reset();
         vm.creating = false;
       }
     },
