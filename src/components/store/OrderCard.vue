@@ -3,7 +3,7 @@
     <template v-slot="{ hover }" v-if="garment && order">
       <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 10 : 2">
         <v-img
-          height="100px"
+          height="80px"
           :src="Image"
           :class="{ 'default-image': !hasImage }"
         >
@@ -68,34 +68,34 @@
           <v-row>
             <v-col col="6" class="grey--text text--darken-3">Details</v-col>
             <v-col col="6" class="d-flex justify-space-between">
-              <transition name="slide-fade" mode="out-in">
-                <!-- details none -->
-                <v-chip
-                  key="1"
-                  v-if="
-                    (garment.statusDesign === 'NEW' ||
-                      garment.statusDesign === 'NONE') &&
-                      garment.garmentStatus !== 'locked'
-                  "
-                  small
-                  pill
-                  id="status-none"
-                  >None
-                </v-chip>
-                <!-- details locked -->
-                <v-chip
-                  key="2"
-                  v-else-if="garment.garmentStatus === 'locked'"
-                  small
-                  pill
-                  class="grey--text"
-                  >Locked
-                </v-chip>
-                <!-- details available -->
-                <v-chip key="3" v-else small pill id="status-available"
-                  >Available
-                </v-chip>
-              </transition>
+              <!-- <transition name="slide-fade" mode="out-in"> -->
+              <!-- details none -->
+              <v-chip
+                key="1"
+                v-if="
+                  (garment.statusDesign === 'NEW' ||
+                    garment.statusDesign === 'NONE') &&
+                    garment.garmentStatus !== 'locked'
+                "
+                small
+                pill
+                id="status-none"
+                >None
+              </v-chip>
+              <!-- details locked -->
+              <v-chip
+                key="2"
+                v-else-if="garment.garmentStatus === 'locked'"
+                small
+                pill
+                class="grey--text"
+                >Locked
+              </v-chip>
+              <!-- details available -->
+              <v-chip key="3" v-else small pill id="status-available"
+                >Available
+              </v-chip>
+              <!-- </transition> -->
               <!-- <v-chip
                 key=0
                 :id="(garment.statusDesign === 'NEW' ||
@@ -128,36 +128,39 @@
               >Measurements</v-col
             >
             <v-col col="6" class="d-flex justify-space-between">
-              <transition name="slide-fade" mode="out-in">
-                <!-- measurements none -->
-                <v-chip
-                  v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
-                  small
-                  pill
-                  id="status-none"
-                  >None
-                </v-chip>
-                <!-- measurements locked -->
-                <v-chip
-                  v-else-if="garment.garmentStatus === 'locked'"
-                  small
-                  pill
-                  class="grey--text"
-                  >Locked
-                </v-chip>
-                <!-- measurements modified -->
-                <v-chip
-                  v-else-if="garment.statusMeasurement === 'MODIFIED'"
-                  small
-                  pill
-                  id="status-modified"
-                  >Modified
-                </v-chip>
-                <!-- measurements available -->
-                <v-chip v-else small pill id="status-available"
-                  >Available
-                </v-chip>
-              </transition>
+              <!-- <transition name="slide-fade" mode="out-in"> -->
+              <!-- measurements none -->
+              <v-chip
+                key="1"
+                v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+                small
+                pill
+                id="status-none"
+                >None
+              </v-chip>
+              <!-- measurements locked -->
+              <v-chip
+                key="2"
+                v-else-if="garment.garmentStatus === 'locked'"
+                small
+                pill
+                class="grey--text"
+                >Locked
+              </v-chip>
+              <!-- measurements modified -->
+              <v-chip
+                key="3"
+                v-else-if="garment.statusMeasurement === 'MODIFIED'"
+                small
+                pill
+                id="status-modified"
+                >Modified
+              </v-chip>
+              <!-- measurements available -->
+              <v-chip key="4" v-else small pill id="status-available"
+                >Available
+              </v-chip>
+              <!-- </transition> -->
 
               <v-btn
                 icon
@@ -1166,11 +1169,11 @@ export default {
 }
 
 .slide-fade-enter-active {
-  transition: all 2s ease;
+  transition: all 0.5s ease;
 }
 .slide-fade-leave-active {
-  transition: all 0.8s cubic-bezier(1, 0.5, 0.8, 1);
-  transition-delay: 2s;
+  transition: all 0.5s cubic-bezier(1, 0.5, 0.8, 1);
+  transition-delay: 1s;
 }
 .slide-fade-enter,
 .slide-fade-leave-to {

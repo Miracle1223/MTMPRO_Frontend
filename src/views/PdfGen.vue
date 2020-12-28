@@ -1199,7 +1199,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
 @import "~vuetify/src/styles/styles.sass";
 $list-item-padding: 20px 30px !important;
 $list-item-content-padding: 50px 50px;
