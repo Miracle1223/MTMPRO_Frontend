@@ -347,6 +347,7 @@ export default {
     }),
     isValid() {
       return (
+        this.field.name &&
         this.field.inputType &&
         (this.field.inputType === "SINGLE_SELECT" ||
         this.field.inputType === "MULTI_SELECT"

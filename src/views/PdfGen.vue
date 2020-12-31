@@ -6,13 +6,15 @@
         <div class="row">
           <div class="col">
             <div class="v-card__title text-h4 pl-7">
-              <span> Coat </span
+              <span> {{ garmentName }} </span
               ><!---->
             </div>
             <div
               class="v-card__subtitle mt-n2 pl-7 text-h5 grey--text font-weight-regular"
             >
-              Manf 2
+              <span v-if="!loading">
+                {{ garment.form.manufacturer.name }}
+              </span>
             </div>
           </div>
           <div class="col">
@@ -32,7 +34,7 @@
                     class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                   >
                     <div class="v-list-item__title">
-                      <span> Store #1 </span>
+                      <span v-if="!loading"> {{ store.name }} </span>
                     </div>
                   </div>
                   <div class="v-list-item__action"></div>
@@ -53,7 +55,10 @@
                     class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                   >
                     <div class="v-list-item__title">
-                      <span> Philip Baker </span>
+                      <span v-if="!loading">
+                        {{ garment.order.storeUserFirstName }}
+                        {{ garment.order.storeUserLastName }}
+                      </span>
                     </div>
                   </div>
                   <div class="v-list-item__action"></div>
@@ -74,7 +79,9 @@
                     class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                   >
                     <div class="v-list-item__title">
-                      <span> Phil Test </span>
+                      <span v-if="!loading">
+                        {{ customer.firstName }} {{ customer.lastName }}
+                      </span>
                     </div>
                   </div>
                   <div class="v-list-item__action"></div>
@@ -87,58 +94,20 @@
                       tabindex="-1"
                       role="listitem"
                       class="d-block px-3 mx-4 v-list-item theme--light"
+                      v-for="(bdt, index) in bookend_design_top"
+                      :key="index"
                     >
                       <div class="d-flex">
                         <div
                           class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
                         >
-                          <div class="v-list-item__title">garment number</div>
+                          <div class="v-list-item__title">{{ bdt.name }}</div>
                         </div>
                         <div
                           class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                         >
                           <div class="v-list-item__title">
-                            <span> 123 </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">priority</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> Standard </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">expected by</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 12/23/2020 </span>
+                            <span> {{ bdt.value }} </span>
                           </div>
                         </div>
                       </div>
@@ -172,98 +141,20 @@
                       tabindex="-1"
                       role="listitem"
                       class="d-block px-3 mx-4 v-list-item theme--light"
+                      v-for="(f, index) in bookend_design_top_garment_details"
+                      :key="index"
                     >
                       <div class="d-flex">
                         <div
                           class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
                         >
-                          <div class="v-list-item__title">fabric number</div>
+                          <div class="v-list-item__title">{{ f.name }}</div>
                         </div>
                         <div
                           class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                         >
                           <div class="v-list-item__title">
-                            <span> 123 </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">description</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 123 </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">source</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 123 </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">collection</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 123 </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">fabric length</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 123 </span>
+                            <span> {{ f.value }} </span>
                           </div>
                         </div>
                       </div>
@@ -286,18 +177,23 @@
             <div
               width="100%"
               class="photo elevation-3"
-              style='height: 290px; background-size: cover; background-position: center center; background-image: url("http://res.cloudinary.com/mtmpro/image/upload/v1607100960/69c64863-1571-4466-9622-6f09cf802528.jpg");'
+              :style="{ backgroundImage: `url(${fabricImage})` }"
+              style="height: 290px; background-size: cover; background-position: center center;"
             ></div>
           </div>
         </div>
-        <div class="row px-3">
+        <div class="row px-3" v-if="!loading && garment.form.garmentType">
           <div class="row d-block" id="testMe">
             <div class="col">
-              <div class="pl-7 form-subheading">Coat</div>
+              <div class="pl-7 form-subheading">{{ garmentName }}</div>
               <div role="list" class="v-list v-sheet theme--light">
                 <div class="container d-flex">
-                  <div class="col pl-0">
-                    <div class="py-0">
+                  <div
+                    class="col pl-0"
+                    v-for="(cf, key) in designColumns"
+                    :key="key"
+                  >
+                    <div class="py-0" v-for="(item, index) in cf" :key="index">
                       <div
                         tabindex="-1"
                         role="listitem"
@@ -307,354 +203,17 @@
                           <div
                             class="v-list-item__content text-h6 grey--text text--darken-3"
                           >
-                            <div class="v-list-item__title">cd1</div>
+                            <div class="v-list-item__title">
+                              {{ item.name }}
+                            </div>
                           </div>
                           <div
                             class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                           >
-                            <div class="v-list-item__title">2</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd2</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">2</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd3</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">132</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd4</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">2</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd5</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">true</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light highlighter"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd6</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd7</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">123</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd8</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">2</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd9</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">true</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col pl-0">
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd10</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">2</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd11</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">3</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd12</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">123</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd13</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">true</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd14</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">true</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd15</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">true</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd16</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">3</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd17</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">123</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="py-0">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light highlighter"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">cd18</div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title"></div>
+                            <div
+                              class="v-list-item__title"
+                              v-html="item.value"
+                            ></div>
                           </div>
                         </div>
                       </div>
@@ -675,6 +234,68 @@
           </div>
           <!---->
         </div>
+        <div class="mt-2" v-if="!loading && garment.form.compositeGarmentType">
+          <div
+            class="row px-3"
+            v-for="(garmentType, i) in designColumnsComposite"
+            :key="i"
+          >
+            <div class="row d-block" id="testMe">
+              <div class="col">
+                <div class="pl-7 form-subheading">{{ garmentType.gType }}</div>
+                <div role="list" class="v-list v-sheet theme--light">
+                  <div class="container d-flex">
+                    <div
+                      class="col pl-0"
+                      v-for="(cf, key) in garmentType.childField"
+                      :key="key"
+                    >
+                      <div
+                        class="py-0"
+                        v-for="(item, index) in cf"
+                        :key="index"
+                      >
+                        <div
+                          tabindex="-1"
+                          role="listitem"
+                          class="d-block px-3 v-list-item theme--light"
+                        >
+                          <div class="d-flex">
+                            <div
+                              class="v-list-item__content text-h6 grey--text text--darken-3"
+                            >
+                              <div class="v-list-item__title">
+                                {{ item.name }}
+                              </div>
+                            </div>
+                            <div
+                              class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
+                            >
+                              <div
+                                class="v-list-item__title"
+                                v-html="item.value"
+                              ></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row justify-center">
+                <div role="dialog" class="v-dialog__container"><!----></div>
+                <div class="v-overlay theme--dark" style="z-index: 5;">
+                  <div
+                    class="v-overlay__scrim"
+                    style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <!---->
+          </div>
+        </div>
       </div>
       <div style="break-before: page;"></div>
       <div class="px-3 py-5 mb-8 v-card v-sheet v-sheet--outlined theme--light">
@@ -683,38 +304,15 @@
             <div class="pl-4 pt-2 text-h5">Garment Photos</div>
             <div role="list" class="v-list v-sheet theme--light">
               <div class="row no-gutters">
-                <div class="px-2 col col-6">
+                <div
+                  class="px-2 col col-6"
+                  v-for="(n, index) in backBookendDesign"
+                  :key="index"
+                >
                   <img
                     width="100%"
                     height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100957/6f251403-0c26-47f9-b747-402f7f677026.jpg"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-                <div class="px-2 col col-6">
-                  <img
-                    width="100%"
-                    height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100958/f30259e0-fd48-4a4c-9bf0-9369a64bb217.jpg"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-                <div class="px-2 col col-6">
-                  <img
-                    width="100%"
-                    height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100959/d219fabe-8111-4256-9cdd-e55dff440005.jpg"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-                <div class="px-2 col col-6">
-                  <img
-                    width="100%"
-                    height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100959/af8e43f6-0af9-4917-83b0-8f554347dcdc.jpg"
+                    :src="imgSrc(n.value)"
                     class="photo elevation-3"
                     style="object-fit: contain;"
                   />
@@ -738,58 +336,20 @@
                       tabindex="-1"
                       role="listitem"
                       class="d-block px-3 mx-4 v-list-item theme--light"
+                      v-for="(i, index) in bookend_measurement_top"
+                      :key="index"
                     >
                       <div class="d-flex">
                         <div
                           class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
                         >
-                          <div class="v-list-item__title">Height</div>
+                          <div class="v-list-item__title">{{ i.name }}</div>
                         </div>
                         <div
                           class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                         >
                           <div class="v-list-item__title">
-                            <span> 6'2" </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">Weight</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 195 </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">Shoe Size</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> 12 </span>
+                            <span>{{ i.value }}</span>
                           </div>
                         </div>
                       </div>
@@ -809,13 +369,17 @@
             </div>
           </div>
         </div>
-        <div class="row d-block">
+        <div class="row d-block" v-if="!loading && garment.form.garmentType">
           <div class="col">
-            <div class="pl-7 form-subheading">Coat</div>
+            <div class="pl-7 form-subheading">{{ garmentName }}</div>
             <div role="list" class="v-list v-sheet theme--light">
               <div class="container d-flex">
-                <div class="col pl-0">
-                  <div class="py-0">
+                <div
+                  class="col pl-0"
+                  v-for="(cf, key) in measurementColumns"
+                  :key="key"
+                >
+                  <div class="py-0" v-for="(item, index) in cf" :key="index">
                     <div
                       tabindex="-1"
                       role="listitem"
@@ -825,274 +389,12 @@
                         <div
                           class="v-list-item__content text-h6 grey--text text--darken-3"
                         >
-                          <div class="v-list-item__title">cm1</div>
+                          <div class="v-list-item__title">{{ item.name }}</div>
                         </div>
                         <div
                           class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                         >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm2</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm3</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm4</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm5</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm6</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm7</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col pl-0">
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm8</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm9</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm10</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm11</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">2</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm12</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm13</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="py-0">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">cm14</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">1</div>
+                          <div class="v-list-item__title">{{ item.value }}</div>
                         </div>
                       </div>
                     </div>
@@ -1111,6 +413,60 @@
             </div>
           </div>
         </div>
+        <div class="mt-2" v-if="!loading && garment.form.compositeGarmentType">
+          <div
+            class="row d-block"
+            v-for="(garmentType, i) in measurementColumnsComposite"
+            :key="i"
+          >
+            <div class="col">
+              <div class="pl-7 form-subheading">{{ garmentType.gType }}</div>
+              <div role="list" class="v-list v-sheet theme--light">
+                <div class="container d-flex">
+                  <div
+                    class="col pl-0"
+                    v-for="(cf, key) in garmentType.childField"
+                    :key="key"
+                  >
+                    <div class="py-0" v-for="(item, index) in cf" :key="index">
+                      <div
+                        tabindex="-1"
+                        role="listitem"
+                        class="d-block px-3 v-list-item theme--light"
+                      >
+                        <div class="d-flex">
+                          <div
+                            class="v-list-item__content text-h6 grey--text text--darken-3"
+                          >
+                            <div class="v-list-item__title">
+                              {{ item.name }}
+                            </div>
+                          </div>
+                          <div
+                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
+                          >
+                            <div class="v-list-item__title">
+                              {{ item.value }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row justify-center">
+              <div role="dialog" class="v-dialog__container"><!----></div>
+              <div class="v-overlay theme--dark" style="z-index: 5;">
+                <div
+                  class="v-overlay__scrim"
+                  style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
         <!---->
       </div>
       <div style="break-before: page;"></div>
@@ -1120,38 +476,15 @@
             <div class="pl-4 pt-2 text-h5">Customer Photos</div>
             <div role="list" class="v-list v-sheet theme--light">
               <div class="row no-gutters">
-                <div class="px-2 col col-6">
+                <div
+                  class="px-2 col col-6"
+                  v-for="(n, index) in bookend_measurement_bottom"
+                  :key="index"
+                >
                   <img
                     width="100%"
                     height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100730/c8b01749-438d-486d-9afc-100e5d1d27d4.jpg"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-                <div class="px-2 col col-6">
-                  <img
-                    width="100%"
-                    height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100731/53072efd-bed3-4a03-bc25-350e1440af40.jpg"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-                <div class="px-2 col col-6">
-                  <img
-                    width="100%"
-                    height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100732/6d401296-f9b0-443d-81be-346c9431b1fe.jpg"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-                <div class="px-2 col col-6">
-                  <img
-                    width="100%"
-                    height="350px"
-                    src="http://res.cloudinary.com/mtmpro/image/upload/v1607100732/0ea90aa2-24da-4a57-a0e1-a841dc0c6433.jpg"
+                    :src="imgSrc(n.value)"
                     class="photo elevation-3"
                     style="object-fit: contain;"
                   />
@@ -1170,29 +503,225 @@ export default {
   components: {},
   data() {
     return {
-      garment: null
+      garment: {},
+      customer: {},
+      store: {},
+      lockedData: [],
+      loading: false,
+      cols: 2
     };
   },
   created() {
     this.fetchGarmentCards();
   },
+  computed: {
+    garmentName() {
+      if (this.garment && Object.keys(this.garment).length) {
+        if (this.garment.form.compositeGarmentType) {
+          return this.garment.form.compositeGarmentType.name;
+        } else {
+          return this.garment.form.garmentType.name;
+        }
+      } else {
+        return "EMPTY garmentName";
+      }
+    },
+    bookend_design_top() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = ["garment number", "priority", "expected by"];
+        const BDT = this.lockedData.filter(el => allowed.includes(el.name));
+        return BDT;
+      } else {
+        return [];
+      }
+    },
+    fabricImage() {
+      if (this.lockedData && this.lockedData.length) {
+        const BDT = this.lockedData.filter(el => el.name === "fabric image");
+        return BDT[0].value;
+      } else {
+        return "http://res.cloudinary.com/mtmpro/image/upload/v1607100960/69c64863-1571-4466-9622-6f09cf802528.jpg";
+      }
+    },
+    bookend_design_top_garment_details() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = [
+          "garment number",
+          "priority",
+          "expected by",
+          "fabric image"
+        ];
+        const BDT = this.lockedData.filter(
+          el => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"
+        );
+        return BDT;
+      } else {
+        return [];
+      }
+    },
+    designColumns() {
+      if (
+        this.lockedData &&
+        this.lockedData.length &&
+        this.garment.form.garmentType
+      ) {
+        const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        let columns = [];
+        let mid = Math.ceil(UDT.length / this.cols);
+        for (let col = 0; col < this.cols; col++) {
+          columns.push(UDT.slice(col * mid, col * mid + mid));
+        }
+        return columns;
+      } else {
+        return [];
+      }
+    },
+    designColumnsComposite() {
+      if (
+        this.lockedData &&
+        this.lockedData.length &&
+        this.garment.form.compositeGarmentType
+      ) {
+        let garmentType = [];
+        this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
+          garmentType.push({ gType: el.name });
+        });
+        const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        garmentType.forEach(ele => {
+          ele["childField"] = [];
+          UDT.forEach(el => {
+            if (el.parentGarmentType.name === ele.gType) {
+              ele.childField.push(el);
+            }
+          });
+        });
+        garmentType.forEach(el => {
+          let columns = [];
+          let mid = Math.ceil(el.childField.length / this.cols);
+          for (let col = 0; col < this.cols; col++) {
+            columns.push(el.childField.slice(col * mid, col * mid + mid));
+          }
+          el.childField = columns;
+        });
+        return garmentType;
+      } else {
+        return [];
+      }
+    },
+    backBookendDesign() {
+      if (this.lockedData && this.lockedData.length) {
+        const BDB = this.lockedData.filter(
+          el => el.type === "BOOKEND_DESIGN_BOTTOM"
+        );
+        return BDB;
+      } else {
+        return [];
+      }
+    },
+    bookend_measurement_top() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = ["Height", "Weight", "Shoe Size"];
+        const BMT = this.lockedData.filter(el => allowed.includes(el.name));
+        return BMT;
+      } else {
+        return [];
+      }
+    },
+    measurementColumns() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = ["Height", "Weight", "Shoe Size"];
+        const UMT = this.lockedData.filter(
+          el =>
+            el.type === "MEASUREMENT" &&
+            !allowed.includes(el.name) &&
+            el.inputType !== "IMAGE"
+        );
+        let columns = [];
+        let mid = Math.ceil(UMT.length / this.cols);
+        for (let col = 0; col < this.cols; col++) {
+          columns.push(UMT.slice(col * mid, col * mid + mid));
+        }
+        return columns;
+      } else {
+        return [];
+      }
+    },
+    measurementColumnsComposite() {
+      if (
+        this.lockedData &&
+        this.lockedData.length &&
+        this.garment.form.compositeGarmentType
+      ) {
+        const allowed = ["Height", "Weight", "Shoe Size"];
+        const UMT = this.lockedData.filter(
+          el =>
+            el.type === "MEASUREMENT" &&
+            !allowed.includes(el.name) &&
+            el.inputType !== "IMAGE"
+        );
+        let garmentType = [];
+        this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
+          garmentType.push({ gType: el.name });
+        });
+        garmentType.forEach(ele => {
+          ele["childField"] = [];
+          UMT.forEach(el => {
+            if (el.parentGarmentType.name === ele.gType) {
+              ele.childField.push(el);
+            }
+          });
+        });
+        garmentType.forEach(el => {
+          let columns = [];
+          let mid = Math.ceil(el.childField.length / this.cols);
+          for (let col = 0; col < this.cols; col++) {
+            columns.push(el.childField.slice(col * mid, col * mid + mid));
+          }
+          el.childField = columns;
+        });
+        return garmentType;
+      } else {
+        return [];
+      }
+    },
+    bookend_measurement_bottom() {
+      if (this.lockedData && this.lockedData.length) {
+        const BMB = this.lockedData.filter(
+          el => el.type === "MEASUREMENT" && el.inputType === "IMAGE"
+        );
+        return BMB;
+      } else {
+        return [];
+      }
+    }
+  },
   methods: {
+    imgSrc(item) {
+      let img = require("../assets/imgs/garment_card.png");
+      img = item ? item : img;
+      return img;
+    },
     async fetchGarmentCards() {
       const vm = this;
+      vm.loading = true;
       try {
         const resp = await vm.$http.get(
           `/garment/get-pdf-data?token=${this.$route.query.token}`
         );
         // RAHUL TODO
         // USE THE DATA TO RENDER THE ORDER FORM CORRECTLY
-        // console.info({ resp });
-        // this.garment = resp.data
+        this.garment = resp.data.garment;
+        this.customer = resp.data.customer;
+        this.store = resp.data.store;
+        this.lockedData = resp.data.lockedData;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
         // vm.$root.openSnackbar(obj);
+      } finally {
+        vm.loading = false;
       }
     }
   }
