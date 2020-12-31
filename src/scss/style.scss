@@ -4,6 +4,9 @@
 html {
 	overflow-y: auto;
 }
+.scrollable {
+	overflow-y: auto;
+  }
 //container overwrites vuetify.css 25684
 @media (min-width: 1904px) {
 	.container {
@@ -42,18 +45,26 @@ html {
 	letter-spacing: $card-title-letter-spacing;
 }
 
+// ELEMENTS
+
 // Tabs
 .v-tabs-slider-wrapper {height: 3px !important}
+
+// Datepicker
+.v-date-picker-table .v-btn:not(.v-btn--text):not(.v-btn--outlined).v-btn--active:before {
+	opacity: 0;
+}
 
 // V-chips
 .v-data-table-header-mobile__wrapper .v-select .v-chip {
 	margin: 12px 10px 8px 0;
 }
+
 // Avatar
 .v-avatar > img {
 width: auto;
 }
-// TIPTAP
+// Tiptap
 .tiptap-vuetify-editor__toolbar > header.v-sheet.v-toolbar {
 	border-top-left-radius: 5px;
 	border-top-right-radius: 5px;
@@ -184,7 +195,6 @@ background-color: #eff5ff;
 	.mobile-pad-col {
 		padding: 0 10px;
 	}
-
 /*Mobile Tables*/
 	.v-data-table {
 		margin-top: 15px;
