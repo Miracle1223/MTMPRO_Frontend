@@ -46,7 +46,7 @@
         </v-stepper-content>
         <v-stepper-step step="2">
           <span v-if="manufacturerId"
-            >Select garments for {{ manufacturerId }}</span
+            >Select garments for {{ manufacturerName }}</span
           >
           <span v-else>Select garments</span>
         </v-stepper-step>
@@ -127,6 +127,7 @@ export default {
       manufacturers: [],
       garmentTypes: [],
       manufacturerId: null,
+      manufacturerName: null,
       garmentTypeId: [],
       creating: false,
       //   valid: true,
@@ -158,6 +159,7 @@ export default {
     },
     resetManf() {
       this.manufacturerId = null;
+      this.manufacturerName = null;
       this.manufacturerId = "";
     },
     reset() {
@@ -166,6 +168,7 @@ export default {
       this.dialog = false;
       this.manufacturerId = null;
       this.garmentTypeId = [];
+      this.manufacturerName = null;
     },
     async createForm() {
       const vm = this;
@@ -218,6 +221,14 @@ export default {
     }
   },
   watch: {
+    manufacturerId(value) {
+      if (value) {
+        const manufacturer = this.manufacturers.filter(el => el.id === value);
+        this.manufacturerName = manufacturer[0].name;
+      } else {
+        this.manufacturerName = null;
+      }
+    },
     dialog: {
       async handler(open) {
         const vm = this;

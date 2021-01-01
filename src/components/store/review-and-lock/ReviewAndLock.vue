@@ -358,7 +358,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters({ storeId: "storeId", ongoingCustomer: "ongoingCustomer" })
+    ...mapGetters({
+      storeId: "storeId",
+      ongoingCustomer: "ongoingCustomer"
+    })
   },
   methods: {
     //copy to clipboard
@@ -1062,12 +1065,46 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    print() {
-      // document.getElementById("printable").innerHTML = "";
-      // const printContent = this.$refs.capture.innerHTML;
-      // document.getElementById("printable").innerHTML = printContent;
-      // window.print("#printable");
-      window.print("printMe");
+    async print() {
+      const garmentId = this.viewReport[0].garment.id;
+      const storeId = this.storeId;
+      const resp = await this.$http.post(
+        `/garment/download-garment-pdf/${garmentId}/${storeId}`
+      );
+      const arr = new Uint8Array(resp.data.data);
+      const blob = new Blob([arr], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.style.display = "none";
+      const url = window.URL.createObjectURL(blob);
+      a.href = url;
+      const lastname = this.ongoingCustomer.lastName;
+      const firstname = this.ongoingCustomer.firstName;
+      let garment = null;
+      if (this.garment.form.garmentType) {
+        garment = this.garment.form.garmentType.name;
+      } else {
+        garment = this.garment.form.compositeGarmentType.name;
+      }
+      const garmentNumber = this.garment.garmentNumber;
+      const manufacturer = this.garment.form.manufacturer.name;
+      let date = new Date().toISOString().substr(0, 10);
+      const mmddyyyy = this.formatDate(date);
+      // const payload = {
+      //   lastname: lastname,
+      //   firstname: firstname,
+      //   garment: garment,
+      //   garmentNumber: garmentNumber,
+      //   manufacturer: manufacturer,
+      //   mmddyyyy: mmddyyyy
+      // }
+      a.download = `${lastname}_${firstname}_${garment}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };
@@ -1097,13 +1134,6 @@ export default {
     background: #fff !important;
     zoom: 75%;
     width: 100%;
-  }
-}
-</style>
-
-<style lang="scss">
-@media print {
-  body {
   }
 }
 </style>

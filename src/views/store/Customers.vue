@@ -131,10 +131,15 @@ export default {
         return this.customers;
       }
       const lowerSearch = vm.search.toLowerCase();
+      const fullName = lowerSearch.split(" ");
+      const firstName = fullName[0];
+      const lastName = fullName[fullName.length - 1];
       return this.customers.filter(cust => {
         return (
           cust.firstName.toLowerCase().includes(lowerSearch) ||
-          cust.lastName.toLowerCase().includes(lowerSearch)
+          cust.lastName.toLowerCase().includes(lowerSearch) ||
+          (cust.firstName.toLowerCase().includes(firstName) &&
+            cust.lastName.toLowerCase().includes(lastName))
         );
       });
     }
