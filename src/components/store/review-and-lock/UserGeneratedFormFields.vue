@@ -1,31 +1,30 @@
 <template>
-  <v-row class="d-block">
-    <v-col>
-      <!--Garment Type Heading-->
-      <div class="pl-7 form-subheading">{{ garmentType }}</div>
-      <v-list>
-        <!--Fields-->
-        <div class="container">
-          <div class="col pl-0" v-for="(cf, key) in columns" :key="key">
-            <div class="py-0" v-for="(item, index) in cf" :key="index">
-              <!--Highlight Red-->
+  <div>
+    <v-card-title class="form-subheading">
+      {{ garmentType }}
+    </v-card-title>
+    <v-list>
+      <v-row no-gutters>
+        <v-col
+          class="col-12 col-md-6 col-sm-6"
+          v-for="(cf, key) in columns"
+          :key="key"
+        >
+          <v-card-text>
+            <div v-for="(item, index) in cf" :key="index">
               <v-list-item
-                class="d-block px-3"
+                class="d-block"
                 :class="{ highlighter: !item.selectedItem }"
               >
                 <!--Fields-->
                 <div class="d-flex">
                   <!--Field Name-->
-                  <v-list-item-content
-                    class="text-h6 grey--text text--darken-3"
-                  >
+                  <v-list-item-content class="field-name">
                     <v-list-item-title>{{ item.name }}</v-list-item-title>
                   </v-list-item-content>
 
                   <!--Field Value-->
-                  <v-list-item-content
-                    class="form-value text-capitalize grey--text text--darken-3"
-                  >
+                  <v-list-item-content class="field-value">
                     <v-list-item-title
                       v-html="item.selectedItem"
                     ></v-list-item-title>
@@ -40,12 +39,13 @@
                 <!--              <v-divider></v-divider>-->
               </v-list-item>
             </div>
-          </div>
-        </div>
-      </v-list>
-    </v-col>
+          </v-card-text>
+        </v-col>
+      </v-row>
+    </v-list>
+
     <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" />
-  </v-row>
+  </div>
 </template>
 
 <script>
@@ -99,9 +99,6 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/formreview.scss"></style>
 <style lang="scss" scoped>
-.container {
-  display: flex;
-}
 .col {
   flex-grow: 1;
   display: flex;
