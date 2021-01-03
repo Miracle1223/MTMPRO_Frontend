@@ -31,8 +31,9 @@
         <v-btn
           block
           large
+          depressed
           dark
-          color="secondary"
+          color="primary"
           v-if="!showWebcam"
           @click="(showWebcam = true), takePhotoToggle()"
         >
@@ -59,7 +60,7 @@
           block
           large
           outlined
-          class="secondary--text"
+          class="primary--text"
           v-if="!showWebcam"
           @click="$refs.uploadImg.click()"
         >
@@ -70,12 +71,12 @@
             accept="image/*"
             @change="onFilePicked"
           />
-          <v-icon color="secondary" class="mr-2" size="22">mdi-image</v-icon
-          >Upload Photo
+          <v-icon color="primary" class="mr-2">mdi-image</v-icon>Upload Photo
         </v-btn>
         <!--Cancel Capture-->
         <v-btn
           large
+          depressed
           block
           outlined
           dark
@@ -83,8 +84,7 @@
           v-if="showWebcam"
           @click="cancelwebcamCapture()"
         >
-          <v-icon color="secondary" class="mr-2" size="22">mdi-close</v-icon
-          >Cancel
+          <v-icon color="primary" class="mr-3">mdi-close</v-icon>Cancel
         </v-btn>
       </v-col>
     </v-row>

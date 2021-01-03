@@ -23,7 +23,7 @@
         </template>
         <v-date-picker
           v-model="defaultFormatDate"
-          color="primary"
+          color="accent"
           :min="new Date().toISOString().substr(0, 10)"
           no-title
           scrollable

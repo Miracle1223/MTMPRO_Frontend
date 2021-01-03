@@ -29,9 +29,11 @@
       </v-sheet>
 
       <v-list class="pb-0">
-        <v-list-item v-if="sortedFields.length === 0" disabled>
+        <v-list-item v-if="sortedFields.length === 0">
           <v-list-item-content>
-            <v-list-item-title>No Fields</v-list-item-title>
+            <v-list-item-title
+              >No fields available. Please add a field.</v-list-item-title
+            >
           </v-list-item-content>
         </v-list-item>
 
