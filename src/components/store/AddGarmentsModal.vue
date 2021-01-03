@@ -7,55 +7,48 @@
     scrollable
   >
     <v-card class="background">
-      <v-card-title v-if="items.length !== 0" class="secondary white--text">
-        Add Garments
-      </v-card-title>
-      <v-card-title v-else>
-        Garment Form Required
-      </v-card-title>
-      <v-card-text v-if="items.length !== 0" class="scrollable">
-        <v-expansion-panels v-model="panel" multiple focusable>
-          <v-expansion-panel v-for="(item, index) in items" :key="index">
-            <v-expansion-panel-header>{{
-              item.garmentType
-            }}</v-expansion-panel-header>
-            <v-expansion-panel-content class="mx-0 manf-panel">
-              <div
-                v-for="(manu, manuIndex) in item.manufacturer"
-                :key="manuIndex"
-                class="d-flex justify-space-between px-6 py-2 manf-row"
-              >
-                <div class="d-flex align-center">
-                  {{ manu.manufacturer }}
-                </div>
-                <div class="d-flex align-center">
-                  <v-btn
-                    icon
-                    @click="manu.quantity > 0 ? manu.quantity-- : null"
-                  >
-                    <v-icon>mdi-minus</v-icon>
-                  </v-btn>
-                  <v-btn icon class="ml-2" @click="manu.quantity++">
-                    <v-icon>mdi-plus</v-icon>
-                  </v-btn>
-
-                  <input
-                    class="custom-text-field ml-3 text-center"
-                    v-model="manu.quantity"
-                    disabled="true"
-                    type="text"
-                  />
-                </div>
-              </div>
-            </v-expansion-panel-content>
-          </v-expansion-panel>
-        </v-expansion-panels>
-      </v-card-text>
-      <v-card-text v-else class="pt-0 pb-8">
-        You must first <a href="../manage-forms">add a garment form</a> before
-        adding garments to this order.
-      </v-card-text>
       <template v-if="items.length !== 0">
+        <v-card-title class="secondary white--text">
+          Add Garments
+        </v-card-title>
+        <v-card-text class="scrollable">
+          <v-expansion-panels v-model="panel" multiple focusable>
+            <v-expansion-panel v-for="(item, index) in items" :key="index">
+              <v-expansion-panel-header>{{
+                item.garmentType
+              }}</v-expansion-panel-header>
+              <v-expansion-panel-content class="mx-0 manf-panel">
+                <div
+                  v-for="(manu, manuIndex) in item.manufacturer"
+                  :key="manuIndex"
+                  class="d-flex justify-space-between px-6 py-2 manf-row"
+                >
+                  <div class="d-flex align-center">
+                    {{ manu.manufacturer }}
+                  </div>
+                  <div class="d-flex align-center">
+                    <v-btn
+                      icon
+                      @click="manu.quantity > 0 ? manu.quantity-- : null"
+                    >
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                    <v-btn icon class="ml-2" @click="manu.quantity++">
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
+
+                    <input
+                      class="custom-text-field ml-3 text-center"
+                      v-model="manu.quantity"
+                      disabled="true"
+                      type="text"
+                    />
+                  </div>
+                </div>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
+        </v-card-text>
         <ModalButtons
           @cancel="closeModal"
           @save="addToOrder"
@@ -63,7 +56,15 @@
           :loading="isLoading"
         />
       </template>
+
       <template v-else>
+        <v-card-title>
+          Garment Form Required
+        </v-card-title>
+        <v-card-text class="pt-0 pb-8">
+          You must first <a href="../manage-forms">add a garment form</a> before
+          adding garments to this order.
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text large @click="closeModal()" class="px-12">

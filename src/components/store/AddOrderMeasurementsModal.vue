@@ -13,38 +13,38 @@
         >Add Measurements</v-card-title
       >
       <v-card-title v-else>Garment Form Required</v-card-title>
-      <v-card-text
-        v-if="itemsForMeasurements.length !== 0"
-        class="scrollable pa-0"
-      >
-        <v-list-item-group v-model="allowSpaces" multiple>
-          <v-list-item
-            v-for="(item, index) in itemsForMeasurements"
-            :key="index"
-            :value="item"
-            class="px-5"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-content class="text-capitalize">
-                <v-list-item-title class="title font-weight-regular">{{
-                  item.name
-                }}</v-list-item-title>
-                <v-list-item-subtitle>{{
-                  item.manufacturer.name
-                }}</v-list-item-subtitle>
-              </v-list-item-content>
-              <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-            </template>
-          </v-list-item>
-        </v-list-item-group>
-      </v-card-text>
-      <v-card-text v-else class="pt-0 pb-8">
-        You must first <a href="../manage-forms">add a garment form</a> before
-        you can add any customer measurements.
-      </v-card-text>
       <template v-if="itemsForMeasurements.length !== 0">
+        <v-card-text style="border-bottom: 1px solid #ddd;"
+          >Select measurements in the sequence you would like them to be
+          displayed.</v-card-text
+        >
+        <v-card-text class="scrollable pa-0">
+          <v-list-item-group v-model="allowSpaces" multiple>
+            <v-list-item
+              v-for="(item, index) in itemsForMeasurements"
+              :key="index"
+              :value="item"
+              class="px-5"
+            >
+              <template v-slot:default="{ active }">
+                <v-list-item-content class="text-capitalize">
+                  <v-list-item-title class="title font-weight-regular">{{
+                    item.name
+                  }}</v-list-item-title>
+                  <v-list-item-subtitle>{{
+                    item.manufacturer.name
+                  }}</v-list-item-subtitle>
+                </v-list-item-content>
+                <v-list-item-action>
+                  <v-checkbox
+                    :input-value="active"
+                    color="primary"
+                  ></v-checkbox>
+                </v-list-item-action>
+              </template>
+            </v-list-item>
+          </v-list-item-group>
+        </v-card-text>
         <ModalButtons
           @cancel="cancel"
           @save="continueAddOrder"
@@ -53,6 +53,10 @@
         />
       </template>
       <template v-else>
+        <v-card-text class="pt-0 pb-8">
+          You must first <a href="../manage-forms">add a garment form</a> before
+          you can add any customer measurements.
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text large @click="cancel()" class="px-12">
