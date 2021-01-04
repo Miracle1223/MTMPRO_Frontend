@@ -1,36 +1,56 @@
 .v-list-item__action::v-deep {display:none;}
-
-.form-subheading{
-	text-transform: uppercase;
-	color: #777;
-	letter-spacing: 1px;
-	margin-bottom: 5px;
+.form-heading {
+	font-size: 1.8rem;
+	font-weight: 600;
+	color: rgba(0, 0, 0, 0.87);
+	
+	padding-bottom: 20px !important;
+	padding-top: 22px;
 }
-//.highlighter {
-//background: -moz-linear-gradient(90deg, rgba(255,203,203,1) 0%, rgba(255,255,255,1) 50%);
-//background: -webkit-linear-gradient(90deg, rgba(255,203,203,1) 0%, rgba(255,255,255,1) 50%);
-//background: linear-gradient(90deg, rgba(255,203,203,1) 0%, rgba(255,255,255,1) 50%);
-//filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endColorstr="#ffffff",GradientType=1);
-//}
-//.v-list-item.highlighter {
-//	border-radius: 5px;
-//	border-bottom: 1px transparent;
-//}
-
-.v-list-item.highlighter .v-list-item__title {
-	color: #b43333;
+.form-subheading {
+	// text-transform: uppercase;
+	// letter-spacing: .1rem;
+	font-size: 1.4rem;
+	font-weight: 600;
+	color: rgba(0, 0, 0, 0.87);
+	
+	padding-bottom: 10px !important;
 }
+
+.highlighter {
+	// background: rgba(255,233,233,1);
+background: -moz-linear-gradient(90deg, rgba(255,233,233,1) 0%, rgba(255,255,255,1) 50%);
+background: -webkit-linear-gradient(90deg, rgb(255, 233, 233) 0%, rgba(255,255,255,1) 50%);
+background: linear-gradient(90deg, rgba(255,233,233,1) 0%, rgba(255,255,255,1) 50%);
+filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endColorstr="#ffffff",GradientType=1);
+}
+// .v-list-item.highlighter {
+// 	border-radius: 5px;
+// 	border-bottom: 1px transparent;
+// }
+
+// .v-list-item.highlighter .v-list-item__title {
+// 	color: #b43333;
+// }
 
 .v-list-item__title {font-size: .9rem;  white-space: normal; overflow:visible;}
+.field-name, .field-value {
+	color: #424242;
+	text-transform: capitalize;
+}
 
-.form-value {
+.field-name {
+	font-weight: 600;
+}
+.field-value {
 	padding-left: 0px;
 }
 .v-list-item {
     min-height: 38px !important;
 	border-bottom: 1px #eaeaea solid;
-	
 }
+//Tiger Stripe
+//.v-card__text > div:nth-child(odd) { background: #f7f7f7 }
 
 .v-list-item:not(.highlighter):hover {
 	background: #f9f9f9 !important;

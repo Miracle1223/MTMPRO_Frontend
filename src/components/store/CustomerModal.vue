@@ -73,6 +73,7 @@
                   <v-date-picker
                     ref="picker"
                     v-model="defaultFormatDate"
+                    color="accent"
                     no-title
                     scrollable
                   >
@@ -80,7 +81,10 @@
                     <v-btn text color="primary" @click="dobmenu = false"
                       >Cancel</v-btn
                     >
-                    <v-btn color="primary" @click="$refs.dobmenu.save(form.dob)"
+                    <v-btn
+                      depressed
+                      color="primary"
+                      @click="$refs.dobmenu.save(form.dob)"
                       >OK</v-btn
                     >
                   </v-date-picker>

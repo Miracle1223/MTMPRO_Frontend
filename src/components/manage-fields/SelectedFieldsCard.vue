@@ -6,7 +6,7 @@
       </v-card-title>
       <v-list subheader class="pb-0">
         <!-- Top Design Bookened -->
-        <template v-if="currentStep === 1">
+        <template v-if="currentStep === 1 && fields.length !== 0">
           <v-list-item disabled>
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
@@ -35,7 +35,7 @@
           </v-list-item>
         </template>
         <!-- Top Bookened -->
-        <template v-else>
+        <template v-else-if="fields.length !== 0">
           <v-list-item disabled>
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
@@ -52,9 +52,12 @@
         </template>
 
         <!-- Empty State -->
-        <v-list-item v-if="fields.length === 1" disabled id="list">
+        <v-list-item v-if="fields.length === 0" id="list">
           <v-list-item-content>
-            <v-list-item-title>No Fields</v-list-item-title>
+            <v-list-item-title
+              >This form is blank. Please add a field from 'Available Fields' to
+              get started.</v-list-item-title
+            >
           </v-list-item-content>
         </v-list-item>
         <draggable
@@ -95,7 +98,7 @@
           </transition-group>
         </draggable>
         <!--Bookend Footer-->
-        <v-list-item disabled>
+        <v-list-item disabled v-if="fields.length !== 0">
           <v-list-item-icon>
             <v-icon disabled class="handle move" size="24"
               >mdi-drag-horizontal-variant</v-icon

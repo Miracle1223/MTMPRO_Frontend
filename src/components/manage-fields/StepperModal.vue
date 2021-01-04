@@ -9,7 +9,7 @@
       fullscreen
       transition="dialog-bottom-transition"
     >
-      <v-card class="mh-100 oh-hidden background">
+      <v-card class="oh-hidden background">
         <div class="scrollable h-100">
           <!-- Top -->
           <stepper-modal-top
@@ -26,7 +26,7 @@
           </v-container>
         </div>
         <!-- Bottom -->
-        <div class="grey lighten-3 stepper-actions">
+        <div class="grey lighten-3">
           <v-row class="px-3 mt-0 mb-0">
             <v-col col="4"
               ><v-btn
@@ -119,25 +119,4 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-.stepper-actions {
-  z-index: 999;
-}
-.scrollable {
-  overflow-y: scroll;
-  overflow-x: hidden;
-}
-.v-dialog__content::v-deep .v-dialog {
-  height: 100%;
-}
-// @media only screen and (max-width: 1536px) {
-//   .v-dialog__content::v-deep .v-dialog {
-//     min-height: 100vh;
-//     min-width: 100%;
-//     border-radius: 0px;
-//     > .v-card {
-//       border-radius: 0px;
-//     }
-//   }
-// }
-</style>
+<style lang="scss" scoped></style>
