@@ -363,7 +363,7 @@ export default Vue.extend({
   methods: {
     async openSupportSite() {
       const resp = await this.$http.get(
-        "http://localhost:3000/app/help-site-key"
+        "https://mtmpro.uc.r.appspot.com/app/help-site-key"
       );
       const token = resp.data;
       this.supportToken = token;
