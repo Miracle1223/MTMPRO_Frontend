@@ -1025,33 +1025,36 @@ export default {
             data.push(obj);
           });
         });
-        let arrayData = [];
-        let duplicateData = [];
-        for (let i of data) {
-          let flag = false;
-          for (let j of data) {
-            if (i.name === j.name && i.fieldId !== j.fieldId) {
-              flag = true;
-              break;
-            }
-          }
-          if (flag) {
-            duplicateData.push(i);
-            flag = false;
-          } else {
-            arrayData.push(i);
-          }
-        }
-        let denominator = 0;
-        for (let k of duplicateData) {
-          if (k.name === "garment number") {
-            denominator++;
-          }
-        }
-        data = arrayData;
-        for (let i = 0; i < duplicateData.length / denominator; i++) {
-          data.push(duplicateData[i]);
-        }
+        // let arrayData = [];
+        // let duplicateData = [];
+        // for (let i of data) {
+        //   let flag = false;
+        //   for (let j of data) {
+        //     if (i.name === j.name && i.fieldId !== j.fieldId) {
+        //       flag = true;
+        //       break;
+        //     }
+        //   }
+        //   if (flag) {
+        //     duplicateData.push(i);
+        //     flag = false;
+        //   } else {
+        //     arrayData.push(i);
+        //   }
+        // }
+        // let denominator = 0;
+        // for (let k of duplicateData) {
+        //   if (k.name === "garment number") {
+        //     denominator++;
+        //   }
+        // }
+        // data = arrayData;
+        // for (let i = 0; i < duplicateData.length / denominator; i++) {
+        //   data.push(duplicateData[i]);
+        // }
+        data = data.filter(
+          (v, i, a) => a.findIndex(t => t.name === v.name) === i
+        );
         if (
           vm.garment.form.compositeGarmentType &&
           vm.garment.form.compositeGarmentType.garmentTypeData
