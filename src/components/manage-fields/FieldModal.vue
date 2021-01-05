@@ -149,8 +149,9 @@
                               <v-list-item-icon>
                                 <v-btn
                                   icon
+                                  id="edit-option-button"
                                   class="mr-2"
-                                  @click="editField(field)"
+                                  @click="editOption(opt)"
                                   ><v-icon size="22">mdi-pencil</v-icon>
                                 </v-btn>
                                 <v-btn icon @click="removeOption(i)">
@@ -186,15 +187,22 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <edit-option-modal
+      activator="#edit-option-button"
+      @optionUpdated="optionUpdated"
+      ref="optionModal"
+    ></edit-option-modal>
   </v-row>
 </template>
 
 <script lang="ts">
+import EditOptionModal from "@/components/manage-fields/EditOptionModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 export default {
   components: {
-    draggable
+    draggable,
+    EditOptionModal
   },
   props: {
     editField: Object
@@ -257,6 +265,17 @@ export default {
         value: this.option
       });
       this.option = "";
+    },
+    editOption(param) {
+      this.$refs.optionModal.open(param);
+    },
+    optionUpdated(option) {
+      this.field.options.forEach(ele => {
+        if (ele.id === option.id) {
+          ele.value = option.value;
+        }
+      });
+      this.save();
     },
     removeOption(i) {
       this.field.options.splice(i, 1);

@@ -25,7 +25,7 @@
           {{ garment.form.garmentNumber }}
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn large text @click="print" class="mr-3">
+        <v-btn large text @click="print" class="mr-3" :loading="pdfloader">
           <v-icon class="mr-3">mdi-download</v-icon>Download PDF
         </v-btn>
         <v-btn
@@ -150,11 +150,11 @@
             <v-col class="col-12 col-md-6">
               <v-card-text>
                 <div
-                  v-if="fabricAndButton.img"
+                  v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
                 >
                   <img
-                    :src="imgSrc(fabricAndButton.img)"
+                    :src="imgSrc(fabricAndButton.img[0].selectedItem)"
                     class="photo"
                     :class="{ rotate: fitImage }"
                   />
@@ -189,7 +189,9 @@
           </template>
 
           <!-- DESIGN PHOTOS -->
-          <template v-if="backBookendDesign.length">
+          <template
+            v-if="backBookendDesign.length && backBookendDesign[0].selectedItem"
+          >
             <!-- PAGE BREAK -->
             <div style="page-break-after:always"></div>
 
@@ -203,7 +205,10 @@
                   v-for="(n, index) in backBookendDesign"
                   :key="index"
                 >
-                  <div class="photo-container elevation-3">
+                  <div
+                    class="photo-container elevation-3"
+                    v-if="n.selectedItem"
+                  >
                     <!-- @click="expandImg($event, index)" :class="{ expand: imgExpanded }" -->
                     <img
                       :class="{ rotate: fitImage }"
@@ -261,7 +266,12 @@
           </template>
 
           <!-- MEASUREMENT PHOTOS -->
-          <template v-if="backBookendMeasurements.length">
+          <template
+            v-if="
+              backBookendMeasurements.length &&
+                backBookendMeasurements[0].selectedItem
+            "
+          >
             <!-- PAGE BREAK -->
             <div style="page-break-before:always"></div>
 
@@ -276,8 +286,11 @@
                   :key="index"
                 >
                   <div
-                    @click="expandImg"
-                    :class="{ expand: imgExpanded }"
+                    v-if="n.selectedItem"
+                    @click="expandImg(index)"
+                    :class="{
+                      expand: imgExpanded && activeImageIndex == index
+                    }"
                     class="photo-container elevation-3"
                   >
                     <img
@@ -353,8 +366,10 @@ export default {
       backBookendDesign: [],
       fabricAndButton: {},
       showCLI: true,
-      edit: true
-      // imgExpanded: false,
+      edit: true,
+      pdfloader: false,
+      imgExpanded: false,
+      activeImageIndex: null
     };
   },
   computed: {
@@ -363,20 +378,28 @@ export default {
       ongoingCustomer: "ongoingCustomer"
     })
   },
-  //Auto-rotate Image
-  fitImage(imgSrc) {
-    const aspectRatio = imgSrc.naturalWidth / imgSrc.naturalHeight;
-    if (aspectRatio < 1) {
-      return true;
-    } else {
-      return false;
-    }
-  },
   methods: {
     // //Expand Image
-    // expandImg: function(event, index) {
-    //   this.imgExpanded = !this.imgExpanded;
-    // },
+    expandImg(index) {
+      if (this.imgExpanded && this.activeImageIndex == index) {
+        this.imgExpanded = !this.imgExpanded;
+        this.activeImageIndex = null;
+      } else if (this.imgExpanded && this.activeImageIndex !== index) {
+        this.activeImageIndex = index;
+      } else {
+        this.imgExpanded = !this.imgExpanded;
+        this.activeImageIndex = index;
+      }
+    },
+    //Auto-rotate Image
+    fitImage(imgSrc) {
+      const aspectRatio = imgSrc.naturalWidth / imgSrc.naturalHeight;
+      if (aspectRatio < 1) {
+        return true;
+      } else {
+        return false;
+      }
+    },
     open() {
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
@@ -899,8 +922,8 @@ export default {
       }
     },
     imgSrc(item) {
-      let img = require("../../../assets/imgs/garment_card.png");
-      img = item ? item : img;
+      let img = null;
+      img = item ? item : null;
       return img;
     },
     setFabricAndButton() {
@@ -944,7 +967,7 @@ export default {
         );
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
-        )[0].selected;
+        );
       }
     },
     async lockGarment() {
@@ -1069,6 +1092,7 @@ export default {
       }
     },
     async print() {
+      this.pdfloader = true;
       const garmentId = this.viewReport[0].garment.id;
       const storeId = this.storeId;
       const resp = await this.$http.post(
@@ -1092,6 +1116,7 @@ export default {
       const manufacturer = this.garment.form.manufacturer.name;
       let date = new Date().toISOString().substr(0, 10);
       const mmddyyyy = this.formatDate(date);
+      this.pdfloader = false;
       // const payload = {
       //   lastname: lastname,
       //   firstname: firstname,

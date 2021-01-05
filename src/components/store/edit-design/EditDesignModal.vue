@@ -272,7 +272,9 @@ export default {
           }
           return acc;
         }, []);
-        const actualCf = [{ header: "Custom Form", form: filteredCf }];
+        const actualCf = [
+          { header: vm.fields.garmentType.name, form: filteredCf }
+        ];
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach(el => {
           return el.form.map(el => {

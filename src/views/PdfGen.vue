@@ -611,7 +611,7 @@ export default {
     backBookendDesign() {
       if (this.lockedData && this.lockedData.length) {
         const BDB = this.lockedData.filter(
-          el => el.type === "BOOKEND_DESIGN_BOTTOM"
+          el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
         );
         return BDB;
       } else {
@@ -687,7 +687,8 @@ export default {
     bookend_measurement_bottom() {
       if (this.lockedData && this.lockedData.length) {
         const BMB = this.lockedData.filter(
-          el => el.type === "MEASUREMENT" && el.inputType === "IMAGE"
+          el =>
+            el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
         );
         return BMB;
       } else {
@@ -697,7 +698,7 @@ export default {
   },
   methods: {
     imgSrc(item) {
-      let img = require("../assets/imgs/garment_card.png");
+      let img = null;
       img = item ? item : img;
       return img;
     },

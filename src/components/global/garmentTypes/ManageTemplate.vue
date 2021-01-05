@@ -217,7 +217,7 @@ export default {
         }
       }
     },
-    async save() {
+    async save(param) {
       const vm = this;
       const options = {
         headers: {
@@ -256,9 +256,12 @@ export default {
           message: "Form saved",
           color: "success"
         };
-
-        vm.$root.openSnackbar(obj);
-        vm.$refs.modal.close();
+        if (param === 1) {
+          vm.$root.openSnackbar(obj);
+        } else {
+          vm.$root.openSnackbar(obj);
+          vm.$refs.modal.close();
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,

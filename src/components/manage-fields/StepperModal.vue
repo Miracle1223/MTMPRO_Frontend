@@ -105,9 +105,10 @@ export default {
     },
     forwardClick() {
       if (this.currentStep === this.steps.length - 1) {
-        this.$emit("save");
+        this.$emit("save", "Save & Close");
       } else {
         this.currentStep += 1;
+        this.$emit("save", this.currentStep);
       }
     }
   },
