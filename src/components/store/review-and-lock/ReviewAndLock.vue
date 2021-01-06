@@ -1096,7 +1096,16 @@ export default {
     },
     async print() {
       this.pdfloader = true;
-      const garmentId = this.viewReport[0].garment.id;
+      let garmentId = null;
+      if (
+        this.viewReport &&
+        this.viewReport.length &&
+        this.viewReport[0].garment
+      ) {
+        garmentId = this.viewReport[0].garment.id;
+      } else {
+        garmentId = this.garment.id;
+      }
       const storeId = this.storeId;
       const resp = await this.$http.post(
         `/garment/download-garment-pdf/${garmentId}/${storeId}`
