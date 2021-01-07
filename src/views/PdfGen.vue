@@ -394,7 +394,9 @@
                         <div
                           class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                         >
-                          <div class="v-list-item__title">{{ item.value }}</div>
+                          <div class="v-list-item__title">
+                            {{ item | isSelectedBeforeLock }}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -446,7 +448,7 @@
                             class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                           >
                             <div class="v-list-item__title">
-                              {{ item.value }}
+                              {{ item | isSelectedBeforeLock }}
                             </div>
                           </div>
                         </div>
@@ -499,6 +501,7 @@
 </template>
 
 <script>
+import { filters } from "@/utils/utils";
 export default {
   components: {},
   data() {
@@ -514,6 +517,7 @@ export default {
   created() {
     this.fetchGarmentCards();
   },
+  filters,
   computed: {
     garmentName() {
       if (this.garment && Object.keys(this.garment).length) {

@@ -20,6 +20,21 @@ const isSelectedSS = function(v) {
   const { options, selected } = v;
   return options[selected].value;
 };
+const isSelectedMSPDF = function(v) {
+  const { options, value } = v;
+  const result = options
+    .filter((f, index) => value.includes(index))
+    .map(el => el.value);
+  if (result && result.length) {
+    return result.join(", ");
+  } else {
+    return "";
+  }
+};
+const isSelectedSSPDF = function(v) {
+  const { options, value } = v;
+  return options[value].value;
+};
 
 const inputTypeMap = {
   NUMERIC: "Numeric",
@@ -127,6 +142,28 @@ const filters = {
     } else if (value && value.inputType === "BOOLEAN") {
       return (returnVal = value.selected ? "yes" : "no");
     } else {
+      return returnVal;
+    }
+  },
+  isSelectedBeforeLock(value) {
+    const { inputType } = value || {};
+    let returnVal = "";
+    const resp = /^[0-9]+$/.test(value.value);
+    if (value && resp) {
+      switch (inputType) {
+        case "MULTI_SELECT":
+          returnVal = isSelectedMSPDF(value);
+          break;
+        case "SINGLE_SELECT":
+          returnVal = isSelectedSSPDF(value);
+          break;
+        default:
+          returnVal = value.value;
+          break;
+      }
+      return returnVal;
+    } else {
+      returnVal = value.value;
       return returnVal;
     }
   }

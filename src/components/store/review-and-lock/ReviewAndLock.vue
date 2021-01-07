@@ -152,6 +152,10 @@
                 <div
                   v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
+                  @click="expandImg(index)"
+                  :class="{
+                    expand: imgExpanded && activeImageIndex == index
+                  }"
                 >
                   <img
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
@@ -208,6 +212,10 @@
                   <div
                     class="photo-container elevation-3"
                     v-if="n.selectedItem"
+                    @click="expandImg(index)"
+                    :class="{
+                      expand: imgExpanded && activeImageIndex == index
+                    }"
                   >
                     <!-- @click="expandImg($event, index)" :class="{ expand: imgExpanded }" -->
                     <img
