@@ -20,7 +20,11 @@
             @change="garmentTypeId = []"
           ></v-autocomplete>
           <div class="text-right mb-6" style="position: relative;">
-            <a href="#">my manufacturer is not listed</a>
+            <a
+              href="https://support.mtmpro.com/add-a-manufacturer/"
+              target="_blank"
+              >my manufacturer is not listed</a
+            >
           </div>
           <div class="text-right">
             <v-btn
@@ -198,6 +202,7 @@ export default {
         vm.reset();
         vm.creating = false;
       }
+      this.formStep = 1;
     },
     alreadyExist(gt) {
       const vm = this;

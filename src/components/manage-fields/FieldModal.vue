@@ -275,7 +275,7 @@ export default {
           ele.value = option.value;
         }
       });
-      this.save();
+      // this.save();
     },
     removeOption(i) {
       this.field.options.splice(i, 1);

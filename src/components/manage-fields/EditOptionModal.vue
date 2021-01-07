@@ -6,7 +6,11 @@
         <v-form ref="form" autocomplete="off">
           <v-row>
             <v-col cols="12" class="py-0">
-              <v-text-field v-model="option.value" required></v-text-field>
+              <v-text-field
+                autofocus
+                v-model="option.value"
+                required
+              ></v-text-field>
             </v-col>
           </v-row>
         </v-form>
@@ -52,10 +56,15 @@ export default {
     saveOption() {
       if (this.option && this.option.value) {
         this.$emit("optionUpdated", this.option);
+        const obj = {
+          message: "Option updated",
+          color: "info"
+        };
+        this.$root.openSnackbar(obj);
         this.isOpen = false;
       } else {
         const obj = {
-          message: "Please provide the value",
+          message: "Please provide a value",
           color: "info"
         };
         this.$root.openSnackbar(obj);
