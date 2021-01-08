@@ -51,7 +51,9 @@
                 @click="forwardClick"
               >
                 {{
-                  currentStep === steps.length - 1 ? finalButtonText : "Next"
+                  currentStep === steps.length - 1
+                    ? finalButtonText
+                    : "Save and Continue"
                 }}
                 <v-icon
                   size="22"
@@ -82,7 +84,7 @@ export default {
       type: String
     },
     finalButtonText: {
-      default: "Save all",
+      default: "Save",
       type: String
     },
     steps: Array

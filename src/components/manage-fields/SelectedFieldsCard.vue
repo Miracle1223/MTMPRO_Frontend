@@ -28,7 +28,7 @@
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title
-                >Fabric Info (Image, Supplier, Fabric Number,
+                >Fabric Info (Fabric Image, Supplier, Collection, Fabric Number,
                 Length)</v-list-item-title
               >
             </v-list-item-content>
