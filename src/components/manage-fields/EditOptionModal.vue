@@ -1,19 +1,19 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="headline">Edit Option</v-card-title>
-      <v-card-text>
-        <v-form ref="form" autocomplete="off">
-          <v-row>
-            <v-col cols="12" class="py-0">
-              <v-text-field
-                autofocus
-                v-model="option.value"
-                required
-              ></v-text-field>
-            </v-col>
-          </v-row>
-        </v-form>
+      <v-card-title>Edit Option</v-card-title>
+      <v-card-text class="pt-0">
+        <v-row>
+          <v-col cols="12" class="py-0">
+            <v-text-field
+              @keyup.enter="saveOption()"
+              onfocus="this.value = this.value;"
+              autofocus
+              v-model="option.value"
+              required
+            ></v-text-field>
+          </v-col>
+        </v-row>
       </v-card-text>
       <ModalButtons @cancel="resetForm" @save="saveOption" :saveText="'Save'" />
     </v-card>
