@@ -3,6 +3,7 @@
     <v-card>
       <v-card-title>Edit Option</v-card-title>
       <v-card-text class="pt-0">
+        <!-- <v-form ref="form" autocomplete="off"> -->
         <v-row>
           <v-col cols="12" class="py-0">
             <v-text-field
@@ -14,6 +15,7 @@
             ></v-text-field>
           </v-col>
         </v-row>
+        <!-- </v-form> -->
       </v-card-text>
       <ModalButtons @cancel="resetForm" @save="saveOption" :saveText="'Save'" />
     </v-card>
