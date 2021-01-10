@@ -25,7 +25,7 @@
           {{ garment.form.garmentNumber }}
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn large text @click="print" class="mr-3" :loading="pdfloader">
+        <v-btn large text @click="print" class="mr-3">
           <v-icon class="mr-3">mdi-download</v-icon>Download PDF
         </v-btn>
         <v-btn
@@ -318,6 +318,7 @@
       </v-overlay> -->
       <!-- dialogue confirm lock -->
       <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment()" />
+      <DownloadModal ref="downloadModal" />
     </v-card>
   </v-dialog>
 </template>
@@ -326,6 +327,7 @@
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
+import DownloadModal from "@/components/store/DownloadModal";
 import { mapGetters } from "vuex";
 export default {
   name: "ReviewAndLock",
@@ -359,7 +361,8 @@ export default {
   components: {
     LockPromptModal,
     CustomListItem,
-    UserGeneratedFormFields
+    UserGeneratedFormFields,
+    DownloadModal
   },
   data() {
     return {
@@ -375,7 +378,6 @@ export default {
       fabricAndButton: {},
       showCLI: true,
       edit: true,
-      pdfloader: false,
       imgExpanded: false,
       activeImageIndex: null
     };
@@ -1103,7 +1105,8 @@ export default {
       }
     },
     async print() {
-      this.pdfloader = true;
+      // this.pdfloader = true; //button loader
+      this.$refs.downloadModal.open();
       let garmentId = null;
       if (
         this.viewReport &&
@@ -1136,7 +1139,7 @@ export default {
       const manufacturer = this.garment.form.manufacturer.name;
       let date = new Date().toISOString().substr(0, 10);
       const mmddyyyy = this.formatDate(date);
-      this.pdfloader = false;
+      // this.pdfloader = false;
       // const payload = {
       //   lastname: lastname,
       //   firstname: firstname,
@@ -1148,6 +1151,7 @@ export default {
       a.download = `${lastname}_${firstname}_${garment}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
       a.click();
       window.URL.revokeObjectURL(url);
+      this.$refs.downloadModal.close();
     },
     formatDate(date) {
       if (!date) return null;
