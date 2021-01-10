@@ -35,52 +35,17 @@
     </v-card>
   </v-dialog>
 </template>
-
-<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 <script lang="ts">
-import CustomListItem from "./review-and-lock/CustomListItem.vue";
 export default {
-  components: {
-    CustomListItem
-  },
   props: {
     activator: String
   },
   data() {
     return {
-      isOpen: false,
-      emptyItems: [],
-      items: [
-        { message: "Garment Details", done: false },
-        { message: "Measurements", done: false },
-        { message: "Photos", done: false }
-      ],
-      interval: null
+      isOpen: false
     };
   },
-  // mounted(){
-  //   window.setInterval(()=>{
-  //     this.items.done;
-  //   }, 4000);
-  // },
   methods: {
-    created() {
-      this.interval = setInterval(() => {
-        if (this.items.length) {
-          this.items.push(this.emptyItems.shift());
-        } else {
-          clearInterval(this.interval);
-        }
-      }, 1000);
-    },
-
-    // displayMessage(){
-    //   return this.message.values();
-    //   // const first = this.message.shift();
-    //   // this.message = this.message.concat(first);
-    //   // this.message = this.message.slice();
-
-    // },
     open() {
       this.isOpen = true;
     },
@@ -100,7 +65,6 @@ export default {
 #check3 {
   animation-delay: 9s;
 }
-
 .checkmark {
   opacity: 0;
   -webkit-animation: checkmark-anim 1s forwards; /* Safari 4+ */
@@ -108,7 +72,6 @@ export default {
   -o-animation: checkmark-anim 1s forwards; /* Opera 12+ */
   animation: checkmark-anim 1s forwards; /* IE 10+, Fx 29+ */
 }
-
 @-o-keyframes checkmark-anim {
   0% {
     opacity: 0;
