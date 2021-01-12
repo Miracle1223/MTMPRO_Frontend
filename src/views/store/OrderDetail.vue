@@ -263,7 +263,7 @@ export default {
     addToGarments(items) {
       this.loadCards = true;
       items.forEach(element => {
-        this.garmentCards.push(element);
+        this.garmentCards.unshift(element);
       });
       this.setAvailableMM();
       this.setGarForMeasurements();

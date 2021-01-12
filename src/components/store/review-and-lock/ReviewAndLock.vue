@@ -49,8 +49,8 @@
                 <span v-if="garment.form.garmentType">
                   {{ garment.form.garmentType.name }}
                 </span>
-                <span v-if="fields.compositeGarmentType">
-                  {{ fields.compositeGarmentType.name }}
+                <span v-if="garment.form.compositeGarmentType">
+                  {{ garment.form.compositeGarmentType.name }}
                 </span>
               </v-card-title>
               <v-card-subtitle
@@ -152,10 +152,6 @@
                 <div
                   v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
-                  @click="expandImg(index)"
-                  :class="{
-                    expand: imgExpanded && activeImageIndex == index
-                  }"
                 >
                   <img
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
@@ -217,7 +213,6 @@
                       expand: imgExpanded && activeImageIndex == index
                     }"
                   >
-                    <!-- @click="expandImg($event, index)" :class="{ expand: imgExpanded }" -->
                     <img
                       :class="{ rotate: fitImage }"
                       :src="imgSrc(n.selectedItem)"
