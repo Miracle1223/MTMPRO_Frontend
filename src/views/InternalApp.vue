@@ -234,6 +234,7 @@
               ></v-progress-circular>
             </v-overlay>
           </v-main>
+          <download-popup></download-popup>
         </template>
         <template v-else>
           <!-- Overlay fix -->
@@ -289,6 +290,7 @@ import Snackbar from "@/components/Snackbar.vue";
 import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
+import DownloadPopup from "@/components/DownloadPopup.vue";
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
@@ -421,7 +423,7 @@ export default Vue.extend({
       return "";
     }
   },
-  components: { Snackbar, Prompt }
+  components: { Snackbar, Prompt, DownloadPopup }
 });
 </script>
 

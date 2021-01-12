@@ -312,7 +312,7 @@
                   <img
                     width="100%"
                     height="350px"
-                    :src="imgSrc(n.value)"
+                    :src="n.value"
                     class="photo elevation-3"
                     style="object-fit: contain;"
                   />
@@ -486,7 +486,7 @@
                   <img
                     width="100%"
                     height="350px"
-                    :src="imgSrc(n.value)"
+                    :src="n.value"
                     class="photo elevation-3"
                     style="object-fit: contain;"
                   />
@@ -701,11 +701,6 @@ export default {
     }
   },
   methods: {
-    imgSrc(item) {
-      let img = null;
-      img = item ? item : img;
-      return img;
-    },
     async fetchGarmentCards() {
       const vm = this;
       vm.loading = true;
