@@ -1,82 +1,82 @@
 <template>
-  <fullscreen ref="fullscreen" @change="fullscreenChange" class="background">
-    <div>
-      <v-app id="screen">
-        <template v-if="!$auth.authLoading">
-          <v-navigation-drawer
-            v-model="drawer"
-            app
-            clipped
-            v-if="
-              $auth.isAuthenticated &&
-                ($auth.isGlobalAdmin ||
-                  ($auth.isStoreAdmin && $vuetify.breakpoint.width <= 800))
-            "
-          >
-            <v-list>
-              <v-list-item-group>
+  <!-- <fullscreen ref="fullscreen" @change="fullscreenChange" class="background"> -->
+  <div>
+    <v-app id="screen">
+      <template v-if="!$auth.authLoading">
+        <v-navigation-drawer
+          v-model="drawer"
+          app
+          clipped
+          v-if="
+            $auth.isAuthenticated &&
+              ($auth.isGlobalAdmin ||
+                ($auth.isStoreAdmin && $vuetify.breakpoint.width <= 800))
+          "
+        >
+          <v-list>
+            <v-list-item-group>
+              <template v-if="$auth.isGlobalAdmin">
+                <v-list-item :ripple="false" disabled>
+                  <v-list-item-content>
+                    <v-list-item-title class="text-uppercase"
+                      >Global
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-divider></v-divider>
+                <template v-for="link in globalLinks">
+                  <v-list-item
+                    :key="'global-' + link.title"
+                    :to="link.path"
+                    link
+                  >
+                    <v-list-item-icon>
+                      <v-icon>{{ link.icon }}</v-icon>
+                    </v-list-item-icon>
+
+                    <v-list-item-content>
+                      <v-list-item-title>{{ link.title }}</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </template>
+              </template>
+
+              <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
                 <template v-if="$auth.isGlobalAdmin">
-                  <v-list-item :ripple="false" disabled>
+                  <v-list-item
+                    :class="[
+                      { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
+                      {
+                        'navigation-drawer-store-menu-store-admin':
+                          $auth.isStoreAdmin
+                      }
+                    ]"
+                    :ripple="false"
+                    disabled
+                  >
                     <v-list-item-content>
                       <v-list-item-title class="text-uppercase"
-                        >Global
-                      </v-list-item-title>
+                        >Store</v-list-item-title
+                      >
                     </v-list-item-content>
                   </v-list-item>
                   <v-divider></v-divider>
-                  <template v-for="link in globalLinks">
-                    <v-list-item
-                      :key="'global-' + link.title"
-                      :to="link.path"
-                      link
-                    >
-                      <v-list-item-icon>
-                        <v-icon>{{ link.icon }}</v-icon>
-                      </v-list-item-icon>
-
-                      <v-list-item-content>
-                        <v-list-item-title>{{ link.title }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </template>
                 </template>
-
-                <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
-                  <template v-if="$auth.isGlobalAdmin">
-                    <v-list-item
-                      :class="[
-                        { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
-                        {
-                          'navigation-drawer-store-menu-store-admin':
-                            $auth.isStoreAdmin
-                        }
-                      ]"
-                      :ripple="false"
-                      disabled
-                    >
-                      <v-list-item-content>
-                        <v-list-item-title class="text-uppercase"
-                          >Store</v-list-item-title
-                        >
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-divider></v-divider>
-                  </template>
-                  <template v-for="link in storeLinks">
-                    <v-list-item
-                      :key="'store-' + link.title"
-                      :to="link.path"
-                      link
-                      :disabled="storeId === null"
-                      :class="[
-                        { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
-                        {
-                          'navigation-drawer-store-menu-store-admin':
-                            $auth.isStoreAdmin
-                        }
-                      ]"
-                    >
-                      <!--
+                <template v-for="link in storeLinks">
+                  <v-list-item
+                    :key="'store-' + link.title"
+                    :to="link.path"
+                    link
+                    :disabled="storeId === null"
+                    :class="[
+                      { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
+                      {
+                        'navigation-drawer-store-menu-store-admin':
+                          $auth.isStoreAdmin
+                      }
+                    ]"
+                  >
+                    <!--
                     <v-list-item-icon>
                       <v-icon :disabled="storeId === null">{{
                         link.icon
@@ -84,161 +84,137 @@
                     </v-list-item-icon>
   -->
 
-                      <v-list-item-content>
-                        <v-list-item-title>{{ link.title }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </template>
+                    <v-list-item-content>
+                      <v-list-item-title>{{ link.title }}</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
                 </template>
-              </v-list-item-group>
-            </v-list>
-          </v-navigation-drawer>
-          <!-- for store admin -->
+              </template>
+            </v-list-item-group>
+          </v-list>
+        </v-navigation-drawer>
+        <!-- for store admin -->
 
-          <!--Header Bar-->
-          <v-app-bar
-            app
-            color="secondary"
-            absolute
-            dark
-            clipped-left
-            class="mb-4"
+        <!--Header Bar-->
+        <v-app-bar
+          app
+          color="secondary"
+          absolute
+          dark
+          clipped-left
+          class="mb-4"
+        >
+          <v-btn
+            v-if="$route.path !== '/'"
+            @click.stop="drawer = !drawer"
+            icon
+            :class="[
+              'mr-2',
+              { 'app-bar-hamburger': $auth.isGlobalAdmin },
+              { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin }
+            ]"
           >
-            <v-btn
-              v-if="$route.path !== '/'"
-              @click.stop="drawer = !drawer"
-              icon
+            <v-icon>mdi-menu</v-icon>
+          </v-btn>
+
+          <!-- Store Name -->
+          <div class="store-name">
+            {{ storeName }}
+          </div>
+
+          <!--Store Menu-->
+          <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+            <v-toolbar-items
+              class="ml-9"
               :class="[
-                'mr-2',
-                { 'app-bar-hamburger': $auth.isGlobalAdmin },
-                { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin }
+                { 'app-bar-store-menu': $auth.isGlobalAdmin },
+                { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin }
               ]"
             >
-              <v-icon>mdi-menu</v-icon>
-            </v-btn>
-
-            <!-- Store Name -->
-            <div class="store-name">
-              {{ storeName }}
-            </div>
-
-            <!--Store Menu-->
-            <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
-              <v-toolbar-items
-                class="ml-9"
-                :class="[
-                  { 'app-bar-store-menu': $auth.isGlobalAdmin },
-                  { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin }
-                ]"
-              >
-                <template v-for="link in storeLinks">
-                  <v-btn
-                    text
-                    depressed
-                    class="primary-menu px-5"
-                    :key="'store-' + link.title"
-                    :to="link.path"
-                    :disabled="storeId === null"
-                  >
-                    <!--<v-icon :disabled="storeId === null">{{ link.icon }}</v-icon>-->
-                    {{ link.title }}
-                  </v-btn>
-                </template>
-              </v-toolbar-items>
-            </template>
-            <v-spacer></v-spacer>
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on, attrs }">
+              <template v-for="link in storeLinks">
                 <v-btn
-                  icon
-                  @click="toggle"
-                  class="mr-3 full-ico"
-                  v-bind="attrs"
-                  v-on="on"
+                  text
+                  depressed
+                  class="primary-menu px-5"
+                  :key="'store-' + link.title"
+                  :to="link.path"
+                  :disabled="storeId === null"
                 >
-                  <v-icon
-                    v-if="fullscreen === false"
-                    dark
-                    color="background"
-                    size="30"
-                    >mdi-fullscreen</v-icon
-                  >
-                  <v-icon v-else dark color="background" size="30"
-                    >mdi-fullscreen-exit</v-icon
-                  >
+                  <!--<v-icon :disabled="storeId === null">{{ link.icon }}</v-icon>-->
+                  {{ link.title }}
                 </v-btn>
               </template>
-              <span v-if="fullscreen === false">Fullscreen</span>
-              <span v-else>Exit Fullscreen</span>
-            </v-tooltip>
-            <v-menu
-              open-on-hover
-              left
-              bottom
-              offset-y
-              v-if="$auth.isAuthenticated"
-              transition="slide-y-transition"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-avatar size="48" v-bind="attrs" v-on="on"
-                  ><img :src="$auth.user.picture"
-                /></v-avatar>
-              </template>
+            </v-toolbar-items>
+          </template>
+          <v-spacer></v-spacer>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                icon
+                @click="toggleFullscreen"
+                class="mr-3 full-ico"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-icon
+                  v-if="fullscreen === false"
+                  dark
+                  color="background"
+                  size="30"
+                  >mdi-fullscreen</v-icon
+                >
+                <v-icon v-else dark color="background" size="30"
+                  >mdi-fullscreen-exit</v-icon
+                >
+              </v-btn>
+            </template>
+            <span v-if="fullscreen === false">Fullscreen</span>
+            <span v-else>Exit Fullscreen</span>
+          </v-tooltip>
+          <v-menu
+            open-on-hover
+            left
+            bottom
+            offset-y
+            v-if="$auth.isAuthenticated"
+            transition="slide-y-transition"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-avatar size="48" v-bind="attrs" v-on="on"
+                ><img :src="$auth.user.picture"
+              /></v-avatar>
+            </template>
 
-              <v-list>
-                <v-list-item to="/profile">
-                  <v-list-item-icon class="mr-3">
-                    <v-icon color="grey lighten-1">mdi-account-circle</v-icon>
-                  </v-list-item-icon>
-                  <v-list-item-title>My Profile</v-list-item-title>
-                </v-list-item>
+            <v-list>
+              <v-list-item to="/profile">
+                <v-list-item-icon class="mr-3">
+                  <v-icon color="grey lighten-1">mdi-account-circle</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>My Profile</v-list-item-title>
+              </v-list-item>
 
-                <v-list-item @click="openSupportSite">
-                  <v-list-item-icon class="mr-3">
-                    <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
-                  </v-list-item-icon>
-                  <v-list-item-title>Help and Support</v-list-item-title>
-                </v-list-item>
+              <v-list-item @click="openSupportSite">
+                <v-list-item-icon class="mr-3">
+                  <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Help and Support</v-list-item-title>
+              </v-list-item>
 
-                <v-list-item @click="logout">
-                  <v-list-item-icon class="mr-3">
-                    <v-icon color="grey lighten-1">mdi-logout</v-icon>
-                  </v-list-item-icon>
-                  <v-list-item-title>Logout</v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-menu>
-          </v-app-bar>
+              <v-list-item @click="logout">
+                <v-list-item-icon class="mr-3">
+                  <v-icon color="grey lighten-1">mdi-logout</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Logout</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </v-app-bar>
 
-          <!--Content-->
-          <v-main class="background mt-3 pb-5">
-            <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
-            <router-view v-show="!$store.getters.isLoading"></router-view>
-            <v-overlay
-              v-show="$store.getters.isLoading"
-              opacity="0"
-              z-index="0"
-            >
-              <div class="load-ico">
-                <v-img
-                  src="../assets/imgs/load_ico.png"
-                  max-height="25px"
-                  max-width="28px"
-                ></v-img>
-              </div>
-              <v-progress-circular
-                indeterminate
-                color="accent"
-                size="70"
-                width="2"
-              ></v-progress-circular>
-            </v-overlay>
-          </v-main>
-          <download-popup></download-popup>
-        </template>
-        <template v-else>
-          <!-- Overlay fix -->
-          <v-overlay>
+        <!--Content-->
+        <v-main class="background mt-3 pb-5">
+          <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
+          <router-view v-show="!$store.getters.isLoading"></router-view>
+          <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
             <div class="load-ico">
               <v-img
                 src="../assets/imgs/load_ico.png"
@@ -248,23 +224,43 @@
             </div>
             <v-progress-circular
               indeterminate
-              color="acccent"
+              color="accent"
               size="70"
               width="2"
             ></v-progress-circular>
           </v-overlay>
-        </template>
+        </v-main>
+        <download-popup></download-popup>
+      </template>
+      <template v-else>
+        <!-- Overlay fix -->
+        <v-overlay>
+          <div class="load-ico">
+            <v-img
+              src="../assets/imgs/load_ico.png"
+              max-height="25px"
+              max-width="28px"
+            ></v-img>
+          </div>
+          <v-progress-circular
+            indeterminate
+            color="acccent"
+            size="70"
+            width="2"
+          ></v-progress-circular>
+        </v-overlay>
+      </template>
 
-        <v-snackbar
-          v-model="snackbarVisible"
-          :timeout="timeout"
-          :color="snackbarColor"
-          transition="slide-y-reverse-transition"
-          dark
-          elevation="4"
-        >
-          {{ snackbarMessage }}
-          <!--
+      <v-snackbar
+        v-model="snackbarVisible"
+        :timeout="timeout"
+        :color="snackbarColor"
+        transition="slide-y-reverse-transition"
+        dark
+        elevation="4"
+      >
+        {{ snackbarMessage }}
+        <!--
         <v-btn
           v-if="snackbarCloseButton"
           color="white"
@@ -274,13 +270,13 @@
           Close
         </v-btn>
   -->
-        </v-snackbar>
-        <Snackbar transition="slide-y-reverse-transition"></Snackbar>
-        <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
-      </v-app>
-      <div id="printable"></div>
-    </div>
-  </fullscreen>
+      </v-snackbar>
+      <Snackbar transition="slide-y-reverse-transition"></Snackbar>
+      <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
+    </v-app>
+    <div id="printable"></div>
+  </div>
+  <!-- </fullscreen> -->
 </template>
 
 <script lang="ts">
@@ -413,6 +409,41 @@ export default Vue.extend({
     },
     fullscreenChange(fullscreen) {
       this.fullscreen = fullscreen;
+    },
+    toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        // document.documentElement.requestFullscreen();
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+          // @ts-ignore
+        } else if (document.documentElement.webkitRequestFullscreen) {
+          /* Safari */
+          // @ts-ignore
+          document.documentElement.webkitRequestFullscreen();
+          // @ts-ignore
+        } else if (document.documentElement.msRequestFullscreen) {
+          /* IE11 */
+          // @ts-ignore
+          document.documentElement.msRequestFullscreen();
+        }
+      } else {
+        // if (document.exitFullscreen) {
+        //   document.exitFullscreen();
+        // }
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+          // @ts-ignore
+        } else if (document.webkitExitFullscreen) {
+          /* Safari */
+          // @ts-ignore
+          document.webkitExitFullscreen();
+          // @ts-ignore
+        } else if (document.msExitFullscreen) {
+          /* IE11 */
+          // @ts-ignore
+          document.msExitFullscreen();
+        }
+      }
     }
   },
   computed: {

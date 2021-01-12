@@ -160,7 +160,9 @@
                   <img
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
                     class="photo"
-                    :class="{ rotate: fitImage }"
+                    :class="{
+                      rotate: fitImage(fabricAndButton.img[0].selectedItem)
+                    }"
                   />
                 </div>
               </v-card-text>
@@ -219,7 +221,7 @@
                   >
                     <!-- @click="expandImg($event, index)" :class="{ expand: imgExpanded }" -->
                     <img
-                      :class="{ rotate: fitImage }"
+                      :class="{ rotate: fitImage(n.selectedItem) }"
                       :src="imgSrc(n.selectedItem)"
                       class="photo"
                     />
@@ -303,7 +305,7 @@
                   >
                     <img
                       :src="imgSrc(n.selectedItem)"
-                      :class="{ rotate: fitImage }"
+                      :class="{ rotate: fitImage(n.selectedItem) }"
                       class="photo"
                     />
                   </div>
