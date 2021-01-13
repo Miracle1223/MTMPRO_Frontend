@@ -23,7 +23,7 @@
         v-show="!isPhotoTaken"
         ref="camera"
         class="video-canvas"
-        :width="450"
+        :width="$vssWidth <= 375 ? 350 : $vssWidth <= 425 ? 400 : 450"
         :height="337.5"
         :src="source"
         :playsinline="playsinline"
@@ -35,7 +35,7 @@
         id="photoTaken"
         ref="canvas"
         class="video-canvas"
-        :width="450"
+        :width="$vssWidth <= 375 ? 350 : $vssWidth <= 425 ? 400 : 450"
         :height="337.5"
       ></canvas>
     </div>
