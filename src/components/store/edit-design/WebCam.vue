@@ -23,7 +23,7 @@
         v-show="!isPhotoTaken"
         ref="camera"
         class="video-canvas"
-        :width="450"
+        :width="300"
         :height="337.5"
         :src="source"
         :playsinline="playsinline"
@@ -35,7 +35,7 @@
         id="photoTaken"
         ref="canvas"
         class="video-canvas"
-        :width="450"
+        :width="300"
         :height="337.5"
       ></canvas>
     </div>
@@ -137,7 +137,7 @@ export default {
       this.isPhotoTaken = !this.isPhotoTaken;
 
       const context = this.$refs.canvas.getContext("2d");
-      context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
+      context.drawImage(this.$refs.camera, 0, 0, 300, 337.5);
     },
     setupMedia() {
       if (navigator.mediaDevices === undefined) {
@@ -305,7 +305,7 @@ export default {
   box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
 
   .video-canvas {
-    // width: 100%;
+    width: 100%;
     height: 250px;
     margin-bottom: -6px;
   }
