@@ -152,10 +152,6 @@
                 <div
                   v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
-                  @click="expandImg(index)"
-                  :class="{
-                    expand: imgExpanded && activeImageIndex == index
-                  }"
                 >
                   <img
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
@@ -216,7 +212,7 @@
                     v-if="n.selectedItem"
                     @click="expandImg(index)"
                     :class="{
-                      expand: imgExpanded && activeImageIndex == index
+                      expand: activeImageIndex.includes(index)
                     }"
                   >
                     <!-- @click="expandImg($event, index)" :class="{ expand: imgExpanded }" -->
@@ -299,7 +295,7 @@
                     v-if="n.selectedItem"
                     @click="expandImg(index)"
                     :class="{
-                      expand: imgExpanded && activeImageIndex == index
+                      expand: activeImageIndex.includes(index)
                     }"
                     class="photo-container elevation-3"
                   >
@@ -380,8 +376,8 @@ export default {
       fabricAndButton: {},
       showCLI: true,
       edit: true,
-      imgExpanded: false,
-      activeImageIndex: null
+      // imgExpanded: false,
+      activeImageIndex: []
     };
   },
   computed: {
@@ -393,14 +389,12 @@ export default {
   methods: {
     // //Expand Image
     expandImg(index) {
-      if (this.imgExpanded && this.activeImageIndex == index) {
-        this.imgExpanded = !this.imgExpanded;
-        this.activeImageIndex = null;
-      } else if (this.imgExpanded && this.activeImageIndex !== index) {
-        this.activeImageIndex = index;
+      if (this.activeImageIndex.includes(index)) {
+        this.activeImageIndex = this.activeImageIndex.filter(
+          el => el !== index
+        );
       } else {
-        this.imgExpanded = !this.imgExpanded;
-        this.activeImageIndex = index;
+        this.activeImageIndex.push(index);
       }
     },
     //Auto-rotate Image

@@ -305,7 +305,7 @@ export default {
   box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
 
   .video-canvas {
-    width: 100%;
+    // width: 100%;
     height: 250px;
     margin-bottom: -6px;
   }
