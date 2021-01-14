@@ -112,15 +112,15 @@ filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endCo
 	margin-bottom: 0px;
 } 
 
-@media print {
-	.v-list-item {
-    min-height: 28px !important;
-	}
-	.v-list-item__action, .v-list-item__content {
-	padding: 5px 0 !important;
-} 
-	.v-list-item__action {
-	margin-top: 0px !important;
-	margin-bottom: 0px;
-}
-}
+// @media print {
+// 	.v-list-item {
+//     min-height: 28px !important;
+// 	}
+// 	.v-list-item__action, .v-list-item__content {
+// 	padding: 5px 0 !important;
+// } 
+// 	.v-list-item__action {
+// 	margin-top: 0px !important;
+// 	margin-bottom: 0px;
+// }
+// }

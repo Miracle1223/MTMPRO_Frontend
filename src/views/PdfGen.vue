@@ -231,7 +231,7 @@
       </div>
 
       <!-- DESIGN PHOTOS -->
-      <div v-if="backBookendDesign.length">
+      <div v-if="!loading && backBookendDesign.length">
         <!-- PAGE BREAK -->
         <div style="break-before: page;"></div>
 
@@ -394,7 +394,7 @@
       </div>
 
       <!-- MEASUREMENT PHOTOS -->
-      <div v-if="bookend_measurement_bottom.length">
+      <div v-if="!loading && bookend_measurement_bottom.length">
         <!-- PAGE BREAK -->
         <div style="page-break-before:always"></div>
 
