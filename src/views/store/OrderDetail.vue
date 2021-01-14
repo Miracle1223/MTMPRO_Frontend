@@ -7,9 +7,10 @@
             <v-card-title class="pa-0 headline">Order</v-card-title>
             <div class="mb-8" v-if="customer && customer.id">
               <!--Customer Back Button-->
-              <a :href="'../customers/' + customer.id + '?tab=orders'">{{
-                customer | name
-              }}</a>
+              <router-link
+                :to="'../customers/' + customer.id + '?tab=orders'"
+                >{{ customer | name }}</router-link
+              >
             </div>
 
             <v-avatar
