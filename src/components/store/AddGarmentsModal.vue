@@ -62,8 +62,9 @@
           Garment Form Required
         </v-card-title>
         <v-card-text class="pt-0 pb-8">
-          You must first <a href="../manage-forms">add a garment form</a> before
-          adding garments to this order.
+          You must first
+          <router-link to="../manage-forms">add a garment form</router-link>
+          before adding garments to this order.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -74,7 +75,7 @@
             large
             depressed
             color="primary"
-            :href="'../manage-forms'"
+            to="../manage-forms"
             class="px-12"
           >
             Add A Form

@@ -1,22 +1,24 @@
 <template>
   <v-container>
     <v-card outlined flat>
-      <v-row class="align-center px-5">
-        <v-col class="col-12 col-sm-4 col-md-4 mobile-pad-col mr-auto pl-0">
-          <v-card-title class="headline">Orders</v-card-title>
-        </v-col>
-        <v-col class="col-12 col-sm-6 col-md-3 mobile-pad-col">
-          <v-text-field
-            placeholder="Search Orders"
-            v-model="search"
-            outlined
-            hide-details
-            prepend-inner-icon="mdi-magnify"
-            dense
-          ></v-text-field>
-        </v-col>
-      </v-row>
-      <v-card-text class="pt-0">
+      <v-card-title class="headline">
+        <v-row no-gutters class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
+            Orders
+          </v-col>
+          <v-col class="col-12 col-sm-6 col-md-3">
+            <v-text-field
+              placeholder="Search Orders"
+              v-model="search"
+              outlined
+              hide-details
+              prepend-inner-icon="mdi-magnify"
+              dense
+            ></v-text-field>
+          </v-col>
+        </v-row>
+      </v-card-title>
+      <v-card-text>
         <v-data-table
           :headers="headers"
           :items="items"

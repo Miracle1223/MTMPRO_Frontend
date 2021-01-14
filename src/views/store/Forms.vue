@@ -1,38 +1,40 @@
 <template>
   <v-container>
     <v-card outlined flat>
-      <v-row class="align-center px-5">
-        <v-col class="col-12 col-sm-4 col-md-4 mobile-pad-col mr-auto pl-0">
-          <v-card-title class="headline">Manage Forms</v-card-title>
-        </v-col>
-        <v-col col="12" sm="4" md="3" class="mobile-pad-col">
-          <v-text-field
-            placeholder="Search Garment Forms"
-            v-model="search"
-            outlined
-            hide-details
-            prepend-inner-icon="mdi-magnify"
-            dense
-          ></v-text-field>
-        </v-col>
-        <v-col
-          class="text-right col-12 col-sm-4 col-md-2"
-          style="min-width: fit-content;"
-        >
-          <v-btn
-            color="primary"
-            depressed
-            large
-            id="new-form"
-            @click="$refs.createModal.open()"
-            class="btn-xs-100"
+      <v-card-title class="headline">
+        <v-row no-gutters class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
+            Manage Forms
+          </v-col>
+          <v-col col="12" sm="4" md="3">
+            <v-text-field
+              placeholder="Search Garment Forms"
+              v-model="search"
+              outlined
+              hide-details
+              prepend-inner-icon="mdi-magnify"
+              dense
+            ></v-text-field>
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-4 col-md-2"
+            style="min-width: fit-content;"
           >
-            <v-icon size="22" dark class="mr-2">mdi-file-plus</v-icon>Add New
-            Forms
-          </v-btn>
-        </v-col>
-      </v-row>
-      <v-card-text class="pt-0">
+            <v-btn
+              color="primary"
+              depressed
+              large
+              id="new-form"
+              @click="$refs.createModal.open()"
+              class="btn-xs-100"
+            >
+              <v-icon size="22" dark class="mr-2">mdi-file-plus</v-icon>Add New
+              Forms
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
+      <v-card-text>
         <v-data-table
           class="action-icon"
           :headers="headers"

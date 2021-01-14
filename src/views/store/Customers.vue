@@ -1,39 +1,44 @@
+Mobile margin and click on customer name (breaks fullscreen and mobile
+notworking)
 <template>
   <v-container>
     <v-card outlined flat>
-      <v-row class="align-center px-5">
-        <v-col class="col-12 col-sm-4 col-md-4 mobile-pad-col mr-auto pl-0">
-          <v-card-title class="headline">Customers</v-card-title>
-        </v-col>
-        <v-col class="col-12 col-sm-4 col-md-3 mobile-pad-col">
-          <v-text-field
-            placeholder="Search Customers"
-            v-model="search"
-            outlined
-            hide-details
-            prepend-inner-icon="mdi-magnify"
-            dense
-            autofocus
-          ></v-text-field>
-        </v-col>
-        <v-col
-          class="text-right col-12 col-sm-4 col-md-2"
-          style="min-width: fit-content;"
-        >
-          <v-btn
-            color="primary"
-            depressed
-            large
-            @click="$refs.customerModal.open()"
-            class="btn-xs-100"
+      <v-card-title class="headline">
+        <v-row no-gutters>
+          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
+            Customers
+          </v-col>
+          <v-col class="col-12 col-sm-4 col-md-3">
+            <v-text-field
+              placeholder="Search Customers"
+              v-model="search"
+              outlined
+              hide-details
+              prepend-inner-icon="mdi-magnify"
+              dense
+              autofocus
+            ></v-text-field>
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-4 col-md-2"
+            style="min-width: fit-content;"
           >
-            <v-icon dark class="mr-3">mdi-account-plus</v-icon>Add Customer
-          </v-btn>
-        </v-col>
-      </v-row>
+            <v-btn
+              color="primary"
+              depressed
+              large
+              @click="$refs.customerModal.open()"
+              class="btn-xs-100"
+            >
+              <v-icon dark class="mr-3">mdi-account-plus</v-icon>Add Customer
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
+
       <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
       <!-- @customerSaved="updateCustomer" -->
-      <v-card-text class="pt-0">
+      <v-card-text>
         <v-data-table
           class="action-icon"
           :headers="headers"
@@ -45,9 +50,9 @@
         >
           <!-- :search="search" -->
           <template v-slot:item.userName="{ item }">
-            <a :href="'/customers/' + item.id + '?tab=details'">
+            <router-link :to="'/customers/' + item.id + '?tab=details'">
               {{ item | name }}
-            </a>
+            </router-link>
           </template>
           <template v-slot:item.userEmail="{ item }">
             <a :href="'mailto:' + item.email">
