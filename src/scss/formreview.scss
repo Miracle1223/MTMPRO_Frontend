@@ -1,3 +1,53 @@
+.v-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+  }
+  .photo-container {
+	border-radius: 5px;
+	// -webkit-print-color-adjust: exact !important;
+	color-adjust: exact !important;
+	height: 350px;
+	overflow: hidden;
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	flex-direction: column;
+	align-items: center;
+  }
+  .photo:not(.rotate) {
+	max-width: 540px;
+  }
+  .photo.rotate {
+	max-height: 540px;
+	-webkit-transform: rotate(-90deg);
+	-moz-transform: rotate(-90deg);
+	-ms-transform: rotate(-90deg);
+	-o-transform: rotate(-90deg);
+	transform: rotate(-90deg);
+  }
+  .expand {
+	height: 720px;
+	img:not(.rotate) {
+	  height: 540px;
+	  max-width: none;
+	  -webkit-transform: rotate(90deg);
+	  -moz-transform: rotate(90deg);
+	  -ms-transform: rotate(90deg);
+	  -o-transform: rotate(90deg);
+	  transform: rotate(90deg);
+	}
+	img.rotate {
+	  width: 540px !important;
+	  max-height: none !important;
+	  -webkit-transform: rotate(0deg);
+	  -moz-transform: rotate(0deg);
+	  -ms-transform: rotate(0deg);
+	  -o-transform: rotate(0deg);
+	  transform: rotate(0deg);
+	}
+  }
+
 .v-list-item__action::v-deep {display:none;}
 .form-heading {
 	font-size: 1.8rem;
@@ -16,7 +66,6 @@
 	
 	padding-bottom: 10px !important;
 }
-
 .highlighter {
 	// background: rgba(255,233,233,1);
 background: -moz-linear-gradient(90deg, rgba(255,233,233,1) 0%, rgba(255,255,255,1) 50%);

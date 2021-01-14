@@ -38,8 +38,8 @@
         </v-btn>
       </v-toolbar>
 
-      <!-- PRINT CONTAINER -->
-      <v-container ref="capture" id="printMe">
+      <!--CONTAINER -->
+      <v-container>
         <!-- ORDER INFO CARD -->
         <v-card outlined class="pa-3">
           <v-row no-gutters>
@@ -71,11 +71,7 @@
                           >Store</v-list-item-title
                         >
                       </v-list-item-content>
-                      <v-list-item-content
-                        @click="copy(this)"
-                        style="cursor: pointer;"
-                        class="form-name"
-                      >
+                      <v-list-item-content class="form-name">
                         <v-list-item-title class="field-value">
                           {{ storeName }}
                         </v-list-item-title>
@@ -174,7 +170,6 @@
               :garmentType="garment.form.garmentType.name"
               @update="shakeCLI"
               :edit="edit"
-              id="testMe"
             />
           </template>
 
@@ -1157,68 +1152,3 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formreview.scss"></style>
-<style lang="scss" scoped>
-.v-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.photo-container {
-  border-radius: 5px;
-  -webkit-print-color-adjust: exact !important;
-  color-adjust: exact !important;
-  height: 350px;
-  overflow: hidden;
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  align-items: center;
-}
-.photo:not(.rotate) {
-  max-width: 540px;
-}
-.photo.rotate {
-  max-height: 540px;
-  -webkit-transform: rotate(-90deg);
-  -moz-transform: rotate(-90deg);
-  -ms-transform: rotate(-90deg);
-  -o-transform: rotate(-90deg);
-  transform: rotate(-90deg);
-}
-.expand {
-  height: 720px;
-  img:not(.rotate) {
-    height: 540px;
-    max-width: none;
-    -webkit-transform: rotate(90deg);
-    -moz-transform: rotate(90deg);
-    -ms-transform: rotate(90deg);
-    -o-transform: rotate(90deg);
-    transform: rotate(90deg);
-  }
-  img.rotate {
-    width: 540px !important;
-    max-height: none !important;
-    -webkit-transform: rotate(0deg);
-    -moz-transform: rotate(0deg);
-    -ms-transform: rotate(0deg);
-    -o-transform: rotate(0deg);
-    transform: rotate(0deg);
-  }
-}
-
-@media print {
-  .v-dialog__content::v-deep .v-dialog {
-    overflow-y: visible !important;
-  }
-  .v-toolbar {
-    display: none;
-  }
-  #printMe {
-    background: #fff !important;
-    zoom: 75%;
-    width: 100%;
-  }
-}
-</style>

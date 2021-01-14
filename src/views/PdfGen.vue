@@ -1,506 +1,426 @@
 <template>
-  <div class="phil">
-    <!-- RAHUL TODO: RENDER THE GARMENT IN DESIRED PDF FORMAT -->
-    <div class="container" id="printMe">
-      TEST TEST TEST
-      <div class="px-3 mb-3 v-card v-sheet v-sheet--outlined theme--light">
-        <div class="row">
-          <div class="col">
-            <div class="v-card__title text-h4 pl-7">
-              <span> {{ garmentName }} </span
-              ><!---->
-            </div>
-            <div
-              class="v-card__subtitle mt-n2 pl-7 text-h5 grey--text font-weight-regular"
-            >
-              <span v-if="!loading">
-                {{ garment.form.manufacturer.name }}
-              </span>
-            </div>
-          </div>
-          <div class="col">
-            <div role="list" class="v-list v-sheet theme--light">
-              <div
-                tabindex="-1"
-                role="listitem"
-                class="mx-4 px-3 d-block v-list-item theme--light"
-              >
+  <!--CONTAINER -->
+  <v-container>
+    <!-- ORDER INFO CARD -->
+    <v-card outlined class="pa-3">
+      <v-row no-gutters>
+        <!-- GARMENT TITLE -->
+        <v-col class="col-12 col-md-6 col-sm-6 py-0">
+          <v-card-title class="form-heading">
+            <span> {{ garmentName }} </span>
+          </v-card-title>
+          <v-card-subtitle class="mt-n2 text-h5 grey--text font-weight-regular">
+            <span v-if="!loading">
+              {{ garment.form.manufacturer.name }}
+            </span>
+          </v-card-subtitle>
+        </v-col>
+        <!-- ORDER INFO -->
+        <v-col class="col-12 col-md-6 col-sm-6 py-0">
+          <v-card-text>
+            <v-list>
+              <!-- Hardcode List Items -->
+              <v-list-item class="d-block">
                 <div class="d-flex">
-                  <div
-                    class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                  >
-                    <div class="v-list-item__title">Store</div>
-                  </div>
-                  <div
-                    class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                  >
-                    <div class="v-list-item__title">
+                  <v-list-item-content>
+                    <v-list-item-title class="field-name"
+                      >Store</v-list-item-title
+                    >
+                  </v-list-item-content>
+                  <v-list-item-content class="form-name">
+                    <v-list-item-title class="field-value">
                       <span v-if="!loading"> {{ store.name }} </span>
-                    </div>
-                  </div>
-                  <div class="v-list-item__action"></div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action></v-list-item-action>
                 </div>
-              </div>
-              <div
-                tabindex="-1"
-                role="listitem"
-                class="mx-4 px-3 d-block v-list-item theme--light"
-              >
+              </v-list-item>
+              <v-list-item class="d-block">
                 <div class="d-flex">
-                  <div
-                    class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                  >
-                    <div class="v-list-item__title">Sales Rep</div>
-                  </div>
-                  <div
-                    class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                  >
-                    <div class="v-list-item__title">
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>Sales Rep</v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
                       <span v-if="!loading">
                         {{ garment.order.storeUserFirstName }}
                         {{ garment.order.storeUserLastName }}
                       </span>
-                    </div>
-                  </div>
-                  <div class="v-list-item__action"></div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action></v-list-item-action>
                 </div>
-              </div>
-              <div
-                tabindex="-1"
-                role="listitem"
-                class="mx-4 px-3 d-block v-list-item theme--light"
-              >
+              </v-list-item>
+              <v-list-item class="d-block">
                 <div class="d-flex">
-                  <div
-                    class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                  >
-                    <div class="v-list-item__title">Customer</div>
-                  </div>
-                  <div
-                    class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                  >
-                    <div class="v-list-item__title">
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>Customer</v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-content class="form-value">
+                    <v-list-item-title>
                       <span v-if="!loading">
                         {{ customer.firstName }} {{ customer.lastName }}
                       </span>
-                    </div>
-                  </div>
-                  <div class="v-list-item__action"></div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action></v-list-item-action>
                 </div>
-              </div>
-              <div>
-                <div class="row">
-                  <div class="py-0 col">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                      v-for="(bdt, index) in bookend_design_top"
-                      :key="index"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">{{ bdt.name }}</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> {{ bdt.value }} </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              </v-list-item>
+
+              <!-- Dynamic List Items -->
+              <v-list-item
+                class="d-block"
+                v-for="(bdt, index) in bookend_design_top"
+                :key="index"
+              >
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>
+                      {{ bdt.name }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <!--Field Value-->
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      {{ bdt.value }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action> </v-list-item-action>
                 </div>
-                <div class="row justify-center">
-                  <div role="dialog" class="v-dialog__container"><!----></div>
-                  <div class="v-overlay theme--dark" style="z-index: 5;">
-                    <div
-                      class="v-overlay__scrim"
-                      style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-                    ></div>
-                  </div>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-col>
+      </v-row>
+    </v-card>
+
+    <!-- GARMENT DETAILS CARD -->
+    <v-card outlined class="mt-3 pa-4">
+      <v-row no-gutters>
+        <v-col class="col-12 col-md-6 col-sm-6">
+          <v-card-title class="form-heading">Details</v-card-title>
+
+          <!-- FABRIC INFO -->
+          <v-card-title class="form-subheading">
+            Fabric Info
+          </v-card-title>
+          <v-card-text>
+            <v-list class="w-100">
+              <v-list-item
+                class="d-block"
+                v-for="(f, index) in bookend_design_top_garment_details"
+                :key="index"
+              >
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>
+                      {{ f.name }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+
+                  <!--Field Value-->
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      {{ f.value }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+
+                  <v-list-item-action v-if="edit" @click="editItem(item)">
+                    <v-icon class="edit">mdi-pencil</v-icon>
+                  </v-list-item-action>
+                  <!-- <v-list-item-action v-else></v-list-item-action> -->
                 </div>
-              </div>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-col>
+
+        <!-- FABRIC PHOTO -->
+        <v-col class="col-12 col-md-6 col-sm-6">
+          <v-card-text>
+            <div v-if="fabricImage" class="photo-container elevation-3">
+              <img :src="fabricImage" class="photo" />
+              <!-- :src="imgSrc(fabricImage)" -->
             </div>
-          </div>
+          </v-card-text>
+        </v-col>
+      </v-row>
+
+      <!-- GARMENT DETAILS FIELDS -->
+
+      <!-- Single Garment -->
+      <div v-if="!loading && garment.form.garmentType">
+        <v-card-title class="form-subheading">
+          {{ garmentName }}
+        </v-card-title>
+        <v-list>
+          <v-row no-gutters>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(cf, key) in designColumns"
+              :key="key"
+            >
+              <v-card-text>
+                <div v-for="(item, index) in cf" :key="index">
+                  <v-list-item class="d-block">
+                    <!--Fields-->
+                    <div class="d-flex">
+                      <!--Field Name-->
+                      <v-list-item-content class="field-name">
+                        <v-list-item-title>{{ item.name }}</v-list-item-title>
+                      </v-list-item-content>
+
+                      <!--Field Value-->
+                      <v-list-item-content class="field-value">
+                        <v-list-item-title v-html="item.value">
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <v-list-item-action> </v-list-item-action>
+                    </div>
+                  </v-list-item>
+                </div>
+              </v-card-text>
+            </v-col>
+          </v-row>
+        </v-list>
+      </div>
+
+      <!-- Composite Garment -->
+      <div v-if="!loading && garment.form.compositeGarmentType">
+        <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
+          <v-card-title class="form-subheading">
+            {{ garmentType.gType }}
+          </v-card-title>
+          <v-list>
+            <v-row no-gutters>
+              <v-col
+                class="col-12 col-md-6 col-sm-6"
+                v-for="(cf, key) in garmentType.childField"
+                :key="key"
+              >
+                <v-card-text>
+                  <div v-for="(item, index) in cf" :key="index">
+                    <v-list-item class="d-block">
+                      <!--Fields-->
+                      <div class="d-flex">
+                        <!--Field Name-->
+                        <v-list-item-content class="field-name">
+                          <v-list-item-title>
+                            {{ item.name }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <!--Field Value-->
+                        <v-list-item-content class="field-value">
+                          <v-list-item-title v-html="item.value">
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-action> </v-list-item-action>
+                      </div>
+                    </v-list-item>
+                  </div>
+                </v-card-text>
+              </v-col>
+            </v-row>
+          </v-list>
         </div>
       </div>
-      <div class="px-3 py-5 mb-3 v-card v-sheet v-sheet--outlined theme--light">
-        <div class="v-card__title text-h5 pl-7">Garment Details</div>
-        <div class="row">
-          <div class="col-6 col">
-            <div class="pl-7 form-subheading">Fabric Info</div>
-            <div role="list" class="v-list v-sheet theme--light">
-              <div>
-                <div class="row">
-                  <div class="py-0 col">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                      v-for="(f, index) in bookend_design_top_garment_details"
-                      :key="index"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">{{ f.name }}</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span> {{ f.value }} </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row justify-center">
-                  <div role="dialog" class="v-dialog__container"><!----></div>
-                  <div class="v-overlay theme--dark" style="z-index: 5;">
-                    <div
-                      class="v-overlay__scrim"
-                      style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="pr-7 col-6 col">
-            <div
-              width="100%"
-              class="photo elevation-3"
-              :style="{ backgroundImage: `url(${fabricImage})` }"
-              style="height: 290px; background-size: cover; background-position: center center;"
-            ></div>
-          </div>
-        </div>
-        <div class="row px-3" v-if="!loading && garment.form.garmentType">
-          <div class="row d-block" id="testMe">
-            <div class="col">
-              <div class="pl-7 form-subheading">{{ garmentName }}</div>
-              <div role="list" class="v-list v-sheet theme--light">
-                <div class="container d-flex">
-                  <div
-                    class="col pl-0"
-                    v-for="(cf, key) in designColumns"
-                    :key="key"
-                  >
-                    <div class="py-0" v-for="(item, index) in cf" :key="index">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">
-                              {{ item.name }}
-                            </div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div
-                              class="v-list-item__title"
-                              v-html="item.value"
-                            ></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="row justify-center">
-              <div role="dialog" class="v-dialog__container"><!----></div>
-              <div class="v-overlay theme--dark" style="z-index: 5;">
-                <div
-                  class="v-overlay__scrim"
-                  style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-                ></div>
-              </div>
-            </div>
-          </div>
-          <!---->
-        </div>
-        <div class="mt-2" v-if="!loading && garment.form.compositeGarmentType">
-          <div
-            class="row px-3"
-            v-for="(garmentType, i) in designColumnsComposite"
-            :key="i"
-          >
-            <div class="row d-block" id="testMe">
-              <div class="col">
-                <div class="pl-7 form-subheading">{{ garmentType.gType }}</div>
-                <div role="list" class="v-list v-sheet theme--light">
-                  <div class="container d-flex">
-                    <div
-                      class="col pl-0"
-                      v-for="(cf, key) in garmentType.childField"
-                      :key="key"
-                    >
-                      <div
-                        class="py-0"
-                        v-for="(item, index) in cf"
-                        :key="index"
-                      >
-                        <div
-                          tabindex="-1"
-                          role="listitem"
-                          class="d-block px-3 v-list-item theme--light"
-                        >
-                          <div class="d-flex">
-                            <div
-                              class="v-list-item__content text-h6 grey--text text--darken-3"
-                            >
-                              <div class="v-list-item__title">
-                                {{ item.name }}
-                              </div>
-                            </div>
-                            <div
-                              class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                            >
-                              <div
-                                class="v-list-item__title"
-                                v-html="item.value"
-                              ></div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="row justify-center">
-                <div role="dialog" class="v-dialog__container"><!----></div>
-                <div class="v-overlay theme--dark" style="z-index: 5;">
-                  <div
-                    class="v-overlay__scrim"
-                    style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-                  ></div>
-                </div>
-              </div>
-            </div>
-            <!---->
-          </div>
-        </div>
-      </div>
-      <div style="break-before: page;"></div>
-      <div class="px-3 py-5 mb-8 v-card v-sheet v-sheet--outlined theme--light">
-        <div class="row">
-          <div class="px-5 col">
-            <div class="pl-4 pt-2 text-h5">Garment Photos</div>
-            <div role="list" class="v-list v-sheet theme--light">
-              <div class="row no-gutters">
-                <div
-                  class="px-2 col col-6"
-                  v-for="(n, index) in backBookendDesign"
-                  :key="index"
-                >
-                  <img
-                    width="100%"
-                    height="350px"
-                    :src="n.value"
-                    :class="{ rotate: fitImage(n.value) }"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style="break-before: page;"></div>
-      <div class="px-3 py-5 mb-8 v-card v-sheet v-sheet--outlined theme--light">
-        <div class="v-card__title text-h5 pl-7">Measurements</div>
-        <div class="row">
-          <div class="col col-6">
-            <div class="pl-7 form-subheading">Customer Info</div>
-            <div role="list" class="v-list v-sheet theme--light">
-              <div class="">
-                <div class="row">
-                  <div class="py-0 col">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 mx-4 v-list-item theme--light"
-                      v-for="(i, index) in bookend_measurement_top"
-                      :key="index"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-capitalize text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">{{ i.name }}</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            <span>{{ i.value }}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row justify-center">
-                  <div role="dialog" class="v-dialog__container"><!----></div>
-                  <div class="v-overlay theme--dark" style="z-index: 5;">
-                    <div
-                      class="v-overlay__scrim"
-                      style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="row d-block" v-if="!loading && garment.form.garmentType">
-          <div class="col">
-            <div class="pl-7 form-subheading">{{ garmentName }}</div>
-            <div role="list" class="v-list v-sheet theme--light">
-              <div class="container d-flex">
-                <div
-                  class="col pl-0"
-                  v-for="(cf, key) in measurementColumns"
-                  :key="key"
-                >
-                  <div class="py-0" v-for="(item, index) in cf" :key="index">
-                    <div
-                      tabindex="-1"
-                      role="listitem"
-                      class="d-block px-3 v-list-item theme--light"
-                    >
-                      <div class="d-flex">
-                        <div
-                          class="v-list-item__content text-h6 grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">{{ item.name }}</div>
-                        </div>
-                        <div
-                          class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                        >
-                          <div class="v-list-item__title">
-                            {{ item | isSelectedBeforeLock }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row justify-center">
-            <div role="dialog" class="v-dialog__container"><!----></div>
-            <div class="v-overlay theme--dark" style="z-index: 5;">
+
+      <!-- DESIGN PHOTOS -->
+      <div v-if="backBookendDesign.length">
+        <!-- PAGE BREAK -->
+        <div style="break-before: page;"></div>
+
+        <v-card-title class="form-subheading">
+          Photos
+        </v-card-title>
+        <v-card-text>
+          <v-row>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(n, index) in backBookendDesign"
+              :key="index"
+            >
               <div
-                class="v-overlay__scrim"
-                style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-              ></div>
-            </div>
-          </div>
-        </div>
-        <div class="mt-2" v-if="!loading && garment.form.compositeGarmentType">
-          <div
-            class="row d-block"
-            v-for="(garmentType, i) in measurementColumnsComposite"
-            :key="i"
-          >
-            <div class="col">
-              <div class="pl-7 form-subheading">{{ garmentType.gType }}</div>
-              <div role="list" class="v-list v-sheet theme--light">
-                <div class="container d-flex">
-                  <div
-                    class="col pl-0"
-                    v-for="(cf, key) in garmentType.childField"
-                    :key="key"
-                  >
-                    <div class="py-0" v-for="(item, index) in cf" :key="index">
-                      <div
-                        tabindex="-1"
-                        role="listitem"
-                        class="d-block px-3 v-list-item theme--light"
-                      >
-                        <div class="d-flex">
-                          <div
-                            class="v-list-item__content text-h6 grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title">
-                              {{ item.name }}
-                            </div>
-                          </div>
-                          <div
-                            class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
-                          >
-                            <div class="v-list-item__title" v-html="item.value">
-                              {{ item | isSelectedBeforeLock }}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                class="photo-container elevation-3"
+                v-if="n.selectedItem"
+                :class="{
+                  expand: activeImageIndex.includes(index)
+                }"
+              >
+                <img
+                  :src="n.value"
+                  :class="{ rotate: fitImage(n.value) }"
+                  class="photo"
+                />
+              </div>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </div>
+    </v-card>
+
+    <!-- PAGEBREAK -->
+    <div style="page-break-after:always"></div>
+
+    <!--MEASUREMENTS-->
+    <v-card outlined class="mt-3 mb-8 pa-3">
+      <v-card-title class="form-heading">Measurements</v-card-title>
+      <v-card-title class="form-subheading">Basic Info</v-card-title>
+      <v-row no-gutters>
+        <v-col cols="col-12 col-md-6 col-sm-6">
+          <v-card-text>
+            <v-list class="w-100">
+              <!--Highlight Red-->
+              <v-list-item
+                class="d-block"
+                v-for="(i, index) in bookend_measurement_top"
+                :key="index"
+              >
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>{{ i.name }}</v-list-item-title>
+                  </v-list-item-content>
+
+                  <!--Field Value-->
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      {{ i.value }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+
+                  <v-list-item-action> </v-list-item-action>
+                </div>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-col>
+      </v-row>
+
+      <!-- MEASUREMENT FIELDS -->
+
+      <!-- Single Garment -->
+      <div v-if="!loading && garment.form.garmentType">
+        <v-card-title class="form-subheading">
+          {{ garmentName }}
+        </v-card-title>
+        <v-list>
+          <v-row no-gutters>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(cf, key) in measurementColumns"
+              :key="key"
+            >
+              <v-card-text>
+                <div v-for="(item, index) in cf" :key="index">
+                  <v-list-item class="d-block">
+                    <!--Fields-->
+                    <div class="d-flex">
+                      <!--Field Name-->
+                      <v-list-item-content class="field-name">
+                        <v-list-item-title>
+                          {{ item.name }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <!--Field Value-->
+                      <v-list-item-content class="field-value">
+                        <v-list-item-title>
+                          {{ item | isSelectedBeforeLock }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <v-list-item-action> </v-list-item-action>
                     </div>
+                  </v-list-item>
+                </div>
+              </v-card-text>
+            </v-col>
+          </v-row>
+        </v-list>
+      </div>
+
+      <!-- Composite Garment -->
+      <div v-if="!loading && garment.form.compositeGarmentType">
+        <div
+          class="d-block"
+          v-for="(garmentType, i) in measurementColumnsComposite"
+          :key="i"
+        >
+          <v-card-title class="form-subheading">
+            {{ garmentType.gType }}
+          </v-card-title>
+          <v-list>
+            <v-row no-gutters>
+              <v-col
+                class="col-12 col-md-6 col-sm-6"
+                v-for="(cf, key) in garmentType.childField"
+                :key="key"
+              >
+                <v-card-text>
+                  <div v-for="(item, index) in cf" :key="index">
+                    <v-list-item class="d-block">
+                      <!--Fields-->
+                      <div class="d-flex">
+                        <!--Field Name-->
+                        <v-list-item-content class="field-name">
+                          <v-list-item-title>
+                            {{ item.name }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <!--Field Value-->
+                        <v-list-item-content class="field-value">
+                          <v-list-item-title v-html="item.value">
+                            {{ item | isSelectedBeforeLock }}
+                            <!-- CHECK -->
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-action> </v-list-item-action>
+                      </div>
+                    </v-list-item>
                   </div>
-                </div>
-              </div>
-            </div>
-            <div class="row justify-center">
-              <div role="dialog" class="v-dialog__container"><!----></div>
-              <div class="v-overlay theme--dark" style="z-index: 5;">
-                <div
-                  class="v-overlay__scrim"
-                  style="opacity: 0; background-color: rgb(33, 33, 33); border-color: rgb(33, 33, 33);"
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!---->
-      </div>
-      <div style="break-before: page;"></div>
-      <div class="px-3 py-5 mb-8 v-card v-sheet v-sheet--outlined theme--light">
-        <div class="row">
-          <div class="px-5 col">
-            <div class="pl-4 pt-2 text-h5">Customer Photos</div>
-            <div role="list" class="v-list v-sheet theme--light">
-              <div class="row no-gutters">
-                <div
-                  class="px-2 col col-6"
-                  v-for="(n, index) in bookend_measurement_bottom"
-                  :key="index"
-                >
-                  <img
-                    width="100%"
-                    height="350px"
-                    :src="n.value"
-                    :class="{ rotate: fitImage(n.value) }"
-                    class="photo elevation-3"
-                    style="object-fit: contain;"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+                </v-card-text>
+              </v-col>
+            </v-row>
+          </v-list>
         </div>
       </div>
-    </div>
-  </div>
+
+      <!-- MEASUREMENT PHOTOS -->
+      <div v-if="bookend_measurement_bottom.length">
+        <!-- PAGE BREAK -->
+        <div style="page-break-before:always"></div>
+
+        <v-card-title class="form-subheading">
+          Photos
+        </v-card-title>
+        <v-card-text>
+          <v-row>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(n, index) in bookend_measurement_bottom"
+              :key="index"
+            >
+              <div v-if="n.value" class="photo-container elevation-3">
+                <img
+                  :src="n.value"
+                  :class="{ rotate: fitImage(n.value) }"
+                  class="photo"
+                />
+              </div>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </div>
+    </v-card>
+  </v-container>
 </template>
 
 <script>
@@ -740,83 +660,7 @@ export default {
 };
 </script>
 
+<style lang="scss" scoped src="../scss/formreview.scss"></style>
 <style scoped lang="scss">
 @import "~vuetify/src/styles/styles.sass";
-$list-item-padding: 20px 30px !important;
-$list-item-content-padding: 50px 50px;
-
-.phil {
-  zoom: 75%;
-}
-.photo {
-  border-radius: 5px;
-  margin-bottom: 8px;
-  -webkit-print-color-adjust: exact !important;
-  color-adjust: exact !important;
-}
-
-.v-list-item__action::v-deep {
-  display: none;
-}
-
-.form-subheading {
-  text-transform: uppercase;
-  color: #777;
-  letter-spacing: 1px;
-  margin-bottom: 5px;
-}
-//.highlighter {
-//background: -moz-linear-gradient(90deg, rgba(255,203,203,1) 0%, rgba(255,255,255,1) 50%);
-//background: -webkit-linear-gradient(90deg, rgba(255,203,203,1) 0%, rgba(255,255,255,1) 50%);
-//background: linear-gradient(90deg, rgba(255,203,203,1) 0%, rgba(255,255,255,1) 50%);
-//filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endColorstr="#ffffff",GradientType=1);
-//}
-//.v-list-item.highlighter {
-//	border-radius: 5px;
-//	border-bottom: 1px transparent;
-//}
-
-.v-list-item.highlighter .v-list-item__title {
-  color: #b43333;
-}
-
-.v-list-item__title {
-  font-size: 0.9rem;
-  white-space: normal;
-  overflow: visible;
-}
-
-.form-value {
-  padding-left: 0px;
-}
-.v-list-item {
-  min-height: 38px !important;
-  border-bottom: 1px #eaeaea solid;
-}
-
-.v-list-item:not(.highlighter):hover {
-  background: #f9f9f9 !important;
-}
-//.v-list-item__action, .v-list-item__content {
-//	padding: 6px 0 !important;
-//}
-.v-list-item__action {
-  margin-top: 0px !important;
-  margin-bottom: 0px;
-}
-
-// @media print {
-//   .v-list-item {
-//     min-height: 28px !important;
-// background: red;
-//   }
-//   .v-list-item__action,
-//   .v-list-item__content {
-//     padding: 5px 0 !important;
-//   }
-//   .v-list-item__action {
-//     margin-top: 0px !important;
-//     margin-bottom: 0px;
-//   }
-// }
 </style>
