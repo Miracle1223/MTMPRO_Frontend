@@ -32,8 +32,12 @@ const isSelectedMSPDF = function(v) {
   }
 };
 const isSelectedSSPDF = function(v) {
-  const { options, value } = v;
-  return options[value].value;
+  if (v.options) {
+    const { options, value } = v;
+    return options[value].value;
+  } else {
+    return v.value;
+  }
 };
 
 const inputTypeMap = {
@@ -148,14 +152,19 @@ const filters = {
   isSelectedBeforeLock(value) {
     const { inputType } = value || {};
     let returnVal = "";
+    let stripedVal = "";
     const resp = /^[0-9]+$/.test(value.value);
-    if (value && resp) {
+    if (value && (resp || value.inputType === "TEXT")) {
       switch (inputType) {
         case "MULTI_SELECT":
           returnVal = isSelectedMSPDF(value);
           break;
         case "SINGLE_SELECT":
           returnVal = isSelectedSSPDF(value);
+          break;
+        case "TEXT":
+          stripedVal = value.value.replace(/<(.|\n)+?>/g, "");
+          returnVal = stripedVal.length ? stripedVal : value.value;
           break;
         default:
           returnVal = value.value;

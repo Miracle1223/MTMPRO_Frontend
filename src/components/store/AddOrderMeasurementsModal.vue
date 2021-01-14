@@ -7,13 +7,10 @@
     scrollable
   >
     <v-card>
-      <v-card-title
-        v-if="itemsForMeasurements.length !== 0"
-        class="secondary white--text"
-        >Add Measurements</v-card-title
-      >
-      <v-card-title v-else>Garment Form Required</v-card-title>
       <template v-if="itemsForMeasurements.length !== 0">
+        <v-card-title class="secondary white--text"
+          >Add Measurements</v-card-title
+        >
         <v-card-text style="border-bottom: 1px solid #ddd;"
           >Select measurements in the sequence you would like them to be
           displayed.</v-card-text
@@ -52,10 +49,13 @@
           :goodLoading="isLoading"
         />
       </template>
+
       <template v-else>
+        <v-card-title>Garment Form Required</v-card-title>
         <v-card-text class="pt-0 pb-8">
-          You must first <a href="../manage-forms">add a garment form</a> before
-          you can add any customer measurements.
+          You must first
+          <router-link to="../manage-forms">add a garment form</router-link>
+          before you can add any customer measurements.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -66,7 +66,7 @@
             large
             depressed
             color="primary"
-            :href="'../manage-forms'"
+            to="../manage-forms"
             class="px-12"
           >
             Add A Form

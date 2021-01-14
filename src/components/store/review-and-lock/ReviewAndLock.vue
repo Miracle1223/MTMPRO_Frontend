@@ -156,7 +156,9 @@
                   <img
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
                     class="photo"
-                    :class="{ rotate: fitImage }"
+                    :class="{
+                      rotate: fitImage(fabricAndButton.img[0].selectedItem)
+                    }"
                   />
                 </div>
               </v-card-text>
@@ -210,11 +212,11 @@
                     v-if="n.selectedItem"
                     @click="expandImg(index)"
                     :class="{
-                      expand: imgExpanded && activeImageIndex == index
+                      expand: activeImageIndex.includes(index)
                     }"
                   >
                     <img
-                      :class="{ rotate: fitImage }"
+                      :class="{ rotate: fitImage(n.selectedItem) }"
                       :src="imgSrc(n.selectedItem)"
                       class="photo"
                     />
@@ -292,13 +294,13 @@
                     v-if="n.selectedItem"
                     @click="expandImg(index)"
                     :class="{
-                      expand: imgExpanded && activeImageIndex == index
+                      expand: activeImageIndex.includes(index)
                     }"
                     class="photo-container elevation-3"
                   >
                     <img
                       :src="imgSrc(n.selectedItem)"
-                      :class="{ rotate: fitImage }"
+                      :class="{ rotate: fitImage(n.selectedItem) }"
                       class="photo"
                     />
                   </div>
@@ -373,8 +375,8 @@ export default {
       fabricAndButton: {},
       showCLI: true,
       edit: true,
-      imgExpanded: false,
-      activeImageIndex: null
+      // imgExpanded: false,
+      activeImageIndex: []
     };
   },
   computed: {
@@ -386,14 +388,12 @@ export default {
   methods: {
     // //Expand Image
     expandImg(index) {
-      if (this.imgExpanded && this.activeImageIndex == index) {
-        this.imgExpanded = !this.imgExpanded;
-        this.activeImageIndex = null;
-      } else if (this.imgExpanded && this.activeImageIndex !== index) {
-        this.activeImageIndex = index;
+      if (this.activeImageIndex.includes(index)) {
+        this.activeImageIndex = this.activeImageIndex.filter(
+          el => el !== index
+        );
       } else {
-        this.imgExpanded = !this.imgExpanded;
-        this.activeImageIndex = index;
+        this.activeImageIndex.push(index);
       }
     },
     //Auto-rotate Image

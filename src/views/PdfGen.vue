@@ -313,7 +313,8 @@
                   <img
                     width="100%"
                     height="350px"
-                    :src="imgSrc(n.value)"
+                    :src="n.value"
+                    :class="{ rotate: fitImage(n.value) }"
                     class="photo elevation-3"
                     style="object-fit: contain;"
                   />
@@ -448,7 +449,7 @@
                           <div
                             class="v-list-item__content form-value text-capitalize grey--text text--darken-3"
                           >
-                            <div class="v-list-item__title">
+                            <div class="v-list-item__title" v-html="item.value">
                               {{ item | isSelectedBeforeLock }}
                             </div>
                           </div>
@@ -487,7 +488,8 @@
                   <img
                     width="100%"
                     height="350px"
-                    :src="imgSrc(n.value)"
+                    :src="n.value"
+                    :class="{ rotate: fitImage(n.value) }"
                     class="photo elevation-3"
                     style="object-fit: contain;"
                   />
@@ -702,11 +704,6 @@ export default {
     }
   },
   methods: {
-    imgSrc(item) {
-      let img = null;
-      img = item ? item : img;
-      return img;
-    },
     async fetchGarmentCards() {
       const vm = this;
       vm.loading = true;
@@ -728,6 +725,15 @@ export default {
         // vm.$root.openSnackbar(obj);
       } finally {
         vm.loading = false;
+      }
+    },
+    //Auto-rotate Image
+    fitImage(imgSrc) {
+      const aspectRatio = imgSrc.naturalWidth / imgSrc.naturalHeight;
+      if (aspectRatio < 1) {
+        return true;
+      } else {
+        return false;
       }
     }
   }
