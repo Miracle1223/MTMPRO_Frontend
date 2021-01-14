@@ -205,9 +205,9 @@
                   <div
                     class="photo-container elevation-3"
                     v-if="n.selectedItem"
-                    @click="expandImg(index)"
+                    @click="expandDesignImg(index)"
                     :class="{
-                      expand: activeImageIndex.includes(index)
+                      expand: activeDesignImageIndex.includes(index)
                     }"
                   >
                     <img
@@ -287,9 +287,9 @@
                 >
                   <div
                     v-if="n.selectedItem"
-                    @click="expandImg(index)"
+                    @click="expandMeasurementImg(index)"
                     :class="{
-                      expand: activeImageIndex.includes(index)
+                      expand: activeMeasurementImageIndex.includes(index)
                     }"
                     class="photo-container elevation-3"
                   >
@@ -370,8 +370,8 @@ export default {
       fabricAndButton: {},
       showCLI: true,
       edit: true,
-      // imgExpanded: false,
-      activeImageIndex: []
+      activeDesignImageIndex: [],
+      activeMeasurementImageIndex: []
     };
   },
   computed: {
@@ -382,13 +382,22 @@ export default {
   },
   methods: {
     // //Expand Image
-    expandImg(index) {
-      if (this.activeImageIndex.includes(index)) {
-        this.activeImageIndex = this.activeImageIndex.filter(
+    expandDesignImg(index) {
+      if (this.activeDesignImageIndex.includes(index)) {
+        this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
           el => el !== index
         );
       } else {
-        this.activeImageIndex.push(index);
+        this.activeDesignImageIndex.push(index);
+      }
+    },
+    expandMeasurementImg(index) {
+      if (this.activeMeasurementImageIndex.includes(index)) {
+        this.activeMeasurementImageIndex = this.activeMeasurementImageIndex.filter(
+          el => el !== index
+        );
+      } else {
+        this.activeMeasurementImageIndex.push(index);
       }
     },
     //Auto-rotate Image
