@@ -6,19 +6,19 @@
         <div class="py-1" style="width: fit-content; margin: 0 auto;">
           <div>
             <div class="d-inline-block mr-2 checkmark" id="check1">
-              <v-icon size="25" color="success" class="mt-n1">mdi-check</v-icon>
+              <v-icon size="25" color="success">mdi-check</v-icon>
             </div>
             <div class="d-inline-block subtitle-1">Garment Details</div>
           </div>
           <div>
             <div class="d-inline-block mr-2 checkmark" id="check2">
-              <v-icon size="25" color="success" class="mt-n1">mdi-check</v-icon>
+              <v-icon size="25" color="success">mdi-check</v-icon>
             </div>
             <div class="d-inline-block subtitle-1">Measurements</div>
           </div>
           <div>
             <div class="d-inline-block mr-2 checkmark" id="check3">
-              <v-icon size="25" color="success" class="mt-n1">mdi-check</v-icon>
+              <v-icon size="25" color="success">mdi-check</v-icon>
             </div>
             <div class="d-inline-block subtitle-1">Photos</div>
           </div>
@@ -57,10 +57,10 @@ export default {
 </script>
 <style scoped lang="scss">
 #check1 {
-  animation-delay: 3s;
+  animation-delay: 1.5s;
 }
 #check2 {
-  animation-delay: 6s;
+  animation-delay: 5s;
 }
 #check3 {
   animation-delay: 9s;
