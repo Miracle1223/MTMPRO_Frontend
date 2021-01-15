@@ -152,9 +152,6 @@
                   <img
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
                     class="photo"
-                    :class="{
-                      rotate: fitImage(fabricAndButton.img[0].selectedItem)
-                    }"
                   />
                 </div>
               </v-card-text>
@@ -401,13 +398,26 @@ export default {
       }
     },
     //Auto-rotate Image
-    fitImage(imgSrc) {
-      const aspectRatio = imgSrc.naturalWidth / imgSrc.naturalHeight;
-      if (aspectRatio < 1) {
-        return true;
-      } else {
-        return false;
+    async fitImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          return true;
+        } else {
+          return false;
+        }
       }
+    },
+    getMeta(url) {
+      return new Promise((resolve, reject) => {
+        let img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject();
+        img.src = url;
+      });
     },
     open() {
       if (this.garment.garmentStatus === "locked") {

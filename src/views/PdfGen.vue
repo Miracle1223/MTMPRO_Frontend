@@ -245,13 +245,7 @@
               v-for="(n, index) in backBookendDesign"
               :key="index"
             >
-              <div
-                class="photo-container elevation-3"
-                v-if="n.selectedItem"
-                :class="{
-                  expand: activeImageIndex.includes(index)
-                }"
-              >
+              <div class="photo-container elevation-3" v-if="n.value">
                 <img
                   :src="n.value"
                   :class="{ rotate: fitImage(n.value) }"
@@ -648,13 +642,26 @@ export default {
       }
     },
     //Auto-rotate Image
-    fitImage(imgSrc) {
-      const aspectRatio = imgSrc.naturalWidth / imgSrc.naturalHeight;
-      if (aspectRatio < 1) {
-        return true;
-      } else {
-        return false;
+    async fitImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          return true;
+        } else {
+          return false;
+        }
       }
+    },
+    getMeta(url) {
+      return new Promise((resolve, reject) => {
+        let img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject();
+        img.src = url;
+      });
     }
   }
 };
