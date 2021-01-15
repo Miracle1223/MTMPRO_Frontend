@@ -49,6 +49,7 @@
   }
 
 .v-list-item__action::v-deep {display:none;}
+
 .form-heading {
 	font-size: 1.8rem;
 	font-weight: 600;
@@ -73,6 +74,9 @@ background: -webkit-linear-gradient(90deg, rgb(255, 233, 233) 0%, rgba(255,255,2
 background: linear-gradient(90deg, rgba(255,233,233,1) 0%, rgba(255,255,255,1) 50%);
 filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endColorstr="#ffffff",GradientType=1);
 }
+.v-list-item:not(.highlighter):hover {
+	background: #f9f9f9 !important;
+}
 // .v-list-item.highlighter {
 // 	border-radius: 5px;
 // 	border-bottom: 1px transparent;
@@ -87,7 +91,6 @@ filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endCo
 	color: #424242;
 	text-transform: capitalize;
 }
-
 .field-name {
 	font-weight: 600;
 }
@@ -95,32 +98,17 @@ filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffcbcb",endCo
 	padding-left: 0px;
 }
 .v-list-item {
-    min-height: 38px !important;
+    min-height: 42px !important;
 	border-bottom: 1px #eaeaea solid;
 }
 //Tiger Stripe
 //.v-card__text > div:nth-child(odd) { background: #f7f7f7 }
 
-.v-list-item:not(.highlighter):hover {
-	background: #f9f9f9 !important;
-}
+
 //.v-list-item__action, .v-list-item__content {
 //	padding: 6px 0 !important;
 //} 
-.v-list-item__action {
-	margin-top: 0px !important;
-	margin-bottom: 0px;
-} 
-
-@media print {
-	.v-list-item {
-    min-height: 28px !important;
-	}
-	.v-list-item__action, .v-list-item__content {
-	padding: 5px 0 !important;
-} 
-	.v-list-item__action {
-	margin-top: 0px !important;
-	margin-bottom: 0px;
-}
-}
+// .v-list-item__action {
+// 	margin-top: 0px !important;
+// 	margin-bottom: 0px;
+// } 

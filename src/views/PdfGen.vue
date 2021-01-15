@@ -2,7 +2,7 @@
   <!--CONTAINER -->
   <v-container>
     <!-- ORDER INFO CARD -->
-    <v-card outlined class="pa-3">
+    <v-card outlined class="ma-5 pa-3">
       <v-row no-gutters>
         <!-- GARMENT TITLE -->
         <v-col class="col-12 col-md-6 col-sm-6 py-0">
@@ -18,7 +18,7 @@
         <!-- ORDER INFO -->
         <v-col class="col-12 col-md-6 col-sm-6 py-0">
           <v-card-text>
-            <v-list>
+            <v-list class="py-0">
               <!-- Hardcode List Items -->
               <v-list-item class="d-block">
                 <div class="d-flex">
@@ -96,14 +96,14 @@
     </v-card>
 
     <!-- GARMENT DETAILS CARD -->
-    <v-card outlined class="mt-3 pa-4">
+    <v-card flat class="mt-10">
       <v-row no-gutters>
         <v-col class="col-12 col-md-6 col-sm-6">
-          <v-card-title class="form-heading">Details</v-card-title>
+          <v-card-title class="form-heading">Design Details</v-card-title>
 
           <!-- FABRIC INFO -->
           <v-card-title class="form-subheading">
-            Fabric Info
+            Fabric
           </v-card-title>
           <v-card-text>
             <v-list class="w-100">
@@ -139,7 +139,7 @@
 
         <!-- FABRIC PHOTO -->
         <v-col class="col-12 col-md-6 col-sm-6">
-          <v-card-text>
+          <v-card-text class="px-5">
             <div v-if="fabricImage" class="photo-container elevation-3">
               <img :src="fabricImage" class="photo" />
               <!-- :src="imgSrc(fabricImage)" -->
@@ -231,7 +231,7 @@
       </div>
 
       <!-- DESIGN PHOTOS -->
-      <div v-if="backBookendDesign.length">
+      <div v-if="!loading && backBookendDesign.length">
         <!-- PAGE BREAK -->
         <div style="break-before: page;"></div>
 
@@ -268,7 +268,7 @@
     <div style="page-break-after:always"></div>
 
     <!--MEASUREMENTS-->
-    <v-card outlined class="mt-3 mb-8 pa-3">
+    <v-card flat>
       <v-card-title class="form-heading">Measurements</v-card-title>
       <v-card-title class="form-subheading">Basic Info</v-card-title>
       <v-row no-gutters>
@@ -394,7 +394,7 @@
       </div>
 
       <!-- MEASUREMENT PHOTOS -->
-      <div v-if="bookend_measurement_bottom.length">
+      <div v-if="!loading && bookend_measurement_bottom.length">
         <!-- PAGE BREAK -->
         <div style="page-break-before:always"></div>
 
@@ -662,5 +662,8 @@ export default {
 
 <style lang="scss" scoped src="../scss/formreview.scss"></style>
 <style scoped lang="scss">
-@import "~vuetify/src/styles/styles.sass";
+// @import "~vuetify/src/styles/styles.sass";
+.theme--light.v-sheet--outlined {
+  border-color: rgba(0, 0, 0, 0.3);
+}
 </style>
