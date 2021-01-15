@@ -2,7 +2,7 @@
   <!--CONTAINER -->
   <v-container>
     <!-- ORDER INFO CARD -->
-    <v-card outlined class="pa-3">
+    <v-card class="pa-3">
       <v-row no-gutters>
         <!-- GARMENT TITLE -->
         <v-col class="col-12 col-md-6 col-sm-6 py-0">
@@ -96,7 +96,7 @@
     </v-card>
 
     <!-- GARMENT DETAILS CARD -->
-    <v-card outlined class="mt-3 pa-4">
+    <v-card class="mt-3 pa-4">
       <v-row no-gutters>
         <v-col class="col-12 col-md-6 col-sm-6">
           <v-card-title class="form-heading">Details</v-card-title>
@@ -268,7 +268,7 @@
     <div style="page-break-after:always"></div>
 
     <!--MEASUREMENTS-->
-    <v-card outlined class="mt-3 mb-8 pa-3">
+    <v-card class="mt-3 mb-8 pa-3">
       <v-card-title class="form-heading">Measurements</v-card-title>
       <v-card-title class="form-subheading">Basic Info</v-card-title>
       <v-row no-gutters>
