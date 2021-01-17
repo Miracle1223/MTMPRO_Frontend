@@ -1,5 +1,4 @@
 <template>
-  <!-- <fullscreen ref="fullscreen" @change="fullscreenChange" class="background"> -->
   <div>
     <v-app id="screen">
       <template v-if="!$auth.authLoading">
@@ -156,11 +155,7 @@
                 v-bind="attrs"
                 v-on="on"
               >
-                <v-icon
-                  v-if="fullscreen === false"
-                  dark
-                  color="background"
-                  size="30"
+                <v-icon v-if="!fullscreen" dark color="background" size="30"
                   >mdi-fullscreen</v-icon
                 >
                 <v-icon v-else dark color="background" size="30"
@@ -168,7 +163,7 @@
                 >
               </v-btn>
             </template>
-            <span v-if="fullscreen === false">Fullscreen</span>
+            <span v-if="!fullscreen">Fullscreen</span>
             <span v-else>Exit Fullscreen</span>
           </v-tooltip>
           <v-menu
@@ -404,14 +399,15 @@ export default Vue.extend({
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     },
-    toggle() {
-      this.$refs["fullscreen"].toggle();
-    },
-    fullscreenChange(fullscreen) {
-      this.fullscreen = fullscreen;
-    },
+    // toggle() {
+    //   this.$refs["fullscreen"].toggle();
+    // },
+    // fullscreenChange(fullscreen) {
+    //   this.fullscreen = fullscreen;
+    // },
     toggleFullscreen() {
       if (!document.fullscreenElement) {
+        this.fullscreen = fullscreen;
         // document.documentElement.requestFullscreen();
         if (document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen();
@@ -426,7 +422,9 @@ export default Vue.extend({
           // @ts-ignore
           document.documentElement.msRequestFullscreen();
         }
+        this.fullscreen === true;
       } else {
+        this.fullscreen = !fullscreen;
         // if (document.exitFullscreen) {
         //   document.exitFullscreen();
         // }
@@ -443,6 +441,7 @@ export default Vue.extend({
           // @ts-ignore
           document.msExitFullscreen();
         }
+        this.fullscreen === false;
       }
     }
   },
