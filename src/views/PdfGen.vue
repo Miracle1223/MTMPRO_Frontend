@@ -236,7 +236,7 @@
         <div style="break-before: page;"></div>
 
         <v-card-title class="form-subheading">
-          Photos
+          Design Photos
         </v-card-title>
         <v-card-text>
           <v-row>
@@ -393,7 +393,7 @@
         <div style="page-break-before:always"></div>
 
         <v-card-title class="form-subheading">
-          Photos
+          Measurement Photos
         </v-card-title>
         <v-card-text>
           <v-row>

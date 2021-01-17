@@ -11,7 +11,7 @@
         <v-card-title class="secondary white--text"
           >Add Measurements</v-card-title
         >
-        <v-card-text style="border-bottom: 1px solid #ddd;"
+        <v-card-text class="notice" style="border-bottom: 1px solid #ddd;"
           >Select measurements in the sequence you would like them to be
           displayed.</v-card-text
         >
@@ -140,5 +140,14 @@ export default {
 }
 .v-list-item {
   border-bottom: 1px solid #ddd;
+}
+.notice {
+  flex: none !important;
+}
+@media only screen and (max-width: 600px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
+  }
 }
 </style>

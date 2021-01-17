@@ -126,11 +126,11 @@
         <v-card outlined class="mt-3 pa-4">
           <v-row no-gutters>
             <v-col class="col-12 col-md-6 col-sm-6">
-              <v-card-title class="form-heading">Details</v-card-title>
+              <v-card-title class="form-heading">Design Details</v-card-title>
 
               <!-- FABRIC INFO -->
               <v-card-title class="form-subheading">
-                Fabric Info
+                Fabric
               </v-card-title>
               <v-card-text>
                 <custom-list-item
@@ -190,7 +190,7 @@
             <div style="page-break-after:always"></div>
 
             <v-card-title class="form-subheading">
-              Photos
+              Design Photos
             </v-card-title>
             <v-card-text>
               <v-row>
@@ -273,7 +273,7 @@
             <div style="page-break-before:always"></div>
 
             <v-card-title class="form-subheading">
-              Photos
+              Measurement Photos
             </v-card-title>
             <v-card-text>
               <v-row>
