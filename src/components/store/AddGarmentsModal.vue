@@ -284,4 +284,10 @@ export default {
   -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
   box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
 }
+@media only screen and (max-width: 600px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
+  }
+}
 </style>
