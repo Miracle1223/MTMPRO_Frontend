@@ -270,11 +270,13 @@ export default {
       this.$refs.optionModal.open(param);
     },
     optionUpdated(option) {
-      this.field.options.forEach(ele => {
-        if (ele.id === option.id) {
-          ele.value = option.value;
-        }
-      });
+      if (option.id) {
+        this.field.options.forEach(ele => {
+          if (ele.id === option.id) {
+            ele.value = option.value;
+          }
+        });
+      }
     },
     removeOption(i) {
       this.field.options.splice(i, 1);
