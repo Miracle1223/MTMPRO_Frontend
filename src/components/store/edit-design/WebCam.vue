@@ -117,7 +117,6 @@ export default {
     },
     stopCameraStream() {
       let tracks = this.$refs.camera.srcObject.getTracks();
-
       tracks.forEach(track => {
         track.stop();
       });
@@ -197,7 +196,6 @@ export default {
         constraints.video.height = this.resolution.height;
         constraints.video.width = this.resolution.width;
       }
-
       navigator.mediaDevices
         .getUserMedia(constraints)
         .then(stream => {

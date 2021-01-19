@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-6 mt-3" style="max-height: 425px;">
+  <v-col class="px-6 mt-3" style="max-height: 425px">
     <div class="container--img-empty mb-3" v-if="!url && !showWebcam"></div>
     <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
       <img :src="url" class="uploaded-img" />
@@ -26,7 +26,7 @@
         >
         </v-select>
       </v-col>
-      <v-col md="6" sm="12" class="pt-0">
+      <v-col md="6" sm="12" class="pt-0" v-if="hasCameraWorking">
         <!--Take Photo-->
         <v-btn
           block
@@ -54,7 +54,7 @@
         </v-btn>
       </v-col>
 
-      <v-col md="6" sm="12" class="pt-0">
+      <v-col :md="hasCameraWorking ? 6 : 12" sm="12" class="pt-0">
         <!--Upload Image-->
         <v-btn
           block
@@ -91,7 +91,7 @@
     <v-btn class="float-right mt-5 btn-darken" text @click="clearField()"
       >Clear Field</v-btn
     >
-    <div class="d-block" style="margin-bottom:150px"></div>
+    <div class="d-block" style="margin-bottom: 150px"></div>
   </v-col>
 </template>
 
@@ -112,6 +112,7 @@ export default {
   },
   data() {
     return {
+      hasCameraWorking: false,
       imageName: "",
       imageUrl: "",
       imageFile: "",
@@ -125,6 +126,7 @@ export default {
   },
   mounted() {
     this.setDefault();
+    this.checkCamera();
   },
   watch: {
     imageFile() {
@@ -143,6 +145,34 @@ export default {
     }
   },
   methods: {
+    checkCamera() {
+      let canEnumerate = false;
+      if (
+        typeof MediaStreamTrack !== "undefined" &&
+        "getSources" in MediaStreamTrack
+      ) {
+        canEnumerate = true;
+      } else if (
+        navigator.mediaDevices &&
+        !!navigator.mediaDevices.enumerateDevices
+      ) {
+        canEnumerate = true;
+      }
+      if (canEnumerate) {
+        navigator.mediaDevices.enumerateDevices().then(deviceInfos => {
+          for (let i = 0; i !== deviceInfos.length; i++) {
+            let deviceInfo = deviceInfos[i];
+            if (deviceInfo.kind === "videoinput") {
+              this.hasCameraWorking = true;
+              return;
+            }
+          }
+        });
+      } else {
+        this.hasCameraWorking = false;
+        return;
+      }
+    },
     onCameras(cameras) {
       this.devices = cameras;
     },
