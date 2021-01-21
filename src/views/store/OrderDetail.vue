@@ -290,6 +290,9 @@ export default {
       items.forEach(element => {
         this.garmentCards.unshift(element);
       });
+      this.garmentCards = this.garmentCards.sort((a, b) => {
+        return a.cardOrder - b.cardOrder;
+      });
       this.setAvailableMM();
       this.setGarForMeasurements();
       this.loadCards = false;

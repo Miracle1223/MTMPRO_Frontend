@@ -12,6 +12,7 @@ import "./scss/custom-reset.css";
 import "material-design-icons-iconfont/dist/material-design-icons.css";
 import VueHtmlToPaper from "vue-html-to-paper";
 import "./scss/style.scss";
+import jwtDecode from "jwt-decode";
 
 Vue.use(VueHtmlToPaper);
 
@@ -48,6 +49,28 @@ new Vue({
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;
     });
+
+    // in main.ts, create a response interceptor to check if error is 401 and if user is authenticated already
+    // if yes, we'll assume the token has expired and we need to fetch a new one
+
+    // in main.ts created hook, do something like this
+    this.$http.interceptors.response.use(
+      response => response,
+      async error => {
+        const status = error.response ? error.response.status : null;
+        // if unauth response but user is authenticated, refresh token and retry call
+        if (status === 401 && this.$auth.isAuthenticated) {
+          // refresh token
+          this.$auth.accessToken = await this.$auth.getTokenSilently();
+          this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
+          error.config.headers["Authorization"] =
+            "Bearer " + this.$auth.accessToken;
+          error.config.baseURL = undefined;
+          return Promise.resolve(this.$http.request(error.config));
+        }
+        return Promise.reject(error);
+      }
+    );
   },
   methods: {
     openSnackbar(obj) {

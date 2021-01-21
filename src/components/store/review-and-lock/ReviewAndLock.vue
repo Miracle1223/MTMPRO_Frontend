@@ -436,14 +436,14 @@ export default {
       }
     },
     async fitFabricImage(imgSrc) {
-      if (imgSrc && this.fabricRotate === null) {
+      if (imgSrc) {
         let img = await this.getFabricMeta(imgSrc);
         let imgWidth = img.width;
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
-        if (aspectRatio < 1 && this.fabricRotate === null) {
+        if (aspectRatio < 1) {
           this.fabricRotate = true;
-        } else if (this.fabricRotate === null) {
+        } else {
           this.fabricRotate = false;
         }
       }
@@ -475,6 +475,9 @@ export default {
       }
     },
     open() {
+      this.fabricRotate = null;
+      this.measurementRotate = [];
+      this.designRotate = [];
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -496,9 +499,6 @@ export default {
       this.backBookendMeasurements = [];
       this.backBookendDesign = [];
       this.fabricAndButton = {};
-      this.measurementRotate = [];
-      this.designRotate = [];
-      this.fabricRotate = null;
       let childFields_FAB = [];
       let childFields_UGF = [];
       this.viewReport.forEach(el => {
@@ -966,7 +966,6 @@ export default {
         }
         this.backBookendMeasurements = childFields_MBB;
       }
-      this.measurementRotate = [];
       if (this.backBookendMeasurements.length) {
         this.backBookendMeasurements.forEach(async el => {
           if (el.selectedItem) {
@@ -1022,7 +1021,6 @@ export default {
         // this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
         this.backBookendDesign = childFields_MBB;
       }
-      this.designRotate = [];
       if (this.backBookendDesign) {
         this.backBookendDesign.forEach(async el => {
           if (el.selectedItem) {
