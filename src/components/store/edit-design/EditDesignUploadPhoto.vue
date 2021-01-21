@@ -65,7 +65,7 @@
             type="file"
             class="d-none"
             ref="CaptureUploadImg"
-            accept="video/*"
+            accept="image/*"
             capture="user"
             @change="onFilePicked"
           />
