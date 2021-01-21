@@ -129,9 +129,7 @@
               <v-card-title class="form-heading">Design Details</v-card-title>
 
               <!-- FABRIC INFO -->
-              <v-card-title class="form-subheading">
-                Fabric
-              </v-card-title>
+              <v-card-title class="form-subheading"> Fabric </v-card-title>
               <v-card-text>
                 <custom-list-item
                   :items="fabricAndButton.childField"
@@ -146,10 +144,18 @@
             <v-col class="col-12 col-md-6">
               <v-card-text>
                 <div
+                  class="d-none"
+                  v-if="fabricAndButton.img && fabricAndButton.img.length"
+                >
+                  {{ fitFabricImage(fabricAndButton.img[0].selectedItem) }}
+                  {{ fabricRotate }}
+                </div>
+                <div
                   v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
                 >
                   <img
+                    :class="{ rotate: fabricRotate }"
                     :src="imgSrc(fabricAndButton.img[0].selectedItem)"
                     class="photo"
                   />
@@ -187,11 +193,9 @@
             v-if="backBookendDesign.length && backBookendDesign[0].selectedItem"
           >
             <!-- PAGE BREAK -->
-            <div style="page-break-after:always"></div>
+            <div style="page-break-after: always"></div>
 
-            <v-card-title class="form-subheading">
-              Design Photos
-            </v-card-title>
+            <v-card-title class="form-subheading"> Design Photos </v-card-title>
             <v-card-text>
               <v-row>
                 <v-col
@@ -208,7 +212,7 @@
                     }"
                   >
                     <img
-                      :class="{ rotate: fitImage(n.selectedItem) }"
+                      :class="{ rotate: designRotate[index] }"
                       :src="imgSrc(n.selectedItem)"
                       class="photo"
                     />
@@ -220,7 +224,7 @@
         </v-card>
 
         <!-- PAGEBREAK -->
-        <div style="page-break-after:always"></div>
+        <div style="page-break-after: always"></div>
 
         <!--MEASUREMENTS-->
         <v-card outlined class="mt-3 mb-8 pa-3">
@@ -270,7 +274,7 @@
             "
           >
             <!-- PAGE BREAK -->
-            <div style="page-break-before:always"></div>
+            <div style="page-break-before: always"></div>
 
             <v-card-title class="form-subheading">
               Measurement Photos
@@ -292,7 +296,7 @@
                   >
                     <img
                       :src="imgSrc(n.selectedItem)"
-                      :class="{ rotate: fitImage(n.selectedItem) }"
+                      :class="{ rotate: measurementRotate[index] }"
                       class="photo"
                     />
                   </div>
@@ -368,7 +372,10 @@ export default {
       showCLI: true,
       edit: true,
       activeDesignImageIndex: [],
-      activeMeasurementImageIndex: []
+      activeMeasurementImageIndex: [],
+      measurementRotate: [],
+      designRotate: [],
+      fabricRotate: null
     };
   },
   computed: {
@@ -398,26 +405,74 @@ export default {
       }
     },
     //Auto-rotate Image
-    async fitImage(imgSrc) {
+    async fitMeasurementImage(imgSrc) {
       if (imgSrc) {
-        let img = await this.getMeta(imgSrc);
+        let img = await this.getMeasurementMeta(imgSrc);
         let imgWidth = img.width;
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          return true;
+          this.measurementRotate.push(true);
+          return;
         } else {
-          return false;
+          this.measurementRotate.push(false);
+          return;
         }
       }
     },
-    getMeta(url) {
+    async fitDesignImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getDesignMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.designRotate.push(true);
+          return;
+        } else {
+          this.designRotate.push(false);
+          return;
+        }
+      }
+    },
+    async fitFabricImage(imgSrc) {
+      if (imgSrc && this.fabricRotate === null) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1 && this.fabricRotate === null) {
+          this.fabricRotate = true;
+        } else if (this.fabricRotate === null) {
+          this.fabricRotate = false;
+        }
+      }
+    },
+    getMeasurementMeta(url) {
       return new Promise((resolve, reject) => {
         let img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => reject();
         img.src = url;
       });
+    },
+    getDesignMeta(url) {
+      return new Promise((resolve, reject) => {
+        let img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject();
+        img.src = url;
+      });
+    },
+    getFabricMeta(url) {
+      if (url) {
+        return new Promise((resolve, reject) => {
+          let img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject();
+          img.src = url;
+        });
+      }
     },
     open() {
       if (this.garment.garmentStatus === "locked") {
@@ -434,13 +489,16 @@ export default {
       this.dialog = true;
     },
     showReport() {
-      (this.designBookendGarmentInfoAndGeneralInfo = []),
-        (this.measurementsBookendBasicInfo = []),
-        (this.userGeneratedFormFieldsMeasurement = []),
-        (this.userGeneratedFormFieldsDesign = []),
-        (this.backBookendMeasurements = []),
-        (this.backBookendDesign = []),
-        (this.fabricAndButton = {});
+      this.designBookendGarmentInfoAndGeneralInfo = [];
+      this.measurementsBookendBasicInfo = [];
+      this.userGeneratedFormFieldsMeasurement = [];
+      this.userGeneratedFormFieldsDesign = [];
+      this.backBookendMeasurements = [];
+      this.backBookendDesign = [];
+      this.fabricAndButton = {};
+      this.measurementRotate = [];
+      this.designRotate = [];
+      this.fabricRotate = null;
       let childFields_FAB = [];
       let childFields_UGF = [];
       this.viewReport.forEach(el => {
@@ -541,6 +599,22 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
+      }
+      if (this.backBookendMeasurements.length) {
+        this.backBookendMeasurements.forEach(async el => {
+          if (el.selectedItem) {
+            await this.fitMeasurementImage(el.selectedItem);
+          }
+        });
+        this.measurementRotate.reverse();
+      }
+      if (this.backBookendDesign.length) {
+        this.backBookendDesign.forEach(async el => {
+          if (el.selectedItem) {
+            await this.fitDesignImage(el.selectedItem);
+          }
+        });
+        this.designRotate.reverse();
       }
     },
     close() {
@@ -892,6 +966,15 @@ export default {
         }
         this.backBookendMeasurements = childFields_MBB;
       }
+      this.measurementRotate = [];
+      if (this.backBookendMeasurements.length) {
+        this.backBookendMeasurements.forEach(async el => {
+          if (el.selectedItem) {
+            await this.fitMeasurementImage(el.selectedItem);
+          }
+        });
+        this.measurementRotate.reverse();
+      }
     },
     setBackBookendDesign() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
@@ -938,6 +1021,15 @@ export default {
         }
         // this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
         this.backBookendDesign = childFields_MBB;
+      }
+      this.designRotate = [];
+      if (this.backBookendDesign) {
+        this.backBookendDesign.forEach(async el => {
+          if (el.selectedItem) {
+            await this.fitDesignImage(el.selectedItem);
+          }
+        });
+        this.designRotate.reverse();
       }
     },
     imgSrc(item) {

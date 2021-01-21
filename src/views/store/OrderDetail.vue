@@ -91,6 +91,7 @@
           handle=".handle"
           class="row wrap"
           :options="{ animation: 200, scroll: true }"
+          @change="changedOrder"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"
@@ -201,6 +202,29 @@ export default {
       fetchGarmentType: "customer/fetchGarmentType",
       handleImgUpload: "measurement/handleImgUpload"
     }),
+    async changedOrder(param) {
+      const vm = this;
+      let movingStatus;
+      if (param.moved.oldIndex < param.moved.newIndex) {
+        movingStatus = "DOWN";
+      } else {
+        movingStatus = "UP";
+      }
+      try {
+        const payload = {
+          garmentId: param.moved.element.id,
+          movingStatus: movingStatus,
+          cardOrder: param.moved.newIndex
+        };
+        const resp = await vm.$http.post("/garment/change/order", payload);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async fetchOrders() {
       const vm = this;
       vm.loadCards = true;

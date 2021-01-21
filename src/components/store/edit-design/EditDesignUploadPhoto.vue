@@ -53,8 +53,26 @@
           >Capture Photo
         </v-btn>
       </v-col>
-
-      <v-col :md="hasCameraWorking ? 6 : 12" sm="12" class="pt-0">
+      <v-col v-if="!hasCameraWorking" md="6" sm="12" class="pt-0">
+        <v-btn
+          block
+          large
+          outlined
+          class="primary--text"
+          @click="$refs.CaptureUploadImg.click()"
+        >
+          <input
+            type="file"
+            class="d-none"
+            ref="CaptureUploadImg"
+            accept="video/*"
+            capture="user"
+            @change="onFilePicked"
+          />
+          <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Take Photo
+        </v-btn>
+      </v-col>
+      <v-col md="6" sm="12" class="pt-0">
         <!--Upload Image-->
         <v-btn
           block
@@ -126,7 +144,7 @@ export default {
   },
   mounted() {
     this.setDefault();
-    this.checkCamera();
+    // this.checkCamera();
   },
   watch: {
     imageFile() {
