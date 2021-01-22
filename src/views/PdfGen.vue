@@ -140,8 +140,16 @@
         <!-- FABRIC PHOTO -->
         <v-col class="col-12 col-md-6 col-sm-6">
           <v-card-text class="px-5">
+            <div class="d-none" v-if="fabricImage">
+              {{ fitFabricImage(fabricImage) }}
+              {{ fabricRotate }}
+            </div>
             <div v-if="fabricImage" class="photo-container elevation-3">
-              <img :src="fabricImage" class="photo" />
+              <img
+                :class="{ rotate: fabricRotate }"
+                :src="fabricImage"
+                class="photo"
+              />
               <!-- :src="imgSrc(fabricImage)" -->
             </div>
           </v-card-text>
@@ -248,7 +256,7 @@
               <div class="photo-container elevation-3" v-if="n.value">
                 <img
                   :src="n.value"
-                  :class="{ rotate: fitImage(n.value) }"
+                  :class="{ rotate: designRotate[index] }"
                   class="photo"
                 />
               </div>
@@ -405,7 +413,7 @@
               <div v-if="n.value" class="photo-container elevation-3">
                 <img
                   :src="n.value"
-                  :class="{ rotate: fitImage(n.value) }"
+                  :class="{ rotate: measurementRotate[index] }"
                   class="photo"
                 />
               </div>
@@ -428,7 +436,10 @@ export default {
       store: {},
       lockedData: [],
       loading: false,
-      cols: 2
+      cols: 2,
+      measurementRotate: [],
+      designRotate: [],
+      fabricRotate: null
     };
   },
   created() {
@@ -619,18 +630,40 @@ export default {
   },
   methods: {
     async fetchGarmentCards() {
+      this.fabricRotate = null;
+      this.measurementRotate = [];
+      this.designRotate = [];
       const vm = this;
       vm.loading = true;
       try {
         const resp = await vm.$http.get(
           `/garment/get-pdf-data?token=${this.$route.query.token}`
         );
-        // RAHUL TODO
-        // USE THE DATA TO RENDER THE ORDER FORM CORRECTLY
         this.garment = resp.data.garment;
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
+        if (this.lockedData && this.lockedData.length) {
+          const BMB = this.lockedData.filter(
+            el =>
+              el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
+          );
+          if (BMB.length) {
+            BMB.forEach(async el => {
+              await this.fitMeasurementImage(el.value);
+            });
+            this.measurementRotate;
+          }
+          const BDB = this.lockedData.filter(
+            el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
+          );
+          if (BDB.length) {
+            BDB.forEach(async el => {
+              await this.fitDesignImage(el.value);
+            });
+            this.designRotate;
+          }
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -642,26 +675,74 @@ export default {
       }
     },
     //Auto-rotate Image
-    async fitImage(imgSrc) {
+    async fitMeasurementImage(imgSrc) {
       if (imgSrc) {
-        let img = await this.getMeta(imgSrc);
+        let img = await this.getMeasurementMeta(imgSrc);
         let imgWidth = img.width;
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          return true;
+          this.measurementRotate.push(true);
+          return;
         } else {
-          return false;
+          this.measurementRotate.push(false);
+          return;
         }
       }
     },
-    getMeta(url) {
+    async fitDesignImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getDesignMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.designRotate.push(true);
+          return;
+        } else {
+          this.designRotate.push(false);
+          return;
+        }
+      }
+    },
+    async fitFabricImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.fabricRotate = true;
+        } else {
+          this.fabricRotate = false;
+        }
+      }
+    },
+    getMeasurementMeta(url) {
       return new Promise((resolve, reject) => {
         let img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => reject();
         img.src = url;
       });
+    },
+    getDesignMeta(url) {
+      return new Promise((resolve, reject) => {
+        let img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject();
+        img.src = url;
+      });
+    },
+    getFabricMeta(url) {
+      if (url) {
+        return new Promise((resolve, reject) => {
+          let img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject();
+          img.src = url;
+        });
+      }
     }
   }
 };

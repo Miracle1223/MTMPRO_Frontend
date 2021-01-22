@@ -78,7 +78,7 @@ export default {
   }
 };
 </script>
-<style lang="scss">
+<style scoped lang="scss">
 .modal {
   width: 50% !important;
   @media screen and (max-width: 600px) {

@@ -500,7 +500,6 @@ export default {
       this.backBookendDesign = [];
       this.fabricAndButton = {};
       let childFields_FAB = [];
-      let childFields_UGF = [];
       this.viewReport.forEach(el => {
         if (el.type === "MEASUREMENT") {
           if (el.inputType === "IMAGE") {

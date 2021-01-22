@@ -49,6 +49,24 @@ new Vue({
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;
     });
+    // this.http.interceptors.push((request, next)  => {
+    //   request.headers['Authorization'] = "Bearer " + this.$auth.accessToken;
+    //   next(response => response,
+    //     async error => {
+    //       const status = error.response ? error.response.status : null;
+    //       // if unauth response but user is authenticated, refresh token and retry call
+    //       if (status === 401 && this.$auth.isAuthenticated) {
+    //         // refresh token
+    //         this.$auth.accessToken = await this.$auth.getTokenSilently();
+    //         this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
+    //         error.config.headers["Authorization"] =
+    //           "Bearer " + this.$auth.accessToken;
+    //         error.config.baseURL = undefined;
+    //         return Promise.resolve(this.$http.request(error.config));
+    //       }
+    //       return Promise.reject(error);
+    //     })
+    // });
 
     // in main.ts, create a response interceptor to check if error is 401 and if user is authenticated already
     // if yes, we'll assume the token has expired and we need to fetch a new one

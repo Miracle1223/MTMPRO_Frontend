@@ -58,4 +58,4 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="css"></style>
+<style lang="css" scoped></style>

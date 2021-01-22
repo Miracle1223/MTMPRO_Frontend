@@ -165,7 +165,7 @@ export default {
   filters
 };
 </script>
-<style lang="scss">
+<style scoped lang="scss">
 .modal-editPopupReviewLock {
   width: 25% !important;
   @media screen and (max-width: 1200px) {
