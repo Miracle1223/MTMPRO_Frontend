@@ -144,7 +144,7 @@ export default {
   },
   mounted() {
     this.setDefault();
-    // this.checkCamera();
+    this.checkCamera();
   },
   watch: {
     imageFile() {
@@ -167,14 +167,12 @@ export default {
       let canEnumerate = false;
       if (
         typeof MediaStreamTrack !== "undefined" &&
-        "getSources" in MediaStreamTrack &&
-        this.$vssWidth <= 600
+        "getSources" in MediaStreamTrack
       ) {
         canEnumerate = true;
       } else if (
         navigator.mediaDevices &&
-        !!navigator.mediaDevices.enumerateDevices &&
-        this.$vssWidth <= 600
+        !!navigator.mediaDevices.enumerateDevices
       ) {
         canEnumerate = true;
       }
