@@ -167,12 +167,14 @@ export default {
       let canEnumerate = false;
       if (
         typeof MediaStreamTrack !== "undefined" &&
-        "getSources" in MediaStreamTrack
+        "getSources" in MediaStreamTrack &&
+        this.$vssWidth <= 600
       ) {
         canEnumerate = true;
       } else if (
         navigator.mediaDevices &&
-        !!navigator.mediaDevices.enumerateDevices
+        !!navigator.mediaDevices.enumerateDevices &&
+        this.$vssWidth <= 600
       ) {
         canEnumerate = true;
       }
