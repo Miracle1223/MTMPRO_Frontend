@@ -64,7 +64,7 @@
         </v-card-subtitle>
 
         <v-divider></v-divider>
-        <v-card-text class="py-0">
+        <v-card-text>
           <v-row>
             <v-col col="6" class="grey--text text--darken-3">Details</v-col>
             <v-col col="6" class="d-flex justify-space-between">
@@ -122,7 +122,7 @@
           </v-row>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-text class="py-0">
+        <v-card-text>
           <v-row>
             <v-col col="6" class="grey--text text--darken-3"
               >Measurements</v-col

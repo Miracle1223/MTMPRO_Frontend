@@ -141,6 +141,8 @@ export default {
       fields.forEach(el => {
         if (el.id == field.id) {
           el.name = field.name;
+          el.inputType = field.inputType;
+          el.options = field.options;
         }
       });
     },

@@ -3,7 +3,7 @@
     <v-card-text class="py-1">
       <v-row
         align="center"
-        class="pt-5 pb-0 mb-0"
+        class="py-5 mb-0"
         style="width: 60%; margin: 0 auto; max-width: 500px;"
       >
         <template v-for="(step, i) in steps">

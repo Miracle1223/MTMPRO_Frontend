@@ -45,6 +45,15 @@ new Vue({
   vuetify,
   render: h => h(App),
   created() {
+    // let refresh =   await createAuth0Client({
+    //   domain: 'mtmpro.auth0.com',
+    //   client_id: '7lvL97ZHJk917XzQSqLphitnsHcvYjFu',
+    //   useRefreshTokens: true,
+    // });
+    // console.log(this.$auth)
+    // console.log(this.$auth.auth0Client)
+    // console.log(this.$auth.isAuthenticated)
+    // console.log(this.$auth.data)
     this.$http.interceptors.request.use(async config => {
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;
