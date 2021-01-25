@@ -78,8 +78,8 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal {
+<style scoped lang="scss">
+.modal::v-deep {
   width: 50% !important;
   @media screen and (max-width: 600px) {
     width: 90% !important;
