@@ -79,7 +79,7 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.modal {
+.v-dialog__content::v-deep .v-dialog {
   width: 50% !important;
   @media screen and (max-width: 600px) {
     width: 90% !important;
