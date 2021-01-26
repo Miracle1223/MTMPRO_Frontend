@@ -1,10 +1,10 @@
 <template>
-  <v-col col="12" class="pt-1 col-sm-6 col-md-7">
-    <v-card class="pb-4">
+  <v-col col="12" class="col-sm-6 col-md-7">
+    <v-card>
       <v-card-title class="secondary white--text">
         My Form
       </v-card-title>
-      <v-list subheader class="pb-0">
+      <v-list class="pb-4">
         <!-- Top Design Bookened -->
         <template v-if="currentStep === 1 && fields.length !== 0">
           <v-list-item disabled>

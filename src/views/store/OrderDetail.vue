@@ -1,7 +1,7 @@
 <template>
   <v-container>
-    <v-card outlined flat>
-      <v-card-text class="px-7 py-3">
+    <v-card outlined flat class="mb-8">
+      <v-card-text>
         <v-row>
           <v-col class="col-12 col-sm-6 col-md-4">
             <v-card-title class="pa-0 headline">Order</v-card-title>
