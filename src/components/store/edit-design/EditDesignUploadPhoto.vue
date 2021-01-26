@@ -13,8 +13,8 @@
         ref="webCamera"
       />
     </div>
-    <v-row>
-      <v-col cols="12" class="pb-0" v-if="showWebcam">
+    <v-row class="mb-8">
+      <v-col cols="12" v-if="showWebcam">
         <v-select
           :items="devices"
           item-text="label"
@@ -26,7 +26,7 @@
         >
         </v-select>
       </v-col>
-      <v-col md="6" sm="12" class="pt-0" v-if="hasCameraWorking">
+      <v-col md="6" sm="12" v-if="hasCameraWorking">
         <!--Take Photo-->
         <v-btn
           block
@@ -53,7 +53,7 @@
           >Capture Photo
         </v-btn>
       </v-col>
-      <v-col v-if="!hasCameraWorking" md="6" sm="12" class="pt-0">
+      <v-col v-if="!hasCameraWorking" md="6" sm="12">
         <v-btn
           block
           large
@@ -63,7 +63,7 @@
         >
           <input
             type="file"
-            class="d-none"
+            class="d-none pb-0"
             ref="CaptureUploadImg"
             accept="image/*"
             capture="user"
@@ -72,7 +72,7 @@
           <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Take Photo
         </v-btn>
       </v-col>
-      <v-col md="6" sm="12" class="pt-0">
+      <v-col md="6" sm="12">
         <!--Upload Image-->
         <v-btn
           block

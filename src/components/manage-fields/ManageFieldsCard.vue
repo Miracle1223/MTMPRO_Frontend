@@ -1,6 +1,6 @@
 <template>
-  <v-col col="4" class="pt-1 col-sm-6 col-md-5 col-12">
-    <v-card class="pb-4">
+  <v-col col="4" class="col-sm-6 col-md-5 col-12">
+    <v-card>
       <v-card-title class="secondary white--text">
         Available Fields
         <!-- <v-btn
@@ -28,7 +28,7 @@
         >
       </v-sheet>
 
-      <v-list class="pb-0">
+      <v-list>
         <v-list-item v-if="sortedFields.length === 0">
           <v-list-item-content>
             <v-list-item-title
@@ -75,6 +75,7 @@
           </v-list-item>
         </transition-group>
       </v-list>
+
       <field-modal
         ref="fieldModal"
         @fieldCreated="addField"

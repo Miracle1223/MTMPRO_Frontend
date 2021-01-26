@@ -1,10 +1,8 @@
-Mobile margin and click on customer name (breaks fullscreen and mobile
-notworking)
 <template>
   <v-container>
     <v-card outlined flat>
       <v-card-title class="headline">
-        <v-row no-gutters>
+        <v-row no-gutters class="align-center">
           <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
             Customers
           </v-col>

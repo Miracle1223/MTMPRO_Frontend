@@ -6,7 +6,7 @@
           <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
             Manage Forms
           </v-col>
-          <v-col col="12" sm="4" md="3">
+          <v-col class="col-12 col-sm-4 col-md-3">
             <v-text-field
               placeholder="Search Garment Forms"
               v-model="search"

@@ -18,8 +18,8 @@
           ></stepper-modal-top>
           <!-- Middle -->
           <v-container>
-            <div class="pb-0 px-6">
-              <v-row class="h-100">
+            <div class="px-6">
+              <v-row class="h-100 mb-6">
                 <slot name="modal-content" :currentStep="currentStep"> </slot>
               </v-row>
             </div>

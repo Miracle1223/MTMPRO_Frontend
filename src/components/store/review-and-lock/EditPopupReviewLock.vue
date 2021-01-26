@@ -1,11 +1,6 @@
 <template>
   <v-row justify="center">
-    <v-dialog
-      v-model="isOpen"
-      persistent
-      :activator="activator"
-      content-class="modal-editPopupReviewLock"
-    >
+    <v-dialog v-model="isOpen" persistent :activator="activator">
       <v-card color="grey lighten-3">
         <v-card-title class="headline text-capitalize" v-if="item">{{
           item.name
@@ -166,7 +161,7 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.modal-editPopupReviewLock {
+.v-dialog__content::v-deep .v-dialog {
   width: 25% !important;
   @media screen and (max-width: 1200px) {
     width: 45% !important;
@@ -176,5 +171,3 @@ export default {
   }
 }
 </style>
-
-<style scoped lang="scss"></style>

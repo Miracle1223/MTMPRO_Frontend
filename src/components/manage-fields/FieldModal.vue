@@ -1,5 +1,5 @@
 <template>
-  <v-row justify="center">
+  <div>
     <v-dialog v-model="isVisible" persistent max-width="1100">
       <v-card
         height="100%"
@@ -192,7 +192,7 @@
       @optionUpdated="optionUpdated"
       ref="optionModal"
     ></edit-option-modal>
-  </v-row>
+  </div>
 </template>
 
 <script lang="ts">
