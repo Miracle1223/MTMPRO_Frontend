@@ -144,7 +144,7 @@ export default {
   },
   mounted() {
     this.setDefault();
-    // this.checkCamera();
+    this.checkCamera();
   },
   watch: {
     imageFile() {

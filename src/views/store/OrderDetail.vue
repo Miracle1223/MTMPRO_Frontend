@@ -276,25 +276,18 @@ export default {
         return false;
       }
     },
-    deleteCard(id) {
-      this.loadCards = true;
-      this.garmentCards = this.garmentCards.filter(
-        element => element.id !== id
-      );
-      this.setAvailableMM();
-      this.setGarForMeasurements();
+    async deleteCard(id) {
+      if (id) {
+        this.loadCards = true;
+        await this.fetchGarmentCards();
+      }
       this.loadCards = false;
     },
-    addToGarments(items) {
-      this.loadCards = true;
-      items.forEach(element => {
-        this.garmentCards.unshift(element);
-      });
-      this.garmentCards = this.garmentCards.sort((a, b) => {
-        return a.cardOrder - b.cardOrder;
-      });
-      this.setAvailableMM();
-      this.setGarForMeasurements();
+    async addToGarments(items) {
+      if (items) {
+        this.loadCards = true;
+        await this.fetchGarmentCards();
+      }
       this.loadCards = false;
     },
     updateCard(item) {

@@ -282,6 +282,7 @@ import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
+import createAuth0Client from "@auth0/auth0-spa-js";
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
@@ -348,7 +349,7 @@ export default Vue.extend({
   created() {
     this.resetSnackbar();
   },
-  mounted() {
+  async mounted() {
     window.addEventListener("storeName-ls", event => {
       this.storeName = event["detail"].storage;
     });
