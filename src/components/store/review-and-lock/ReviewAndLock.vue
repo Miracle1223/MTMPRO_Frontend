@@ -287,7 +287,7 @@
                   :key="index"
                 >
                   <div
-                    v-if="n.selectedItem"
+                    v-if="n.selectedItem && measurementRotate.length"
                     @click="expandMeasurementImg(index)"
                     :class="{
                       expand: activeMeasurementImageIndex.includes(index)
@@ -541,7 +541,7 @@ export default {
             el["selectedItem"] = el.value;
             childFields_FAB.push(el);
           }
-        } else if (el.type == "BOOKEND_DESIGN_BOTTOM") {
+        } else if (el.type == "BOOKEND_DESIGN_BOTTOM" && el.value) {
           el["selected"] = el.value;
           el["selectedItem"] = el.value;
           this.backBookendDesign.push(el);
@@ -599,14 +599,6 @@ export default {
           el => el.inputType === "IMAGE"
         );
       }
-      if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async el => {
-          if (el.selectedItem) {
-            await this.fitMeasurementImage(el.selectedItem);
-          }
-        });
-        this.measurementRotate.reverse();
-      }
       if (this.backBookendDesign.length) {
         this.backBookendDesign.forEach(async el => {
           if (el.selectedItem) {
@@ -615,6 +607,15 @@ export default {
         });
         this.designRotate.reverse();
       }
+      if (this.backBookendMeasurements.length) {
+        this.backBookendMeasurements.forEach(async el => {
+          if (el.selectedItem) {
+            await this.fitMeasurementImage(el.selectedItem);
+          }
+        });
+        this.measurementRotate.reverse();
+      }
+      this.$forceUpdate();
     },
     close() {
       this.dialog = false;
@@ -954,15 +955,6 @@ export default {
             });
           }
         }
-        if (this.garment.garmentStatus == "locked") {
-          //for locked reports
-          this.garment.lockedMeasurmentGtFs.map(el => {
-            if (el.field.type === "BOOKEND_MEASUREMENT_BOTTOM") {
-              el["field"]["selectedItem"] = el.gtfs.value;
-              childFields_MBB.push(el.field);
-            }
-          });
-        }
         this.backBookendMeasurements = childFields_MBB;
       }
       if (this.backBookendMeasurements.length) {
@@ -973,6 +965,7 @@ export default {
         });
         this.measurementRotate.reverse();
       }
+      this.$forceUpdate();
     },
     setBackBookendDesign() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
@@ -985,7 +978,8 @@ export default {
               .filter(
                 el =>
                   el.type === "BOOKEND_DESIGN_BOTTOM" &&
-                  el.header === "design photos"
+                  el.header === "design photos" &&
+                  el.value
               )
               .map(el => {
                 const foundVal = this.gtfsData.find(
@@ -1006,7 +1000,8 @@ export default {
               .filter(
                 el =>
                   el.type === "BOOKEND_DESIGN_BOTTOM" &&
-                  el.header === "design photos"
+                  el.header === "design photos" &&
+                  el.value
               )
               .map(el => {
                 const foundVal = this.gtfsData.find(
@@ -1028,6 +1023,7 @@ export default {
         });
         this.designRotate.reverse();
       }
+      this.$forceUpdate();
     },
     imgSrc(item) {
       let img = null;

@@ -644,6 +644,15 @@ export default {
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
         if (this.lockedData && this.lockedData.length) {
+          const BDB = this.lockedData.filter(
+            el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
+          );
+          if (BDB.length) {
+            BDB.forEach(async el => {
+              await this.fitDesignImage(el.value);
+            });
+            this.designRotate;
+          }
           const BMB = this.lockedData.filter(
             el =>
               el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
@@ -654,15 +663,7 @@ export default {
             });
             this.measurementRotate;
           }
-          const BDB = this.lockedData.filter(
-            el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
-          );
-          if (BDB.length) {
-            BDB.forEach(async el => {
-              await this.fitDesignImage(el.value);
-            });
-            this.designRotate;
-          }
+          this.$forceUpdate();
         }
       } catch (error) {
         const obj = {
