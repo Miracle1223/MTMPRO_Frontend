@@ -1,0 +1,7 @@
+.v-application--wrap {
+    /* min-height: calc(100vh - 22px); */
+    min-height: auto;
+}
+body {
+    background: #F5F5F5;
+}

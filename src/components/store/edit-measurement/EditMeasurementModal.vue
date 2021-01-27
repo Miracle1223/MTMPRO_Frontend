@@ -1,88 +1,111 @@
 <template>
-  <v-row justify="center">
-    <v-dialog
-      v-model="isOpen"
-      persistent
-      :activator="activator"
-      content-class="modal-editMeasurement"
-      fullscreen
-      hide-overlay
-    >
-      <v-card class="rounded-0">
-        <v-toolbar>
-          <v-toolbar-title>Edit Measurements</v-toolbar-title>
-          <v-spacer></v-spacer>
-          <v-toolbar-items>
-            <v-btn text color="primary" :loading="loading" @click="handleDone()"
-              >Done</v-btn
-            >
-          </v-toolbar-items>
-        </v-toolbar>
-        <v-row no-gutters>
-          <v-col class="container-left">
-            <v-list
-              class="py-0"
-              flat
-              v-for="(cf, index) in childFields"
-              :key="index"
-            >
-              <div class="stickyHeader text-h5">
-                {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
-              </div>
-              <v-list-item-group color="primary">
-                <v-list-item
-                  :class="{ 'list-active': cfsubitem.tid === item }"
-                  @click="selectedItem(cfsubitem)"
-                  v-for="(cfsubitem, i) in cf.form"
-                  :key="i"
-                >
-                  <v-list-item-content>
-                    <v-list-item-title class="d-flex justify-space-between">
-                      <span
-                        class="d-block text-capitalize"
-                        :class="{ 'list--item-white': cfsubitem.tid === item }"
-                        >{{ cfsubitem.name }}</span
-                      >
-                      <span
-                        class="d-block"
-                        :class="{ 'list--item-white': cfsubitem.tid === item }"
-                        >{{ cfsubitem | isSelected }}</span
-                      >
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-              </v-list-item-group>
-            </v-list>
-          </v-col>
-          <v-col class="container-right grey lighten-4">
-            <div v-if="selectedChildElement">
-              <div class="pl-5 pt-5 pb-0 text-capitalize text-h6">
-                {{ selectedChildElement.name }}
-              </div>
-              <component
-                v-if="showComponent"
-                :is="isComponent"
-                :item="selectedChildElement"
-                @update="updateItem"
-              />
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    content-class="modal-editDesign"
+    max-width="1185"
+    class="mobile-expand"
+  >
+    <v-card class="rounded-0">
+      <v-toolbar dark color="secondary">
+        <v-btn icon @click="handleDone({ loading: true })">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+
+        <v-toolbar-title class="mobile-hide">Edit Measurements</v-toolbar-title>
+        <v-toolbar-items class="ml-auto">
+          <div class="autosave d-flex align-center">
+            <v-icon size="24" v-if="linearLoading > 0">
+              mdi-cloud-sync
+            </v-icon>
+            <v-icon size="24" v-else>
+              mdi-cloud-check
+            </v-icon>
+            <span :class="linearLoading > 0 ? 'save-opacity' : ''" class="ml-3">
+              Saved
+            </span>
+          </div>
+        </v-toolbar-items>
+      </v-toolbar>
+      <v-row no-gutters>
+        <!--Left Container-->
+        <v-col class="container-left">
+          <v-list
+            class="py-0"
+            flat
+            v-for="(cf, index) in childFields"
+            :key="index"
+          >
+            <!--Sticky Header-->
+            <div class="stickyHeader pl-7">
+              {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
             </div>
-            <div v-else>Please select an item</div>
-            <div class="floating-btn">
-              <v-btn large fab @click="previousItem()">
-                <v-icon size="35">mdi-chevron-left</v-icon>
-              </v-btn>
-              <v-btn large class="ml-12" fab @click="nextItem()">
-                <v-icon size="35">mdi-chevron-right</v-icon>
-              </v-btn>
+            <v-list-item
+              class="px-7"
+              :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
+              @click="selectedItem(cfsubitem)"
+              v-for="(cfsubitem, i) in cf.form"
+              :key="i"
+            >
+              <div
+                class="scroll-target"
+                :ref="'scroll-to-' + cfsubitem.tid"
+              ></div>
+              <v-list-item-content>
+                <v-list-item-title class="d-flex justify-space-between">
+                  <span class="d-block text-capitalize">{{
+                    cfsubitem.name
+                  }}</span>
+                  <span
+                    class="d-block"
+                    v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected"
+                    ><v-icon class="image-check">mdi-check</v-icon></span
+                  >
+                  <span class="d-block" v-else>{{
+                    cfsubitem | isSelected
+                  }}</span>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </v-col>
+        <v-col class="container-right background">
+          <div v-if="selectedChildElement">
+            <!--Field Headings-->
+            <div
+              class="ml-7 mt-7 mb-n2 text-capitalize text-h5 grey--text text--darken-3"
+            >
+              {{ selectedChildElement.name }}
             </div>
-          </v-col>
-        </v-row>
-      </v-card>
-      <v-overlay :value="loading">
-        <v-progress-circular indeterminate size="64"></v-progress-circular>
-      </v-overlay>
-    </v-dialog>
-  </v-row>
+            <component
+              v-if="showComponent"
+              :is="isComponent"
+              :item="selectedChildElement"
+              @update="updateItem"
+              @beforeExit="saveIndividual"
+              @focus="istaf = true"
+              @blur="istaf = false"
+            />
+          </div>
+          <div v-else>Please select an item</div>
+          <div class="floating-btn">
+            <v-btn fab large color="white" @click="previousItem()">
+              <v-icon size="35">mdi-chevron-left</v-icon>
+            </v-btn>
+            <v-btn class="ml-8" fab large color="white" @click="nextItem()">
+              <v-icon size="35">mdi-chevron-right</v-icon>
+            </v-btn>
+          </div>
+        </v-col>
+      </v-row>
+    </v-card>
+    <!--
+		<v-overlay :value="loading">
+			<v-progress-circular indeterminate size="64"></v-progress-circular>
+		</v-overlay>
+-->
+  </v-dialog>
 </template>
 
 <script>
@@ -107,6 +130,10 @@ export default {
     loading: {
       type: Boolean,
       default: false
+    },
+    linearLoading: {
+      type: Number,
+      default: 0
     }
   },
   components: {
@@ -125,7 +152,8 @@ export default {
       selectedChildElement: null,
       isComponent: null,
       tcounter: 0,
-      showComponent: true
+      showComponent: true,
+      istaf: false
     };
   },
   watch: {
@@ -133,10 +161,25 @@ export default {
       this.childFields.forEach(element => {
         let founditem = element.form.find(el => el.tid === index);
         if (founditem) {
+          if (
+            founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
+            founditem.selected
+          ) {
+            founditem.selected = founditem.selected.filter(
+              value => !Number.isNaN(value)
+            );
+          }
           this.selectedChildElement = founditem;
         }
       });
       this.setComponent();
+
+      if (index < this.tcounter - 1) {
+        this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+          container: ".container-left",
+          easing: "easeInOutCubic"
+        });
+      }
     },
     garment() {
       this.setDefault();
@@ -151,12 +194,17 @@ export default {
   },
   beforeDestroy() {
     this.resetDocScroll();
+    window.removeEventListener("keyup", null);
   },
   created() {
     window.addEventListener("keyup", event => {
       const vm = this;
-      if (event.keyCode === 13) {
+      if (event.keyCode === 40 && !vm.istaf) {
         vm.nextItem();
+      } else if (event.keyCode === 13 && !vm.istaf) {
+        vm.nextItem();
+      } else if (event.keyCode === 38 && !vm.istaf) {
+        vm.previousItem();
       }
     });
   },
@@ -249,57 +297,28 @@ export default {
     },
     updateItem(val) {
       this.$forceUpdate();
+    },
+    saveIndividual(val) {
+      if (!this.isOpen) return;
+      const res = this.garment.find(el => {
+        if (el.form && el.form.length) {
+          return el.form.find(el => {
+            if (el.id === val.id && el.name === val.name) return el;
+          });
+        }
+      });
+      setTimeout(() => {
+        this.$emit("beforeExit", { val, res });
+      }, 0);
     }
   },
   filters
 };
 </script>
-
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
-.v-toolbar {
-  position: relative;
-  z-index: 2;
-}
-.container-left {
-  height: calc(100vh - 64px);
-  background: #fff;
-  border-right: 1px solid #d0d0d0;
-  overflow-y: scroll;
-  display: flex;
-  flex-direction: column;
-}
-.container-right {
-  height: calc(100vh - 64px);
-  /*background: #f3f3f3;*/
-}
-.floating-btn {
-  bottom: 50px;
-  right: 30px;
-  position: absolute;
-}
-.list-active {
-  background: var(--v-primary-base) !important;
-}
-.list--item-white {
-  color: #fff;
-}
-.v-list-item {
-  border-bottom: 1px #eaeaea solid;
-}
-.stickyHeader {
-  position: -webkit-sticky;
-  position: sticky;
-  background: #f1f1f1;
-  z-index: 1;
-  top: 0;
-  padding: 8px 0 6px 15px;
-  text-transform: capitalize;
-  -webkit-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  -moz-box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-}
 .stickyHeader span {
-  font-size: 12px;
-  font-weight: 300;
+  font-size: 0.8em;
+  margin-left: 10px;
 }
 </style>

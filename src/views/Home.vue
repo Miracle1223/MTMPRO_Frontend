@@ -109,7 +109,7 @@ export default {
   color: grey;
 }
 </style>
-<style lang="scss">
+<style scoped lang="scss">
 .v-parallax__content {
   padding: 0 !important;
 }

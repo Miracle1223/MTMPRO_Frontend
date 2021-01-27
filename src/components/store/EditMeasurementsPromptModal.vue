@@ -1,10 +1,5 @@
 <template>
-  <v-dialog
-    v-model="isOpen"
-    persistent
-    :activator="activator"
-    content-class="modal-addOrder"
-  >
+  <v-dialog v-model="isOpen" persistent :activator="activator">
     <v-card>
       <v-card-title class="headline">Edit Measurements</v-card-title>
       <v-divider></v-divider>
@@ -54,16 +49,4 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal-addOrder {
-  width: 32% !important;
-  @media screen and (max-width: 1200px) {
-    width: 45% !important;
-  }
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-}
-</style>
-
 <style scoped lang="scss"></style>

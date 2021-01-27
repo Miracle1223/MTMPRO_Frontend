@@ -34,11 +34,9 @@ const actions = {
     }
   },
   async fetchGarmentType({ rootState, dispatch, commit }) {
-    dispatch("setLoading", true, { root: true });
     try {
       const resp = await http.get(`/forms?storeId=${rootState.storeId}`);
       commit("SET_GARMENT_TYPES", resp.data);
-      dispatch("setLoading", false, { root: true });
       return resp;
     } catch (error) {
       const obj = {

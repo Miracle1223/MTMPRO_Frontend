@@ -7,9 +7,12 @@ import vuetify from "./plugins/vuetify";
 import { http } from "./plugins/http";
 import { TiptapVuetifyPlugin } from "tiptap-vuetify";
 import "tiptap-vuetify/dist/main.css";
-import "vuetify/dist/vuetify.min.css";
+// import "vuetify/dist/vuetify.min.css";
+import "./scss/custom-reset.css";
 import "material-design-icons-iconfont/dist/material-design-icons.css";
 import VueHtmlToPaper from "vue-html-to-paper";
+import "./scss/style.scss";
+import jwtDecode from "jwt-decode";
 
 Vue.use(VueHtmlToPaper);
 
@@ -42,14 +45,52 @@ new Vue({
   vuetify,
   render: h => h(App),
   created() {
-    this.$http.interceptors.request.use(async config => {
+    this.$http.interceptors.request.use(config => {
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;
     });
+    this.$http.interceptors.response.use(
+      response => {
+        return response;
+      },
+      async error => {
+        const status = error.response ? error.response.status : null;
+        if (status === 401 && this.$auth.isAuthenticated) {
+          this.$auth.accessToken = await this.$auth.getTokenSilently();
+          this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
+          error.config.headers["Authorization"] =
+            "Bearer " + this.$auth.accessToken;
+          error.config.baseURL = undefined;
+          return Promise.resolve(this.$http.request(error.config));
+        }
+        return Promise.reject(error);
+      }
+    );
+    // this.http.interceptors.push((request, next)  => {
+    //   request.headers['Authorization'] = "Bearer " + this.$auth.accessToken;
+    //   next(response => response,
+    //     async error => {
+    //       const status = error.response ? error.response.status : null;
+    //       // if unauth response but user is authenticated, refresh token and retry call
+    //       if (status === 401 && this.$auth.isAuthenticated) {
+    //         // refresh token
+    //         this.$auth.accessToken = await this.$auth.getTokenSilently();
+    //         this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
+    //         error.config.headers["Authorization"] =
+    //           "Bearer " + this.$auth.accessToken;
+    //         error.config.baseURL = undefined;
+    //         return Promise.resolve(this.$http.request(error.config));
+    //       }
+    //       return Promise.reject(error);
+    //     })
+    // });
   },
   methods: {
     openSnackbar(obj) {
-      this.$children[0].openSnackbar(obj);
+      this.$children[0].$children[0].$children[0].openSnackbar(obj);
+    },
+    openPrompt(obj) {
+      this.$children[0].$children[0].$children[0].openPrompt(obj);
     }
   }
 }).$mount("#app");

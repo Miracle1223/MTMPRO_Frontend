@@ -5,37 +5,53 @@
     :steps="steps"
     @save="save"
   >
-    <v-overlay absolute="" :value="!isReady" color="white">
+    <v-overlay absolute="" :value="!isReady" color="background">
       <v-progress-circular
         indeterminate
-        size="64"
-        color="primary"
+        color="accent"
+        size="65"
+        width="2"
       ></v-progress-circular>
     </v-overlay>
-    <template v-if="slotProps.currentStep === 0 && isReady">
-      <manage-fields-card
-        :fields.sync="measurementFields"
-        :newFieldObject="newMsmntFieldObject"
-        @fieldToggled="toggleField"
-      ></manage-fields-card>
 
-      <selected-fields-card
-        :fields="activeMeasurementFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </template>
-    <template v-if="slotProps.currentStep === 1 && isReady">
-      <manage-fields-card
-        :fields.sync="designOptionFields"
-        :newFieldObject="newDesignFieldObject"
-        @fieldToggled="toggleField"
-      ></manage-fields-card>
+    <!--step 0-->
+    <v-scroll-x-reverse-transition hide-on-leave>
+      <v-row class="px-3" v-if="slotProps.currentStep === 0 && isReady">
+        <manage-fields-card
+          :fields.sync="measurementFields"
+          :newFieldObject="newMsmntFieldObject"
+          @fieldToggled="toggleField"
+          @deletefield="dfMeasurement"
+          :showManage="true"
+          ref="mfcMeasurement"
+        ></manage-fields-card>
 
-      <selected-fields-card
-        :fields="activeDesignOptionFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </template>
+        <selected-fields-card
+          :fields="activeMeasurementFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </v-row>
+    </v-scroll-x-reverse-transition>
+
+    <!--step 1-->
+    <v-scroll-x-reverse-transition hide-on-leave>
+      <v-row class="px-3" v-if="slotProps.currentStep === 1 && isReady">
+        <manage-fields-card
+          :fields.sync="designOptionFields"
+          :newFieldObject="newDesignFieldObject"
+          @fieldToggled="toggleField"
+          @deletefield="dfDesign"
+          :showManage="true"
+          ref="mfcDesign"
+        ></manage-fields-card>
+
+        <selected-fields-card
+          :currentStep="slotProps.currentStep"
+          :fields="activeDesignOptionFields"
+          @fieldToggled="toggleField"
+        ></selected-fields-card>
+      </v-row>
+    </v-scroll-x-reverse-transition>
   </stepper-modal>
 </template>
 
@@ -44,6 +60,7 @@ import StepperModal from "@/components/manage-fields/StepperModal.vue";
 import ManageFieldsCard from "@/components/manage-fields/ManageFieldsCard.vue";
 import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
+import { mapActions, mapGetters } from "vuex";
 export default {
   components: {
     StepperModal,
@@ -61,7 +78,7 @@ export default {
           name: "Measurements"
         },
         {
-          name: "Design"
+          name: "Garment Details"
         }
       ],
       measurementFields: null,
@@ -72,6 +89,10 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({
+      parentGarInfo: "parentGarInfo",
+      storeId: "storeId"
+    }),
     isReady() {
       return (
         !this.isLoading &&
@@ -86,12 +107,19 @@ export default {
     }
   },
   methods: {
-    async open(gt) {
+    ...mapActions({
+      setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
+    }),
+    async open(gt, item = null) {
+      if (item) {
+        // update this to store
+        this.setParGarInfo(item);
+      }
       const vm = this;
       vm.isLoading = true;
       vm.$refs.modal.open();
       vm.garmentTypeId = gt.id;
-      vm.garmentTypeTemplateId = gt.templates[0].id;
+      vm.garmentTypeTemplateId = gt.id;
 
       vm.newMsmntFieldObject = {
         name: "",
@@ -109,15 +137,21 @@ export default {
         type: "DESIGN_OPTION",
         parentGarmentTypeId: this.garmentTypeId
       };
-
+      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+      let apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
+      if (vm.$route.name === "manage-forms") {
+        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
+        gttfbody["parentManufacturerId"] = item.manufacturer.id;
+        gttfbody["storeId"] = vm.storeId;
+      }
       try {
-        const gtReq = await vm.$http.get(
-          `/field?parentGarmentTypeId=${vm.garmentTypeId}`
-        );
+        const gtReq = await vm.$http.get(apiUrl);
         const gtFields = gtReq.data;
 
-        const gttReq = await vm.$http.get(
-          `/garment-type-templates/fields/${vm.garmentTypeTemplateId}`
+        const gttReq = await vm.$http.post(
+          `/garment-type-templates/fields`,
+          gttfbody
         );
         const gttFields = gttReq.data;
 
@@ -165,7 +199,7 @@ export default {
       field.isSelected = !field.isSelected;
       if (field.type === "MEASUREMENT") {
         if (field.isSelected) {
-          this.activeMeasurementFields.push(field);
+          this.activeMeasurementFields.unshift(field);
         } else {
           const index = this.activeMeasurementFields.findIndex(
             f => f.id === field.id
@@ -174,7 +208,7 @@ export default {
         }
       } else if (field.type === "DESIGN_OPTION") {
         if (field.isSelected) {
-          this.activeDesignOptionFields.push(field);
+          this.activeDesignOptionFields.unshift(field);
         } else {
           const index = this.activeDesignOptionFields.findIndex(
             f => f.id === field.id
@@ -183,13 +217,14 @@ export default {
         }
       }
     },
-    async save() {
+    async save(param) {
       const vm = this;
       const options = {
         headers: {
           "Content-Type": "application/json"
         }
       };
+      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       const msmntGttToFields = vm.activeMeasurementFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
@@ -204,21 +239,29 @@ export default {
       });
 
       const gttToFields = msmntGttToFields.concat(designGttToFields);
+      let payload = {
+        fields: gttToFields
+      };
+      if (vm.$route.name === "manage-forms") {
+        payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
+        payload["storeId"] = vm.storeId;
+      }
       try {
         const gttfReq = await vm.$http.put(
           "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
-          {
-            fields: gttToFields
-          },
+          payload,
           options
         );
         const obj = {
-          message: "Default form updated!",
+          message: "Form saved",
           color: "success"
         };
-
-        vm.$root.openSnackbar(obj);
-        vm.$refs.modal.close();
+        if (param === 1) {
+          vm.$root.openSnackbar(obj);
+        } else {
+          vm.$root.openSnackbar(obj);
+          vm.$refs.modal.close();
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -226,9 +269,54 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async dfMeasurement(field) {
+      const res = await this.deleteFormField(field.id);
+      if (res) {
+        this.measurementFields = this.measurementFields.filter(
+          f => f.id !== field.id
+        );
+      }
+      this.$refs.mfcMeasurement.resetRemovePrompt();
+    },
+    async dfDesign(field) {
+      const res = await this.deleteFormField(field.id);
+      if (res) {
+        this.designOptionFields = this.designOptionFields.filter(
+          d => d.id !== field.id
+        );
+      }
+      this.$refs.mfcDesign.resetRemovePrompt();
+    },
+    async deleteFormField(id) {
+      const vm = this;
+      try {
+        const res = await vm.$http.delete("/field/" + id);
+        const obj = {
+          message: "Field deleted",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        return true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
     }
   }
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.scroll-fade-enter-active {
+  transition: all 2s ease;
+  animation-delay: 2s;
+}
+.scroll-fade-leave-active {
+  transition: all 2s ease;
+}
+</style>

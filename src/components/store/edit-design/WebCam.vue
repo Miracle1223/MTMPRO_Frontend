@@ -1,10 +1,15 @@
 <template>
-  <div id="app" class="web-camera-container">
+  <div id="app" class="web-camera-container mb-3">
     <div
       v-if="isCameraOpen && isLoading"
       class="camera-loading d-flex align-center"
     >
-      <v-progress-circular indeterminate color="primary"></v-progress-circular>
+      <v-progress-circular
+        indeterminate
+        color="white"
+        class="circular-load"
+        width="2"
+      ></v-progress-circular>
     </div>
     <div
       v-if="isCameraOpen"
@@ -18,6 +23,10 @@
         v-show="!isPhotoTaken"
         ref="camera"
         class="video-canvas"
+        :width="$vssWidth <= 375 ? 330 : $vssWidth <= 425 ? 380 : 450"
+        :height="337.5"
+        :src="source"
+        :playsinline="playsinline"
         autoplay
       ></video>
 
@@ -26,6 +35,8 @@
         id="photoTaken"
         ref="canvas"
         class="video-canvas"
+        :width="$vssWidth <= 375 ? 330 : $vssWidth <= 425 ? 380 : 450"
+        :height="337.5"
       ></canvas>
     </div>
   </div>
@@ -38,8 +49,40 @@ export default {
       isCameraOpen: false,
       isPhotoTaken: false,
       isShotPhoto: false,
-      isLoading: false
+      isLoading: false,
+      source: null,
+      camerasListEmitted: false,
+      cameras: []
     };
+  },
+  props: {
+    selectFirstDevice: {
+      type: Boolean,
+      default: false
+    },
+    deviceId: {
+      type: String,
+      default: null
+    },
+    playsinline: {
+      type: Boolean,
+      default: true
+    },
+    resolution: {
+      type: Object,
+      default: null,
+      validator: value => {
+        return value.height && value.width;
+      }
+    }
+  },
+  mounted() {
+    this.setupMedia();
+  },
+  watch: {
+    deviceId(id) {
+      this.changeCamera(id);
+    }
   },
   methods: {
     toggleCamera() {
@@ -74,7 +117,6 @@ export default {
     },
     stopCameraStream() {
       let tracks = this.$refs.camera.srcObject.getTracks();
-
       tracks.forEach(track => {
         track.stop();
       });
@@ -94,7 +136,128 @@ export default {
       this.isPhotoTaken = !this.isPhotoTaken;
 
       const context = this.$refs.canvas.getContext("2d");
-      context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
+      if (this.$vssWidth <= 375) {
+        context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
+      } else if (this.$vssWidth <= 425) {
+        context.drawImage(this.$refs.camera, 0, 0, 380, 337.5);
+      } else {
+        context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
+      }
+    },
+    setupMedia() {
+      if (navigator.mediaDevices === undefined) {
+        navigator.mediaDevices = {};
+      }
+
+      if (navigator.mediaDevices.getUserMedia === undefined) {
+        navigator.mediaDevices.getUserMedia = this.legacyGetUserMediaSupport();
+      }
+
+      this.testMediaAccess();
+    },
+
+    /**
+     * load available cameras
+     */
+    loadCameras() {
+      navigator.mediaDevices
+        .enumerateDevices()
+        .then(deviceInfos => {
+          for (let i = 0; i !== deviceInfos.length; i++) {
+            let deviceInfo = deviceInfos[i];
+            if (deviceInfo.kind === "videoinput") {
+              this.cameras.push(deviceInfo);
+            }
+          }
+        })
+        .then(() => {
+          if (!this.camerasListEmitted) {
+            if (this.selectFirstDevice && this.cameras.length > 0) {
+              this.deviceId = this.cameras[0].deviceId;
+            }
+
+            this.$emit("cameras", this.cameras);
+            this.camerasListEmitted = true;
+          }
+        })
+        .catch(error => {
+          const obj = {
+            message: "notsupported",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        });
+    },
+    testMediaAccess() {
+      let constraints = { video: true };
+
+      if (this.resolution) {
+        constraints.video = {};
+        constraints.video.height = this.resolution.height;
+        constraints.video.width = this.resolution.width;
+      }
+      navigator.mediaDevices
+        .getUserMedia(constraints)
+        .then(stream => {
+          //Make sure to stop this MediaStream
+          let tracks = stream.getTracks();
+          tracks.forEach(track => {
+            track.stop();
+          });
+          this.loadCameras();
+        })
+        .catch(error => {
+          const obj = {
+            message: "error",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        });
+    },
+
+    /**
+     * load the camera passed as index!
+     */
+    loadCamera(device) {
+      let constraints = { video: { deviceId: { exact: device } } };
+
+      if (this.resolution) {
+        constraints.video.height = this.resolution.height;
+        constraints.video.width = this.resolution.width;
+      }
+
+      navigator.mediaDevices
+        .getUserMedia(constraints)
+        .then(stream => this.loadSrcStream(stream))
+        .catch(error => {
+          const obj = {
+            message: "error",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        });
+    },
+
+    changeCamera(deviceId) {
+      this.stopCameraStream();
+      this.$emit("camera-change", deviceId);
+      this.loadCamera(deviceId);
+    },
+
+    loadSrcStream(stream) {
+      if ("srcObject" in this.$refs.camera) {
+        // new browsers api
+        this.$refs.camera.srcObject = stream;
+      } else {
+        // old broswers
+        this.source = window.HTMLMediaElement.srcObject(stream);
+      }
+      // Emit video start/live event
+      this.$refs.camera.onloadedmetadata = () => {
+        this.$emit("video-live", stream);
+      };
+
+      this.$emit("started", stream);
     },
 
     async downloadImage() {
@@ -122,35 +285,44 @@ export default {
       }
       return new File([ia], "webCamImage.jpeg", { type: mimeString });
     }
+  },
+  beforeDestroy() {
+    this.stopCameraStream();
   }
 };
 </script>
 
 <style lang="scss" scoped>
-.web-camera-container {
+.circular-load {
   margin: 0 auto;
-  margin-bottom: 2rem;
-  padding: 1rem;
+}
+.web-camera-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  width: 90%;
+  width: 100%;
+  height: 250px;
+  background: #2f2f2f;
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
 
   .video-canvas {
     width: 100%;
     height: 250px;
+    margin-bottom: -6px;
   }
 
   .camera-box {
     .camera-shutter {
       opacity: 0;
-      width: 85%;
-      height: 337.5px;
+      width: 100%;
+      height: 100%;
       background-color: #fff;
       position: absolute;
+      left: 0;
+      top: 0;
 
       &.flash {
         opacity: 1;
@@ -159,7 +331,7 @@ export default {
   }
 
   .camera-loading {
-    height: 337px;
+    height: 250px;
     position: relative;
 
     ul {

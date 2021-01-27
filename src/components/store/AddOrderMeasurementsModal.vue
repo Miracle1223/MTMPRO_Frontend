@@ -3,60 +3,76 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal-addOrder"
+    max-width="500"
+    scrollable
   >
     <v-card>
-      <v-card-title class="headline">Add Measurements</v-card-title>
-      <v-divider></v-divider>
-      <v-container no-gutters fluid class="mx-auto py-0">
-        <v-row>
-          <v-col class="pa-0">
-            <div class="mb-4">
-              <v-list-item-group v-model="allowSpaces" multiple>
-                <v-list-item
-                  v-for="(item, index) in itemsForMeasurements"
-                  :key="index"
-                  :value="item"
-                  class="px-0"
-                >
-                  <template v-slot:default="{ active, toggle }">
-                    <div class="w-100">
-                      <div class="d-flex pa-5">
-                        <v-list-item-content class="text-capitalize">
-                          <v-list-item-title class="text-h5">{{
-                            item.name
-                          }}</v-list-item-title>
-                          <v-list-item-subtitle>{{
-                            item.manufacturer.name
-                          }}</v-list-item-subtitle>
-                        </v-list-item-content>
-                        <v-list-item-action>
-                          <v-checkbox
-                            v-model="active"
-                            color="primary"
-                            @click="toggle"
-                          ></v-checkbox>
-                        </v-list-item-action>
-                      </div>
-                      <v-divider></v-divider>
-                    </div>
-                  </template>
-                </v-list-item>
-              </v-list-item-group>
-            </div>
-          </v-col>
-        </v-row>
-      </v-container>
-
-      <v-card-actions>
-        <v-spacer></v-spacer>
+      <template v-if="itemsForMeasurements.length !== 0">
+        <v-card-title class="secondary white--text"
+          >Add Measurements</v-card-title
+        >
+        <v-card-text class="notice" style="border-bottom: 1px solid #ddd;"
+          >Select measurements in the sequence you would like them to be
+          displayed.</v-card-text
+        >
+        <v-card-text class="scrollable pa-0">
+          <v-list-item-group v-model="allowSpaces" multiple>
+            <v-list-item
+              v-for="(item, index) in itemsForMeasurements"
+              :key="index"
+              :value="item"
+              class="px-5"
+            >
+              <template v-slot:default="{ active }">
+                <v-list-item-content class="text-capitalize">
+                  <v-list-item-title class="title font-weight-regular">{{
+                    item.name
+                  }}</v-list-item-title>
+                  <v-list-item-subtitle>{{
+                    item.manufacturer.name
+                  }}</v-list-item-subtitle>
+                </v-list-item-content>
+                <v-list-item-action>
+                  <v-checkbox
+                    :input-value="active"
+                    color="primary"
+                  ></v-checkbox>
+                </v-list-item-action>
+              </template>
+            </v-list-item>
+          </v-list-item-group>
+        </v-card-text>
         <ModalButtons
           @cancel="cancel"
           @save="continueAddOrder"
-          saveText="continue"
+          saveText="Continue"
           :goodLoading="isLoading"
         />
-      </v-card-actions>
+      </template>
+
+      <template v-else>
+        <v-card-title>Garment Form Required</v-card-title>
+        <v-card-text class="pt-0 pb-8">
+          You must first
+          <router-link to="../manage-forms">add a garment form</router-link>
+          before you can add any customer measurements.
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text large @click="cancel()" class="px-12">
+            Cancel
+          </v-btn>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            to="../manage-forms"
+            class="px-12"
+          >
+            Add A Form
+          </v-btn>
+        </v-card-actions>
+      </template>
     </v-card>
   </v-dialog>
 </template>
@@ -88,7 +104,7 @@ export default {
   methods: {
     open() {
       this.isOpen = true;
-      this.setPreselect();
+      //      this.setPreselect();
     },
     cancel() {
       this.isOpen = false;
@@ -114,16 +130,24 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal-addOrder {
-  width: 32% !important;
-  @media screen and (max-width: 1200px) {
-    width: 45% !important;
-  }
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
+
+<style scoped lang="scss">
+.theme--light.v-list-item--active:before,
+.theme--light.v-list-item--active:hover:before,
+.theme--light.v-list-item:focus:before {
+  opacity: 0.08;
+  background-color: var(--v-primary-base);
+}
+.v-list-item {
+  border-bottom: 1px solid #ddd;
+}
+.notice {
+  flex: none !important;
+}
+@media only screen and (max-width: 600px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
   }
 }
 </style>
-
-<style scoped lang="scss"></style>

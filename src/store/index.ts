@@ -10,9 +10,11 @@ export default new Vuex.Store({
   state: {
     loading: false,
 
-    storeId: null,
+    storeId: parseInt(localStorage.getItem("storeIdLocal")) || null,
 
-    ongoingCustomer: null
+    ongoingCustomer: null,
+
+    parentGarInfo: null
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -23,6 +25,9 @@ export default new Vuex.Store({
     },
     setOngoingCustomer(state, customer) {
       state.ongoingCustomer = customer;
+    },
+    setParentGarInfo(state, info) {
+      state.parentGarInfo = info;
     }
   },
   actions: {
@@ -34,12 +39,16 @@ export default new Vuex.Store({
     },
     setOngoingCustomer(context, customer) {
       context.commit("setOngoingCustomer", customer);
+    },
+    setParentGarInfo(context, item) {
+      context.commit("setParentGarInfo", item);
     }
   },
   getters: {
     isLoading: state => state.loading,
     storeId: state => state.storeId,
-    ongoingCustomer: state => state.ongoingCustomer
+    ongoingCustomer: state => state.ongoingCustomer,
+    parentGarInfo: state => state.parentGarInfo
   },
   modules: {
     customer,

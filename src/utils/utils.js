@@ -5,6 +5,41 @@ const isNullish = function(v) {
   return v === null || v === undefined;
 };
 
+const isSelectedMS = function(v) {
+  const { options, selected } = v;
+  const result = options
+    .filter((f, index) => selected.includes(index))
+    .map(el => el.value);
+  if (result && result.length) {
+    return result.join(", ");
+  } else {
+    return "";
+  }
+};
+const isSelectedSS = function(v) {
+  const { options, selected } = v;
+  return options[selected].value;
+};
+const isSelectedMSPDF = function(v) {
+  const { options, value } = v;
+  const result = options
+    .filter((f, index) => value.includes(index))
+    .map(el => el.value);
+  if (result && result.length) {
+    return result.join(", ");
+  } else {
+    return "";
+  }
+};
+const isSelectedSSPDF = function(v) {
+  if (v.options) {
+    const { options, value } = v;
+    return options[value].value;
+  } else {
+    return v.value;
+  }
+};
+
 const inputTypeMap = {
   NUMERIC: "Numeric",
   ALPHA_NUM: "Alphanumeric",
@@ -39,6 +74,10 @@ const formInputRules = {
     //eslint-disable-next-line
     const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
     return pattern.test(value) || "Invalid url";
+  },
+  minpwd: value => {
+    if (value === "" || !value) return true;
+    return (value && value.length >= 6) || "Min 6 characters";
   }
 };
 
@@ -54,6 +93,7 @@ const filters = {
   },
   filteredDate(date) {
     if (isNullish(date)) return "--";
+    if (date === "") return "";
     const a = date.split("T")[0];
     const d = a.split("-")[2];
     const m = a.split("-")[1];
@@ -61,40 +101,79 @@ const filters = {
     return `${m}/${d}/${y}`;
   },
   isSelected(value) {
-    const valType = typeof value.selected;
+    const { inputType } = value || {};
+    let returnVal = "";
+    let stripedVal = "";
     if (value && value.selected) {
-      if (
-        valType === "object" &&
-        Object.keys(value.selected).length &&
-        value.inputType !== "IMAGE"
-      ) {
-        return "Selected";
+      switch (inputType) {
+        case "BOOLEAN":
+          returnVal = value.selected ? "yes" : "no";
+          break;
+        case "MULTI_SELECT":
+          returnVal = isSelectedMS(value);
+          break;
+        case "SINGLE_SELECT":
+          returnVal = isSelectedSS(value);
+          break;
+        case "TEXT":
+          stripedVal = value.selected.replace(/<(.|\n)+?>/g, "");
+          returnVal = stripedVal.length ? stripedVal : "";
+          break;
+        case "DATE":
+          returnVal = value.selected;
+          break;
+        case "ALPHA_NUM":
+          returnVal = value.selected;
+          break;
+        case "IMAGE":
+          returnVal = value.selected ? "selected" : "";
+          break;
+        case "NUMERIC":
+          returnVal = value.selected;
+          break;
+
+        default:
+          returnVal = "";
+          break;
       }
-      if (
-        valType === "object" &&
-        value.inputType === "IMAGE" &&
-        value.selected.size
-      ) {
-        return "Selected";
-      }
-      if (valType === "boolean" && value.selected) {
-        return "Selected";
-      }
-      if (valType === "number" && value.selected > 0) {
-        return "Selected";
-      }
-      if (valType === "string" && value.selected) {
-        return "Selected";
-      }
-      return "--";
+      return returnVal;
     } else if (
       value &&
       value.inputType === "SINGLE_SELECT" &&
       value.selected === 0
     ) {
-      return "Selected";
+      return (returnVal = isSelectedSS(value));
+    } else if (value && value.inputType === "BOOLEAN") {
+      return (returnVal = value.selected ? "yes" : "no");
     } else {
-      return "--";
+      return returnVal;
+    }
+  },
+  isSelectedBeforeLock(value) {
+    const { inputType } = value || {};
+    let returnVal = "";
+    let stripedVal = "";
+    const resp = /^[0-9]+$/.test(value.value);
+    if (value && (resp || value.inputType === "TEXT")) {
+      switch (inputType) {
+        case "MULTI_SELECT":
+          returnVal = isSelectedMSPDF(value);
+          break;
+        case "SINGLE_SELECT":
+          returnVal = isSelectedSSPDF(value);
+          break;
+        case "TEXT":
+          stripedVal = value.value.replace(/<(.|\n)+?>/g, "");
+          returnVal = stripedVal.length ? stripedVal : value.value;
+          break;
+        default:
+          returnVal = value.value;
+          break;
+      }
+      return returnVal;
+    } else {
+      returnVal = value.value;
+      return returnVal;
     }
   }
 };

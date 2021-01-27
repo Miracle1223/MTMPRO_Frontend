@@ -1,99 +1,199 @@
 <template>
   <v-container>
-    <v-row>
-      <template v-for="f in forms">
-        <v-col :key="f.id" cols="12" sm="4" md="3">
-          <v-card class="">
-            <v-icon :size="iconSize" color="primary" class=" d-flex">
-              mdi-pencil-outline
-            </v-icon>
-            <!-- <v-divider class='mx-5'/> -->
-            <v-card-title>
-              {{ f.garmentType.name }}
-            </v-card-title>
-            <v-card-subtitle>
-              {{ f.manufacturer.name }}
-            </v-card-subtitle>
-          </v-card>
-        </v-col>
-      </template>
-      <v-col cols="12" sm="4" md="3">
-        <v-card
-          id="new-form"
-          class="new-form-card"
-          @click="$refs.createModal.open()"
+    <v-card outlined flat>
+      <v-card-title class="headline">
+        <v-row no-gutters class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
+            Manage Forms
+          </v-col>
+          <v-col class="col-12 col-sm-4 col-md-3">
+            <v-text-field
+              placeholder="Search Garment Forms"
+              v-model="search"
+              outlined
+              hide-details
+              prepend-inner-icon="mdi-magnify"
+              dense
+            ></v-text-field>
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-4 col-md-2"
+            style="min-width: fit-content;"
+          >
+            <v-btn
+              color="primary"
+              depressed
+              large
+              id="new-form"
+              @click="$refs.createModal.open()"
+              class="btn-xs-100"
+            >
+              <v-icon size="22" dark class="mr-2">mdi-file-plus</v-icon>Add New
+              Forms
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
+      <v-card-text>
+        <v-data-table
+          class="action-icon"
+          :headers="headers"
+          :items="formsfortable"
+          sort-by="manufacturer.name"
+          sort-asc="false"
+          :loading="false"
+          no-data-text="No Data"
+          :search="search"
+          :items-per-page="-1"
+          hide-default-footer
         >
-          <v-icon :size="iconSize" color="primary" class=" d-flex flex-grow-1">
-            mdi-plus-circle
-          </v-icon>
-          <!-- <v-divider class='mx-5'/> -->
-          <v-card-title>
-            New Form
-          </v-card-title>
-        </v-card>
+          <template v-slot:item.garment="{ item }">
+            <span v-if="item.garmentType">
+              <!--
+							<v-avatar size="40" tile>
+								<img
+									v-if="item && item.garmentType && item.garmentType.imgUrl"
+									:src="item.garmentType.imgUrl"
+								/>
+							</v-avatar>
+-->
+              {{ item.garmentType.name }}</span
+            >
+            <span v-else>
+              <!--
+							<v-avatar size="40" tile>
+								<v-img
+									v-if="item.compositeGarmentType.imgUrl"
+									:src="item.compositeGarmentType.imgUrl"
+								></v-img>
+							</v-avatar>
+-->
+              {{ item.compositeGarmentType.name }}
+              <span class="grey--text"
+                >(<span
+                  v-for="(gar, index) in item.compositeGarmentType
+                    .garmentTypeData"
+                  :key="index"
+                  >{{ gar.name
+                  }}<span
+                    v-if="
+                      index !==
+                        item.compositeGarmentType.garmentTypeData.length - 1
+                    "
+                    >,&nbsp;</span
+                  > </span
+                >)</span
+              ></span
+            >
+          </template>
+          <template v-slot:item.action="{ item }">
+            <v-btn
+              icon
+              @click.stop="manageDefaultTemplate(item.garmentType, item)"
+              class="float-right"
+              :disabled="!item.garmentType"
+            >
+              <v-icon size="26" v-if="item.garmentType">mdi-file-edit</v-icon>
+              <v-icon size="23" v-else>mdi-file-multiple</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+    </v-card>
 
-        <create-form-modal
-          @newForm="addNewForm"
-          ref="createModal"
-        ></create-form-modal>
-      </v-col>
-    </v-row>
+    <create-form-modal
+      @newForm="addNewForm"
+      ref="createModal"
+      :existingforms="forms"
+    ></create-form-modal>
+    <manage-template ref="mt" />
   </v-container>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
 import CreateFormModal from "@/components/store/CreateFormModal";
+import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
 export default {
   components: {
-    CreateFormModal
+    CreateFormModal,
+    ManageTemplate
   },
   async created() {
-    const vm = this;
-    vm.setLoading(true);
-    try {
-      const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-      vm.forms = resp.data;
-      vm.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.fetchForms();
   },
   data() {
     return {
-      forms: []
+      forms: [],
+      formsfortable: [],
+      compositeGarments: [],
+      headers: [
+        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Garment", value: "garment" },
+        //        { text: "Garment Type", value: "garmentType" },
+        { text: "Manage", value: "action", sortable: false }
+      ],
+      search: ""
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
-    iconSize() {
-      switch (this.$vuetify.breakpoint.name) {
-        case "sm":
-          return "100px";
-        case "xs":
-          return "100px";
-        default:
-          return "150px";
-      }
-    }
+    ...mapGetters(["storeId"])
+    // iconSize() {
+    //   switch (this.$vuetify.breakpoint.name) {
+    //     case "sm":
+    //       return "100px";
+    //     case "xs":
+    //       return "100px";
+    //     default:
+    //       return "150px";
+    //   }
+    // }
   },
   methods: {
     ...mapActions(["setLoading"]),
     addNewForm(item) {
-      this.forms.push(item);
+      item.forEach(item => {
+        this.forms.push(item);
+        this.formsfortable.push(item);
+      });
+      const list = this.forms.map(el => el.manufacturer.name);
+      const dupl = list.reduce((list, item, index, array) => {
+        if (
+          array.indexOf(item, index + 1) !== -1 &&
+          list.indexOf(item) === -1
+        ) {
+          list.push(item);
+        }
+        return list;
+      }, []);
+      if (dupl && dupl.length) {
+        this.fetchForms();
+      }
+    },
+    manageDefaultTemplate(gt, item) {
+      this.$refs.mt.open(gt, item);
+    },
+    async fetchForms() {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
+        vm.forms = resp.data.filter(el => el.garmentType);
+        vm.formsfortable = resp.data;
+        vm.compositeGarments = resp.data.filter(el => !el.garmentType);
+        vm.setLoading(false);
+        return true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
     }
   }
 };
 </script>
 
-<style scoped lang="scss">
-.new-form-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-</style>
+<style scoped lang="scss"></style>

@@ -1,197 +1,271 @@
 <template>
   <v-container>
-    <v-row>
-      <v-col>
-        <v-card width="100%">
-          <v-card-title class="text-h4">
-            <v-icon size="42" color="grey" class="mr-3">
-              mdi-account-box-outline
-            </v-icon>
-            {{ customer | name }}
-            <v-spacer />
-            <v-btn color="primary" @click="$refs.customerModal.open(customer)">
-              Edit
-            </v-btn>
-            <!--<v-btn
+    <v-card outlined flat>
+      <!--Heading-->
+      <v-row class="pl-6 pt-7 pb-3 d-block">
+        <v-icon
+          size="62"
+          dark
+          class="ml-2 mr-4"
+          color="grey lighten-2 d-inline-block"
+          style="vertical-align: top"
+        >
+          mdi-account-circle
+        </v-icon>
+        <div class="d-inline-block">
+          <div class="headline">{{ customer | name }}</div>
+          <div class="d-block v-card__text pt-1 grey--text text--darken-1 pa-0">
+            {{ customer.title }}
+            <span v-if="customer.company" style="line-height: 1.7rem">
+              at {{ customer.company }}</span
+            >
+            <span v-if="customer.dob" class="d-block">
+              {{ customer.dob }}
+            </span>
+          </div>
+        </div>
+
+        <!--<v-btn
               icon
               color="red"
               class="ml-3"
               @click="$refs.removeuser.open()">
               <v-icon>mdi-trash-can</v-icon>
             </v-btn>-->
-          </v-card-title>
-          <v-card-text class="px-6">
-            <v-container fluid>
-              <v-row dense>
-                <!--First Column-->
-                <v-col md="6" sm="12">
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Title</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.title | emptify }}
-                    </v-col>
-                  </v-row>
+      </v-row>
+      <v-tabs ref="tabs" v-model="tab">
+        <v-tab class="px-9 tab-format" href="#details">
+          <v-icon left class="pr-1" size="22">mdi-account</v-icon>
+          Customer Details
+        </v-tab>
+        <v-tab class="px-9 tab-format" href="#orders">
+          <v-icon left class="pr-1" size="20">mdi-folder-multiple</v-icon>
+          Orders
+          <div class="order-count d-flex justify-center align-center">
+            <span style="top:-2px; position:relative;">{{
+              customer.orderCount
+            }}</span>
+          </div>
+        </v-tab>
+        <v-tab class="px-9 tab-format" href="#measurements">
+          <v-icon left class="pr-1" size="22">mdi-human-male-height</v-icon>
+          Measurements
+        </v-tab>
+      </v-tabs>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Company</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.company | emptify }}
-                    </v-col>
-                  </v-row>
+      <v-tabs-items :value="tab">
+        <v-tab-item value="details">
+          <v-divider></v-divider>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>DOB</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.dob | filteredDate }}
-                    </v-col>
-                  </v-row>
+          <v-card flat>
+            <v-card-text class="text-right">
+              <v-btn
+                color="primary"
+                depressed
+                @click="$refs.customerModal.open(customer)"
+                large
+                class="btn-xs-100"
+              >
+                <v-icon dark class="mr-3">mdi-pencil</v-icon>Edit Customer
+              </v-btn>
+            </v-card-text>
+            <v-card-text class="pt-0">
+              <v-row>
+                <v-col cols="12" md="6" sm="6" class="col-xs-12 pt-0">
+                  <v-card outlined class="contact-card-height px-3 py-1"
+                    ><v-card-title class="title-sm">Contact Info</v-card-title
+                    ><v-card-text>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Primary Phone</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'tel:' + customer.phonePrimary">{{
+                            customer.phonePrimary
+                          }}</a
+                          ><span
+                            v-if="customer.phonePrimaryType !== null"
+                            style="text-transform:lowercase;"
+                            class="pl-1"
+                            >({{ customer.phonePrimaryType }})</span
+                          >
+                        </v-col>
+                      </v-row>
 
-                  <v-row>
-                    <v-col cols="12"></v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Secondary Phone</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'tel:' + customer.phoneSecondary">{{
+                            customer.phoneSecondary
+                          }}</a>
+                          <span
+                            v-if="customer.phoneSecondaryType !== null"
+                            style="text-transform:lowercase;"
+                            class="pl-1"
+                            >({{ customer.phoneSecondaryType }})</span
+                          >
+                        </v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Primary Phone</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.phonePrimary | emptify }}
-                      {{ customer.phonePrimaryType | emptify }}
-                    </v-col>
-                  </v-row>
+                      <v-row>
+                        <v-col cols="12"></v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Secondary Phone</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.phonePrimary | emptify }}
-                      {{ customer.phoneSecondaryType | emptify }}
-                    </v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Email</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'mailto:' + customer.email">
+                            {{ customer.email
+                            }}<v-icon
+                              size="16"
+                              class="pl-1"
+                              v-if="customer.email !== null"
+                              color="grey darken-2"
+                              dark
+                              >mdi-email</v-icon
+                            ></a
+                          >
+                        </v-col>
+                      </v-row>
 
-                  <v-row>
-                    <v-col cols="12"></v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Website</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'//' + customer.websiteUrl" target="_blank"
+                            >{{ customer.websiteUrl
+                            }}<v-icon
+                              size="16"
+                              class="pl-1"
+                              v-if="customer.websiteUrl !== ''"
+                              >mdi-open-in-new</v-icon
+                            ></a
+                          >
+                        </v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Email</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.email | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Website</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.websiteUrl | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>LinkedIn</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.linkedinUrl | emptify }}
-                    </v-col>
-                  </v-row>
-
-                  <v-row>
-                    <v-col cols="12"></v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>LinkedIn</b>
+                        </v-col>
+                        <v-col cols="7">
+                          <a :href="'//' + customer.linkedinUrl" target="_blank"
+                            >{{ customer.linkedinUrl
+                            }}<v-icon
+                              size="16"
+                              class="pl-1"
+                              v-if="customer.linkedinUrl !== null"
+                              >mdi-open-in-new</v-icon
+                            ></a
+                          >
+                        </v-col>
+                      </v-row>
+                    </v-card-text></v-card
+                  >
                 </v-col>
 
                 <!--Second Column-->
-                <v-col md="6" sm="12">
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Street</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.streetl1 | emptify }}
-                    </v-col>
-                  </v-row>
+                <v-col cols="12" md="6" sm="6" class="col-xs-12 pt-0">
+                  <v-card outlined class="contact-card-height px-3 py-1"
+                    ><v-card-title class="title-sm">Address</v-card-title
+                    ><v-card-text class="pt-0">
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Street</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.streetl1 }}
+                        </v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Street</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.streetl2 | emptify }}
-                    </v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Street</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.streetl2 }}
+                        </v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>City</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.city | emptify }}
-                    </v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>City</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.city }}
+                        </v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>State</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.state | emptify }}
-                    </v-col>
-                  </v-row>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>State</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.state }}
+                        </v-col>
+                      </v-row>
 
-                  <v-row dense>
-                    <v-col cols="5">
-                      <b>Zipcode</b>
-                    </v-col>
-                    <v-col cols="7">
-                      {{ customer.zip | emptify }}
-                    </v-col>
-                  </v-row>
-                </v-col>
-
-                <!-- Column Notes-->
-                <v-col cols="12">
-                  <b>Notes</b>
-                  <p v-html="customer.notes"></p>
+                      <v-row dense class="hover-row">
+                        <v-col cols="5">
+                          <b>Zipcode</b>
+                        </v-col>
+                        <v-col cols="7">
+                          {{ customer.zip }}
+                        </v-col>
+                      </v-row>
+                    </v-card-text></v-card
+                  >
                 </v-col>
               </v-row>
-            </v-container>
-          </v-card-text>
-          <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
-        </v-card>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col>
-        <CustomerMeasurementsListTable
-          @updateOngoingCustomer="getCustomer()"
-          :garmentTypes="garmentTypes"
-        />
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col>
-        <CustomerOrdersListTable :customer="customer" />
-      </v-col>
-    </v-row>
-    <remove-prompt-modal
-      :isLoading="loading"
-      :headerText="headerText"
-      :bodyText="bodyText"
-      @remove="removeUser()"
-      ref="removeuser"
-    />
+              <v-row>
+                <v-col>
+                  <v-card outlined class="mb-4">
+                    <v-card-title class="title-sm">Notes</v-card-title>
+                    <v-card-text class="px-6"
+                      ><p v-html="customer.notes"></p> </v-card-text
+                  ></v-card>
+                </v-col>
+              </v-row>
+            </v-card-text>
+
+            <CustomerModal
+              ref="customerModal"
+              @customerSaved="updateCustomer"
+            />
+          </v-card>
+        </v-tab-item>
+
+        <!--Orders-->
+        <v-tab-item value="orders">
+          <CustomerOrdersListTable
+            :customer="customerOrder"
+            :loadingCOLT="loadingCOLT"
+          />
+          <v-spacer class="pb-10"></v-spacer>
+          <remove-prompt-modal
+            :isLoading="loading"
+            :headerText="headerText"
+            :bodyText="bodyText"
+            @remove="removeUser()"
+            ref="removeuser"
+          />
+        </v-tab-item>
+        <!--Measurements-->
+        <v-tab-item value="measurements">
+          <CustomerMeasurementsListTable
+            @updateOngoingCustomer="getCustomer()"
+            :garmentTypes="garmentTypes"
+            :tblData="cmlt"
+          />
+          <v-spacer class="pb-10"></v-spacer>
+        </v-tab-item>
+      </v-tabs-items>
+    </v-card>
   </v-container>
 </template>
 
@@ -200,7 +274,6 @@ import CustomerModal from "@/components/store/CustomerModal";
 import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
-
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
@@ -221,14 +294,38 @@ export default {
       loading: false,
       headerText: "Delete customer",
       bodyText:
-        "Are you sure you want to delete this customer? This cannot be undone."
+        "Are you sure you want to delete this customer? This cannot be undone.",
+      loadingCOLT: false,
+      cmlt: [],
+      customerOrder: {}
     };
   },
+  mounted() {
+    setTimeout(() => {
+      this.$refs.tabs.callSlider();
+    }, 800);
+  },
   computed: {
+    tab: {
+      set(tab) {
+        if (tab === "orders") {
+          this.getCustomerOrder();
+        } else if (tab === "measurements") {
+          this.getCustomerOrder();
+          this.fetchGarmentType();
+          this.setCMLT();
+        }
+        this.$router.replace({ query: { ...this.$route.query, tab } });
+      },
+      get() {
+        return this.$route.query.tab;
+      }
+    },
     ...mapGetters({
       storeId: "storeId",
       customer: "customer/getCustomer",
-      garmentTypes: "customer/getGarmentTypes"
+      garmentTypes: "customer/getGarmentTypes",
+      ongoingCustomer: "ongoingCustomer"
     }),
     address() {
       const vm = this;
@@ -243,13 +340,18 @@ export default {
     }
   },
   created() {
-    this.getCustomer();
+    if (this.tab === "orders") {
+      this.getCustomerOrder();
+      this.getCustomer();
+    } else {
+      this.getCustomer();
+    }
   },
+
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      setOngoingCustomer: "setOngoingCustomer",
-      fetchCustomer: "customer/fetchCustomer",
+      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
       fetchGarmentType: "customer/fetchGarmentType"
     }),
     ...mapMutations({
@@ -264,7 +366,7 @@ export default {
       try {
         const resp = await vm.$http.delete("/customers/" + vm.id);
         const obj = {
-          message: `Customer has been successfully deleted!`,
+          message: `Customer deleted`,
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -282,9 +384,12 @@ export default {
     },
     async getCustomer() {
       const vm = this;
+      vm.loadingCOLT = true;
       const resp = await this.fetchCustomer({ customerId: vm.id });
+      vm.setCMLT();
+      vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        vm.getGarmentType();
+        // vm.getGarmentType();
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
@@ -293,11 +398,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async getGarmentType() {
+    async getCustomerOrder() {
       const vm = this;
-      const resp = await this.fetchGarmentType();
+      vm.customerOrder = {};
+      vm.loadingCOLT = true;
+      const resp = await vm.$http.get("/orders/customer/" + vm.id);
+      // vm.setCMLT();
+      vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        // vm.garmentTypes = resp.data;
+        vm.customerOrder = { orders: resp.data };
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
@@ -305,10 +414,103 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    // async getGarmentType() {
+    //   const vm = this;
+    //   const resp = await this.fetchGarmentType();
+    //   if (resp.status >= 200 && resp.status < 400) {
+    //     // vm.garmentTypes = resp.data;
+    //   } else {
+    //     const obj = {
+    //       message: `${resp.response.status}: ${resp.response.statusText}`,
+    //       color: "error"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    async setCMLT() {
+      try {
+        const resp = await this.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        // const mastermeasurement = this.ongoingCustomer;
+        if (resp && resp.data) {
+          const uniqueData = resp.data.reduce((acc, curr) => {
+            if (curr.parentGarmentType) {
+              let te = acc.findIndex(
+                t =>
+                  t.parentGarmentType.name == curr.parentGarmentType.name &&
+                  t.manufacturer.name === curr.manufacturer.name
+              );
+              if (te < 0) {
+                acc.push(curr);
+              }
+              return acc;
+            } else {
+              return acc;
+            }
+          }, []);
+          this.cmlt = uniqueData;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+      }
     }
   },
   filters
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tabs::v-deep .v-slide-group__prev.v-slide-group__prev--disabled {
+  display: none !important;
+}
+.v-tab.tab-format {
+  letter-spacing: 0.02rem;
+  font-size: 1rem;
+  text-transform: none;
+  font-weight: 400;
+}
+.v-tab.v-tab--active::v-deep > .theme--light.v-icon {
+  color: var(--v-primary-base) !important;
+}
+.v-tab::v-deep > .theme--light.v-icon {
+  color: #aaa !important;
+}
+.order-count {
+  background: #f2f2f2;
+  font-size: 0.85rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 20px;
+  margin-left: 9px;
+  vertical-align: middle;
+  padding-top: 4px;
+  font-weight: 500;
+}
+.contact-card-height {
+  min-height: 265px;
+}
+.hover-row:hover {
+  background: {
+    color: #f8f8f8;
+  }
+}
+.hover-row i {
+  display: none;
+  top: -1px;
+}
+.hover-row a:hover i {
+  display: inline;
+}
+@media only screen and (max-width: 600px) {
+  .customer-name {
+    font-size: 1.6rem !important;
+  }
+}
+</style>

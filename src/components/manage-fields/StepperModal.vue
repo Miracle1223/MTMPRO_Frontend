@@ -6,36 +6,62 @@
       scrollable
       :content-class="contentClass"
       :activator="activator"
+      fullscreen
+      transition="dialog-bottom-transition"
     >
-      <v-card style="mh-100 oh-hidden">
-        <!-- Top -->
-        <stepper-modal-top
-          :steps="steps"
-          :currentStep="currentStep"
-        ></stepper-modal-top>
-        <!-- Center -->
-        <div class="mh-100 oh-hidden center-container">
-          <slot name="modal-content" :currentStep="currentStep"> </slot>
+      <v-card class="oh-hidden background">
+        <div class="scrollable h-100">
+          <!-- Top -->
+          <stepper-modal-top
+            :steps="steps"
+            :currentStep="currentStep"
+          ></stepper-modal-top>
+          <!-- Middle -->
+          <v-container>
+            <div class="px-6">
+              <v-row class="h-100 mb-6">
+                <slot name="modal-content" :currentStep="currentStep"> </slot>
+              </v-row>
+            </div>
+          </v-container>
         </div>
         <!-- Bottom -->
-        <div>
-          <v-row class="no-gutters">
-            <v-divider></v-divider>
-          </v-row>
-          <v-row>
-            <v-col class="d-flex justify-space-between">
-              <v-btn
+        <div class="grey lighten-3">
+          <v-row class="px-3 mt-0 mb-0">
+            <v-col col="4"
+              ><v-btn
+                text
                 class="ml-3"
                 color="primary"
                 :disabled="currentStep !== 1"
                 @click="currentStep -= 1"
+                ><v-icon size="22" dark class="mr-1 ml-n2"
+                  >mdi-chevron-left</v-icon
                 >Previous</v-btn
+              ></v-col
+            >
+            <v-col col="4" class="text-center"
+              ><v-btn text @click="close">Cancel</v-btn></v-col
+            >
+            <v-col col="4" class="text-right">
+              <v-btn
+                depressed
+                class="mr-3"
+                color="primary"
+                @click="forwardClick"
               >
-              <v-btn text @click="close">Cancel</v-btn>
-              <v-btn class="mr-3" color="primary" @click="forwardClick">
                 {{
-                  currentStep === steps.length - 1 ? finalButtonText : "Next"
+                  currentStep === steps.length - 1
+                    ? finalButtonText
+                    : "Save and Continue"
                 }}
+                <v-icon
+                  size="22"
+                  dark
+                  class="ml-1 mr-n2"
+                  v-if="currentStep !== 1"
+                  >mdi-chevron-right</v-icon
+                >
               </v-btn>
             </v-col>
           </v-row>
@@ -58,7 +84,7 @@ export default {
       type: String
     },
     finalButtonText: {
-      default: "save",
+      default: "Save",
       type: String
     },
     steps: Array
@@ -81,9 +107,10 @@ export default {
     },
     forwardClick() {
       if (this.currentStep === this.steps.length - 1) {
-        this.$emit("save");
+        this.$emit("save", "Save & Close");
       } else {
         this.currentStep += 1;
+        this.$emit("save", this.currentStep);
       }
     }
   },
@@ -94,25 +121,5 @@ export default {
   }
 };
 </script>
-<style>
-.stepper-modal {
-  width: 80%;
-  height: 80%;
-}
-</style>
 
-<style lang="scss">
-.center-container {
-  position: relative;
-  display: flex;
-  flex-grow: 1;
-  .opt-col {
-    width: 40%;
-  }
-}
-
-.ghost {
-  opacity: 0.5;
-  background: #eff8ff;
-}
-</style>
+<style lang="scss" scoped></style>

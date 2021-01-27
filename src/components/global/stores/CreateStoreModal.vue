@@ -1,14 +1,11 @@
 <template>
-  <v-dialog
-    v-model="isOpen"
-    persistent
-    :activator="activator"
-    content-class="modal"
-  >
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="headline">New Store</v-card-title>
+      <v-card-title class="headline"
+        >{{ editing ? "Edit" : "New" }} Store</v-card-title
+      >
       <v-card-text>
-        <v-form ref="form" v-model="valid" lazy-validation>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row>
             <v-col cols="12" class="py-0">
               <v-text-field
@@ -28,17 +25,14 @@
             <v-col cols="12" class="py-0">
               <v-text-field
                 label="Address "
-                :rules="[rules.required]"
                 v-model="form.address"
-                required
               ></v-text-field>
             </v-col>
             <v-col cols="12" md="8" class="py-0">
               <v-text-field
                 label="City"
-                :rules="[rules.required]"
                 v-model="form.city"
-                required
+                :disabled="editing"
               ></v-text-field>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
@@ -46,8 +40,7 @@
                 :items="states"
                 label="State"
                 v-model="form.state"
-                :rules="[rules.required]"
-                required
+                :disabled="editing"
               ></v-select>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
@@ -55,7 +48,7 @@
                 label="Zip"
                 :rules="[rules.required]"
                 v-model="form.zip"
-                required
+                :disabled="editing"
               ></v-text-field>
             </v-col>
           </v-row>
@@ -63,8 +56,9 @@
       </v-card-text>
       <ModalButtons
         @cancel="resetForm"
-        @save="createStore"
-        :goodLoading="creatingStore"
+        @save="editing ? saveStore() : createStore()"
+        :saveText="editing ? 'Save' : 'Add Store'"
+        :loading="crudStore"
       />
     </v-card>
   </v-dialog>
@@ -90,24 +84,28 @@ export default {
     });
     return {
       isOpen: false,
-
+      editing: false,
       valid: true,
       form: Object.assign({}, defaultForm),
       rules: formInputRules,
-      creatingStore: false,
+      crudStore: false,
       snackbar: false,
       snackbarColor: null,
       timeout: 4000,
       createStatus: "",
-
       states: stateAbbrs
     };
   },
   methods: {
-    open() {
+    open(editingManu) {
+      if (editingManu) {
+        this.editing = true;
+        this.form = editingManu;
+      }
       this.isOpen = true;
     },
     resetForm() {
+      this.editing = false;
       this.isOpen = false;
       this.$refs.form.reset();
     },
@@ -115,7 +113,7 @@ export default {
       const vm = this;
       // this.snackbar = true
       if (vm.$refs.form.validate()) {
-        vm.creatingStore = true;
+        vm.crudStore = true;
         const options = {
           headers: {
             "Content-Type": "application/json"
@@ -124,8 +122,8 @@ export default {
         try {
           const resp = await vm.$http.post("/stores", vm.form, options);
           const obj = {
-            message: "Store created!",
-            color: "success"
+            message: "Store created",
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.form.reset();
@@ -138,22 +136,49 @@ export default {
           };
           vm.$root.openSnackbar(obj);
         }
-        vm.creatingStore = false;
+        vm.crudStore = false;
+      }
+    },
+    async saveStore() {
+      const vm = this;
+      // this.snackbar = true
+      if (vm.$refs.form.validate()) {
+        vm.crudStore = true;
+        const options = {
+          headers: {
+            "Content-Type": "application/json"
+          }
+        };
+        try {
+          const formData = {
+            id: vm.form.id,
+            name: vm.form.name,
+            address: vm.form.address,
+            city: vm.form.city,
+            state: vm.form.state,
+            zip: vm.form.zip
+          };
+          const resp = await vm.$http.patch("/stores", formData, options);
+          const obj = {
+            message: "Store updated",
+            color: "info"
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.form.reset();
+          vm.editing = false;
+          vm.isOpen = false;
+          vm.$emit("storeUpdated", resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.status}: ${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.crudStore = false;
       }
     }
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 50% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-  @media screen and (min-width: 1904px) {
-    width: 30% !important;
-  }
-}
-</style>
-
 <style scoped lang="scss"></style>

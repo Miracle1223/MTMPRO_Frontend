@@ -1,6 +1,6 @@
 <template>
-  <v-col class="px-5">
-    <v-card class="py-1 px-5">
+  <v-col class="px-6 mt-3">
+    <v-card class="pa-5" flat outlined>
       <v-menu
         ref="menu"
         v-model="menu"
@@ -12,30 +12,33 @@
       >
         <template v-slot:activator="{ on, attrs }">
           <v-text-field
+            autofocus
             v-model="date"
             prepend-icon="event"
-            color="blue darken-4"
+            color="primary"
             readonly
             v-bind="attrs"
             v-on="on"
           ></v-text-field>
         </template>
         <v-date-picker
-          v-model="date"
-          color="blue darken-4"
+          v-model="defaultFormatDate"
+          color="accent"
           :min="new Date().toISOString().substr(0, 10)"
           no-title
           scrollable
         >
           <v-spacer></v-spacer>
           <v-btn text color="primary" @click="menu = false">Cancel</v-btn>
-          <v-btn text color="primary" @click="$refs.menu.save(date)">OK</v-btn>
+          <v-btn depressed color="primary" @click="$refs.menu.save(date)"
+            >OK</v-btn
+          >
         </v-date-picker>
       </v-menu>
     </v-card>
     <v-btn
       v-if="showclear"
-      class="float-right mt-2"
+      class="float-right mt-4 btn-darken"
       text
       @click="(date = null), update()"
       >Clear Field</v-btn
@@ -44,8 +47,10 @@
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignDate",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -58,15 +63,18 @@ export default {
   },
   data() {
     return {
-      date: new Date().toISOString().substr(0, 10),
-      menu: false
+      date: null,
+      defaultFormatDate: null,
+      menu: false,
+      initialVal: null
     };
   },
   mounted() {
     this.setDefault();
   },
   watch: {
-    date() {
+    defaultFormatDate(value) {
+      this.date = this.formatDate(value);
       this.update();
     }
   },
@@ -79,10 +87,17 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.date = this.item.selected;
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };
 </script>
 
-<style lang="css"></style>
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="css" scoped></style>

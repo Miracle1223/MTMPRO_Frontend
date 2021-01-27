@@ -1,0 +1,758 @@
+<template>
+  <!--CONTAINER -->
+  <v-container>
+    <!-- ORDER INFO CARD -->
+    <v-card outlined class="ma-5 pa-3">
+      <v-row no-gutters>
+        <!-- GARMENT TITLE -->
+        <v-col class="col-12 col-md-6 col-sm-6 py-0">
+          <v-card-title class="form-heading">
+            <span> {{ garmentName }} </span>
+          </v-card-title>
+          <v-card-subtitle class="mt-n2 text-h5 grey--text font-weight-regular">
+            <span v-if="!loading">
+              {{ garment.form.manufacturer.name }}
+            </span>
+          </v-card-subtitle>
+        </v-col>
+        <!-- ORDER INFO -->
+        <v-col class="col-12 col-md-6 col-sm-6 py-0">
+          <v-card-text>
+            <v-list class="py-0">
+              <!-- Hardcode List Items -->
+              <v-list-item class="d-block">
+                <div class="d-flex">
+                  <v-list-item-content>
+                    <v-list-item-title class="field-name"
+                      >Store</v-list-item-title
+                    >
+                  </v-list-item-content>
+                  <v-list-item-content class="form-name">
+                    <v-list-item-title class="field-value">
+                      <span v-if="!loading"> {{ store.name }} </span>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action></v-list-item-action>
+                </div>
+              </v-list-item>
+              <v-list-item class="d-block">
+                <div class="d-flex">
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>Sales Rep</v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      <span v-if="!loading">
+                        {{ garment.order.storeUserFirstName }}
+                        {{ garment.order.storeUserLastName }}
+                      </span>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action></v-list-item-action>
+                </div>
+              </v-list-item>
+              <v-list-item class="d-block">
+                <div class="d-flex">
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>Customer</v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-content class="form-value">
+                    <v-list-item-title>
+                      <span v-if="!loading">
+                        {{ customer.firstName }} {{ customer.lastName }}
+                      </span>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action></v-list-item-action>
+                </div>
+              </v-list-item>
+
+              <!-- Dynamic List Items -->
+              <v-list-item
+                class="d-block"
+                v-for="(bdt, index) in bookend_design_top"
+                :key="index"
+              >
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>
+                      {{ bdt.name }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <!--Field Value-->
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      {{ bdt.value }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+                  <v-list-item-action> </v-list-item-action>
+                </div>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-col>
+      </v-row>
+    </v-card>
+
+    <!-- GARMENT DETAILS CARD -->
+    <v-card flat class="mt-10">
+      <v-row no-gutters>
+        <v-col class="col-12 col-md-6 col-sm-6">
+          <v-card-title class="form-heading">Design Details</v-card-title>
+
+          <!-- FABRIC INFO -->
+          <v-card-title class="form-subheading">
+            Fabric
+          </v-card-title>
+          <v-card-text>
+            <v-list class="w-100">
+              <v-list-item
+                class="d-block"
+                v-for="(f, index) in bookend_design_top_garment_details"
+                :key="index"
+              >
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>
+                      {{ f.name }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+
+                  <!--Field Value-->
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      {{ f.value }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+
+                  <v-list-item-action v-if="edit" @click="editItem(item)">
+                    <v-icon class="edit">mdi-pencil</v-icon>
+                  </v-list-item-action>
+                  <!-- <v-list-item-action v-else></v-list-item-action> -->
+                </div>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-col>
+
+        <!-- FABRIC PHOTO -->
+        <v-col class="col-12 col-md-6 col-sm-6">
+          <v-card-text class="px-5">
+            <div class="d-none" v-if="fabricImage">
+              {{ fitFabricImage(fabricImage) }}
+              {{ fabricRotate }}
+            </div>
+            <div v-if="fabricImage" class="photo-container elevation-3">
+              <img
+                :class="{ rotate: fabricRotate }"
+                :src="fabricImage"
+                class="photo"
+              />
+              <!-- :src="imgSrc(fabricImage)" -->
+            </div>
+          </v-card-text>
+        </v-col>
+      </v-row>
+
+      <!-- GARMENT DETAILS FIELDS -->
+
+      <!-- Single Garment -->
+      <div v-if="!loading && garment.form.garmentType">
+        <v-card-title class="form-subheading">
+          {{ garmentName }}
+        </v-card-title>
+        <v-list>
+          <v-row no-gutters>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(cf, key) in designColumns"
+              :key="key"
+            >
+              <v-card-text>
+                <div v-for="(item, index) in cf" :key="index">
+                  <v-list-item class="d-block">
+                    <!--Fields-->
+                    <div class="d-flex">
+                      <!--Field Name-->
+                      <v-list-item-content class="field-name">
+                        <v-list-item-title>{{ item.name }}</v-list-item-title>
+                      </v-list-item-content>
+
+                      <!--Field Value-->
+                      <v-list-item-content class="field-value">
+                        <v-list-item-title v-html="item.value">
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <v-list-item-action> </v-list-item-action>
+                    </div>
+                  </v-list-item>
+                </div>
+              </v-card-text>
+            </v-col>
+          </v-row>
+        </v-list>
+      </div>
+
+      <!-- Composite Garment -->
+      <div v-if="!loading && garment.form.compositeGarmentType">
+        <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
+          <v-card-title class="form-subheading">
+            {{ garmentType.gType }}
+          </v-card-title>
+          <v-list>
+            <v-row no-gutters>
+              <v-col
+                class="col-12 col-md-6 col-sm-6"
+                v-for="(cf, key) in garmentType.childField"
+                :key="key"
+              >
+                <v-card-text>
+                  <div v-for="(item, index) in cf" :key="index">
+                    <v-list-item class="d-block">
+                      <!--Fields-->
+                      <div class="d-flex">
+                        <!--Field Name-->
+                        <v-list-item-content class="field-name">
+                          <v-list-item-title>
+                            {{ item.name }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <!--Field Value-->
+                        <v-list-item-content class="field-value">
+                          <v-list-item-title v-html="item.value">
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-action> </v-list-item-action>
+                      </div>
+                    </v-list-item>
+                  </div>
+                </v-card-text>
+              </v-col>
+            </v-row>
+          </v-list>
+        </div>
+      </div>
+
+      <!-- DESIGN PHOTOS -->
+      <div v-if="!loading && backBookendDesign.length">
+        <!-- PAGE BREAK -->
+        <div style="break-before: page;"></div>
+
+        <v-card-title class="form-subheading">
+          Design Photos
+        </v-card-title>
+        <v-card-text>
+          <v-row>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(n, index) in backBookendDesign"
+              :key="index"
+            >
+              <div class="photo-container elevation-3" v-if="n.value">
+                <img
+                  :src="n.value"
+                  :class="{ rotate: designRotate[index] }"
+                  class="photo"
+                />
+              </div>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </div>
+    </v-card>
+
+    <!-- PAGEBREAK -->
+    <div style="page-break-after:always"></div>
+
+    <!--MEASUREMENTS-->
+    <v-card flat>
+      <v-card-title class="form-heading">Measurements</v-card-title>
+      <v-card-title class="form-subheading">Basic Info</v-card-title>
+      <v-row no-gutters>
+        <v-col cols="col-12 col-md-6 col-sm-6">
+          <v-card-text>
+            <v-list class="w-100">
+              <!--Highlight Red-->
+              <v-list-item
+                class="d-block"
+                v-for="(i, index) in bookend_measurement_top"
+                :key="index"
+              >
+                <div class="d-flex">
+                  <!--Field Name-->
+                  <v-list-item-content class="field-name">
+                    <v-list-item-title>{{ i.name }}</v-list-item-title>
+                  </v-list-item-content>
+
+                  <!--Field Value-->
+                  <v-list-item-content class="field-value">
+                    <v-list-item-title>
+                      {{ i.value }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+
+                  <v-list-item-action> </v-list-item-action>
+                </div>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-col>
+      </v-row>
+
+      <!-- MEASUREMENT FIELDS -->
+
+      <!-- Single Garment -->
+      <div v-if="!loading && garment.form.garmentType">
+        <v-card-title class="form-subheading">
+          {{ garmentName }}
+        </v-card-title>
+        <v-list>
+          <v-row no-gutters>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(cf, key) in measurementColumns"
+              :key="key"
+            >
+              <v-card-text>
+                <div v-for="(item, index) in cf" :key="index">
+                  <v-list-item class="d-block">
+                    <!--Fields-->
+                    <div class="d-flex">
+                      <!--Field Name-->
+                      <v-list-item-content class="field-name">
+                        <v-list-item-title>
+                          {{ item.name }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <!--Field Value-->
+                      <v-list-item-content class="field-value">
+                        <v-list-item-title>
+                          {{ item | isSelectedBeforeLock }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <v-list-item-action> </v-list-item-action>
+                    </div>
+                  </v-list-item>
+                </div>
+              </v-card-text>
+            </v-col>
+          </v-row>
+        </v-list>
+      </div>
+
+      <!-- Composite Garment -->
+      <div v-if="!loading && garment.form.compositeGarmentType">
+        <div
+          class="d-block"
+          v-for="(garmentType, i) in measurementColumnsComposite"
+          :key="i"
+        >
+          <v-card-title class="form-subheading">
+            {{ garmentType.gType }}
+          </v-card-title>
+          <v-list>
+            <v-row no-gutters>
+              <v-col
+                class="col-12 col-md-6 col-sm-6"
+                v-for="(cf, key) in garmentType.childField"
+                :key="key"
+              >
+                <v-card-text>
+                  <div v-for="(item, index) in cf" :key="index">
+                    <v-list-item class="d-block">
+                      <!--Fields-->
+                      <div class="d-flex">
+                        <!--Field Name-->
+                        <v-list-item-content class="field-name">
+                          <v-list-item-title>
+                            {{ item.name }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <!--Field Value-->
+                        <v-list-item-content class="field-value">
+                          <v-list-item-title v-html="item.value">
+                            {{ item | isSelectedBeforeLock }}
+                            <!-- CHECK -->
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-action> </v-list-item-action>
+                      </div>
+                    </v-list-item>
+                  </div>
+                </v-card-text>
+              </v-col>
+            </v-row>
+          </v-list>
+        </div>
+      </div>
+
+      <!-- MEASUREMENT PHOTOS -->
+      <div v-if="!loading && bookend_measurement_bottom.length">
+        <!-- PAGE BREAK -->
+        <div style="page-break-before:always"></div>
+
+        <v-card-title class="form-subheading">
+          Measurement Photos
+        </v-card-title>
+        <v-card-text>
+          <v-row>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(n, index) in bookend_measurement_bottom"
+              :key="index"
+            >
+              <div v-if="n.value" class="photo-container elevation-3">
+                <img
+                  :src="n.value"
+                  :class="{ rotate: measurementRotate[index] }"
+                  class="photo"
+                />
+              </div>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </div>
+    </v-card>
+  </v-container>
+</template>
+
+<script>
+import { filters } from "@/utils/utils";
+export default {
+  components: {},
+  data() {
+    return {
+      garment: {},
+      customer: {},
+      store: {},
+      lockedData: [],
+      loading: false,
+      cols: 2,
+      measurementRotate: [],
+      designRotate: [],
+      fabricRotate: null
+    };
+  },
+  created() {
+    this.fetchGarmentCards();
+  },
+  filters,
+  computed: {
+    garmentName() {
+      if (this.garment && Object.keys(this.garment).length) {
+        if (this.garment.form.compositeGarmentType) {
+          return this.garment.form.compositeGarmentType.name;
+        } else {
+          return this.garment.form.garmentType.name;
+        }
+      } else {
+        return "EMPTY garmentName";
+      }
+    },
+    bookend_design_top() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = ["garment number", "priority", "expected by"];
+        const BDT = this.lockedData.filter(el => allowed.includes(el.name));
+        return BDT;
+      } else {
+        return [];
+      }
+    },
+    fabricImage() {
+      if (this.lockedData && this.lockedData.length) {
+        const BDT = this.lockedData.filter(el => el.name === "fabric image");
+        return BDT[0].value;
+      } else {
+        return "http://res.cloudinary.com/mtmpro/image/upload/v1607100960/69c64863-1571-4466-9622-6f09cf802528.jpg";
+      }
+    },
+    bookend_design_top_garment_details() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = [
+          "garment number",
+          "priority",
+          "expected by",
+          "fabric image"
+        ];
+        const BDT = this.lockedData.filter(
+          el => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"
+        );
+        return BDT;
+      } else {
+        return [];
+      }
+    },
+    designColumns() {
+      if (
+        this.lockedData &&
+        this.lockedData.length &&
+        this.garment.form.garmentType
+      ) {
+        const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        let columns = [];
+        let mid = Math.ceil(UDT.length / this.cols);
+        for (let col = 0; col < this.cols; col++) {
+          columns.push(UDT.slice(col * mid, col * mid + mid));
+        }
+        return columns;
+      } else {
+        return [];
+      }
+    },
+    designColumnsComposite() {
+      if (
+        this.lockedData &&
+        this.lockedData.length &&
+        this.garment.form.compositeGarmentType
+      ) {
+        let garmentType = [];
+        this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
+          garmentType.push({ gType: el.name });
+        });
+        const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        garmentType.forEach(ele => {
+          ele["childField"] = [];
+          UDT.forEach(el => {
+            if (el.parentGarmentType.name === ele.gType) {
+              ele.childField.push(el);
+            }
+          });
+        });
+        garmentType.forEach(el => {
+          let columns = [];
+          let mid = Math.ceil(el.childField.length / this.cols);
+          for (let col = 0; col < this.cols; col++) {
+            columns.push(el.childField.slice(col * mid, col * mid + mid));
+          }
+          el.childField = columns;
+        });
+        return garmentType;
+      } else {
+        return [];
+      }
+    },
+    backBookendDesign() {
+      if (this.lockedData && this.lockedData.length) {
+        const BDB = this.lockedData.filter(
+          el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
+        );
+        return BDB;
+      } else {
+        return [];
+      }
+    },
+    bookend_measurement_top() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = ["Height", "Weight", "Shoe Size"];
+        const BMT = this.lockedData.filter(el => allowed.includes(el.name));
+        return BMT;
+      } else {
+        return [];
+      }
+    },
+    measurementColumns() {
+      if (this.lockedData && this.lockedData.length) {
+        const allowed = ["Height", "Weight", "Shoe Size"];
+        const UMT = this.lockedData.filter(
+          el =>
+            el.type === "MEASUREMENT" &&
+            !allowed.includes(el.name) &&
+            el.inputType !== "IMAGE"
+        );
+        let columns = [];
+        let mid = Math.ceil(UMT.length / this.cols);
+        for (let col = 0; col < this.cols; col++) {
+          columns.push(UMT.slice(col * mid, col * mid + mid));
+        }
+        return columns;
+      } else {
+        return [];
+      }
+    },
+    measurementColumnsComposite() {
+      if (
+        this.lockedData &&
+        this.lockedData.length &&
+        this.garment.form.compositeGarmentType
+      ) {
+        const allowed = ["Height", "Weight", "Shoe Size"];
+        const UMT = this.lockedData.filter(
+          el =>
+            el.type === "MEASUREMENT" &&
+            !allowed.includes(el.name) &&
+            el.inputType !== "IMAGE"
+        );
+        let garmentType = [];
+        this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
+          garmentType.push({ gType: el.name });
+        });
+        garmentType.forEach(ele => {
+          ele["childField"] = [];
+          UMT.forEach(el => {
+            if (el.parentGarmentType.name === ele.gType) {
+              ele.childField.push(el);
+            }
+          });
+        });
+        garmentType.forEach(el => {
+          let columns = [];
+          let mid = Math.ceil(el.childField.length / this.cols);
+          for (let col = 0; col < this.cols; col++) {
+            columns.push(el.childField.slice(col * mid, col * mid + mid));
+          }
+          el.childField = columns;
+        });
+        return garmentType;
+      } else {
+        return [];
+      }
+    },
+    bookend_measurement_bottom() {
+      if (this.lockedData && this.lockedData.length) {
+        const BMB = this.lockedData.filter(
+          el =>
+            el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
+        );
+        return BMB;
+      } else {
+        return [];
+      }
+    }
+  },
+  methods: {
+    async fetchGarmentCards() {
+      this.fabricRotate = null;
+      this.measurementRotate = [];
+      this.designRotate = [];
+      const vm = this;
+      vm.loading = true;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/get-pdf-data?token=${this.$route.query.token}`
+        );
+        this.garment = resp.data.garment;
+        this.customer = resp.data.customer;
+        this.store = resp.data.store;
+        this.lockedData = resp.data.lockedData;
+        if (this.lockedData && this.lockedData.length) {
+          const BDB = this.lockedData.filter(
+            el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
+          );
+          if (BDB.length) {
+            BDB.forEach(async el => {
+              await this.fitDesignImage(el.value);
+            });
+            this.designRotate;
+          }
+          const BMB = this.lockedData.filter(
+            el =>
+              el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
+          );
+          if (BMB.length) {
+            BMB.forEach(async el => {
+              await this.fitMeasurementImage(el.value);
+            });
+            this.measurementRotate;
+          }
+          this.$forceUpdate();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        // vm.$root.openSnackbar(obj);
+      } finally {
+        vm.loading = false;
+      }
+    },
+    //Auto-rotate Image
+    async fitMeasurementImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getMeasurementMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.measurementRotate.push(true);
+          return;
+        } else {
+          this.measurementRotate.push(false);
+          return;
+        }
+      }
+    },
+    async fitDesignImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getDesignMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.designRotate.push(true);
+          return;
+        } else {
+          this.designRotate.push(false);
+          return;
+        }
+      }
+    },
+    async fitFabricImage(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.fabricRotate = true;
+        } else {
+          this.fabricRotate = false;
+        }
+      }
+    },
+    getMeasurementMeta(url) {
+      return new Promise((resolve, reject) => {
+        let img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject();
+        img.src = url;
+      });
+    },
+    getDesignMeta(url) {
+      return new Promise((resolve, reject) => {
+        let img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject();
+        img.src = url;
+      });
+    },
+    getFabricMeta(url) {
+      if (url) {
+        return new Promise((resolve, reject) => {
+          let img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject();
+          img.src = url;
+        });
+      }
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped src="../scss/formreview.scss"></style>
+<style scoped lang="scss">
+// @import "~vuetify/src/styles/styles.sass";
+.theme--light.v-sheet--outlined {
+  border-color: rgba(0, 0, 0, 0.3);
+}
+</style>

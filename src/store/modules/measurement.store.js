@@ -14,7 +14,7 @@ const actions = {
       if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
         const obj = {
           message: "Image has been uploaded",
-          color: "success"
+          color: "info"
         };
         commit("snackbar/showMessage", obj, { root: true });
         return resp.data;

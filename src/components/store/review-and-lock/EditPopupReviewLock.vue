@@ -1,12 +1,6 @@
 <template>
   <v-row justify="center">
-    <v-dialog
-      v-model="isOpen"
-      persistent
-      :activator="activator"
-      content-class="modal-editPopupReviewLock"
-      hide-overlay
-    >
+    <v-dialog v-model="isOpen" persistent :activator="activator">
       <v-card color="grey lighten-3">
         <v-card-title class="headline text-capitalize" v-if="item">{{
           item.name
@@ -24,11 +18,11 @@
           <v-spacer></v-spacer>
           <!-- <ModalButtons @cancel="close" @save="close" saveText="Close" :loading="false" /> -->
           <v-btn
-            large
+            block
             color="success"
             @click="(isOpen = false), handleSave()"
             class="px-12"
-            >Save</v-btn
+            >Save and Close</v-btn
           >
         </v-card-actions>
       </v-card>
@@ -87,7 +81,12 @@ export default {
     },
     updateItem(val) {
       if (val.inputType === "SINGLE_SELECT") {
-        this.$set(this.item, "selectedItem", val.options[val.selected].value);
+        const type = typeof val.selected;
+        if (type === "number" && val.selected >= 0) {
+          this.$set(this.item, "selectedItem", val.options[val.selected].value);
+        } else {
+          this.$set(this.item, "selectedItem", null);
+        }
       } else if (val.inputType === "MULTI_SELECT") {
         let gtfselArray = null;
         if (typeof val.selected === "string") {
@@ -97,12 +96,16 @@ export default {
         }
         let selectedArray = [];
         if (val.header === "Custom form") {
-          const res = val.options
-            .map((x, index) => {
-              if (gtfselArray.includes(index)) return x.value;
-            })
-            .filter(el => el !== undefined);
-          this.$set(this.item, "selectedItem", res.toString());
+          if (gtfselArray) {
+            const res = val.options
+              .map((x, index) => {
+                if (gtfselArray.includes(index)) return x.value;
+              })
+              .filter(el => el !== undefined);
+            this.$set(this.item, "selectedItem", res.toString());
+          } else {
+            this.$set(this.item, "selectedItem", null);
+          }
         } else {
           val.options.forEach((optionsel, i) => {
             const valFound = gtfselArray.find(str => str === optionsel.value);
@@ -157,8 +160,8 @@ export default {
   filters
 };
 </script>
-<style lang="scss">
-.modal-editPopupReviewLock {
+<style scoped lang="scss">
+.v-dialog__content::v-deep .v-dialog {
   width: 25% !important;
   @media screen and (max-width: 1200px) {
     width: 45% !important;
@@ -168,5 +171,3 @@ export default {
   }
 }
 </style>
-
-<style scoped lang="scss"></style>

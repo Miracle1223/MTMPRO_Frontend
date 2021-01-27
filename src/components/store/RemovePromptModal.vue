@@ -1,21 +1,25 @@
 <template>
-  <v-dialog
-    v-model="isOpen"
-    persistent
-    :activator="activator"
-    content-class="modal"
-  >
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="headline">{{ headerText }}</v-card-title>
-      <v-card-text>{{ bodyText }}</v-card-text>
+      <v-card-title>{{ headerText }}</v-card-title>
+      <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
+
       <v-card-actions>
         <v-spacer></v-spacer>
-        <ModalButtons
-          @cancel="cancel"
-          @save="removeItem"
-          saveText="Remove"
+        <v-btn text large @click="cancel" class="px-12">
+          Do not delete
+        </v-btn>
+        <v-btn
+          dark
+          depressed
+          large
+          color="error"
+          @click="removeItem"
           :loading="isLoading"
-        />
+          class="px-12"
+        >
+          DELETE THIS ITEM
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -24,9 +28,6 @@
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
-  components: {
-    ModalButtons
-  },
   props: {
     activator: String,
     isLoading: {
@@ -35,11 +36,11 @@ export default {
     },
     headerText: {
       type: String,
-      default: "Remove Item"
+      default: "Delete this item?"
     },
     bodyText: {
       type: String,
-      default: "Are you sure you want to delete!"
+      default: "This action cannot be undone."
     }
   },
   data() {
@@ -60,13 +61,4 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 40% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-}
-</style>
-
 <style scoped lang="scss"></style>
