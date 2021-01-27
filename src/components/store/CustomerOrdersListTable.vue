@@ -1,31 +1,37 @@
 <template>
   <div>
-    <v-card flat outlined width="100%">
-      <v-card-title>
-        Orders
-        <v-spacer />
+    <v-divider></v-divider>
+    <v-card flat>
+      <v-card-text class="text-right">
         <v-btn
-          :loading="isloadingCO"
           color="primary"
+          large
+          depressed
+          :loading="isloadingCO"
           id="add-orders-button"
           @click="createOrder()"
+          class="btn-xs-100"
         >
-          <v-icon size="20" dark color="grey">mdi-plus</v-icon>Add Orders
+          <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Create New
+          Order
         </v-btn>
-      </v-card-title>
-      <v-card-text class="py-0">
+      </v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
+          class="action-icon"
+          outlined
           :headers="headers"
           :items="items"
-          :items-per-page="5"
-          sort-by="id"
-          class="elevation-1"
-          :loading="false"
+          :items-per-page="-1"
+          sort-by="created"
+          :sort-desc="true"
+          :loading="loadingCOLT"
           no-data-text="No Data"
+          hide-default-footer
         >
           <template v-slot:item.action="{ item }">
-            <v-btn @click="navToOrderDetail(item.id)" icon>
-              <v-icon small color="grey">mdi-folder-outline</v-icon>
+            <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
+              <v-icon size="25">mdi-folder-open</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -36,23 +42,27 @@
 
 <script>
 import { filters } from "../../utils/utils";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
   props: {
     customer: {
       type: Object,
       default: () => {}
+    },
+    loadingCOLT: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
     return {
       stores: null,
       headers: [
-        { text: "Created", value: "created" },
-        { text: "Reference#", value: "reference" },
+        { text: "Date", value: "created" },
         { text: "Garments", value: "garments" },
-        { text: "", value: "action" }
+        { text: "Sales Rep", value: "createdBy" },
+        { text: "View", value: "action", sortable: false }
       ],
       isloadingCO: false
     };
@@ -70,8 +80,10 @@ export default {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.createdBy =
+              item.storeUserFirstName + " " + item.storeUserLastName),
             (obj.reference = item.reference ? item.reference : "N/A"),
-            (obj.garments = item.garments ? item.garments.length : 0);
+            (obj.garments = item.garmentCount);
           items.push(obj);
         });
         return items;
@@ -84,10 +96,23 @@ export default {
     async createOrder() {
       const vm = this;
       vm.isloadingCO = true;
+      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
+        ? this.$auth.user["https://api.mtmpro.com/firstName"]
+        : "firstName";
+      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
+        ? this.$auth.user["https://api.mtmpro.com/lastName"]
+        : "lastName";
       try {
         const resp = await vm.$http.post("/orders", {
           customerId: parseInt(vm.$router.currentRoute.params.id),
-          storeId: vm.storeId
+          storeId: vm.storeId,
+          storeUserName: this.$auth.user.name,
+          storeUserFirstName: fname,
+          storeUserLastName: lname,
+          storeUserNickName: this.$auth.user.nickname,
+          storeUserPicture: this.$auth.user.picture,
+          storeUserEmail: this.$auth.user.email,
+          storeUserId: this.$auth.user.sub
         });
         if (resp.status === 201) {
           vm.navToOrderDetail(resp.data.id);

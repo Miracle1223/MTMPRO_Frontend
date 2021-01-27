@@ -1,3 +1,5 @@
+import { parse } from "path";
+
 export default {
   methods: {
     preventDocScroll() {
@@ -5,6 +7,82 @@ export default {
     },
     resetDocScroll() {
       document.documentElement.style.overflow = "scroll";
+    },
+    setValueMultiselect(item) {
+      const { value } = item.gtfs;
+      const splitedValue = value.split(",").map(el => parseInt(el));
+      return splitedValue;
+    },
+    setValueSingleselect(item) {
+      const { value } = item.gtfs;
+      const splitedValue = value.split().map(el => parseInt(el));
+      return splitedValue[0];
+    },
+    arraysEqual(a, b) {
+      if (a == null || b == null) return false;
+      for (var i = 0; i < a.length; ++i) {
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    },
+    setStoreNameGlobalAdmin(item) {
+      if (item && item.length) {
+        const storeId = this.$auth.user["https://api.mtmpro.com/storeId"];
+        const store = item.find(el => el.id === storeId);
+        localStorage.setItem("storeName", store.name);
+        window.dispatchEvent(
+          new CustomEvent("storeName-ls", {
+            detail: {
+              storage: localStorage.getItem("storeName")
+            }
+          })
+        );
+      }
+    }
+  },
+  beforeDestroy() {
+    const item = this.item ? this.item : null;
+    const typeOfInitialVal = typeof this.initialVal;
+    if (item && this.item.selected !== undefined) {
+      if (
+        typeOfInitialVal === "string" &&
+        this.item.selected !== this.initialVal
+      ) {
+        this.$emit("beforeExit", this.item);
+      } else if (
+        typeOfInitialVal === "number" &&
+        this.item.selected !== this.initialVal &&
+        this.item.selected >= 0 &&
+        this.item.selected !== ""
+      ) {
+        this.$emit("beforeExit", this.item);
+      } else if (
+        typeOfInitialVal === "object" &&
+        this.item.inputType !== "IMAGE"
+      ) {
+        if (this.initialVal.length > this.item.selected.length) {
+          const areEqual = this.arraysEqual(
+            this.initialVal,
+            this.item.selected
+          );
+          if (!areEqual) {
+            this.$emit("beforeExit", this.item);
+          }
+        } else {
+          const areEqual = this.arraysEqual(
+            this.item.selected,
+            this.initialVal
+          );
+          if (!areEqual) {
+            this.$emit("beforeExit", this.item);
+          }
+        }
+      } else if (
+        typeOfInitialVal === "object" &&
+        this.item.inputType === "IMAGE"
+      ) {
+        // do nothing
+      }
     }
   }
 };

@@ -1,37 +1,41 @@
 <template>
   <div>
-    <v-row align="center" class="px-10 py-5" no-gutters>
-      <template v-for="(step, i) in steps">
-        <v-icon
-          :color="currentStep > i || i === currentStep ? 'primary' : 'grey'"
-          :key="'icon' + step.name"
-        >
-          {{
-            currentStep > i
-              ? "mdi-check-circle"
-              : "mdi-checkbox-blank-circle-outline"
-          }}
-        </v-icon>
-        <div
-          class="pl-1 title"
-          :key="'name' + step.name"
-          :style="
-            'color:' +
-              (currentStep > i || i === currentStep ? theme.primary : 'grey')
-          "
-        >
-          {{ step.name }}
-        </div>
-        <v-divider
-          class="mx-5"
-          :key="'div' + step.name"
-          v-if="i !== steps.length - 1"
-        ></v-divider>
-      </template>
-    </v-row>
-    <v-row>
-      <v-divider></v-divider>
-    </v-row>
+    <v-card-text class="py-1">
+      <v-row
+        align="center"
+        class="py-5 mb-0"
+        style="width: 60%; margin: 0 auto; max-width: 500px;"
+      >
+        <template v-for="(step, i) in steps">
+          <v-icon
+            size="32"
+            class="mr-1"
+            :color="i === currentStep ? 'primary' : 'grey lighten-1'"
+            :key="'icon' + step.name"
+          >
+            {{
+              i === currentStep
+                ? "mdi-check-circle-outline"
+                : currentStep >= i
+                ? "mdi-check-circle-outline"
+                : "mdi-checkbox-blank-circle-outline"
+            }}
+          </v-icon>
+          <div
+            class="pl-1 text-body-1"
+            :key="'name' + step.name"
+            :class="i === currentStep ? 'primary--text' : 'grey--text'"
+          >
+            {{ step.name }}
+          </div>
+          <v-divider
+            class="mx-5"
+            :key="'div' + step.name"
+            v-if="i !== steps.length - 1"
+          ></v-divider>
+        </template>
+      </v-row>
+    </v-card-text>
   </div>
 </template>
 
@@ -40,13 +44,7 @@ export default {
   props: {
     currentStep: Number,
     steps: Array
-  },
-  computed: {
-    theme() {
-      return this.$vuetify.theme.themes.light;
-    }
   }
 };
 </script>
-
 <style scoped lang="scss"></style>

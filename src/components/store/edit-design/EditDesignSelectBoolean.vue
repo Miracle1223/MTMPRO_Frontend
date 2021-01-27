@@ -1,28 +1,35 @@
 <template>
-  <div class="edit-design-card-boolean">
-    <v-card class="py-1 px-5">
-      <v-switch
+  <v-col class="px-6 mt-3">
+    <v-card class="py-1 px-5" flat outlined>
+      <v-checkbox
         v-model="switchToggle"
-        color="blue darken-4"
+        color="primary"
         @change="update()"
-      ></v-switch>
+      ></v-checkbox>
     </v-card>
     <v-btn
-      class="float-right mt-2"
+      v-if="showclear"
+      class="float-right mt-4 btn-darken"
       text
       @click="(switchToggle = false), update()"
       >Clear Field</v-btn
     >
-  </div>
+  </v-col>
 </template>
 
 <script>
+import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignBoolean",
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
       default: () => {}
+    },
+    showclear: {
+      type: Boolean,
+      default: true
     }
   },
   mounted() {
@@ -30,7 +37,8 @@ export default {
   },
   data() {
     return {
-      switchToggle: false
+      switchToggle: false,
+      initialVal: null
     };
   },
   methods: {
@@ -42,15 +50,12 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.switchToggle = this.item.selected;
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
     }
   }
 };
 </script>
 
-<style lang="css">
-.edit-design-card-boolean {
-  margin: 0 auto;
-  width: 90%;
-}
-</style>
+<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="css" scoped></style>

@@ -1,99 +1,82 @@
 <template>
   <v-container>
-    <v-row>
-      <v-card width="100%">
-        <div class="d-flex justify-space-between align-center pr-4">
-          <v-card-title>Customers</v-card-title>
-          <div>
+    <v-card outlined flat>
+      <v-card-title class="headline">
+        <v-row no-gutters class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
+            Customers
+          </v-col>
+          <v-col class="col-12 col-sm-4 col-md-3">
             <v-text-field
+              placeholder="Search Customers"
               v-model="search"
-              label="Search"
-              hide-details
               outlined
-              single-line
+              hide-details
+              prepend-inner-icon="mdi-magnify"
               dense
+              autofocus
             ></v-text-field>
-          </div>
-          <v-btn color="primary" @click="$refs.customerModal.open()"
-            >Create</v-btn
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-4 col-md-2"
+            style="min-width: fit-content;"
           >
-        </div>
-        <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
-        <!-- @customerSaved="updateCustomer" -->
+            <v-btn
+              color="primary"
+              depressed
+              large
+              @click="$refs.customerModal.open()"
+              class="btn-xs-100"
+            >
+              <v-icon dark class="mr-3">mdi-account-plus</v-icon>Add Customer
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
 
-        <v-divider></v-divider>
-        <v-expansion-panels accordion multiple hover flat>
-          <template v-for="cust in filteredCustomers">
-            <v-expansion-panel :key="cust.id">
-              <v-expansion-panel-header v-slot="{ open }">
-                <v-row no-gutters>
-                  <v-col cols="4" class="d-flex align-center subtitle-2">{{
-                    cust | name
-                  }}</v-col>
-                  <v-col cols="8" class="text--secondary">
-                    <v-fade-transition leave-absolute>
-                      <div>
-                        <span v-if="open"></span>
-                        <!-- <v-row
-                      v-else
-                      no-gutters
-                      style="width: 100%"
-                    >
-                      <v-col cols="6">Num Orders 0</v-col>
-                    </v-row> -->
-                      </div>
-                    </v-fade-transition>
-                  </v-col>
-                </v-row>
-              </v-expansion-panel-header>
-              <v-expansion-panel-content>
-                <v-row>
-                  <v-col cols="4">
-                    <v-card flat outlined>
-                      <v-card-title>
-                        <v-icon size="50" dark color="grey"
-                          >mdi-account-box-outline</v-icon
-                        >
-                        Customer Info</v-card-title
-                      >
-                      <v-card-text>
-                        <v-container fluid class="py-0">
-                          <v-row dense>
-                            <v-col cols="12">
-                              <b>Phone:</b> {{ cust.phonePrimary | emptify }}
-                            </v-col>
-                            <v-col cols="12">
-                              <b>Email:</b> {{ cust.email | emptify }}
-                            </v-col>
-                          </v-row>
-                        </v-container>
-                      </v-card-text>
-                    </v-card>
-                  </v-col>
-                  <v-col cols="auto">
-                    <v-btn
-                      :to="'/customers/' + cust.id"
-                      color="primary"
-                      x-large
-                      right
-                      height="100%"
-                      >Manage</v-btn
-                    >
-                  </v-col>
-                  <!-- <v-col cols='auto'>
-                    <v-card color='primary' dark height='100%'>
-                      <v-card-title>
-                        Manage Customer
-                      </v-card-title>
-                    </v-card>
-                  </v-col> -->
-                </v-row>
-              </v-expansion-panel-content>
-            </v-expansion-panel>
+      <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
+      <!-- @customerSaved="updateCustomer" -->
+      <v-card-text>
+        <v-data-table
+          class="action-icon"
+          :headers="headers"
+          :items="filteredCustomers"
+          :items-per-page="10"
+          sort-by="id"
+          :loading="false"
+          no-data-text="No Data"
+        >
+          <!-- :search="search" -->
+          <template v-slot:item.userName="{ item }">
+            <router-link :to="'/customers/' + item.id + '?tab=details'">
+              {{ item | name }}
+            </router-link>
           </template>
-        </v-expansion-panels>
-      </v-card>
-    </v-row>
+          <template v-slot:item.userEmail="{ item }">
+            <a :href="'mailto:' + item.email">
+              <div>
+                <span style="margin-right: 3px;">{{ item.email }}</span>
+              </div>
+            </a>
+          </template>
+          <template v-slot:item.userPhone="{ item }">
+            <span>{{ item.phonePrimary }}</span>
+            <span v-if="item.phonePrimaryType" class="phone-type"
+              >({{ item.phonePrimaryType }})</span
+            >
+          </template>
+          <template v-slot:item.action="{ item }">
+            <v-btn
+              icon
+              :to="'/customers/' + item.id + '?tab=details'"
+              class="float-right"
+            >
+              <v-icon size="28">mdi-account</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+    </v-card>
   </v-container>
 </template>
 
@@ -112,6 +95,16 @@ export default {
     try {
       const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
       vm.customers = resp.data;
+      if (resp.data.length) {
+        localStorage.setItem("storeName", resp.data[0].store.name);
+        window.dispatchEvent(
+          new CustomEvent("storeName-ls", {
+            detail: {
+              storage: localStorage.getItem("storeName")
+            }
+          })
+        );
+      }
       vm.setLoading(false);
     } catch (error) {
       const obj = {
@@ -124,7 +117,13 @@ export default {
   data() {
     return {
       customers: [],
-      search: ""
+      search: "",
+      headers: [
+        { text: "Name", value: "userName" },
+        { text: "Email", value: "userEmail" },
+        { text: "Primary Number", value: "userPhone" },
+        { text: "View", value: "action", sortable: false }
+      ]
     };
   },
   computed: {
@@ -135,10 +134,15 @@ export default {
         return this.customers;
       }
       const lowerSearch = vm.search.toLowerCase();
+      const fullName = lowerSearch.split(" ");
+      const firstName = fullName[0];
+      const lastName = fullName[fullName.length - 1];
       return this.customers.filter(cust => {
         return (
           cust.firstName.toLowerCase().includes(lowerSearch) ||
-          cust.lastName.toLowerCase().includes(lowerSearch)
+          cust.lastName.toLowerCase().includes(lowerSearch) ||
+          (cust.firstName.toLowerCase().includes(firstName) &&
+            cust.lastName.toLowerCase().includes(lastName))
         );
       });
     }
@@ -150,6 +154,7 @@ export default {
     },
     addNewCustomer(cust) {
       this.customers.push(cust);
+      this.$router.push("/customers/" + cust.id + "?tab=details");
     }
     // updateCustomer(cust) {
     //   const i = this.customers.indexOf(c => (c.id = cust.id));
@@ -160,4 +165,14 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+tbody::v-deep tr td:first-child {
+  background: blue;
+  font-weight: 600 !important;
+}
+.phone-type {
+  text-transform: lowercase;
+  margin-left: 6px;
+  color: rgba(0, 0, 0, 0.6);
+}
+</style>

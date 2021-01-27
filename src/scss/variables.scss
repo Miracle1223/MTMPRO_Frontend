@@ -1,1 +1,51 @@
 @import './utils.scss';
+
+//GLOBALS
+$border-radius-root: 2px;
+$body-font-family: 'Lato', sans-serif !default;
+// //custom
+// $title-font: 'Lato', 'Roboto', sans-serif;
+
+//TOOLBAR
+$toolbar-elevation: 3 !default; //4 default
+
+//BUTTONS
+$btn-font-weight: 400;
+$btn-letter-spacing: .05rem;
+$btn-text-transform: none !default;
+$btn-outline-border-width: 2px !default;
+$btn-focus-opacity: 0.3 !default; //.24 default
+
+//ICONS
+$icon-size: 20px !default;
+$icon-size-dense: 18px !default;
+
+//CARDS
+//card titles
+$card-title-font-size: 1.15rem; //title size
+$card-title-font-weight: 400; //title weight
+$card-title-letter-spacing: .02rem;
+
+$card-text-font-size: .9rem; //card text
+
+//modal titles
+$dialog-card-text-padding: 16px 24px !default; //0 24px 20px !default;
+$dialog-card-title-padding: 16px 24px !default; //16px 24px 10px !default;
+$dialog-card-title-font-size: $card-title-font-size !default;
+$dialog-card-title-font-weight: $card-title-font-weight !default;
+$dialog-card-title-letter-spacing: $card-title-letter-spacing !default;
+
+//action items
+$dialog-card-actions-padding: 16px 20px !default;
+
+//SNACKBAR
+// $snackbar-background-color: rgba(0,0,0,.75) !important;
+$snackbar-color: hsla(0, 0%, 100%, 1) !default;
+// $snackbar-content-padding: 10px !default; //0 8px
+$snackbar-elevation: 6 !default;
+$snackbar-wrapper-margin: 0 0 30px !default; //8px !default;
+
+
+
+
+

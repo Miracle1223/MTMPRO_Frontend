@@ -6,14 +6,16 @@ export const checkLoginGuard = (to, from, next) => {
   const fn = () => {
     // If the user is authenticated, continue with the route
     if (!authService.isAuthenticated) {
-      return next();
+      // return next();
+      return authService.loginWithRedirect();
     }
     // console.log(authService);
     if (authService.isGlobalAdmin) {
       next({ name: "global-dashboard" });
       return;
     } else if (authService.isStoreAdmin) {
-      next({ name: "store-dashboard" });
+      // next({ name: "store-dashboard" });
+      next({ name: "customers" });
       return;
     }
 

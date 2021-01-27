@@ -3,51 +3,76 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal-addOrder"
+    max-width="500"
+    scrollable
   >
     <v-card>
-      <v-card-title class="headline">Add Measurements</v-card-title>
-      <v-divider></v-divider>
-      <v-container no-gutters fluid class="mx-auto">
-        <v-row>
-          <v-col class="pa-0">
-            <div
+      <template v-if="itemsForMeasurements.length !== 0">
+        <v-card-title class="secondary white--text"
+          >Add Measurements</v-card-title
+        >
+        <v-card-text class="notice" style="border-bottom: 1px solid #ddd;"
+          >Select measurements in the sequence you would like them to be
+          displayed.</v-card-text
+        >
+        <v-card-text class="scrollable pa-0">
+          <v-list-item-group v-model="allowSpaces" multiple>
+            <v-list-item
               v-for="(item, index) in itemsForMeasurements"
               :key="index"
-              class="mb-4"
+              :value="item"
+              class="px-5"
             >
-              <div class="d-flex justify-space-between px-3">
-                <div class="text-capitalize">
-                  <v-card-title>{{ item.name }}</v-card-title>
-                  <v-card-subtitle>{{
+              <template v-slot:default="{ active }">
+                <v-list-item-content class="text-capitalize">
+                  <v-list-item-title class="title font-weight-regular">{{
+                    item.name
+                  }}</v-list-item-title>
+                  <v-list-item-subtitle>{{
                     item.manufacturer.name
-                  }}</v-card-subtitle>
-                </div>
-                <div>
+                  }}</v-list-item-subtitle>
+                </v-list-item-content>
+                <v-list-item-action>
                   <v-checkbox
-                    hide-details
-                    class="text-right"
-                    color="blue darken-4"
-                    :value="item"
-                    v-model="allowSpaces[index]"
+                    :input-value="active"
+                    color="primary"
                   ></v-checkbox>
-                </div>
-              </div>
-              <v-divider class="pa-0"></v-divider>
-            </div>
-          </v-col>
-        </v-row>
-      </v-container>
-
-      <v-card-actions>
-        <v-spacer></v-spacer>
+                </v-list-item-action>
+              </template>
+            </v-list-item>
+          </v-list-item-group>
+        </v-card-text>
         <ModalButtons
           @cancel="cancel"
           @save="continueAddOrder"
-          saveText="continue"
+          saveText="Continue"
           :goodLoading="isLoading"
         />
-      </v-card-actions>
+      </template>
+
+      <template v-else>
+        <v-card-title>Garment Form Required</v-card-title>
+        <v-card-text class="pt-0 pb-8">
+          You must first
+          <router-link to="../manage-forms">add a garment form</router-link>
+          before you can add any customer measurements.
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text large @click="cancel()" class="px-12">
+            Cancel
+          </v-btn>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            to="../manage-forms"
+            class="px-12"
+          >
+            Add A Form
+          </v-btn>
+        </v-card-actions>
+      </template>
     </v-card>
   </v-dialog>
 </template>
@@ -63,6 +88,10 @@ export default {
     itemsForMeasurements: {
       type: Array,
       default: () => []
+    },
+    preselect: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -75,6 +104,7 @@ export default {
   methods: {
     open() {
       this.isOpen = true;
+      //      this.setPreselect();
     },
     cancel() {
       this.isOpen = false;
@@ -85,20 +115,39 @@ export default {
       const items = vm.allowSpaces;
       vm.$emit("continue", items);
       vm.cancel();
+    },
+    setPreselect() {
+      if (
+        this.preselect &&
+        this.itemsForMeasurements &&
+        this.itemsForMeasurements.length
+      ) {
+        this.itemsForMeasurements.forEach(el => {
+          this.allowSpaces.push(el);
+        });
+      }
     }
   }
 };
 </script>
-<style lang="scss">
-.modal-addOrder {
-  width: 25% !important;
-  @media screen and (max-width: 1200px) {
-    width: 45% !important;
-  }
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
+
+<style scoped lang="scss">
+.theme--light.v-list-item--active:before,
+.theme--light.v-list-item--active:hover:before,
+.theme--light.v-list-item:focus:before {
+  opacity: 0.08;
+  background-color: var(--v-primary-base);
+}
+.v-list-item {
+  border-bottom: 1px solid #ddd;
+}
+.notice {
+  flex: none !important;
+}
+@media only screen and (max-width: 600px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
   }
 }
 </style>
-
-<style scoped lang="scss"></style>

@@ -1,14 +1,23 @@
 <template>
-  <v-dialog
-    v-model="dialog"
-    persistent
-    :activator="activator"
-    content-class="modal"
-  >
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title class="headline">New Garment Type</v-card-title>
       <v-card-text>
-        <v-form ref="form" v-model="valid" lazy-validation>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <v-row>
+            <v-col cols="12" class="py-0">
+              <v-select
+                class="text-capitalize"
+                label="Garment type"
+                :rules="[rules.required]"
+                :items="form.gTypeItems"
+                v-model="form.gType"
+                @change="form.selected = []"
+                required
+              >
+              </v-select>
+            </v-col>
+          </v-row>
           <v-row>
             <v-col cols="12" class="py-0">
               <v-text-field
@@ -25,9 +34,31 @@
                 ref="img"
                 accept="image/*"
                 label="Image"
-                :rules="[rules.imgRequired]"
                 v-model="form.image"
               ></v-file-input>
+            </v-col>
+          </v-row>
+          <v-row v-if="form.gType === 'composite'">
+            <v-col cols="12" class="py-0">
+              <v-select
+                v-model="form.selected"
+                :items="items"
+                attach
+                label="Garment"
+                multiple
+                :rules="[rules.required]"
+                required
+                @input="limiter"
+                :menu-props="{ top: true, offsetY: true }"
+                item-text="name"
+                item-value="id"
+              >
+                <template slot="selection" slot-scope="{ item }">
+                  <v-chip>
+                    {{ item.name }}
+                  </v-chip>
+                </template>
+              </v-select>
             </v-col>
           </v-row>
         </v-form>
@@ -76,16 +107,22 @@ import { formInputRules } from "@/utils/utils";
 
 export default {
   props: {
-    activator: String
+    activator: String,
+    garmentTypes: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     const defaultForm = Object.freeze({
       name: "",
-      image: null
+      image: null,
+      gType: "single",
+      gTypeItems: ["single", "composite"],
+      selected: []
     });
     return {
       dialog: false,
-
       valid: true,
       form: Object.assign({}, defaultForm),
       rules: formInputRules,
@@ -113,11 +150,28 @@ export default {
             "Content-Type": "multipart/form-data"
           }
         };
+        var formData = new FormData();
+        formData.append("name", vm.form.name);
+        formData.append("image", vm.form.image);
+        var endpoint = "/garment-types";
+        if (vm.form.gType === "composite") {
+          if (vm.form.selected.length >= 2 && vm.form.selected.length <= 3) {
+            for (var i = 0; i < vm.form.selected.length; i++) {
+              formData.append("garmentTypeId[]", vm.form.selected[i]);
+            }
+            endpoint = "/garment-types/composite";
+          } else {
+            const obj = {
+              message: "minimum two and maximum three should be selected",
+              color: "blue"
+            };
+            this.$root.openSnackbar(obj);
+            vm.creatingGarmentType = false;
+            return;
+          }
+        }
         try {
-          const formData = new FormData();
-          formData.append("name", vm.form.name);
-          formData.append("image", vm.form.image);
-          const resp = await vm.$http.post("/garment-types", formData, options);
+          const resp = await vm.$http.post(`${endpoint}`, formData, options);
           const obj = {
             message: "Garment type created!",
             color: "success"
@@ -136,28 +190,24 @@ export default {
         }
         vm.creatingGarmentType = false;
       }
+    },
+    limiter(e) {
+      if (e.length > 3) {
+        const obj = {
+          message: "minimum two and maximum three should be selected",
+          color: "blue"
+        };
+        this.$root.openSnackbar(obj);
+        e.pop();
+      }
+    }
+  },
+  computed: {
+    items() {
+      // return this.garmentTypes.filter(el => el.name).map(el => el.name)
+      return this.garmentTypes.filter(el => el.name);
     }
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 50% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
-  }
-  @media screen and (min-width: 1904px) {
-    width: 30% !important;
-  }
-}
-</style>
-
-<style scoped lang="scss">
-.w-20 {
-  width: 20%;
-}
-
-.w-30 {
-  width: 30%;
-}
-</style>
+<style scoped lang="scss"></style>

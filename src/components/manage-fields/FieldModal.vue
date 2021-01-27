@@ -1,177 +1,208 @@
 <template>
-  <v-row justify="center">
-    <v-dialog
-      v-model="isVisible"
-      persistent
-      scrollable
-      content-class="field-dialog-container"
-    >
+  <div>
+    <v-dialog v-model="isVisible" persistent max-width="1100">
       <v-card
+        height="100%"
         v-if="field"
-        class="mh-100 oh-hidden"
+        class="background"
         style="position:relative; "
         @keydown.enter="addOption"
       >
-        <!-- Center -->
-        <div
-          class="mh-100 oh-hidden center-container d-flex justify-space-around "
-        >
-          <div class="mh-100 oh-hidden d-flex flex-grow  opt-col">
-            <v-card class="mh-100 oh-hidden ma-3 w-100">
-              <v-card-title color="primary" :style="cardTitle">{{
-                editing ? "Edit Field" : "New Field"
-              }}</v-card-title>
-              <div class="oh-auto mh-100 pa-4">
-                <v-text-field
-                  v-model="field.name"
-                  label="Field Name"
-                  color="primary"
-                ></v-text-field>
-                <v-select
-                  v-model="field.inputType"
-                  :items="inputTypes"
-                  item-text="name"
-                  item-value="type"
-                  label="Field Type"
-                ></v-select>
-                <template
-                  v-if="
-                    field.inputType === 'SINGLE_SELECT' ||
-                      field.inputType === 'MULTI_SELECT'
-                  "
-                >
+        <v-card-text>
+          <v-row>
+            <!-- left column -->
+            <v-col class="col-12 col-md-6">
+              <v-card>
+                <v-card-title class="secondary white--text"
+                  >{{ editing ? "Edit Field" : "New Field" }}
+                </v-card-title>
+                <v-card-text class="content-height pt-5">
                   <v-text-field
-                    label="Option Name"
-                    v-model="option"
-                  ></v-text-field>
-                  <v-btn
+                    autocomplete="new-password"
+                    autofocus
+                    v-model="field.name"
+                    label="Field Name"
                     color="primary"
-                    class="w-100 "
-                    :disabled="option.length === 0"
-                    @click="addOption"
-                    >Add</v-btn
+                  ></v-text-field>
+                  <v-select
+                    v-model="field.inputType"
+                    :items="inputTypes"
+                    item-text="name"
+                    item-value="type"
+                    label="Field Type"
+                  ></v-select>
+                  <template
+                    v-if="
+                      field.inputType === 'SINGLE_SELECT' ||
+                        field.inputType === 'MULTI_SELECT'
+                    "
                   >
-                </template>
-              </div>
-            </v-card>
-          </div>
-
-          <div class="mh-100 oh-hidden w-100 d-flex opt-col">
-            <v-card class="mh-100 oh-hidden ma-3 w-100">
-              <v-card-title color="primary" :style="cardTitle"
-                >Preview</v-card-title
-              >
-              <v-text-field
-                v-if="field.inputType === 'NUMERIC'"
-                :label="field.name"
-                type="number"
-                class="px-4"
-              ></v-text-field>
-              <v-text-field
-                v-else-if="field.inputType === 'ALPHA_NUM'"
-                :label="field.name"
-                class="px-4"
-              ></v-text-field>
-              <v-textarea
-                v-else-if="field.inputType === 'TEXT'"
-                :label="field.name"
-                class="px-4 pt-4"
-              ></v-textarea>
-              <template v-else-if="field.inputType === 'BOOLEAN'">
-                <div class="d-flex px-4 align-center">
-                  <span>{{ field.name }}</span>
-                  <v-switch inset color="primary" class="pl-4"></v-switch>
-                </div>
-              </template>
-              <template v-else-if="field.inputType === 'IMAGE'">
-                <div class="d-flex px-4 align-center">
-                  <span>{{ field.name }}</span>
-                  <v-img
-                    src="@/assets/imgs/dummy.jpg"
-                    class="ma-2"
-                    width="20%"
-                    height="200px"
-                  ></v-img>
-                </div>
-              </template>
-
-              <template
-                v-else-if="
-                  field.inputType === 'SINGLE_SELECT' ||
-                    field.inputType === 'MULTI_SELECT'
-                "
-              >
-                <v-list class="mh-100 oh-auto px-4">
-                  <v-subheader>{{ field.name }}</v-subheader>
-                  <v-list-item-group
-                    :multiple="field.inputType === 'MULTI_SELECT'"
-                  >
-                    <v-list-item v-if="field.options.length === 0" disabled>
-                      <v-list-item-content>
-                        <v-list-item-title
-                          v-text="'No Options'"
-                        ></v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <draggable
-                      :list="field.options"
-                      ghost-class="ghost"
-                      @start="drag = true"
-                      @end="drag = false"
-                      handle=".handle"
+                    <v-text-field
+                      autocomplete="new-password"
+                      label="Option Name"
+                      v-model="option"
+                    ></v-text-field>
+                    <v-btn
+                      large
+                      depressed
+                      block
+                      color="primary"
+                      class="py-5 mt-4"
+                      :disabled="option.length === 0"
+                      @click="addOption"
+                      >Add Option [enter]</v-btn
                     >
-                      <v-list-item v-for="(opt, i) in field.options" :key="i">
-                        <v-list-item-icon>
-                          <v-icon class="handle move"
-                            >mdi-drag-horizontal-variant</v-icon
+                  </template>
+                </v-card-text>
+              </v-card>
+            </v-col>
+
+            <!-- right col -->
+            <v-col class="col-12 col-md-6">
+              <v-card>
+                <v-card-title class="secondary white--text rounded-t"
+                  >Field Preview
+                  <span
+                    v-if="
+                      field.inputType === 'SINGLE_SELECT' ||
+                        field.inputType === 'MULTI_SELECT'
+                    "
+                    style="margin-left: 6px"
+                    >and Manage Options</span
+                  >
+                </v-card-title>
+                <!-- Scrollabel v-card-text -->
+                <v-card-text class="content-height scrollable"
+                  ><v-card outlined class="my-6 mx-2">
+                    <v-text-field
+                      outlined
+                      v-if="field.inputType === 'NUMERIC'"
+                      :label="field.name"
+                      type="number"
+                      class="pa-7"
+                    ></v-text-field>
+                    <v-text-field
+                      outlined
+                      v-else-if="field.inputType === 'ALPHA_NUM'"
+                      :label="field.name"
+                      class="pa-7"
+                    ></v-text-field>
+                    <v-textarea
+                      outlined
+                      v-else-if="field.inputType === 'TEXT'"
+                      :label="field.name"
+                      class="pa-7"
+                    ></v-textarea>
+                    <template v-else-if="field.inputType === 'BOOLEAN'">
+                      <div class="d-flex pa-3 align-center">
+                        <v-checkbox color="primary" class="pl-4"></v-checkbox
+                        ><span>{{ field.name }}</span>
+                      </div>
+                    </template>
+                    <template
+                      v-else-if="
+                        field.inputType === 'SINGLE_SELECT' ||
+                          field.inputType === 'MULTI_SELECT'
+                      "
+                    >
+                      <v-list class="mh-100 oh-auto px-0">
+                        <div class="pt-3 pl-4 pb-2 text-subtitle-1">
+                          {{ field.name }}
+                        </div>
+                        <v-list-item-group
+                          :multiple="field.inputType === 'MULTI_SELECT'"
+                        >
+                          <v-list-item
+                            v-if="field.options.length === 0"
+                            disabled
                           >
-                        </v-list-item-icon>
-                        <v-list-item-content>
-                          <v-list-item-title
-                            v-text="opt.value"
-                          ></v-list-item-title>
-                        </v-list-item-content>
-                        <v-list-item-action>
-                          <v-icon @click="removeOption(i)" color="primary"
-                            >mdi-delete</v-icon
+                            <v-list-item-content>
+                              <v-list-item-title
+                                v-text="'No Options'"
+                              ></v-list-item-title>
+                            </v-list-item-content>
+                          </v-list-item>
+
+                          <draggable
+                            :list="field.options"
+                            ghost-class="ghost"
+                            :options="{ animation: 200, scroll: true }"
+                            @start="drag = true"
+                            @end="drag = false"
+                            handle=".handle"
+                            :forceFallback="true"
                           >
-                        </v-list-item-action>
-                      </v-list-item>
-                    </draggable>
-                  </v-list-item-group>
-                </v-list>
-              </template>
-            </v-card>
-          </div>
-        </div>
-        <!-- Bottom -->
-        <div>
-          <div class="d-flex flex-column">
-            <!-- <v-divider></v-divider> -->
-            <div class="d-flex justify-space-around ma-2">
-              <v-btn class="w-30" color="error" @click="cancel">Cancel</v-btn>
-              <v-btn
-                class="w-30"
-                color="success"
-                @click="save"
-                :disabled="!isValid"
-              >
-                Save
-              </v-btn>
-            </div>
-          </div>
-        </div>
+                            <v-list-item
+                              v-for="(opt, i) in field.options"
+                              :key="i"
+                            >
+                              <v-list-item-icon>
+                                <v-icon class="handle move" size="24"
+                                  >mdi-drag-horizontal-variant</v-icon
+                                >
+                              </v-list-item-icon>
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  v-text="opt.value"
+                                ></v-list-item-title>
+                              </v-list-item-content>
+                              <v-list-item-icon>
+                                <v-btn
+                                  icon
+                                  id="edit-option-button"
+                                  class="mr-2"
+                                  @click="editOption(opt)"
+                                  ><v-icon size="22">mdi-pencil</v-icon>
+                                </v-btn>
+                                <v-btn icon @click="removeOption(i)">
+                                  <v-icon size="22">
+                                    mdi-delete
+                                  </v-icon></v-btn
+                                >
+                              </v-list-item-icon>
+                            </v-list-item>
+                          </draggable>
+                        </v-list-item-group>
+                      </v-list>
+                    </template>
+                  </v-card>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <v-card-actions class="pt-0">
+          <v-spacer></v-spacer>
+          <v-btn class="px-12" text large @click="cancel">Cancel</v-btn>
+          <v-btn
+            class="px-12"
+            color="primary"
+            large
+            depressed
+            @click="save"
+            :loading="loading"
+            :disabled="!isValid || loading"
+            >Save</v-btn
+          >
+        </v-card-actions>
       </v-card>
     </v-dialog>
-  </v-row>
+    <edit-option-modal
+      activator="#edit-option-button"
+      @optionUpdated="optionUpdated"
+      ref="optionModal"
+    ></edit-option-modal>
+  </div>
 </template>
 
 <script lang="ts">
+import EditOptionModal from "@/components/manage-fields/EditOptionModal.vue";
 import draggable from "vuedraggable";
+import { mapGetters } from "vuex";
 export default {
   components: {
-    draggable
+    draggable,
+    EditOptionModal
   },
   props: {
     editField: Object
@@ -182,18 +213,6 @@ export default {
       field: null,
       inputTypes: [
         {
-          name: "Numeric Input",
-          type: "NUMERIC"
-        },
-        {
-          name: "Text Input",
-          type: "ALPHA_NUM"
-        },
-        {
-          name: "Large Text Field",
-          type: "TEXT"
-        },
-        {
           name: "Single Select",
           type: "SINGLE_SELECT"
         },
@@ -202,17 +221,27 @@ export default {
           type: "MULTI_SELECT"
         },
         {
-          name: "True/False",
+          name: "Measurement or Number",
+          type: "NUMERIC"
+        },
+        {
+          name: "Text",
+          type: "ALPHA_NUM"
+        },
+        {
+          name: "Checkbox",
           type: "BOOLEAN"
         },
         {
-          name: "Image",
-          type: "IMAGE"
+          name: "Large Text Area",
+          type: "TEXT"
         }
       ],
       option: "",
 
-      editing: false
+      editing: false,
+
+      loading: false
     };
   },
   methods: {
@@ -225,7 +254,7 @@ export default {
         field.globalFieldId === field.id;
         field.id = null;
       }
-      this.field = field;
+      this.field = Object.assign({}, field);
       this.isVisible = true;
     },
     addOption() {
@@ -237,11 +266,24 @@ export default {
       });
       this.option = "";
     },
+    editOption(param) {
+      this.$refs.optionModal.open(param);
+    },
+    optionUpdated(option) {
+      if (option.id) {
+        this.field.options.forEach(ele => {
+          if (ele.id === option.id) {
+            ele.value = option.value;
+          }
+        });
+      }
+    },
     removeOption(i) {
       this.field.options.splice(i, 1);
     },
     async save() {
       const vm = this;
+      vm.loading = true;
       const options = {
         headers: {
           "Content-Type": "application/json"
@@ -258,14 +300,19 @@ export default {
         vm.field.parentGarmentTypeId = vm.field.parentGarmentType
           ? vm.field.parentGarmentType.id
           : null;
+        if (vm.$route.name === "manage-forms") {
+          vm.field.storeId = vm.storeId;
+          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+        }
         try {
           const resp = await vm.$http.put(
             "/field/" + vm.field.id,
             vm.field,
             options
           );
+          vm.$emit("fieldUpdated", resp.data);
           const obj = {
-            message: "Field updated!",
+            message: "Field updated",
             color: "success"
           };
           vm.$root.openSnackbar(obj);
@@ -275,17 +322,26 @@ export default {
             color: "error"
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loading = false;
         }
       } else {
         this.field.options = this.field.options.map((o, i) => {
           o.displayOrder = i;
           return o;
         });
+        const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+        vm.field.globalStatus = true;
+        if (vm.$route.name === "manage-forms") {
+          vm.field.storeId = vm.storeId;
+          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+          vm.field.globalStatus = false;
+        }
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {
-            message: "Field created!",
-            color: "success"
+            message: "Field created",
+            color: "info"
           };
           vm.$root.openSnackbar(obj);
           vm.$emit("fieldCreated", resp.data);
@@ -295,6 +351,8 @@ export default {
             color: "error"
           };
           vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loading = false;
         }
       }
       this.isVisible = false;
@@ -313,8 +371,13 @@ export default {
     }
   },
   computed: {
+    ...mapGetters({
+      parentGarInfo: "parentGarInfo",
+      storeId: "storeId"
+    }),
     isValid() {
       return (
+        this.field.name &&
         this.field.inputType &&
         (this.field.inputType === "SINGLE_SELECT" ||
         this.field.inputType === "MULTI_SELECT"
@@ -324,52 +387,23 @@ export default {
     },
     theme() {
       return this.$vuetify.theme.themes.light;
-    },
-    cardTitle() {
-      return {
-        color: "white",
-        background: this.theme.primary
-      };
     }
   }
 };
 </script>
 
-<style lang="scss">
-.field-dialog-container {
-  width: 60%;
-  height: 65%;
+<style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
+<style lang="scss" scoped>
+.content-height {
+  height: 400px;
 }
-</style>
-
-<style scoped lang="scss">
-.w-100 {
-  width: 100%;
+.add-option.v-btn--disabled {
+  opacity: 1;
 }
-.w-50 {
-  width: 50%;
-}
-.w-30 {
-  width: 30%;
-}
-.mh-100 {
-  max-height: 100%;
-}
-.oh-hidden {
-  overflow: hidden;
-}
-.oh-auto {
-  overflow: auto;
-}
-.center-container {
-  display: flex;
-  flex-grow: 1;
-  .opt-col {
-    width: 50%;
+@media only screen and (max-width: 960px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
   }
-}
-.ghost {
-  opacity: 0.5;
-  background: #eff8ff;
 }
 </style>

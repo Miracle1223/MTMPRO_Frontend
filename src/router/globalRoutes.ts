@@ -5,9 +5,7 @@ import ManageGarmentTypes from "../views/global/ManageGarmentTypes.vue";
 import { globalAdminGuard } from "../auth/globalAdminGuard";
 import { authGuard } from "../auth/authGuard";
 import { resetStoreIdGuard } from "../auth/resetStoreIdGuard";
-
 import { multiguard } from "../auth/multiguard";
-
 import store from "../store/index";
 export const globalRoutes = [
   {

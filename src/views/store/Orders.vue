@@ -1,37 +1,47 @@
 <template>
-  <div>
-    <v-card class="pb-5" flat outlined width="100%">
-      <v-card-title>
-        Orders
-        <v-spacer />
-        <v-text-field
-          v-model="search"
-          append-icon="mdi-magnify"
-          label="Search"
-          single-line
-          hide-details
-        ></v-text-field>
+  <v-container>
+    <v-card outlined flat>
+      <v-card-title class="headline">
+        <v-row no-gutters class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
+            Orders
+          </v-col>
+          <v-col class="col-12 col-sm-6 col-md-3">
+            <v-text-field
+              placeholder="Search Orders"
+              v-model="search"
+              outlined
+              hide-details
+              prepend-inner-icon="mdi-magnify"
+              dense
+            ></v-text-field>
+          </v-col>
+        </v-row>
       </v-card-title>
-      <v-card-text class="py-0">
+      <v-card-text>
         <v-data-table
           :headers="headers"
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="id"
-          class="elevation-1"
-          :loading="loading"
+          sort-by="created"
+          :sort-desc="true"
+          class="elevation-0 action-icon"
           no-data-text="No Data"
         >
           <template v-slot:item.action="{ item }">
-            <v-btn @click="navToOrderDetail(item.id)" icon>
-              <v-icon small color="grey">mdi-folder-outline</v-icon>
+            <v-btn
+              @click="navToOrderDetail(item.id, item.customer)"
+              icon
+              class="float-right"
+            >
+              <v-icon size="25">mdi-folder-open</v-icon>
             </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
-  </div>
+  </v-container>
 </template>
 
 <script>
@@ -43,7 +53,7 @@ export default {
     this.fetchAllOrders();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
       let items = [];
       if (this.orders.length) {
@@ -57,6 +67,9 @@ export default {
           obj.phonePrimary = item.customer.phonePrimary;
           obj.address = item.customer.address;
           obj.city = item.customer.city;
+          obj.customer = item.customer;
+          obj.createdBy =
+            item.storeUserFirstName + " " + item.storeUserLastName;
           items.push(obj);
         });
         return items;
@@ -68,41 +81,46 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Created", value: "created" },
-        { text: "Reference#", value: "reference" },
+        { text: "Date", value: "created" },
+        { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "user", value: "user" },
-        { text: "phonePrimary", value: "phonePrimary" },
-        { text: "address", value: "address" },
-        { text: "city", value: "city" },
-        { text: "", value: "action" }
+        { text: "Sales Rep", value: "createdBy" },
+        { text: "View", value: "action", sortable: false }
       ],
       orders: [],
-      search: "",
-      loading: false
+      search: ""
     };
   },
   methods: {
+    ...mapActions({
+      setLoading: "setLoading",
+      fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
+    }),
     async fetchAllOrders() {
       const vm = this;
-      vm.loading = true;
+      vm.setLoading(true);
       try {
         const resp = await vm.$http.get(
           "/orders/store/" + parseInt(vm.storeId)
         );
         vm.orders = resp.data;
-        vm.loading = false;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
-        vm.loading = false;
         vm.$root.openSnackbar(obj);
+      } finally {
+        vm.setLoading(false);
       }
     },
-    navToOrderDetail(id) {
-      this.$router.push(`/orders/${id}`);
+    async navToOrderDetail(id, customer) {
+      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
+        this.$router.push(`/orders/${id}`);
+      } else {
+        await this.fetchCustomer({ customerId: customer.id });
+        this.$router.push(`/orders/${id}`);
+      }
     }
   }
 };

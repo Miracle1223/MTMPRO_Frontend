@@ -3,29 +3,40 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal"
+    max-width="500"
+    scrollable
   >
-    <v-card>
-      <v-card-title class="headline">Add Garments</v-card-title>
-      <v-container no-gutters fluid class="mx-auto">
-        <v-row>
-          <v-col>
-            <v-card v-for="(item, index) in items" :key="index" class="mb-4">
-              <v-card-title>{{ item.garmentType }}</v-card-title>
-              <v-divider></v-divider>
-              <div
-                v-for="(manu, manuIndex) in item.manufacturer"
-                :key="manuIndex"
-              >
-                <div class="d-flex justify-space-between pa-4">
-                  <div>{{ manu.manufacturer }}</div>
-                  <div class="d-flex">
-                    <v-btn @click="manu.quantity > 0 ? manu.quantity-- : null">
+    <v-card class="background">
+      <template v-if="items.length !== 0">
+        <v-card-title class="secondary white--text">
+          Add Garments
+        </v-card-title>
+        <v-card-text class="scrollable">
+          <v-expansion-panels v-model="panel" multiple focusable>
+            <v-expansion-panel v-for="(item, index) in items" :key="index">
+              <v-expansion-panel-header>{{
+                item.garmentType
+              }}</v-expansion-panel-header>
+              <v-expansion-panel-content class="mx-0 manf-panel">
+                <div
+                  v-for="(manu, manuIndex) in item.manufacturer"
+                  :key="manuIndex"
+                  class="d-flex justify-space-between px-6 py-2 manf-row"
+                >
+                  <div class="d-flex align-center">
+                    {{ manu.manufacturer }}
+                  </div>
+                  <div class="d-flex align-center">
+                    <v-btn
+                      icon
+                      @click="manu.quantity > 0 ? manu.quantity-- : null"
+                    >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
-                    <v-btn class="ml-3" @click="manu.quantity++">
+                    <v-btn icon class="ml-2" @click="manu.quantity++">
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
+
                     <input
                       class="custom-text-field ml-3 text-center"
                       v-model="manu.quantity"
@@ -34,18 +45,43 @@
                     />
                   </div>
                 </div>
-                <v-divider></v-divider>
-              </div>
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-container>
-      <ModalButtons
-        @cancel="closeModal"
-        @save="addToOrder"
-        saveText="Add to order"
-        :loading="isLoading"
-      />
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
+        </v-card-text>
+        <ModalButtons
+          @cancel="closeModal"
+          @save="addToOrder"
+          saveText="Add to Order"
+          :loading="isLoading"
+        />
+      </template>
+
+      <template v-else>
+        <v-card-title>
+          Garment Form Required
+        </v-card-title>
+        <v-card-text class="pt-0 pb-8">
+          You must first
+          <router-link to="../manage-forms">add a garment form</router-link>
+          before adding garments to this order.
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text large @click="closeModal()" class="px-12">
+            Cancel
+          </v-btn>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            to="../manage-forms"
+            class="px-12"
+          >
+            Add A Form
+          </v-btn>
+        </v-card-actions>
+      </template>
     </v-card>
   </v-dialog>
 </template>
@@ -63,6 +99,7 @@ export default {
   },
   data() {
     return {
+      panel: [],
       isOpen: false,
       isLoading: false,
       quantity: [],
@@ -79,6 +116,9 @@ export default {
     open() {
       this.isOpen = true;
     },
+    collapse() {
+      this.items = [];
+    },
     closeModal() {
       // reset quantity
       if (this.items && this.items.length) {
@@ -88,24 +128,41 @@ export default {
           });
         });
       }
+      this.panel = [];
       this.isOpen = false;
     },
     async getGarments() {
       const vm = this;
       try {
-        const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
-        let filteredItems = [];
+        // const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        let singleGarment = [];
+        let compositeGarment = [];
         resp.data.forEach(element => {
-          let obj = {};
-          obj["garmentType"] = element.garmentType.name;
-          obj["manufacturer"] = element.manufacturer.name;
-          obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
-          obj["formId"] = element.id;
-          filteredItems.push(obj);
+          if (element.garmentType) {
+            let obj = {};
+            obj["garmentType"] = element.garmentType
+              ? element.garmentType.name
+              : element.compositeGarmentType.name;
+            obj["manufacturer"] = element.manufacturer.name;
+            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
+            obj["formId"] = element.id;
+            singleGarment.push(obj);
+          } else {
+            element.manufacturer["manufacturer"] = element.manufacturer.name;
+            element.manufacturer["formId"] = element.id;
+            element.manufacturer["quantity"] = 0;
+            let obj = {};
+            obj["garmentType"] = element.compositeGarmentType.name;
+            obj["manufacturer"] = [element.manufacturer];
+            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
+            obj["formId"] = element.id;
+            compositeGarment.push(obj);
+          }
         });
         let output = [];
 
-        filteredItems.forEach(function(item) {
+        singleGarment.forEach(function(item) {
           let existing = output.filter(function(v, i) {
             return v.garmentType == item.garmentType;
           });
@@ -134,7 +191,17 @@ export default {
             output.push(item);
           }
         });
+        compositeGarment = compositeGarment.reduce((acc, curr) => {
+          const te = acc.findIndex(el => el.garmentType === curr.garmentType);
+          if (te > -1) {
+            acc[te].manufacturer.push(...curr.manufacturer);
+            return acc;
+          }
+          acc.push(curr);
+          return acc;
+        }, []);
         vm.items = output;
+        vm.items = [...vm.items, ...compositeGarment];
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -154,6 +221,7 @@ export default {
       obj["priority"] = "STANDARD";
       obj["status"] = "NEW";
       obj["customId"] = vm.order.customId;
+      obj["storeId"] = vm.storeId;
       vm.items.forEach(item => {
         item.manufacturer.forEach(element => {
           if (element.quantity !== 0) arr_quantity.push(element.quantity);
@@ -180,14 +248,25 @@ export default {
   }
 };
 </script>
-<style lang="scss">
-.modal {
-  width: 50% !important;
-  @media screen and (max-width: 600px) {
-    width: 90% !important;
+<style scoped lang="scss">
+.v-expansion-panel-header--active::v-deep {
+  background-color: var(--v-secondary-base);
+  color: white;
+  min-height: 52px;
+  transition: all 0.3s ease;
+  i {
+    color: white !important;
   }
-  @media screen and (min-width: 1904px) {
-    width: 30% !important;
+  &:before {
+    background-color: transparent !important;
+  }
+}
+.manf-panel::v-deep {
+  .manf-row {
+    border-top: 1px solid #eee;
+  }
+  > .v-expansion-panel-content__wrap {
+    padding: 0 !important;
   }
 }
 .custom-text-field {
@@ -200,6 +279,15 @@ export default {
     outline: none;
   }
 }
+//:not(.v-item--active)
+.v-expansion-panel:before {
+  -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+}
+@media only screen and (max-width: 600px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
+  }
+}
 </style>
-
-<style scoped lang="scss"></style>

@@ -1,14 +1,16 @@
 <template>
   <v-card-actions>
     <v-spacer></v-spacer>
-    <v-btn color="error" @click="$emit('cancel')" class="w-50">
+    <v-btn text large @click="$emit('cancel')" class="px-12">
       Cancel
     </v-btn>
     <v-btn
-      color="success"
+      large
+      depressed
+      :color="btnColor"
       @click="$emit('save')"
       :loading="loading"
-      class="w-50"
+      class="px-12"
     >
       {{ saveText }}
     </v-btn>
@@ -25,21 +27,13 @@ export default {
     loading: {
       default: false,
       type: Boolean
+    },
+    btnColor: {
+      default: "primary",
+      type: String
     }
   }
 };
 </script>
 
-<style scoped lang="scss">
-.w-20 {
-  width: 20%;
-}
-
-.w-30 {
-  width: 30%;
-}
-
-.w-50 {
-  width: 50%;
-}
-</style>
+<style scoped lang="scss"></style>

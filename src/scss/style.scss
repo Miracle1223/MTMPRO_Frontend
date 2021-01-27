@@ -1,0 +1,220 @@
+
+//LAYOUT
+
+html {
+	overflow-y: auto;
+}
+.scrollable {
+	overflow-y: auto;
+  }
+//container overwrites vuetify.css 25684
+@media (min-width: 1904px) {
+	.container {
+	  max-width: 1185px;
+	}
+  }
+//global background color
+.background {
+	background: var(--v-background-base) !important;
+}
+.v-list-item__content {
+	.v-list-item__title {
+		overflow: visible;
+	}
+}
+
+// FONTS
+
+// titles
+.v-card__title {
+	color: rgba(0, 0, 0, 0.87);
+}
+//card element padding
+.v-card__subtitle, .v-card__text, .v-card__title {
+	padding: 16px 24px;
+}
+//overwrite y-padding on dark card titles
+.v-card__title.secondary {
+	padding: 14px 24px !important;
+}
+.v-card__title.headline {
+	letter-spacing: $card-title-letter-spacing !important;
+}
+.v-toolbar__title {
+	font-size: 1.15rem;
+	letter-spacing: $card-title-letter-spacing;
+}
+
+// ELEMENTS
+
+// Tabs
+.v-tabs-slider-wrapper {height: 3px !important}
+
+// Datepicker
+.v-date-picker-table .v-btn:not(.v-btn--text):not(.v-btn--outlined).v-btn--active:before {
+	opacity: 0;
+}
+
+// V-chips
+.v-data-table-header-mobile__wrapper .v-select .v-chip {
+	margin: 12px 10px 8px 0;
+}
+
+// Avatar
+.v-avatar > img {
+width: auto;
+}
+// Tiptap
+.tiptap-vuetify-editor__toolbar > header.v-sheet.v-toolbar {
+	border-top-left-radius: 5px;
+	border-top-right-radius: 5px;
+}
+.tiptap-vuetify-editor {
+	border-radius: 5px;
+	border: 2px solid;
+	border-color: transparent;	
+	&.tiptap-focus {
+		border-color: var(--v-primary-base);
+	  }
+  }
+.ProseMirror {
+	min-height: 150px;
+}
+// @media screen and (max-width: 700px) {
+// 	.tip-tap-editor-text-area .tiptap-vuetify-editor__content {
+// 	  max-width: 200px;
+// 	}
+//   }
+
+// TABLES
+// table row hover color
+.theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background: #f9f9f9;
+}
+
+//Table font size
+.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td:last-of-type,
+.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>th:last-of-type,
+.v-data-table.action-icon>.v-data-table__wrapper>table>tfoot>tr>td:last-of-type,
+.v-data-table.action-icon>.v-data-table__wrapper>table>tfoot>tr>th:last-of-type,
+.v-data-table.action-icon>.v-data-table__wrapper>table>thead>tr>td:last-of-type,
+.v-data-table.action-icon>.v-data-table__wrapper>table>thead>tr>th:last-of-type {
+	width: 68px;
+}
+.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td:last-of-type>.v-btn,
+.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>th:last-of-type>.v-btn,
+.v-data-table.action-icon>.v-data-table__wrapper>table>tfoot>tr>td:last-of-type>.v-btn,
+.v-data-table.action-icon>.v-data-table__wrapper>table>tfoot>tr>th:last-of-type>.v-btn,
+.v-data-table.action-icon>.v-data-table__wrapper>table>thead>tr>td:last-of-type>.v-btn,
+.v-data-table.action-icon>.v-data-table__wrapper>table>thead>tr>th:last-of-type>.v-btn {
+	float: right;
+}
+
+//mobile
+.v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td.v-data-table__mobile-row {
+	// horizontal line full width
+	width: auto;
+	// btn ico
+	&:last-of-type {
+		margin: 5px 0px !important;
+	
+		// adjust mobile icon size
+		.v-btn--icon.v-size--default {
+			height: 40px;
+			width: 40px;
+			i {
+				font-size: 30px !important;
+				padding: 5px !important;
+			}	
+		}
+	}
+}
+
+//FORMS
+//adjust for cleaner text-field underline
+.v-text-field > .v-input__control > .v-input__slot:after {
+    border-width: 0px 0 3px 0;
+    bottom: -2px;
+}
+//Loader logo
+// .load-ico {
+// 	// animation: appear 500ms ease-out;
+// }
+// @keyframes appear {
+// 	0%   {opacity: 0; transform: translatey(5px); }
+// 	100% {opacity: 1; transform: translatey(0px); }
+//   }
+
+/*Hotjar label*/
+div#_hj-f5b2a1eb-9b07_feedback_minimized {
+    bottom: 10vh !important;
+	}
+
+// BUTTONS
+.v-btn {
+	font-family: $body-font-family;
+}
+// icon colors
+.theme--light.v-icon,
+.theme--light.v-btn.v-btn--icon {
+	color: rgba(0,0,0,.7);
+}
+//outline background
+.v-btn.v-btn--outlined:after {
+	content: '';
+	display: block;
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	background-color: var(--v-primary-base);
+	opacity: .05;
+  }
+.v-btn--disabled.v-btn--outlined {
+  background-color: rgba(0,0,0,.05);
+}
+//darken option
+.theme--light.v-btn.btn-darken {
+	background-color: rgba(0,0,0,.04) !important;
+}
+// selected card (not in use)
+.card-selected {
+-webkit-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
+-moz-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
+box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
+background-color: #eff5ff;
+}
+
+@media only screen and (max-width: 600px) {
+	.mobile-hide {
+		display: none !important;
+	}
+	.btn-xs-100 {
+		width: 100%;
+		margin: 10px 0;
+	}
+	.mobile-pad-title {
+		padding-bottom: 18px !important;
+	}
+/*Mobile Tables*/
+	.v-data-table {
+		margin-top: 15px;
+	}
+	.v-data-table .v-select__selections input {
+		font-weight: 300 !important;
+	}
+	.v-data-table th {
+		padding: 12px 20px !important;
+		background-color: #f5f5f5;
+		border-radius: 3px !important;
+		border: none !important;
+		.v-label {
+			font-weight: 400;
+		}
+	}
+	.v-data-table .v-data-table__mobile-row {
+		margin: -15px 0;
+	}
+	.v-data-table .v-data-table__mobile-row:nth-child(1) {
+		margin-top: 10px;
+	}
+}
