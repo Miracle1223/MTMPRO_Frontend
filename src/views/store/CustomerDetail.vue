@@ -366,6 +366,9 @@ export default {
       updateCustomerToStore: "customer/SET_CUSTOMER"
     }),
     updateCustomer(cust) {
+      if (!cust.orderCount) {
+        cust["orderCount"] = this.customer.orderCount;
+      }
       this.updateCustomerToStore(cust);
     },
     async removeUser() {
@@ -398,6 +401,7 @@ export default {
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         // vm.getGarmentType();
+        return;
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
