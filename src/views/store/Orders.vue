@@ -24,7 +24,7 @@
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="created"
+          sort-by="normalcreated"
           :sort-desc="true"
           class="elevation-0 action-icon"
           no-data-text="No Data"
@@ -61,6 +61,7 @@ export default {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.normalcreated = filters.normalDate(obj.created)),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garments ? item.garments.length : 0);
           obj.user = filters.name(item.customer);
@@ -100,6 +101,7 @@ export default {
       const vm = this;
       vm.setLoading(true);
       try {
+        let orders = [];
         const resp = await vm.$http.get(
           "/orders/store/" + parseInt(vm.storeId)
         );

@@ -29,7 +29,7 @@
 		height: calc(100vh - 158px);
 		background: #fff;
 		border-right: 1px solid #d0d0d0;
-		overflow-y: scroll;
+		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
 
@@ -180,7 +180,7 @@
 	.container-right {
 		height: 35vh;
 		z-index: 2;
-		overflow-y: scroll;
+		overflow-y: auto;
 		position: fixed;
 		bottom: 0;
 		-webkit-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);

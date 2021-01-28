@@ -23,7 +23,7 @@
           :headers="headers"
           :items="items"
           :items-per-page="-1"
-          sort-by="created"
+          sort-by="normalcreated"
           :sort-desc="true"
           :loading="loadingCOLT"
           no-data-text="No Data"
@@ -80,6 +80,7 @@ export default {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.normalcreated = filters.normalDate(obj.created)),
             (obj.createdBy =
               item.storeUserFirstName + " " + item.storeUserLastName),
             (obj.reference = item.reference ? item.reference : "N/A"),
