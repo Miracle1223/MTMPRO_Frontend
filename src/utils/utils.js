@@ -100,6 +100,11 @@ const filters = {
     const y = a.split("-")[0];
     return `${m}/${d}/${y}`;
   },
+  normalDate(date) {
+    if (!date) return null;
+    const [month, day, year] = date.split("/");
+    return `${year}-${month}-${day}`;
+  },
   isSelected(value) {
     const { inputType } = value || {};
     let returnVal = "";
