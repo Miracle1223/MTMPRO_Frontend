@@ -615,7 +615,7 @@ export default {
         });
         this.measurementRotate.reverse();
       }
-      this.$forceUpdate();
+      // this.$forceUpdate();
     },
     close() {
       this.dialog = false;
@@ -965,7 +965,7 @@ export default {
         });
         this.measurementRotate.reverse();
       }
-      this.$forceUpdate();
+      // this.$forceUpdate();
     },
     setBackBookendDesign() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
@@ -978,8 +978,7 @@ export default {
               .filter(
                 el =>
                   el.type === "BOOKEND_DESIGN_BOTTOM" &&
-                  el.header === "design photos" &&
-                  el.value
+                  el.header === "design photos"
               )
               .map(el => {
                 const foundVal = this.gtfsData.find(
@@ -1000,8 +999,7 @@ export default {
               .filter(
                 el =>
                   el.type === "BOOKEND_DESIGN_BOTTOM" &&
-                  el.header === "design photos" &&
-                  el.value
+                  el.header === "design photos"
               )
               .map(el => {
                 const foundVal = this.gtfsData.find(
@@ -1023,7 +1021,7 @@ export default {
         });
         this.designRotate.reverse();
       }
-      this.$forceUpdate();
+      // this.$forceUpdate();
     },
     imgSrc(item) {
       let img = null;
