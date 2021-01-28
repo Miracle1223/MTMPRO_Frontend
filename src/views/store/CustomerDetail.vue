@@ -2,38 +2,44 @@
   <v-container>
     <v-card outlined flat>
       <!--Heading-->
-      <v-row class="pl-6 pt-7 pb-3 d-block">
-        <v-icon
-          size="62"
-          dark
-          class="ml-2 mr-4"
-          color="grey lighten-2 d-inline-block"
-          style="vertical-align: top"
-        >
-          mdi-account-circle
-        </v-icon>
-        <div class="d-inline-block">
-          <div class="headline">{{ customer | name }}</div>
-          <div class="d-block v-card__text pt-1 grey--text text--darken-1 pa-0">
-            {{ customer.title }}
-            <span v-if="customer.company" style="line-height: 1.7rem">
-              at {{ customer.company }}</span
-            >
-            <span v-if="customer.dob" class="d-block">
-              {{ customer.dob }}
-            </span>
+      <v-card-title>
+        <v-row no-gutters class="pt-2">
+          <v-icon
+            size="62"
+            class="ml-n1 mr-4 d-inline-block"
+            color="grey lighten-2"
+            style="vertical-align: top"
+          >
+            mdi-account-circle
+          </v-icon>
+          <div class="d-inline-block">
+            <div class="headline">{{ customer | name }}</div>
+            <div class="d-block text-subtitle-1 grey--text text--darken-1 pa-0">
+              {{ customer.title }}
+              <span v-if="customer.company" style="line-height: 1.7rem">
+                at {{ customer.company }}</span
+              >
+              <span v-if="customer.dob" class="d-block mt-3">
+                <v-icon size="20" class="mr-1" color="grey">
+                  mdi-calendar-star
+                </v-icon>
+                {{ customer.dob }}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <!--<v-btn
-              icon
-              color="red"
-              class="ml-3"
-              @click="$refs.removeuser.open()">
-              <v-icon>mdi-trash-can</v-icon>
-            </v-btn>-->
-      </v-row>
-      <v-tabs ref="tabs" v-model="tab">
+          <!--<v-btn
+                icon
+                color="red"
+                class="ml-3"
+                @click="$refs.removeuser.open()">
+                <v-icon>mdi-trash-can</v-icon>
+              </v-btn>-->
+        </v-row>
+      </v-card-title>
+
+      <!-- Tabs -->
+      <v-tabs ref="tabs" v-model="tab" class="mt-6">
         <v-tab class="px-9 tab-format" href="#details">
           <v-icon left class="pr-1" size="22">mdi-account</v-icon>
           Customer Details
@@ -66,16 +72,18 @@
                 large
                 class="btn-xs-100"
               >
-                <v-icon dark class="mr-3">mdi-pencil</v-icon>Edit Customer
+                <v-icon dark class="mr-2" size="18">mdi-pencil</v-icon>Edit
+                Customer
               </v-btn>
             </v-card-text>
-            <v-card-text class="pt-0">
+            <v-card-text class="pt-0 pb-14">
               <v-row>
-                <v-col cols="12" md="6" sm="6" class="col-xs-12 pt-0">
-                  <v-card outlined class="contact-card-height px-3 py-1"
-                    ><v-card-title class="title-sm">Contact Info</v-card-title
-                    ><v-card-text>
-                      <v-row dense class="hover-row">
+                <!-- First column -->
+                <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
+                  <v-card outlined class="contact-card-height"
+                    ><v-card-title>Contact Info</v-card-title
+                    ><v-card-text class="px-0">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Primary Phone</b>
                         </v-col>
@@ -92,7 +100,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Secondary Phone</b>
                         </v-col>
@@ -109,11 +117,11 @@
                         </v-col>
                       </v-row>
 
-                      <v-row>
-                        <v-col cols="12"></v-col>
+                      <v-row no-gutters class="pt-5">
+                        <v-col class="col-12"></v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Email</b>
                         </v-col>
@@ -132,7 +140,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Website</b>
                         </v-col>
@@ -149,7 +157,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>LinkedIn</b>
                         </v-col>
@@ -170,11 +178,11 @@
                 </v-col>
 
                 <!--Second Column-->
-                <v-col cols="12" md="6" sm="6" class="col-xs-12 pt-0">
-                  <v-card outlined class="contact-card-height px-3 py-1"
-                    ><v-card-title class="title-sm">Address</v-card-title
-                    ><v-card-text class="pt-0">
-                      <v-row dense class="hover-row">
+                <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
+                  <v-card outlined class="contact-card-height"
+                    ><v-card-title>Address</v-card-title
+                    ><v-card-text class="px-0">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Street</b>
                         </v-col>
@@ -183,7 +191,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Street</b>
                         </v-col>
@@ -192,7 +200,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>City</b>
                         </v-col>
@@ -201,7 +209,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>State</b>
                         </v-col>
@@ -210,7 +218,7 @@
                         </v-col>
                       </v-row>
 
-                      <v-row dense class="hover-row">
+                      <v-row no-gutters class="hover-row py-2 px-6">
                         <v-col cols="5">
                           <b>Zipcode</b>
                         </v-col>
@@ -224,8 +232,8 @@
               </v-row>
               <v-row>
                 <v-col>
-                  <v-card outlined class="mb-4">
-                    <v-card-title class="title-sm">Notes</v-card-title>
+                  <v-card outlined>
+                    <v-card-title>Notes</v-card-title>
                     <v-card-text class="px-6"
                       ><p v-html="customer.notes"></p> </v-card-text
                   ></v-card>
@@ -471,11 +479,12 @@ export default {
   display: none !important;
 }
 .v-tab.tab-format {
-  letter-spacing: 0.02rem;
-  font-size: 1rem;
+  letter-spacing: 0.015rem;
+  font-size: 1.1rem;
   text-transform: none;
   font-weight: 400;
 }
+//Tab active icon color
 .v-tab.v-tab--active::v-deep > .theme--light.v-icon {
   color: var(--v-primary-base) !important;
 }
@@ -494,7 +503,7 @@ export default {
   font-weight: 500;
 }
 .contact-card-height {
-  min-height: 265px;
+  min-height: 300px;
 }
 .hover-row:hover {
   background: {
