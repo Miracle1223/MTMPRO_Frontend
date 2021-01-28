@@ -5,7 +5,6 @@
     :activator="activator"
     max-width="1185"
     class="mobile-expand"
-    transition="dialog-bottom-transition"
   >
     <v-card class="rounded-0">
       <v-toolbar dark color="secondary">
