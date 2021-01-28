@@ -7,10 +7,11 @@
         </v-card-title>
         <v-card-text class="scrollable">
           <v-form ref="form" v-model="valid">
-            <v-row>
+            <v-row class="pt-6">
               <!--Name-->
               <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
+                  :autofocus="!editing"
                   autocomplete="new-password"
                   v-model="form.firstName"
                   label="First Name*"
@@ -68,6 +69,7 @@
                       prepend-icon="mdi-calendar-star"
                       readonly
                       v-on="on"
+                      clearable
                     ></v-text-field>
                   </template>
                   <v-date-picker
