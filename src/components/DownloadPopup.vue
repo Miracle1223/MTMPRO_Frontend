@@ -48,10 +48,10 @@ export default {
     window.addEventListener("beforeinstallprompt", e => {
       //Stop default mini bar from appearing for shortcut
       e.preventDefault();
-      if (Cookies.get("add-to-home-screen") === undefined) {
-        // Stash the event so it can be triggered later.
-        this.deferredPrompt = e;
-      }
+      // if (Cookies.get("add-to-home-screen") === undefined) {
+      // Stash the event so it can be triggered later.
+      this.deferredPrompt = e;
+      // }
     });
   },
   mounted() {
