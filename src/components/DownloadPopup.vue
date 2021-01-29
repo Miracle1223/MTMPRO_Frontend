@@ -52,13 +52,13 @@ export default {
       // Stash the event so it can be triggered later.
       this.deferredPrompt = e;
       // }
+      if (
+        !window.matchMedia("(display-mode: standalone)").matches &&
+        this.deferredPrompt
+      ) {
+        this.open();
+      }
     });
-    if (
-      !window.matchMedia("(display-mode: standalone)").matches &&
-      this.deferredPrompt
-    ) {
-      this.open();
-    }
   },
   methods: {
     open() {
