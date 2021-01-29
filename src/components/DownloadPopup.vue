@@ -33,7 +33,7 @@
 </template>
 
 <script>
-import Cookies from "js-cookie";
+// import Cookies from "js-cookie";
 import Vue from "vue";
 import VueScreenSize from "vue-screen-size";
 Vue.use(VueScreenSize);
@@ -44,7 +44,7 @@ export default {
       deferredPrompt: null
     };
   },
-  created() {
+  mounted() {
     window.addEventListener("beforeinstallprompt", e => {
       //Stop default mini bar from appearing for shortcut
       e.preventDefault();
@@ -53,10 +53,7 @@ export default {
       this.deferredPrompt = e;
       // }
     });
-  },
-  mounted() {
     if (
-      this.$vssWidth <= 790 &&
       !window.matchMedia("(display-mode: standalone)").matches &&
       this.deferredPrompt
     ) {
@@ -68,7 +65,7 @@ export default {
       this.isOpen = true;
     },
     close() {
-      Cookies.set("add-to-home-screen", null, { expires: 2 });
+      // Cookies.set("add-to-home-screen", null, { expires: 2 });
       this.isOpen = false;
     },
     downloadApp() {
