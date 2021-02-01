@@ -165,12 +165,12 @@
               <v-btn
                 icon
                 class="edit-pencil"
-                v-if="
-                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
-                    garment.garmentStatus !== 'locked'
-                "
                 @click="openEMModal(garment, 'master-set')"
               >
+                <!-- v-if="
+                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
+                  garment.garmentStatus !== 'locked'
+                " -->
                 <v-icon>mdi-pencil</v-icon>
               </v-btn>
               <!-- @click="$refs.editMeasurements.open()" -->
