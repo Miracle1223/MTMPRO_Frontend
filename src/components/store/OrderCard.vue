@@ -1,7 +1,7 @@
 <template>
   <v-hover>
     <template v-slot="{ hover }" v-if="garment && order">
-      <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 10 : 2">
+      <v-card class="mx-auto transition-swing mb-2" :elevation="hover ? 10 : 2">
         <v-img
           height="95px"
           :src="Image"
@@ -165,12 +165,12 @@
               <v-btn
                 icon
                 class="edit-pencil"
-                v-if="
-                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
-                    garment.garmentStatus !== 'locked'
-                "
                 @click="openEMModal(garment, 'master-set')"
               >
+                <!-- v-if="
+                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
+                  garment.garmentStatus !== 'locked'
+                " -->
                 <v-icon>mdi-pencil</v-icon>
               </v-btn>
               <!-- @click="$refs.editMeasurements.open()" -->

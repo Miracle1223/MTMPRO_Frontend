@@ -1,11 +1,11 @@
 <template>
   <v-container>
-    <v-card outlined flat class="mb-8">
+    <v-card outlined flat class="mb-6 py-1">
       <v-card-text>
         <v-row>
           <v-col class="col-12 col-sm-6 col-md-4">
             <v-card-title class="pa-0 headline">Order</v-card-title>
-            <div class="mb-8" v-if="customer && customer.id">
+            <div class="mb-10" v-if="customer && customer.id">
               <!--Customer Back Button-->
               <router-link
                 :to="'../customers/' + customer.id + '?tab=orders'"
@@ -25,7 +25,7 @@
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
             <div class="d-inline-block">
-              by {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
+              {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
               <br />
               <span v-if="order && order.createdDate">
                 {{ order.createdDate | filteredDate }}
