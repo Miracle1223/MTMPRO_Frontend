@@ -484,7 +484,7 @@ export default {
 }
 .v-tab.tab-format {
   letter-spacing: 0.015rem;
-  font-size: 1.1rem;
+  font-size: 1.04rem;
   text-transform: none;
   font-weight: 400;
 }

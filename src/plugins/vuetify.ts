@@ -18,8 +18,8 @@ export default new Vuetify({
         anchor: "#56688c", //link color
         accent: "#56688c",
         // primary: "#38507e", // blue
-        // primary: "#887255",73624b, -->846f52 (brown)
-        primary: "#846f52", //38507e, 4c6180, 3e526a (Deep blue)
+        // primary: "#887255",73624b, -->#846f52 (brown), #81725e (cooler)
+        primary: "#806f57", //38507e, 4c6180, 3e526a (Deep blue)
         secondary: "#272e3b", //dark headers
         error: "#8e2e30",
         info: "#000000",

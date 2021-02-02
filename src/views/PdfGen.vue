@@ -1,6 +1,6 @@
 <template>
   <!--CONTAINER -->
-  <v-container>
+  <v-container class="pdfgen">
     <!-- ORDER INFO CARD -->
     <v-card outlined class="ma-5 pa-3">
       <v-row no-gutters>
@@ -95,7 +95,7 @@
       </v-row>
     </v-card>
 
-    <!-- GARMENT DETAILS CARD -->
+    <!-- DESIGN DETAILS CARD -->
     <v-card flat class="mt-10">
       <v-row no-gutters>
         <v-col class="col-12 col-md-6 col-sm-6">
@@ -170,7 +170,7 @@
               v-for="(cf, key) in designColumns"
               :key="key"
             >
-              <v-card-text>
+              <v-card-text class="pt-0">
                 <div v-for="(item, index) in cf" :key="index">
                   <v-list-item class="d-block">
                     <!--Fields-->
@@ -209,7 +209,7 @@
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
-                <v-card-text>
+                <v-card-text class="pt-0">
                   <div v-for="(item, index) in cf" :key="index">
                     <v-list-item class="d-block">
                       <!--Fields-->
@@ -246,7 +246,7 @@
         <v-card-title class="form-subheading">
           Design Photos
         </v-card-title>
-        <v-card-text>
+        <v-card-text class="pt-2">
           <v-row>
             <v-col
               class="col-12 col-md-6 col-sm-6"
@@ -275,9 +275,8 @@
       <v-card-title class="form-subheading">Basic Info</v-card-title>
       <v-row no-gutters>
         <v-col cols="col-12 col-md-6 col-sm-6">
-          <v-card-text>
+          <v-card-text class="pt-0">
             <v-list class="w-100">
-              <!--Highlight Red-->
               <v-list-item
                 class="d-block"
                 v-for="(i, index) in bookend_measurement_top"
@@ -318,7 +317,7 @@
               v-for="(cf, key) in measurementColumns"
               :key="key"
             >
-              <v-card-text>
+              <v-card-text class="pt-0">
                 <div v-for="(item, index) in cf" :key="index">
                   <v-list-item class="d-block">
                     <!--Fields-->
@@ -364,7 +363,7 @@
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
-                <v-card-text>
+                <v-card-text class="pt-0">
                   <div v-for="(item, index) in cf" :key="index">
                     <v-list-item class="d-block">
                       <!--Fields-->
@@ -403,7 +402,7 @@
         <v-card-title class="form-subheading">
           Measurement Photos
         </v-card-title>
-        <v-card-text>
+        <v-card-text class="pt-2">
           <v-row>
             <v-col
               class="col-12 col-md-6 col-sm-6"

@@ -163,6 +163,7 @@
               <!-- </transition> -->
 
               <v-btn
+                v-if="garment.garmentStatus !== 'locked'"
                 icon
                 class="edit-pencil"
                 @click="openEMModal(garment, 'master-set')"
