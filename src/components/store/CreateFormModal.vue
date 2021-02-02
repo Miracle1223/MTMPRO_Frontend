@@ -29,6 +29,7 @@
           <div class="text-right">
             <v-btn
               text
+              large
               class="mr-2 px-12"
               @click="
                 reset();
@@ -38,6 +39,7 @@
               Cancel </v-btn
             ><v-btn
               color="primary"
+              large
               depressed
               :disabled="manufacturerId == null || manufacturerId == ''"
               @click="formStep = 2"
@@ -78,7 +80,7 @@
               </v-list-item>
             </v-col>
           </v-row>
-          <v-card-subtitle class="px-0 pt-1 pb-6">
+          <v-card-subtitle class="pt-8 pb-10">
             <v-row
               ><v-col>
                 *Two- and three-piece suit forms are automatically generated
@@ -87,10 +89,11 @@
             ></v-card-subtitle
           >
           <div class="text-right">
-            <v-btn text @click="formStep = 1" class="mr-2 px-12">
+            <v-btn text large @click="formStep = 1" class="mr-2 px-12">
               Back
             </v-btn>
             <v-btn
+              large
               color="primary"
               depressed
               @click="createForm"
