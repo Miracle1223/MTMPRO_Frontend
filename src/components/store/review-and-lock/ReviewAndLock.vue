@@ -212,7 +212,7 @@
                     }"
                   >
                     <img
-                      :class="{ rotate: designRotate[index] }"
+                      :class="{ rotate: n.isRotate }"
                       :src="imgSrc(n.selectedItem)"
                       class="photo"
                     />
@@ -287,7 +287,7 @@
                   :key="index"
                 >
                   <div
-                    v-if="n.selectedItem && measurementRotate.length"
+                    v-if="n.selectedItem"
                     @click="expandMeasurementImg(index)"
                     :class="{
                       expand: activeMeasurementImageIndex.includes(index)
@@ -296,7 +296,7 @@
                   >
                     <img
                       :src="imgSrc(n.selectedItem)"
-                      :class="{ rotate: measurementRotate[index] }"
+                      :class="{ rotate: n.isRotate }"
                       class="photo"
                     />
                   </div>
@@ -373,8 +373,8 @@ export default {
       edit: true,
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
-      measurementRotate: [],
-      designRotate: [],
+      // measurementRotate: [],
+      // designRotate: [],
       fabricRotate: null
     };
   },
@@ -412,11 +412,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.measurementRotate.push(true);
-          return;
+          // this.measurementRotate.push(true);
+          return true;
         } else {
-          this.measurementRotate.push(false);
-          return;
+          // this.measurementRotate.push(false);
+          return false;
         }
       }
     },
@@ -427,11 +427,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.designRotate.push(true);
-          return;
+          // this.designRotate.push(true);
+          return true;
         } else {
-          this.designRotate.push(false);
-          return;
+          // this.designRotate.push(false);
+          return false;
         }
       }
     },
@@ -476,8 +476,8 @@ export default {
     },
     open() {
       this.fabricRotate = null;
-      this.measurementRotate = [];
-      this.designRotate = [];
+      // this.measurementRotate = [];
+      // this.designRotate = [];
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -559,6 +559,24 @@ export default {
           this.userGeneratedFormFieldsDesign.push(el);
         }
       });
+      if (this.backBookendDesign.length) {
+        this.backBookendDesign.forEach(async el => {
+          if (el.selectedItem) {
+            const isDRotate = await this.fitDesignImage(el.selectedItem);
+            el["isRotate"] = isDRotate;
+            this.$forceUpdate();
+          }
+        });
+      }
+      if (this.backBookendMeasurements.length) {
+        this.backBookendMeasurements.forEach(async el => {
+          if (el.selectedItem) {
+            const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+            el["isRotate"] = isMRotate;
+            this.$forceUpdate();
+          }
+        });
+      }
       if (!this.garment.form.garmentType) {
         this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
           (a, c) => {
@@ -599,23 +617,6 @@ export default {
           el => el.inputType === "IMAGE"
         );
       }
-      if (this.backBookendDesign.length) {
-        this.backBookendDesign.forEach(async el => {
-          if (el.selectedItem) {
-            await this.fitDesignImage(el.selectedItem);
-          }
-        });
-        this.designRotate.reverse();
-      }
-      if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async el => {
-          if (el.selectedItem) {
-            await this.fitMeasurementImage(el.selectedItem);
-          }
-        });
-        this.measurementRotate.reverse();
-      }
-      // this.$forceUpdate();
     },
     close() {
       this.dialog = false;
@@ -960,12 +961,12 @@ export default {
       if (this.backBookendMeasurements.length) {
         this.backBookendMeasurements.forEach(async el => {
           if (el.selectedItem) {
-            await this.fitMeasurementImage(el.selectedItem);
+            const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+            el["isRotate"] = isMRotate;
+            this.$forceUpdate();
           }
         });
-        this.measurementRotate.reverse();
       }
-      // this.$forceUpdate();
     },
     setBackBookendDesign() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
@@ -1016,12 +1017,13 @@ export default {
       if (this.backBookendDesign) {
         this.backBookendDesign.forEach(async el => {
           if (el.selectedItem) {
-            await this.fitDesignImage(el.selectedItem);
+            const isDRotate = await this.fitDesignImage(el.selectedItem);
+            el["isRotate"] = isDRotate;
+            this.$forceUpdate();
           }
         });
-        this.designRotate.reverse();
+        // this.designRotate.reverse();
       }
-      // this.$forceUpdate();
     },
     imgSrc(item) {
       let img = null;
@@ -1127,33 +1129,6 @@ export default {
             data.push(obj);
           });
         });
-        // let arrayData = [];
-        // let duplicateData = [];
-        // for (let i of data) {
-        //   let flag = false;
-        //   for (let j of data) {
-        //     if (i.name === j.name && i.fieldId !== j.fieldId) {
-        //       flag = true;
-        //       break;
-        //     }
-        //   }
-        //   if (flag) {
-        //     duplicateData.push(i);
-        //     flag = false;
-        //   } else {
-        //     arrayData.push(i);
-        //   }
-        // }
-        // let denominator = 0;
-        // for (let k of duplicateData) {
-        //   if (k.name === "garment number") {
-        //     denominator++;
-        //   }
-        // }
-        // data = arrayData;
-        // for (let i = 0; i < duplicateData.length / denominator; i++) {
-        //   data.push(duplicateData[i]);
-        // }
         data = data.filter(
           (v, i, a) => a.findIndex(t => t.name === v.name) === i
         );

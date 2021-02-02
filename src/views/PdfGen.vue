@@ -256,7 +256,7 @@
               <div class="photo-container elevation-3" v-if="n.value">
                 <img
                   :src="n.value"
-                  :class="{ rotate: designRotate[index] }"
+                  :class="{ rotate: n.isRotate }"
                   class="photo"
                 />
               </div>
@@ -413,7 +413,7 @@
               <div v-if="n.value" class="photo-container elevation-3">
                 <img
                   :src="n.value"
-                  :class="{ rotate: measurementRotate[index] }"
+                  :class="{ rotate: n.isRotate }"
                   class="photo"
                 />
               </div>
@@ -437,8 +437,8 @@ export default {
       lockedData: [],
       loading: false,
       cols: 2,
-      measurementRotate: [],
-      designRotate: [],
+      // measurementRotate: [],
+      // designRotate: [],
       fabricRotate: null
     };
   },
@@ -631,8 +631,8 @@ export default {
   methods: {
     async fetchGarmentCards() {
       this.fabricRotate = null;
-      this.measurementRotate = [];
-      this.designRotate = [];
+      // this.measurementRotate = [];
+      // this.designRotate = [];
       const vm = this;
       vm.loading = true;
       try {
@@ -649,9 +649,10 @@ export default {
           );
           if (BDB.length) {
             BDB.forEach(async el => {
-              await this.fitDesignImage(el.value);
+              const isDRotate = await this.fitDesignImage(el.value);
+              el["isRotate"] = isDRotate;
+              this.$forceUpdate();
             });
-            this.designRotate;
           }
           const BMB = this.lockedData.filter(
             el =>
@@ -659,11 +660,11 @@ export default {
           );
           if (BMB.length) {
             BMB.forEach(async el => {
-              await this.fitMeasurementImage(el.value);
+              const isMRotate = await this.fitMeasurementImage(el.value);
+              el["isRotate"] = isMRotate;
+              this.$forceUpdate();
             });
-            this.measurementRotate;
           }
-          this.$forceUpdate();
         }
       } catch (error) {
         const obj = {
@@ -672,6 +673,7 @@ export default {
         };
         // vm.$root.openSnackbar(obj);
       } finally {
+        this.$forceUpdate();
         vm.loading = false;
       }
     },
@@ -683,11 +685,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.measurementRotate.push(true);
-          return;
+          // this.measurementRotate.push(true);
+          return true;
         } else {
-          this.measurementRotate.push(false);
-          return;
+          // this.measurementRotate.push(false);
+          return false;
         }
       }
     },
@@ -698,11 +700,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.designRotate.push(true);
-          return;
+          // this.designRotate.push(true);
+          return true;
         } else {
-          this.designRotate.push(false);
-          return;
+          // this.designRotate.push(false);
+          return false;
         }
       }
     },
