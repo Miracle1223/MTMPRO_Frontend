@@ -66,7 +66,7 @@
             class="d-none pb-0"
             ref="CaptureUploadImg"
             accept="image/*"
-            capture="user"
+            capture="environment"
             @change="onFilePicked"
           />
           <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Take Photo
