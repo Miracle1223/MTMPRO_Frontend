@@ -2,51 +2,63 @@
 	position: sticky;
 	top: 0;
 	z-index: 1;
-  }
-  .photo-container {
-	border-radius: 5px;
-	// -webkit-print-color-adjust: exact !important;
-	color-adjust: exact !important;
-	height: 350px;
-	overflow: hidden;
-	flex: 1;
-	display: flex;
-	justify-content: center;
-	flex-direction: column;
-	align-items: center;
-  }
-  .photo:not(.rotate) {
-	max-width: 540px;
-  }
-  .photo.rotate {
-	max-height: 540px;
-	-webkit-transform: rotate(-90deg);
-	-moz-transform: rotate(-90deg);
-	-ms-transform: rotate(-90deg);
-	-o-transform: rotate(-90deg);
-	transform: rotate(-90deg);
-  }
-  .expand {
+}
+.photo-container {
+border-radius: 5px;
+// -webkit-print-color-adjust: exact !important;
+color-adjust: exact !important;
+height: 350px;
+overflow: hidden;
+flex: 1;
+display: flex;
+justify-content: center;
+flex-direction: column;
+align-items: center;
+}
+.photo:not(.rotate) {
+width: 540px;
+}
+.photo.rotate {
+max-height: 540px;
+-webkit-transform: rotate(-90deg);
+-moz-transform: rotate(-90deg);
+-ms-transform: rotate(-90deg);
+-o-transform: rotate(-90deg);
+transform: rotate(-90deg);
+}
+
+.pdfgen {
+	.photo:not(.rotate) {
+		width: 520px;
+		}
+	.photo.rotate {
+	max-height: 520px;
+	}
+}
+
+.expand {
 	height: 720px;
 	img:not(.rotate) {
-	  height: 540px;
-	  max-width: none;
-	  -webkit-transform: rotate(90deg);
-	  -moz-transform: rotate(90deg);
-	  -ms-transform: rotate(90deg);
-	  -o-transform: rotate(90deg);
-	  transform: rotate(90deg);
+		height: 540px;
+		width: auto;
+		max-width: none;
+		-webkit-transform: rotate(90deg);
+		-moz-transform: rotate(90deg);
+		-ms-transform: rotate(90deg);
+		-o-transform: rotate(90deg);
+		transform: rotate(90deg);
 	}
 	img.rotate {
-	  width: 540px !important;
-	  max-height: none !important;
-	  -webkit-transform: rotate(0deg);
-	  -moz-transform: rotate(0deg);
-	  -ms-transform: rotate(0deg);
-	  -o-transform: rotate(0deg);
-	  transform: rotate(0deg);
+		width: 540px !important;
+		max-height: none !important;
+		-webkit-transform: rotate(0deg);
+		-moz-transform: rotate(0deg);
+		-ms-transform: rotate(0deg);
+		-o-transform: rotate(0deg);
+		transform: rotate(0deg);
 	}
-  }
+}
+
 
 .v-list-item__action::v-deep {display:none;}
 

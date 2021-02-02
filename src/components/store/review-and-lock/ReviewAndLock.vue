@@ -63,7 +63,7 @@
             <v-col class="col-12 col-md-6 col-sm-6 py-0">
               <v-card-text>
                 <!-- Hardcode List Items -->
-                <v-list>
+                <v-list class="py-0">
                   <v-list-item class="d-block">
                     <div class="d-flex">
                       <v-list-item-content>
@@ -122,7 +122,7 @@
           </v-row>
         </v-card>
 
-        <!-- GARMENT DETAILS CARD -->
+        <!-- DESIGN DETAILS CARD -->
         <v-card outlined class="mt-3 pa-4">
           <v-row no-gutters>
             <v-col class="col-12 col-md-6 col-sm-6">
@@ -196,7 +196,7 @@
             <div style="page-break-after: always"></div>
 
             <v-card-title class="form-subheading"> Design Photos </v-card-title>
-            <v-card-text>
+            <v-card-text class="pt-2">
               <v-row>
                 <v-col
                   class="col-12 col-md-6 col-sm-6"
@@ -229,10 +229,10 @@
         <!--MEASUREMENTS-->
         <v-card outlined class="mt-3 mb-8 pa-3">
           <v-card-title class="form-heading">Measurements</v-card-title>
-          <v-card-title class="form-subheading">Customer Info</v-card-title>
+          <v-card-title class="form-subheading">Basic Info</v-card-title>
           <v-row no-gutters>
             <v-col cols="col-12 col-md-6 col-sm-6">
-              <v-card-text>
+              <v-card-text class="pt-0">
                 <custom-list-item
                   :items="measurementsBookendBasicInfo"
                   v-if="showCLI"
@@ -279,7 +279,7 @@
             <v-card-title class="form-subheading">
               Measurement Photos
             </v-card-title>
-            <v-card-text>
+            <v-card-text class="pt-2">
               <v-row>
                 <v-col
                   class="col-12 col-md-6 col-sm-6"
