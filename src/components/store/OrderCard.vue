@@ -896,7 +896,14 @@ export default {
           }
         }
       }
-      if (payload && payload.length) {
+      let EmptyFlag = true;
+      for (var i = 0; i < payload.length; i++) {
+        if (payload[i].value) {
+          EmptyFlag = false;
+          break;
+        }
+      }
+      if (payload && payload.length && !EmptyFlag) {
         const param = {
           customerId: payload[0].customerId,
           update: [],
