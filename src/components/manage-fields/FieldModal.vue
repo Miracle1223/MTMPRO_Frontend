@@ -95,7 +95,11 @@
                     ></v-textarea>
                     <template v-else-if="field.inputType === 'BOOLEAN'">
                       <div class="d-flex pa-3 align-center">
-                        <v-checkbox color="primary" class="pl-4"></v-checkbox
+                        <v-checkbox
+                          disabled
+                          color="primary"
+                          class="pl-4"
+                        ></v-checkbox
                         ><span>{{ field.name }}</span>
                       </div>
                     </template>
