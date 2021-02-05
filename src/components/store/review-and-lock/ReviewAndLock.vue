@@ -1185,8 +1185,10 @@ export default {
         garmentId = this.garment.id;
       }
       const storeId = this.storeId;
+      const location = window.location.origin;
       const resp = await this.$http.post(
-        `/garment/download-garment-pdf/${garmentId}/${storeId}`
+        `/garment/download-garment-pdf/${garmentId}/${storeId}`,
+        { location: location }
       );
       const arr = new Uint8Array(resp.data.data);
       const blob = new Blob([arr], { type: "application/pdf" });

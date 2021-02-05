@@ -290,17 +290,9 @@ export default {
       }
       this.loadCards = false;
     },
-    updateCard(item) {
+    async updateCard() {
       this.loadCards = true;
-      const found = this.garmentCards.find(o => o.id === item.id);
-      if (found) {
-        this.garmentCards = this.garmentCards.map(el => {
-          if (el.id === item.id) return item; //replace previous one with new one
-          return el;
-        });
-      }
-      this.setAvailableMM();
-      this.setGarForMeasurements();
+      await this.fetchGarmentCards();
       this.loadCards = false;
     },
     async fetchAllDetails() {
@@ -995,6 +987,9 @@ export default {
         vm.loadingEMModal = false;
         vm.closeEMModal();
       }
+      this.loadCards = true;
+      await this.fetchGarmentCards();
+      this.loadCards = false;
     },
     async removeItem() {
       const vm = this;
