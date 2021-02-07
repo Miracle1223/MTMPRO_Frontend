@@ -71,7 +71,7 @@
                           >Store</v-list-item-title
                         >
                       </v-list-item-content>
-                      <v-list-item-content class="form-name">
+                      <v-list-item-content>
                         <v-list-item-title class="field-value">
                           {{ storeName }}
                         </v-list-item-title>
@@ -143,15 +143,12 @@
             <!-- FABRIC PHOTO -->
             <v-col class="col-12 col-md-6">
               <v-card-text>
-                <div
-                  class="d-none"
-                  v-if="fabricAndButton.img && fabricAndButton.img.length"
-                >
+                <div class="d-none" v-if="fabricAndButton.img[0].selectedItem">
                   {{ fitFabricImage(fabricAndButton.img[0].selectedItem) }}
                   {{ fabricRotate }}
                 </div>
                 <div
-                  v-if="fabricAndButton.img && fabricAndButton.img.length"
+                  v-if="fabricAndButton.img[0].selectedItem"
                   class="photo-container elevation-3"
                 >
                   <img
@@ -385,7 +382,7 @@ export default {
     })
   },
   methods: {
-    // //Expand Image
+    //Expand Image
     expandDesignImg(index) {
       if (this.activeDesignImageIndex.includes(index)) {
         this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
