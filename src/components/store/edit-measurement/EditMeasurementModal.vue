@@ -9,12 +9,8 @@
   >
     <v-card class="rounded-0">
       <v-toolbar dark color="secondary">
-        <v-btn icon @click="handleDone({ loading: true })">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-
         <v-toolbar-title class="mobile-hide">Edit Measurements</v-toolbar-title>
-        <v-toolbar-items class="ml-auto">
+        <v-toolbar-items class="ml-6">
           <div class="autosave d-flex align-center">
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -27,6 +23,14 @@
             </span>
           </div>
         </v-toolbar-items>
+        <v-spacer></v-spacer>
+        <v-btn
+          icon
+          @click="handleDone({ loading: true })"
+          :loading="handleDoneLoading"
+        >
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->

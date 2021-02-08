@@ -10,10 +10,6 @@
     <v-card color="background" class="rounded-0">
       <!-- TOOLBAR -->
       <v-toolbar dark color="secondary" class="mb-4">
-        <v-btn icon @click="close(), $emit('modalhide')">
-          <!-- modalhide necessary? links to softreset() -->
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
         <v-toolbar-title>
           {{ garment.form.manufacturer.name }}
           <span v-if="garment.form.garmentType">
@@ -36,6 +32,10 @@
         >
           <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
         </v-btn>
+        <v-btn icon @click="close(), $emit('modalhide')">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+        <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
 
       <!--CONTAINER -->
@@ -71,7 +71,7 @@
                           >Store</v-list-item-title
                         >
                       </v-list-item-content>
-                      <v-list-item-content class="form-name">
+                      <v-list-item-content>
                         <v-list-item-title class="field-value">
                           {{ storeName }}
                         </v-list-item-title>
@@ -143,15 +143,12 @@
             <!-- FABRIC PHOTO -->
             <v-col class="col-12 col-md-6">
               <v-card-text>
-                <div
-                  class="d-none"
-                  v-if="fabricAndButton.img && fabricAndButton.img.length"
-                >
+                <div class="d-none" v-if="fabricAndButton.img[0].selectedItem">
                   {{ fitFabricImage(fabricAndButton.img[0].selectedItem) }}
                   {{ fabricRotate }}
                 </div>
                 <div
-                  v-if="fabricAndButton.img && fabricAndButton.img.length"
+                  v-if="fabricAndButton.img[0].selectedItem"
                   class="photo-container elevation-3"
                 >
                   <img
@@ -385,7 +382,7 @@ export default {
     })
   },
   methods: {
-    // //Expand Image
+    //Expand Image
     expandDesignImg(index) {
       if (this.activeDesignImageIndex.includes(index)) {
         this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
