@@ -10,10 +10,6 @@
     <v-card color="background" class="rounded-0">
       <!-- TOOLBAR -->
       <v-toolbar dark color="secondary" class="mb-4">
-        <v-btn icon @click="close(), $emit('modalhide')">
-          <!-- modalhide necessary? links to softreset() -->
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
         <v-toolbar-title>
           {{ garment.form.manufacturer.name }}
           <span v-if="garment.form.garmentType">
@@ -36,6 +32,10 @@
         >
           <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
         </v-btn>
+        <v-btn icon @click="close(), $emit('modalhide')">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+        <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
 
       <!--CONTAINER -->
