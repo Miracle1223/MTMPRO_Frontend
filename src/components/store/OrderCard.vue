@@ -329,8 +329,8 @@ export default {
         this.garment.availableMM &&
         Object.keys(this.garment.availableMM).length
       ) {
-        if (this.garment.statusMeasurement === "MODIFIED") {
-          status = "Modified";
+        if (this.garment.statusMeasurement === "NONE") {
+          status = "None";
         } else {
           status = "Available";
         }
@@ -347,8 +347,8 @@ export default {
         if (availableMM.length) {
           return status;
         } else {
-          if (this.garment.statusMeasurement === "MODIFIED") {
-            status = "Modified";
+          if (this.garment.statusMeasurement === "NONE") {
+            status = "None";
           } else {
             status = "Available";
           }
@@ -931,6 +931,7 @@ export default {
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
         }
+        vm.$emit("updateCard");
       } else {
         const obj = {
           message: "Form is empty",
