@@ -1223,7 +1223,7 @@ export default {
   position: absolute;
   font-size: 0.88rem;
   letter-spacing: 0.05rem;
-  border-bottom-left-radius: 10px;
+  border-bottom-left-radius: 26px;
   padding: 12px 24px;
 }
 
