@@ -34,7 +34,7 @@
           </v-col>
         </v-row>
       </v-card-title>
-      <v-card-text>
+      <v-card-text class="pt-6">
         <v-data-table
           class="action-icon"
           :headers="headers"

@@ -29,11 +29,19 @@
                   <div class="d-flex align-center">
                     <v-btn
                       icon
-                      @click="manu.quantity > 0 ? manu.quantity-- : null"
+                      @click="
+                        manu.quantity > 0
+                          ? (manu.quantity--, selectedItems--)
+                          : null
+                      "
                     >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
-                    <v-btn icon class="ml-2" @click="manu.quantity++">
+                    <v-btn
+                      icon
+                      class="ml-2"
+                      @click="manu.quantity++, selectedItems++"
+                    >
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
 
@@ -49,12 +57,23 @@
             </v-expansion-panel>
           </v-expansion-panels>
         </v-card-text>
-        <ModalButtons
-          @cancel="closeModal"
-          @save="addToOrder"
-          saveText="Add to Order"
-          :loading="isLoading"
-        />
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text large @click="closeModal()" class="px-12">
+            Cancel
+          </v-btn>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            @click="addToOrder"
+            :loading="isLoading"
+            class="px-12"
+            :disabled="selectedItems === 0"
+          >
+            Add to Order
+          </v-btn>
+        </v-card-actions>
       </template>
 
       <template v-else>
@@ -87,12 +106,8 @@
 </template>
 
 <script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { mapGetters } from "vuex";
 export default {
-  components: {
-    ModalButtons
-  },
   props: {
     activator: String,
     order: Object
@@ -103,7 +118,8 @@ export default {
       isOpen: false,
       isLoading: false,
       quantity: [],
-      items: []
+      items: [],
+      selectedItems: 0
     };
   },
   mounted() {
@@ -128,6 +144,7 @@ export default {
           });
         });
       }
+      this.selectedItems = 0;
       this.panel = [];
       this.isOpen = false;
     },

@@ -167,13 +167,13 @@
             <span v-else>Exit Fullscreen</span>
           </v-tooltip>
           <v-menu
-            open-on-hover
             left
             bottom
             offset-y
             v-if="$auth.isAuthenticated"
             transition="slide-y-transition"
           >
+            <!-- open-on-hover -->
             <template v-slot:activator="{ on, attrs }">
               <v-avatar size="48" v-bind="attrs" v-on="on"
                 ><img :src="$auth.user.picture"

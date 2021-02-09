@@ -1,7 +1,7 @@
 <template>
   <v-hover>
     <template v-slot="{ hover }" v-if="garment && order">
-      <v-card class="mx-auto transition-swing mb-4" :elevation="hover ? 10 : 2">
+      <v-card class="mx-auto transition-swing mb-2" :elevation="hover ? 10 : 2">
         <v-img
           height="95px"
           :src="Image"
@@ -163,14 +163,15 @@
               <!-- </transition> -->
 
               <v-btn
+                v-if="garment.garmentStatus !== 'locked'"
                 icon
                 class="edit-pencil"
-                v-if="
-                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
-                    garment.garmentStatus !== 'locked'
-                "
                 @click="openEMModal(garment, 'master-set')"
               >
+                <!-- v-if="
+                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
+                  garment.garmentStatus !== 'locked'
+                " -->
                 <v-icon>mdi-pencil</v-icon>
               </v-btn>
               <!-- @click="$refs.editMeasurements.open()" -->
@@ -328,8 +329,8 @@ export default {
         this.garment.availableMM &&
         Object.keys(this.garment.availableMM).length
       ) {
-        if (this.garment.statusMeasurement === "MODIFIED") {
-          status = "Modified";
+        if (this.garment.statusMeasurement === "NONE") {
+          status = "None";
         } else {
           status = "Available";
         }
@@ -346,8 +347,8 @@ export default {
         if (availableMM.length) {
           return status;
         } else {
-          if (this.garment.statusMeasurement === "MODIFIED") {
-            status = "Modified";
+          if (this.garment.statusMeasurement === "NONE") {
+            status = "None";
           } else {
             status = "Available";
           }
@@ -895,7 +896,14 @@ export default {
           }
         }
       }
-      if (payload && payload.length) {
+      let EmptyFlag = true;
+      for (var i = 0; i < payload.length; i++) {
+        if (payload[i].value) {
+          EmptyFlag = false;
+          break;
+        }
+      }
+      if (payload && payload.length && !EmptyFlag) {
         const param = {
           customerId: payload[0].customerId,
           update: [],
@@ -923,6 +931,7 @@ export default {
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
         }
+        vm.$emit("updateCard");
       } else {
         const obj = {
           message: "Form is empty",
@@ -1214,7 +1223,7 @@ export default {
   position: absolute;
   font-size: 0.88rem;
   letter-spacing: 0.05rem;
-  border-bottom-left-radius: 10px;
+  border-bottom-left-radius: 25px;
   padding: 12px 24px;
 }
 

@@ -66,7 +66,7 @@
             class="d-none pb-0"
             ref="CaptureUploadImg"
             accept="image/*"
-            capture="user"
+            capture="environment"
             @change="onFilePicked"
           />
           <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Take Photo
@@ -167,12 +167,14 @@ export default {
       let canEnumerate = false;
       if (
         typeof MediaStreamTrack !== "undefined" &&
-        "getSources" in MediaStreamTrack
+        "getSources" in MediaStreamTrack &&
+        this.$vssWidth > 380
       ) {
         canEnumerate = true;
       } else if (
         navigator.mediaDevices &&
-        !!navigator.mediaDevices.enumerateDevices
+        !!navigator.mediaDevices.enumerateDevices &&
+        this.$vssWidth > 380
       ) {
         canEnumerate = true;
       }

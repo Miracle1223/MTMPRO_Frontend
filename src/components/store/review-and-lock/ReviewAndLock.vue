@@ -10,10 +10,6 @@
     <v-card color="background" class="rounded-0">
       <!-- TOOLBAR -->
       <v-toolbar dark color="secondary" class="mb-4">
-        <v-btn icon @click="close(), $emit('modalhide')">
-          <!-- modalhide necessary? links to softreset() -->
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
         <v-toolbar-title>
           {{ garment.form.manufacturer.name }}
           <span v-if="garment.form.garmentType">
@@ -36,6 +32,10 @@
         >
           <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
         </v-btn>
+        <v-btn icon @click="close(), $emit('modalhide')">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+        <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
 
       <!--CONTAINER -->
@@ -63,7 +63,7 @@
             <v-col class="col-12 col-md-6 col-sm-6 py-0">
               <v-card-text>
                 <!-- Hardcode List Items -->
-                <v-list>
+                <v-list class="py-0">
                   <v-list-item class="d-block">
                     <div class="d-flex">
                       <v-list-item-content>
@@ -71,7 +71,7 @@
                           >Store</v-list-item-title
                         >
                       </v-list-item-content>
-                      <v-list-item-content class="form-name">
+                      <v-list-item-content>
                         <v-list-item-title class="field-value">
                           {{ storeName }}
                         </v-list-item-title>
@@ -122,7 +122,7 @@
           </v-row>
         </v-card>
 
-        <!-- GARMENT DETAILS CARD -->
+        <!-- DESIGN DETAILS CARD -->
         <v-card outlined class="mt-3 pa-4">
           <v-row no-gutters>
             <v-col class="col-12 col-md-6 col-sm-6">
@@ -143,15 +143,12 @@
             <!-- FABRIC PHOTO -->
             <v-col class="col-12 col-md-6">
               <v-card-text>
-                <div
-                  class="d-none"
-                  v-if="fabricAndButton.img && fabricAndButton.img.length"
-                >
+                <div class="d-none" v-if="fabricAndButton.img[0].selectedItem">
                   {{ fitFabricImage(fabricAndButton.img[0].selectedItem) }}
                   {{ fabricRotate }}
                 </div>
                 <div
-                  v-if="fabricAndButton.img && fabricAndButton.img.length"
+                  v-if="fabricAndButton.img[0].selectedItem"
                   class="photo-container elevation-3"
                 >
                   <img
@@ -196,7 +193,7 @@
             <div style="page-break-after: always"></div>
 
             <v-card-title class="form-subheading"> Design Photos </v-card-title>
-            <v-card-text>
+            <v-card-text class="pt-2">
               <v-row>
                 <v-col
                   class="col-12 col-md-6 col-sm-6"
@@ -212,7 +209,7 @@
                     }"
                   >
                     <img
-                      :class="{ rotate: designRotate[index] }"
+                      :class="{ rotate: n.isRotate }"
                       :src="imgSrc(n.selectedItem)"
                       class="photo"
                     />
@@ -229,10 +226,10 @@
         <!--MEASUREMENTS-->
         <v-card outlined class="mt-3 mb-8 pa-3">
           <v-card-title class="form-heading">Measurements</v-card-title>
-          <v-card-title class="form-subheading">Customer Info</v-card-title>
+          <v-card-title class="form-subheading">Basic Info</v-card-title>
           <v-row no-gutters>
             <v-col cols="col-12 col-md-6 col-sm-6">
-              <v-card-text>
+              <v-card-text class="pt-0">
                 <custom-list-item
                   :items="measurementsBookendBasicInfo"
                   v-if="showCLI"
@@ -279,7 +276,7 @@
             <v-card-title class="form-subheading">
               Measurement Photos
             </v-card-title>
-            <v-card-text>
+            <v-card-text class="pt-2">
               <v-row>
                 <v-col
                   class="col-12 col-md-6 col-sm-6"
@@ -287,7 +284,7 @@
                   :key="index"
                 >
                   <div
-                    v-if="n.selectedItem && measurementRotate.length"
+                    v-if="n.selectedItem"
                     @click="expandMeasurementImg(index)"
                     :class="{
                       expand: activeMeasurementImageIndex.includes(index)
@@ -296,7 +293,7 @@
                   >
                     <img
                       :src="imgSrc(n.selectedItem)"
-                      :class="{ rotate: measurementRotate[index] }"
+                      :class="{ rotate: n.isRotate }"
                       class="photo"
                     />
                   </div>
@@ -373,8 +370,8 @@ export default {
       edit: true,
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
-      measurementRotate: [],
-      designRotate: [],
+      // measurementRotate: [],
+      // designRotate: [],
       fabricRotate: null
     };
   },
@@ -385,7 +382,7 @@ export default {
     })
   },
   methods: {
-    // //Expand Image
+    //Expand Image
     expandDesignImg(index) {
       if (this.activeDesignImageIndex.includes(index)) {
         this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
@@ -412,11 +409,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.measurementRotate.push(true);
-          return;
+          // this.measurementRotate.push(true);
+          return true;
         } else {
-          this.measurementRotate.push(false);
-          return;
+          // this.measurementRotate.push(false);
+          return false;
         }
       }
     },
@@ -427,11 +424,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.designRotate.push(true);
-          return;
+          // this.designRotate.push(true);
+          return true;
         } else {
-          this.designRotate.push(false);
-          return;
+          // this.designRotate.push(false);
+          return false;
         }
       }
     },
@@ -476,8 +473,8 @@ export default {
     },
     open() {
       this.fabricRotate = null;
-      this.measurementRotate = [];
-      this.designRotate = [];
+      // this.measurementRotate = [];
+      // this.designRotate = [];
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -559,6 +556,24 @@ export default {
           this.userGeneratedFormFieldsDesign.push(el);
         }
       });
+      if (this.backBookendDesign.length) {
+        this.backBookendDesign.forEach(async el => {
+          if (el.selectedItem) {
+            const isDRotate = await this.fitDesignImage(el.selectedItem);
+            el["isRotate"] = isDRotate;
+            this.$forceUpdate();
+          }
+        });
+      }
+      if (this.backBookendMeasurements.length) {
+        this.backBookendMeasurements.forEach(async el => {
+          if (el.selectedItem) {
+            const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+            el["isRotate"] = isMRotate;
+            this.$forceUpdate();
+          }
+        });
+      }
       if (!this.garment.form.garmentType) {
         this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
           (a, c) => {
@@ -599,23 +614,6 @@ export default {
           el => el.inputType === "IMAGE"
         );
       }
-      if (this.backBookendDesign.length) {
-        this.backBookendDesign.forEach(async el => {
-          if (el.selectedItem) {
-            await this.fitDesignImage(el.selectedItem);
-          }
-        });
-        this.designRotate.reverse();
-      }
-      if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async el => {
-          if (el.selectedItem) {
-            await this.fitMeasurementImage(el.selectedItem);
-          }
-        });
-        this.measurementRotate.reverse();
-      }
-      // this.$forceUpdate();
     },
     close() {
       this.dialog = false;
@@ -960,12 +958,12 @@ export default {
       if (this.backBookendMeasurements.length) {
         this.backBookendMeasurements.forEach(async el => {
           if (el.selectedItem) {
-            await this.fitMeasurementImage(el.selectedItem);
+            const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+            el["isRotate"] = isMRotate;
+            this.$forceUpdate();
           }
         });
-        this.measurementRotate.reverse();
       }
-      // this.$forceUpdate();
     },
     setBackBookendDesign() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
@@ -1016,12 +1014,13 @@ export default {
       if (this.backBookendDesign) {
         this.backBookendDesign.forEach(async el => {
           if (el.selectedItem) {
-            await this.fitDesignImage(el.selectedItem);
+            const isDRotate = await this.fitDesignImage(el.selectedItem);
+            el["isRotate"] = isDRotate;
+            this.$forceUpdate();
           }
         });
-        this.designRotate.reverse();
+        // this.designRotate.reverse();
       }
-      // this.$forceUpdate();
     },
     imgSrc(item) {
       let img = null;
@@ -1127,33 +1126,6 @@ export default {
             data.push(obj);
           });
         });
-        // let arrayData = [];
-        // let duplicateData = [];
-        // for (let i of data) {
-        //   let flag = false;
-        //   for (let j of data) {
-        //     if (i.name === j.name && i.fieldId !== j.fieldId) {
-        //       flag = true;
-        //       break;
-        //     }
-        //   }
-        //   if (flag) {
-        //     duplicateData.push(i);
-        //     flag = false;
-        //   } else {
-        //     arrayData.push(i);
-        //   }
-        // }
-        // let denominator = 0;
-        // for (let k of duplicateData) {
-        //   if (k.name === "garment number") {
-        //     denominator++;
-        //   }
-        // }
-        // data = arrayData;
-        // for (let i = 0; i < duplicateData.length / denominator; i++) {
-        //   data.push(duplicateData[i]);
-        // }
         data = data.filter(
           (v, i, a) => a.findIndex(t => t.name === v.name) === i
         );
@@ -1210,8 +1182,10 @@ export default {
         garmentId = this.garment.id;
       }
       const storeId = this.storeId;
+      const location = window.location.origin;
       const resp = await this.$http.post(
-        `/garment/download-garment-pdf/${garmentId}/${storeId}`
+        `/garment/download-garment-pdf/${garmentId}/${storeId}`,
+        { location: location }
       );
       const arr = new Uint8Array(resp.data.data);
       const blob = new Blob([arr], { type: "application/pdf" });
