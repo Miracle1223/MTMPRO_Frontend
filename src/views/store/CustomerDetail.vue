@@ -484,7 +484,7 @@ export default {
 }
 .v-tab.tab-format {
   letter-spacing: 0.015rem;
-  font-size: 1.1rem;
+  font-size: 1rem;
   text-transform: none;
   font-weight: 400;
 }
@@ -494,6 +494,7 @@ export default {
 }
 .v-tab::v-deep > .theme--light.v-icon {
   color: #aaa !important;
+  margin-bottom: -2px;
 }
 .order-count {
   background: #f2f2f2;
