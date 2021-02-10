@@ -1,5 +1,5 @@
 <template>
-  <v-row justify="center">
+  <div>
     <v-dialog v-model="isOpen" persistent :activator="activator">
       <v-card color="grey lighten-3">
         <v-card-title class="headline text-capitalize" v-if="item">{{
@@ -30,7 +30,7 @@
     <v-overlay :value="handleDoneLoading">
       <v-progress-circular indeterminate size="64"></v-progress-circular>
     </v-overlay>
-  </v-row>
+  </div>
 </template>
 
 <script lang="ts">

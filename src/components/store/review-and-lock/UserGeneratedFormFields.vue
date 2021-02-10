@@ -10,7 +10,7 @@
           v-for="(cf, key) in columns"
           :key="key"
         >
-          <v-card-text>
+          <v-card-text class="pt-0">
             <div v-for="(item, index) in cf" :key="index">
               <v-list-item
                 class="d-block"

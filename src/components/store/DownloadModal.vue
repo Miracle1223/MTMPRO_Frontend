@@ -1,7 +1,13 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title style="text-align: center;">Generating PDF...</v-card-title>
+      <v-card-title style="text-align: center;"
+        >Generating PDF...
+        <v-spacer></v-spacer>
+        <v-btn icon>
+          <v-icon @click="close()">mdi-close</v-icon>
+        </v-btn>
+      </v-card-title>
       <v-card-text class="pt-0 pb-8">
         <div class="py-1" style="width: fit-content; margin: 0 auto;">
           <div>

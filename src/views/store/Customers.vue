@@ -33,10 +33,7 @@
           </v-col>
         </v-row>
       </v-card-title>
-
-      <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
-      <!-- @customerSaved="updateCustomer" -->
-      <v-card-text>
+      <v-card-text class="pt-6">
         <v-data-table
           class="action-icon"
           :headers="headers"
@@ -77,6 +74,9 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+
+    <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
+    <!-- @customerSaved="updateCustomer" -->
   </v-container>
 </template>
 

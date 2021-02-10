@@ -103,8 +103,7 @@ export const useAuth0 = ({
         scope:
           "openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata",
         redirect_uri: redirectUri,
-        leeway: 500,
-        useRefreshTokens: true
+        leeway: 500
         // max_age: 30 //seconds
       });
 

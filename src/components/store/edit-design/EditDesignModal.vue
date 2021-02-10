@@ -5,15 +5,10 @@
     :activator="activator"
     max-width="1185"
     class="mobile-expand"
-    transition="dialog-bottom-transition"
   >
     <v-card class="rounded-0">
       <v-toolbar dark color="secondary">
-        <v-btn icon @click="handleDone({ loading: true })">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-
-        <v-toolbar-title class="mobile-hide"
+        <v-toolbar-title class="mobile-hide ml-3"
           ><span v-if="garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -23,7 +18,7 @@
           Details</v-toolbar-title
         >
         <!-- {{garment.form.garmentType.name || garment.form.compositeGarmentType.name}}  -->
-        <v-toolbar-items class="ml-auto">
+        <v-toolbar-items class="ml-6">
           <div class="autosave d-flex align-center">
             <!-- <v-progress-circular
             :indeterminate="linearLoading > 0"
@@ -43,13 +38,14 @@
             </span>
           </div>
         </v-toolbar-items>
-        <!-- <v-btn
-          large
-          text
-          :loading="handleDoneLoading"
+        <v-spacer></v-spacer>
+        <v-btn
+          icon
           @click="handleDone({ loading: true })"
-          >Close</v-btn
-        > -->
+          :loading="handleDoneLoading"
+        >
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->

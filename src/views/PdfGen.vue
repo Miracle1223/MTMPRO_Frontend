@@ -1,6 +1,6 @@
 <template>
   <!--CONTAINER -->
-  <v-container>
+  <v-container class="pdfgen">
     <!-- ORDER INFO CARD -->
     <v-card outlined class="ma-5 pa-3">
       <v-row no-gutters>
@@ -95,7 +95,7 @@
       </v-row>
     </v-card>
 
-    <!-- GARMENT DETAILS CARD -->
+    <!-- DESIGN DETAILS CARD -->
     <v-card flat class="mt-10">
       <v-row no-gutters>
         <v-col class="col-12 col-md-6 col-sm-6">
@@ -170,7 +170,7 @@
               v-for="(cf, key) in designColumns"
               :key="key"
             >
-              <v-card-text>
+              <v-card-text class="pt-0">
                 <div v-for="(item, index) in cf" :key="index">
                   <v-list-item class="d-block">
                     <!--Fields-->
@@ -209,7 +209,7 @@
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
-                <v-card-text>
+                <v-card-text class="pt-0">
                   <div v-for="(item, index) in cf" :key="index">
                     <v-list-item class="d-block">
                       <!--Fields-->
@@ -246,7 +246,7 @@
         <v-card-title class="form-subheading">
           Design Photos
         </v-card-title>
-        <v-card-text>
+        <v-card-text class="pt-2">
           <v-row>
             <v-col
               class="col-12 col-md-6 col-sm-6"
@@ -256,7 +256,7 @@
               <div class="photo-container elevation-3" v-if="n.value">
                 <img
                   :src="n.value"
-                  :class="{ rotate: designRotate[index] }"
+                  :class="{ rotate: n.isRotate }"
                   class="photo"
                 />
               </div>
@@ -275,9 +275,8 @@
       <v-card-title class="form-subheading">Basic Info</v-card-title>
       <v-row no-gutters>
         <v-col cols="col-12 col-md-6 col-sm-6">
-          <v-card-text>
+          <v-card-text class="pt-0">
             <v-list class="w-100">
-              <!--Highlight Red-->
               <v-list-item
                 class="d-block"
                 v-for="(i, index) in bookend_measurement_top"
@@ -318,7 +317,7 @@
               v-for="(cf, key) in measurementColumns"
               :key="key"
             >
-              <v-card-text>
+              <v-card-text class="pt-0">
                 <div v-for="(item, index) in cf" :key="index">
                   <v-list-item class="d-block">
                     <!--Fields-->
@@ -364,7 +363,7 @@
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
-                <v-card-text>
+                <v-card-text class="pt-0">
                   <div v-for="(item, index) in cf" :key="index">
                     <v-list-item class="d-block">
                       <!--Fields-->
@@ -403,7 +402,7 @@
         <v-card-title class="form-subheading">
           Measurement Photos
         </v-card-title>
-        <v-card-text>
+        <v-card-text class="pt-2">
           <v-row>
             <v-col
               class="col-12 col-md-6 col-sm-6"
@@ -413,7 +412,7 @@
               <div v-if="n.value" class="photo-container elevation-3">
                 <img
                   :src="n.value"
-                  :class="{ rotate: measurementRotate[index] }"
+                  :class="{ rotate: n.isRotate }"
                   class="photo"
                 />
               </div>
@@ -437,8 +436,8 @@ export default {
       lockedData: [],
       loading: false,
       cols: 2,
-      measurementRotate: [],
-      designRotate: [],
+      // measurementRotate: [],
+      // designRotate: [],
       fabricRotate: null
     };
   },
@@ -631,8 +630,8 @@ export default {
   methods: {
     async fetchGarmentCards() {
       this.fabricRotate = null;
-      this.measurementRotate = [];
-      this.designRotate = [];
+      // this.measurementRotate = [];
+      // this.designRotate = [];
       const vm = this;
       vm.loading = true;
       try {
@@ -649,9 +648,10 @@ export default {
           );
           if (BDB.length) {
             BDB.forEach(async el => {
-              await this.fitDesignImage(el.value);
+              const isDRotate = await this.fitDesignImage(el.value);
+              el["isRotate"] = isDRotate;
+              this.$forceUpdate();
             });
-            this.designRotate;
           }
           const BMB = this.lockedData.filter(
             el =>
@@ -659,11 +659,11 @@ export default {
           );
           if (BMB.length) {
             BMB.forEach(async el => {
-              await this.fitMeasurementImage(el.value);
+              const isMRotate = await this.fitMeasurementImage(el.value);
+              el["isRotate"] = isMRotate;
+              this.$forceUpdate();
             });
-            this.measurementRotate;
           }
-          this.$forceUpdate();
         }
       } catch (error) {
         const obj = {
@@ -672,6 +672,7 @@ export default {
         };
         // vm.$root.openSnackbar(obj);
       } finally {
+        this.$forceUpdate();
         vm.loading = false;
       }
     },
@@ -683,11 +684,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.measurementRotate.push(true);
-          return;
+          // this.measurementRotate.push(true);
+          return true;
         } else {
-          this.measurementRotate.push(false);
-          return;
+          // this.measurementRotate.push(false);
+          return false;
         }
       }
     },
@@ -698,11 +699,11 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          this.designRotate.push(true);
-          return;
+          // this.designRotate.push(true);
+          return true;
         } else {
-          this.designRotate.push(false);
-          return;
+          // this.designRotate.push(false);
+          return false;
         }
       }
     },
