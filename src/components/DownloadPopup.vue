@@ -44,16 +44,19 @@ export default {
       deferredPrompt: null
     };
   },
-  mounted() {
+  created() {
     window.addEventListener("beforeinstallprompt", e => {
       //Stop default mini bar from appearing for shortcut
-      e.preventDefault();
-      // if (Cookies.get("add-to-home-screen") === undefined) {
-      // Stash the event so it can be triggered later.
-      this.deferredPrompt = e;
-      // }
+      // e.preventDefault();
+      if (Cookies.get("add-to-home-screen") === undefined) {
+        // Stash the event so it can be triggered later.
+        this.deferredPrompt = e;
+      }
     });
+  },
+  mounted() {
     if (
+      this.$vssWidth < 770 &&
       !window.matchMedia("(display-mode: standalone)").matches &&
       this.deferredPrompt
     ) {
@@ -65,7 +68,7 @@ export default {
       this.isOpen = true;
     },
     close() {
-      // Cookies.set("add-to-home-screen", null, { expires: 2 });
+      Cookies.set("add-to-home-screen", null, { expires: 2 });
       this.isOpen = false;
     },
     downloadApp() {
