@@ -1,12 +1,7 @@
 # MTMPRO
 
 ## Config
-### auth_config.json:
-{
-    "domain": "",
-    "clientId": "",
-    "audience": "" // api identifier, if connecting to backend
-}
+contact Phil for .env setup
 
 ## Project setup
 ```
