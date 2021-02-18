@@ -13,7 +13,7 @@
             mdi-account-circle
           </v-icon>
           <div class="d-inline-block">
-            <div class="headline">{{ customer | name }}</div>
+            <div class="headline inspectletIgnore">{{ customer | name }}</div>
             <div class="d-block text-subtitle-1 grey--text text--darken-1 pa-0">
               {{ customer.title }}
               <span v-if="customer.company" style="line-height: 1.7rem">
@@ -76,7 +76,7 @@
                 Customer
               </v-btn>
             </v-card-text>
-            <v-card-text class="pt-0 pb-14">
+            <v-card-text class="pt-0 pb-14 inspectletIgnore">
               <v-row>
                 <!-- First column -->
                 <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
