@@ -9,7 +9,7 @@
           <v-form ref="form" v-model="valid">
             <v-row class="pt-6">
               <!--Name-->
-              <v-col class="py-0" cols="12" sm="6" md="6">
+              <v-col class="py-0 inspectletIgnore" cols="12" sm="6" md="6">
                 <v-text-field
                   :autofocus="!editing"
                   autocomplete="new-password"
@@ -18,14 +18,14 @@
                   :rules="[rules.required]"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" sm="6" md="6">
+              <v-col class="py-0 inspectletIgnore" cols="12" sm="6" md="6">
                 <v-text-field
                   autocomplete="new-password"
                   v-model="form.middleName"
                   label="Middle Name or Initial"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" sm="12" md="12">
+              <v-col class="py-0 inspectletIgnore" cols="12" sm="12" md="12">
                 <v-text-field
                   autocomplete="new-password"
                   v-model="form.lastName"
