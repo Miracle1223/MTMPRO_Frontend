@@ -143,12 +143,15 @@
             <!-- FABRIC PHOTO -->
             <v-col class="col-12 col-md-6">
               <v-card-text>
-                <div class="d-none" v-if="fabricAndButton.img[0].selectedItem">
+                <div
+                  class="d-none"
+                  v-if="fabricAndButton.img && fabricAndButton.img.length"
+                >
                   {{ fitFabricImage(fabricAndButton.img[0].selectedItem) }}
                   {{ fabricRotate }}
                 </div>
                 <div
-                  v-if="fabricAndButton.img[0].selectedItem"
+                  v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
                 >
                   <img
