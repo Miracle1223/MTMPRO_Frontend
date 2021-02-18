@@ -8,6 +8,7 @@
           </v-col>
           <v-col class="col-12 col-sm-4 col-md-3">
             <v-text-field
+              data-private
               placeholder="Search Customers"
               v-model="search"
               outlined
@@ -35,6 +36,7 @@
       </v-card-title>
       <v-card-text class="pt-6">
         <v-data-table
+          data-private
           class="action-icon"
           :headers="headers"
           :items="filteredCustomers"
