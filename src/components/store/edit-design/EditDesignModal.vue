@@ -39,11 +39,7 @@
           </div>
         </v-toolbar-items>
         <v-spacer></v-spacer>
-        <v-btn
-          icon
-          @click="handleDone({ loading: true })"
-          :loading="handleDoneLoading"
-        >
+        <v-btn icon @click="handleDone({ loading: true })">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-toolbar>

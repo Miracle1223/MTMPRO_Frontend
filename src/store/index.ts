@@ -7,7 +7,6 @@ import measurement from "./modules/measurement.store";
 
 Vue.use(Vuex);
 
-
 // const logrocketPlugin = createPlugin(LogRocket);
 export default new Vuex.Store({
   state: {
@@ -58,5 +57,5 @@ export default new Vuex.Store({
     snackbar,
     measurement
   }
-//   plugins: [logrocketPlugin]
+  //   plugins: [logrocketPlugin]
 });
