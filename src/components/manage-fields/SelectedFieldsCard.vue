@@ -106,7 +106,7 @@
           </v-list-item-icon>
           <v-list-item-content>
             <v-list-item-title
-              >{{ currentStep === 1 ? "Design Photos" : "Customer Photos" }}
+              >{{ currentStep === 0 ? "Design Photos" : "Customer Photos" }}
             </v-list-item-title>
           </v-list-item-content>
         </v-list-item>

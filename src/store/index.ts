@@ -57,5 +57,5 @@ export default new Vuex.Store({
     snackbar,
     measurement
   }
-  // plugins: [logrocketPlugin]
+  //   plugins: [logrocketPlugin]
 });
