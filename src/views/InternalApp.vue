@@ -283,6 +283,8 @@ import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
 import createAuth0Client from "@auth0/auth0-spa-js";
+import LogRocket from "logrocket";
+LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
@@ -357,7 +359,7 @@ export default Vue.extend({
   methods: {
     async openSupportSite() {
       const resp = await this.$http.get(
-        "https://mtmpro.uc.r.appspot.com/app/help-site-key"
+        `${process.env.VUE_APP_BASE_API_URL}/app/help-site-key`
       );
       const token = resp.data;
       this.supportToken = token;

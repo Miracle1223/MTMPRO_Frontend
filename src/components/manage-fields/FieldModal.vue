@@ -237,7 +237,7 @@ export default {
           type: "BOOLEAN"
         },
         {
-          name: "Large Text Area",
+          name: "Text Area",
           type: "TEXT"
         }
       ],
