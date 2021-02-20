@@ -76,6 +76,7 @@
               <v-row
                 ><v-col class="col-12 col-md-8 py-0">
                   <v-text-field
+                    data-private
                     tabindex="3"
                     v-model="formUserDetails.email"
                     :rules="[rules.required, rules.email]"
@@ -114,6 +115,7 @@
               <v-row
                 ><v-col class="col-md-8 py-0">
                   <v-text-field
+                    data-private
                     tabindex="5"
                     v-model="formUpdPwd.oldPwd"
                     :rules="[rules.required]"
@@ -124,6 +126,7 @@
                 ><v-col class="col-md-8 py-0">
                   <!--New Password-->
                   <v-text-field
+                    data-private
                     tabindex="6"
                     v-model="formUpdPwd.password"
                     :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
