@@ -11,6 +11,7 @@
               <!--Name-->
               <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
+                  data-private
                   :autofocus="!editing"
                   autocomplete="new-password"
                   v-model="form.firstName"
@@ -20,6 +21,7 @@
               </v-col>
               <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   v-model="form.middleName"
                   label="Middle Name or Initial"
@@ -27,6 +29,7 @@
               </v-col>
               <v-col class="py-0" cols="12" sm="12" md="12">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   v-model="form.lastName"
                   label="Last Name*"
@@ -36,6 +39,7 @@
               <!--Company-->
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="Title"
                   v-model="form.title"
@@ -43,6 +47,7 @@
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="Company"
                   v-model="form.company"
@@ -63,6 +68,7 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
+                      data-private
                       autocomplete="new-password"
                       v-model="form.dob"
                       label="Date of Birth"
@@ -101,6 +107,7 @@
               <!--Primary No.-->
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   prepend-icon="phone"
                   label="Primary Phone"
@@ -123,6 +130,7 @@
               <!--Secondary No.-->
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   prepend-icon="phone"
                   label="Secondary Phone"
@@ -145,6 +153,7 @@
               <!--Email-->
               <v-col class="py-0" cols="12">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   prepend-icon="email"
                   label="Email"
@@ -156,6 +165,7 @@
               <!--Web presence-->
               <v-col class="py-0" cols="12" md="12">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   prepend-icon="mdi-earth"
                   label="Website"
@@ -164,6 +174,7 @@
               </v-col>
               <v-col class="py-0" cols="12" md="12">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   prepend-icon="mdi-linkedin"
                   label="LinkedIn"
@@ -185,6 +196,7 @@
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="Address Line 1"
                   v-model="form.streetl1"
@@ -192,6 +204,7 @@
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="Address Line 2"
                   v-model="form.streetl2"
@@ -199,6 +212,7 @@
               </v-col>
               <v-col class="py-0" cols="12" md="6">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="City"
                   v-model="form.city"
@@ -206,6 +220,7 @@
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="State"
                   v-model="form.state"
@@ -213,6 +228,7 @@
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
                 <v-text-field
+                  data-private
                   autocomplete="new-password"
                   label="ZIP"
                   v-model="form.zip"
@@ -223,6 +239,7 @@
               <v-col cols="12">
                 <v-card-title class="pl-0">Notes</v-card-title>
                 <tiptap-vuetify
+                  data-private
                   placeholder="Add notes..."
                   v-model="form.notes"
                   @focus="isFocused = true"

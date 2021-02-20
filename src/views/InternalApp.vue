@@ -283,6 +283,8 @@ import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
 import createAuth0Client from "@auth0/auth0-spa-js";
+import LogRocket from "logrocket";
+LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
