@@ -357,7 +357,7 @@ export default Vue.extend({
   methods: {
     async openSupportSite() {
       const resp = await this.$http.get(
-        "https://mtmpro.uc.r.appspot.com/app/help-site-key"
+        `${process.env.VUE_APP_BASE_API_URL}/app/help-site-key`
       );
       const token = resp.data;
       this.supportToken = token;
