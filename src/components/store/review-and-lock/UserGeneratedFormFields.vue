@@ -13,7 +13,6 @@
           <v-card-text class="pt-0">
             <div v-for="(item, index) in cf" :key="index">
               <v-list-item
-                v-on="item.selectedItem ? { click: () => copyVal() } : {}"
                 class="d-block"
                 :class="{ highlighter: !item.selectedItem }"
               >
@@ -26,17 +25,19 @@
 
                   <!--Field Value-->
                   <v-list-item-content class="field-value">
-                    <v-list-item-title ref="value">
-                      {{ item.selectedItem }}
-                    </v-list-item-title>
+                    <v-list-item-title
+                      v-html="item.selectedItem"
+                    ></v-list-item-title>
                   </v-list-item-content>
 
                   <!--Icon-->
                   <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
                     <v-icon class="edit">mdi-pencil</v-icon>
                   </v-list-item-action> -->
-                  <v-list-item-action>
-                    <v-icon class="copy-ico grey--text"
+                  <v-list-item-action v-if="item.selectedItem">
+                    <v-icon
+                      class="copy-ico grey--text"
+                      @click.prevent="copyVal(item.selectedItem)"
                       >mdi-content-copy</v-icon
                     >
                   </v-list-item-action>
@@ -107,13 +108,26 @@ export default {
         window.getSelection().addRange(range);
       }
     },
-    copyVal() {
-      //this.selectText(this.$refs.value); Rahul to fix
-      document.execCommand("copy");
-      const obj = {
-        message: "Copied"
-      };
-      this.$root.openSnackbar(obj);
+    copyVal(val) {
+      const tempInput = document.createElement("input");
+      tempInput.value = val;
+      document.body.appendChild(tempInput);
+      this.selectText(tempInput);
+      try {
+        const status = document.execCommand("copy");
+        if (status) {
+          const obj = {
+            message: "Copied"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } catch (err) {
+        const obj = {
+          message: "Unable to Copy"
+        };
+        this.$root.openSnackbar(obj);
+      }
+      document.body.removeChild(tempInput);
     },
     editItem(item) {
       this.$refs.editPopupReviewLock.open(item);

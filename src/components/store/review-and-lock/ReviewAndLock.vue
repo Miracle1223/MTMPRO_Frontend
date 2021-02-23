@@ -151,7 +151,7 @@
                   {{ fabricRotate }}
                 </div>
                 <div
-                  v-if="fabricAndButton.img[0].selectedItem"
+                  v-if="fabricAndButton.img && fabricAndButton.img.length"
                   class="photo-container elevation-3"
                 >
                   <img
