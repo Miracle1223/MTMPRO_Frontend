@@ -13,6 +13,7 @@
           <v-card-text class="pt-0">
             <div v-for="(item, index) in cf" :key="index">
               <v-list-item
+                v-on="item.selectedItem ? { click: () => copyVal() } : {}"
                 class="d-block"
                 :class="{ highlighter: !item.selectedItem }"
               >
@@ -25,14 +26,19 @@
 
                   <!--Field Value-->
                   <v-list-item-content class="field-value">
-                    <v-list-item-title
-                      v-html="item.selectedItem"
-                    ></v-list-item-title>
+                    <v-list-item-title ref="value">
+                      {{ item.selectedItem }}
+                    </v-list-item-title>
                   </v-list-item-content>
 
-                  <!--Edit Icon-->
-                  <v-list-item-action v-if="edit" @click="editItem(item)">
+                  <!--Icon-->
+                  <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
                     <v-icon class="edit">mdi-pencil</v-icon>
+                  </v-list-item-action> -->
+                  <v-list-item-action>
+                    <v-icon class="copy-ico grey--text"
+                      >mdi-content-copy</v-icon
+                    >
                   </v-list-item-action>
                 </div>
 
@@ -88,6 +94,27 @@ export default {
   },
   filters,
   methods: {
+    selectText(element) {
+      var range;
+      if (document.selection) {
+        range = document.body.createTextRange();
+        range.moveToElementText(element);
+        range.select();
+      } else if (window.getSelection) {
+        range = document.createRange();
+        range.selectNode(element);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+      }
+    },
+    copyVal() {
+      //this.selectText(this.$refs.value); Rahul to fix
+      document.execCommand("copy");
+      const obj = {
+        message: "Copied"
+      };
+      this.$root.openSnackbar(obj);
+    },
     editItem(item) {
       this.$refs.editPopupReviewLock.open(item);
     },
