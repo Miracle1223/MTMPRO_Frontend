@@ -7,6 +7,9 @@
         v-for="(item, index) in items"
         :key="index"
         :class="{ highlighter: !item.selectedItem }"
+        v-on="
+          item.selectedItem ? { click: () => copyVal(item.selectedItem) } : {}
+        "
       >
         <div class="d-flex">
           <!--Field Name-->
@@ -24,16 +27,12 @@
             </v-list-item-title>
           </v-list-item-content>
           <v-list-item-action v-if="item.selectedItem">
-            <v-icon
-              class="copy-ico grey--text"
-              @click.prevent="copyVal(item.selectedItem)"
-              >mdi-content-copy</v-icon
-            >
+            <v-icon class="copy-ico grey--text">mdi-content-copy</v-icon>
+            <!-- @click.prevent="copyVal(item.selectedItem)" -->
           </v-list-item-action>
-          <v-list-item-action v-if="edit" @click="editItem(item)">
+          <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
             <v-icon class="edit">mdi-pencil</v-icon>
-          </v-list-item-action>
-          <!-- <v-list-item-action v-else></v-list-item-action> -->
+          </v-list-item-action> -->
         </div>
       </v-list-item>
     </v-list>

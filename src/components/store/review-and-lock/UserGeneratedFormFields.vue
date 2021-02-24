@@ -13,9 +13,15 @@
           <v-card-text class="pt-0">
             <div v-for="(item, index) in cf" :key="index">
               <v-list-item
+                v-on="
+                  item.selectedItem
+                    ? { click: () => copyVal(item.selectedItem) }
+                    : {}
+                "
                 class="d-block"
                 :class="{ highlighter: !item.selectedItem }"
               >
+                <!-- @click.prevent="copyVal(item.selectedItem)" -->
                 <!--Fields-->
                 <div class="d-flex">
                   <!--Field Name-->
@@ -35,9 +41,7 @@
                     <v-icon class="edit">mdi-pencil</v-icon>
                   </v-list-item-action> -->
                   <v-list-item-action v-if="item.selectedItem">
-                    <v-icon
-                      class="copy-ico grey--text"
-                      @click.prevent="copyVal(item.selectedItem)"
+                    <v-icon class="copy-ico grey--text" :ripple="false"
                       >mdi-content-copy</v-icon
                     >
                   </v-list-item-action>
