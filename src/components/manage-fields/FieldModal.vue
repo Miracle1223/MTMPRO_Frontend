@@ -141,7 +141,7 @@
                               ></v-list-item-title>
                             </v-list-item-content>
                             <v-list-item-action class="mr-4">
-                              <v-chip
+                              <!-- <v-chip
                                 @click="
                                   {
                                   }
@@ -150,7 +150,7 @@
                                 outlined
                                 :color="success"
                                 >default
-                              </v-chip>
+                              </v-chip> -->
                             </v-list-item-action>
                             <v-list-item-icon>
                               <v-btn

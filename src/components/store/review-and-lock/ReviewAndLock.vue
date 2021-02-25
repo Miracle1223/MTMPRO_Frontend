@@ -168,7 +168,7 @@
                     class="photo"
                   />
                 </div>
-                <div v-else class="mt-4 d-flex justify-center">
+                <div v-else class="mt-4">
                   No fabric photo selected.
                 </div>
               </v-card-text>
