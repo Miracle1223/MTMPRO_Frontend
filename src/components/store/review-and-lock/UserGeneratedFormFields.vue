@@ -13,9 +13,15 @@
           <v-card-text class="pt-0">
             <div v-for="(item, index) in cf" :key="index">
               <v-list-item
+                v-on="
+                  item.selectedItem
+                    ? { click: () => copyVal(item.selectedItem) }
+                    : {}
+                "
                 class="d-block"
                 :class="{ highlighter: !item.selectedItem }"
               >
+                <!-- @click.prevent="copyVal(item.selectedItem)" -->
                 <!--Fields-->
                 <div class="d-flex">
                   <!--Field Name-->
@@ -30,9 +36,14 @@
                     ></v-list-item-title>
                   </v-list-item-content>
 
-                  <!--Edit Icon-->
-                  <v-list-item-action v-if="edit" @click="editItem(item)">
+                  <!--Icon-->
+                  <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
                     <v-icon class="edit">mdi-pencil</v-icon>
+                  </v-list-item-action> -->
+                  <v-list-item-action v-if="item.selectedItem">
+                    <v-icon class="copy-ico grey--text" :ripple="false"
+                      >mdi-content-copy</v-icon
+                    >
                   </v-list-item-action>
                 </div>
 
@@ -88,6 +99,40 @@ export default {
   },
   filters,
   methods: {
+    selectText(element) {
+      var range;
+      if (document.selection) {
+        range = document.body.createTextRange();
+        range.moveToElementText(element);
+        range.select();
+      } else if (window.getSelection) {
+        range = document.createRange();
+        range.selectNode(element);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+      }
+    },
+    copyVal(val) {
+      const tempInput = document.createElement("input");
+      tempInput.value = val;
+      document.body.appendChild(tempInput);
+      this.selectText(tempInput);
+      try {
+        const status = document.execCommand("copy");
+        if (status) {
+          const obj = {
+            message: "Copied"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } catch (err) {
+        const obj = {
+          message: "Unable to Copy"
+        };
+        this.$root.openSnackbar(obj);
+      }
+      document.body.removeChild(tempInput);
+    },
     editItem(item) {
       this.$refs.editPopupReviewLock.open(item);
     },
