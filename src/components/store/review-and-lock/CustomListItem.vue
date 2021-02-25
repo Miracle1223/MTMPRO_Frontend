@@ -7,6 +7,9 @@
         v-for="(item, index) in items"
         :key="index"
         :class="{ highlighter: !item.selectedItem }"
+        v-on="
+          item.selectedItem ? { click: () => copyVal(item.selectedItem) } : {}
+        "
       >
         <div class="d-flex">
           <!--Field Name-->
@@ -23,11 +26,13 @@
               <span v-else> {{ item.selectedItem | emptify }} </span>
             </v-list-item-title>
           </v-list-item-content>
-
-          <v-list-item-action v-if="edit" @click="editItem(item)">
-            <v-icon class="edit">mdi-pencil</v-icon>
+          <v-list-item-action v-if="item.selectedItem">
+            <v-icon class="copy-ico grey--text">mdi-content-copy</v-icon>
+            <!-- @click.prevent="copyVal(item.selectedItem)" -->
           </v-list-item-action>
-          <!-- <v-list-item-action v-else></v-list-item-action> -->
+          <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
+            <v-icon class="edit">mdi-pencil</v-icon>
+          </v-list-item-action> -->
         </div>
       </v-list-item>
     </v-list>
@@ -55,6 +60,40 @@ export default {
   },
   filters,
   methods: {
+    selectText(element) {
+      var range;
+      if (document.selection) {
+        range = document.body.createTextRange();
+        range.moveToElementText(element);
+        range.select();
+      } else if (window.getSelection) {
+        range = document.createRange();
+        range.selectNode(element);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+      }
+    },
+    copyVal(val) {
+      const tempInput = document.createElement("input");
+      tempInput.value = val;
+      document.body.appendChild(tempInput);
+      this.selectText(tempInput);
+      try {
+        const status = document.execCommand("copy");
+        if (status) {
+          const obj = {
+            message: "Copied"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } catch (err) {
+        const obj = {
+          message: "Unable to Copy"
+        };
+        this.$root.openSnackbar(obj);
+      }
+      document.body.removeChild(tempInput);
+    },
     editItem(item) {
       this.$refs.editPopupReviewLock.open(item);
     },

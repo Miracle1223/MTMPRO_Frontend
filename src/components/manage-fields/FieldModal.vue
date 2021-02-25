@@ -60,116 +60,118 @@
             <!-- right col -->
             <v-col class="col-12 col-md-6">
               <v-card>
-                <v-card-title class="secondary white--text rounded-t"
-                  >Field Preview
-                  <span
-                    v-if="
+                <v-card-title class="secondary white--text rounded-t">
+                  <span v-if="field.inputType === 'SINGLE_SELECT'"
+                    >Single Select Options</span
+                  >
+                  <span v-else-if="field.inputType === 'MULTI_SELECT'"
+                    >Manage Multi Select Options</span
+                  >
+                  <span v-else>Example</span>
+                </v-card-title>
+                <!-- Scrollabel v-card-text -->
+                <v-card-text class="content-height scrollable pa-0">
+                  <!-- <v-card outlined class="my-6 mx-2"> -->
+                  <v-text-field
+                    outlined
+                    v-if="field.inputType === 'NUMERIC'"
+                    :label="field.name"
+                    type="number"
+                    class="pa-7"
+                  ></v-text-field>
+                  <v-text-field
+                    outlined
+                    v-else-if="field.inputType === 'ALPHA_NUM'"
+                    :label="field.name"
+                    class="pa-7"
+                  ></v-text-field>
+                  <v-textarea
+                    outlined
+                    v-else-if="field.inputType === 'TEXT'"
+                    :label="field.name"
+                    class="pa-7"
+                  ></v-textarea>
+                  <template v-else-if="field.inputType === 'BOOLEAN'">
+                    <div class="d-flex pa-3 align-center">
+                      <v-checkbox
+                        disabled
+                        color="primary"
+                        class="pl-4"
+                      ></v-checkbox
+                      ><span>{{ field.name }}</span>
+                    </div>
+                  </template>
+                  <template
+                    v-else-if="
                       field.inputType === 'SINGLE_SELECT' ||
                         field.inputType === 'MULTI_SELECT'
                     "
-                    style="margin-left: 6px"
-                    >and Manage Options</span
                   >
-                </v-card-title>
-                <!-- Scrollabel v-card-text -->
-                <v-card-text class="content-height scrollable"
-                  ><v-card outlined class="my-6 mx-2">
-                    <v-text-field
-                      outlined
-                      v-if="field.inputType === 'NUMERIC'"
-                      :label="field.name"
-                      type="number"
-                      class="pa-7"
-                    ></v-text-field>
-                    <v-text-field
-                      outlined
-                      v-else-if="field.inputType === 'ALPHA_NUM'"
-                      :label="field.name"
-                      class="pa-7"
-                    ></v-text-field>
-                    <v-textarea
-                      outlined
-                      v-else-if="field.inputType === 'TEXT'"
-                      :label="field.name"
-                      class="pa-7"
-                    ></v-textarea>
-                    <template v-else-if="field.inputType === 'BOOLEAN'">
-                      <div class="d-flex pa-3 align-center">
-                        <v-checkbox
-                          disabled
-                          color="primary"
-                          class="pl-4"
-                        ></v-checkbox
-                        ><span>{{ field.name }}</span>
-                      </div>
-                    </template>
-                    <template
-                      v-else-if="
-                        field.inputType === 'SINGLE_SELECT' ||
-                          field.inputType === 'MULTI_SELECT'
-                      "
-                    >
-                      <v-list class="mh-100 oh-auto px-0">
-                        <div class="pt-3 pl-4 pb-2 text-subtitle-1">
-                          {{ field.name }}
-                        </div>
-                        <v-list-item-group
-                          :multiple="field.inputType === 'MULTI_SELECT'"
+                    <v-list class="mh-100 oh-auto px-0">
+                      <v-list-item-group>
+                        <v-list-item v-if="field.options.length === 0" disabled>
+                          <v-list-item-content>
+                            <v-list-item-title
+                              v-text="'No Options'"
+                            ></v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+
+                        <draggable
+                          :list="field.options"
+                          ghost-class="ghost"
+                          :options="{ animation: 200, scroll: true }"
+                          @start="drag = true"
+                          @end="drag = false"
+                          handle=".handle"
+                          :forceFallback="true"
                         >
                           <v-list-item
-                            v-if="field.options.length === 0"
-                            disabled
+                            v-for="(opt, i) in field.options"
+                            :key="i"
                           >
+                            <v-list-item-icon>
+                              <v-icon class="handle move" size="24"
+                                >mdi-drag-horizontal-variant</v-icon
+                              >
+                            </v-list-item-icon>
                             <v-list-item-content>
                               <v-list-item-title
-                                v-text="'No Options'"
+                                v-text="opt.value"
                               ></v-list-item-title>
                             </v-list-item-content>
+                            <v-list-item-action class="mr-4">
+                              <!-- <v-chip
+                                @click="
+                                  {
+                                  }
+                                "
+                                label
+                                outlined
+                                :color="success"
+                                >default
+                              </v-chip> -->
+                            </v-list-item-action>
+                            <v-list-item-icon>
+                              <v-btn
+                                icon
+                                id="edit-option-button"
+                                class="mr-2"
+                                @click="editOption(opt)"
+                                ><v-icon size="22">mdi-pencil</v-icon>
+                              </v-btn>
+                              <v-btn icon @click="removeOption(i)">
+                                <v-icon size="22">
+                                  mdi-delete
+                                </v-icon></v-btn
+                              >
+                            </v-list-item-icon>
                           </v-list-item>
-
-                          <draggable
-                            :list="field.options"
-                            ghost-class="ghost"
-                            :options="{ animation: 200, scroll: true }"
-                            @start="drag = true"
-                            @end="drag = false"
-                            handle=".handle"
-                            :forceFallback="true"
-                          >
-                            <v-list-item
-                              v-for="(opt, i) in field.options"
-                              :key="i"
-                            >
-                              <v-list-item-icon>
-                                <v-icon class="handle move" size="24"
-                                  >mdi-drag-horizontal-variant</v-icon
-                                >
-                              </v-list-item-icon>
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  v-text="opt.value"
-                                ></v-list-item-title>
-                              </v-list-item-content>
-                              <v-list-item-icon>
-                                <v-btn
-                                  icon
-                                  id="edit-option-button"
-                                  class="mr-2"
-                                  @click="editOption(opt)"
-                                  ><v-icon size="22">mdi-pencil</v-icon>
-                                </v-btn>
-                                <v-btn icon @click="removeOption(i)">
-                                  <v-icon size="22">
-                                    mdi-delete
-                                  </v-icon></v-btn
-                                >
-                              </v-list-item-icon>
-                            </v-list-item>
-                          </draggable>
-                        </v-list-item-group>
-                      </v-list>
-                    </template>
-                  </v-card>
+                        </draggable>
+                      </v-list-item-group>
+                    </v-list>
+                  </template>
+                  <!-- </v-card> -->
                 </v-card-text>
               </v-card>
             </v-col>
@@ -388,9 +390,6 @@ export default {
           ? this.field.options.length > 0
           : true)
       );
-    },
-    theme() {
-      return this.$vuetify.theme.themes.light;
     }
   }
 };
