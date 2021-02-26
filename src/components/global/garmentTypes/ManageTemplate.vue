@@ -16,7 +16,7 @@
 
     <!--step 0-->
     <v-scroll-x-reverse-transition hide-on-leave>
-      <v-row class="px-3" v-if="slotProps.currentStep === 0 && isReady">
+      <v-row v-if="slotProps.currentStep === 0 && isReady">
         <manage-fields-card
           :fields.sync="measurementFields"
           :newFieldObject="newMsmntFieldObject"
@@ -35,7 +35,7 @@
 
     <!--step 1-->
     <v-scroll-x-reverse-transition hide-on-leave>
-      <v-row class="px-3" v-if="slotProps.currentStep === 1 && isReady">
+      <v-row v-if="slotProps.currentStep === 1 && isReady">
         <manage-fields-card
           :fields.sync="designOptionFields"
           :newFieldObject="newDesignFieldObject"

@@ -1,18 +1,8 @@
 <template>
   <v-col col="4" class="col-sm-6 col-md-5 col-12">
-    <v-card>
+    <v-card outlined>
       <v-card-title class="secondary white--text">
         Available Fields
-        <!-- <v-btn
-          v-if="showManage"
-          class="inline-block float-right"
-          @click="managing = !managing"
-        >
-          <v-icon v-if="managing !== true" size="20" class="mr-2"
-            >mdi-cog</v-icon
-          >
-          {{ managing ? "Done" : "Manage" }}</v-btn
-        > -->
       </v-card-title>
       <v-sheet class="pa-3">
         <v-btn
@@ -24,7 +14,8 @@
           transition="slide-x-reverse-transition"
           @click="createNewField"
         >
-          <v-icon class="mr-3" color="primary">mdi-plus</v-icon>Add Field</v-btn
+          <v-icon class="mr-3" color="primary">mdi-plus</v-icon>Add New
+          Field</v-btn
         >
       </v-sheet>
 
@@ -53,12 +44,12 @@
             <v-list-item-icon>
               <v-btn
                 icon
-                class="mr-2"
+                class="mr-2 hidden"
                 @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
               >
                 <v-icon size="22">mdi-delete</v-icon>
               </v-btn>
-              <v-btn icon class="mr-2" @click="editField(field)"
+              <v-btn icon class="mr-2 hidden" @click="editField(field)"
                 ><v-icon size="22">mdi-pencil</v-icon>
               </v-btn>
               <div @click="toggleSelected(field)">
@@ -117,7 +108,6 @@ export default {
   },
   data() {
     return {
-      // managing: false,
       loadingRemove: false,
       fieldToBeRemoved: null,
       editedIndex: -1
