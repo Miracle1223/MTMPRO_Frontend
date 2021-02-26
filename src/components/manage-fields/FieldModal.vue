@@ -108,67 +108,61 @@
                     "
                   >
                     <v-list class="mh-100 oh-auto px-0">
-                      <v-list-item-group>
-                        <v-list-item v-if="field.options.length === 0" disabled>
+                      <!-- <v-list-item-group> -->
+                      <v-list-item v-if="field.options.length === 0" disabled>
+                        <v-list-item-content>
+                          <v-list-item-title
+                            v-text="'No Options'"
+                          ></v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+
+                      <draggable
+                        :list="field.options"
+                        ghost-class="ghost"
+                        :options="{ animation: 200, scroll: true }"
+                        @start="drag = true"
+                        @end="drag = false"
+                        handle=".handle"
+                        :forceFallback="true"
+                      >
+                        <v-list-item v-for="(opt, i) in field.options" :key="i">
+                          <v-list-item-icon>
+                            <v-icon class="handle move" size="24"
+                              >mdi-drag-horizontal-variant</v-icon
+                            >
+                          </v-list-item-icon>
                           <v-list-item-content>
                             <v-list-item-title
-                              v-text="'No Options'"
+                              v-text="opt.value"
                             ></v-list-item-title>
                           </v-list-item-content>
+                          <v-list-item-action class="mr-4">
+                            <v-chip
+                              @click="setDefaultOption(opt)"
+                              label
+                              outlined
+                              color="success"
+                              >default
+                            </v-chip>
+                          </v-list-item-action>
+                          <v-list-item-icon>
+                            <v-btn
+                              icon
+                              id="edit-option-button"
+                              class="mr-2"
+                              @click="editOption(opt)"
+                              ><v-icon size="22">mdi-pencil</v-icon>
+                            </v-btn>
+                            <v-btn icon @click="removeOption(i)">
+                              <v-icon size="22">
+                                mdi-delete
+                              </v-icon></v-btn
+                            >
+                          </v-list-item-icon>
                         </v-list-item>
-
-                        <draggable
-                          :list="field.options"
-                          ghost-class="ghost"
-                          :options="{ animation: 200, scroll: true }"
-                          @start="drag = true"
-                          @end="drag = false"
-                          handle=".handle"
-                          :forceFallback="true"
-                        >
-                          <v-list-item
-                            v-for="(opt, i) in field.options"
-                            :key="i"
-                          >
-                            <v-list-item-icon>
-                              <v-icon class="handle move" size="24"
-                                >mdi-drag-horizontal-variant</v-icon
-                              >
-                            </v-list-item-icon>
-                            <v-list-item-content>
-                              <v-list-item-title
-                                v-text="opt.value"
-                              ></v-list-item-title>
-                            </v-list-item-content>
-                            <v-list-item-action class="mr-4">
-                              <!-- <v-chip
-                                @click="
-                                  {
-                                  }
-                                "
-                                label
-                                outlined
-                                :color="success"
-                                >default
-                              </v-chip> -->
-                            </v-list-item-action>
-                            <v-list-item-icon>
-                              <v-btn
-                                icon
-                                id="edit-option-button"
-                                class="mr-2"
-                                @click="editOption(opt)"
-                                ><v-icon size="22">mdi-pencil</v-icon>
-                              </v-btn>
-                              <v-btn icon @click="removeOption(i)">
-                                <v-icon size="22">
-                                  mdi-delete
-                                </v-icon></v-btn
-                              >
-                            </v-list-item-icon>
-                          </v-list-item>
-                        </draggable>
-                      </v-list-item-group>
+                      </draggable>
+                      <!-- </v-list-item-group> -->
                     </v-list>
                   </template>
                   <!-- </v-card> -->
@@ -374,6 +368,9 @@ export default {
       this.isVisible = false;
 
       this.editing = false;
+    },
+    setDefaultOption(val) {
+      console.log(val);
     }
   },
   computed: {
