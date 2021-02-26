@@ -39,13 +39,13 @@
           class="action-icon"
           :headers="headers"
           :items="formsfortable"
-          sort-by="manufacturer.name"
-          sort-asc="false"
           :loading="false"
           no-data-text="No Data"
           :search="search"
           :items-per-page="-1"
           hide-default-footer
+          group-by="manufacturer.name"
+          group-asc
         >
           <template v-slot:item.garment="{ item }">
             <span v-if="item.garmentType">
@@ -129,7 +129,7 @@ export default {
       compositeGarments: [],
       headers: [
         { text: "Manufacturer", value: "manufacturer.name" },
-        { text: "Garment", value: "garment" },
+        { text: "Garment Form", value: "garment" },
         //        { text: "Garment Type", value: "garmentType" },
         { text: "Manage", value: "action", sortable: false }
       ],
@@ -196,4 +196,8 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-data-table::v-deep .v-row-group__header .v-btn {
+  display: none;
+}
+</style>
