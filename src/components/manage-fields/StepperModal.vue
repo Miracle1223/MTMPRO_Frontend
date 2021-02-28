@@ -11,20 +11,25 @@
     >
       <v-card class="oh-hidden background">
         <div class="scrollable h-100">
+          <!-- Toolbar -->
+          <!-- <v-toolbar dark color="secondary" class="mb-4">
+            <v-toolbar-title>
+              (Manufacturer Name) (Garment Type)
+            </v-toolbar-title>
+          </v-toolbar> -->
           <!-- Top -->
-          <stepper-modal-top
-            :steps="steps"
-            :currentStep="currentStep"
-          ></stepper-modal-top>
-          <!-- Middle -->
           <v-container>
-            <div class="px-6">
-              <v-row class="h-100 mb-6">
-                <slot name="modal-content" :currentStep="currentStep"> </slot>
-              </v-row>
+            <stepper-modal-top
+              :steps="steps"
+              :currentStep="currentStep"
+            ></stepper-modal-top>
+            <!-- Middle -->
+            <div class="h-100 mb-6">
+              <slot name="modal-content" :currentStep="currentStep"> </slot>
             </div>
           </v-container>
         </div>
+
         <!-- Bottom -->
         <div class="grey lighten-3">
           <v-row class="px-3 mt-0 mb-0">
