@@ -38,16 +38,32 @@
         <v-data-table
           class="action-icon"
           :headers="headers"
-          :items="formsfortable"
+          :items="datafortable"
           :loading="false"
           no-data-text="No Data"
           :search="search"
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
-          group-asc
+          :group-desc="false"
+          sort-by="garmentName"
         >
-          <template v-slot:item.garment="{ item }">
+          <!-- <v-data-table
+          class="action-icon"
+          :headers="headers"
+          :items="formsfortable"
+          sort-by="manufacturer.name"
+          sort-asc="false"
+          :loading="false"
+          no-data-text="No Data"
+          :search="search"
+          :items-per-page="-1"
+          hide-default-footer
+        > -->
+          <template v-slot:[`group.header`]="{ group }">
+            <span class="ml-3 font-weight-bold">{{ group }}</span>
+          </template>
+          <template v-slot:item.garmentName="{ item }">
             <span v-if="item.garmentType">
               <!--
 							<v-avatar size="40" tile>
@@ -128,8 +144,8 @@ export default {
       formsfortable: [],
       compositeGarments: [],
       headers: [
-        { text: "Manufacturer", value: "manufacturer.name" },
-        { text: "Garment Form", value: "garment" },
+        // { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Garment Form", value: "garmentName" },
         //        { text: "Garment Type", value: "garmentType" },
         { text: "Manage", value: "action", sortable: false }
       ],
@@ -137,17 +153,17 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"])
-    // iconSize() {
-    //   switch (this.$vuetify.breakpoint.name) {
-    //     case "sm":
-    //       return "100px";
-    //     case "xs":
-    //       return "100px";
-    //     default:
-    //       return "150px";
-    //   }
-    // }
+    ...mapGetters(["storeId"]),
+    datafortable() {
+      this.formsfortable.forEach(el => {
+        if (el.garmentType) {
+          el.garmentName = el.garmentType.name;
+        } else {
+          el.garmentName = el.compositeGarmentType.name;
+        }
+      });
+      return this.formsfortable;
+    }
   },
   methods: {
     ...mapActions(["setLoading"]),

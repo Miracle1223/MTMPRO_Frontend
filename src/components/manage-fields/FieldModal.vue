@@ -139,10 +139,10 @@
                           </v-list-item-content>
                           <v-list-item-action class="mr-4">
                             <v-chip
-                              @click="setDefaultOption(opt)"
+                              @click="setDefaultOption(opt, field.inputType)"
                               label
                               outlined
-                              color="success"
+                              :color="opt.defaultStatus ? 'success' : null"
                               >default
                             </v-chip>
                           </v-list-item-action>
@@ -262,7 +262,8 @@ export default {
         return;
       }
       this.field.options.push({
-        value: this.option
+        value: this.option,
+        defaultStatus: false
       });
       this.option = "";
     },
@@ -369,8 +370,22 @@ export default {
 
       this.editing = false;
     },
-    setDefaultOption(val) {
-      console.log(val);
+    setDefaultOption(val, fieldtype) {
+      if (fieldtype === "MULTI_SELECT") {
+        this.field.options.forEach(opt => {
+          if (opt.id === val.id) {
+            opt.defaultStatus = !val.defaultStatus;
+          }
+        });
+      } else {
+        this.field.options.forEach(opt => {
+          if (opt.id === val.id) {
+            opt.defaultStatus = !val.defaultStatus;
+          } else {
+            opt.defaultStatus = false;
+          }
+        });
+      }
     }
   },
   computed: {
