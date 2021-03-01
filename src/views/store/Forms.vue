@@ -49,8 +49,10 @@
           sort-by="garmentName"
         >
           <template v-slot:[`group.header`]="{ group }">
-            <span class="ml-3 font-weight-bold">{{ group }}</span>
+            <td class="font-weight-bold">{{ group }}</td>
+            <td></td>
           </template>
+
           <template v-slot:item.garmentName="{ item }">
             <span v-if="item.garmentType">
               <!--
@@ -198,8 +200,4 @@ export default {
 };
 </script>
 
-<style scoped lang="scss">
-.v-data-table::v-deep .v-row-group__header .v-btn {
-  display: none;
-}
-</style>
+<style scoped lang="scss"></style>
