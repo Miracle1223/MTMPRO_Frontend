@@ -563,6 +563,61 @@ export default {
           vm.$refs.editDesign.open();
         }, 0);
       } else {
+        if (data.garmentType && data.garmentType.childFields) {
+          data.garmentType.childFields.map(mapel => {
+            if (mapel.inputType === "MULTI_SELECT") {
+              let selectedArray = [];
+              if (selectedArray && selectedArray.length === 0) {
+                mapel.options.forEach(el => {
+                  if (el.defaultStatus) {
+                    selectedArray.push(el.displayOrder);
+                  }
+                });
+              }
+              mapel["selected"] = selectedArray;
+            } else if (mapel.inputType === "SINGLE_SELECT") {
+              let selectedArray = [];
+              if (selectedArray && selectedArray.length === 0) {
+                mapel.options.forEach(el => {
+                  if (el.defaultStatus) {
+                    selectedArray.push(el.displayOrder);
+                  }
+                });
+              }
+              mapel["selected"] = selectedArray[0];
+            }
+            return mapel;
+          });
+        }
+        // composite garment
+        if (data.compositeGarmentType) {
+          for (const iterator of data.compositeGarmentType.garmentTypeData) {
+            iterator.childFields.map(mapel => {
+              if (mapel.inputType === "MULTI_SELECT") {
+                let selectedArray = [];
+                if (selectedArray && selectedArray.length === 0) {
+                  mapel.options.forEach(el => {
+                    if (el.defaultStatus) {
+                      selectedArray.push(el.displayOrder);
+                    }
+                  });
+                }
+                mapel["selected"] = selectedArray;
+              } else if (mapel.inputType === "SINGLE_SELECT") {
+                let selectedArray = [];
+                if (selectedArray && selectedArray.length === 0) {
+                  mapel.options.forEach(el => {
+                    if (el.defaultStatus) {
+                      selectedArray.push(el.displayOrder);
+                    }
+                  });
+                }
+                mapel["selected"] = selectedArray[0];
+              }
+              return mapel;
+            });
+          }
+        }
         setTimeout(() => {
           vm.$refs.editDesign.open();
         }, 0);

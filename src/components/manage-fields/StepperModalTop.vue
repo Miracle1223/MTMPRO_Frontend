@@ -2,9 +2,10 @@
   <div>
     <v-card outlined class="mt-3 mb-6">
       <v-row class="py-2">
-        <v-col class="col-md-5"
+        <v-col class="col-md-5" v-if="manufacturer || garmentType"
           ><v-card-title class="headline word-wrap"
-            >Manf-name Garment-type</v-card-title
+            >{{ manufacturer ? manufacturer.name : null }}
+            {{ garmentType.name }}</v-card-title
           ></v-col
         >
         <v-col class="col-md-7" align="center">
@@ -51,7 +52,9 @@
 export default {
   props: {
     currentStep: Number,
-    steps: Array
+    steps: Array,
+    manufacturer: Object,
+    garmentType: Object
   }
 };
 </script>

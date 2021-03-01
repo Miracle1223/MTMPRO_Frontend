@@ -48,18 +48,6 @@
           :group-desc="false"
           sort-by="garmentName"
         >
-          <!-- <v-data-table
-          class="action-icon"
-          :headers="headers"
-          :items="formsfortable"
-          sort-by="manufacturer.name"
-          sort-asc="false"
-          :loading="false"
-          no-data-text="No Data"
-          :search="search"
-          :items-per-page="-1"
-          hide-default-footer
-        > -->
           <template v-slot:[`group.header`]="{ group }">
             <span class="ml-3 font-weight-bold">{{ group }}</span>
           </template>
@@ -144,9 +132,7 @@ export default {
       formsfortable: [],
       compositeGarments: [],
       headers: [
-        // { text: "Manufacturer", value: "manufacturer.name" },
         { text: "Garment Form", value: "garmentName" },
-        //        { text: "Garment Type", value: "garmentType" },
         { text: "Manage", value: "action", sortable: false }
       ],
       search: ""
