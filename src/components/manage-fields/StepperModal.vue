@@ -22,6 +22,8 @@
             <stepper-modal-top
               :steps="steps"
               :currentStep="currentStep"
+              :garmentType="garmentType"
+              :manufacturer="manufacturer"
             ></stepper-modal-top>
             <!-- Middle -->
             <div class="h-100 mb-6">
@@ -97,11 +99,19 @@ export default {
   data() {
     return {
       dialog: false,
-      currentStep: 0
+      currentStep: 0,
+      garmentType: null,
+      manufacturer: null
     };
   },
   methods: {
-    open() {
+    open(data) {
+      this.manufacturer = data ? data.manufacturer : null;
+      this.garmentType = data.garmentType
+        ? data.garmentType
+        : data.name
+        ? data
+        : null;
       this.dialog = true;
     },
     close() {

@@ -117,7 +117,11 @@ export default {
       }
       const vm = this;
       vm.isLoading = true;
-      vm.$refs.modal.open();
+      if (item) {
+        vm.$refs.modal.open(item);
+      } else {
+        vm.$refs.modal.open(gt);
+      }
       vm.garmentTypeId = gt.id;
       vm.garmentTypeTemplateId = gt.id;
 
