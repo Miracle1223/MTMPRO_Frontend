@@ -3,10 +3,22 @@
 	max-height: 56px;
 	padding-left: 20px;
 	padding-right: 20px;
+	
+	.v-btn.hidden {
+		visibility: hidden;
+	}
+	&:hover {
+		background: #f7f7f7;
+
+		.v-btn.hidden {
+			visibility: visible;
+			}
+	}
 }
 .v-list-item:hover {
 		background: #f7f7f7;
 	}
+
 .handle.move, .info-icon {
 	margin: 6px 22px 6px 0px;
 }

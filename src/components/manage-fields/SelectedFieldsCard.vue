@@ -1,6 +1,6 @@
 <template>
   <v-col col="12" class="col-sm-6 col-md-7">
-    <v-card>
+    <v-card class="elevation-4">
       <v-card-title class="secondary white--text">
         My Form
       </v-card-title>
@@ -85,7 +85,7 @@
               </v-list-item-content>
 
               <v-list-item-icon>
-                <v-btn icon class="mr-2" @click="editField(field)"
+                <v-btn icon class="mr-2 hidden" @click="editField(field)"
                   ><v-icon size="22">mdi-pencil</v-icon>
                 </v-btn>
                 <v-btn icon @click="toggleSelected(field)">
