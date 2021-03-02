@@ -486,13 +486,54 @@ export default {
                   const { inputType } = item.field;
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
+                    const checkSelectedExist = isNaN(ele.selected[0]);
+                    if (checkSelectedExist) {
+                      ele.selected = [];
+                      item.field.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    }
                     ele.gtfsId = item.gtfs.id;
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
+                    const checkSelectedExist = isNaN(ele.selected);
+                    if (checkSelectedExist) {
+                      item.field.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected = el.displayOrder;
+                        }
+                      });
+                    }
                     ele.gtfsId = item.gtfs.id;
                   } else {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
+                  }
+                } else {
+                  if (ele.inputType === "SINGLE_SELECT") {
+                    ele.options.forEach(el => {
+                      if (el.defaultStatus) {
+                        ele.selected = el.displayOrder;
+                      }
+                    });
+                  } else if (ele.inputType === "MULTI_SELECT") {
+                    const keyExist = ele.hasOwnProperty("selected");
+                    if (keyExist) {
+                      ele.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    } else {
+                      ele["selected"] = [];
+                      ele.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    }
                   }
                 }
                 return ele;
@@ -550,123 +591,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    // async openEMModal(item) {
-    //   // const { mastermeasurement } = this.ongoingCustomer || {};
-    //   const vm = this;
-    //   const data = await this.getFieldsData(item[0]);
-    //   try {
-    //     const resp = await vm.$http.get(
-    //       `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
-    //     );
-    //     const mastermeasurement = resp.data;
-    //     if (item && item.length) {
-    //       if (data.garmentType) {
-    //         item.map(el => {
-    //           el["form"] = data.garmentType.childFields
-    //             .filter(el => el.type === "MEASUREMENT")
-    //             .map(ele => {
-    //               const item = mastermeasurement.find(
-    //                 elem =>
-    //                   elem.gtfs.fieldId === ele.id &&
-    //                   elem.manufacturer.name === el.manufacturer.name
-    //               );
-    //               if (item) {
-    //                 const { inputType } = item.field;
-    //                 if (inputType === "MULTI_SELECT") {
-    //                   ele.selected = vm.setValueMultiselect(item);
-    //                 } else if (inputType === "SINGLE_SELECT") {
-    //                   ele.selected = vm.setValueSingleselect(item);
-    //                   ele.selected);
-    //                 } else {
-    //                   ele.selected = item.gtfs.value;
-    //                 }
-    //                 ele.gtfsId = item.gtfs.id;
-    //               }
-    //               return ele;
-    //             });
-    //           el.manufacturer;
-    //           el.name;
-    //           el.garmentId;
-    //           el.garmentType;
-    //         });
-    //       } else {
-    //         //For composite garment
-    //         item.map(el => {
-    //           el["form"] = data.compositeGarmentType.garmentTypeData
-    //             .filter(el => el.type === "MEASUREMENT")
-    //             .map(ele => {
-    //               const item = mastermeasurement.find(
-    //                 elem =>
-    //                   elem.gtfs.fieldId === ele.id &&
-    //                   elem.manufacturer.name === el.manufacturer.name
-    //               );
-    //               if (item) {
-    //                 const { inputType } = item.field;
-    //                 if (inputType === "MULTI_SELECT") {
-    //                   ele.selected = vm.setValueMultiselect(item);
-    //                 } else if (inputType === "SINGLE_SELECT") {
-    //                   ele.selected = vm.setValueSingleselect(item);
-    //                 } else {
-    //                   ele.selected = item.gtfs.value;
-    //                 }
-    //                 ele.gtfsId = item.gtfs.id;
-    //               }
-    //               return ele;
-    //             });
-    //           el.manufacturer;
-    //           el.name;
-    //           el.garmentId;
-    //           el.garmentType;
-    //         });
-    //       }
-    //       vm.childFields = item.filter(el => el); // removes any empty value
-    //       vm.childFields = item;
-    //       mBookendTop.forEach(el => {
-    //         el.form.map(mapel => {
-    //           const { bookendType, inputType, name } = mapel;
-    //           const item = mastermeasurement.find(
-    //             elem =>
-    //               elem.field.type === bookendType &&
-    //               elem.field.inputType === inputType &&
-    //               elem.field.name === name
-    //           );
-    //           if (item) {
-    //             mapel.selected = item.gtfs.value;
-    //             mapel["gtfsId"] = item.gtfs.id;
-    //           }
-    //           return mapel;
-    //         });
-    //       });
-    //       mBookendBottom.forEach(el => {
-    //         el.form.map(mapel => {
-    //           const { bookendType, inputType, name } = mapel;
-    //           const item = mastermeasurement.find(
-    //             elem =>
-    //               elem.field.type === bookendType &&
-    //               elem.field.inputType === inputType &&
-    //               elem.field.name === name
-    //           );
-    //           if (item) {
-    //             mapel.selected = item.gtfs.value;
-    //             mapel["gtfsId"] = item.gtfs.id;
-    //           }
-    //           return mapel;
-    //         });
-    //         ``;
-    //       });
-    //       vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
-    //       setTimeout(() => {
-    //         vm.$refs.addMeasurementsModal.open();
-    //       }, 0);
-    //     }
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.status}: ${error.response.statusText}`,
-    //       color: "error"
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    // },
     closeEMModal() {
       const vm = this;
       vm.$refs.addMeasurementsModal.close();
