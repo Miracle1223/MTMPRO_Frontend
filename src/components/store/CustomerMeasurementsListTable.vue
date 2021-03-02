@@ -204,6 +204,30 @@ export default {
                     ele.gtfsId = item.gtfs.id;
                     // ele.fieldId = item.gtfs.fieldId;
                   }
+                } else {
+                  if (ele.inputType === "SINGLE_SELECT") {
+                    ele.options.forEach(el => {
+                      if (el.defaultStatus) {
+                        ele.selected = el.displayOrder;
+                      }
+                    });
+                  } else if (ele.inputType === "MULTI_SELECT") {
+                    const keyExist = ele.hasOwnProperty("selected");
+                    if (keyExist) {
+                      ele.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    } else {
+                      ele["selected"] = [];
+                      ele.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    }
+                  }
                 }
                 return ele;
               });

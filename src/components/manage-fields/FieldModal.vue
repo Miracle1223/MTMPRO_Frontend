@@ -25,6 +25,7 @@
                     color="primary"
                   ></v-text-field>
                   <v-select
+                    @change="resetDefaultOption(field.inputType)"
                     v-model="field.inputType"
                     :items="inputTypes"
                     item-text="name"
@@ -371,20 +372,23 @@ export default {
       this.editing = false;
     },
     setDefaultOption(val, fieldtype) {
-      if (fieldtype === "MULTI_SELECT") {
-        this.field.options.forEach(opt => {
-          if (opt.id === val.id) {
-            opt.defaultStatus = !val.defaultStatus;
-          }
-        });
-      } else {
-        this.field.options.forEach(opt => {
-          if (opt.id === val.id) {
-            opt.defaultStatus = !val.defaultStatus;
-          } else {
+      this.field.options.forEach(opt => {
+        if (opt.id && val.id && opt.id === val.id) {
+          opt.defaultStatus = !val.defaultStatus;
+        } else if (opt.value === val.value) {
+          opt.defaultStatus = !val.defaultStatus;
+        } else if (fieldtype === "SINGLE_SELECT") {
+          opt.defaultStatus = false;
+        }
+      });
+    },
+    resetDefaultOption(fieldType) {
+      if (fieldType === "SINGLE_SELECT" || fieldType === "MULTI_SELECT") {
+        if (this.field.options && this.field.options.length) {
+          this.field.options.forEach(opt => {
             opt.defaultStatus = false;
-          }
-        });
+          });
+        }
       }
     }
   },
