@@ -176,16 +176,57 @@ export default {
                   const { inputType } = item.field;
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
+                    const checkSelectedExist = isNaN(ele.selected[0]);
+                    if (checkSelectedExist) {
+                      ele.selected = [];
+                      item.field.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    }
                     ele.gtfsId = item.gtfs.id;
                     // ele.fieldId = item.gtfs.fieldId;
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
+                    const checkSelectedExist = isNaN(ele.selected);
+                    if (checkSelectedExist) {
+                      item.field.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected = el.displayOrder;
+                        }
+                      });
+                    }
                     ele.gtfsId = item.gtfs.id;
                     // ele.fieldId = item.gtfs.fieldId;
                   } else {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
                     // ele.fieldId = item.gtfs.fieldId;
+                  }
+                } else {
+                  if (ele.inputType === "SINGLE_SELECT") {
+                    ele.options.forEach(el => {
+                      if (el.defaultStatus) {
+                        ele.selected = el.displayOrder;
+                      }
+                    });
+                  } else if (ele.inputType === "MULTI_SELECT") {
+                    const keyExist = ele.hasOwnProperty("selected");
+                    if (keyExist) {
+                      ele.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    } else {
+                      ele["selected"] = [];
+                      ele.options.forEach(el => {
+                        if (el.defaultStatus) {
+                          ele.selected.push(el.displayOrder);
+                        }
+                      });
+                    }
                   }
                 }
                 return ele;
