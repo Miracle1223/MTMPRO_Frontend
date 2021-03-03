@@ -450,7 +450,7 @@ export default {
         );
         // const mastermeasurement = this.ongoingCustomer;
         if (resp && resp.data) {
-          const uniqueData = resp.data.reduce((acc, curr) => {
+          let uniqueData = resp.data.reduce((acc, curr) => {
             if (curr.parentGarmentType) {
               let te = acc.findIndex(
                 t =>
@@ -465,6 +465,7 @@ export default {
               return acc;
             }
           }, []);
+          uniqueData = uniqueData.filter(el => el.gtfs.value);
           this.cmlt = uniqueData;
         }
       } catch (error) {
