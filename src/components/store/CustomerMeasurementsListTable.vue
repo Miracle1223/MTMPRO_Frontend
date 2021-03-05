@@ -50,6 +50,13 @@
         />
       </v-card-text>
     </v-card>
+    <v-overlay :value="loadingEMModal">
+      <v-progress-circular
+        indeterminate
+        color="accent"
+        size="64"
+      ></v-progress-circular>
+    </v-overlay>
   </div>
 </template>
 
@@ -141,6 +148,7 @@ export default {
     async openEMModal(item) {
       // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
+      vm.loadingEMModal = true;
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -274,6 +282,7 @@ export default {
             });
           });
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          vm.loadingEMModal = false;
           vm.$refs.addMeasurementsModal.open();
         }
       } catch (error) {
@@ -281,6 +290,7 @@ export default {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
+        vm.loadingEMModal = false;
         vm.$root.openSnackbar(obj);
       }
     },
@@ -563,32 +573,6 @@ export default {
         vm.loadingEMModal = false;
       }
     }
-    // setValueMultiselect(item) {
-    //   let selectedArray = [];
-    //   const { options } = item.field;
-    //   const { value } = item.gtfs;
-    //   const splitedValue = value.split(",");
-    //   options.forEach((optionsel, i) => {
-    //     const valFound = splitedValue.find(str => str === optionsel.value);
-    //     if (valFound) {
-    //       selectedArray.push(i);
-    //     }
-    //   });
-    //   return selectedArray;
-    // },
-    // setValueSingleselect(item) {
-    //   let selectedArray = [];
-    //   const { options } = item.field;
-    //   const { value } = item.gtfs;
-    //   const splitedValue = value.split();
-    //   options.forEach((optionsel, i) => {
-    //     const valFound = splitedValue.find(str => str === optionsel.value);
-    //     if (valFound) {
-    //       selectedArray.push(i);
-    //     }
-    //   });
-    //   return selectedArray[0];
-    // }
   }
 };
 </script>
