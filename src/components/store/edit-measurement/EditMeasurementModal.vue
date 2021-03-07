@@ -337,6 +337,6 @@ export default {
   margin-left: 10px;
 }
 .zoomed {
-  zoom: 140%;
+  zoom: 150%;
 }
 </style>
