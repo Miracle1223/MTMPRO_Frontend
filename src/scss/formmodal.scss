@@ -22,7 +22,6 @@
 		opacity: .5;
 	}
 }
-
 // CONTAINER LEFT
 // appearance
 .container-left{ 
@@ -32,7 +31,11 @@
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
-
+	.scrollbox {
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+	}	
 	// sticky header
 	.stickyHeader {
 		border-top: #e8e8e8 solid 1px;
@@ -141,7 +144,6 @@
 	.v-toolbar {
 		position: sticky;
 	}
-
 	.container-left {
 		margin-top: 0px;
 		max-height: calc(65vh - 56px);

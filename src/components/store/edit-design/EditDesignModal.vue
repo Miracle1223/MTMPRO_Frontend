@@ -8,7 +8,7 @@
   >
     <v-card class="rounded-0">
       <v-toolbar dark color="secondary">
-        <v-toolbar-title class="mobile-hide ml-3"
+        <v-toolbar-title class="ml-3"
           ><span v-if="garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -17,16 +17,13 @@
           </span>
           Details</v-toolbar-title
         >
-        <!-- {{garment.form.garmentType.name || garment.form.compositeGarmentType.name}}  -->
-        <v-toolbar-items class="ml-6">
+        <v-spacer></v-spacer>
+        <!-- <v-btn icon @click="clickZoom" class="mr-4">
+          <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
+          <v-icon v-else>mdi-magnify-minus</v-icon>
+        </v-btn> -->
+        <v-toolbar-items class="mr-10 mobile-hide">
           <div class="autosave d-flex align-center">
-            <!-- <v-progress-circular
-            :indeterminate="linearLoading > 0"
-            color="white"
-            size="20"
-            width="2"
-            class="mr-3 mt-n1 autosave-spinner"
-          ></v-progress-circular> -->
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
@@ -38,8 +35,7 @@
             </span>
           </div>
         </v-toolbar-items>
-        <v-spacer></v-spacer>
-        <v-btn icon @click="handleDone({ loading: true })">
+        <v-btn icon @click="handleDone({ loading: true })" :loading="loading">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-toolbar>

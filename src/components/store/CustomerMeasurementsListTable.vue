@@ -21,7 +21,7 @@
           :headers="headers"
           :items="items"
           item-key="name+manufacturer.name"
-          sort-by="id"
+          sort-by="manufacturer.name"
           :loading="false"
           no-data-text="No Data"
           :items-per-page="-1"
@@ -53,8 +53,9 @@
     <v-overlay :value="loadingEMModal">
       <v-progress-circular
         indeterminate
-        color="accent"
-        size="64"
+        color="white"
+        size="50"
+        width="3"
       ></v-progress-circular>
     </v-overlay>
   </div>

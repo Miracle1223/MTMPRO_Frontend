@@ -1,17 +1,19 @@
 <template>
   <v-col class="px-6 mt-3" style="max-height: 425px">
-    <div class="container--img-empty mb-3" v-if="!url && !showWebcam"></div>
-    <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
-      <img :src="url" class="uploaded-img" />
-    </div>
-    <div v-if="showWebcam">
-      <web-cam
-        @download="webcamImage"
-        :device-id="deviceId"
-        @cameras="onCameras"
-        @camera-change="onCameraChange"
-        ref="webCamera"
-      />
+    <div>
+      <div class="container--img-empty mb-3" v-if="!url && !showWebcam"></div>
+      <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
+        <img :src="url" class="uploaded-img" />
+      </div>
+      <div v-if="showWebcam">
+        <web-cam
+          @download="webcamImage"
+          :device-id="deviceId"
+          @cameras="onCameras"
+          @camera-change="onCameraChange"
+          ref="webCamera"
+        />
+      </div>
     </div>
     <v-row class="mb-8">
       <v-col cols="12" v-if="showWebcam">
@@ -37,7 +39,7 @@
           v-if="!showWebcam"
           @click="(showWebcam = true), takePhotoToggle()"
         >
-          <v-icon class="mr-2" size="22">mdi-camera</v-icon>Take Photo
+          <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Camera
         </v-btn>
         <!--Capture Photo-->
         <v-btn
@@ -50,7 +52,7 @@
           @click="capturePhoto()"
         >
           <v-icon class="white--text mr-2" size="22">mdi-camera-iris</v-icon
-          >Capture Photo
+          >Capture
         </v-btn>
       </v-col>
       <v-col v-if="!hasCameraWorking" md="6" sm="12">
@@ -69,7 +71,7 @@
             capture="environment"
             @change="onFilePicked"
           />
-          <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Take Photo
+          <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Use Camera
         </v-btn>
       </v-col>
       <v-col md="6" sm="12">
@@ -89,7 +91,7 @@
             accept="image/*"
             @change="onFilePicked"
           />
-          <v-icon color="primary" class="mr-2">mdi-image</v-icon>Upload Photo
+          <v-icon color="primary" class="mr-2">mdi-image</v-icon>Choose File
         </v-btn>
         <!--Cancel Capture-->
         <v-btn

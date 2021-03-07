@@ -9,8 +9,13 @@
   >
     <v-card class="rounded-0">
       <v-toolbar dark color="secondary">
-        <v-toolbar-title class="mobile-hide">Edit Measurements</v-toolbar-title>
-        <v-toolbar-items class="ml-6">
+        <v-toolbar-title>Edit Measurements</v-toolbar-title>
+        <v-spacer></v-spacer>
+        <v-btn icon @click="clickZoom" class="mr-4 mobile-hide">
+          <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
+          <v-icon v-else>mdi-magnify-minus</v-icon>
+        </v-btn>
+        <v-toolbar-items class="mr-10 mobile-hide">
           <div class="autosave d-flex align-center">
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -23,7 +28,6 @@
             </span>
           </div>
         </v-toolbar-items>
-        <v-spacer></v-spacer>
         <v-btn icon @click="handleDone({ loading: true })" :loading="loading">
           <v-icon>mdi-close</v-icon>
         </v-btn>
@@ -31,47 +35,53 @@
       <v-row no-gutters>
         <!--Left Container-->
         <v-col class="container-left">
-          <v-list
-            class="py-0"
-            flat
-            v-for="(cf, index) in childFields"
-            :key="index"
-          >
-            <!--Sticky Header-->
-            <div class="stickyHeader pl-7">
-              {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
-            </div>
-            <v-list-item
-              class="px-7"
-              :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
-              @click="selectedItem(cfsubitem)"
-              v-for="(cfsubitem, i) in cf.form"
-              :key="i"
+          <div :class="{ zoomed: isZoomed }" class="scrollbox">
+            <v-list
+              class="py-0"
+              flat
+              v-for="(cf, index) in childFields"
+              :key="index"
             >
-              <div
-                class="scroll-target"
-                :ref="'scroll-to-' + cfsubitem.tid"
-              ></div>
-              <v-list-item-content>
-                <v-list-item-title class="d-flex justify-space-between">
-                  <span class="d-block text-capitalize">{{
-                    cfsubitem.name
-                  }}</span>
-                  <span
-                    class="d-block"
-                    v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected"
-                    ><v-icon class="image-check">mdi-check</v-icon></span
-                  >
-                  <span class="d-block" v-else>{{
-                    cfsubitem | isSelected
-                  }}</span>
-                </v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
-          </v-list>
+              <!--Sticky Header-->
+              <div class="stickyHeader pl-7">
+                {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
+              </div>
+              <v-list-item
+                class="px-7"
+                :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
+                @click="selectedItem(cfsubitem)"
+                v-for="(cfsubitem, i) in cf.form"
+                :key="i"
+              >
+                <div
+                  class="scroll-target"
+                  :ref="'scroll-to-' + cfsubitem.tid"
+                ></div>
+                <v-list-item-content>
+                  <v-list-item-title class="d-flex justify-space-between">
+                    <span class="d-block text-capitalize">{{
+                      cfsubitem.name
+                    }}</span>
+                    <span
+                      class="d-block"
+                      v-if="
+                        cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
+                      "
+                      ><v-icon class="image-check">mdi-check</v-icon></span
+                    >
+                    <span class="d-block" v-else>{{
+                      cfsubitem | isSelected
+                    }}</span>
+                  </v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </div>
         </v-col>
+
+        <!-- Right Container -->
         <v-col class="container-right background">
-          <div v-if="selectedChildElement">
+          <div v-if="selectedChildElement" :class="{ zoomed: isZoomed }">
             <!--Field Headings-->
             <div
               class="ml-7 mt-7 mb-n2 text-capitalize text-h5 grey--text text--darken-3"
@@ -153,7 +163,8 @@ export default {
       isComponent: null,
       tcounter: 0,
       showComponent: true,
-      istaf: false
+      istaf: false,
+      isZoomed: false
     };
   },
   watch: {
@@ -176,7 +187,7 @@ export default {
 
       if (index < this.tcounter - 1) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          container: ".container-left",
+          container: ".scrollbox",
           easing: "easeInOutCubic"
         });
       }
@@ -237,6 +248,7 @@ export default {
       }, 100);
       this.$emit("close");
       this.isComponent = null;
+      this.isZoomed = false;
     },
     selectedItem(val) {
       this.item = val.tid;
@@ -310,6 +322,9 @@ export default {
       setTimeout(() => {
         this.$emit("beforeExit", { val, res });
       }, 0);
+    },
+    clickZoom() {
+      this.isZoomed = !this.isZoomed;
     }
   },
   filters
@@ -320,5 +335,8 @@ export default {
 .stickyHeader span {
   font-size: 0.8em;
   margin-left: 10px;
+}
+.zoomed {
+  zoom: 140%;
 }
 </style>
