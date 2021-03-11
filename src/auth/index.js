@@ -165,6 +165,13 @@ export const useAuth0 = ({
             this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/storeId`]
           );
         }
+      },
+      isStoreUser(val) {
+        if (val) {
+          this.setStoreId(
+            this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/storeId`]
+          );
+        }
       }
     }
   });
