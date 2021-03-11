@@ -153,8 +153,10 @@ export default {
       this.$set(field, "isSelected", false);
       if (this.$auth.isGlobalAdmin) {
         this.$set(field, "createdBy", "mtmproGlobalAdmin");
-      } else {
+      } else if (this.$auth.isStoreAdmin) {
         this.$set(field, "createdBy", "mtmproStoreAdmin");
+      } else {
+        this.$set(field, "createdBy", "mtmproStoreUser");
       }
       fields.push(field);
       this.$emit("update:fields", fields);

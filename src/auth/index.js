@@ -148,6 +148,14 @@ export const useAuth0 = ({
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproStoreAdmin");
+      },
+      isStoreUser() {
+        if (!this.accessTokenClaims) {
+          return false;
+        }
+        return this.accessTokenClaims[
+          `${process.env.VUE_APP_AUDIENCE}/roles`
+        ].includes("mtmproStoreUser");
       }
     },
     watch: {
