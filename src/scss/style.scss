@@ -48,7 +48,11 @@ html {
 // ELEMENTS
 
 // Tabs
-.v-tabs-slider-wrapper {height: 3px !important}
+.v-tabs {
+ &:not(.v-tabs--vertical) .v-tabs-slider-wrapper {height: 3px !important}
+
+ &.v-tabs--vertical .v-tabs-slider-wrapper {width: 4px !important}
+}
 
 // Datepicker
 .v-date-picker-table .v-btn:not(.v-btn--text):not(.v-btn--outlined).v-btn--active:before {
