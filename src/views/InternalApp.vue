@@ -150,8 +150,32 @@
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                 icon
+                :to="'/admin-settings'"
+                class="mr-2"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-icon size="22">mdi-cog</v-icon>
+              </v-btn>
+            </template>
+            Settings
+          </v-tooltip>
+          <!-- <v-toolbar-items>
+          <v-btn text depressed
+          :to="'/admin-settings'"
+          class="mr-2"
+
+          >
+            <v-icon class="mr-2">mdi-cog</v-icon>
+          Settings
+          </v-btn>
+          </v-toolbar-items> -->
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                icon
                 @click="toggleFullscreen"
-                class="mr-3 full-ico"
+                class="mr-4 full-ico"
                 v-bind="attrs"
                 v-on="on"
               >
@@ -163,7 +187,7 @@
                 >
               </v-btn>
             </template>
-            <span v-if="!fullscreen">Fullscreen</span>
+            <span v-if="!fullscreen">View Fullscreen</span>
             <span v-else>Exit Fullscreen</span>
           </v-tooltip>
           <v-menu
@@ -219,7 +243,7 @@
             </div>
             <v-progress-circular
               indeterminate
-              color="accent"
+              color="#d8d8d8"
               size="70"
               width="2"
             ></v-progress-circular>
@@ -239,7 +263,7 @@
           </div>
           <v-progress-circular
             indeterminate
-            color="acccent"
+            color="#d8d8d8"
             size="70"
             width="2"
           ></v-progress-circular>
@@ -338,12 +362,17 @@ export default Vue.extend({
         title: "Orders",
         path: "/orders",
         icon: "mdi-folder-multiple"
-      },
-      {
-        title: "Manage Forms",
-        path: "/manage-forms",
-        icon: "mdi-file-document-edit-outline"
       }
+      // {
+      //   title: "Manage Forms",
+      //   path: "/manage-forms",
+      //   icon: "mdi-file-document-edit-outline"
+      // },
+      // {
+      //   title: "Admin Settings",
+      //   path: "/admin-settings",
+      //   icon: "mdi-cog"
+      // }
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || ""
