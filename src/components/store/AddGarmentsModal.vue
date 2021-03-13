@@ -82,7 +82,7 @@
         </v-card-title>
         <v-card-text class="pt-0 pb-8">
           You must first
-          <router-link to="../manage-forms">add a garment form</router-link>
+          <router-link :to="'/admin-settings'">add a garment form</router-link>
           before adding garments to this order.
         </v-card-text>
         <v-card-actions>
@@ -94,7 +94,7 @@
             large
             depressed
             color="primary"
-            to="../manage-forms"
+            :to="'/admin-settings'"
             class="px-12"
           >
             Add A Form

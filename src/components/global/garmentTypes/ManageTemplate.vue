@@ -144,7 +144,7 @@ export default {
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       let apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
       let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
-      if (vm.$route.name === "manage-forms") {
+      if (vm.$route.name === "admin-settings") {
         apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
         gttfbody["parentManufacturerId"] = item.manufacturer.id;
         gttfbody["storeId"] = vm.storeId;
@@ -246,7 +246,7 @@ export default {
       let payload = {
         fields: gttToFields
       };
-      if (vm.$route.name === "manage-forms") {
+      if (vm.$route.name === "admin-settings") {
         payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
         payload["storeId"] = vm.storeId;
       }

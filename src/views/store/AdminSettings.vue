@@ -4,14 +4,14 @@
       <v-card-title class="headline">
         Settings
       </v-card-title>
-      <v-tabs vertical ref="tabs">
-        <v-tab>
+      <v-tabs vertical v-model="tab" ref="tabs">
+        <v-tab href="#forms">
           <v-icon left size="25">
             mdi-file-document
           </v-icon>
           My Forms
         </v-tab>
-        <v-tab>
+        <v-tab href="#manufacturers">
           <v-icon left size="25">
             mdi-factory
           </v-icon>
@@ -23,15 +23,14 @@
             </v-icon>
             Option 3
           </v-tab> -->
-
-        <v-tab-item class="mb-10">
-          <Forms></Forms>
-        </v-tab-item>
-
-        <v-tab-item> </v-tab-item>
-        <!-- 
-        <v-tab-item>
-        </v-tab-item> -->
+        <v-tabs-items :value="tab">
+          <v-tab-item value="forms" class="mb-10">
+            <Forms></Forms>
+          </v-tab-item>
+          <v-tab-item value="manufacturers" class="mb-10">
+            Manufacture
+          </v-tab-item>
+        </v-tabs-items>
       </v-tabs>
     </v-card>
   </v-container>
@@ -39,51 +38,24 @@
 
 <script>
 import Forms from "@/components/store/admin-settings/Forms";
-import { mapActions, mapGetters, mapMutations } from "vuex";
-import { isNotNullish, isNullish, filters } from "../../utils/utils";
 export default {
   name: "AdminSettings",
   components: {
     Forms
-  },
-  props: {
-    id: {
-      type: String
-    }
   },
   data() {
     return {
       loading: false
     };
   },
-  mounted() {
-    setTimeout(() => {
-      this.$refs.tabs.callSlider();
-    }, 800);
-  },
   computed: {
     tab: {
       set(tab) {
-        if (tab === "orders") {
-          this.getCustomerOrder();
-        } else if (tab === "measurements") {
-          this.getCustomerOrder();
-          this.fetchGarmentType();
-          this.setCMLT();
-        }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
       get() {
         return this.$route.query.tab;
       }
-    }
-  },
-  created() {
-    if (this.tab === "orders") {
-      this.getCustomerOrder();
-      this.getCustomer();
-    } else {
-      this.getCustomer();
     }
   },
   methods: {}
