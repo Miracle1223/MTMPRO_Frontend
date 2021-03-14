@@ -302,7 +302,7 @@ export default {
         vm.field.parentGarmentTypeId = vm.field.parentGarmentType
           ? vm.field.parentGarmentType.id
           : null;
-        if (vm.$route.name === "manage-forms") {
+        if (vm.$route.name === "admin-settings") {
           vm.field.storeId = vm.storeId;
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
         }
@@ -334,7 +334,7 @@ export default {
         });
         const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
         vm.field.globalStatus = true;
-        if (vm.$route.name === "manage-forms") {
+        if (vm.$route.name === "admin-settings") {
           vm.field.storeId = vm.storeId;
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
           vm.field.globalStatus = false;

@@ -49,15 +49,7 @@
                 <template v-if="$auth.isGlobalAdmin">
                   <v-list-item
                     :class="[
-                      { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
-                      {
-                        'navigation-drawer-store-menu-store-admin':
-                          $auth.isStoreAdmin
-                      },
-                      {
-                        'navigation-drawer-store-menu-store-admin':
-                          $auth.isStoreUser
-                      }
+                      { 'navigation-drawer-store-menu': $auth.isGlobalAdmin }
                     ]"
                     :ripple="false"
                     disabled
@@ -70,7 +62,7 @@
                   </v-list-item>
                   <v-divider></v-divider>
                 </template>
-                <template v-if="!$auth.isStoreUser">
+                <template>
                   <v-list-item
                     v-for="link in storeLinks"
                     :key="'store-' + link.title"
@@ -82,30 +74,7 @@
                       {
                         'navigation-drawer-store-menu-store-admin':
                           $auth.isStoreAdmin
-                      }
-                    ]"
-                  >
-                    <!--
-                    <v-list-item-icon>
-                      <v-icon :disabled="storeId === null">{{
-                        link.icon
-                      }}</v-icon>
-                    </v-list-item-icon>
-  -->
-
-                    <v-list-item-content>
-                      <v-list-item-title>{{ link.title }}</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </template>
-                <template v-else>
-                  <v-list-item
-                    v-for="link in storeLinksUser"
-                    :key="'store-' + link.title"
-                    :to="link.path"
-                    link
-                    :disabled="storeId === null"
-                    :class="[
+                      },
                       {
                         'navigation-drawer-store-menu-store-admin':
                           $auth.isStoreUser
@@ -173,23 +142,9 @@
                 { 'app-bar-store-menu-store-admin': $auth.isStoreUser }
               ]"
             >
-              <template v-if="!$auth.isStoreUser">
+              <template>
                 <v-btn
                   v-for="link in storeLinks"
-                  text
-                  depressed
-                  class="primary-menu px-5"
-                  :key="'store-' + link.title"
-                  :to="link.path"
-                  :disabled="storeId === null"
-                >
-                  <!--<v-icon :disabled="storeId === null">{{ link.icon }}</v-icon>-->
-                  {{ link.title }}
-                </v-btn>
-              </template>
-              <template v-else>
-                <v-btn
-                  v-for="link in storeLinksUser"
                   text
                   depressed
                   class="primary-menu px-5"
@@ -204,7 +159,7 @@
             </v-toolbar-items>
           </template>
           <v-spacer></v-spacer>
-          <v-tooltip bottom>
+          <v-tooltip bottom v-if="!$auth.isStoreUser">
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                 icon
@@ -431,23 +386,6 @@ export default Vue.extend({
       //   path: "/admin-settings",
       //   icon: "mdi-cog"
       // }
-    ],
-    storeLinksUser: [
-      //      {
-      //        title: "Dashboard",
-      //        path: "/store-dashboard",
-      //        icon: "mdi-view-dashboard"
-      //      },
-      {
-        title: "Customers",
-        path: "/customers",
-        icon: "mdi-account-multiple"
-      },
-      {
-        title: "Orders",
-        path: "/orders",
-        icon: "mdi-folder-multiple"
-      }
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || ""
