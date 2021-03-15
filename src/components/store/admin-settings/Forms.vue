@@ -4,7 +4,7 @@
       <v-card-title>
         <v-row no-gutters class="align-center">
           <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
-            My Forms
+            Manage Forms
           </v-col>
           <v-col class="col-12 col-sm-4 col-md-3">
             <v-text-field
@@ -94,13 +94,16 @@
           </template>
           <template v-slot:item.action="{ item }">
             <v-btn
-              icon
+              small
+              depressed
+              v-if="item.garmentType"
               @click.stop="manageDefaultTemplate(item.garmentType, item)"
               class="float-right"
               :disabled="!item.garmentType"
             >
-              <v-icon size="26" v-if="item.garmentType">mdi-file-edit</v-icon>
-              <v-icon size="23" v-else>mdi-file-multiple</v-icon>
+              <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
+              <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+              Edit
             </v-btn>
           </template>
         </v-data-table>

@@ -53,6 +53,22 @@ html {
 
  &.v-tabs--vertical .v-tabs-slider-wrapper {width: 4px !important}
 }
+.v-tab {
+	letter-spacing: 0.015rem;
+	font-size: 1rem;
+	text-transform: none;
+	font-weight: 400;
+
+	&.v-tab--active > .theme--light.v-icon {
+		color: var(--v-primary-base) !important;
+	  }
+	  > .theme--light.v-icon {
+		color: #aaa !important;
+		margin-bottom: -2px;
+	  }
+  }
+
+
 
 // Datepicker
 .v-date-picker-table .v-btn:not(.v-btn--text):not(.v-btn--outlined).v-btn--active:before {

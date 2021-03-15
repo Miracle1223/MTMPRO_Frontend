@@ -1,7 +1,7 @@
 @import './utils.scss';
 
 //GLOBALS
-$border-radius-root: 2px;
+$border-radius-root: 3px;
 $body-font-family: 'Lato', sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
@@ -13,7 +13,7 @@ $toolbar-elevation: 3 !default; //4 default
 $btn-font-weight: 400;
 $btn-letter-spacing: .05rem;
 $btn-text-transform: none !default;
-$btn-outline-border-width: 2px !default;
+$btn-outline-border-width: 1px !default;
 $btn-focus-opacity: 0.3 !default; //.24 default
 
 //ICONS
