@@ -15,43 +15,41 @@
     </v-overlay>
 
     <!--step 0-->
-    <v-scroll-x-reverse-transition hide-on-leave>
-      <v-row v-if="slotProps.currentStep === 0 && isReady">
-        <manage-fields-card
+
+    <v-row v-if="slotProps.currentStep === 0 && isReady">
+      <!-- <manage-fields-card
           :fields.sync="measurementFields"
           :newFieldObject="newMsmntFieldObject"
           @fieldToggled="toggleField"
           @deletefield="dfMeasurement"
           :showManage="true"
           ref="mfcMeasurement"
-        ></manage-fields-card>
+        ></manage-fields-card> -->
 
-        <selected-fields-card
-          :fields="activeMeasurementFields"
-          @fieldToggled="toggleField"
-        ></selected-fields-card>
-      </v-row>
-    </v-scroll-x-reverse-transition>
+      <selected-fields-card
+        :fields="activeMeasurementFields"
+        @fieldToggled="toggleField"
+      ></selected-fields-card>
+    </v-row>
 
     <!--step 1-->
-    <v-scroll-x-reverse-transition hide-on-leave>
-      <v-row v-if="slotProps.currentStep === 1 && isReady">
-        <manage-fields-card
+
+    <v-row v-if="slotProps.currentStep === 1 && isReady">
+      <!-- <manage-fields-card
           :fields.sync="designOptionFields"
           :newFieldObject="newDesignFieldObject"
           @fieldToggled="toggleField"
           @deletefield="dfDesign"
           :showManage="true"
           ref="mfcDesign"
-        ></manage-fields-card>
+        ></manage-fields-card> -->
 
-        <selected-fields-card
-          :currentStep="slotProps.currentStep"
-          :fields="activeDesignOptionFields"
-          @fieldToggled="toggleField"
-        ></selected-fields-card>
-      </v-row>
-    </v-scroll-x-reverse-transition>
+      <selected-fields-card
+        :currentStep="slotProps.currentStep"
+        :fields="activeDesignOptionFields"
+        @fieldToggled="toggleField"
+      ></selected-fields-card>
+    </v-row>
   </stepper-modal>
 </template>
 
@@ -64,7 +62,7 @@ import { mapActions, mapGetters } from "vuex";
 export default {
   components: {
     StepperModal,
-    ManageFieldsCard,
+    // ManageFieldsCard,
     SelectedFieldsCard
   },
   data() {

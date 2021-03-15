@@ -1,10 +1,21 @@
 <template>
-  <v-col col="12" class="col-sm-6 col-md-7">
-    <v-card class="elevation-4">
-      <v-card-title class="secondary white--text">
+  <v-col col="12" class="col-sm-12 col-md-8" style="margin: 0 auto;">
+    <!-- <v-card-title class="secondary white--text">
         My Form
-      </v-card-title>
-      <v-list class="pb-4">
+      </v-card-title> -->
+    <v-sheet class="mt-12 mb-4">
+      <v-btn
+        text
+        color="primary"
+        style=""
+        id="newFieldDialog"
+        @click="createNewField"
+      >
+        <v-icon class="mr-3">mdi-plus</v-icon>Add New Field</v-btn
+      >
+    </v-sheet>
+    <v-card outlined>
+      <v-list class="pb-4 pt-0">
         <!-- Top Design Bookened -->
         <template v-if="currentStep === 1 && fields.length !== 0">
           <v-list-item disabled>
@@ -36,7 +47,7 @@
         </template>
         <!-- Top Bookened -->
         <template v-else-if="fields.length !== 0">
-          <v-list-item disabled>
+          <v-list-item disabled style="border-bottom: 1px solid #ddd">
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
                 >mdi-drag-horizontal-variant</v-icon
@@ -69,7 +80,11 @@
           handle=".handle"
         >
           <transition-group name="fade" tag="div">
-            <v-list-item v-for="field in fields" :key="field.id">
+            <v-list-item
+              v-for="field in fields"
+              :key="field.id"
+              style="border-bottom: 1px solid #ddd"
+            >
               <v-list-item-icon>
                 <v-icon class="handle move" size="24"
                   >mdi-drag-horizontal-variant</v-icon
@@ -78,21 +93,28 @@
               <v-list-item-content>
                 <v-list-item-title>
                   {{ field.name }}
-                  <span class="caption pl-2">{{
+                  <span class="caption d-block">{{
                     field.inputType | inputType
                   }}</span>
                 </v-list-item-title>
               </v-list-item-content>
 
               <v-list-item-icon>
-                <v-btn icon class="mr-2 hidden" @click="editField(field)"
-                  ><v-icon size="22">mdi-pencil</v-icon>
+                <v-btn
+                  icon
+                  class="mr-3"
+                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                >
+                  <v-icon size="20">mdi-close</v-icon>
                 </v-btn>
-                <v-btn icon @click="toggleSelected(field)">
+                <v-btn icon class="mr-1" @click="editField(field)"
+                  ><v-icon size="20">mdi-pencil</v-icon>
+                </v-btn>
+                <!-- <v-btn icon @click="toggleSelected(field)">
                   <v-icon size="22">{{
                     field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
                   }}</v-icon>
-                </v-btn>
+                </v-btn> -->
               </v-list-item-icon>
             </v-list-item>
           </transition-group>
