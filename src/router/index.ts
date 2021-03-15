@@ -48,7 +48,7 @@ const localRoutes = [
 const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
 import InternalApp from "@/views/InternalApp.vue";
 import PdfGen from "@/views/PdfGen.vue";
-// import { supportSiteGuard } from '@/utils/supportSite'
+import { supportSiteGuard } from "@/utils/supportSite";
 import SupportSiteComponent from "./SupportSiteComponent.vue";
 const newR = [
   {
@@ -62,9 +62,7 @@ const newR = [
   },
   {
     path: "/support-site",
-    // beforeEnter: multiguard([authGuard, supportSiteGuard])
-    beforeEnter: authGuard,
-    component: SupportSiteComponent
+    beforeEnter: multiguard([authGuard, supportSiteGuard])
   }
 ];
 const router = new VueRouter({
