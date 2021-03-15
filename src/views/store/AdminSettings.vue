@@ -9,7 +9,7 @@
           <v-icon left size="25">
             mdi-file-document
           </v-icon>
-          My Forms
+          Manage Forms
         </v-tab>
         <v-tab href="#manufacturers">
           <v-icon left size="25">
