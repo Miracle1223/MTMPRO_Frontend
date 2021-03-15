@@ -225,7 +225,7 @@
                 <v-list-item-title>My Profile</v-list-item-title>
               </v-list-item>
 
-              <v-list-item @click="openSupportSite">
+              <v-list-item @click="openSupportSite()">
                 <v-list-item-icon class="mr-3">
                   <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
                 </v-list-item-icon>
@@ -327,6 +327,8 @@ Vue.use(fullscreen);
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID
 // });
+
+import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
   data: () => ({
@@ -399,15 +401,7 @@ export default Vue.extend({
     });
   },
   methods: {
-    async openSupportSite() {
-      const resp = await this.$http.get(
-        `${process.env.VUE_APP_BASE_API_URL}/app/help-site-key`
-      );
-      const token = resp.data;
-      this.supportToken = token;
-      const url = "https://support.mtmpro.com/?token=" + token;
-      window.open(url, "_blank");
-    },
+    openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
     },
