@@ -16,6 +16,13 @@
               ></v-text-field>
             </v-col>
 
+            <v-col cols="12" class="py-0">
+              <v-text-field
+                label="Display-Name"
+                v-model="form.displayName"
+              ></v-text-field>
+            </v-col>
+
             <!-- <v-col cols='4' v-if='editing'>
               <v-img :src='form.imgUrl' contain></v-img>
             </v-col> -->
@@ -97,6 +104,7 @@
 import { formInputRules } from "@/utils/utils";
 const defaultForm = Object.freeze({
   name: "",
+  displayName: "",
   image: null,
   isGlobal: true,
   storeId: null
@@ -119,16 +127,18 @@ export default {
     };
   },
   async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get("/stores");
-      this.stores = resp.data;
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
+    if (this.$auth.isGlobalAdmin) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/stores");
+        this.stores = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
   },
   methods: {
@@ -158,6 +168,7 @@ export default {
         const formData = new FormData();
         formData.append("image", vm.form.image);
         formData.append("name", vm.form.name);
+        formData.append("displayName", vm.form.displayName);
         formData.append("isGlobal", vm.form.isGlobal);
         formData.append("storeId", vm.form.storeId);
         try {
@@ -197,6 +208,7 @@ export default {
           formData.append("id", vm.form.id);
           formData.append("image", vm.form.image);
           formData.append("name", vm.form.name);
+          formData.append("displayName", vm.form.displayName);
           formData.append("isGlobal", vm.form.isGlobal);
           formData.append("storeId", vm.form.storeId);
           const resp = await vm.$http.patch(

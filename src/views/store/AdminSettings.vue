@@ -28,7 +28,7 @@
             <Forms></Forms>
           </v-tab-item>
           <v-tab-item value="manufacturers" class="mb-10">
-            Manufacture
+            <Manufacturers></Manufacturers>
           </v-tab-item>
         </v-tabs-items>
       </v-tabs>
@@ -38,10 +38,12 @@
 
 <script>
 import Forms from "@/components/store/admin-settings/Forms";
+import Manufacturers from "@/components/global/manufacturers/ManufacturerList";
 export default {
   name: "AdminSettings",
   components: {
-    Forms
+    Forms,
+    Manufacturers
   },
   data() {
     return {

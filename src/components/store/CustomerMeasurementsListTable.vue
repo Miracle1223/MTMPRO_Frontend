@@ -20,8 +20,8 @@
           class="action-icon"
           :headers="headers"
           :items="items"
-          item-key="name+manufacturer.name"
-          sort-by="manufacturer.name"
+          item-key="name+manufacturer.displayName"
+          sort-by="manufacturer.displayName"
           :loading="false"
           no-data-text="No Data"
           :items-per-page="-1"
@@ -90,7 +90,7 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Manufacturer", value: "manufacturer.displayName" },
         { text: "Garments", value: "name" },
         { text: "Edit", value: "action", sortable: false }
       ],
