@@ -161,12 +161,13 @@ export default {
             obj["garmentType"] = element.garmentType
               ? element.garmentType.name
               : element.compositeGarmentType.name;
-            obj["manufacturer"] = element.manufacturer.name;
+            obj["manufacturer"] = element.manufacturer.displayName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
             singleGarment.push(obj);
           } else {
-            element.manufacturer["manufacturer"] = element.manufacturer.name;
+            element.manufacturer["manufacturer"] =
+              element.manufacturer.displayName;
             element.manufacturer["formId"] = element.id;
             element.manufacturer["quantity"] = 0;
             let obj = {};

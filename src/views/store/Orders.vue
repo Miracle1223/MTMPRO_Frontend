@@ -101,7 +101,6 @@ export default {
       const vm = this;
       vm.setLoading(true);
       try {
-        let orders = [];
         const resp = await vm.$http.get(
           "/orders/store/" + parseInt(vm.storeId)
         );

@@ -9,7 +9,7 @@
       </v-card-text>
       <modal-buttons
         @cancel="close()"
-        @save="$emit('lock-confirm')"
+        @save="confirmLock"
         :saveText="'Lock Garment'"
       />
     </v-card>
@@ -33,8 +33,14 @@ export default {
   methods: {
     open() {
       this.isOpen = true;
+      this.$emit("toggleLock");
     },
     close() {
+      this.isOpen = false;
+      this.$emit("toggleLock");
+    },
+    confirmLock() {
+      this.$emit("lock-confirm");
       this.isOpen = false;
     }
   }

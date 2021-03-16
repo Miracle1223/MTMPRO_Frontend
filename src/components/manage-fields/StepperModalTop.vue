@@ -4,7 +4,7 @@
       <v-row class="py-2">
         <v-col class="col-md-5" v-if="manufacturer || garmentType"
           ><v-card-title class="headline word-wrap"
-            >{{ manufacturer ? manufacturer.name : null }}
+            >{{ manufacturer ? manufacturer.displayName : null }}
             {{ garmentType.name }}</v-card-title
           ></v-col
         >

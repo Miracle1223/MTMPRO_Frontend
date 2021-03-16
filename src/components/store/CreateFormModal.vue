@@ -13,7 +13,7 @@
             clearable
             @click:clear="resetManf()"
             :items="sortedArray"
-            item-text="name"
+            item-text="displayName"
             item-value="id"
             label="Type a manufacturer name"
             v-model="manufacturerId"
