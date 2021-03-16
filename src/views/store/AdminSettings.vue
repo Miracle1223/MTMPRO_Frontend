@@ -17,12 +17,6 @@
           </v-icon>
           Manufacturers
         </v-tab>
-        <!-- <v-tab>
-            <v-icon left>
-              mdi-access-point
-            </v-icon>
-            Option 3
-          </v-tab> -->
         <v-tabs-items :value="tab">
           <v-tab-item value="forms" class="mb-10">
             <Forms></Forms>
@@ -49,6 +43,11 @@ export default {
     return {
       loading: false
     };
+  },
+  mounted() {
+    setTimeout(() => {
+      this.$refs.tabs.callSlider();
+    }, 800);
   },
   computed: {
     tab: {

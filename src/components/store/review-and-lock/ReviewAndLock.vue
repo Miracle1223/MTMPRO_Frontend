@@ -29,6 +29,7 @@
           text
           v-if="garment.garmentStatus !== 'locked'"
           @click="$refs.lockPromptModal.open()"
+          :disabled="disableLock"
         >
           <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
         </v-btn>
@@ -321,7 +322,11 @@
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay> -->
       <!-- dialogue confirm lock -->
-      <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment()" />
+      <LockPromptModal
+        ref="lockPromptModal"
+        @toggleLock="toggleLock"
+        @lock-confirm="lockGarment()"
+      />
       <DownloadModal ref="downloadModal" />
     </v-card>
   </v-dialog>
@@ -386,7 +391,8 @@ export default {
       activeMeasurementImageIndex: [],
       // measurementRotate: [],
       // designRotate: [],
-      fabricRotate: null
+      fabricRotate: null,
+      disableLock: false
     };
   },
   computed: {
@@ -1163,6 +1169,7 @@ export default {
         garmentId: vm.garment.id,
         customerId: vm.ongoingCustomer.id
       };
+      vm.disableLock = false;
       vm.$refs.lockPromptModal.close();
       vm.$emit("done", payload);
     },
@@ -1237,6 +1244,9 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    toggleLock() {
+      this.disableLock = !this.disableLock;
     }
   }
 };
