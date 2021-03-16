@@ -7,6 +7,7 @@
           Select a manufacturer
         </v-stepper-step>
         <v-stepper-content step="1">
+          <!-- rahul displayName needs fix -->
           <v-autocomplete
             class="pb-5"
             prepend-inner-icon="mdi-magnify"
@@ -113,7 +114,7 @@
 <script lang="ts">
 import { mapActions, mapGetters } from "vuex";
 import Axios from "axios";
-import { isNotNullish, formInputRules } from "../../utils/utils";
+import { isNotNullish, formInputRules } from "../../../utils/utils";
 export default {
   props: {
     activator: String,

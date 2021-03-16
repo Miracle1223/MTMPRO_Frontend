@@ -31,8 +31,8 @@
 </template>
 
 <script>
-import Forms from "@/components/store/admin-settings/Forms";
-import Manufacturers from "@/components/global/manufacturers/ManufacturerList";
+import Forms from "@/components/store/admin-settings/ManageForms";
+import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 export default {
   name: "AdminSettings",
   components: {

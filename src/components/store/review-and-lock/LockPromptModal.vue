@@ -1,16 +1,16 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title>Lock Garment?</v-card-title>
+      <v-card-title>Finalize this garment?</v-card-title>
       <v-card-text class="pt-0">
         This will create a permanent record of the garment's measurements and
-        design details. Once locked, you will not be able to make additional
-        edits, or delete this garment.
+        design details. Once finalized, you will not be able to make additional
+        changes, or delete this garment.
       </v-card-text>
       <modal-buttons
         @cancel="close()"
         @save="confirmLock"
-        :saveText="'Lock Garment'"
+        :saveText="'Finalize'"
       />
     </v-card>
   </v-dialog>

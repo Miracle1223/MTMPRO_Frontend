@@ -36,7 +36,6 @@
       </v-card-title>
       <v-card-text class="pt-0">
         <v-data-table
-          class="action-icon"
           :headers="headers"
           :items="datafortable"
           :loading="false"
@@ -54,26 +53,8 @@
           </template>
 
           <template v-slot:item.garmentName="{ item }">
-            <span v-if="item.garmentType">
-              <!--
-							<v-avatar size="40" tile>
-								<img
-									v-if="item && item.garmentType && item.garmentType.imgUrl"
-									:src="item.garmentType.imgUrl"
-								/>
-							</v-avatar>
--->
-              {{ item.garmentType.name }}</span
-            >
+            <span v-if="item.garmentType"> {{ item.garmentType.name }}</span>
             <span v-else>
-              <!--
-							<v-avatar size="40" tile>
-								<v-img
-									v-if="item.compositeGarmentType.imgUrl"
-									:src="item.compositeGarmentType.imgUrl"
-								></v-img>
-							</v-avatar>
--->
               {{ item.compositeGarmentType.name }}
               <span class="grey--text"
                 >(<span
@@ -105,6 +86,17 @@
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
               Edit
             </v-btn>
+            <v-btn
+              small
+              depressed
+              v-if="item.garmentType"
+              @click="deleteForm"
+              class="mr-3 float-right"
+            >
+              <v-icon size="18" class="mr-2" color="error">mdi-close</v-icon>
+              <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+              Delete
+            </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
@@ -115,18 +107,21 @@
       ref="createModal"
       :existingforms="forms"
     ></create-form-modal>
+    <delete-form-modal ref="deleteFormModal"></delete-form-modal>
     <manage-template ref="mt" />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/CreateFormModal";
+import CreateFormModal from "@/components/store/admin-settings/CreateFormModal";
+import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
 import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
 export default {
   components: {
     CreateFormModal,
-    ManageTemplate
+    ManageTemplate,
+    DeleteFormModal
   },
   async created() {
     await this.fetchForms();
@@ -138,7 +133,7 @@ export default {
       compositeGarments: [],
       headers: [
         { text: "Garment Form", value: "garmentName" },
-        { text: "Manage", value: "action", sortable: false }
+        { text: "", value: "action", sortable: false }
       ],
       search: ""
     };
@@ -158,6 +153,9 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
+    deleteForm() {
+      this.$refs.deleteFormModal.open();
+    },
     addNewForm(item) {
       item.forEach(item => {
         this.forms.push(item);
