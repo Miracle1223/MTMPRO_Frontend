@@ -31,7 +31,7 @@
           @click="$refs.lockPromptModal.open()"
           :disabled="disableLock"
         >
-          <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
+          <v-icon class="mr-3">mdi-lock</v-icon>Finalize Garment
         </v-btn>
         <v-btn icon @click="close(), $emit('modalhide')">
           <v-icon>mdi-close</v-icon>
