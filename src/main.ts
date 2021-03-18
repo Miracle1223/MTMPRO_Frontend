@@ -28,12 +28,26 @@ Vue.use(Auth0Plugin, {
   domain: process.env.VUE_APP_DOMAIN,
   clientId: process.env.VUE_APP_CLIENT_ID,
   audience: process.env.VUE_APP_AUDIENCE,
-  onRedirectCallback: (appState: any) => {
-    router.push(
-      appState && appState.targetUrl
-        ? appState.targetUrl
-        : window.location.pathname
-    );
+  onRedirectCallback: (appState: any, $auth: any) => {
+    // if appState then coming from login
+    if (appState) {
+      // if trying to nav to support site route, nav to route
+      if (appState.targetUrl && appState.targetUrl.includes("support-site")) {
+        return router.push(appState.targetUrl);
+      }
+      // if authed & not going to support site, determine whether user
+      // should be routed to global dash or store customers
+      else if ($auth.isAuthenticated) {
+        if ($auth.isGlobalAdmin) {
+          return router.push({ name: "global-dashboard" });
+        } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
+          // next({ name: "store-dashboard" });
+          return router.push({ name: "customers" });
+        }
+      }
+    }
+    // if no appstate, do nothing
+    return router.push(window.location.pathname);
   }
 });
 

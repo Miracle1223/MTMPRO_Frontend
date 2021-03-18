@@ -67,6 +67,10 @@ export const useAuth0 = ({
           this.accessTokenClaims = jwtDecode(this.accessToken);
         } catch (e) {
           this.error = e;
+          this.isAuthenticated = false;
+          this.user = {};
+          this.accessToken = null;
+          this.accessTokenClaims = null;
         } finally {
           this.authLoading = false;
         }
@@ -106,7 +110,6 @@ export const useAuth0 = ({
         leeway: 500
         // max_age: 30 //seconds
       });
-
       try {
         // If the user is returning to the app after authentication..
         if (
@@ -115,20 +118,22 @@ export const useAuth0 = ({
         ) {
           // handle the redirect and retrieve tokens
           const { appState } = await this.auth0Client.handleRedirectCallback();
+          this.isAuthenticated = await this.auth0Client.isAuthenticated();
+          if (this.isAuthenticated) {
+            this.accessToken = await this.getTokenSilently();
+            this.accessTokenClaims = jwtDecode(this.accessToken);
+            this.user = await this.auth0Client.getUser();
+          }
 
           // Notify subscribers that the redirect callback has happened, passing the appState
           // (useful for retrieving any pre-authentication state)
-          onRedirectCallback(appState);
+          onRedirectCallback(appState, this);
         }
       } catch (e) {
         this.error = e;
+        this.isAuthenticated = false;
+        this.user = {};
       } finally {
-        this.isAuthenticated = await this.auth0Client.isAuthenticated();
-        this.user = await this.auth0Client.getUser();
-        if (this.isAuthenticated) {
-          this.accessToken = await this.getTokenSilently();
-          this.accessTokenClaims = jwtDecode(this.accessToken);
-        }
         this.authLoading = false;
       }
     },
