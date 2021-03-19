@@ -18,7 +18,7 @@
                 "sortOrder": 2
             },
             {
-                "inputType": "NUMERIC",
+                "inputType": "ALPHA_NUM",
                 "name": "Shoe Size",
                 "options": [],
                 "type": "MEASUREMENT",

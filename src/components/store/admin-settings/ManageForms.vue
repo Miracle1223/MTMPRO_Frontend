@@ -90,7 +90,7 @@
               small
               depressed
               v-if="item.garmentType"
-              @click="deleteForm"
+              @click="$refs.deleteFormModal.open()"
               id="delete-form"
               class="mr-3 float-right"
             >
@@ -112,6 +112,7 @@
     <delete-form-modal
       activator="#delete-form"
       ref="deleteFormModal"
+      @deleteForm="deleteForm"
     ></delete-form-modal>
 
     <manage-template ref="mt" />
@@ -160,7 +161,7 @@ export default {
   methods: {
     ...mapActions(["setLoading"]),
     deleteForm() {
-      this.$refs.deleteFormModal.open();
+      alert("Under Maintainence");
     },
     addNewForm(item) {
       item.forEach(item => {

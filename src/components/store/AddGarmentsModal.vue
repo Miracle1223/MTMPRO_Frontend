@@ -161,14 +161,16 @@ export default {
         let singleGarment = [];
         let compositeGarment = [];
         this.manufacturers.forEach(el => {
+          el["showName"] = "";
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach(ele => {
               if (ele.storeId === this.storeId) {
-                el["showName"] = ele.displayName;
+                el.showName = ele.displayName;
               }
             });
-          } else {
-            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
           }
         });
         resp.data.forEach(el => {
@@ -189,7 +191,8 @@ export default {
             obj["formId"] = element.id;
             singleGarment.push(obj);
           } else {
-            element.manufacturer["manufacturer"] = element.manufacturer.name;
+            element.manufacturer["manufacturer"] =
+              element.manufacturer.showName;
             element.manufacturer["formId"] = element.id;
             element.manufacturer["quantity"] = 0;
             let obj = {};

@@ -66,7 +66,8 @@ export default {
       this.isOpen = false;
     },
     removeItem() {
-      // console.log("Remove Form")
+      this.$emit("deleteForm");
+      this.close();
     }
   }
 };
