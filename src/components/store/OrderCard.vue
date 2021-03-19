@@ -55,7 +55,7 @@
         <v-card-subtitle class="pb-3" style="min-height:34px">
           <v-fade-transition leave-absolute
             ><span v-if="visible"
-              >{{ garment.form.manufacturer.displayName
+              >{{ garment.form.manufacturer.showName
               }}<span class="text-sep" v-if="garment.garmentNumber"
                 >·</span
               ></span

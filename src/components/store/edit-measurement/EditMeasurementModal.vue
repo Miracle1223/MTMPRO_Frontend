@@ -44,7 +44,7 @@
             >
               <!--Sticky Header-->
               <div class="stickyHeader pl-7">
-                {{ cf.name }} <span>{{ cf.manufacturer.displayName }}</span>
+                {{ cf.name }} <span>{{ cf.manufacturer.showName }}</span>
               </div>
               <v-list-item
                 class="px-7"

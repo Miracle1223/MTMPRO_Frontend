@@ -20,8 +20,8 @@
           class="action-icon"
           :headers="headers"
           :items="items"
-          item-key="name+manufacturer.displayName"
-          sort-by="manufacturer.displayName"
+          item-key="name+manufacturer.showName"
+          sort-by="manufacturer.showName"
           :loading="false"
           no-data-text="No Data"
           :items-per-page="-1"
@@ -90,7 +90,7 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.displayName" },
+        { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garments", value: "name" },
         { text: "Edit", value: "action", sortable: false }
       ],
@@ -135,6 +135,20 @@ export default {
             (obj["manufacturer"] = el.manufacturer),
             (obj["name"] = el.parentGarmentType.name),
             arr.push(obj);
+        });
+        arr.forEach(el => {
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
         });
         return arr;
       } else {

@@ -133,26 +133,49 @@
           </v-list-item-content>
         </v-list-item>
       </v-list>
-      <field-modal ref="fieldModal" @fieldUpdated="fieldUpdate"> </field-modal>
+      <field-modal
+        ref="fieldModal"
+        @fieldCreated="addField"
+        @fieldUpdated="fieldUpdate"
+      >
+      </field-modal>
+
+      <remove-prompt-modal
+        :isLoading="loadingRemove"
+        @remove="removeField()"
+        ref="removeModal"
+      />
     </v-card>
   </v-col>
 </template>
 
 <script>
 import FieldModal from "./FieldModal.vue";
+import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
 export default {
   components: {
     FieldModal,
-    draggable
+    draggable,
+    RemovePromptModal
   },
   props: {
     currentStep: Number,
     fields: {
       type: Array,
       default: () => []
+    },
+    newFieldObject: {
+      type: Object,
+      default: () => {}
     }
+  },
+  data() {
+    return {
+      loadingRemove: false,
+      fieldToBeRemoved: null
+    };
   },
   methods: {
     editField(field) {
@@ -168,8 +191,32 @@ export default {
         }
       });
     },
-    toggleSelected(field) {
-      this.$emit("fieldToggled", field);
+    addField(field) {
+      if (this.$auth.isGlobalAdmin) {
+        this.$set(field, "createdBy", "mtmproGlobalAdmin");
+      } else if (this.$auth.isStoreAdmin) {
+        this.$set(field, "createdBy", "mtmproStoreAdmin");
+      } else {
+        this.$set(field, "createdBy", "mtmproStoreUser");
+      }
+      this.fields.push(field);
+    },
+    removeField() {
+      // when clicked remove --removeModal
+      this.loadingRemove = true;
+      const field = this.fieldToBeRemoved;
+      this.$emit("deletefield", field);
+      this.fieldToBeRemoved = null;
+    },
+    resetRemovePrompt() {
+      // being called via parent ( ManageTemplate.vue )
+      this.loadingRemove = false;
+      this.$refs.removeModal.cancel();
+    },
+    createNewField() {
+      const field = { ...this.newFieldObject };
+      field.options = [...field.options];
+      this.$refs.fieldModal.open(field);
     }
   },
   filters: {

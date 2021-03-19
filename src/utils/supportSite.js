@@ -19,9 +19,9 @@ export async function openSupportSite(
 // import { getInstance } from "@/auth";
 
 export const supportSiteGuard = async (to, from, next) => {
-  console.log({ to, from, next });
+  // console.log({ to, from, next });
   const url = "https://support.mtmpro.com" + to.hash.slice(1, to.length);
-  console.log({ url });
+  // console.log({ url });
   openSupportSite(url, false);
   return;
   // return next()
