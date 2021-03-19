@@ -67,12 +67,12 @@
         </transition-group>
       </v-list>
 
-      <field-modal
+      <!-- <field-modal
         ref="fieldModal"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       >
-      </field-modal>
+      </field-modal> -->
       <remove-prompt-modal
         :isLoading="loadingRemove"
         @remove="removeField()"
@@ -83,12 +83,12 @@
 </template>
 
 <script>
-import FieldModal from "./FieldModal.vue";
+// import FieldModal from "./FieldModal.vue";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { inputTypeMap } from "@/utils/utils";
 export default {
   components: {
-    FieldModal,
+    // FieldModal,
     RemovePromptModal
   },
   props: {

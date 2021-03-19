@@ -249,6 +249,20 @@ export default {
       try {
         const resp = await vm.$http.get(`/garment/details/${vm.order.id}`);
         vm.garmentCards = resp.data;
+        vm.garmentCards.forEach(el => {
+          if (
+            el.form.manufacturer.displayName &&
+            el.form.manufacturer.displayName.length
+          ) {
+            el.form.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.form.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.form.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
         vm.setAvailableMM();
         vm.setGarForMeasurements();
       } catch (error) {

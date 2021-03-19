@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
+  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="500">
     <v-card>
       <!-- if unlocked garments are using this form -->
 
@@ -37,7 +37,6 @@
             large
             color="error"
             @click="removeItem"
-            :loading="isLoading"
             class="px-12"
           >
             DELETE
@@ -51,6 +50,9 @@
 <script>
 export default {
   components: {},
+  props: {
+    activator: String
+  },
   data() {
     return {
       isOpen: false
@@ -62,6 +64,9 @@ export default {
     },
     close() {
       this.isOpen = false;
+    },
+    removeItem() {
+      // console.log("Remove Form")
     }
   }
 };

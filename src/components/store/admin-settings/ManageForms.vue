@@ -52,7 +52,7 @@
             <td></td>
           </template>
 
-          <template v-slot:item.garmentName="{ item }">
+          <template v-slot:[`item.garmentName`]="{ item }">
             <span v-if="item.garmentType"> {{ item.garmentType.name }}</span>
             <span v-else>
               {{ item.compositeGarmentType.name }}
@@ -73,7 +73,7 @@
               ></span
             >
           </template>
-          <template v-slot:item.action="{ item }">
+          <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed
@@ -91,6 +91,7 @@
               depressed
               v-if="item.garmentType"
               @click="deleteForm"
+              id="delete-form"
               class="mr-3 float-right"
             >
               <v-icon size="18" class="mr-2" color="error">mdi-close</v-icon>
@@ -107,7 +108,12 @@
       ref="createModal"
       :existingforms="forms"
     ></create-form-modal>
-    <delete-form-modal ref="deleteFormModal"></delete-form-modal>
+
+    <delete-form-modal
+      activator="#delete-form"
+      ref="deleteFormModal"
+    ></delete-form-modal>
+
     <manage-template ref="mt" />
   </div>
 </template>

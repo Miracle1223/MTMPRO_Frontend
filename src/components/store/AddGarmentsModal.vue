@@ -121,7 +121,8 @@ export default {
       isLoading: false,
       quantity: [],
       items: [],
-      selectedItems: 0
+      selectedItems: 0,
+      manufacturers: null
     };
   },
   mounted() {
@@ -155,21 +156,40 @@ export default {
       try {
         // const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const respManu = await vm.$http.get("/manufacturers");
+        this.manufacturers = respManu.data;
         let singleGarment = [];
         let compositeGarment = [];
+        this.manufacturers.forEach(el => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+        });
+        resp.data.forEach(el => {
+          const manus = this.manufacturers.filter(
+            ele =>
+              ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
+          );
+          el.manufacturer = manus[0];
+        });
         resp.data.forEach(element => {
           if (element.garmentType) {
             let obj = {};
             obj["garmentType"] = element.garmentType
               ? element.garmentType.name
               : element.compositeGarmentType.name;
-            obj["manufacturer"] = element.manufacturer.displayName;
+            obj["manufacturer"] = element.manufacturer.showName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
             singleGarment.push(obj);
           } else {
-            element.manufacturer["manufacturer"] =
-              element.manufacturer.displayName;
+            element.manufacturer["manufacturer"] = element.manufacturer.name;
             element.manufacturer["formId"] = element.id;
             element.manufacturer["quantity"] = 0;
             let obj = {};

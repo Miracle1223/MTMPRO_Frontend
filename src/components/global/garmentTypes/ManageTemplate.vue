@@ -1,68 +1,83 @@
 <template>
-  <stepper-modal
-    ref="modal"
-    v-slot:modal-content="slotProps"
-    :steps="steps"
-    @save="save"
-  >
-    <v-overlay absolute="" :value="!isReady" color="background">
-      <v-progress-circular
-        indeterminate
-        color="accent"
-        size="65"
-        width="2"
-      ></v-progress-circular>
-    </v-overlay>
+  <v-dialog v-model="dialog" persistent max-width="1140" fullscreen>
+    <v-card class="background">
+      <!-- Toolbar -->
+      <v-toolbar dark color="secondary" sticky>
+        <v-toolbar-title v-if="manufacturer || garmentType">
+          {{ manufacturer ? manufacturer.name : null }}
+          {{ garmentType.name }}
+        </v-toolbar-title>
+        <v-spacer></v-spacer>
+        <v-toolbar-items class="mr-10 mobile-hide">
+          <div class="autosave d-flex align-center">
+            <v-icon size="24" class="mr-2">
+              mdi-cloud-sync
+            </v-icon>
+            <v-icon size="24">
+              mdi-cloud-check
+            </v-icon>
+            <span class="ml-3">
+              Saved
+            </span>
+          </div>
+        </v-toolbar-items>
+        <v-btn icon @click="close({ loading: true })">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </v-toolbar>
 
-    <!--step 0-->
+      <v-container>
+        <v-card-text>
+          <v-card outlined class="mt-4 pt-5">
+            <!-- <v-card-title class="headline">{{ manufacturer ? manufacturer.name : null }}
+            {{ garmentType.name }}</v-card-title> -->
+            <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
+              <v-tab href="#measurements">
+                Measurements
+                <v-icon size="30">mdi-human-male-height</v-icon>
+              </v-tab>
+              <v-tab href="#design">
+                Design Details
+                <v-icon size="30">mdi-palette-swatch</v-icon>
+              </v-tab>
 
-    <v-row v-if="slotProps.currentStep === 0 && isReady">
-      <!-- <manage-fields-card
-          :fields.sync="measurementFields"
-          :newFieldObject="newMsmntFieldObject"
-          @fieldToggled="toggleField"
-          @deletefield="dfMeasurement"
-          :showManage="true"
-          ref="mfcMeasurement"
-        ></manage-fields-card> -->
-
-      <selected-fields-card
-        :fields="activeMeasurementFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </v-row>
-
-    <!--step 1-->
-
-    <v-row v-if="slotProps.currentStep === 1 && isReady">
-      <!-- <manage-fields-card
-          :fields.sync="designOptionFields"
-          :newFieldObject="newDesignFieldObject"
-          @fieldToggled="toggleField"
-          @deletefield="dfDesign"
-          :showManage="true"
-          ref="mfcDesign"
-        ></manage-fields-card> -->
-
-      <selected-fields-card
-        :currentStep="slotProps.currentStep"
-        :fields="activeDesignOptionFields"
-        @fieldToggled="toggleField"
-      ></selected-fields-card>
-    </v-row>
-  </stepper-modal>
+              <v-tabs-items :value="tab">
+                <v-divider></v-divider>
+                <v-tab-item value="measurements">
+                  <v-row v-if="isReady">
+                    <selected-fields-card
+                      ref="mfcMeasurement"
+                      :newFieldObject="newMsmntFieldObject"
+                      @deletefield="dfMeasurement"
+                      :fields="measurementFields"
+                    ></selected-fields-card>
+                  </v-row>
+                </v-tab-item>
+                <v-tab-item value="design">
+                  <v-row v-if="isReady">
+                    <selected-fields-card
+                      ref="mfcDesign"
+                      @deletefield="dfDesign"
+                      :newFieldObject="newDesignFieldObject"
+                      :fields="designOptionFields"
+                    ></selected-fields-card>
+                  </v-row>
+                </v-tab-item>
+              </v-tabs-items>
+            </v-tabs>
+          </v-card>
+        </v-card-text>
+      </v-container>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script>
-import StepperModal from "@/components/manage-fields/StepperModal.vue";
-import ManageFieldsCard from "@/components/manage-fields/ManageFieldsCard.vue";
 import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
 export default {
   components: {
-    StepperModal,
-    // ManageFieldsCard,
     SelectedFieldsCard
   },
   data() {
@@ -81,9 +96,11 @@ export default {
       ],
       measurementFields: null,
       designOptionFields: null,
-      activeMeasurementFields: null,
-      activeDesignOptionFields: null,
-      isLoading: false
+      isLoading: false,
+      tab: null,
+      garmentType: null,
+      manufacturer: null,
+      dialog: false
     };
   },
   computed: {
@@ -98,9 +115,7 @@ export default {
         isNotNullish(this.garmentTypeTemplateId) &&
         this.newMsmntFieldObject &&
         this.measurementFields &&
-        this.designOptionFields &&
-        this.activeMeasurementFields &&
-        this.activeDesignOptionFields
+        this.designOptionFields
       );
     }
   },
@@ -115,11 +130,7 @@ export default {
       }
       const vm = this;
       vm.isLoading = true;
-      if (item) {
-        vm.$refs.modal.open(item);
-      } else {
-        vm.$refs.modal.open(gt);
-      }
+      vm.dialog = true;
       vm.garmentTypeId = gt.id;
       vm.garmentTypeTemplateId = gt.id;
 
@@ -180,13 +191,6 @@ export default {
         this.measurementFields = measurementFields;
         this.designOptionFields = designOptionFields;
 
-        this.activeMeasurementFields = this.measurementFields
-          .filter(f => f.isSelected)
-          .sort((a, b) => a.displayOrder - b.displayOrder);
-        this.activeDesignOptionFields = this.designOptionFields
-          .filter(f => f.isSelected)
-          .sort((a, b) => a.displayOrder - b.displayOrder);
-
         this.isLoading = false;
         // get selected fields, set fields and selected arrays as props to modals
       } catch (error) {
@@ -197,28 +201,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    toggleField(field) {
-      field.isSelected = !field.isSelected;
-      if (field.type === "MEASUREMENT") {
-        if (field.isSelected) {
-          this.activeMeasurementFields.unshift(field);
-        } else {
-          const index = this.activeMeasurementFields.findIndex(
-            f => f.id === field.id
-          );
-          this.activeMeasurementFields.splice(index, 1);
-        }
-      } else if (field.type === "DESIGN_OPTION") {
-        if (field.isSelected) {
-          this.activeDesignOptionFields.unshift(field);
-        } else {
-          const index = this.activeDesignOptionFields.findIndex(
-            f => f.id === field.id
-          );
-          this.activeDesignOptionFields.splice(index, 1);
-        }
-      }
-    },
     async save(param) {
       const vm = this;
       const options = {
@@ -227,13 +209,13 @@ export default {
         }
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
-      const msmntGttToFields = vm.activeMeasurementFields.map((f, i) => {
+      const msmntGttToFields = vm.measurementFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
         obj.displayOrder = i + 1;
         return obj;
       });
-      const designGttToFields = vm.activeDesignOptionFields.map((f, i) => {
+      const designGttToFields = vm.designOptionFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
         obj.displayOrder = i + 1;
@@ -308,6 +290,9 @@ export default {
         vm.$root.openSnackbar(obj);
         return false;
       }
+    },
+    close() {
+      this.dialog = false;
     }
   }
 };

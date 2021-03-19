@@ -38,18 +38,17 @@
         </v-toolbar>
       </template>
 
-      <template v-slot:item.name="{ item }">
+      <template v-slot:[`item.name`]="{ item }">
         <v-avatar size="36px">
           <img alt="Avatar" :src="item.imgUrl" />
         </v-avatar>
         <div class="ml-5 d-inline-block">{{ item.name }}</div>
       </template>
 
-      <template v-slot:item.displayName="{ item }">
-        <div>{{ item.displayName }}</div>
-      </template>
-
-      <template v-slot:item.action="{ item }" v-if="this.$auth.isGlobalAdmin">
+      <template
+        v-slot:[`item.action`]="{ item }"
+        v-if="this.$auth.isGlobalAdmin"
+      >
         <v-icon small class="mr-2" @click="editManu(item)">
           mdi-pencil
         </v-icon>
@@ -80,7 +79,6 @@ export default {
       manufacturers: null,
       headers: [
         { text: "Name", value: "name" },
-        { text: "Display-Name", value: "displayName" },
         { text: "", value: "action", align: "right" }
       ],
       search: "",
