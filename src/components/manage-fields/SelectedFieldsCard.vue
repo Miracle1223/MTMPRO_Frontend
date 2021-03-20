@@ -1,9 +1,9 @@
 <template>
-  <v-col col="12" class="col-sm-12 col-md-8" style="margin: 0 auto;">
+  <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto;">
     <!-- <v-card-title class="secondary white--text">
         My Form
       </v-card-title> -->
-    <v-sheet class="mt-12 mb-4">
+    <!-- <v-sheet class="mt-12 mb-4">
       <v-btn
         text
         color="primary"
@@ -13,9 +13,9 @@
       >
         <v-icon class="mr-3">mdi-plus</v-icon>Add New Field</v-btn
       >
-    </v-sheet>
-    <v-card outlined>
-      <v-list class="pb-4 pt-0">
+    </v-sheet> -->
+    <v-card outlined class="mb-12">
+      <v-list class="py-0">
         <!-- Top Design Bookened -->
         <template v-if="currentStep === 1 && fields.length !== 0">
           <v-list-item disabled>
