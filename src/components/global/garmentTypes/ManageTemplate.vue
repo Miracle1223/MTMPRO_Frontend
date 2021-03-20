@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" persistent max-width="1140" fullscreen>
+  <v-dialog v-model="dialog" persistent fullscreen>
     <v-card class="background">
       <!-- Toolbar -->
       <v-toolbar dark color="secondary" sticky>
@@ -31,6 +31,7 @@
           <v-card outlined class="mt-4 pt-5">
             <!-- <v-card-title class="headline">{{ manufacturer ? manufacturer.name : null }}
             {{ garmentType.name }}</v-card-title> -->
+
             <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
               <v-tab href="#measurements">
                 Measurements
@@ -43,8 +44,33 @@
 
               <v-tabs-items :value="tab">
                 <v-divider></v-divider>
-                <v-tab-item value="measurements">
-                  <v-row v-if="isReady">
+                <v-row style="position:absolute" class="w-100" no-gutters>
+                  <v-col
+                    col="12"
+                    class="col-sm-12 col-md-6"
+                    style="margin: 0 auto;"
+                  >
+                    <v-sheet class="mt-12">
+                      <v-btn
+                        text
+                        color="primary"
+                        style=""
+                        id="newFieldDialog"
+                        @click="createNewField"
+                      >
+                        <v-icon class="mr-3">mdi-plus</v-icon>Add New
+                        Field</v-btn
+                      >
+                    </v-sheet>
+                  </v-col>
+                </v-row>
+                <v-tab-item
+                  value="measurements"
+                  class="tab-item-element"
+                  style="margin-top:100px"
+                  transition="slide-x-reverse-transition"
+                >
+                  <v-row v-if="isReady" no-gutters>
                     <selected-fields-card
                       ref="mfcMeasurement"
                       :newFieldObject="newMsmntFieldObject"
@@ -53,8 +79,12 @@
                     ></selected-fields-card>
                   </v-row>
                 </v-tab-item>
-                <v-tab-item value="design">
-                  <v-row v-if="isReady">
+                <v-tab-item
+                  value="design"
+                  style="margin-top:100px"
+                  transition="slide-x-reverse-transition"
+                >
+                  <v-row v-if="isReady" no-gutters>
                     <selected-fields-card
                       ref="mfcDesign"
                       @deletefield="dfDesign"
@@ -299,11 +329,13 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.scroll-fade-enter-active {
-  transition: all 2s ease;
+.slide-y-transition-enter-active {
   animation-delay: 2s;
 }
-.scroll-fade-leave-active {
-  transition: all 2s ease;
-}
+// .slide-y-transition-leave-active {
+//   transition: all 0s ease;
+// }
+// .slide-y-reverse-transition-enter, .slide-y-reverse-transition-leave-to {
+// transition: all 2s ease;
+// }
 </style>

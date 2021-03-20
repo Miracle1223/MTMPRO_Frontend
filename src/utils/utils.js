@@ -41,12 +41,12 @@ const isSelectedSSPDF = function(v) {
 };
 
 const inputTypeMap = {
-  NUMERIC: "Numeric",
-  ALPHA_NUM: "Alphanumeric",
-  TEXT: "Long Text",
+  NUMERIC: "Number",
+  ALPHA_NUM: "Text",
+  TEXT: "Text Area",
   SINGLE_SELECT: "Single Select",
   MULTI_SELECT: "Multi Select",
-  BOOLEAN: "Boolean",
+  BOOLEAN: "Checkbox",
   IMAGE: "Image"
 };
 
