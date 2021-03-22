@@ -37,6 +37,7 @@ export default {
   },
   methods: {
     open(param) {
+      this.displayName = param.showName;
       this.manufacturer = param;
       this.isOpen = true;
     },
@@ -50,11 +51,12 @@ export default {
           storeId: this.storeId,
           manuId: this.manufacturer.id
         };
-        const resp = await this.$http.put("/manufacturers", payload);
+        await this.$http.put("/manufacturers", payload);
         const obj = {
           message: `Display-name added for ${this.manufacturer.name}`,
           color: "success"
         };
+        this.$emit("updateData");
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {

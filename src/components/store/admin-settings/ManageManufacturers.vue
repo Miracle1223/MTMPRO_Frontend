@@ -36,6 +36,7 @@
     </v-card-text>
     <ManufModal
       activator="#manage-manufacturer-displayName"
+      @updateData="updateData"
       ref="manageManfModal"
     ></ManufModal>
   </v-card>
@@ -61,29 +62,8 @@ export default {
       editingManu: null
     };
   },
-  async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get("/manufacturers");
-      this.manufacturers = resp.data;
-      this.manufacturers.forEach(el => {
-        if (el.displayName && el.displayName.length) {
-          el.displayName.forEach(ele => {
-            if (ele.storeId === this.storeId) {
-              el["showName"] = ele.displayName;
-            }
-          });
-        } else {
-          el["showName"] = el.name;
-        }
-      });
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+  created() {
+    this.getManufacturers();
   },
   methods: {
     ManageManf(data) {
@@ -96,6 +76,36 @@ export default {
       this.editedIndex = this.manufacturers.indexOf(manu);
       const editingManu = Object.assign({}, manu);
       this.$refs.modal.open(editingManu);
+    },
+    updateData() {
+      this.manufacturers = [];
+      this.getManufacturers();
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers?storeId=${this.storeId}`
+        );
+        this.manufacturers = resp.data;
+        this.manufacturers.forEach(el => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
   },
   computed: {

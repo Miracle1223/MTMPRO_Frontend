@@ -513,42 +513,6 @@ export default {
         vm.linearLoading--;
       }
     },
-    //     removeDuplicateData(data){
-    //     if (data.length === 2) {
-    //       let final = []
-    //      final = final.concat(data[0].childFields)
-    //       for (let val of data[1].childFields){
-    //        let exist = final.filter((el) => {
-    //       return el.name === data.name
-    //     })
-    //       if (!exist.length) {
-    //           final.push(data)
-    //         }
-    //        }
-    //        return final
-    //     } else {
-    //             let final = []
-    //      final = final.concat(data[0].childFields)
-    //       for (let val of data[1].childFields){
-    //        let exist = final.filter((el) => {
-    //       return el.name === data.name
-    //     })
-    //       if (!exist.length) {
-    //           final.push(data)
-    //         }
-    //        }
-
-    //        for (let val of data[2].childFields){
-    //         let exist = final.filter((el) => {
-    //        return el.name === data.name
-    //         })
-    //         if (!exist.length) {
-    //           final.push(data)
-    //           }
-    //        }
-    //        return final
-    //     }
-    // },
     async handleDone(status) {
       const { loading } = status;
       const vm = this;

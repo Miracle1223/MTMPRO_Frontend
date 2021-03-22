@@ -10,10 +10,10 @@
         <v-spacer></v-spacer>
         <v-toolbar-items class="mr-10 mobile-hide">
           <div class="autosave d-flex align-center">
-            <v-icon size="24" class="mr-2">
+            <v-icon size="24" class="mr-2" v-if="savingData">
               mdi-cloud-sync
             </v-icon>
-            <v-icon size="24">
+            <v-icon size="24" v-else>
               mdi-cloud-check
             </v-icon>
             <span class="ml-3">
@@ -21,7 +21,7 @@
             </span>
           </div>
         </v-toolbar-items>
-        <v-btn icon @click="close({ loading: true })">
+        <v-btn icon @click="save">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-toolbar>
@@ -73,6 +73,7 @@
                   <v-row v-if="isReady" no-gutters>
                     <selected-fields-card
                       ref="mfcMeasurement"
+                      :currentStep="currentTab"
                       :newFieldObject="newMsmntFieldObject"
                       @deletefield="dfMeasurement"
                       :fields="measurementFields"
@@ -88,6 +89,7 @@
                     <selected-fields-card
                       ref="mfcDesign"
                       @deletefield="dfDesign"
+                      :currentStep="currentTab"
                       :newFieldObject="newDesignFieldObject"
                       :fields="designOptionFields"
                     ></selected-fields-card>
@@ -116,21 +118,14 @@ export default {
       garmentTypeTemplateId: null,
       newMsmntFieldObject: null,
       newDesignFieldObject: null,
-      steps: [
-        {
-          name: "Measurements"
-        },
-        {
-          name: "Garment Details"
-        }
-      ],
       measurementFields: null,
       designOptionFields: null,
       isLoading: false,
       tab: null,
       garmentType: null,
       manufacturer: null,
-      dialog: false
+      dialog: false,
+      savingData: false
     };
   },
   computed: {
@@ -147,6 +142,13 @@ export default {
         this.measurementFields &&
         this.designOptionFields
       );
+    },
+    currentTab() {
+      if (this.tab === "measurements") {
+        return 0;
+      } else {
+        return 1;
+      }
     }
   },
   methods: {
@@ -231,8 +233,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async save(param) {
+    async save() {
       const vm = this;
+      vm.savingData = true;
       const options = {
         headers: {
           "Content-Type": "application/json"
@@ -270,12 +273,7 @@ export default {
           message: "Form saved",
           color: "success"
         };
-        if (param === 1) {
-          vm.$root.openSnackbar(obj);
-        } else {
-          vm.$root.openSnackbar(obj);
-          vm.$refs.modal.close();
-        }
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
@@ -283,6 +281,8 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.savingData = false;
+      vm.dialog = false;
     },
     async dfMeasurement(field) {
       const res = await this.deleteFormField(field.id);
@@ -321,8 +321,12 @@ export default {
         return false;
       }
     },
-    close() {
-      this.dialog = false;
+    createNewField() {
+      if (this.tab === "measurements") {
+        this.$refs.mfcMeasurement.createNewField();
+      } else {
+        this.$refs.mfcDesign.createNewField();
+      }
     }
   }
 };
