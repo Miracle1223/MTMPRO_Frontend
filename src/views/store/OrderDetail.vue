@@ -266,6 +266,7 @@ export default {
         vm.setAvailableMM();
         vm.setGarForMeasurements();
       } catch (error) {
+        alert(error);
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
