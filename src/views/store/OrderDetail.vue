@@ -260,13 +260,12 @@ export default {
               }
             });
           } else {
-            el.form.manufacturer["showName"] = el.manufacturer.name;
+            el.form.manufacturer["showName"] = el.form.manufacturer.name;
           }
         });
         vm.setAvailableMM();
         vm.setGarForMeasurements();
       } catch (error) {
-        alert(error);
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
