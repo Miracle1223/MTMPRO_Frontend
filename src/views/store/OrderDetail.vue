@@ -186,7 +186,12 @@ export default {
       hardreload: true,
       linearLoading: 0,
       hideManf: true,
-      loadCards: false
+      loadCards: false,
+      lockedData: {
+        garmentTypeName: "",
+        manufacturerDisplayName: "",
+        manufacturerName: ""
+      }
     };
   },
   computed: {
@@ -261,6 +266,15 @@ export default {
             });
           } else {
             el.form.manufacturer["showName"] = el.form.manufacturer.name;
+          }
+          if (!el.form.manufacturer.showName) {
+            el.form.manufacturer["showName"] = el.form.manufacturer.name;
+          }
+          if (el.garmentStatus === "locked") {
+            el["lockedData"] = this.lockedData;
+            el.lockedData.garmentTypeName = el.garmentTypeName;
+            el.lockedData.manufacturerDisplayName = el.manufacturerDisplayName;
+            el.lockedData.manufacturerName = el.manufacturerName;
           }
         });
         vm.setAvailableMM();

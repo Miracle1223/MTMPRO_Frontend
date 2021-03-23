@@ -11,12 +11,28 @@
       <!-- TOOLBAR -->
       <v-toolbar dark color="secondary" class="mb-4">
         <v-toolbar-title>
-          {{ garment.form.manufacturer.name }}
-          <span v-if="garment.form.garmentType">
+          {{
+            garment.form.manufacturer.name
+              ? garment.form.manufacturer.name
+              : garment.lockedData.manufacturerName
+          }}
+          <span
+            v-if="
+              garment.garmentStatus !== 'locked' && garment.form.garmentType
+            "
+          >
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-if="garment.form.compositeGarmentType">
+          <span
+            v-else-if="
+              garment.garmentStatus !== 'locked' &&
+                garment.form.compositeGarmentType
+            "
+          >
             {{ garment.form.compositeGarmentType.name }}
+          </span>
+          <span v-else>
+            {{ garment.lockedData.garmentTypeName }}
           </span>
           {{ garment.form.garmentNumber }}
         </v-toolbar-title>
@@ -1163,12 +1179,42 @@ export default {
           );
         }
       }
-      // data = data.filter(el => el.value);
+      if (vm.garment.form.garmentType) {
+        let obj = { name: "", value: "", fieldId: "" };
+        (obj.name = "garmentTypeName"),
+          (obj.value = vm.garment.form.garmentType.name);
+        obj.fieldId = 0;
+        data.push(obj);
+      } else {
+        let obj = { name: "", value: "", fieldId: "" };
+        (obj.name = "garmentTypeName"),
+          (obj.value = vm.garment.form.compositeGarmentType.name);
+        obj.fieldId = 0;
+        data.push(obj);
+      }
+      if (vm.garment.form.manufacturer.name) {
+        let obj = { name: "", value: "", fieldId: "" };
+        (obj.name = "manufacturerName"),
+          (obj.value = vm.garment.form.manufacturer.name);
+        obj.fieldId = 0;
+        data.push(obj);
+      }
       const payload = {
         data,
         garmentId: vm.garment.id,
         customerId: vm.ongoingCustomer.id
       };
+      if (
+        vm.garment.form.manufacturer.showName &&
+        vm.garment.form.manufacturer.showName !==
+          vm.garment.form.manufacturer.name
+      ) {
+        let obj = { name: "", value: "", fieldId: "" };
+        (obj.name = "manufacturerDisplayName"),
+          (obj.value = vm.garment.form.manufacturer.showName);
+        obj.fieldId = 0;
+        data.push(obj);
+      }
       vm.disableLock = false;
       vm.$refs.lockPromptModal.close();
       vm.$emit("done", payload);

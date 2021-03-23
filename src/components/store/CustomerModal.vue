@@ -14,7 +14,7 @@
       </v-card-title>
       <v-card-text class="scrollable px-8">
         <v-form ref="form" v-model="valid">
-          <v-row class="pt-6">
+          <v-row class="py-6">
             <!--Name-->
             <v-col class="py-0" cols="12" sm="6" md="6">
               <v-text-field
@@ -64,7 +64,6 @@
             <v-col class="py-0 col-12 col-md-6">
               <v-menu
                 clearable
-                autocomplete="new-password"
                 ref="dobmenu"
                 v-model="dobmenu"
                 :close-on-content-click="false"
@@ -76,7 +75,6 @@
                 <template v-slot:activator="{ on }">
                   <v-text-field
                     data-private
-                    autocomplete="new-password"
                     v-model="form.dob"
                     label="Date of Birth"
                     prepend-icon="mdi-calendar-star"
@@ -253,7 +251,7 @@
             </v-col>
           </v-row>
 
-          <small class="pt-2">*indicates required field</small>
+          <small class="py-2">*indicates required field</small>
         </v-form>
       </v-card-text>
 
@@ -365,6 +363,11 @@ export default {
     },
     dobmenu(val) {
       val && setTimeout(() => (this.$refs.picker.activePicker = "YEAR"));
+    },
+    "form.dob"(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      }
     }
   },
   methods: {
