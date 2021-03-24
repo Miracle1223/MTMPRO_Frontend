@@ -12,8 +12,8 @@
       <v-toolbar dark color="secondary" class="mb-4">
         <v-toolbar-title>
           {{
-            garment.form.manufacturer.name
-              ? garment.form.manufacturer.name
+            garment.form.manufacturer.showName
+              ? garment.form.manufacturer.showName
               : garment.lockedData.manufacturerName
           }}
           <span
@@ -72,7 +72,7 @@
               </v-card-title>
               <v-card-subtitle
                 class="mt-n2 text-h5 grey--text font-weight-regular"
-                >{{ garment.form.manufacturer.name }}
+                >{{ garment.form.manufacturer.showName }}
               </v-card-subtitle>
             </v-col>
 
@@ -1194,8 +1194,8 @@ export default {
       }
       if (vm.garment.form.manufacturer.name) {
         let obj = { name: "", value: "", fieldId: "" };
-        (obj.name = "manufacturerName"),
-          (obj.value = vm.garment.form.manufacturer.name);
+        obj.name = "manufacturerName";
+        obj.value = vm.garment.form.manufacturer.showName;
         obj.fieldId = 0;
         data.push(obj);
       }
@@ -1265,11 +1265,15 @@ export default {
       let garment = null;
       if (this.garment.form.garmentType) {
         garment = this.garment.form.garmentType.name;
-      } else {
+      } else if (this.garment.form.compositeGarmentType) {
         garment = this.garment.form.compositeGarmentType.name;
+      } else {
+        garment = garment.lockedData.garmentTypeName;
       }
       const garmentNumber = this.garment.garmentNumber;
-      const manufacturer = this.garment.form.manufacturer.name;
+      const manufacturer = this.garment.form
+        ? this.garment.form.manufacturer.showName
+        : garment.lockedData.manufacturerName;
       let date = new Date().toISOString().substr(0, 10);
       const mmddyyyy = this.formatDate(date);
       // this.pdfloader = false;

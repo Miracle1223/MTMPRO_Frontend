@@ -90,7 +90,7 @@
               small
               depressed
               v-if="item.garmentType"
-              @click="$refs.deleteFormModal.open()"
+              @click="$refs.deleteFormModal.open(item)"
               id="delete-form"
               class="mr-3 float-right"
             >
@@ -137,7 +137,6 @@ export default {
     return {
       forms: [],
       formsfortable: [],
-      compositeGarments: [],
       headers: [
         { text: "Garment Form", value: "garmentName" },
         { text: "", value: "action", sortable: false }
@@ -160,8 +159,44 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
-    deleteForm() {
-      alert("Under Maintainence");
+    async deleteForm(param) {
+      let formId = 0;
+      let TwoPieceId = 0;
+      let ThreePieceID = 0;
+      this.formsfortable.forEach(el => {
+        if (
+          (param.id === el.id &&
+            param.manufacturer.id === el.manufacturer.id) ||
+          (el.compositeGarmentType &&
+            param.manufacturer.id === el.manufacturer.id)
+        ) {
+          if (el.compositeGarmentType) {
+            const parentLength = el.compositeGarmentType.garmentTypeData.length;
+            el.compositeGarmentType.garmentTypeData.forEach(ele => {
+              if (ele.id === param.id) {
+                if (parentLength === 2) {
+                  TwoPieceId = el.id;
+                } else {
+                  ThreePieceID = el.id;
+                }
+              }
+            });
+          } else {
+            formId = el.id;
+          }
+        }
+      });
+      try {
+        const resp = await this.$http.delete(
+          `/forms/delete/${formId}/${TwoPieceId}/${ThreePieceID}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     addNewForm(item) {
       item.forEach(item => {
@@ -192,16 +227,13 @@ export default {
         const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
         vm.forms = resp.data.filter(el => el.garmentType);
         vm.formsfortable = resp.data;
-        vm.compositeGarments = resp.data.filter(el => !el.garmentType);
         vm.setLoading(false);
-        return true;
       } catch (error) {
         const obj = {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
-        return false;
       }
     }
   }

@@ -36,7 +36,7 @@
           :items-per-page="-1"
           hide-default-footer
         >
-          <template v-slot:item.action="{ item }">
+          <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed
@@ -164,6 +164,9 @@ export default {
               }
             });
           } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
             el.manufacturer["showName"] = el.manufacturer.name;
           }
         });

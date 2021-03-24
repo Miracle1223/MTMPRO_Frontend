@@ -26,7 +26,6 @@
 </template>
 
 <script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
   props: {
     activator: String,

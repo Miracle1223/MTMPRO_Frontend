@@ -11,6 +11,7 @@
       @click="$emit('save')"
       :loading="loading"
       class="px-12"
+      :disabled="disableBtn"
     >
       {{ saveText }}
     </v-btn>
@@ -31,6 +32,10 @@ export default {
     btnColor: {
       default: "primary",
       type: String
+    },
+    disableBtn: {
+      default: false,
+      type: Boolean
     }
   }
 };

@@ -47,6 +47,7 @@
           @save="continueAddOrder"
           saveText="Continue"
           :goodLoading="isLoading"
+          :disableBtn="disableBtn"
         />
       </template>
 
@@ -100,17 +101,29 @@ export default {
     return {
       isOpen: false,
       isLoading: true,
-      allowSpaces: []
+      allowSpaces: [],
+      disableBtn: false
     };
+  },
+  watch: {
+    allowSpaces(val) {
+      if (val && val.length) {
+        this.disableBtn = false;
+      } else {
+        this.disableBtn = true;
+      }
+    }
   },
   methods: {
     open() {
       this.isOpen = true;
+      this.disableBtn = true;
       //      this.setPreselect();
     },
     cancel() {
       this.isOpen = false;
       this.allowSpaces = [];
+      this.disableBtn = false;
     },
     async continueAddOrder() {
       const vm = this;

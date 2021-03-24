@@ -55,18 +55,21 @@ export default {
   },
   data() {
     return {
-      isOpen: false
+      isOpen: false,
+      dataForDelete: null
     };
   },
   methods: {
-    open() {
+    open(param) {
+      this.dataForDelete = param;
       this.isOpen = true;
     },
     close() {
+      this.dataForDelete = null;
       this.isOpen = false;
     },
     removeItem() {
-      this.$emit("deleteForm");
+      this.$emit("deleteForm", this.dataForDelete);
       this.close();
     }
   }
