@@ -40,8 +40,15 @@ html {
 .v-card__title.headline {
 	letter-spacing: $card-title-letter-spacing !important;
 }
+.v-card__title.title {
+font-size: 1.3rem !important;
+font-weight: 400;
+line-height: 2rem;
+letter-spacing: normal !important;
+font-family: "Lato", sans-serif !important;
+}
 .v-toolbar__title {
-	font-size: 1.15rem;
+	font-size: 1.32rem;
 	letter-spacing: $card-title-letter-spacing;
 }
 
@@ -51,7 +58,7 @@ html {
 .v-tabs {
  &:not(.v-tabs--vertical) .v-tabs-slider-wrapper {height: 3px !important}
 
- &.v-tabs--vertical .v-tabs-slider-wrapper {width: 4px !important}
+ &.v-tabs--vertical .v-tabs-slider-wrapper {width: 5px !important}
 }
 .v-tab {
 	letter-spacing: 0.015rem;
@@ -237,4 +244,30 @@ background-color: #eff5ff;
 	.v-data-table .v-data-table__mobile-row:nth-child(1) {
 		margin-top: 10px;
 	}
+}
+//TRANSITIONS
+//fade slide
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  position: absolute;
+  width: 100%;
+  transition: all .8s ease;
+}
+.fade-slide-enter-active {
+  transition-delay: .3s;
+}
+.fade-slide-enter {
+  opacity: 0;
+  margin-top: 20px;
+}
+.fade-slide-enter-to {
+  opacity: 1;
+  margin-top: 0;
+}
+// .fade-slide-leave {
+//   opacity: 1;
+// }
+.fade-slide-leave-to {
+  opacity: 0;
+  margin-top: 20px;
 }

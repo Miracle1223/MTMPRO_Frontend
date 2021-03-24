@@ -1,21 +1,30 @@
 <template>
   <div>
-    <v-divider></v-divider>
     <v-card flat>
-      <v-card-text class="text-right">
-        <v-btn
-          color="primary"
-          large
-          depressed
-          @click="$refs.addOrderMeasurements.open()"
-          id="add-measurements-button"
-          class="btn-xs-100"
-        >
-          <v-icon size="22" dark class="mr-3">mdi-human-male-height</v-icon>Add
-          Measurements
-        </v-btn>
-      </v-card-text>
-      <v-card-text class="pt-0">
+      <v-card-title class="title">
+        <v-row class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
+            Measurements
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-6 col-md-6"
+            style="min-width: fit-content;"
+          >
+            <v-btn
+              color="primary"
+              depressed
+              large
+              @click="$refs.addOrderMeasurements.open()"
+              id="add-measurements-button"
+              class="btn-xs-100 elevation-3"
+            >
+              <v-icon size="22" dark class="mr-2">mdi-plus</v-icon>Add
+              Measurements
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
+      <v-card-text>
         <v-data-table
           class="action-icon"
           :headers="headers"
@@ -28,8 +37,16 @@
           hide-default-footer
         >
           <template v-slot:item.action="{ item }">
-            <v-btn class="float-right" icon @click="openEMModal([item])">
-              <v-icon>mdi-pencil</v-icon>
+            <v-btn
+              small
+              depressed
+              @click="openEMModal([item])"
+              class="float-right"
+            >
+              <v-icon size="20" class="mr-3" color="grey darken-3"
+                >mdi-pencil</v-icon
+              >
+              Edit
             </v-btn>
           </template>
         </v-data-table>
@@ -92,7 +109,7 @@ export default {
       headers: [
         { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garments", value: "name" },
-        { text: "Edit", value: "action", sortable: false }
+        { value: "action", sortable: false }
       ],
       childFields: [],
       loadingEMModal: false,

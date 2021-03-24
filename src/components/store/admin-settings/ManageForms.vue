@@ -2,7 +2,7 @@
   <div>
     <v-card flat>
       <v-card-title>
-        <v-row no-gutters class="align-center">
+        <v-row no-gutters>
           <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
             Manage Forms
           </v-col>

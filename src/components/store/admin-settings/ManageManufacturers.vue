@@ -25,12 +25,6 @@
             <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             Manage
           </v-btn>
-          <v-icon small class="mr-2" @click="ManageManf(item)">
-            mdi-pencil
-          </v-icon>
-          <!-- <v-icon small >
-            mdi-delete
-          </v-icon> -->
         </template>
       </v-data-table>
     </v-card-text>

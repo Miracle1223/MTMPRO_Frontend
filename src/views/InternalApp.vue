@@ -243,7 +243,7 @@
         </v-app-bar>
 
         <!--Content-->
-        <v-main class="background mt-3 pb-5">
+        <v-main class="background pb-5">
           <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
