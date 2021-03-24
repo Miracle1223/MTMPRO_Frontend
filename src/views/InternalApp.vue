@@ -374,7 +374,7 @@ export default Vue.extend({
         icon: "mdi-account-multiple"
       },
       {
-        title: "Orders",
+        title: "Recent Orders",
         path: "/orders",
         icon: "mdi-folder-multiple"
       }

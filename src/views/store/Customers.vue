@@ -41,9 +41,10 @@
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="10"
-          sort-by="id"
+          sort-by="lastOrder"
           :loading="false"
           no-data-text="No Data"
+          :custom-sort="customSort"
         >
           <!-- :search="search" -->
           <template v-slot:item.userName="{ item }">
@@ -66,11 +67,13 @@
           </template>
           <template v-slot:item.action="{ item }">
             <v-btn
-              icon
+              small
+              depressed
               :to="'/customers/' + item.id + '?tab=details'"
               class="float-right"
             >
-              <v-icon size="28">mdi-account</v-icon>
+              <v-icon size="18" left>mdi-account</v-icon>
+              View
             </v-btn>
           </template>
         </v-data-table>
@@ -121,10 +124,11 @@ export default {
       customers: [],
       search: "",
       headers: [
-        { text: "Name", value: "userName" },
-        { text: "Email", value: "userEmail" },
-        { text: "Primary Number", value: "userPhone" },
-        { text: "View", value: "action", sortable: false }
+        { text: "Name", value: "userName", sortable: true },
+        { text: "Last Order", value: "lastOrder", sortable: true },
+        { text: "Email", value: "userEmail", sortable: false },
+        { text: "Primary Number", value: "userPhone", sortable: false },
+        { value: "action", sortable: false }
       ]
     };
   },
@@ -157,11 +161,35 @@ export default {
     addNewCustomer(cust) {
       this.customers.push(cust);
       this.$router.push("/customers/" + cust.id + "?tab=details");
-    }
+    },
     // updateCustomer(cust) {
     //   const i = this.customers.indexOf(c => (c.id = cust.id));
     //   this.customers[i] = cust;
     // }
+    customSort: function(items, index, isDesc) {
+      items.sort((a, b) => {
+        if (index[0] == "date") {
+          if (!isDesc[0]) {
+            return new Date(b[index]) - new Date(a[index]);
+          } else {
+            return new Date(a[index]) - new Date(b[index]);
+          }
+        } else {
+          if (typeof a[index] !== "undefined") {
+            if (!isDesc[0]) {
+              return a[index]
+                .toLowerCase()
+                .localeCompare(b[index].toLowerCase());
+            } else {
+              return b[index]
+                .toLowerCase()
+                .localeCompare(a[index].toLowerCase());
+            }
+          }
+        }
+      });
+      return items;
+    }
   },
   filters
 };

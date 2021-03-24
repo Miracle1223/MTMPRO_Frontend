@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title>Manufacturers</v-card-title>
+    <v-card-title class="title">Manufacturers</v-card-title>
     <v-card-text class="pt-0">
       <v-data-table
         :headers="headers"
