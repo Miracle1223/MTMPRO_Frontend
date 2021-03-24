@@ -6,6 +6,7 @@
     app
     temporary
     stateless
+    right
   >
     <!-- <v-dialog v-model="isOpen" persistent max-width="500" scrollable> -->
     <v-card>
