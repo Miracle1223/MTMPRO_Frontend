@@ -25,80 +25,104 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-toolbar>
-
-      <v-container>
-        <v-card-text>
-          <v-card outlined class="mt-4 pt-5">
-            <!-- <v-card-title class="headline">{{ manufacturer ? manufacturer.name : null }}
+      <v-container class="with-help-bar">
+        <v-row no-gutters>
+          <v-col class="text-right">
+            <v-btn
+              plain
+              :ripple="false"
+              @click="
+                openSupportSite('https://support.mtmpro.com/customer-profile/')
+              "
+            >
+              <v-icon left size="18">
+                mdi-help-circle-outline
+              </v-icon>
+              Quick Tips
+            </v-btn>
+            <v-btn
+              plain
+              :ripple="false"
+              @click="
+                openSupportSite('https://support.mtmpro.com/customer-profile/')
+              "
+            >
+              <v-icon left size="18">
+                mdi-play-circle-outline
+              </v-icon>
+              Watch Demo
+            </v-btn>
+          </v-col>
+        </v-row>
+        <v-card outlined class="pt-5">
+          <!-- <v-card-title class="headline">{{ manufacturer ? manufacturer.name : null }}
             {{ garmentType.name }}</v-card-title> -->
 
-            <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
-              <v-tab href="#measurements">
-                Measurements
-                <v-icon size="30">mdi-human-male-height</v-icon>
-              </v-tab>
-              <v-tab href="#design">
-                Design Details
-                <v-icon size="30">mdi-palette-swatch</v-icon>
-              </v-tab>
+          <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
+            <v-tab href="#measurements">
+              Measurements
+              <v-icon size="30">mdi-human-male-height</v-icon>
+            </v-tab>
+            <v-tab href="#design">
+              Design Details
+              <v-icon size="30">mdi-palette-swatch</v-icon>
+            </v-tab>
 
-              <v-tabs-items :value="tab">
-                <v-divider></v-divider>
-                <v-row style="position:absolute" class="w-100" no-gutters>
-                  <v-col
-                    col="12"
-                    class="col-sm-12 col-md-6"
-                    style="margin: 0 auto;"
-                  >
-                    <v-sheet class="mt-12">
-                      <v-btn
-                        text
-                        color="primary"
-                        style=""
-                        id="newFieldDialog"
-                        @click="createNewField"
-                      >
-                        <v-icon class="mr-3">mdi-plus</v-icon>Add New
-                        Field</v-btn
-                      >
-                    </v-sheet>
-                  </v-col>
+            <v-tabs-items :value="tab">
+              <v-divider></v-divider>
+              <v-row style="position:absolute" class="w-100" no-gutters>
+                <v-col
+                  col="12"
+                  class="col-sm-12 col-md-6"
+                  style="margin: 0 auto;"
+                >
+                  <v-sheet class="mt-12">
+                    <v-btn
+                      text
+                      color="primary"
+                      style=""
+                      id="newFieldDialog"
+                      @click="createNewField"
+                    >
+                      <v-icon class="mr-3">mdi-plus</v-icon>Add New Field</v-btn
+                    >
+                  </v-sheet>
+                </v-col>
+              </v-row>
+              <v-tab-item
+                value="measurements"
+                class="tab-item-element"
+                style="margin-top:100px"
+                transition="slide-x-reverse-transition"
+              >
+                <v-row v-if="isReady" no-gutters>
+                  <selected-fields-card
+                    ref="mfcMeasurement"
+                    :currentStep="currentTab"
+                    :newFieldObject="newMsmntFieldObject"
+                    @deletefield="dfMeasurement"
+                    :fields="measurementFields"
+                  ></selected-fields-card>
                 </v-row>
-                <v-tab-item
-                  value="measurements"
-                  class="tab-item-element"
-                  style="margin-top:100px"
-                  transition="slide-x-reverse-transition"
-                >
-                  <v-row v-if="isReady" no-gutters>
-                    <selected-fields-card
-                      ref="mfcMeasurement"
-                      :currentStep="currentTab"
-                      :newFieldObject="newMsmntFieldObject"
-                      @deletefield="dfMeasurement"
-                      :fields="measurementFields"
-                    ></selected-fields-card>
-                  </v-row>
-                </v-tab-item>
-                <v-tab-item
-                  value="design"
-                  style="margin-top:100px"
-                  transition="slide-x-reverse-transition"
-                >
-                  <v-row v-if="isReady" no-gutters>
-                    <selected-fields-card
-                      ref="mfcDesign"
-                      @deletefield="dfDesign"
-                      :currentStep="currentTab"
-                      :newFieldObject="newDesignFieldObject"
-                      :fields="designOptionFields"
-                    ></selected-fields-card>
-                  </v-row>
-                </v-tab-item>
-              </v-tabs-items>
-            </v-tabs>
-          </v-card>
-        </v-card-text>
+              </v-tab-item>
+              <v-tab-item
+                value="design"
+                style="margin-top:100px"
+                transition="slide-x-reverse-transition"
+              >
+                <v-row v-if="isReady" no-gutters>
+                  <selected-fields-card
+                    ref="mfcDesign"
+                    @deletefield="dfDesign"
+                    :currentStep="currentTab"
+                    :newFieldObject="newDesignFieldObject"
+                    :fields="designOptionFields"
+                  ></selected-fields-card>
+                </v-row>
+              </v-tab-item>
+            </v-tabs-items>
+          </v-tabs>
+        </v-card>
       </v-container>
     </v-card>
   </v-dialog>

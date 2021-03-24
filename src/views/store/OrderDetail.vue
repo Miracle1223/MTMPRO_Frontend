@@ -1,18 +1,51 @@
 <template>
-  <v-container>
+  <v-container class="with-help-bar">
+    <v-row no-gutters>
+      <v-col>
+        <router-link
+          :to="'../customers/' + customer.id + '?tab=orders'"
+          class="router-btn"
+        >
+          <v-btn plain :ripple="false">
+            <v-icon left size="18">
+              mdi-arrow-left
+            </v-icon>
+            Back to {{ customer | name }}
+          </v-btn>
+        </router-link> </v-col
+      ><v-spacer></v-spacer
+      ><v-col class="text-right">
+        <!-- <v-btn
+          plain
+          :ripple="false"
+          @click=""
+        >
+          <v-icon left size="18">
+            mdi-help-circle-outline
+          </v-icon>
+          Quick Tips
+        </v-btn> -->
+        <v-btn
+          plain
+          :ripple="false"
+          @click="
+            openSupportSite('https://support.mtmpro.com/customer-profile/')
+          "
+        >
+          <v-icon left size="18">
+            mdi-play-circle-outline
+          </v-icon>
+          Watch Demo
+        </v-btn>
+      </v-col>
+    </v-row>
     <v-card outlined flat class="mb-6 py-1">
       <v-card-text>
-        <v-row>
+        <v-row no-gutters>
           <v-col class="col-12 col-sm-6 col-md-4">
-            <v-card-title class="pa-0 headline">Order</v-card-title>
-            <div class="mb-10" v-if="customer && customer.id">
-              <!--Customer Back Button-->
-              <router-link
-                :to="'../customers/' + customer.id + '?tab=orders'"
-                >{{ customer | name }}</router-link
-              >
-            </div>
-
+            <v-card-title class="px-0 pt-0 pb-8 mt-n1 headline"
+              >Order</v-card-title
+            >
             <v-avatar
               size="54"
               class="mr-4 mt-n6 elevation-3"
@@ -24,7 +57,7 @@
               />
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
-            <div class="d-inline-block">
+            <div class="d-inline-block subtitle-1">
               {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
               <br />
               <span v-if="order && order.createdDate">
@@ -58,8 +91,7 @@
               <v-btn
                 dark
                 large
-                depressed
-                class="primary align-self-end above responsive-button button-spacer"
+                class="primary align-self-end above responsive-button button-spacer elevation-3"
                 @click="$refs.addGarmentModal.open()"
               >
                 <v-icon dark class="mr-3">mdi-plus-circle</v-icon>
@@ -113,7 +145,20 @@
       </div>
       <v-row v-else>
         <v-col sm="6" md="4" v-if="!loadCards">
-          <div class="empty-card"></div>
+          <div
+            class="empty-card d-flex align-center justify-center"
+            @click="$refs.addGarmentModal.open()"
+          >
+            `
+            <div class="d-block text-center">
+              <v-icon size="45" color="#bbb" class="empty-hanger"
+                >mdi-plus-circle</v-icon
+              >
+              <v-card-title class="title"
+                ><span style="color: #bbb;">Add Garments</span></v-card-title
+              >
+            </div>
+          </div>
         </v-col>
         <v-col class="d-flex justify-center" v-else>
           <v-progress-circular
@@ -979,6 +1024,15 @@ export default {
   height: 300px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: hsla(0, 0%, 0%, 0.2);
+  }
+
+  &:hover i {
+    transform: scale(1.1);
+  }
 }
 .button-spacer {
   margin-right: 12px;
