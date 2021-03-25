@@ -1,8 +1,8 @@
 <template>
-  <v-container>
-    <v-row no-gutters class="mt-2">
+  <v-container class="with-help-bar">
+    <v-row no-gutters>
       <v-col>
-        <router-link :to="'/customers'" class="button-link">
+        <router-link :to="'/customers'" class="router-btn">
           <v-btn plain :ripple="false">
             <v-icon left size="18">
               mdi-arrow-left
@@ -22,15 +22,9 @@
           <v-icon left size="18">
             mdi-help-circle-outline
           </v-icon>
-          Quick Tour
+          Quick Tips
         </v-btn>
-        <v-btn
-          plain
-          :ripple="false"
-          @click="
-            openSupportSite('https://support.mtmpro.com/customer-profile/')
-          "
-        >
+        <v-btn plain :ripple="false" @click="startTour()">
           <v-icon left size="18">
             mdi-play-circle-outline
           </v-icon>
@@ -75,10 +69,12 @@
               </v-btn>-->
         </v-row>
       </v-card-title>
-      <!-- <v-row class="pb-7"><v-col><v-divider class="elevation-3"></v-divider></v-col></v-row> -->
+      <v-row class="pb-5"
+        ><v-col><v-divider class="top-sep"></v-divider></v-col
+      ></v-row>
       <!-- Tabs -->
       <v-tabs ref="tabs" v-model="tab" vertical>
-        <v-tab class="tab-format" href="#details">
+        <v-tab class="tab-format" href="#details" data-v-step="1">
           <v-icon left class="pr-1" size="25">mdi-account</v-icon>
           Customer Details
         </v-tab>
@@ -112,7 +108,7 @@
                   >
                     <v-btn
                       color="primary"
-                      outlined
+                      text
                       @click="$refs.customerModal.open(customer)"
                       class="btn-xs-100"
                     >
@@ -331,6 +327,7 @@
         </v-tabs-items>
       </v-tabs>
     </v-card>
+    <v-tour name="myTour" :steps="steps"></v-tour>
   </v-container>
 </template>
 
@@ -342,6 +339,7 @@ import CustomerMeasurementsListTable from "@/components/store/CustomerMeasuremen
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
+
 export default {
   name: "CustomerDetails",
   components: {
@@ -526,12 +524,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.button-link {
-  text-decoration: none;
+.top-sep {
+  border-color: rgba(0, 0, 0, 0.06);
 }
 .v-tabs::v-deep {
   .v-tabs-bar__content {
-    margin-top: 20px;
+    margin-top: 18px;
   }
   .v-tab {
     height: auto;
@@ -590,7 +588,7 @@ export default {
 }
 .hover-row:hover {
   background: {
-    color: #f8f8f8;
+    color: $hover-row-background-color;
   }
 }
 .hover-row i {

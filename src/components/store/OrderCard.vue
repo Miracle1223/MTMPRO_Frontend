@@ -1,7 +1,7 @@
 <template>
   <v-hover>
     <template v-slot="{ hover }" v-if="garment && order">
-      <v-card class="mx-auto transition-swing mb-2" :elevation="hover ? 10 : 2">
+      <v-card class="mx-auto transition-swing mb-2" :elevation="hover ? 6 : 2">
         <v-img
           height="95px"
           :src="Image"
@@ -85,7 +85,10 @@
         </v-card-subtitle>
 
         <v-divider></v-divider>
-        <v-card-text class="py-3">
+        <v-card-text
+          class="card-row py-3"
+          @click="openEditDesignModal(garment)"
+        >
           <v-row>
             <v-col col="6" class="grey--text text--darken-3">Details</v-col>
             <v-col col="6" class="d-flex justify-space-between">
@@ -110,7 +113,7 @@
                 small
                 pill
                 class="grey--text"
-                >Locked
+                >Finalized
               </v-chip>
               <!-- details available -->
               <v-chip key="3" v-else small pill id="status-available"
@@ -131,19 +134,31 @@
               >
               text
               </v-chip> -->
-
-              <v-btn
-                icon
+              <!-- <v-btn
+              small
+              depressed
+              v-if="garment.garmentStatus !== 'locked'"
+              @click="openEditDesignModal(garment)"
+              class="float-right"
+            >
+              <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
+              Edit
+            </v-btn> -->
+              <v-icon
                 v-if="garment.garmentStatus !== 'locked'"
                 @click="openEditDesignModal(garment)"
-                class="edit-pencil"
-                ><v-icon>mdi-pencil</v-icon></v-btn
+                size="23"
+                class="mr-n1 pencil-hover"
+                >mdi-pencil</v-icon
               >
             </v-col>
           </v-row>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-text class="py-3">
+        <v-card-text
+          class="card-row py-3"
+          @click="openEMModal(garment, 'master-set')"
+        >
           <v-row>
             <v-col col="6" class="grey--text text--darken-3"
               >Measurements</v-col
@@ -166,7 +181,7 @@
                 small
                 pill
                 class="grey--text"
-                >Locked
+                >Finalized
               </v-chip>
               <!-- measurements modified -->
               <v-chip
@@ -183,18 +198,18 @@
               </v-chip>
               <!-- </transition> -->
 
-              <v-btn
-                v-if="garment.garmentStatus !== 'locked'"
-                icon
-                class="edit-pencil"
-                @click="openEMModal(garment, 'master-set')"
-              >
-                <!-- v-if="
+              <!-- v-if="
                   isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
                   garment.garmentStatus !== 'locked'
                 " -->
-                <v-icon>mdi-pencil</v-icon>
-              </v-btn>
+              <v-icon
+                v-if="garment.garmentStatus !== 'locked'"
+                icon
+                class="pencil-hover mr-n1"
+                size="23"
+                >mdi-pencil</v-icon
+              >
+
               <!-- @click="$refs.editMeasurements.open()" -->
             </v-col>
           </v-row>
@@ -202,20 +217,22 @@
         <v-divider></v-divider>
 
         <!--lock button-->
-        <v-card-text v-if="isReadyForLock" class="pa-3">
+        <!-- <v-card-text v-if="isReadyForLock" class="pa-3"> -->
+        <v-card-text class="pa-3">
           <v-btn
-            large
+            :disabled="garment.garmentStatus !== 'locked' && !isReadyForLock"
             :depressed="garment.garmentStatus !== 'locked'"
             :outlined="garment.garmentStatus == 'locked'"
             color="primary"
             @click.prevent="openReviewLock(garment)"
             class="w-100 py-6"
+            :loading="loading"
           >
             <span v-if="garment.garmentStatus !== 'locked'">
-              Review and Lock
+              Review and Finalize
             </span>
             <span v-else class="primary--text">
-              View Garment
+              View Finalized Garment
             </span>
           </v-btn>
         </v-card-text>
@@ -1267,6 +1284,22 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.card-row {
+  cursor: pointer;
+  .pencil-hover {
+    opacity: 1;
+  }
+  &:hover {
+    background-color: $hover-row-background-color;
+    .pencil-hover {
+      opacity: 1;
+    }
+  }
+  .v-chip {
+    cursor: inherit;
+  }
+}
+
 #status-none {
   background-color: #a15454;
   color: white;
@@ -1309,7 +1342,7 @@ export default {
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 3px;
-  opacity: 0.65;
+  opacity: 0.75;
   transition: all 0.2s ease;
 }
 .default-image::v-deep .v-image__image {

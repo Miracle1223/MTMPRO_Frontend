@@ -1,6 +1,32 @@
 <template>
-  <v-container>
-    <v-card outlined flat>
+  <v-container class="with-help-bar">
+    <v-row no-gutters class="mt-2">
+      <v-col class="text-right">
+        <!-- <v-btn
+          plain
+          :ripple="false"
+          @click=""
+        >
+          <v-icon left size="18">
+            mdi-help-circle-outline
+          </v-icon>
+          Quick Tips
+        </v-btn> -->
+        <v-btn
+          plain
+          :ripple="false"
+          @click="
+            openSupportSite('https://support.mtmpro.com/customer-profile/')
+          "
+        >
+          <v-icon left size="18">
+            mdi-play-circle-outline
+          </v-icon>
+          Watch Demo
+        </v-btn>
+      </v-col>
+    </v-row>
+    <v-card outlined flat style="min-height: calc(100vh - 180px)">
       <v-card-title class="headline">
         Settings
       </v-card-title>

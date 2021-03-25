@@ -7,6 +7,15 @@ html {
 .scrollable {
 	overflow-y: auto;
   }
+.container {
+	&.with-help-bar {
+		padding-top: 20px;
+	}
+	&:not(.with-help-bar) {
+		padding-top: 48px;
+	}
+}
+
 //container overwrites vuetify.css 25684
 @media (min-width: 1904px) {
 	.container {
@@ -54,6 +63,11 @@ font-family: "Lato", sans-serif !important;
 
 // ELEMENTS
 
+
+//router button to preserve vuetify formatting
+.router-btn {
+	text-decoration: none;
+  }
 // Tabs
 .v-tabs {
  &:not(.v-tabs--vertical) .v-tabs-slider-wrapper {height: 3px !important}
@@ -114,9 +128,15 @@ width: auto;
 //   }
 
 // TABLES
+//table link
+.v-data-table a:not(.v-btn) {
+	text-decoration: none;
+	&:hover {text-decoration: underline;}
+}
+
 // table row hover color
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
-    background: #f9f9f9;
+    background: $hover-row-background-color;
 }
 
 //Table font size
