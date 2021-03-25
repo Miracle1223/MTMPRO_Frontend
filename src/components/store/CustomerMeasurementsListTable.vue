@@ -136,6 +136,24 @@ export default {
             });
           }
         });
+        output.forEach(el => {
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+              ``;
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
         return output;
       } else {
         return [];

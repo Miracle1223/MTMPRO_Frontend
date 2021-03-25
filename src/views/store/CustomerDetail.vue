@@ -374,7 +374,7 @@ export default {
   computed: {
     tab: {
       set(tab) {
-        if (tab === "orders") {
+        if (tab === "orders" && Object.keys(this.customerOrder).length === 0) {
           this.getCustomerOrder();
         } else if (tab === "measurements") {
           this.getCustomerOrder();
@@ -486,19 +486,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    // async getGarmentType() {
-    //   const vm = this;
-    //   const resp = await this.fetchGarmentType();
-    //   if (resp.status >= 200 && resp.status < 400) {
-    //     // vm.garmentTypes = resp.data;
-    //   } else {
-    //     const obj = {
-    //       message: `${resp.response.status}: ${resp.response.statusText}`,
-    //       color: "error"
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    // },
     async setCMLT() {
       try {
         const resp = await this.$http.get(

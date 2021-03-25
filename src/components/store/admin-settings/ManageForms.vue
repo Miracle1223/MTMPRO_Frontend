@@ -160,9 +160,14 @@ export default {
   methods: {
     ...mapActions(["setLoading"]),
     async deleteForm(param) {
-      let formId = 0;
-      let TwoPieceId = 0;
-      let ThreePieceID = 0;
+      const payload = {
+        formId: "",
+        twoPieceId: [],
+        threePieceId: []
+      };
+      // let formId = '';
+      // let twoPieceId = [];
+      // let threePieceId = [];
       this.formsfortable.forEach(el => {
         if (
           (param.id === el.id &&
@@ -173,30 +178,34 @@ export default {
           if (el.compositeGarmentType) {
             const parentLength = el.compositeGarmentType.garmentTypeData.length;
             el.compositeGarmentType.garmentTypeData.forEach(ele => {
-              if (ele.id === param.id) {
+              if (ele.id === param.garmentType.id) {
                 if (parentLength === 2) {
-                  TwoPieceId = el.id;
+                  // twoPieceId.push(el.id)
+                  payload.twoPieceId.push(el.id);
                 } else {
-                  ThreePieceID = el.id;
+                  // threePieceId.push(el.id)
+                  payload.threePieceId.push(el.id);
                 }
               }
             });
           } else {
-            formId = el.id;
+            // formId = el.id;
+            payload.formId = el.id;
           }
         }
       });
-      try {
-        const resp = await this.$http.delete(
-          `/forms/delete/${formId}/${TwoPieceId}/${ThreePieceID}`
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        this.$root.openSnackbar(obj);
-      }
+      console.log(payload);
+      // try {
+      //   const resp = await this.$http.delete(
+      //     `/forms/delete/${formId}/${twoPieceId}/${threePieceId}`
+      //   );
+      // } catch (error) {
+      //   const obj = {
+      //     message: `${error.response.status}: ${error.response.statusText}`,
+      //     color: "error"
+      //   };
+      //   this.$root.openSnackbar(obj);
+      // }
     },
     addNewForm(item) {
       item.forEach(item => {

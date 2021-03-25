@@ -53,7 +53,7 @@
             <td></td>
           </template>
 
-          <template v-slot:item.garmentName="{ item }">
+          <template v-slot:[`item.garmentName`]="{ item }">
             <span v-if="item.garmentType">
               <!--
 							<v-avatar size="40" tile>
@@ -92,7 +92,7 @@
               ></span
             >
           </template>
-          <template v-slot:item.action="{ item }">
+          <template v-slot:[`item.action`]="{ item }">
             <v-btn
               icon
               @click.stop="manageDefaultTemplate(item.garmentType, item)"

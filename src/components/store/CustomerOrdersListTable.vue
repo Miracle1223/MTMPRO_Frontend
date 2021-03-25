@@ -37,7 +37,7 @@
           no-data-text="No Data"
           hide-default-footer
         >
-          <template v-slot:item.action="{ item }">
+          <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed

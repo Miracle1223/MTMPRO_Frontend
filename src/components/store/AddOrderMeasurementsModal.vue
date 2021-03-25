@@ -16,7 +16,7 @@
           displayed.</v-card-text
         >
         <v-card-text class="scrollable pa-0">
-          <v-list-item-group v-model="allowSpaces" multiple>
+          <!-- <v-list-item-group v-model="allowSpaces" multiple>
             <v-list-item
               v-for="(item, index) in itemsForMeasurements"
               :key="index"
@@ -40,7 +40,29 @@
                 </v-list-item-action>
               </template>
             </v-list-item>
-          </v-list-item-group>
+          </v-list-item-group> -->
+          <v-data-table
+            class="action-icon"
+            :headers="headers"
+            :items="itemsForMeasurements"
+            item-key="name+manufacturer.showName"
+            sort-by="manufacturer.showName"
+            :loading="false"
+            no-data-text="No Data"
+            :items-per-page="-1"
+            hide-default-footer
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <v-simple-checkbox
+                v-model="item.action"
+                color="primary"
+                @click="selectItem(item)"
+                value
+                hide-details
+                :ripple="false"
+              ></v-simple-checkbox>
+            </template>
+          </v-data-table>
         </v-card-text>
         <ModalButtons
           @cancel="cancel"
@@ -102,7 +124,12 @@ export default {
       isOpen: false,
       isLoading: true,
       allowSpaces: [],
-      disableBtn: false
+      disableBtn: false,
+      headers: [
+        { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Garments", value: "name" },
+        { text: "Add", value: "action", sortable: false }
+      ]
     };
   },
   watch: {
@@ -118,6 +145,11 @@ export default {
     open() {
       this.isOpen = true;
       this.disableBtn = true;
+      this.itemsForMeasurements.forEach(el => {
+        if (el.action) {
+          el.action = false;
+        }
+      });
       //      this.setPreselect();
     },
     cancel() {
@@ -130,6 +162,17 @@ export default {
       const items = vm.allowSpaces;
       vm.$emit("continue", items);
       vm.cancel();
+    },
+    selectItem(val) {
+      if (val.action) {
+        this.allowSpaces.push(val);
+      } else {
+        this.allowSpaces = this.allowSpaces.filter(
+          el =>
+            el.id !== val.id ||
+            (el.id === val.id && el.manufacturer.id !== val.manufacturer.id)
+        );
+      }
     },
     setPreselect() {
       if (
