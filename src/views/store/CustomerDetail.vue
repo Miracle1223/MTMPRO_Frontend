@@ -327,7 +327,7 @@
         </v-tabs-items>
       </v-tabs>
     </v-card>
-    <v-tour name="myTour" :steps="steps"></v-tour>
+    <!-- <v-tour name="myTour" :steps="steps"></v-tour> -->
   </v-container>
 </template>
 
@@ -361,7 +361,8 @@ export default {
         "Are you sure you want to delete this customer? This cannot be undone.",
       loadingCOLT: false,
       cmlt: [],
-      customerOrder: {}
+      customerOrder: {},
+      steps: 2
     };
   },
   mounted() {
