@@ -12,6 +12,12 @@
         </router-link> </v-col
       ><v-spacer></v-spacer
       ><v-col class="text-right">
+        <v-btn plain :ripple="false" @click="startTour()">
+          <v-icon left size="18">
+            mdi-map-marker-outline
+          </v-icon>
+          Quick Tour
+        </v-btn>
         <v-btn
           plain
           :ripple="false"
@@ -19,12 +25,6 @@
             openSupportSite('https://support.mtmpro.com/customer-profile/')
           "
         >
-          <v-icon left size="18">
-            mdi-help-circle-outline
-          </v-icon>
-          Quick Tips
-        </v-btn>
-        <v-btn plain :ripple="false" @click="startTour()">
           <v-icon left size="18">
             mdi-play-circle-outline
           </v-icon>
@@ -74,11 +74,11 @@
       ></v-row>
       <!-- Tabs -->
       <v-tabs ref="tabs" v-model="tab" vertical>
-        <v-tab class="tab-format" href="#details" data-v-step="1">
+        <v-tab class="tab-format" href="#details" data-tour-step="1">
           <v-icon left class="pr-1" size="25">mdi-account</v-icon>
           Customer Details
         </v-tab>
-        <v-tab class=" tab-format" href="#orders">
+        <v-tab class=" tab-format" href="#orders" data-tour-step="3">
           <v-icon left class="pr-2" size="23">mdi-folder</v-icon>
           Orders
           <div class="order-count d-flex justify-center align-center">
@@ -87,13 +87,17 @@
             }}</span>
           </div>
         </v-tab>
-        <v-tab class="px-9 tab-format" href="#measurements">
+        <v-tab class="px-9 tab-format" href="#measurements" data-tour-step="6">
           <v-icon left class="pr-1" size="25">mdi-human-male-height</v-icon>
           Measurements
         </v-tab>
 
         <v-tabs-items :value="tab">
-          <v-tab-item value="details" transition="fade-slide">
+          <v-tab-item
+            value="details"
+            transition="fade-up"
+            reverse-transition="fade-up"
+          >
             <v-card flat>
               <v-card-title class="title">
                 <v-row class="align-center">
@@ -111,6 +115,7 @@
                       text
                       @click="$refs.customerModal.open(customer)"
                       class="btn-xs-100"
+                      data-tour-step="2"
                     >
                       <v-icon dark class="mr-2" size="18">mdi-pencil</v-icon
                       >Edit Customer
@@ -301,7 +306,7 @@
           </v-tab-item>
 
           <!--Orders-->
-          <v-tab-item value="orders" transition="fade-slide">
+          <v-tab-item value="orders" transition="fade-up">
             <CustomerOrdersListTable
               :customer="customerOrder"
               :loadingCOLT="loadingCOLT"
@@ -316,7 +321,7 @@
             />
           </v-tab-item>
           <!--Measurements-->
-          <v-tab-item value="measurements" transition="fade-slide">
+          <v-tab-item value="measurements" transition="fade-up">
             <CustomerMeasurementsListTable
               @updateOngoingCustomer="getCustomer()"
               :garmentTypes="garmentTypes"
@@ -327,7 +332,7 @@
         </v-tabs-items>
       </v-tabs>
     </v-card>
-    <!-- <v-tour name="myTour" :steps="steps"></v-tour> -->
+    <v-tour name="customerTour" :steps="steps"></v-tour>
   </v-container>
 </template>
 
@@ -339,6 +344,10 @@ import CustomerMeasurementsListTable from "@/components/store/CustomerMeasuremen
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
+import Vue from "vue";
+import VueTour from "vue-tour";
+import "@/scss/tour.scss";
+Vue.use(VueTour);
 
 export default {
   name: "CustomerDetails",
@@ -362,7 +371,72 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
-      steps: 2
+      steps: [
+        {
+          target: '[data-tour-step="1"]',
+          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click the <b>Customer Details</b> tab, then click Next.`
+        },
+        {
+          target: '[data-tour-step="1"]',
+          header: {
+            title: "Customer Details Tab"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="2"]',
+          header: {
+            title: "Edit Customer Button"
+          },
+          content: `This action allows you to edit information about the customer. The information you enter is displayed in the the 'Customer Details' section below.`
+        },
+        {
+          target: '[data-tour-step="3"]',
+
+          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click the <b>Orders</b> tab, then click Next to continue`
+        },
+        {
+          target: '[data-tour-step="3"]',
+          // You can even use HTML!
+          header: {
+            title: "Orders Tab"
+          },
+          content: `This is where you can add, open, and edit this customer's orders.`
+        },
+        {
+          target: '[data-tour-step="4"]',
+          header: {
+            title: "Add Order"
+          },
+          content: `This important action will create a new order for the customer. From here, you can design garments, take measurements, and print your finalized orders.`
+        },
+        {
+          target: '[data-tour-step="5"]',
+          content: `All of the orders will be organized here, where they can be viewed or edited.`
+        },
+        {
+          target: '[data-tour-step="6"]',
+          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click the <b>Measurements</b> tab, then click Next.`
+        },
+        {
+          target: '[data-tour-step="6"]',
+          header: {
+            title: "Measurements Tab"
+          },
+          content: `This is where you can view and edit the customer's measurements.`
+        },
+        {
+          target: '[data-tour-step="7"]',
+          header: {
+            title: "Add Measurements"
+          },
+          content: `This button will allows you to select from all available garments to add measurements for this customer. Note that measurements can also be added on the Orders screen for your convenience.`
+        },
+        {
+          target: '[data-tour-step="8"]',
+          content: `The customer's measurements will be organized here, where they can be edited at any time.</br></br>Once you add measurements for a specific garment, whenever you add a that garment to a new order, the existing measurements will automatically be applied.`
+        }
+      ]
     };
   },
   mounted() {
@@ -415,6 +489,9 @@ export default {
 
   methods: {
     openSupportSite,
+    startTour() {
+      this.$tours["customerTour"].start();
+    },
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer

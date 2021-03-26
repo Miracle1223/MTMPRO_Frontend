@@ -11,7 +11,8 @@
         <v-card-title class="secondary white--text"
           >Add Measurements</v-card-title
         >
-        <v-card-text class="notice" style="border-bottom: 1px solid #ddd;"
+        <v-divider></v-divider>
+        <v-card-text class="notice pb-5"
           >Select measurements in the sequence you would like them to be
           displayed.</v-card-text
         >

@@ -9,7 +9,7 @@
     right
   >
     <!-- <v-dialog v-model="isOpen" persistent max-width="500" scrollable> -->
-    <v-card>
+    <v-card class="scrollable" style="height: calc(100vh - 76px );">
       <v-card-title class="headline">
         {{ editing ? "Edit" : "Add" }} Customer
       </v-card-title>
@@ -255,26 +255,40 @@
           <small class="py-2">*indicates required field</small>
         </v-form>
       </v-card-text>
-
-      <v-sheet
-        style="position:fixed; bottom:0; overflow: initial"
-        class="w-100"
-      >
-        <modal-buttons
-          @cancel="editing ? (isOpen = false) : resetForm()"
-          @save="saveCustomer"
-          :saveText="editing ? 'Save' : 'Add Customer'"
-          :loading="saving"
-        />
-      </v-sheet>
     </v-card>
+    <v-sheet
+      style="position:fixed; bottom:0;"
+      class="w-100 elevation-5 py-2 px-5"
+    >
+      <v-card-actions>
+        <v-btn
+          large
+          depressed
+          color="primary"
+          @click="saveCustomer"
+          :loading="loading"
+          class="px-12"
+          :disabled="disableBtn"
+        >
+          Save
+        </v-btn>
+        <v-btn
+          text
+          large
+          @click="editing ? (isOpen = false) : resetForm()"
+          class="px-12"
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
+    </v-sheet>
     <!-- </v-dialog> -->
   </v-navigation-drawer>
 </template>
 
 <script>
 import { mapGetters } from "vuex";
-import ModalButtons from "@/components/utility/ModalButtons.vue";
+// import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, filters } from "../../utils/utils";
 import {
   TiptapVuetify,
@@ -321,7 +335,7 @@ const defaultForm = Object.freeze({
 });
 export default {
   components: {
-    ModalButtons,
+    // ModalButtons,
     TiptapVuetify
   },
   data: () => ({
