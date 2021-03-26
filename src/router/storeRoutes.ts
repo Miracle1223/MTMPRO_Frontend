@@ -5,6 +5,7 @@ import Orders from "../views/store/Orders.vue";
 import OrderDetail from "../views/store/OrderDetail.vue";
 // import Forms from "../views/store/Forms.vue";
 import AdminSettings from "../views/store/AdminSettings.vue";
+import FormBuilder from "../components/global/garmentTypes/ManageTemplate.vue";
 import { storeAdminGuard } from "../auth/storeAdminGuard.js";
 import { authGuard } from "../auth/authGuard";
 import { nullStoreGuard } from "../auth/nullStoreGuard";
@@ -51,6 +52,12 @@ export const storeRoutes = [
     path: "/admin-settings",
     name: "admin-settings",
     component: AdminSettings,
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+  },
+  {
+    path: "/form-builder",
+    name: "form-builder",
+    component: FormBuilder,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   }
 ];
