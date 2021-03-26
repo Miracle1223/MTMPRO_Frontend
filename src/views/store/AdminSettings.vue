@@ -44,13 +44,19 @@
           Manufacturers
         </v-tab>
         <v-tabs-items :value="tab">
-          <v-tab-item value="forms" class="mb-10" transition="fade-slide">
+          <v-tab-item
+            value="forms"
+            class="mb-10"
+            transition="fade-up"
+            reverse-transition="fade-up"
+          >
             <Forms></Forms>
           </v-tab-item>
           <v-tab-item
             value="manufacturers"
             class="mb-10"
-            transition="fade-slide"
+            transition="fade-up"
+            reverse-transition="fade-up"
           >
             <Manufacturers></Manufacturers>
           </v-tab-item>

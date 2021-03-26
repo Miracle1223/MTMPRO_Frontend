@@ -31,11 +31,15 @@
         >
           <template v-slot:item.action="{ item }">
             <v-btn
+              small
+              depressed
               @click="navToOrderDetail(item.id, item.customer)"
-              icon
               class="float-right"
             >
-              <v-icon size="25">mdi-folder-open</v-icon>
+              <v-icon size="20" class="mr-3" color="grey darken-3"
+                >mdi-folder</v-icon
+              >
+              View
             </v-btn>
           </template>
         </v-data-table>
@@ -51,6 +55,19 @@ export default {
   name: "Orders",
   created() {
     this.fetchAllOrders();
+  },
+  data() {
+    return {
+      headers: [
+        { text: "Date", value: "created" },
+        { text: "Customer", value: "user" },
+        { text: "Sales Rep", value: "createdBy" },
+        { text: "Garments", value: "garments" },
+        { text: false, value: "action", sortable: false }
+      ],
+      orders: [],
+      search: ""
+    };
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -78,19 +95,6 @@ export default {
         return items;
       }
     }
-  },
-  data() {
-    return {
-      headers: [
-        { text: "Date", value: "created" },
-        { text: "Customer", value: "user" },
-        { text: "Garments", value: "garments" },
-        { text: "Sales Rep", value: "createdBy" },
-        { text: "View", value: "action", sortable: false }
-      ],
-      orders: [],
-      search: ""
-    };
   },
   methods: {
     ...mapActions({

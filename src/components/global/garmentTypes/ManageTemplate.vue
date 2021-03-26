@@ -1,32 +1,23 @@
 <template>
-  <v-dialog v-model="dialog" persistent fullscreen>
+  <v-dialog
+    v-model="dialog"
+    persistent
+    fullscreen
+    transition="dialog-bottom-transition"
+  >
     <v-card class="background">
-      <!-- Toolbar -->
-      <v-toolbar dark color="secondary" sticky>
-        <v-toolbar-title v-if="manufacturer || garmentType">
-          {{ manufacturer ? manufacturer.name : null }}
-          {{ garmentType.name }}
-        </v-toolbar-title>
-        <v-spacer></v-spacer>
-        <v-toolbar-items class="mr-10 mobile-hide">
-          <div class="autosave d-flex align-center">
-            <v-icon size="24" class="mr-2" v-if="savingData">
-              mdi-cloud-sync
-            </v-icon>
-            <v-icon size="24" v-else>
-              mdi-cloud-check
-            </v-icon>
-            <span class="ml-3">
-              Saved
-            </span>
-          </div>
-        </v-toolbar-items>
-        <v-btn icon @click="save">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </v-toolbar>
       <v-container class="with-help-bar">
         <v-row no-gutters>
+          <v-col>
+            <router-link :to="'/admin-settings?tab=forms'" class="router-btn">
+              <v-btn plain :ripple="false">
+                <v-icon left size="18">
+                  mdi-arrow-left
+                </v-icon>
+                Back to Manage Forms
+              </v-btn>
+            </router-link> </v-col
+          ><v-spacer></v-spacer>
           <v-col class="text-right">
             <v-btn
               plain
@@ -54,10 +45,18 @@
             </v-btn>
           </v-col>
         </v-row>
-        <v-card outlined class="pt-5">
+        <v-card outlined>
           <!-- <v-card-title class="headline">{{ manufacturer ? manufacturer.name : null }}
             {{ garmentType.name }}</v-card-title> -->
-
+          <v-card-title class="headline pb-5"
+            >ManufacturerName GarmentType<v-spacer></v-spacer>
+            <v-btn depressed @click="save" color="primary" class="mr-2 mt-2">
+              <v-icon left>mdi-content-save</v-icon>
+              Save </v-btn
+            ><v-btn text @click="close()" color="primary" class="mt-2">
+              Done
+            </v-btn></v-card-title
+          >
           <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
             <v-tab href="#measurements">
               Measurements
@@ -179,6 +178,9 @@ export default {
     ...mapActions({
       setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
     }),
+    close() {
+      this.dialog = false;
+    },
     async open(gt, item = null) {
       if (item) {
         // update this to store
@@ -306,7 +308,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.savingData = false;
-      vm.dialog = false;
     },
     async dfMeasurement(field) {
       const res = await this.deleteFormField(field.id);

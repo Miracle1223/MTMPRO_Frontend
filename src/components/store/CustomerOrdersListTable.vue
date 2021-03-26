@@ -18,6 +18,7 @@
               id="add-orders-button"
               @click="createOrder()"
               class="btn-xs-100 elevation-3"
+              data-tour-step="4"
             >
               <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Add
               New Order
@@ -27,6 +28,7 @@
       </v-card-title>
       <v-card-text>
         <v-data-table
+          data-tour-step="5"
           class="action-icon"
           :loading="loadingCOLT"
           :headers="headers"
