@@ -3,7 +3,7 @@
     <v-card>
       <!-- if unlocked garments are using this form -->
 
-      <template>
+      <template v-if="!deleteForm">
         <v-card-title>You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
           You currently have unfinalized garments that use this form! You must
@@ -20,7 +20,7 @@
 
       <!-- if unlocked garments are not using this form  -->
 
-      <template>
+      <template v-else>
         <v-card-title>Delete this form?</v-card-title>
         <v-card-text class="pt-0">
           All fields, options, and defaults will be deleted. This action cannot
@@ -51,7 +51,11 @@
 export default {
   components: {},
   props: {
-    activator: String
+    activator: String,
+    deleteForm: {
+      type: Boolean,
+      default: false
+    }
   },
   data() {
     return {
@@ -69,7 +73,7 @@ export default {
       this.isOpen = false;
     },
     removeItem() {
-      this.$emit("deleteForm", this.dataForDelete);
+      this.$emit("deleteFormPermanently", this.dataForDelete);
       this.close();
     }
   }

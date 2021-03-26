@@ -42,19 +42,10 @@
         <!--Garment Type-->
         <v-card-title class="font-weight-regular pt-5">
           <div>
-            <span
-              v-if="
-                garment.garmentStatus !== 'locked' && garment.form.garmentType
-              "
-            >
+            <span v-if="garment.form.garmentType">
               {{ garment.form.garmentType.name }}
             </span>
-            <span
-              v-else-if="
-                garment.garmentStatus !== 'locked' &&
-                  garment.form.compositeGarmentType
-              "
-            >
+            <span v-else-if="garment.form.compositeGarmentType">
               {{ garment.form.compositeGarmentType.name }}
             </span>
             <span v-else>
@@ -72,11 +63,16 @@
                 >·</span
               ></span
             >
-            <span v-else-if="visible && garment.garmentStatus === 'locked'"
+            <span
+              v-else-if="
+                visible &&
+                  garment.garmentStatus === 'locked' &&
+                  garment.lockedData
+              "
               >{{
                 garment.lockedData.manufacturerDisplayName
                   ? garment.lockedData.manufacturerDisplayName
-                  : garment.lockedData.manufacturerName
+                  : garment.form.manufacturer.showName
               }}<span class="text-sep" v-if="garment.garmentNumber"
                 >·</span
               ></span

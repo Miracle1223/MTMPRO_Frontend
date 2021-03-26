@@ -1,7 +1,7 @@
 <template>
   <v-container class="with-help-bar">
     <v-row no-gutters>
-      <v-col>
+      <v-col v-if="customer">
         <router-link
           :to="'../customers/' + customer.id + '?tab=orders'"
           class="router-btn"
@@ -471,6 +471,7 @@ export default {
                 const { name } = c.form.manufacturer || {};
                 obj.value = [name];
                 array[i].value = [name];
+                (obj.id = c.form.garmentType.id), (obj["action"] = false);
                 obj.name = c.form.garmentType.name;
                 obj.form = {};
                 obj["form"]["garmentType"] = { ...c.form.garmentType };
@@ -486,6 +487,10 @@ export default {
               c.form.compositeGarmentType.garmentTypeData.forEach(element => {
                 let obj = {};
                 const { name } = c.form.manufacturer || {};
+                (obj.id = element.garmentType
+                  ? element.garmentType.id
+                  : element.id),
+                  (obj["action"] = false);
                 obj.value = [name];
                 obj.name = element.name;
                 element.value = [name];
