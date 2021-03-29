@@ -90,9 +90,9 @@
               small
               depressed
               v-if="item.garmentType"
-              @click.stop="manageDefaultTemplate(item.garmentType, item)"
-              class="float-right mr-2"
-              :disabled="!item.garmentType"
+              @click="checkDelete(item)"
+              id="delete-form"
+              class="mr-2 float-right"
             >
               <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
@@ -112,7 +112,8 @@
     <delete-form-modal
       activator="#delete-form"
       ref="deleteFormModal"
-      @deleteForm="deleteForm"
+      :deleteForm="deleteForm"
+      @deleteFormPermanently="deleteFormPermanently"
     ></delete-form-modal>
 
     <manage-template ref="mt" />
@@ -141,7 +142,8 @@ export default {
         { text: "Garment Form", value: "garmentName" },
         { text: "", value: "action", sortable: false }
       ],
-      search: ""
+      search: "",
+      deleteForm: false
     };
   },
   computed: {
@@ -159,15 +161,12 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
-    async deleteForm(param) {
+    async crudForm(param, operation) {
       const payload = {
         formId: "",
         twoPieceId: [],
         threePieceId: []
       };
-      // let formId = '';
-      // let twoPieceId = [];
-      // let threePieceId = [];
       this.formsfortable.forEach(el => {
         if (
           (param.id === el.id &&
@@ -180,32 +179,27 @@ export default {
             el.compositeGarmentType.garmentTypeData.forEach(ele => {
               if (ele.id === param.garmentType.id) {
                 if (parentLength === 2) {
-                  // twoPieceId.push(el.id)
                   payload.twoPieceId.push(el.id);
                 } else {
-                  // threePieceId.push(el.id)
                   payload.threePieceId.push(el.id);
                 }
               }
             });
           } else {
-            // formId = el.id;
             payload.formId = el.id;
           }
         }
       });
-      console.log(payload);
-      // try {
-      //   const resp = await this.$http.delete(
-      //     `/forms/delete/${formId}/${twoPieceId}/${threePieceId}`
-      //   );
-      // } catch (error) {
-      //   const obj = {
-      //     message: `${error.response.status}: ${error.response.statusText}`,
-      //     color: "error"
-      //   };
-      //   this.$root.openSnackbar(obj);
-      // }
+      try {
+        const resp = await this.$http.post(`/forms/${operation}`, payload);
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     addNewForm(item) {
       item.forEach(item => {
@@ -228,6 +222,21 @@ export default {
     },
     manageDefaultTemplate(gt, item) {
       this.$refs.mt.open(gt, item);
+    },
+    async checkDelete(param) {
+      const data = await this.crudForm(param, "check");
+      if (data.data === "Success") {
+        this.deleteForm = true;
+      }
+      this.$refs.deleteFormModal.open(param);
+    },
+    async deleteFormPermanently(param) {
+      const data = await this.crudForm(param, "delete");
+      const obj = {
+        message: `${data.status}: ${data.data}`,
+        color: "success"
+      };
+      this.$root.openSnackbar(obj);
     },
     async fetchForms() {
       const vm = this;

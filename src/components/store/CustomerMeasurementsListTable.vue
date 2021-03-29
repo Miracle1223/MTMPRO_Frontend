@@ -139,6 +139,7 @@ export default {
           }
         });
         output.forEach(el => {
+          el["action"] = false;
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length

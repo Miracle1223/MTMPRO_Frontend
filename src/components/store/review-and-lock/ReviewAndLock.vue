@@ -16,19 +16,10 @@
               ? garment.form.manufacturer.showName
               : garment.lockedData.manufacturerName
           }}
-          <span
-            v-if="
-              garment.garmentStatus !== 'locked' && garment.form.garmentType
-            "
-          >
+          <span v-if="garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
-          <span
-            v-else-if="
-              garment.garmentStatus !== 'locked' &&
-                garment.form.compositeGarmentType
-            "
-          >
+          <span v-else-if="garment.form.compositeGarmentType">
             {{ garment.form.compositeGarmentType.name }}
           </span>
           <span v-else>

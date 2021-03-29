@@ -265,9 +265,8 @@
           depressed
           color="primary"
           @click="saveCustomer"
-          :loading="loading"
+          :loading="saving"
           class="px-12"
-          :disabled="disableBtn"
         >
           Save
         </v-btn>

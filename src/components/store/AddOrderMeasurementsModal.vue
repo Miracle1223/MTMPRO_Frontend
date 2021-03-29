@@ -52,12 +52,13 @@
             no-data-text="No Data"
             :items-per-page="-1"
             hide-default-footer
+            @click:row="item => selectItem(item, 'Table')"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-simple-checkbox
                 v-model="item.action"
                 color="primary"
-                @click="selectItem(item)"
+                @click="selectItem(item, 'Checkbox')"
                 value
                 hide-details
                 :ripple="false"
@@ -158,13 +159,20 @@ export default {
       this.allowSpaces = [];
       this.disableBtn = false;
     },
-    async continueAddOrder() {
+    continueAddOrder() {
       const vm = this;
       const items = vm.allowSpaces;
       vm.$emit("continue", items);
       vm.cancel();
     },
-    selectItem(val) {
+    selectItem(val, call) {
+      if (call === "Table") {
+        this.itemsForMeasurements.forEach(el => {
+          if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
+            el.action = !el.action;
+          }
+        });
+      }
       if (val.action) {
         this.allowSpaces.push(val);
       } else {
