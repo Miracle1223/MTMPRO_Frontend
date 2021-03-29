@@ -122,7 +122,8 @@
           @end="drag = false"
           handle=".handle"
           class="row wrap"
-          :options="{ animation: 200, scroll: true }"
+          animation="200"
+          scroll="true"
           @change="changedOrder"
         >
           <v-col

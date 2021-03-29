@@ -8,7 +8,6 @@
     stateless
     right
   >
-    <!-- <v-dialog v-model="isOpen" persistent max-width="500" scrollable> -->
     <v-card class="scrollable" style="height: calc(100vh - 76px );">
       <v-card-title class="headline">
         {{ editing ? "Edit" : "Add" }} Customer
@@ -258,7 +257,7 @@
     </v-card>
     <v-sheet
       style="position:fixed; bottom:0;"
-      class="w-100 elevation-5 py-2 px-5"
+      class="w-100 elevation-5 py-2 px-0"
     >
       <v-card-actions>
         <v-btn
@@ -281,7 +280,6 @@
         </v-btn>
       </v-card-actions>
     </v-sheet>
-    <!-- </v-dialog> -->
   </v-navigation-drawer>
 </template>
 
@@ -338,6 +336,8 @@ export default {
     TiptapVuetify
   },
   data: () => ({
+    disableBtn: false,
+    loading: false,
     isFocused: false,
     rules: formInputRules,
     editing: false,
