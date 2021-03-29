@@ -198,6 +198,12 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 	}
 
 // BUTTONS
+.theme--light.v-btn.v-btn--has-bg {
+    background-color: rgba(0,0,0,0.05);
+}
+.theme--light.v-btn {
+    color: rgba(0, 0, 0, 0.75);
+}
 .v-btn {
 	font-family: $body-font-family;
 }
@@ -269,34 +275,49 @@ background-color: #eff5ff;
 //fade slide
 .fade-up-enter-active,
 .fade-up-leave-active,
-.fade-down-enter-active,
-.fade-down-leave-active {
+
+.fade-left-enter-active,
+.fade-left-leave-active,
+
+.fade-right-enter-active,
+.fade-right-leave-active {
   position: absolute;
   width: 100%;
   transition: all .5s ease;
 }
 .fade-up-enter-active,
-.fade-down-enter-active {
+.fade-down-enter-active,
+// .fade-left-enter-active 
+{
   transition-delay: .2s;
 }
 .fade-up-enter {
   opacity: 0;
   margin-top: 20px;
 }
-.fade-down-enter {
-	opacity: 0;
-	margin-top: -20px;
+.fade-up-enter-to {
+  opacity: 1;
+  top: 0;
 }
-.fade-up-enter-to,
-.fade-down-enter-to {
-	opacity: 1;
-	margin-top: 0;
-} 
 .fade-up-leave-to {
   opacity: 0;
   margin-top: -20px;
 }
-.fade-down-leave-to {
+
+
+.fade-left-enter {
 	opacity: 0;
-	margin-top: 20px;
+	left: 200px;
+  }
+.fade-left-enter-to {
+	opacity: 1;
+	left: 0;
+  }
+.fade-left-leave {
+	opacity: 1;
+	left:0;
+  }
+.fade-left-leave-to {
+	opacity: 0;
+	left: -200px;
   }

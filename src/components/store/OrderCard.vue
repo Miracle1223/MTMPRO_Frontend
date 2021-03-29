@@ -1291,6 +1291,8 @@ export default {
   }
   &:hover {
     background-color: $hover-row-background-color;
+    font-weight: 700;
+
     .pencil-hover {
       opacity: 1;
     }

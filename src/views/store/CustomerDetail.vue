@@ -345,6 +345,7 @@ import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNotNullish, isNullish, filters } from "../../utils/utils";
 import Vue from "vue";
+//tour
 import VueTour from "vue-tour";
 import "@/scss/tour.scss";
 Vue.use(VueTour);

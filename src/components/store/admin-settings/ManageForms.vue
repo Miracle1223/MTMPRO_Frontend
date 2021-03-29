@@ -78,25 +78,25 @@
               small
               depressed
               v-if="item.garmentType"
-              @click.stop="manageDefaultTemplate(item.garmentType, item)"
+              @click="$refs.deleteFormModal.open(item)"
+              id="delete-form"
               class="float-right"
-              :disabled="!item.garmentType"
             >
-              <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
+              <v-icon size="18" class="mr-2">mdi-delete</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-              Edit
+              Delete
             </v-btn>
             <v-btn
               small
               depressed
               v-if="item.garmentType"
-              @click="$refs.deleteFormModal.open(item)"
-              id="delete-form"
-              class="mr-3 float-right"
+              @click.stop="manageDefaultTemplate(item.garmentType, item)"
+              class="float-right mr-2"
+              :disabled="!item.garmentType"
             >
-              <v-icon size="18" class="mr-2" color="error">mdi-close</v-icon>
+              <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-              Delete
+              Edit
             </v-btn>
           </template>
         </v-data-table>

@@ -22,7 +22,7 @@
           <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
           <v-icon v-else>mdi-magnify-minus</v-icon>
         </v-btn> -->
-        <v-toolbar-items class="mr-10 mobile-hide">
+        <v-toolbar-items class="mr-5 mobile-hide">
           <div class="autosave d-flex align-center">
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -35,8 +35,12 @@
             </span>
           </div>
         </v-toolbar-items>
-        <v-btn icon @click="handleDone({ loading: true })">
-          <v-icon>mdi-close</v-icon>
+        <v-btn
+          color="white text--primary"
+          large
+          @click="handleDone({ loading: true })"
+        >
+          Done
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>

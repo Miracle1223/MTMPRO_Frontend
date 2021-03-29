@@ -5,7 +5,9 @@ $border-radius-root: 3px;
 $body-font-family: 'Lato', sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
-$hover-row-background-color: #f9f9f9;
+$hover-row-background-color: rgba(0,0,0,.015);
+$highlight-background-color: rgba(113,150,206,.22);
+
 
 //TOOLBAR
 $toolbar-elevation: 3 !default; //4 default

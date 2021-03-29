@@ -45,9 +45,10 @@
             </v-list-item-content>
           </v-list-item>
         </template>
+
         <!-- Top Bookened -->
         <template v-else-if="fields.length !== 0">
-          <v-list-item disabled style="border-bottom: 1px solid #ddd">
+          <v-list-item disabled>
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
                 >mdi-drag-horizontal-variant</v-icon
@@ -73,18 +74,15 @@
         </v-list-item>
         <draggable
           :list="fields"
-          ghost-class="ghost"
-          :options="{ animation: 200, scroll: true }"
+          animation="200"
+          scroll="true"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
+          :forceFallback="true"
         >
-          <transition-group name="fade" tag="div">
-            <v-list-item
-              v-for="field in fields"
-              :key="field.id"
-              style="border-bottom: 1px solid #ddd"
-            >
+          <transition-group name="field" tag="div">
+            <v-list-item v-for="field in fields" :key="field.id">
               <v-list-item-icon>
                 <v-icon class="handle move" size="24"
                   >mdi-drag-horizontal-variant</v-icon
@@ -99,28 +97,26 @@
                 </v-list-item-title>
               </v-list-item-content>
 
-              <v-list-item-icon>
+              <v-list-item-icon style="padding-top:5px;" class="field-buttons">
+                <v-btn class="mr-2" @click="editField(field)" small depressed>
+                  <v-icon left size="18">mdi-pencil</v-icon>
+                  Edit
+                </v-btn>
                 <v-btn
-                  icon
-                  class="mr-3"
+                  small
+                  depressed
                   @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
                 >
-                  <v-icon size="20">mdi-close</v-icon>
+                  <v-icon left size="18">mdi-delete</v-icon>
+                  Delete
                 </v-btn>
-                <v-btn icon class="mr-1" @click="editField(field)"
-                  ><v-icon size="20">mdi-pencil</v-icon>
-                </v-btn>
-                <!-- <v-btn icon @click="toggleSelected(field)">
-                  <v-icon size="22">{{
-                    field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
-                  }}</v-icon>
-                </v-btn> -->
               </v-list-item-icon>
             </v-list-item>
           </transition-group>
         </draggable>
+
         <!--Bookend Footer-->
-        <v-list-item disabled v-if="fields.length !== 0">
+        <v-list-item disabled v-if="fields.length !== 0" class="last-field">
           <v-list-item-icon>
             <v-icon disabled class="handle move" size="24"
               >mdi-drag-horizontal-variant</v-icon
@@ -173,6 +169,7 @@ export default {
   },
   data() {
     return {
+      hoverMenu: false,
       loadingRemove: false,
       fieldToBeRemoved: null
     };
@@ -199,7 +196,7 @@ export default {
       } else {
         this.$set(field, "createdBy", "mtmproStoreUser");
       }
-      this.fields.push(field);
+      this.fields.unshift(field);
     },
     removeField() {
       // when clicked remove --removeModal
@@ -227,10 +224,5 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
-<style scoped lang="scss">
-.ghost {
-  opacity: 1;
-  background: #eff8ff;
-}
-</style>
+<style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
+<style scoped lang="scss"></style>

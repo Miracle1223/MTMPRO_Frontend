@@ -7,7 +7,7 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn text large @click="cancel" class="px-12">
-          Do not delete
+          Go Back
         </v-btn>
         <v-btn
           dark
@@ -18,7 +18,7 @@
           :loading="isLoading"
           class="px-12"
         >
-          DELETE THIS ITEM
+          DELETE
         </v-btn>
       </v-card-actions>
     </v-card>

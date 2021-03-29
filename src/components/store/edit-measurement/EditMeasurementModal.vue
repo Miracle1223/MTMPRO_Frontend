@@ -11,11 +11,8 @@
       <v-toolbar dark color="secondary">
         <v-toolbar-title>Edit Measurements</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn icon @click="clickZoom" class="mr-4 mobile-hide">
-          <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
-          <v-icon v-else>mdi-magnify-minus</v-icon>
-        </v-btn>
-        <v-toolbar-items class="mr-10 mobile-hide">
+
+        <v-toolbar-items class="mr-5 mobile-hide">
           <div class="autosave d-flex align-center">
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -28,8 +25,23 @@
             </span>
           </div>
         </v-toolbar-items>
-        <v-btn icon @click="handleDone({ loading: true })" :loading="loading">
-          <v-icon>mdi-close</v-icon>
+        <v-btn
+          :outlined="isZoomed"
+          :text="!isZoomed"
+          large
+          @click="clickZoom"
+          class="mr-5 mobile-hide"
+        >
+          <v-icon v-if="!isZoomed" left>mdi-magnify-plus</v-icon>
+          <v-icon v-else left>mdi-magnify-minus</v-icon>
+          Zoom
+        </v-btn>
+        <v-btn
+          color="white text--primary"
+          large
+          @click="handleDone({ loading: true })"
+        >
+          Done
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>

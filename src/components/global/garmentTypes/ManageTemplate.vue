@@ -8,7 +8,7 @@
     <v-card class="background">
       <v-container class="with-help-bar">
         <v-row no-gutters>
-          <v-col>
+          <!-- <v-col>
             <router-link :to="'/admin-settings?tab=forms'" class="router-btn">
               <v-btn plain :ripple="false">
                 <v-icon left size="18">
@@ -17,19 +17,13 @@
                 Back to Manage Forms
               </v-btn>
             </router-link> </v-col
-          ><v-spacer></v-spacer>
+          ><v-spacer></v-spacer> -->
           <v-col class="text-right">
-            <v-btn
-              plain
-              :ripple="false"
-              @click="
-                openSupportSite('https://support.mtmpro.com/customer-profile/')
-              "
-            >
+            <v-btn plain :ripple="false" @click="startTour()">
               <v-icon left size="18">
-                mdi-help-circle-outline
+                mdi-map-marker-outline
               </v-icon>
-              Quick Tips
+              Quick Tour
             </v-btn>
             <v-btn
               plain
@@ -46,19 +40,17 @@
           </v-col>
         </v-row>
         <v-card outlined>
-          <!-- <v-card-title class="headline">{{ manufacturer ? manufacturer.name : null }}
-            {{ garmentType.name }}</v-card-title> -->
-          <v-card-title class="headline pb-5"
-            >ManufacturerName GarmentType<v-spacer></v-spacer>
+          <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
+          <v-card-title class="headline pb-10"
+            >Edit Form: {ManufacturerName} {GarmentType}<v-spacer></v-spacer>
             <v-btn depressed @click="save" color="primary" class="mr-2 mt-2">
-              <v-icon left>mdi-content-save</v-icon>
               Save </v-btn
             ><v-btn text @click="close()" color="primary" class="mt-2">
               Done
             </v-btn></v-card-title
           >
           <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
-            <v-tab href="#measurements">
+            <v-tab href="#measurements" data-tour-step="1">
               Measurements
               <v-icon size="30">mdi-human-male-height</v-icon>
             </v-tab>
@@ -92,7 +84,8 @@
                 value="measurements"
                 class="tab-item-element"
                 style="margin-top:100px"
-                transition="slide-x-reverse-transition"
+                transition="fade-left"
+                reverse-transition="fade-left"
               >
                 <v-row v-if="isReady" no-gutters>
                   <selected-fields-card
@@ -107,7 +100,8 @@
               <v-tab-item
                 value="design"
                 style="margin-top:100px"
-                transition="slide-x-reverse-transition"
+                transition="fade-left"
+                reverse-trasition="fade-left"
               >
                 <v-row v-if="isReady" no-gutters>
                   <selected-fields-card
@@ -124,6 +118,7 @@
         </v-card>
       </v-container>
     </v-card>
+    <v-tour name="formsTour" :steps="steps"></v-tour>
   </v-dialog>
 </template>
 
@@ -131,6 +126,12 @@
 import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
+//tour
+import Vue from "vue";
+import VueTour from "vue-tour";
+import "@/scss/tour.scss";
+Vue.use(VueTour);
+
 export default {
   components: {
     SelectedFieldsCard
@@ -148,7 +149,20 @@ export default {
       garmentType: null,
       manufacturer: null,
       dialog: false,
-      savingData: false
+      savingData: false,
+      steps: [
+        {
+          target: '[data-tour-step="1"]',
+          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click the <b>Customer Details</b> tab, then click Next.`
+        },
+        {
+          target: '[data-tour-step="1"]',
+          header: {
+            title: "Customer Details Tab"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        }
+      ]
     };
   },
   computed: {
@@ -175,6 +189,9 @@ export default {
     }
   },
   methods: {
+    startTour() {
+      this.$tours["formsTour"].start();
+    },
     ...mapActions({
       setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
     }),
@@ -357,14 +374,4 @@ export default {
 };
 </script>
 
-<style scoped lang="scss">
-.slide-y-transition-enter-active {
-  animation-delay: 2s;
-}
-// .slide-y-transition-leave-active {
-//   transition: all 0s ease;
-// }
-// .slide-y-reverse-transition-enter, .slide-y-reverse-transition-leave-to {
-// transition: all 2s ease;
-// }
-</style>
+<style scoped lang="scss"></style>
