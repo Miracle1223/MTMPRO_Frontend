@@ -302,6 +302,7 @@ export default {
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach(el => {
           if (
+            el.garmentStatus !== "locked" &&
             el.form.manufacturer.displayName &&
             el.form.manufacturer.displayName.length
           ) {
@@ -310,15 +311,14 @@ export default {
                 el.form.manufacturer["showName"] = ele.displayName;
               }
             });
-          } else {
+          } else if (el.garmentStatus !== "locked") {
             el.form.manufacturer["showName"] = el.form.manufacturer.name;
           }
-          if (!el.form.manufacturer.showName) {
+          if (el.garmentStatus !== "locked" && !el.form.manufacturer.showName) {
             el.form.manufacturer["showName"] = el.form.manufacturer.name;
           }
           if (el.garmentStatus === "locked") {
             el["lockedData"] = this.lockedData;
-            el.lockedData.garmentTypeName = el.garmentTypeName;
             el.lockedData.manufacturerDisplayName = el.manufacturerDisplayName;
             el.lockedData.manufacturerName = el.manufacturerName;
           }
@@ -389,7 +389,10 @@ export default {
         );
         if (vm.garmentCards && vm.garmentCards.length) {
           vm.garmentCards.forEach(gCardEl => {
-            if (gCardEl.form.garmentType) {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.garmentType
+            ) {
               resp.data.forEach(ogCustEl => {
                 if (
                   ogCustEl.parentGarmentType !== null &&
@@ -413,7 +416,10 @@ export default {
               });
             }
             // composite garment
-            if (gCardEl.form.compositeGarmentType) {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.compositeGarmentType
+            ) {
               gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
                 iterator => {
                   resp.data.forEach(ogCustEl => {

@@ -82,7 +82,9 @@ export default {
   },
   data() {
     return {
-      garmentTypes: null
+      garmentTypes: null,
+      manufacturer: null,
+      garmentType: null
     };
   },
   async created() {

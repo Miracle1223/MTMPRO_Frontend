@@ -42,14 +42,14 @@
         <!--Garment Type-->
         <v-card-title class="font-weight-regular pt-5">
           <div>
-            <span v-if="garment.form.garmentType">
+            <span v-if="garment.form && garment.form.garmentType">
               {{ garment.form.garmentType.name }}
             </span>
-            <span v-else-if="garment.form.compositeGarmentType">
+            <span v-else-if="garment.form && garment.form.compositeGarmentType">
               {{ garment.form.compositeGarmentType.name }}
             </span>
             <span v-else>
-              {{ garment.lockedData.garmentTypeName }}
+              {{ garment.garmentTypeName }}
             </span>
           </div>
         </v-card-title>
@@ -72,7 +72,7 @@
               >{{
                 garment.lockedData.manufacturerDisplayName
                   ? garment.lockedData.manufacturerDisplayName
-                  : garment.form.manufacturer.showName
+                  : garment.lockedData.manufacturerName
               }}<span class="text-sep" v-if="garment.garmentNumber"
                 >·</span
               ></span
@@ -373,6 +373,7 @@ export default {
       if (
         this.garment &&
         Object.keys(this.garment).length &&
+        this.garment.form &&
         this.garment.form.compositeGarmentType &&
         Object.keys(this.garment.form.compositeGarmentType).length
       ) {
@@ -391,6 +392,7 @@ export default {
       if (
         this.garment &&
         Object.keys(this.garment).length &&
+        this.garment.form &&
         this.garment.form.garmentType &&
         !this.garment.availableMM
       ) {
@@ -439,7 +441,10 @@ export default {
     async openReviewLock(item) {
       const vm = this;
       if (vm.garment.garmentStatus === "locked") {
-        const data = await vm.getFieldsData(item.form.manufacturer);
+        const manufacturerID = {
+          id: item.manufacturerId
+        };
+        const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
       } else {
         const gtfs = await vm.getGTFS();

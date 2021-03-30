@@ -42,7 +42,8 @@
         <v-card outlined>
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
           <v-card-title class="headline pb-10"
-            >Edit Form: {ManufacturerName} {GarmentType}<v-spacer></v-spacer>
+            >Edit Form: {{ manufacturer ? manufacturer.name : null }}
+            {{ garmentType }}<v-spacer></v-spacer>
             <v-btn depressed @click="save" color="primary" class="mr-2 mt-2">
               Save </v-btn
             ><v-btn text @click="close()" color="primary" class="mt-2">
@@ -136,6 +137,16 @@ export default {
   components: {
     SelectedFieldsCard
   },
+  props: {
+    manufacturer: {
+      type: Object,
+      default: () => {}
+    },
+    garmentType: {
+      type: String,
+      default: null
+    }
+  },
   data() {
     return {
       garmentTypeId: null,
@@ -146,8 +157,6 @@ export default {
       designOptionFields: null,
       isLoading: false,
       tab: null,
-      garmentType: null,
-      manufacturer: null,
       dialog: false,
       savingData: false,
       steps: [

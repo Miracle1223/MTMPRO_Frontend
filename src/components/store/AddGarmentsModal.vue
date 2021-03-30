@@ -168,6 +168,8 @@ export default {
                 el.showName = ele.displayName;
               }
             });
+          } else {
+            el.showName = el.name;
           }
           if (!el.showName) {
             el.showName = el.name;

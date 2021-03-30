@@ -86,7 +86,7 @@
                 small
                 depressed
                 v-if="item.garmentType"
-                @click="$refs.deleteFormModal.open(item)"
+                @click="checkDelete(item)"
                 id="delete-form"
                 class="float-right"
               >
@@ -98,7 +98,7 @@
                 small
                 depressed
                 v-if="item.garmentType"
-                @click="checkDelete(item)"
+                @click.stop="manageDefaultTemplate(item.garmentType, item)"
                 id="delete-form"
                 class="mr-2 float-right"
               >
@@ -126,7 +126,11 @@
       @deleteFormPermanently="deleteFormPermanently"
     ></delete-form-modal>
 
-    <manage-template ref="mt" />
+    <manage-template
+      :manufacturer="manufacturer"
+      :garmentType="garmentType"
+      ref="mt"
+    />
   </div>
 </template>
 
@@ -153,7 +157,9 @@ export default {
         { text: "", value: "action", sortable: false }
       ],
       search: "",
-      deleteForm: false
+      deleteForm: false,
+      manufacturer: null,
+      garmentType: null
     };
   },
   computed: {
@@ -231,6 +237,8 @@ export default {
       }
     },
     manageDefaultTemplate(gt, item) {
+      this.garmentType = item.garmentName;
+      this.manufacturer = item.manufacturer;
       this.$refs.mt.open(gt, item);
     },
     async checkDelete(param) {
@@ -247,6 +255,7 @@ export default {
         color: "success"
       };
       this.$root.openSnackbar(obj);
+      await this.fetchForms();
     },
     async fetchForms() {
       const vm = this;

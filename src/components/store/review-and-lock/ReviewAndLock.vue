@@ -12,20 +12,22 @@
       <v-toolbar dark color="secondary" class="mb-4">
         <v-toolbar-title>
           {{
-            garment.form.manufacturer.showName
+            garment.form
               ? garment.form.manufacturer.showName
               : garment.lockedData.manufacturerName
           }}
-          <span v-if="garment.form.garmentType">
+          <span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-else-if="garment.form.compositeGarmentType">
+          <span v-else-if="garment.form && garment.form.compositeGarmentType">
             {{ garment.form.compositeGarmentType.name }}
           </span>
           <span v-else>
-            {{ garment.lockedData.garmentTypeName }}
+            {{ garment.garmentTypeName }}
           </span>
-          {{ garment.form.garmentNumber }}
+          {{
+            garment.form ? garment.form.garmentNumber : garment.garmentNumber
+          }}
         </v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn large text @click="print" class="mr-3">
@@ -54,16 +56,25 @@
             <!-- GARMENT TITLE -->
             <v-col class="col-12 col-md-6 col-sm-6 py-0">
               <v-card-title class="form-heading">
-                <span v-if="garment.form.garmentType">
+                <span v-if="garment.form && garment.form.garmentType">
                   {{ garment.form.garmentType.name }}
                 </span>
-                <span v-if="garment.form.compositeGarmentType">
+                <span
+                  v-else-if="garment.form && garment.form.compositeGarmentType"
+                >
                   {{ garment.form.compositeGarmentType.name }}
+                </span>
+                <span v-else>
+                  {{ garment.garmentTypeName }}
                 </span>
               </v-card-title>
               <v-card-subtitle
                 class="mt-n2 text-h5 grey--text font-weight-regular"
-                >{{ garment.form.manufacturer.showName }}
+                >{{
+                  garment.lockedData.manufacturerDisplayName
+                    ? garment.lockedData.manufacturerDisplayName
+                    : garment.lockedData.manufacturerName
+                }}
               </v-card-subtitle>
             </v-col>
 
@@ -186,7 +197,7 @@
           <!-- GARMENT DETAILS FIELDS -->
 
           <!-- Single Garment -->
-          <template v-if="showCLI && garment.form.garmentType">
+          <template v-if="showCLI && garment.form && garment.form.garmentType">
             <user-generated-form-fields
               :childField="userGeneratedFormFieldsDesign"
               :garmentType="garment.form.garmentType.name"
@@ -196,7 +207,7 @@
           </template>
 
           <!-- Composite Garment -->
-          <template v-if="showCLI && !garment.form.garmentType">
+          <template v-if="showCLI && garment.form && !garment.form.garmentType">
             <user-generated-form-fields
               v-for="(n, i) in userGeneratedFormFieldsDesign"
               :key="i"
@@ -264,7 +275,7 @@
 
           <!-- MEASUREMENT FIELDS -->
           <!-- Single Garment -->
-          <template v-if="showCLI && garment.form.garmentType">
+          <template v-if="showCLI && garment.form && garment.form.garmentType">
             <user-generated-form-fields
               :childField="userGeneratedFormFieldsMeasurement"
               :garmentType="garment.form.garmentType.name"
@@ -274,7 +285,7 @@
           </template>
 
           <!-- Composite Garment -->
-          <template v-if="showCLI && !garment.form.garmentType">
+          <template v-if="showCLI && garment.form && !garment.form.garmentType">
             <user-generated-form-fields
               v-for="(n, i) in userGeneratedFormFieldsMeasurement"
               :key="i"
@@ -543,7 +554,7 @@ export default {
             el["selectedItem"] = el.value;
             this.measurementsBookendBasicInfo.push(el);
           } else {
-            if (this.garment.form.garmentType) {
+            if (this.garment.form && this.garment.form.garmentType) {
               el["selected"] = el.value;
               el["selectedItem"] = el.value;
             } else {
@@ -570,7 +581,7 @@ export default {
           el["selectedItem"] = el.value;
           this.backBookendDesign.push(el);
         } else if (el.type === "DESIGN_OPTION") {
-          if (this.garment.form.garmentType) {
+          if (this.garment.form && this.garment.form.garmentType) {
             el["selected"] = el.value;
             el["selectedItem"] = el.value;
           } else {
@@ -601,7 +612,7 @@ export default {
           }
         });
       }
-      if (!this.garment.form.garmentType) {
+      if (this.garment.form && !this.garment.form.garmentType) {
         this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
           (a, c) => {
             let te = a.findIndex(
@@ -1254,12 +1265,12 @@ export default {
       const lastname = this.ongoingCustomer.lastName;
       const firstname = this.ongoingCustomer.firstName;
       let garment = null;
-      if (this.garment.form.garmentType) {
+      if (this.garment.form && this.garment.form.garmentType) {
         garment = this.garment.form.garmentType.name;
-      } else if (this.garment.form.compositeGarmentType) {
+      } else if (this.garment.form && this.garment.form.compositeGarmentType) {
         garment = this.garment.form.compositeGarmentType.name;
       } else {
-        garment = garment.lockedData.garmentTypeName;
+        garment = garment.garmentTypeName;
       }
       const garmentNumber = this.garment.garmentNumber;
       const manufacturer = this.garment.form

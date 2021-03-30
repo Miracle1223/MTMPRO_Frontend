@@ -108,13 +108,10 @@ export default {
   data() {
     return {
       dialog: false,
-
       valid: true,
       form: Object.assign({}, defaultForm),
       stores: null,
-
       editing: false,
-
       savingManufacturer: false
     };
   },

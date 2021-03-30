@@ -602,8 +602,8 @@ export default {
           message: `${error.response.status}: ${error.response.statusText}`,
           color: "error"
         };
-        vm.$root.openSnackbar(obj);
-        vm.loading = false;
+        this.$root.openSnackbar(obj);
+        this.loading = false;
       }
     }
   },

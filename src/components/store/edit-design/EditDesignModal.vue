@@ -9,11 +9,14 @@
     <v-card class="rounded-0">
       <v-toolbar dark color="secondary">
         <v-toolbar-title class="ml-3"
-          ><span v-if="garment.form.garmentType">
+          ><span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-if="garment.form.compositeGarmentType">
+          <span v-else-if="garment.form && garment.form.compositeGarmentType">
             {{ garment.form.compositeGarmentType.name }}
+          </span>
+          <span v-else>
+            {{ garment.garmentTypeName }}
           </span>
           Details</v-toolbar-title
         >
