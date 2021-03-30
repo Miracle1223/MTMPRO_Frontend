@@ -97,7 +97,11 @@
                 </v-list-item-title>
               </v-list-item-content>
 
-              <v-list-item-icon style="padding-top:5px;" class="field-buttons">
+              <v-list-item-icon
+                style="padding-top:5px;"
+                class="field-buttons"
+                v-if="$vuetify.breakpoint.smAndUp"
+              >
                 <v-btn class="mr-2" @click="editField(field)" small depressed>
                   <v-icon left size="18">mdi-pencil</v-icon>
                   Edit
@@ -110,6 +114,28 @@
                   <v-icon left size="18">mdi-delete</v-icon>
                   Delete
                 </v-btn>
+              </v-list-item-icon>
+              <!-- mobile buttons -->
+              <v-list-item-icon
+                style="padding-top:5px;"
+                class="field-buttons"
+                v-else
+              >
+                <v-btn
+                  icon
+                  id="edit-option-button"
+                  class="mr-2"
+                  @click="editField(field)"
+                  ><v-icon size="22">mdi-pencil</v-icon>
+                </v-btn>
+                <v-btn
+                  icon
+                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                >
+                  <v-icon size="22">
+                    mdi-delete
+                  </v-icon></v-btn
+                >
               </v-list-item-icon>
             </v-list-item>
           </transition-group>
