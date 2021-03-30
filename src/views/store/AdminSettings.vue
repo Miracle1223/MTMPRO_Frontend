@@ -30,7 +30,12 @@
       <v-card-title class="headline">
         Settings
       </v-card-title>
-      <v-tabs vertical v-model="tab" ref="tabs">
+      <v-tabs
+        v-model="tab"
+        ref="tabs"
+        :vertical="$vuetify.breakpoint.mdAndUp"
+        :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
+      >
         <v-tab href="#forms">
           <v-icon left size="25">
             mdi-file-document
@@ -98,28 +103,4 @@ export default {
   methods: {}
 };
 </script>
-
-<style scoped lang="scss">
-.v-tabs::v-deep {
-  .v-tabs-bar__content {
-    margin-top: 20px;
-  }
-  .v-tab {
-    height: auto;
-    padding: 18px 65px 18px 35px;
-    letter-spacing: 0.015rem;
-    font-size: 1rem;
-    text-transform: none;
-    font-weight: 400;
-    justify-content: left;
-  }
-}
-//Tab active icon color
-.v-tab.v-tab--active::v-deep > .theme--light.v-icon {
-  color: var(--v-primary-base) !important;
-}
-.v-tab::v-deep > .theme--light.v-icon {
-  color: #aaa !important;
-  margin-bottom: -2px;
-}
-</style>
+<style scoped lang="scss"></style>

@@ -1287,7 +1287,8 @@ export default {
   }
   &:hover {
     background-color: $hover-row-background-color;
-    font-weight: 700;
+    // font-weight: 700;
+    // box-shadow: 0 0 0 1pt var(--v-primary-base);
 
     .pencil-hover {
       opacity: 1;
@@ -1356,7 +1357,7 @@ export default {
   right: 0px;
   position: absolute;
   font-size: 0.88rem;
-  letter-spacing: 0.05rem;
+  letter-spacing: 0.12rem;
   border-bottom-left-radius: 25px;
   padding: 12px 24px;
 }
