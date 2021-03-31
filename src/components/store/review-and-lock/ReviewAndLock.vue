@@ -68,7 +68,16 @@
               </v-card-title>
               <v-card-subtitle
                 class="mt-n2 text-h5 grey--text font-weight-regular"
-                v-if="garment.lockedData"
+                v-if="garment.form && garment.form.manufacturer"
+                >{{
+                  garment.form.manufacturer.showName
+                    ? garment.form.manufacturer.showName
+                    : garment.form.manufacturer.name
+                }}
+              </v-card-subtitle>
+              <v-card-subtitle
+                class="mt-n2 text-h5 grey--text font-weight-regular"
+                v-if="garment.lockedData && !garment.form"
                 >{{
                   garment.lockedData.manufacturerDisplayName
                     ? garment.lockedData.manufacturerDisplayName

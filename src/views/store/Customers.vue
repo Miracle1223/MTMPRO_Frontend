@@ -47,25 +47,28 @@
           :custom-sort="customSort"
         >
           <!-- :search="search" -->
-          <template v-slot:item.userName="{ item }">
+          <template v-slot:[`item.userName`]="{ item }">
             <router-link :to="'/customers/' + item.id + '?tab=details'">
               {{ item | name }}
             </router-link>
           </template>
-          <template v-slot:item.userEmail="{ item }">
+          <template v-slot:[`item.lastOrder`]="{ item }">
+            <span>{{ item.lastOrderDate | filteredDate }}</span>
+          </template>
+          <template v-slot:[`item.userEmail`]="{ item }">
             <a :href="'mailto:' + item.email">
               <div>
                 <span style="margin-right: 3px;">{{ item.email }}</span>
               </div>
             </a>
           </template>
-          <template v-slot:item.userPhone="{ item }">
+          <template v-slot:[`item.userPhone`]="{ item }">
             <span>{{ item.phonePrimary }}</span>
             <span v-if="item.phonePrimaryType" class="phone-type"
               >({{ item.phonePrimaryType }})</span
             >
           </template>
-          <template v-slot:item.action="{ item }">
+          <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed

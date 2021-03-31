@@ -49,7 +49,7 @@ export default {
       headers: [
         { text: "Name", value: "name" },
         { text: "Display Name", value: "showName" },
-        { text: "", value: "action", align: "right" }
+        { value: "action", align: "right" }
       ],
       search: "",
       editedIndex: -1,
