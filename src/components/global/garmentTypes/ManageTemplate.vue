@@ -127,7 +127,7 @@
 import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
-//tour
+import { openSupportSite } from "@/utils/supportSite";
 import Vue from "vue";
 import VueTour from "vue-tour";
 import "@/scss/tour.scss";
@@ -198,6 +198,7 @@ export default {
     }
   },
   methods: {
+    openSupportSite,
     startTour() {
       this.$tours["formsTour"].start();
     },

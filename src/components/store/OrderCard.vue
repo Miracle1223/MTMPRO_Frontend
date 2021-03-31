@@ -56,13 +56,11 @@
 
         <!--Name and Garment Number-->
         <v-card-subtitle class="pb-3" style="min-height:34px">
-          <v-fade-transition leave-absolute
-            ><span v-if="visible && garment.garmentStatus !== 'locked'"
-              >{{ garment.form.manufacturer.showName
-              }}<span class="text-sep" v-if="garment.garmentNumber"
-                >·</span
-              ></span
-            >
+          <v-fade-transition leave-absolute>
+            <span v-if="visible && garment.form && garment.form.manufacturer"
+              >{{ garment.form.manufacturer.showName }}
+              <span class="text-sep" v-if="garment.garmentNumber">·</span>
+            </span>
             <span
               v-else-if="
                 visible &&
@@ -73,11 +71,10 @@
                 garment.lockedData.manufacturerDisplayName
                   ? garment.lockedData.manufacturerDisplayName
                   : garment.lockedData.manufacturerName
-              }}<span class="text-sep" v-if="garment.garmentNumber"
-                >·</span
-              ></span
-            ></v-fade-transition
-          >{{ garment.garmentNumber }}
+              }}<span class="text-sep" v-if="garment.garmentNumber">·</span>
+            </span>
+          </v-fade-transition>
+          {{ garment.garmentNumber }}
         </v-card-subtitle>
 
         <v-divider></v-divider>
@@ -442,8 +439,13 @@ export default {
       const vm = this;
       if (vm.garment.garmentStatus === "locked") {
         const manufacturerID = {
-          id: item.manufacturerId
+          id: ""
         };
+        if (item.form && item.form.manufacturer) {
+          manufacturerID.id = item.form.manufacturer.id;
+        } else {
+          manufacturerID.id = item.manufacturerId;
+        }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
       } else {

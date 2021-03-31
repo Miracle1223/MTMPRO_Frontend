@@ -25,9 +25,7 @@
           <span v-else>
             {{ garment.garmentTypeName }}
           </span>
-          {{
-            garment.form ? garment.form.garmentNumber : garment.garmentNumber
-          }}
+          {{ garment.garmentNumber }}
         </v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn large text @click="print" class="mr-3">
@@ -70,6 +68,7 @@
               </v-card-title>
               <v-card-subtitle
                 class="mt-n2 text-h5 grey--text font-weight-regular"
+                v-if="garment.lockedData"
                 >{{
                   garment.lockedData.manufacturerDisplayName
                     ? garment.lockedData.manufacturerDisplayName
@@ -407,8 +406,6 @@ export default {
       edit: true,
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
-      // measurementRotate: [],
-      // designRotate: [],
       fabricRotate: null,
       disableLock: false
     };
@@ -447,10 +444,8 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          // this.measurementRotate.push(true);
           return true;
         } else {
-          // this.measurementRotate.push(false);
           return false;
         }
       }
@@ -462,10 +457,8 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          // this.designRotate.push(true);
           return true;
         } else {
-          // this.designRotate.push(false);
           return false;
         }
       }
@@ -511,8 +504,6 @@ export default {
     },
     open() {
       this.fabricRotate = null;
-      // this.measurementRotate = [];
-      // this.designRotate = [];
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -1195,11 +1186,16 @@ export default {
         data.push(obj);
       }
       if (vm.garment.form.manufacturer.name) {
-        let obj = { name: "", value: "", fieldId: "" };
-        obj.name = "manufacturerName";
-        obj.value = vm.garment.form.manufacturer.showName;
-        obj.fieldId = 0;
-        data.push(obj);
+        let obj1 = { name: "", value: "", fieldId: "" };
+        obj1.name = "manufacturerName";
+        obj1.value = vm.garment.form.manufacturer.name;
+        obj1.fieldId = 0;
+        data.push(obj1);
+        let obj2 = { name: "", value: "", fieldId: "" };
+        obj2.name = "manufacturerId";
+        obj2.value = vm.garment.form.manufacturer.id;
+        obj2.fieldId = 0;
+        data.push(obj2);
       }
       const payload = {
         data,
@@ -1270,12 +1266,14 @@ export default {
       } else if (this.garment.form && this.garment.form.compositeGarmentType) {
         garment = this.garment.form.compositeGarmentType.name;
       } else {
-        garment = garment.garmentTypeName;
+        garment = this.garment.garmentTypeName;
       }
       const garmentNumber = this.garment.garmentNumber;
       const manufacturer = this.garment.form
         ? this.garment.form.manufacturer.showName
-        : garment.lockedData.manufacturerName;
+        : this.garment.lockedData.manufacturerDisplayName
+        ? this.garment.lockedData.manufacturerDisplayName
+        : this.garment.lockedData.manufacturerName;
       let date = new Date().toISOString().substr(0, 10);
       const mmddyyyy = this.formatDate(date);
       // this.pdfloader = false;

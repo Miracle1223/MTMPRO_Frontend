@@ -242,6 +242,7 @@ export default {
       this.$refs.mt.open(gt, item);
     },
     async checkDelete(param) {
+      this.deleteForm = false;
       const data = await this.crudForm(param, "check");
       if (data.data === "Success") {
         this.deleteForm = true;

@@ -202,7 +202,7 @@ export default {
             obj["manufacturer"] = [element.manufacturer];
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
-            compositeGarment.push(obj);
+            compositeGarment.push(JSON.parse(JSON.stringify(obj)));
           }
         });
         let output = [];

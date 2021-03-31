@@ -74,6 +74,8 @@
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
+import { openSupportSite } from "@/utils/supportSite";
+
 export default {
   name: "AdminSettings",
   components: {
@@ -100,7 +102,9 @@ export default {
       }
     }
   },
-  methods: {}
+  methods: {
+    openSupportSite
+  }
 };
 </script>
 <style scoped lang="scss"></style>

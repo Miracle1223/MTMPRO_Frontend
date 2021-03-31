@@ -205,6 +205,8 @@ import { filters } from "../../utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
+import { openSupportSite } from "@/utils/supportSite";
+
 export default {
   name: "OrderDetail",
   mixins: [mixin],
@@ -234,9 +236,9 @@ export default {
       hideManf: true,
       loadCards: false,
       lockedData: {
-        garmentTypeName: "",
-        manufacturerDisplayName: "",
-        manufacturerName: ""
+        garmentTypeName: null,
+        manufacturerDisplayName: null,
+        manufacturerName: null
       }
     };
   },
@@ -247,6 +249,7 @@ export default {
     })
   },
   methods: {
+    openSupportSite,
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer",
@@ -302,7 +305,7 @@ export default {
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach(el => {
           if (
-            el.garmentStatus !== "locked" &&
+            el.form &&
             el.form.manufacturer.displayName &&
             el.form.manufacturer.displayName.length
           ) {
@@ -311,15 +314,20 @@ export default {
                 el.form.manufacturer["showName"] = ele.displayName;
               }
             });
-          } else if (el.garmentStatus !== "locked") {
+          } else if (el.form && el.form.manufacturer) {
             el.form.manufacturer["showName"] = el.form.manufacturer.name;
           }
-          if (el.garmentStatus !== "locked" && !el.form.manufacturer.showName) {
+          if (el.form && !el.form.manufacturer.showName) {
             el.form.manufacturer["showName"] = el.form.manufacturer.name;
           }
-          if (el.garmentStatus === "locked") {
+          if (el.garmentStatus === "locked" && el.manufacturerDisplayName) {
             el["lockedData"] = this.lockedData;
+            el.lockedData.garmentTypeName = el.garmentTypeName;
             el.lockedData.manufacturerDisplayName = el.manufacturerDisplayName;
+            el.lockedData.manufacturerName = el.manufacturerName;
+          } else if (el.garmentStatus === "locked") {
+            el["lockedData"] = this.lockedData;
+            el.lockedData.garmentTypeName = el.garmentTypeName;
             el.lockedData.manufacturerName = el.manufacturerName;
           }
         });
@@ -333,22 +341,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.loadCards = false;
-    },
-    async getFieldsData(param) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/form/${this.storeId}/${param.garmentId}/${param.form.manufacturer.id}`
-        );
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
     },
     async deleteCard(id) {
       if (id) {
