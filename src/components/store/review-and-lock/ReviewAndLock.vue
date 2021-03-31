@@ -14,6 +14,8 @@
           {{
             garment.form
               ? garment.form.manufacturer.showName
+              : garment.lockedData.manufacturerDisplayName
+              ? garment.lockedData.manufacturerDisplayName
               : garment.lockedData.manufacturerName
           }}
           <span v-if="garment.form && garment.form.garmentType">

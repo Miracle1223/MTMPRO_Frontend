@@ -39,14 +39,6 @@
                 "
                 style="position: absolute; width:100%;"
               >
-                <!-- <v-card-title class="">
-            <span v-if="field.inputType === 'SINGLE_SELECT'"
-              >Add Options</span
-            >
-            <span v-else-if="field.inputType === 'MULTI_SELECT'"
-              >Add Options</span
-            >
-          </v-card-title> -->
                 <div @keydown.enter="addOption">
                   <v-text-field
                     autocomplete="new-password"

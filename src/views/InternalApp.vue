@@ -81,14 +81,6 @@
                       }
                     ]"
                   >
-                    <!--
-                    <v-list-item-icon>
-                      <v-icon :disabled="storeId === null">{{
-                        link.icon
-                      }}</v-icon>
-                    </v-list-item-icon>
-  -->
-
                     <v-list-item-content>
                       <v-list-item-title>{{ link.title }}</v-list-item-title>
                     </v-list-item-content>
@@ -363,11 +355,6 @@ export default Vue.extend({
       }
     ],
     storeLinks: [
-      //      {
-      //        title: "Dashboard",
-      //        path: "/store-dashboard",
-      //        icon: "mdi-view-dashboard"
-      //      },
       {
         title: "Customers",
         path: "/customers",
@@ -378,16 +365,6 @@ export default Vue.extend({
         path: "/orders",
         icon: "mdi-folder-multiple"
       }
-      // {
-      //   title: "Manage Forms",
-      //   path: "/manage-forms",
-      //   icon: "mdi-file-document-edit-outline"
-      // },
-      // {
-      //   title: "Admin Settings",
-      //   path: "/admin-settings",
-      //   icon: "mdi-cog"
-      // }
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || ""

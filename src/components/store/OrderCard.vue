@@ -112,31 +112,6 @@
               <v-chip key="3" v-else small pill id="status-available"
                 >Available
               </v-chip>
-              <!-- </transition> -->
-              <!-- <v-chip
-                key=0
-                :id="(garment.statusDesign === 'NEW' ||
-                      garment.statusDesign === 'NONE') &&
-                      garment.garmentStatus !== 'locked'
-                    ? 'status-none'
-                    : garment.garmentStatus === 'locked'
-                    ? 'status-locked'
-                    : 'status-available'"
-                small
-                pill 
-              >
-              text
-              </v-chip> -->
-              <!-- <v-btn
-              small
-              depressed
-              v-if="garment.garmentStatus !== 'locked'"
-              @click="openEditDesignModal(garment)"
-              class="float-right"
-            >
-              <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
-              Edit
-            </v-btn> -->
               <v-icon
                 v-if="garment.garmentStatus !== 'locked'"
                 @click="openEditDesignModal(garment)"
