@@ -116,6 +116,8 @@ export default {
   },
   methods: {
     async createOrder() {
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = this.formatDate(date);
       const vm = this;
       vm.isloadingCO = true;
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
@@ -134,7 +136,8 @@ export default {
           storeUserNickName: this.$auth.user.nickname,
           storeUserPicture: this.$auth.user.picture,
           storeUserEmail: this.$auth.user.email,
-          storeUserId: this.$auth.user.sub
+          storeUserId: this.$auth.user.sub,
+          orderDate: createdDate
         });
         if (resp.status === 201) {
           vm.navToOrderDetail(resp.data.id);
@@ -151,6 +154,11 @@ export default {
     },
     navToOrderDetail(id) {
       this.$router.push(`/orders/${id}`);
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };

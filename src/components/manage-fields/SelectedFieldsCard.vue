@@ -79,7 +79,6 @@
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          :forceFallback="true"
         >
           <transition-group name="field" tag="div">
             <v-list-item v-for="field in fields" :key="field.id">

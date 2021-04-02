@@ -228,6 +228,35 @@
             />
           </template>
 
+          <!-- Form Delete Garment -->
+          <!-- Single Garment -->
+          <template
+            v-if="showCLI && !garment.form && garment.garmentType === 'single'"
+          >
+            <user-generated-form-fields
+              :childField="userGeneratedFormFieldsDesign"
+              :garmentType="garment.garmentTypeName"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Composite Garment -->
+          <template
+            v-if="
+              showCLI && !garment.form && garment.garmentType === 'composite'
+            "
+          >
+            <user-generated-form-fields
+              v-for="(n, i) in userGeneratedFormFieldsDesign"
+              :key="i"
+              :childField="n.form"
+              :garmentType="n.gType"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
           <!-- DESIGN PHOTOS -->
           <template
             v-if="backBookendDesign.length && backBookendDesign[0].selectedItem"
@@ -296,6 +325,35 @@
 
           <!-- Composite Garment -->
           <template v-if="showCLI && garment.form && !garment.form.garmentType">
+            <user-generated-form-fields
+              v-for="(n, i) in userGeneratedFormFieldsMeasurement"
+              :key="i"
+              :childField="n.form"
+              :garmentType="n.gType"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Form Delete Garment -->
+          <!-- Single Garment -->
+          <template
+            v-if="showCLI && !garment.form && garment.garmentType === 'single'"
+          >
+            <user-generated-form-fields
+              :childField="userGeneratedFormFieldsMeasurement"
+              :garmentType="garment.garmentTypeName"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Composite Garment -->
+          <template
+            v-if="
+              showCLI && !garment.form && garment.garmentType === 'composite'
+            "
+          >
             <user-generated-form-fields
               v-for="(n, i) in userGeneratedFormFieldsMeasurement"
               :key="i"
@@ -614,7 +672,10 @@ export default {
           }
         });
       }
-      if (this.garment.form && !this.garment.form.garmentType) {
+      if (
+        (this.garment.form && !this.garment.form.garmentType) ||
+        (!this.garment.form && this.garment.garmentType === "composite")
+      ) {
         this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
           (a, c) => {
             let te = a.findIndex(
@@ -1184,17 +1245,27 @@ export default {
         }
       }
       if (vm.garment.form.garmentType) {
-        let obj = { name: "", value: "", fieldId: "" };
-        (obj.name = "garmentTypeName"),
-          (obj.value = vm.garment.form.garmentType.name);
-        obj.fieldId = 0;
-        data.push(obj);
+        let objs = { name: "", value: "", fieldId: "" };
+        objs.name = "garmentTypeName";
+        objs.value = vm.garment.form.garmentType.name;
+        objs.fieldId = 0;
+        data.push(objs);
+        let objSG = { name: "", value: "", fieldId: "" };
+        objSG.name = "garmentType";
+        objSG.value = "single";
+        objSG.fieldId = 0;
+        data.push(objSG);
       } else {
-        let obj = { name: "", value: "", fieldId: "" };
-        (obj.name = "garmentTypeName"),
-          (obj.value = vm.garment.form.compositeGarmentType.name);
-        obj.fieldId = 0;
-        data.push(obj);
+        let objc = { name: "", value: "", fieldId: "" };
+        objc.name = "garmentTypeName";
+        objc.value = vm.garment.form.compositeGarmentType.name;
+        objc.fieldId = 0;
+        data.push(objc);
+        let objCG = { name: "", value: "", fieldId: "" };
+        objCG.name = "garmentType";
+        objCG.value = "composite";
+        objCG.fieldId = 0;
+        data.push(objCG);
       }
       if (vm.garment.form.manufacturer.name) {
         let obj1 = { name: "", value: "", fieldId: "" };
@@ -1219,8 +1290,8 @@ export default {
           vm.garment.form.manufacturer.name
       ) {
         let obj = { name: "", value: "", fieldId: "" };
-        (obj.name = "manufacturerDisplayName"),
-          (obj.value = vm.garment.form.manufacturer.showName);
+        obj.name = "manufacturerDisplayName";
+        obj.value = vm.garment.form.manufacturer.showName;
         obj.fieldId = 0;
         data.push(obj);
       }

@@ -41,7 +41,7 @@
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="10"
-          sort-by="lastOrder"
+          sort-by="lastOrderDate"
           :loading="false"
           no-data-text="No Data"
           :custom-sort="customSort"
@@ -53,7 +53,7 @@
             </router-link>
           </template>
           <template v-slot:[`item.lastOrder`]="{ item }">
-            <span>{{ item.lastOrderDate | filteredDate }}</span>
+            <span>{{ item.lastOrderDate }}</span>
           </template>
           <template v-slot:[`item.userEmail`]="{ item }">
             <a :href="'mailto:' + item.email">
@@ -103,6 +103,11 @@ export default {
     try {
       const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
       vm.customers = resp.data;
+      vm.customers.forEach(el => {
+        if (el.lastOrderDate.length > 10) {
+          el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
+        }
+      });
       if (resp.data.length) {
         localStorage.setItem("storeName", resp.data[0].store.name);
         window.dispatchEvent(
