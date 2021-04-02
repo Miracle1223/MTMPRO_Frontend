@@ -42,20 +42,34 @@
         <v-card outlined>
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
           <v-card-title class="headline pb-10"
-            >Edit Form: {{ manufacturer ? manufacturer.name : null }}
-            {{ garmentType }}<v-spacer></v-spacer>
-            <v-btn depressed @click="save" color="primary" class="mr-2 mt-2">
+            ><span data-tour-step="1"
+              >Edit Form: {{ manufacturer ? manufacturer.name : null }}
+              {{ garmentType }}</span
+            ><v-spacer></v-spacer>
+            <v-btn
+              depressed
+              @click="save"
+              color="primary"
+              class="mr-2 mt-2"
+              data-tour-step="1"
+            >
               Save </v-btn
-            ><v-btn text @click="close()" color="primary" class="mt-2">
+            ><v-btn
+              text
+              @click="close()"
+              color="primary"
+              class="mt-2"
+              data-tour-step="1"
+            >
               Done
             </v-btn></v-card-title
           >
           <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
-            <v-tab href="#measurements" data-tour-step="1">
+            <v-tab href="#measurements" data-tour-step="2">
               Measurements
               <v-icon size="30">mdi-human-male-height</v-icon>
             </v-tab>
-            <v-tab href="#design">
+            <v-tab href="#design" data-tour-step="3">
               Design Details
               <v-icon size="30">mdi-palette-swatch</v-icon>
             </v-tab>
@@ -72,19 +86,26 @@
                     <v-btn
                       text
                       color="primary"
-                      style=""
                       id="newFieldDialog"
                       @click="createNewField"
+                      data-tour-step="1"
                     >
-                      <v-icon class="mr-3">mdi-plus</v-icon>Add New Field</v-btn
+                      <v-icon left>mdi-plus</v-icon>Add New Field</v-btn
                     >
+                    <!-- <v-btn
+                      text
+                      color="primary"
+                      class="ml-2"
+                    >
+                      <v-icon left>mdi-eye-outline</v-icon>Preview Form</v-btn
+                    > -->
                   </v-sheet>
                 </v-col>
               </v-row>
               <v-tab-item
                 value="measurements"
                 class="tab-item-element"
-                style="margin-top:100px"
+                style="padding-top:100px"
                 transition="fade-left"
                 reverse-transition="fade-left"
               >
@@ -100,7 +121,7 @@
               </v-tab-item>
               <v-tab-item
                 value="design"
-                style="margin-top:100px"
+                style="padding-top:100px"
                 transition="fade-left"
                 reverse-trasition="fade-left"
               >
@@ -163,11 +184,69 @@ export default {
         {
           target: '[data-tour-step="1"]',
           content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click the <b>Customer Details</b> tab, then click Next.`
+          // params: {
+          // highlight: true
+          // }
         },
         {
-          target: '[data-tour-step="1"]',
+          target: '[data-tour-step="2"]',
           header: {
             title: "Customer Details Tab"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="3"]',
+          header: {
+            title: "Customer Details Tab"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="4"]',
+          header: {
+            title: "Disable Field"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="5"]',
+          params: {
+            placement: "top"
+          },
+          header: {
+            title: "Photos"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="6"]',
+          header: {
+            title: "Field 1"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="6"]',
+          header: {
+            title: "Field 2"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          params: {
+            placement: "bottom"
+          },
+          target: '[data-tour-step="7"]',
+          header: {
+            title: "Click and Drag"
+          },
+          content: `This is where you can view and edit the customer's contact details.`
+        },
+        {
+          target: '[data-tour-step="8"]',
+          header: {
+            title: "Add New Field"
           },
           content: `This is where you can view and edit the customer's contact details.`
         }

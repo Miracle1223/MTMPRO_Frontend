@@ -407,7 +407,6 @@ export default {
         },
         {
           target: '[data-tour-step="3"]',
-          // You can even use HTML!
           header: {
             title: "Orders"
           },
@@ -444,7 +443,7 @@ export default {
         },
         {
           target: '[data-tour-step="8"]',
-          content: `The customer's measurements will be organized here, where they can be edited at any time.</br></br>If you add measurements from a new order, those measurements will also be displayed here.</br></br>Any existing measurements will automatically be applied to new garments when creating a new order.`
+          content: `The customer's measurements will be organized here, where they can be edited at any time.</br></br>Once measurements are added, they will automatically be applied to garments on new orders.`
         }
       ]
     };

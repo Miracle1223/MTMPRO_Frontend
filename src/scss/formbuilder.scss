@@ -17,7 +17,7 @@
 		border-bottom: 1px solid rgba(0,0,0,.07);
 	}
 
-	&:not(.sortable-ghost ~ .v-list-item):not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen):hover {
+	&:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen):hover {
 		background: $hover-row-background-color;
 		.field-buttons {
 			opacity: 1;
@@ -25,7 +25,7 @@
 	}
 }
 .handle.move {
-	margin: 6px 22px 6px 0px;
+	margin: 8px 22px 6px 0px;
 	cursor: ns-resize;
 	-moz-cursor: ns-resize;
 	-webkit-cursor: ns-resize;
@@ -50,14 +50,14 @@
 
 .sortable-drag,
 .sortable-chosen {
-		// cursor: grabbing !important;
+	// cursor: grabbing !important;
     // cursor: -moz-grabbing;
 	// cursor: -webkit-grabbing;
 	opacity: 1 !important;
 	background: #f9f9f9 !important;
 	border-radius: $border-radius-root;
 	z-index: 999;
-	-webkit-box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%);
+	-webkit-box-shadow: 0 0 0 1pt var(--v-primary-base), 0px 3px 8px -1px rgb(0 0 0 / 20%);
     box-shadow: 0 0 0 1pt var(--v-primary-base), 0px 3px 8px -1px rgb(0 0 0 / 20%);
 	.field-buttons {
 		display: none;
@@ -68,8 +68,10 @@
 	background-color: rgba(113,150,206,.1) !important;
 	opacity: 1 !important;
 	box-shadow: none !important;
+	border-bottom: none !important;
 
 	.v-list-item__content,
+	.v-list-item__action,
 	.v-list-item__icon {
 		opacity: 0;
 	}
