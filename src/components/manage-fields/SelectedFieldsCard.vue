@@ -18,7 +18,7 @@
       <v-list class="py-0">
         <!-- Top Design Bookened -->
         <template v-if="currentStep === 1 && fields.length !== 0">
-          <v-list-item disabled>
+          <v-list-item disabled data-tour-step="4">
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
                 >mdi-drag-horizontal-variant</v-icon
@@ -48,7 +48,7 @@
 
         <!-- Top Bookened -->
         <template v-else-if="fields.length !== 0">
-          <v-list-item disabled>
+          <v-list-item disabled data-tour-step="4">
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
                 >mdi-drag-horizontal-variant</v-icon
@@ -82,8 +82,12 @@
           :forceFallback="true"
         >
           <transition-group name="field" tag="div">
-            <v-list-item v-for="field in fields" :key="field.id">
-              <v-list-item-icon>
+            <v-list-item
+              v-for="field in fields"
+              :key="field.id"
+              data-tour-step="6"
+            >
+              <v-list-item-icon data-tour-step="7">
                 <v-icon class="handle move" size="24"
                   >mdi-drag-horizontal-variant</v-icon
                 >
@@ -142,7 +146,7 @@
         </draggable>
 
         <!--Bookend Footer-->
-        <v-list-item disabled v-if="fields.length !== 0" class="last-field">
+        <v-list-item disabled class="last-field" data-tour-step="5">
           <v-list-item-icon>
             <v-icon disabled class="handle move" size="24"
               >mdi-drag-horizontal-variant</v-icon
