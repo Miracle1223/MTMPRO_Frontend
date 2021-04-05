@@ -51,7 +51,7 @@
               @click="save"
               color="primary"
               class="mr-2 mt-2"
-              data-tour-step="1"
+              data-tour-step="10"
             >
               Save </v-btn
             ><v-btn
@@ -59,7 +59,7 @@
               @click="close()"
               color="primary"
               class="mt-2"
-              data-tour-step="1"
+              data-tour-step="11"
             >
               Done
             </v-btn></v-card-title
@@ -88,7 +88,7 @@
                       color="primary"
                       id="newFieldDialog"
                       @click="createNewField"
-                      data-tour-step="1"
+                      data-tour-step="8"
                     >
                       <v-icon left>mdi-plus</v-icon>Add New Field</v-btn
                     >
@@ -96,6 +96,7 @@
                       text
                       color="primary"
                       class="ml-2"
+                      data-tour-step="9"
                     >
                       <v-icon left>mdi-eye-outline</v-icon>Preview Form</v-btn
                     > -->
@@ -140,7 +141,7 @@
         </v-card>
       </v-container>
     </v-card>
-    <v-tour name="formsTour" :steps="steps"></v-tour>
+    <v-tour name="formsTour" :steps="steps" :options="tourOptions"></v-tour>
   </v-dialog>
 </template>
 
@@ -180,75 +181,112 @@ export default {
       tab: null,
       dialog: false,
       savingData: false,
+      tourOptions: {
+        labels: {
+          buttonSkip: "End Tour",
+          buttonPrevious: "Previous",
+          buttonNext: "Next",
+          buttonStop: "Finish"
+        }
+      },
       steps: [
+        // {
+        //   target: '[data-tour-step="1"]',
+        //   content: `
+        //   <div class="tour-inst">Navigate this tour using the buttons below or the right and left arrow keys <i class="v-icon mdi mdi-arrow-left-bold-box-outline ml-1" style="font-size: 20px;"></i><i class="v-icon mdi mdi-arrow-right-bold-box-outline" style="font-size: 20px;"></i></div>
+        //   Welcome to the form builder! This is where you can customize your order forms for each of your garments.</br></br>
+        //   This is not where you enter Measurements and Design Details for a specific order.`
+        // },
         {
           target: '[data-tour-step="1"]',
-          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click the <b>Customer Details</b> tab, then click Next.`
-          // params: {
-          // highlight: true
-          // }
+          content: `
+          Welcome to the form builder! This is where you can customize your order forms for each of your garments.</br></br>
+          Keep in mind, this is not where you enter measurements or design details for a specific order.`
+        },
+        {
+          target: '[data-tour-step="1"]',
+          content: `This is the name of the form you are currently editing.`
+        },
+        {
+          target: '[data-tour-step="2"]',
+          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.`
         },
         {
           target: '[data-tour-step="2"]',
           header: {
-            title: "Customer Details Tab"
+            title: "Measurements"
           },
-          content: `This is where you can view and edit the customer's contact details.`
+          content: `The Measurements tab is where you can manage the specific measurements for this garment. Measurement can be managed in the list below.`
         },
         {
           target: '[data-tour-step="3"]',
           header: {
-            title: "Customer Details Tab"
+            title: "Design Details"
           },
-          content: `This is where you can view and edit the customer's contact details.`
+          content: `The Design Details tab is where you can manage design details for this garment. For example, on a jacket this may include options for lapels, lining, and pocketing.`
         },
         {
           target: '[data-tour-step="4"]',
-          header: {
-            title: "Disable Field"
-          },
-          content: `This is where you can view and edit the customer's contact details.`
+          content: `Some fields cannot be edited because they must be included on every form.`
         },
         {
           target: '[data-tour-step="5"]',
           params: {
             placement: "top"
           },
-          header: {
-            title: "Photos"
-          },
-          content: `This is where you can view and edit the customer's contact details.`
+          // header: {
+          //   title: "Photos"
+          // },
+          content: `...this includes a place for photos at the bottom of each form.`
         },
         {
           target: '[data-tour-step="6"]',
-          header: {
-            title: "Field 1"
-          },
-          content: `This is where you can view and edit the customer's contact details.`
+          // header: {
+          //   title: "Custom Field"
+          // },
+          content: `Hover your cursor over any field to show the Edit and Delete buttons.`
         },
         {
           target: '[data-tour-step="6"]',
-          header: {
-            title: "Field 2"
-          },
-          content: `This is where you can view and edit the customer's contact details.`
+          content: `The Edit action allows you to change the name and type of the field. <a href="#">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
         },
         {
           params: {
             placement: "bottom"
           },
           target: '[data-tour-step="7"]',
-          header: {
-            title: "Click and Drag"
-          },
-          content: `This is where you can view and edit the customer's contact details.`
+          // header: {
+          //   title: "Sort"
+          // },
+          content: `Click-and-drag the handle next to any field to move it up or down in your form.`
         },
         {
           target: '[data-tour-step="8"]',
           header: {
             title: "Add New Field"
           },
-          content: `This is where you can view and edit the customer's contact details.`
+          content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
+        },
+        // {
+        //   target: '[data-tour-step="9"]',
+        //   header: {
+        //     title: "Preview Form"
+        //   },
+        //   content: `This will show you an interactive preview of your finished form.`
+        // },
+        {
+          target: '[data-tour-step="10"]',
+          // header: {
+          //   title: "Save"
+          // },
+          content: `Don't forget to periodically save your work...`
+        },
+        {
+          target: '[data-tour-step="11"]',
+          // header: {
+          //   title: "Done"
+          // },
+          content: `...and click <b>Done</b> when you are finished.`
         }
       ]
     };
