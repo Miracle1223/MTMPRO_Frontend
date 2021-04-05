@@ -29,7 +29,7 @@
           class="elevation-0 action-icon"
           no-data-text="No Data"
         >
-          <template v-slot:item.action="{ item }">
+          <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed

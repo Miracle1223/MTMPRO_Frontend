@@ -40,6 +40,7 @@
           color="white text--primary"
           large
           @click="handleDone({ loading: true })"
+          :loading="loading"
         >
           Done
         </v-btn>
