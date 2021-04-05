@@ -1,4 +1,12 @@
 $tour-primary: #4ea088;
+
+.tour-inst {
+    font-size: .9em;
+    // background: #f7f7f7;
+    // margin-top: 28px;
+    margin-bottom: 20px;
+    color: #ababab;
+}
 .v-step {
     background: #fff;
     color: #5d5d5d;
@@ -9,10 +17,60 @@ $tour-primary: #4ea088;
     padding: 20px 20px 15px;
     text-align: left;
     z-index: 10000;
-    border-top: 3px solid $tour-primary;
+    
     line-height: 26px;
     transition: opacity .3s ease;
     opacity: 1;
+
+    &[x-placement^=top] {
+        border-bottom: 3px solid $tour-primary;
+        margin-bottom:.5rem;
+
+        .v-step__arrow {
+            border-width: 1rem 1rem 0 1rem;
+            border-left-color:transparent;
+            border-right-color:transparent;
+            border-bottom-color:transparent;
+            bottom:calc(-1rem - 1px);
+            left:calc(50% - 1rem);
+            margin-top:0;
+            margin-bottom:0
+        }
+    }
+    &[x-placement^=bottom] {
+        border-top: 3px solid $tour-primary;
+        margin-top:.5rem;
+
+        .v-step__arrow {
+            border-width:0 1rem 1rem 1rem;
+            border-left-color:transparent;
+            border-right-color:transparent;
+            border-top-color:transparent;
+            top:calc(-1rem - 1px);
+            left:calc(50% - 1rem);
+            margin-top:0;
+            margin-bottom:0
+        }
+    }
+    &[y-placement^=left] {
+        border-right: 3px solid $tour-primary;
+    }
+    &[y-placement^=right] {
+        border-left: 3px solid $tour-primary;
+        margin-left:.5rem;
+
+        .v-step__arrow {
+            border-width:1rem 1rem 1rem 0;
+            border-left-color:transparent;
+            border-top-color:transparent;
+            border-bottom-color:transparent;
+            left:-1rem;
+            top:calc(50% - 1rem);
+            margin-left:0;
+            margin-right:0
+        }
+
+    }
 
     .v-step__arrow {
         width: 0;
@@ -28,6 +86,7 @@ $tour-primary: #4ea088;
     margin-top: 26px;
     text-align: right;
     padding: 5px;
+    position: relative;
 
     .v-step__button {
         font-size: .875rem;
@@ -36,6 +95,26 @@ $tour-primary: #4ea088;
         padding: 8px 20px;
         height: auto;
         border-radius: $border-radius-root;
+        position: relative;
+
+        &::before {
+            background-color: currentColor;
+            border-radius: inherit;
+            bottom: 0;
+            color: inherit;
+            content: "";
+            left: 0;
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 0;
+            -webkit-transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1);
+            transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1);
+        }
+        &:hover::before {
+            opacity: 0.08;
+        }
     
     &:focus {
         outline: none;
@@ -44,6 +123,12 @@ $tour-primary: #4ea088;
     &.v-step__button-skip {
         color: rgb(124, 124, 124);
         float: left;
+        // &:hover {
+        //     background:rgba(36,46,39,.04);
+        // }
+        // &:hover::before {
+        //     opacity: 0.08;
+        // }
     }
     &.v-step__button-previous {
         color: $tour-primary;
@@ -69,14 +154,9 @@ body.v-tour--active{pointer-events:none}
 }
 .v-tour__target--relative{position:relative}
 
-.v-step[x-placement^=top] {margin-bottom:.5rem}
-.v-step[x-placement^=top] .v-step__arrow {border-width:.5rem .5rem 0 .5rem;border-left-color:transparent;border-right-color:transparent;border-bottom-color:transparent;bottom:-.5rem;left:calc(50% - 1rem);margin-top:0;margin-bottom:0}
-.v-step[x-placement^=bottom] {margin-top:.5rem}
-.v-step[x-placement^=bottom] .v-step__arrow {border-width:0 1rem 1rem 1rem;border-left-color:transparent;border-right-color:transparent;border-top-color:transparent;top:calc(-1rem - 1px);left:calc(50% - 1rem);margin-top:0;margin-bottom:0}
-.v-step[x-placement^=right][data-v-7c9c03f0]{margin-left:.5rem}
-.v-step[x-placement^=right] .v-step__arrow {border-width:.5rem .5rem .5rem 0;border-left-color:transparent;border-top-color:transparent;border-bottom-color:transparent;left:-.5rem;top:calc(50% - 1rem);margin-left:0;margin-right:0}
+
 .v-step[x-placement^=left][data-v-7c9c03f0]{margin-right:.5rem}
-.v-step[x-placement^=left] .v-step__arrow[data-v-7c9c03f0]{border-width:.5rem 0 .5rem .5rem;border-top-color:transparent;border-right-color:transparent;border-bottom-color:transparent;right:-.5rem;top:calc(50% - 1rem);margin-left:0;margin-right:0}
+.v-step[x-placement^=left] .v-step__arrow[data-v-7c9c03f0]{border-width:1rem 0 1rem 1rem;border-top-color:transparent;border-right-color:transparent;border-bottom-color:transparent;right:-1rem;top:calc(50% - 1rem);margin-left:0;margin-right:0}
 
 .v-step__header{
     font-size: 1.2rem !important;
