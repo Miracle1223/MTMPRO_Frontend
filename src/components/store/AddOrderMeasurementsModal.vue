@@ -3,20 +3,17 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="500"
+    max-width="600"
     scrollable
   >
     <v-card>
       <template v-if="itemsForMeasurements.length !== 0">
-        <v-card-title class="secondary white--text"
-          >Add Measurements</v-card-title
-        >
-        <v-divider></v-divider>
-        <v-card-text class="notice pb-5"
+        <v-card-title class="title">Add Measurements</v-card-title>
+        <v-card-text class="pb-5 pt-0"
           >Select measurements in the sequence you would like them to be
           displayed.</v-card-text
         >
-        <v-card-text class="scrollable pa-0">
+        <v-card-text class="scrollable pt-0">
           <!-- <v-list-item-group v-model="allowSpaces" multiple>
             <v-list-item
               v-for="(item, index) in itemsForMeasurements"
@@ -199,18 +196,19 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.theme--light.v-list-item--active:before,
-.theme--light.v-list-item--active:hover:before,
-.theme--light.v-list-item:focus:before {
-  opacity: 0.08;
-  background-color: var(--v-primary-base);
+.v-data-table::v-deep tr {
+  cursor: pointer;
 }
-.v-list-item {
-  border-bottom: 1px solid #ddd;
-}
-.notice {
-  flex: none !important;
-}
+
+// .theme--light.v-list-item--active:before,
+// .theme--light.v-list-item--active:hover:before,
+// .theme--light.v-list-item:focus:before {
+//   opacity: 0.08;
+//   background-color: var(--v-primary-base);
+// }
+// .v-list-item {
+//   border-bottom: 1px solid #ddd;
+// }
 @media only screen and (max-width: 600px) {
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
