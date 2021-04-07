@@ -58,10 +58,10 @@
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
             <div class="d-inline-block subtitle-1">
-              {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
+              by {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
               <br />
               <span v-if="order && order.createdDate">
-                {{ order.createdDate | filteredDate }}
+                created {{ order.createdDate | filteredDate }}
               </span>
             </div>
           </v-col>
@@ -71,30 +71,31 @@
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
-              large
-              text
-              class="mb-3 ml-4 error--text responsive-button above"
+              small
+              depressed
+              class="mb-3 ml-4 responsive-button"
               @click="removeItem()"
             >
+              <v-icon left>mdi-delete</v-icon>
               Delete Empty Order
             </v-btn>
 
             <!--Main Buttons-->
             <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
               <!--switch-->
-              <v-switch
+              <!-- <v-switch
                 class="align-self-end switch-manf responsive-button"
                 color="primary"
                 label="Hide manf."
                 @click="hideManf = !hideManf"
-              ></v-switch>
+              ></v-switch> -->
               <v-btn
-                dark
+                depressed
                 large
-                class="primary align-self-end above responsive-button button-spacer elevation-3"
+                class="primary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
-                <v-icon dark class="mr-3">mdi-plus-circle</v-icon>
+                <v-icon left>mdi-plus</v-icon>
                 Add Garments
               </v-btn>
               <v-btn
@@ -117,14 +118,14 @@
         <!-- tag="v-layout" -->
         <draggable
           v-model="garmentCards"
-          ghost-class="ghost"
+          class="row wrap"
+          @change="changedOrder"
+          :forceFallback="true"
+          animation="200"
+          scroll="true"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          class="row wrap"
-          animation="200"
-          scroll="true"
-          @change="changedOrder"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"
@@ -144,24 +145,23 @@
             /> </v-col
         ></draggable>
       </div>
-      <v-row v-else>
-        <v-col sm="6" md="4" v-if="!loadCards">
+      <v-row>
+        <!-- <v-col sm="6" md="4" v-if="!loadCards">
           <div
             class="empty-card d-flex align-center justify-center"
             @click="$refs.addGarmentModal.open()"
           >
-            `
             <div class="d-block text-center">
-              <v-icon size="45" color="#bbb" class="empty-hanger"
+              <v-icon size="45" color="#ccc"
                 >mdi-plus-circle</v-icon
               >
               <v-card-title class="title"
-                ><span style="color: #bbb;">Add Garments</span></v-card-title
+                ><span style="color: #bbb;">Add <span v-if="garmentCards.length">More </span>Garments</span></v-card-title
               >
             </div>
           </div>
-        </v-col>
-        <v-col class="d-flex justify-center" v-else>
+        </v-col> -->
+        <v-col class="d-flex justify-center" v-if="loadCards">
           <v-progress-circular
             :size="50"
             color="primary"
@@ -1021,17 +1021,47 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.ghost {
+.sortable-drag,
+.sortable-chosen {
   opacity: 1 !important;
+  // background: #f9f9f9 !important;
+  z-index: 999;
+
+  > .v-card {
+    -webkit-box-shadow: 0 0 0 1px var(--v-primary-base),
+      0px 3px 8px -1px rgb(0 0 0 / 50%);
+    box-shadow: 0 0 0 1px var(--v-primary-base),
+      0px 3px 8px -1px rgb(0 0 0 / 50%) !important;
+    border: 1px solid var(--v-primary-base);
+  }
 }
+.sortable-ghost {
+  border-radius: 3px;
+  background-color: rgba(113, 150, 206, 0.1) !important;
+  // opacity: 1 !important;
+  box-shadow: 0 !important;
+  border-bottom: none !important;
+  > .v-card {
+    display: none !important;
+  }
+
+  .v-list-item__content,
+  .v-list-item__action,
+  .v-list-item__icon {
+    opacity: 0;
+  }
+}
+
 .empty-card {
   height: 300px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
   cursor: pointer;
+  transition: all 0.3s ease;
 
   &:hover {
     border-color: hsla(0, 0%, 0%, 0.2);
+    background: rgba(0, 0, 0, 0.015);
   }
 
   &:hover i {

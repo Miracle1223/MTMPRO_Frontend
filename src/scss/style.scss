@@ -89,6 +89,8 @@ font-family: "Lato", sans-serif !important;
 	  }
 	  > .theme--light.v-icon {
 		color: #aaa !important;
+	  }
+	  &:not(.v-tabs--icons-and-text) .v-tab > .theme--light.v-icon {
 		margin-bottom: -2px;
 	  }
 	}

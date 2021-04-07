@@ -1,12 +1,23 @@
 <template>
   <v-hover>
-    <template v-slot="{ hover }" v-if="garment && order">
-      <v-card class="mx-auto transition-swing mb-2" :elevation="hover ? 6 : 2">
+    <template v-slot="{ hover }">
+      <v-card
+        class="mx-auto transition-swing mb-2 mx-2"
+        :elevation="hover ? 2 : 0"
+        outlined
+      >
         <v-img
           height="95px"
           :src="Image"
           :class="{ 'default-image': !hasImage }"
         >
+          <!-- Photo Dialog -->
+          <div class="photo-container" v-if="!hasImage">
+            <div v-ripple class="photo-icon-bg">
+              <v-icon size="30" dark>mdi-camera</v-icon>
+            </div>
+          </div>
+
           <span v-if="garment.priority === 'rush'" class="rush-tag"
             >RUSH {{ garment.expected_by }}</span
           >
@@ -14,33 +25,102 @@
             ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
         </v-img>
-        <div style="position:absolute; right:12px; margin-top: 19px;">
-          <v-menu offset-x transition="slide-x-transition">
+        <div style="position:absolute; right:12px; margin-top: 15px;">
+          <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                icon
-                :disabled="garment.garmentStatus === 'locked'"
                 v-bind="attrs"
                 v-on="on"
+                icon
+                plain
+                @click.prevent="openReviewLock(garment)"
+                class="mr-2"
               >
-                <v-icon size="22">mdi-dots-vertical</v-icon></v-btn
+                <v-icon size="22">mdi-open-in-new</v-icon>
+              </v-btn>
+            </template>
+            View Form
+          </v-tooltip>
+          <!-- <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                icon
+                plain
+                class="mr-2"
+                  >
+                    <v-icon size="23">mdi-bookmark-outline</v-icon>
+              </v-btn>
+            </template>
+            Bookmark
+          </v-tooltip>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                icon
+                plain
+                class="mr-2"
+                  >
+                    <v-icon size="20">mdi-content-copy</v-icon>
+              </v-btn>
+            </template>
+              Duplicate Garment
+          </v-tooltip>      -->
+          <v-menu left offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn icon plain v-bind="attrs" v-on="on">
+                <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
               >
             </template>
+
             <v-list condensed>
               <!--<v-list-item>
                 <v-list-item-title>view report</v-list-item-title>
               </v-list-item>-->
-              <v-list-item @click="$refs.removeModal.open()">
-                <v-list-item-title class="error--text"
-                  >Delete Garment</v-list-item-title
-                >
+              <v-list-item class="pl-4 pr-10">
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="22">mdi-download</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Download PDF</v-list-item-title>
+              </v-list-item>
+              <v-list-item
+                :disabled="garment.garmentStatus === 'locked'"
+                class="pl-4 pr-10"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon
+                    size="22"
+                    :disabled="garment.garmentStatus === 'locked'"
+                    >mdi-lock</v-icon
+                  >
+                </v-list-item-icon>
+                <v-list-item-title>Finalize Garment</v-list-item-title>
+              </v-list-item>
+
+              <v-divider class="my-2"></v-divider>
+              <v-list-item
+                @click="$refs.removeModal.open()"
+                :disabled="garment.garmentStatus === 'locked'"
+                class="pl-4 pr-10"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon
+                    size="22"
+                    :disabled="garment.garmentStatus === 'locked'"
+                    >mdi-delete</v-icon
+                  >
+                </v-list-item-icon>
+                <v-list-item-title>Delete</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
         </div>
 
         <!--Garment Type-->
-        <v-card-title class="font-weight-regular pt-5">
+        <v-card-title class="title">
           <div>
             <span v-if="garment.form && garment.form.garmentType">
               {{ garment.form.garmentType.name }}
@@ -55,7 +135,7 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-subtitle class="pb-3" style="min-height:34px">
+        <v-card-subtitle>
           <v-fade-transition leave-absolute>
             <span v-if="visible && garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -77,133 +157,90 @@
           {{ garment.garmentNumber }}
         </v-card-subtitle>
 
-        <v-divider></v-divider>
-        <v-card-text
-          class="card-row py-3"
-          @click="openEditDesignModal(garment)"
-        >
-          <v-row>
-            <v-col col="6" class="grey--text text--darken-3">Details</v-col>
-            <v-col col="6" class="d-flex justify-space-between">
-              <!-- <transition name="slide-fade" mode="out-in"> -->
-              <!-- details none -->
-              <v-chip
-                key="1"
-                v-if="
-                  (garment.statusDesign === 'NEW' ||
-                    garment.statusDesign === 'NONE') &&
-                    garment.garmentStatus !== 'locked'
-                "
-                small
-                pill
-                id="status-none"
-                >None
-              </v-chip>
-              <!-- details locked -->
-              <v-chip
-                key="2"
-                v-else-if="garment.garmentStatus === 'locked'"
-                small
-                pill
-                class="grey--text"
-                >Finalized
-              </v-chip>
-              <!-- details available -->
-              <v-chip key="3" v-else small pill id="status-available"
-                >Available
-              </v-chip>
-              <v-icon
-                v-if="garment.garmentStatus !== 'locked'"
-                @click="openEditDesignModal(garment)"
-                size="23"
-                class="mr-n1 pencil-hover"
-                >mdi-pencil</v-icon
-              >
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <v-divider></v-divider>
-        <v-card-text
-          class="card-row py-3"
-          @click="openEMModal(garment, 'master-set')"
-        >
-          <v-row>
-            <v-col col="6" class="grey--text text--darken-3"
-              >Measurements</v-col
+        <!-- <v-divider class="mt-2"></v-divider> -->
+
+        <v-card-text class="px-5">
+          <v-list ripple class="py-3">
+            <v-list-item
+              @click="openEditDesignModal(garment)"
+              class="rounded-lg px-5 mb-3"
+              style="border: solid 1px #eee"
+              :disabled="garment.garmentStatus === 'locked'"
             >
-            <v-col col="6" class="d-flex justify-space-between">
-              <!-- <transition name="slide-fade" mode="out-in"> -->
-              <!-- measurements none -->
-              <v-chip
-                key="1"
-                v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
-                small
-                pill
-                id="status-none"
-                >None
-              </v-chip>
-              <!-- measurements locked -->
-              <v-chip
-                key="2"
-                v-else-if="garment.garmentStatus === 'locked'"
-                small
-                pill
-                class="grey--text"
-                >Finalized
-              </v-chip>
-              <!-- measurements modified -->
-              <v-chip
-                key="3"
-                v-else-if="garment.statusMeasurement === 'MODIFIED'"
-                small
-                pill
-                id="status-modified"
-                >Modified
-              </v-chip>
-              <!-- measurements available -->
-              <v-chip key="4" v-else small pill id="status-available"
-                >Available
-              </v-chip>
-              <!-- </transition> -->
+              <v-list-item-icon class="mr-2">
+                <v-icon
+                  size="22"
+                  disabled
+                  v-if="garment.garmentStatus === 'locked'"
+                  >mdi-lock
+                </v-icon>
+                <v-icon v-else size="20"> mdi-pencil</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>Design Details</v-list-item-content>
+              <v-list-action>
+                <!-- details none -->
+                <v-icon
+                  size="25"
+                  color="grey lighten-1"
+                  v-if="
+                    (garment.statusDesign === 'NEW' ||
+                      garment.statusDesign === 'NONE') &&
+                      garment.garmentStatus !== 'locked'
+                  "
+                  >mdi-checkbox-blank-circle-outline
+                </v-icon>
 
-              <!-- v-if="
-                  isMasterMeasurementAvailable.toLowerCase() !== 'none' &&
-                  garment.garmentStatus !== 'locked'
-                " -->
-              <v-icon
-                v-if="garment.garmentStatus !== 'locked'"
-                icon
-                class="pencil-hover mr-n1"
-                size="23"
-                >mdi-pencil</v-icon
-              >
+                <!-- details available -->
+                <v-icon size="25" v-else color="success"
+                  >mdi-check-circle
+                </v-icon>
+              </v-list-action>
+            </v-list-item>
+            <v-list-item
+              @click="openEMModal(garment, 'master-set')"
+              class="elevation-0 rounded-lg px-5"
+              style="border: solid 1px #eee"
+              :disabled="garment.garmentStatus === 'locked'"
+            >
+              <v-list-item-icon class="mr-2">
+                <v-icon
+                  size="22"
+                  disabled
+                  v-if="garment.garmentStatus === 'locked'"
+                  >mdi-lock
+                </v-icon>
+                <v-icon v-else size="20">mdi-pencil</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>Measurements</v-list-item-content>
+              <v-list-action>
+                <!-- measurements none -->
+                <v-icon
+                  size="25"
+                  v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+                  color="grey lighten-1"
+                >
+                  mdi-checkbox-blank-circle-outline
+                </v-icon>
 
-              <!-- @click="$refs.editMeasurements.open()" -->
-            </v-col>
-          </v-row>
+                <!-- measurements modified -->
+                <v-chip
+                  key="3"
+                  v-else-if="garment.statusMeasurement === 'MODIFIED'"
+                  small
+                  pill
+                  id="status-modified"
+                  >Modified
+                </v-chip>
+
+                <!-- measurements available -->
+                <v-icon size="25" v-else color="success"
+                  >mdi-check-circle
+                </v-icon>
+              </v-list-action>
+            </v-list-item>
+          </v-list>
         </v-card-text>
-        <v-divider></v-divider>
 
-        <!--lock button-->
-        <!-- <v-card-text v-if="isReadyForLock" class="pa-3"> -->
-        <v-card-text class="pa-3">
-          <v-btn
-            :disabled="garment.garmentStatus !== 'locked' && !isReadyForLock"
-            :depressed="garment.garmentStatus !== 'locked'"
-            :outlined="garment.garmentStatus == 'locked'"
-            color="primary"
-            @click.prevent="openReviewLock(garment)"
-            class="w-100 py-6"
-            :loading="loading"
-          >
-            <span v-if="garment.garmentStatus !== 'locked'">
-              Review and Finalize
-            </span>
-            <span v-else class="primary--text">
-              View Finalized Garment
-            </span>
-          </v-btn>
-        </v-card-text>
         <remove-prompt-modal
           :isLoading="loading"
           @remove="removeItem()"
@@ -257,6 +294,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
 import mixin from "@/utils/mixin";
+
 export default {
   name: "OrderCard",
   mixins: [mixin],
@@ -1262,67 +1300,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.card-row {
-  cursor: pointer;
-  .pencil-hover {
-    opacity: 1;
-  }
-  &:hover {
-    background-color: $hover-row-background-color;
-    // font-weight: 700;
-    // box-shadow: 0 0 0 1pt var(--v-primary-base);
+.v-list-item::v-deep {
+  max-height: 54px;
+}
+// .card-hover:hover {
+//   box-shadow: 0 0 0 1px #ccc;
+// }
 
-    .pencil-hover {
-      opacity: 1;
-    }
-  }
-  .v-chip {
-    cursor: inherit;
-  }
-}
-
-#status-none {
-  background-color: #a15454;
-  color: white;
-}
-#status-available {
-  background: #6da192;
-  color: white;
-}
-#status-modified {
-  background: #338a6e;
-  color: white;
-}
-
-.slide-fade-enter-active {
-  transition: all 0.5s ease;
-}
-.slide-fade-leave-active {
-  transition: all 0.5s cubic-bezier(1, 0.5, 0.8, 1);
-  transition-delay: 1s;
-}
-.slide-fade-enter,
-.slide-fade-leave-to {
-  opacity: 0;
-}
-.slide-fade-enter {
-  transform: translatex(-8px);
-}
-.slide-fade-leave-to {
-  transform: translatex(8px);
-}
-
-.v-chip.v-size--small {
-  font-size: 13px;
-  height: 24px;
-}
-.theme--light.v-divider {
-  border-color: rgba(0, 0, 0, 0.08);
-  border-width: 1px 0 0 0;
-}
 .handle {
   cursor: move;
-  text-shadow: black 0px 1px 3px;
+  text-shadow: black 0px 1px 0px;
   opacity: 0.75;
   transition: all 0.2s ease;
 }
@@ -1332,16 +1319,16 @@ export default {
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(135, 25, 25, 0.72);
+  background-color: rgba(135, 25, 25, 0.85);
   color: white;
   font-weight: 400;
-  top: 0px;
-  right: 0px;
+  top: 8px;
+  right: 10px;
   position: absolute;
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   letter-spacing: 0.12rem;
-  border-bottom-left-radius: 25px;
-  padding: 12px 24px;
+  padding: 8px 15px;
+  border-radius: 4px;
 }
 
 .text-sep {
@@ -1353,9 +1340,43 @@ export default {
   top: 2px;
   opacity: 0.3;
 }
-.edit-pencil {
+.photo-container {
+  height: 100%;
+  width: calc(100% - 50px);
   position: absolute;
-  right: 12px;
-  margin-top: -6px;
+  right: 25px;
+
+  &:hover .photo-icon-bg {
+    opacity: 1;
+    margin-top: 12px;
+  }
+
+  .photo-icon-bg {
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 30px;
+    opacity: 0;
+    height: 70px;
+    width: 70px;
+    border-radius: 50%;
+    transition: all 0.2s;
+    background: rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    > i {
+      // position:absolute;
+      left: 20px;
+      top: 20px;
+      z-index: 999;
+    }
+  }
+}
+@media (hover: none) {
+  .photo-container > .photo-icon-bg {
+    opacity: 1;
+    margin-top: 12px;
+  }
 }
 </style>

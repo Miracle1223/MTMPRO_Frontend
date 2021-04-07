@@ -34,7 +34,7 @@
     </v-row>
     <v-card outlined>
       <!--Heading-->
-      <v-card-title class="pb-8">
+      <v-card-title class="pb-5">
         <v-row no-gutters class="pt-2">
           <v-icon
             size="62"
@@ -69,12 +69,6 @@
               </v-btn>-->
         </v-row>
       </v-card-title>
-      <v-row class="pb-5"
-        ><v-col
-          ><v-divider
-            class="top-sep d-none d-md-flex d-lg-flex d-xl-flex"
-          ></v-divider></v-col
-      ></v-row>
       <!-- Tabs -->
       <v-tabs
         ref="tabs"

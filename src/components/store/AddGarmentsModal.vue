@@ -1,17 +1,19 @@
 <template>
-  <v-dialog
+  <v-navigation-drawer
     v-model="isOpen"
-    persistent
     :activator="activator"
-    max-width="500"
-    scrollable
+    width="500"
+    class="elevation-10"
+    app
+    temporary
+    stateless
   >
-    <v-card class="background">
+    <v-card flat class="pa-3">
       <template v-if="items.length !== 0">
-        <v-card-title class="secondary white--text">
+        <v-card-title class="title">
           Add Garments
         </v-card-title>
-        <v-card-text class="scrollable">
+        <v-card-text class="pt-5">
           <v-expansion-panels v-model="panel" multiple focusable>
             <v-expansion-panel v-for="(item, index) in items" :key="index">
               <v-expansion-panel-header>{{
@@ -104,7 +106,7 @@
         </v-card-actions>
       </template>
     </v-card>
-  </v-dialog>
+  </v-navigation-drawer>
 </template>
 
 <script lang="ts">
@@ -295,15 +297,15 @@ export default {
 </script>
 <style scoped lang="scss">
 .v-expansion-panel-header--active::v-deep {
-  background-color: var(--v-secondary-base);
-  color: white;
+  background-color: #ddd;
+  // color: white;
   min-height: 52px;
   transition: all 0.3s ease;
   i {
-    color: white !important;
+    // color: white !important;
   }
   &:before {
-    background-color: transparent !important;
+    // background-color: transparent !important;
   }
 }
 .manf-panel::v-deep {
