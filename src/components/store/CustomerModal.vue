@@ -285,7 +285,6 @@
 
 <script>
 import { mapGetters } from "vuex";
-// import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, filters } from "../../utils/utils";
 import {
   TiptapVuetify,
@@ -332,7 +331,6 @@ const defaultForm = Object.freeze({
 });
 export default {
   components: {
-    // ModalButtons,
     TiptapVuetify
   },
   data: () => ({

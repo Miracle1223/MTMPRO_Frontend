@@ -14,31 +14,6 @@
           displayed.</v-card-text
         >
         <v-card-text class="scrollable pt-0">
-          <!-- <v-list-item-group v-model="allowSpaces" multiple>
-            <v-list-item
-              v-for="(item, index) in itemsForMeasurements"
-              :key="index"
-              :value="item"
-              class="px-5"
-            >
-              <template v-slot:default="{ active }">
-                <v-list-item-content class="text-capitalize">
-                  <v-list-item-title class="title font-weight-regular">{{
-                    item.name
-                  }}</v-list-item-title>
-                  <v-list-item-subtitle>{{
-                    item.manufacturer.showName
-                  }}</v-list-item-subtitle>
-                </v-list-item-content>
-                <v-list-item-action>
-                  <v-checkbox
-                    :input-value="active"
-                    color="primary"
-                  ></v-checkbox>
-                </v-list-item-action>
-              </template>
-            </v-list-item>
-          </v-list-item-group> -->
           <v-data-table
             class="action-icon"
             :headers="headers"

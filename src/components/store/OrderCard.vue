@@ -33,7 +33,7 @@
                 v-on="on"
                 icon
                 plain
-                @click.prevent="openReviewLock(garment)"
+                @click.prevent="viewForm(garment)"
                 class="mr-2"
               >
                 <v-icon size="22">mdi-open-in-new</v-icon>
@@ -80,13 +80,14 @@
               <!--<v-list-item>
                 <v-list-item-title>view report</v-list-item-title>
               </v-list-item>-->
-              <v-list-item class="pl-4 pr-10">
+              <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="22">mdi-download</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
               <v-list-item
+                @click="$refs.lockPromptModal.open()"
                 :disabled="garment.garmentStatus === 'locked'"
                 class="pl-4 pr-10"
               >
@@ -177,7 +178,7 @@
                 <v-icon v-else size="20"> mdi-pencil</v-icon>
               </v-list-item-icon>
               <v-list-item-content>Design Details</v-list-item-content>
-              <v-list-action>
+              <v-list-item-action>
                 <!-- details none -->
                 <v-icon
                   size="25"
@@ -194,7 +195,7 @@
                 <v-icon size="25" v-else color="success"
                   >mdi-check-circle
                 </v-icon>
-              </v-list-action>
+              </v-list-item-action>
             </v-list-item>
             <v-list-item
               @click="openEMModal(garment, 'master-set')"
@@ -212,7 +213,7 @@
                 <v-icon v-else size="20">mdi-pencil</v-icon>
               </v-list-item-icon>
               <v-list-item-content>Measurements</v-list-item-content>
-              <v-list-action>
+              <v-list-item-action>
                 <!-- measurements none -->
                 <v-icon
                   size="25"
@@ -236,7 +237,7 @@
                 <v-icon size="25" v-else color="success"
                   >mdi-check-circle
                 </v-icon>
-              </v-list-action>
+              </v-list-item-action>
             </v-list-item>
           </v-list>
         </v-card-text>
@@ -275,9 +276,14 @@
           :order="order"
           :viewReport="viewReport"
           @done="handleReviewAndLock"
+          @closeDownloadModal="closeDownloadModal"
           ref="reviewAndLock"
           @modalhide="$emit('softreset')"
         />
+
+        <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
+
+        <DownloadModal ref="downloadModal" />
       </v-card>
     </template>
   </v-hover>
@@ -291,6 +297,8 @@ import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
+import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
+import DownloadModal from "@/components/store/DownloadModal";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
 import mixin from "@/utils/mixin";
@@ -303,7 +311,9 @@ export default {
     EditMeasurementsPromptModal,
     EditMeasurementModal,
     EditDesignModal,
-    ReviewAndLock
+    ReviewAndLock,
+    LockPromptModal,
+    DownloadModal
   },
   props: {
     garment: {
@@ -329,7 +339,11 @@ export default {
       fields: {},
       gtfsData: [],
       MMformData: [],
-      viewReport: []
+      viewReport: [],
+      ReviewLockParam: {
+        openModal: true,
+        action: ""
+      }
     };
   },
   computed: {
@@ -462,14 +476,29 @@ export default {
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
       } else {
-        const gtfs = await vm.getGTFS();
-        vm.gtfsData = gtfs;
         const data = await vm.getFieldsData(item.form.manufacturer);
         vm.fields = data;
+        const gtfs = await vm.getGTFS();
+        vm.gtfsData = gtfs;
       }
-      setTimeout(() => {
-        vm.$refs.reviewAndLock.open();
-      }, 0);
+      if (vm.ReviewLockParam.openModal) {
+        setTimeout(() => {
+          vm.$refs.reviewAndLock.open();
+        }, 0);
+      } else {
+        if (vm.ReviewLockParam.action === "download") {
+          this.$refs.downloadModal.open();
+          vm.$refs.reviewAndLock.print("orderCard");
+        } else if (vm.ReviewLockParam.action === "lock") {
+          await this.$refs.reviewAndLock.setItemGI();
+          await this.$refs.reviewAndLock.setBackBookendDesign();
+          await this.$refs.reviewAndLock.setFabricAndButton();
+          await this.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+          await this.$refs.reviewAndLock.setUserGeneratedFormFields();
+          await this.$refs.reviewAndLock.setBackBookendMeasurements();
+          vm.$refs.reviewAndLock.lockGarment("orderCard");
+        }
+      }
     },
     async getGTFS() {
       const vm = this;
@@ -1293,6 +1322,30 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    viewForm(param) {
+      this.ReviewLockParam = {
+        openModal: true,
+        action: "viewForm"
+      };
+      this.openReviewLock(param);
+    },
+    downloadPdf(param) {
+      this.ReviewLockParam = {
+        openModal: false,
+        action: "download"
+      };
+      this.openReviewLock(param);
+    },
+    lockGarment() {
+      this.ReviewLockParam = {
+        openModal: false,
+        action: "lock"
+      };
+      this.openReviewLock(this.garment);
+    },
+    closeDownloadModal() {
+      this.$refs.downloadModal.close();
     }
   },
   filters

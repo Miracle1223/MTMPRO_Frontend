@@ -583,7 +583,6 @@ export default {
           // for NUMBERS with index 0
           if (
             typeOF == "number" &&
-            // element.selected >= 0 &&
             vm.garment.status !== "DRAFT" &&
             (element.type === "DESIGN_OPTION" ||
               element.type === "BOOKEND_DESIGN_TOP" ||
@@ -651,11 +650,7 @@ export default {
               } else {
                 obj["value"] = "";
               }
-            } else if (
-              element.inputType === "MULTI_SELECT"
-              // element.selected &&
-              // element.selected.length
-            ) {
+            } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
@@ -745,7 +740,6 @@ export default {
             // for NUMBERS with index 0
             if (
               typeOF == "number" &&
-              // element.selected >= 0 &&
               vm.garment.status !== "DRAFT" &&
               (element.type === "DESIGN_OPTION" ||
                 element.type === "BOOKEND_DESIGN_TOP" ||
@@ -794,7 +788,7 @@ export default {
               }
               payload.push(obj);
             }
-            // for status --DRAFT
+
             if (
               vm.garment.status == "DRAFT" &&
               (element.type === "DESIGN_OPTION" ||
@@ -819,11 +813,7 @@ export default {
                 } else {
                   obj["value"] = "";
                 }
-              } else if (
-                element.inputType === "MULTI_SELECT"
-                // element.selected &&
-                // element.selected.length
-              ) {
+              } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
                 if (element.selected && element.selected.length) {
                   for (let i of element.selected) {
@@ -852,9 +842,6 @@ export default {
           }
         }
       }
-      // if (vm.garment.status !== "DRAFT") {
-      //   payload = payload.filter(el => el.value);
-      // }
       if (payload && payload.length) {
         if (payload[0].name) {
           let arrayData = [];

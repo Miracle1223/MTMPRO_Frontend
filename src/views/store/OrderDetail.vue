@@ -120,7 +120,6 @@
           v-model="garmentCards"
           class="row wrap"
           @change="changedOrder"
-          :forceFallback="true"
           animation="200"
           scroll="true"
           @start="drag = true"
@@ -831,19 +830,12 @@ export default {
             obj["value"] = formEl.selected.toString();
             if (formEl.inputType === "MULTI_SELECT") {
               let selectedItem = formEl.selected;
-              // for (let i of formEl.selected) {
-              //   selectedItem.push(formEl.options[i].value);
-              // }
               if (formEl.gtfsId) {
                 obj["gtfsId"] = formEl.gtfsId;
               }
               obj["fieldId"] = formEl.id;
               obj["value"] = selectedItem.toString();
-            }
-            //  else if (formEl.inputType === "SINGLE_SELECT") {
-            //   obj["value"] = formEl.options[formEl.selected].value.toString();
-            // }
-            else {
+            } else {
               if (formEl.gtfsId) {
                 obj["gtfsId"] = formEl.gtfsId;
               }
@@ -889,7 +881,6 @@ export default {
               obj["gtfsId"] = formEl.gtfsId;
             }
             obj["fieldId"] = formEl.id;
-            // obj["value"] = formEl.options[formEl.selected].value.toString();
             obj["value"] = formEl.selected.toString();
           } else if (typeOF == "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {

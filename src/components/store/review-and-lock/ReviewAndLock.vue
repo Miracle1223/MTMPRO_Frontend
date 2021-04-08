@@ -1172,7 +1172,7 @@ export default {
         );
       }
     },
-    async lockGarment() {
+    async lockGarment(param = null) {
       await this.fetchMMData();
       const vm = this;
       let data = [];
@@ -1296,7 +1296,9 @@ export default {
         data.push(obj);
       }
       vm.disableLock = false;
-      vm.$refs.lockPromptModal.close();
+      if (param !== "orderCard") {
+        vm.$refs.lockPromptModal.close();
+      }
       vm.$emit("done", payload);
     },
 
@@ -1315,9 +1317,11 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async print() {
+    async print(param = null) {
       // this.pdfloader = true; //button loader
-      this.$refs.downloadModal.open();
+      if (param !== "orderCard") {
+        this.$refs.downloadModal.open();
+      }
       let garmentId = null;
       if (
         this.viewReport &&
@@ -1370,7 +1374,11 @@ export default {
       a.download = `${lastname}_${firstname}_${garment}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
       a.click();
       window.URL.revokeObjectURL(url);
-      this.$refs.downloadModal.close();
+      if (param !== "orderCard") {
+        this.$refs.downloadModal.close();
+      } else {
+        this.$emit("closeDownloadModal");
+      }
     },
     formatDate(date) {
       if (!date) return null;

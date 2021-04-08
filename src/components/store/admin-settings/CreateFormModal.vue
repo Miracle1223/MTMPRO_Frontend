@@ -124,10 +124,6 @@ export default {
     }
   },
   data() {
-    // const defaultForm = Object.freeze({
-    //   name: "",
-    //   image: null
-    // });
     return {
       formStep: 1,
       steps: 2,
@@ -138,14 +134,7 @@ export default {
       manufacturerName: null,
       garmentTypeId: [],
       creating: false,
-      //   valid: true,
-      //   form: Object.assign({}, defaultForm),
       rules: formInputRules,
-      //   creatingGarmentType: false,
-      //   snackbar: false,
-      //   snackbarColor: null,
-      //   timeout: 4000,
-      //   createStatus: ""
       loading: false,
       selected: true
     };

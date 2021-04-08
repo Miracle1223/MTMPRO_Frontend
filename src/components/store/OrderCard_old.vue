@@ -267,7 +267,7 @@ import { mapActions, mapGetters } from "vuex";
 import { filters } from "../../utils/utils";
 import mixin from "@/utils/mixin";
 export default {
-  name: "OrderCard",
+  name: "OrderCard_old",
   mixins: [mixin],
   components: {
     RemovePromptModal,

@@ -156,7 +156,6 @@ export default {
     async getGarments() {
       const vm = this;
       try {
-        // const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
         const respManu = await vm.$http.get("/manufacturers");
         this.manufacturers = respManu.data;
