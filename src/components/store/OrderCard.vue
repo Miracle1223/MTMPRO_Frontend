@@ -16,7 +16,12 @@
             class="photo-container"
             v-if="!hasImage && garment.garmentStatus !== 'locked'"
           >
-            <div v-ripple class="photo-icon-bg" @click="openFabricImage()">
+            <div
+              v-ripple
+              class="photo-icon-bg"
+              id="upload-fabricImage-button"
+              @click="openFabricImage()"
+            >
               <v-icon size="30" dark>mdi-camera</v-icon>
             </div>
           </div>
@@ -245,7 +250,7 @@
           </v-list>
         </v-card-text>
         <!-- fabric image modal -->
-        <FabricImageModal ref="fabricImageModal" />
+        <FabricImageModal :garment="garment" ref="fabricImageModal" />
 
         <remove-prompt-modal
           :isLoading="loading"

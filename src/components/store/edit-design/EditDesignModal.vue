@@ -492,7 +492,7 @@ export default {
           obj["gtfsId"] = val.gtfsId;
           var payload = {
             status: "NONE",
-            gstatus: "DRAFT",
+            gstatus: "NONE",
             garmentId: vm.garment.id,
             create: [],
             update: []
@@ -501,7 +501,7 @@ export default {
         } else {
           payload = {
             status: "NONE",
-            gstatus: "DRAFT",
+            gstatus: "NONE",
             garmentId: vm.garment.id,
             create: [],
             update: []
@@ -886,11 +886,16 @@ export default {
         const isValAvailable = payload.filter(el => el.value);
         const data = {
           status: "NONE",
-          gstatus: isValAvailable.length ? "DRAFT" : "NONE",
+          gstatus: "",
           garmentId: vm.garment.id,
           create: [],
           update: []
         };
+        if (this.garment.garmentImage && isValAvailable.length === 1) {
+          data.gstatus = "NONE";
+        } else {
+          data.gstatus = "DRAFT";
+        }
         const resp = await vm.getGTFS();
         if (resp && resp.length) {
           let filterData = payload.filter(el => !el.gtfsId);

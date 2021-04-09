@@ -36,12 +36,12 @@
           </v-col>
         </v-toolbar>
       </template>
-      <template v-slot:item.edit="{ item }">
+      <template v-slot:[`item.edit`]="{ item }">
         <v-icon small color="grey" @click="editManu(item)"
           >> mdi-pencil
         </v-icon>
       </template>
-      <template v-slot:item.action="{ item }">
+      <template v-slot:[`item.action`]="{ item }">
         <v-btn icon @click="navToStore(item)">
           <v-icon small color="grey">
             mdi-open-in-new

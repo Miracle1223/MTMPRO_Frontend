@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
+  <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card>
       <v-card-title>Add Fabric Image </v-card-title>
       <v-card-text class="pt-0 pb-5">
@@ -120,7 +120,8 @@
           depressed
           color="primary"
           class="px-12"
-          :disabled="disableBtn"
+          @click="saveFabricImage"
+          :loading="loading"
         >
           Save
         </v-btn>
@@ -131,11 +132,13 @@
 <script lang="ts">
 import WebCam from "@/components/store/edit-design/WebCam.vue";
 import mixin from "@/utils/mixin";
+import { mapGetters } from "vuex";
+
 export default {
-  name: "EditDesignUploadPhoto",
+  name: "FabricImageModal",
   mixins: [mixin],
   props: {
-    item: {
+    garment: {
       type: Object,
       default: () => {}
     }
@@ -155,17 +158,14 @@ export default {
       initialVal: null,
       camera: null,
       deviceId: null,
-      devices: []
+      devices: [],
+      loading: false
     };
   },
   mounted() {
-    this.setDefault();
     this.checkCamera();
   },
   watch: {
-    imageFile() {
-      this.update();
-    },
     camera(id) {
       this.deviceId = id;
     },
@@ -272,35 +272,98 @@ export default {
           this.showWebcam = false;
         }, 100);
     },
-    update() {
-      let updatedVal = this.item;
-      updatedVal["selected"] = this.imageFile;
-      this.$emit("update", updatedVal);
-    },
-    setDefault() {
-      if (Object.keys(this.item).length) {
-        if (typeof this.item.selected === "string") {
-          this.url = this.item.selected;
-          this.initialVal = this.item.selected ? this.item.selected : "";
-        } else {
-          this.imageFile = this.item.selected;
-          const webcam = false;
-          if (this.imageFile) {
-            this.processImage(this.imageFile, webcam);
-          }
-        }
-      }
-    },
     open() {
       this.isOpen = true;
     },
     cancel() {
-      //   this.imageName = "";
-      //   this.imageFile = "";
-      //   this.imageUrl = "";
-      //   (this.url = ""), (this.showWebcam = false), this.update();
+      this.imageName = "";
+      this.imageFile = "";
+      this.imageUrl = "";
+      (this.url = ""), (this.showWebcam = false);
       this.isOpen = false;
+    },
+    async saveFabricImage() {
+      const vm = this;
+      vm.loading = true;
+      const resp = await vm.handleImgUpload(this.imageFile);
+      let obj = { value: null, fieldId: null };
+      if (!this.garment.garmentImageId) {
+        const { data } = await vm.$http.get(
+          `/garment/form/${this.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
+        );
+        data.garmentType.childFields.forEach(el => {
+          if (el.name === "fabric image" && el.type === "BOOKEND_DESIGN_TOP") {
+            obj.fieldId = el.id;
+          }
+        });
+      } else {
+        obj.fieldId = this.garment.garmentImageId;
+      }
+      if (resp && resp.imgUrl) {
+        obj.value = resp.imgUrl;
+      }
+      const payload = {
+        status: "NONE",
+        gstatus: "NONE",
+        garmentId: this.garment.id,
+        create: [],
+        update: []
+      };
+      payload.create.push(obj);
+      try {
+        await vm.$http.put("/garment/solo/editValue", payload);
+        this.garment.garmentImage = obj.value;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loading = false;
+      vm.cancel();
+    },
+    async handleImgUpload(imagetobeuploaded) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      };
+      try {
+        const formData = new FormData();
+        formData.append("image", imagetobeuploaded);
+        const resp = await vm.$http.post(
+          "/garment/upload-image",
+          formData,
+          options
+        );
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "info"
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.status}: ${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
+  },
+  computed: {
+    ...mapGetters({ storeId: "storeId" })
   }
 };
 </script>

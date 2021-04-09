@@ -42,7 +42,7 @@
           :items="filteredCustomers"
           :items-per-page="10"
           sort-by="lastOrderDate"
-          sort-desc="true"
+          :sort-desc="true"
           :loading="false"
           no-data-text="No Data"
         >
