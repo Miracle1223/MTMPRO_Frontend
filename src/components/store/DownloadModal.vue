@@ -14,7 +14,7 @@
             <div class="d-inline-block mr-2 checkmark" id="check1">
               <v-icon size="25" color="success">mdi-check</v-icon>
             </div>
-            <div class="d-inline-block subtitle-1">Garment Details</div>
+            <div class="d-inline-block subtitle-1">Design Details</div>
           </div>
           <div>
             <div class="d-inline-block mr-2 checkmark" id="check2">
@@ -33,9 +33,9 @@
       <v-card-text class="pt-0 pb-6">
         <v-progress-linear
           style="width: 100%; margin: 0 auto;"
-          color="accent"
+          color="primary"
           indeterminate
-          height="5"
+          height="4"
         ></v-progress-linear>
       </v-card-text>
     </v-card>

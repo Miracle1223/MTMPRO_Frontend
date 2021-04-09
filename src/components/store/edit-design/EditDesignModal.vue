@@ -7,7 +7,7 @@
     class="mobile-expand"
   >
     <v-card class="rounded-0">
-      <v-toolbar dark color="secondary">
+      <v-toolbar class="elevation-2" height="70">
         <v-toolbar-title class="ml-3"
           ><span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
@@ -18,7 +18,7 @@
           <span v-else>
             {{ garment.garmentTypeName }}
           </span>
-          Details</v-toolbar-title
+          Design Details</v-toolbar-title
         >
         <v-spacer></v-spacer>
         <!-- <v-btn icon @click="clickZoom" class="mr-4">
@@ -27,20 +27,19 @@
         </v-btn> -->
         <v-toolbar-items class="mr-5 mobile-hide">
           <div class="autosave d-flex align-center">
+            <span class="mr-2">Autosave</span>
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
             <v-icon size="24" v-else>
               mdi-cloud-check
             </v-icon>
-            <span :class="linearLoading > 0 ? 'save-opacity' : ''" class="ml-3">
-              Saved
-            </span>
           </div>
         </v-toolbar-items>
         <v-btn
-          color="white text--primary"
           large
+          depressed
+          color="primary"
           @click="handleDone({ loading: true })"
           :loading="handleDoneLoading"
         >
@@ -49,7 +48,7 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="container-left">
+        <v-col class="container-left col-md-5">
           <v-list
             class="py-0"
             flat
@@ -57,13 +56,13 @@
             :key="index"
           >
             <!--Sticky Headings-->
-            <div class="stickyHeader pl-7">
+            <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
-            </div>
+            </v-card-title>
 
             <!--List Item-->
             <v-list-item
-              class="px-7"
+              class="px-7 d-block"
               :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
@@ -72,53 +71,57 @@
                 class="scroll-target"
                 :ref="'scroll-to-' + cfsubitem.tid"
               ></div>
-              <v-list-item-content>
-                <v-list-item-title class="d-flex justify-space-between">
-                  <span class="d-block text-capitalize">{{
-                    cfsubitem.name
-                  }}</span>
+              <div class="d-flex">
+                <v-list-item-content class="align-self-start">
+                  <span class="text-capitalize">{{ cfsubitem.name }}</span>
+                </v-list-item-content>
+                <v-list-item-content>
                   <span
-                    class="d-block"
                     v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected"
                     ><v-icon class="image-check">mdi-check</v-icon></span
                   >
-                  <span class="d-block form-value" v-else>{{
+                  <span class="form-value" v-else>{{
                     cfsubitem | isSelected
                   }}</span>
-                </v-list-item-title>
-              </v-list-item-content>
+                </v-list-item-content>
+              </div>
             </v-list-item>
           </v-list>
         </v-col>
+
         <!--Container Right-->
-        <v-col class="container-right background">
+        <v-col class="container-right background col-md-7">
           <div v-if="selectedChildElement">
-            <!--Field Headings-->
-            <div
-              class="ml-7 mt-7 mb-n2 text-capitalize text-h5 grey--text text--darken-3"
-            >
-              {{ selectedChildElement.name }}
-            </div>
-            <component
-              v-if="showComponent"
-              :is="isComponent"
-              :item="selectedChildElement"
-              @update="updateItem"
-              @beforeExit="saveIndividual"
-              @focus="istaf = true"
-              @blur="istaf = false"
-            />
+            <!--Field Card-->
+            <v-card outlined class="mt-12 mx-12 px-2 pt-3 pb-5">
+              <v-card-title class="text-capitalize headline pb-7">
+                {{ selectedChildElement.name }}
+              </v-card-title>
+              <v-card-text>
+                <component
+                  v-if="showComponent"
+                  :is="isComponent"
+                  :item="selectedChildElement"
+                  @update="updateItem"
+                  @beforeExit="saveIndividual"
+                  @focus="istaf = true"
+                  @blur="istaf = false"
+                />
+              </v-card-text>
+            </v-card>
           </div>
           <div v-else>Please select an item</div>
         </v-col>
-        <div class="floating-btn">
+
+        <!-- floating btn -->
+        <!-- <div class="floating-btn">
           <v-btn fab large color="white" @click="previousItem()">
             <v-icon size="35">mdi-chevron-left</v-icon>
           </v-btn>
           <v-btn class="ml-8" fab large color="white" @click="nextItem()">
             <v-icon size="35">mdi-chevron-right</v-icon>
           </v-btn>
-        </div>
+        </div> -->
       </v-row>
     </v-card>
 

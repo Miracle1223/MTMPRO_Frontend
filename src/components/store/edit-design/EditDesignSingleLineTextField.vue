@@ -1,20 +1,27 @@
 <template>
-  <v-col class="px-6 mt-3">
-    <v-card flat outlined class="pa-5">
-      <v-text-field
-        autofocus
-        v-model="singleLine"
-        color="primary"
-      ></v-text-field>
-    </v-card>
-    <v-btn
-      depressed
-      v-if="showclear"
-      class="float-right mt-4 btn-darken"
-      @click="(singleLine = ''), update()"
-      >Clear Field</v-btn
-    >
-  </v-col>
+  <div>
+    <v-text-field
+      spellcheck="false"
+      autofocus
+      v-model="singleLine"
+      solo
+      flat
+      hide-details
+      class="input-border"
+    ></v-text-field>
+    <v-spacer></v-spacer>
+    <div class="w-100 text-right">
+      <v-btn
+        depressed
+        text
+        v-if="showclear"
+        @click="(singleLine = ''), update()"
+      >
+        <v-icon left>mdi-close</v-icon>
+        Clear</v-btn
+      >
+    </div>
+  </div>
 </template>
 
 <script>
