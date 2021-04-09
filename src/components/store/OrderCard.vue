@@ -289,7 +289,7 @@
 </template>
 
 <script>
-import FabricImageModal from "@/components/store/orders/FabricImageModal";
+import FabricImageModal from "@/components/store/order/FabricImageModal";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
