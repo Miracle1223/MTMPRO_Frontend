@@ -1,33 +1,36 @@
 <template>
-  <v-col class="px-6 mt-3">
-    <v-card outlined flat>
-      <v-list flat class="py-0">
-        <v-list-item-group v-model="settings" :multiple="false">
-          <v-list-item
-            v-for="(op, index) in item.options"
-            :key="index"
-            tabindex="-1"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-              <v-list-item-content>
-                <v-list-item-title>{{ op.value }}</v-list-item-title>
-              </v-list-item-content>
-            </template>
-          </v-list-item>
-        </v-list-item-group>
-      </v-list>
-    </v-card>
-    <v-btn
-      v-if="showclear"
-      class="float-right mt-4 btn-darken"
-      text
-      @click="(settings = null), update()"
-      >Clear Field</v-btn
-    >
-  </v-col>
+  <div>
+    <v-list flat class="py-0 mx-n8">
+      <v-list-item-group v-model="settings" :multiple="false" class="options">
+        <v-list-item
+          v-for="(op, index) in item.options"
+          :key="index"
+          tabindex="-1"
+          class="pl-8"
+        >
+          <template v-slot:default="{ active }">
+            <v-list-item-action>
+              <v-checkbox :input-value="active" color="primary"></v-checkbox>
+            </v-list-item-action>
+            <v-list-item-content>
+              <v-list-item-title>{{ op.value }}</v-list-item-title>
+            </v-list-item-content>
+          </template>
+        </v-list-item>
+      </v-list-item-group>
+    </v-list>
+    <div class="w-100 text-right">
+      <v-btn
+        depressed
+        text
+        v-if="showclear"
+        @click="(settings = null), update()"
+      >
+        <v-icon left>mdi-close</v-icon>
+        Clear
+      </v-btn>
+    </div>
+  </div>
 </template>
 
 <script>

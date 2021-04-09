@@ -2,7 +2,7 @@
   <v-hover>
     <template v-slot="{ hover }">
       <v-card
-        class="mx-auto transition-swing mb-2 mx-2"
+        class="mx-auto transition-swing mb-3 mx-2"
         :elevation="hover ? 2 : 0"
         outlined
       >
@@ -12,8 +12,11 @@
           :class="{ 'default-image': !hasImage }"
         >
           <!-- Photo Dialog -->
-          <div class="photo-container" v-if="!hasImage">
-            <div v-ripple class="photo-icon-bg">
+          <div
+            class="photo-container"
+            v-if="!hasImage && garment.garmentStatus !== 'locked'"
+          >
+            <div v-ripple class="photo-icon-bg" @click="openFabricImage()">
               <v-icon size="30" dark>mdi-camera</v-icon>
             </div>
           </div>
@@ -36,7 +39,7 @@
                 @click.prevent="openReviewLock(garment)"
                 class="mr-2"
               >
-                <v-icon size="22">mdi-open-in-new</v-icon>
+                <v-icon size="22">mdi-text-box-outline</v-icon>
               </v-btn>
             </template>
             View Form
@@ -163,8 +166,8 @@
           <v-list ripple class="py-3">
             <v-list-item
               @click="openEditDesignModal(garment)"
-              class="rounded-lg px-5 mb-3"
-              style="border: solid 1px #eee"
+              class="rounded-lg px-5"
+              style="border: solid 1px #eee; margin-bottom: 10px"
               :disabled="garment.garmentStatus === 'locked'"
             >
               <v-list-item-icon class="mr-2">
@@ -240,6 +243,8 @@
             </v-list-item>
           </v-list>
         </v-card-text>
+        <!-- fabric image modal -->
+        <FabricImageModal ref="fabricImageModal" />
 
         <remove-prompt-modal
           :isLoading="loading"
@@ -284,6 +289,7 @@
 </template>
 
 <script>
+import FabricImageModal from "@/components/store/orders/FabricImageModal";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
@@ -299,6 +305,7 @@ export default {
   name: "OrderCard",
   mixins: [mixin],
   components: {
+    FabricImageModal,
     RemovePromptModal,
     EditMeasurementsPromptModal,
     EditMeasurementModal,
@@ -427,6 +434,9 @@ export default {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
     }),
+    openFabricImage() {
+      this.$refs.fabricImageModal.open();
+    },
     async removeItem() {
       const vm = this;
       vm.loading = true;
@@ -1342,9 +1352,9 @@ export default {
 }
 .photo-container {
   height: 100%;
-  width: calc(100% - 50px);
+  width: calc(100% - 250px);
   position: absolute;
-  right: 25px;
+  right: 125px;
 
   &:hover .photo-icon-bg {
     opacity: 1;

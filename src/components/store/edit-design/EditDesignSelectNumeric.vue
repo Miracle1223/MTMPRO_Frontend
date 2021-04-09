@@ -1,20 +1,28 @@
 <template>
-  <v-col class="px-6 mt-3">
-    <v-card flat outlined class="pa-5">
-      <v-text-field
-        autofocus
-        v-model="numeric"
-        v-on:keypress="isNumber($event)"
-      />
-    </v-card>
-    <v-btn
-      v-if="showclear"
-      class="float-right mt-4 btn-darken"
-      text
-      @click="(numeric = null), update()"
-      >Clear Field</v-btn
-    >
-  </v-col>
+  <div>
+    <v-text-field
+      spellcheck="false"
+      autofocus
+      v-model="numeric"
+      v-on:keypress="isNumber($event)"
+      solo
+      flat
+      hide-details
+      class="input-border"
+    />
+    <v-spacer></v-spacer>
+    <div class="w-100 text-right">
+      <v-btn
+        depressed
+        text
+        v-if="showclear"
+        @click="(numeric = null), update()"
+      >
+        <v-icon left>mdi-close</v-icon>
+        Clear</v-btn
+      >
+    </div>
+  </div>
 </template>
 
 <script>

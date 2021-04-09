@@ -142,8 +142,10 @@
               @reviewed="handleReviewed"
               @updateOngoingCustomer="handleUpdateOngoingCustomer"
               @softreset="softreset"
-            /> </v-col
-        ></draggable>
+            />
+            <div class="ghost-bg"></div>
+          </v-col>
+        </draggable>
       </div>
       <v-row>
         <!-- <v-col sm="6" md="4" v-if="!loadCards">
@@ -1035,20 +1037,22 @@ export default {
     border: 1px solid var(--v-primary-base);
   }
 }
+.ghost-bg {
+  display: none;
+}
 .sortable-ghost {
-  border-radius: 3px;
-  background-color: rgba(113, 150, 206, 0.1) !important;
-  // opacity: 1 !important;
   box-shadow: 0 !important;
   border-bottom: none !important;
   > .v-card {
     display: none !important;
   }
-
-  .v-list-item__content,
-  .v-list-item__action,
-  .v-list-item__icon {
-    opacity: 0;
+  > .ghost-bg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(113, 150, 206, 0.1) !important;
+    border-radius: $border-radius-root;
+    padding: 12px;
   }
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <v-col class="px-6 mt-3">
+  <div>
     <tiptap-vuetify
       placeholder="Add notes..."
       v-model="textarea"
@@ -8,14 +8,7 @@
       @blur="(isFocused = false), $emit('blur')"
       :class="{ 'tiptap-focus': isFocused }"
     />
-    <v-btn
-      v-if="showclear"
-      class="float-right mt-4 btn-darken"
-      text
-      @click="(textarea = ''), update()"
-      >Clear Field</v-btn
-    >
-  </v-col>
+  </div>
 </template>
 
 <script>
@@ -77,4 +70,14 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.tiptap-vuetify-editor::v-deep .v-sheet.v-card:not(.v-sheet--outlined) {
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  border: thin solid rgba(0, 0, 0, 0.12);
+
+  .ProseMirror {
+    font-size: 0.97rem;
+  }
+}
+</style>
