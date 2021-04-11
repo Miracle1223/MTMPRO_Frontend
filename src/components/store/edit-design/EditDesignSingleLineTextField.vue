@@ -10,7 +10,7 @@
       class="input-border"
     ></v-text-field>
     <v-spacer></v-spacer>
-    <div class="w-100 text-right">
+    <div class="w-100 text-right pt-5">
       <v-btn
         depressed
         text

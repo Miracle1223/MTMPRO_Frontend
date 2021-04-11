@@ -42,7 +42,10 @@
     <v-card outlined flat class="mb-6 py-1">
       <v-card-text>
         <v-row no-gutters>
-          <v-col class="col-12 col-sm-6 col-md-4">
+          <v-col
+            class="col-12 col-sm-6 col-md-4"
+            :class="$vuetify.breakpoint.xs ? 'mb-5' : ''"
+          >
             <v-card-title class="px-0 pt-0 pb-8 mt-n1 headline"
               >Order</v-card-title
             >
@@ -81,7 +84,10 @@
             </v-btn>
 
             <!--Main Buttons-->
-            <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
+            <div
+              class="flex-row flex-wrap mt-auto w-100"
+              style="text-align:right;"
+            >
               <!--switch-->
               <!-- <v-switch
                 class="align-self-end switch-manf responsive-button"
@@ -125,6 +131,7 @@
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
+          :forceFallback="true"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"
