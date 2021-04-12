@@ -242,7 +242,7 @@ export default {
         },
         {
           target: '[data-tour-step="6"]',
-          content: `The Edit action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/add-forms" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
+          content: `The Edit action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/?p=68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
         },
         {
           params: {

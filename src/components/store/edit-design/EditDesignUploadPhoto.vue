@@ -1,10 +1,17 @@
 <template>
-  <v-col class="px-6 mt-3" style="max-height: 425px">
+  <div>
+    <!-- IMAGE CONTAINERS -->
     <div>
-      <div class="container--img-empty mb-3" v-if="!url && !showWebcam"></div>
+      <!-- empty -->
+      <div
+        class="container--img-empty mb-3 d-none d-sm-flex"
+        v-if="!url && !showWebcam"
+      ></div>
+      <!-- with image -->
       <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
         <img :src="url" class="uploaded-img" />
       </div>
+      <!-- live image -->
       <div v-if="showWebcam">
         <web-cam
           @download="webcamImage"
@@ -15,104 +22,110 @@
         />
       </div>
     </div>
-    <v-row class="mb-8">
-      <v-col cols="12" v-if="showWebcam">
-        <v-select
-          :items="devices"
-          item-text="label"
-          item-value="deviceId"
-          label="Select Camera"
-          v-model="camera"
-          outlined
-          dense
+
+    <!-- SELECT OPTIONS -->
+    <v-scroll-y-reverse-transition leave-absolute>
+      <v-row class="mt-3" v-if="!showWebcam">
+        <!-- 'Use Camera' if camera is working -->
+        <v-col v-if="hasCameraWorking" class="col-md-6 col-sm-12">
+          <v-btn
+            block
+            large
+            depressed
+            dark
+            color="primary"
+            @click="(showWebcam = true), takePhotoToggle()"
+          >
+            <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Camera
+          </v-btn>
+        </v-col>
+        <!-- alert if camera is not working -->
+        <v-col v-if="!hasCameraWorking" class="col-md-12 pt-5 pb-0 mb-n3">
+          <v-alert outlined type="error" dense>
+            This device does not have a camera enabled
+          </v-alert>
+        </v-col>
+        <!-- 'Choose File' -->
+        <v-col
+          class="col-sm-12"
+          :class="hasCameraWorking ? 'col-md-6' : 'col-md-12'"
         >
-        </v-select>
-      </v-col>
-      <v-col md="6" sm="12" v-if="hasCameraWorking">
-        <!--Take Photo-->
-        <v-btn
-          block
-          large
-          depressed
-          dark
-          color="primary"
-          v-if="!showWebcam"
-          @click="(showWebcam = true), takePhotoToggle()"
-        >
-          <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Camera
-        </v-btn>
-        <!--Capture Photo-->
-        <v-btn
-          depressed
-          block
-          large
-          dark
-          class="photo-btn"
-          v-if="showWebcam"
-          @click="capturePhoto()"
-        >
-          <v-icon class="white--text mr-2" size="22">mdi-camera-iris</v-icon
-          >Capture
-        </v-btn>
-      </v-col>
-      <v-col v-if="!hasCameraWorking" md="6" sm="12">
-        <v-btn
-          block
-          large
-          outlined
-          class="primary--text"
-          @click="$refs.CaptureUploadImg.click()"
-        >
-          <input
-            type="file"
-            class="d-none pb-0"
-            ref="CaptureUploadImg"
-            accept="image/*"
-            capture="environment"
-            @change="onFilePicked"
-          />
-          <v-icon color="primary" class="mr-2">mdi-camera</v-icon>Use Camera
-        </v-btn>
-      </v-col>
-      <v-col md="6" sm="12">
-        <!--Upload Image-->
-        <v-btn
-          block
-          large
-          outlined
-          class="primary--text"
-          v-if="!showWebcam"
-          @click="$refs.uploadImg.click()"
-        >
-          <input
-            type="file"
-            class="d-none"
-            ref="uploadImg"
-            accept="image/*"
-            @change="onFilePicked"
-          />
-          <v-icon color="primary" class="mr-2">mdi-image</v-icon>Choose File
-        </v-btn>
+          <v-btn
+            block
+            large
+            depressed
+            :color="!hasCameraWorking ? 'primary' : ''"
+            :outlined="hasCameraWorking"
+            :class="hasCameraWorkling ? 'primary--text' : ''"
+            @click="$refs.uploadImg.click()"
+          >
+            <input
+              type="file"
+              class="d-none"
+              ref="uploadImg"
+              accept="image/*"
+              @change="onFilePicked"
+            />
+            <v-icon :color="hasCameraWorking ? 'primary' : 'white'" left
+              >mdi-image</v-icon
+            >Choose File
+          </v-btn>
+        </v-col>
+      </v-row>
+    </v-scroll-y-reverse-transition>
+
+    <!-- SHOW IF CAMERA ON -->
+    <v-scroll-y-reverse-transition leave-absolute hide-on-leave>
+      <v-row v-if="showWebcam" class="pt-3">
+        <!-- select device input -->
+        <v-col class="col-md-12 pb-0">
+          <v-select
+            :items="devices"
+            item-text="label"
+            item-value="deviceId"
+            label="Select Camera"
+            v-model="camera"
+            outlined
+            dense
+          >
+          </v-select>
+        </v-col>
+
+        <!-- capture photo button -->
+        <v-col class="col-md-6 col-sm-12 pt-0">
+          <v-btn
+            block
+            depressed
+            large
+            dark
+            class="photo-btn"
+            @click="capturePhoto()"
+          >
+            <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
+            >Capture
+          </v-btn>
+        </v-col>
         <!--Cancel Capture-->
-        <v-btn
-          large
-          depressed
-          block
-          outlined
-          dark
-          class="primary--text"
-          v-if="showWebcam"
-          @click="cancelwebcamCapture()"
-        >
-          <v-icon color="primary" class="mr-3">mdi-close</v-icon>Cancel
-        </v-btn>
-      </v-col>
-    </v-row>
-    <v-btn class="float-right mt-5 btn-darken" text @click="clearField()"
-      >Clear Field</v-btn
-    >
-    <div class="d-block" style="margin-bottom: 150px"></div>
-  </v-col>
+        <v-col class="col-md-6 col-sm-12 pt-0">
+          <v-btn
+            large
+            depressed
+            block
+            v-if="showWebcam"
+            @click="cancelwebcamCapture()"
+          >
+            Cancel
+          </v-btn>
+        </v-col>
+      </v-row>
+    </v-scroll-y-reverse-transition>
+    <div class="w-100 text-right">
+      <v-btn class="mt-12" depressed text @click="clearField()" v-if="url">
+        <v-icon left>mdi-delete</v-icon>
+        Delete</v-btn
+      >
+    </div>
+  </div>
 </template>
 
 <script>
@@ -289,6 +302,15 @@ export default {
 
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
+.v-input::v-deep {
+  .v-label {
+    left: 12px !important;
+  }
+  .v-select__selections {
+    padding: 4px 12px !important;
+  }
+}
+
 .container--img-empty,
 .uploaded-img {
   width: 100%;

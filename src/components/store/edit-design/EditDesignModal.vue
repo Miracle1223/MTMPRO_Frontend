@@ -6,8 +6,12 @@
     max-width="1185"
     class="mobile-expand"
   >
-    <v-card class="rounded-0">
-      <v-toolbar class="elevation-2" height="70">
+    <v-card>
+      <v-toolbar
+        class="elevation-2"
+        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :dense="$vuetify.breakpoint.xs"
+      >
         <v-toolbar-title class="ml-3"
           ><span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
@@ -21,10 +25,6 @@
           Design Details</v-toolbar-title
         >
         <v-spacer></v-spacer>
-        <!-- <v-btn icon @click="clickZoom" class="mr-4">
-          <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
-          <v-icon v-else>mdi-magnify-minus</v-icon>
-        </v-btn> -->
         <v-toolbar-items class="mr-5 mobile-hide">
           <div class="autosave d-flex align-center">
             <span class="mr-2">Autosave</span>
@@ -37,7 +37,7 @@
           </div>
         </v-toolbar-items>
         <v-btn
-          large
+          :large="$vuetify.breakpoint.smAndUp"
           depressed
           color="primary"
           @click="handleDone({ loading: true })"
@@ -55,22 +55,25 @@
             v-for="(cf, index) in childFields"
             :key="index"
           >
-            <!--Sticky Headings-->
+            <!--sticky header-->
             <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
             </v-card-title>
 
-            <!--List Item-->
+            <!--list item-->
             <v-list-item
               class="px-7 d-block"
               :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
               :key="i"
-              ><div
+            >
+              <div
                 class="scroll-target"
                 :ref="'scroll-to-' + cfsubitem.tid"
               ></div>
+
+              <!-- field content -->
               <div class="d-flex">
                 <v-list-item-content class="align-self-start">
                   <span class="text-capitalize">{{ cfsubitem.name }}</span>
@@ -89,11 +92,25 @@
           </v-list>
         </v-col>
 
-        <!--Container Right-->
-        <v-col class="container-right background col-md-7">
+        <!--right container-->
+        <v-col
+          class="container-right col-md-7"
+          :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
+        >
           <div v-if="selectedChildElement">
-            <!--Field Card-->
-            <v-card outlined class="mt-12 mx-12 px-2 pt-3 pb-5">
+            <!--field card-->
+            <v-card
+              :outlined="$vuetify.breakpoint.smAndUp"
+              :flat="$vuetify.breakpoint.xs"
+              class="px-2 pt-3 pb-4"
+              :class="
+                $vuetify.breakpoint.xs
+                  ? 'ma-0 rounded-0'
+                  : $vuetify.breakpoint.sm
+                  ? 'ma-5'
+                  : 'mt-12 mx-12'
+              "
+            >
               <v-card-title class="text-capitalize headline pb-7">
                 {{ selectedChildElement.name }}
               </v-card-title>
@@ -113,15 +130,27 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating btn -->
-        <!-- <div class="floating-btn">
-          <v-btn fab large color="white" @click="previousItem()">
+        <!-- floating button -->
+        <div class="floating-btn">
+          <v-btn
+            class="primary--text"
+            fab
+            large
+            color="white"
+            @click="previousItem()"
+          >
             <v-icon size="35">mdi-chevron-left</v-icon>
           </v-btn>
-          <v-btn class="ml-8" fab large color="white" @click="nextItem()">
+          <v-btn
+            class="ml-6 primary--text"
+            fab
+            large
+            color="white"
+            @click="nextItem()"
+          >
             <v-icon size="35">mdi-chevron-right</v-icon>
           </v-btn>
-        </div> -->
+        </div>
       </v-row>
     </v-card>
 
@@ -131,7 +160,7 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
 import EditDesignSelectField from "@/components/store/edit-design/EditDesignSelectField.vue";
 import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
 import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";

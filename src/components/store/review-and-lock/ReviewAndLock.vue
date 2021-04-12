@@ -9,8 +9,12 @@
   >
     <v-card color="background" class="rounded-0">
       <!-- TOOLBAR -->
-      <v-toolbar dark color="secondary" class="mb-4">
-        <v-toolbar-title>
+      <v-toolbar
+        class="elevation-2"
+        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :dense="$vuetify.breakpoint.xs"
+      >
+        <v-toolbar-title class="ml-3 d-none d-sm-flex">
           {{
             garment.form
               ? garment.form.manufacturer.showName
@@ -18,32 +22,83 @@
               ? garment.lockedData.manufacturerDisplayName
               : garment.lockedData.manufacturerName
           }}
-          <span v-if="garment.form && garment.form.garmentType">
+          <span v-if="garment.form && garment.form.garmentType" class="ml-2">
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-else-if="garment.form && garment.form.compositeGarmentType">
+          <span
+            v-else-if="garment.form && garment.form.compositeGarmentType"
+            class="ml-2"
+          >
             {{ garment.form.compositeGarmentType.name }}
           </span>
-          <span v-else>
+          <span v-else class="ml-2">
             {{ garment.garmentTypeName }}
           </span>
-          {{ garment.garmentNumber }}
+
+          <span class="ml-2">{{ garment.garmentNumber }}</span>
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn large text @click="print" class="mr-3">
-          <v-icon class="mr-3">mdi-download</v-icon>Download PDF
-        </v-btn>
+        <!-- mobile menu -->
+        <v-menu offset-y transition="slide-y-transition">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              icon
+              plain
+              v-bind="attrs"
+              v-on="on"
+              class="mr-3 d-xs-flex d-sm-flex d-md-none"
+            >
+              <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
+            >
+          </template>
+
+          <v-list condensed>
+            <!--<v-list-item>
+                <v-list-item-title>view report</v-list-item-title>
+              </v-list-item>-->
+            <v-list-item class="pl-4 pr-10" @click="print">
+              <v-list-item-icon class="mr-3">
+                <v-icon size="22">mdi-download</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Download PDF</v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              @click="$refs.lockPromptModal.open()"
+              :disabled="garment.garmentStatus === 'locked'"
+              class="pl-4 pr-10"
+            >
+              <v-list-item-icon class="mr-3">
+                <v-icon size="22" :disabled="garment.garmentStatus === 'locked'"
+                  >mdi-lock</v-icon
+                >
+              </v-list-item-icon>
+              <v-list-item-title>Finalize Garment</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+
+        <div class="d-none d-sm-none d-md-flex">
+          <v-btn large text @click="print" class="mr-3">
+            <v-icon class="mr-3">mdi-download</v-icon>Download PDF
+          </v-btn>
+          <v-btn
+            large
+            text
+            class="mr-3"
+            @click="$refs.lockPromptModal.open()"
+            :disabled="disableLock"
+          >
+            <v-icon class="mr-3">mdi-lock</v-icon>Finalize Garment
+          </v-btn>
+        </div>
         <v-btn
-          large
-          text
-          v-if="garment.garmentStatus !== 'locked'"
-          @click="$refs.lockPromptModal.open()"
-          :disabled="disableLock"
+          :large="$vuetify.breakpoint.smAndUp"
+          color="primary"
+          depressed
+          @click="close(), $emit('modalhide')"
         >
-          <v-icon class="mr-3">mdi-lock</v-icon>Finalize Garment
-        </v-btn>
-        <v-btn icon @click="close(), $emit('modalhide')">
-          <v-icon>mdi-close</v-icon>
+          <v-icon left>mdi-close</v-icon>
+          Close
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
@@ -170,7 +225,7 @@
             </v-col>
 
             <!-- FABRIC PHOTO -->
-            <v-col class="col-12 col-md-6">
+            <v-col class="col-sm-6 col-md-6">
               <v-card-text>
                 <div
                   class="d-none"

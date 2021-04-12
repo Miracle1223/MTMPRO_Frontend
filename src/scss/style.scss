@@ -38,6 +38,11 @@ html {
 .v-card__title {
 	color: rgba(0, 0, 0, 0.87);
 }
+.v-card__text.text-block {
+	color: rgba(0, 0, 0, .65);
+	line-height: 1.75rem;
+	font-size: 1rem;
+}
 //card element padding
 .v-card__subtitle, .v-card__text, .v-card__title {
 	padding: 16px 24px;

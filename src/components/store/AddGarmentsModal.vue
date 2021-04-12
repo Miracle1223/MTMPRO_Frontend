@@ -8,7 +8,7 @@
     temporary
     stateless
   >
-    <v-card flat class="pa-3">
+    <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 76px );">
       <template v-if="items.length !== 0">
         <v-card-title class="title">
           Add Garments
