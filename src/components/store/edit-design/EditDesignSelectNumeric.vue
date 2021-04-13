@@ -9,7 +9,8 @@
       flat
       hide-details
       class="input-border"
-      type="number"
+      inputmode="decimal"
+      pattern="[0-9]*"
     />
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
