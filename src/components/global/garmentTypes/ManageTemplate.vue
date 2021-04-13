@@ -41,9 +41,14 @@
         </v-row>
         <v-card outlined>
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
-          <v-card-title class="headline pb-10"
-            ><span data-tour-step="1"
-              >Edit Form: {{ manufacturer ? manufacturer.name : null }}
+          <v-card-title
+            class=""
+            :class="$vuetify.breakpoint.xs ? 'pb-8' : 'headline pb-10'"
+            ><span
+              data-tour-step="1"
+              :class="$vuetify.breakpoint.xs ? 'pb-3' : ''"
+              ><span v-if="$vuetify.breakpoint.smAndUp">Edit Form: </span
+              >{{ manufacturer ? manufacturer.name : null }}
               {{ garmentType }}</span
             ><v-spacer></v-spacer>
             <v-btn
@@ -52,6 +57,7 @@
               color="primary"
               class="mr-2 mt-2"
               data-tour-step="10"
+              :block="$vuetify.breakpoint.xs"
             >
               Save </v-btn
             ><v-btn
@@ -60,6 +66,7 @@
               color="primary"
               class="mt-2"
               data-tour-step="11"
+              :block="$vuetify.breakpoint.xs"
             >
               Done
             </v-btn></v-card-title
@@ -76,7 +83,12 @@
 
             <v-tabs-items :value="tab">
               <v-divider></v-divider>
-              <v-row style="position:absolute" class="w-100" no-gutters>
+              <v-row
+                no-gutters
+                style="position:absolute"
+                class="w-100"
+                :class="$vuetify.breakpoint.xs ? 'pl-6' : 'px-7'"
+              >
                 <v-col
                   col="12"
                   class="col-sm-12 col-md-6"
@@ -94,15 +106,24 @@
                       Field</v-btn
                     >
 
-                    <v-btn text color="primary" class="ml-4" data-tour-step="9">
-                      <v-icon left>mdi-eye-outline</v-icon>Preview Form</v-btn
+                    <v-btn
+                      text
+                      color="primary"
+                      :class="
+                        $vuetify.breakpoint.xs ? 'float-right mr-6' : 'ml-4'
+                      "
+                      data-tour-step="9"
+                    >
+                      <v-icon left v-if="$vuetify.breakpoint.smAndUp"
+                        >mdi-eye-outline</v-icon
+                      >Preview Form</v-btn
                     >
                   </v-sheet>
                 </v-col>
               </v-row>
               <v-tab-item
+                :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="measurements"
-                class="tab-item-element"
                 style="padding-top:100px"
                 transition="fade-left"
                 reverse-transition="fade-left"
@@ -118,6 +139,7 @@
                 </v-row>
               </v-tab-item>
               <v-tab-item
+                :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="design"
                 style="padding-top:100px"
                 transition="fade-left"

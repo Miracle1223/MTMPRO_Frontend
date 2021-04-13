@@ -114,13 +114,16 @@
                     style="min-width: fit-content;"
                   >
                     <v-btn
-                      color="primary"
-                      text
+                      :text="$vuetify.breakpoint.smAndUp"
+                      :depressed="$vuetify.breakpoint.xs"
+                      :large="$vuetify.breakpoint.xs"
+                      :block="$vuetify.breakpoint.xs"
                       @click="$refs.customerModal.open(customer)"
-                      class="btn-xs-100"
+                      class="primary--text"
                       data-tour-step="2"
                     >
-                      <v-icon dark class="mr-2" size="18">mdi-pencil</v-icon
+                      <v-icon color="primary" class="mr-2" size="18"
+                        >mdi-pencil</v-icon
                       >Edit Customer
                     </v-btn>
                   </v-col>

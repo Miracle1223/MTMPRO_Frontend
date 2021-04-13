@@ -38,7 +38,7 @@ html {
 .v-card__title {
 	color: rgba(0, 0, 0, 0.87);
 }
-.v-card__text.text-block {
+.v-card__text.notice {
 	color: rgba(0, 0, 0, .65);
 	line-height: 1.75rem;
 	font-size: 1rem;
@@ -113,7 +113,7 @@ font-family: "Lato", sans-serif !important;
 	&.horizontal {
 	  .v-tabs-bar {
 		border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-		margin-bottom: 20px;
+		margin-bottom: 30px;
 	  }
 	  .v-tab {
 		padding: 0 25px;
@@ -189,6 +189,7 @@ width: auto;
 .v-data-table.action-icon>.v-data-table__wrapper>table>thead>tr>th:last-of-type {
 	width: 68px;
 }
+
 .v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>td:last-of-type>.v-btn,
 .v-data-table.action-icon>.v-data-table__wrapper>table>tbody>tr>th:last-of-type>.v-btn,
 .v-data-table.action-icon>.v-data-table__wrapper>table>tfoot>tr>td:last-of-type>.v-btn,
@@ -205,15 +206,19 @@ width: auto;
 	// btn ico
 	&:last-of-type {
 		margin: 5px 0px !important;
+
+		.v-data-table__mobile-row__header {
+			display: none;
+		}
+		.v-data-table__mobile-row__cell {
+			padding: 24px 0 22px;
+			width: 100%;
+		}
 	
 		// adjust mobile icon size
-		.v-btn--icon.v-size--default {
-			height: 40px;
-			width: 40px;
-			i {
-				font-size: 30px !important;
-				padding: 5px !important;
-			}	
+		.v-btn {
+			height: 36px;
+			width: 100%;
 		}
 	}
 }

@@ -83,7 +83,7 @@
           <template v-slot:[`item.action`]="{ item }">
             <div v-if="item.garmentType">
               <v-btn
-                small
+                :small="$vuetify.breakpoint.smAndUp"
                 depressed
                 v-if="item.garmentType"
                 @click="checkDelete(item)"
@@ -95,7 +95,7 @@
                 Delete
               </v-btn>
               <v-btn
-                small
+                :small="$vuetify.breakpoint.smAndUp"
                 depressed
                 v-if="item.garmentType"
                 @click.stop="manageDefaultTemplate(item.garmentType, item)"
@@ -278,4 +278,21 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+@media only screen and (max-width: 600px) {
+  .theme--light.v-data-table
+    > .v-data-table__wrapper
+    > table
+    > tbody
+    > tr:not(:last-child)
+    > td:last-child {
+    display: none;
+  }
+  .v-data-table::v-deep
+    > .v-data-table__wrapper
+    .v-data-table__mobile-row:last-child {
+    padding: 24px 0 22px;
+    margin-bottom: 0px;
+  }
+}
+</style>

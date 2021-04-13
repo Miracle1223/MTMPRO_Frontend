@@ -10,12 +10,12 @@
           :ripple="false"
           @click="openSupportSite('https://support.mtmpro.com/?p=54')"
         >
-          <v-icon left size="20">
+          <v-icon size="20">
             mdi-help-circle-outline
           </v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text class="pt-0 pb-10 text-block">
+      <v-card-text class="pt-0 pb-10 notice">
         This action will create a permanent record of this garment. You will not
         be able to edit or delete this garment once it is finalized.
       </v-card-text>

@@ -80,13 +80,6 @@ $sub-font-color: #777777;
 		.v-list-item__content {
 			padding: 17px 0;
 		}
-
-		//position image checkmark
-		.image-check {
-			position: absolute !important;
-			right: 0;
-			top: -3px;
-		}
 		//notes and list value overflow
 		.form-value {
 			max-width: 360px;
@@ -155,7 +148,7 @@ $sub-font-color: #777777;
 	position: absolute;
 }
 @media (hover: hover) {
-	.floating-btn {display: none;}
+	// .floating-btn {display: none;}
 }
 
 @media only screen and (max-width: 1536px) {

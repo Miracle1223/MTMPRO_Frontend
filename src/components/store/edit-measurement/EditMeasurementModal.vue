@@ -89,7 +89,9 @@
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
                       "
-                      ><v-icon class="image-check">mdi-check</v-icon></span
+                      ><v-icon size="20"
+                        >mdi-checkbox-marked-outline</v-icon
+                      ></span
                     >
                     <span class="form-value" v-else>{{
                       cfsubitem | isSelected
