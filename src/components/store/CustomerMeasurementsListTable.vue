@@ -343,7 +343,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.loadingEMModal = false;
@@ -460,7 +460,7 @@ export default {
           const resp = await vm.$http.post("measurement/master/solo", param);
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -613,7 +613,7 @@ export default {
           vm.loadingEMModal = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

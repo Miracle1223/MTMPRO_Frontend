@@ -524,7 +524,7 @@ export default {
         vm.$router.push("/customers");
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -592,7 +592,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         this.$root.openSnackbar(obj);

@@ -411,7 +411,7 @@ export default {
         return resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -489,7 +489,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -543,7 +543,7 @@ export default {
           const resp = await vm.$http.put("/garment/solo/editValue", payload);
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -961,7 +961,7 @@ export default {
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

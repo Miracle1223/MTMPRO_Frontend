@@ -274,7 +274,7 @@ export default {
           location.reload();
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -312,7 +312,7 @@ export default {
           location.reload();
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

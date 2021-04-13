@@ -38,7 +38,7 @@
             transition="fade-up"
             reverse-transition="fade-up"
           >
-            <Manufacturers></Manufacturers>
+            <Manufacturers ref="manufacturer"></Manufacturers>
           </v-tab-item>
         </v-tabs-items>
       </v-tabs>
@@ -70,6 +70,9 @@ export default {
   computed: {
     tab: {
       set(tab) {
+        if (tab === "manufacturers" && this.$refs.manufacturer) {
+          this.$refs.manufacturer.getManufacturers();
+        }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
       get() {

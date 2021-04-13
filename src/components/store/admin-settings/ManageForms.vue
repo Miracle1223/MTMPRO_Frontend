@@ -211,7 +211,7 @@ export default {
         return resp;
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         this.$root.openSnackbar(obj);
@@ -252,7 +252,7 @@ export default {
     async deleteFormPermanently(param) {
       const data = await this.crudForm(param, "delete");
       const obj = {
-        message: `${data.status}: ${data.data}`,
+        message: `${data.data}`,
         color: "success"
       };
       this.$root.openSnackbar(obj);
@@ -268,7 +268,7 @@ export default {
         vm.setLoading(false);
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);

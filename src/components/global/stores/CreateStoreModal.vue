@@ -131,7 +131,7 @@ export default {
           vm.$emit("storeCreated", resp.data);
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -170,7 +170,7 @@ export default {
           vm.$emit("storeUpdated", resp.data);
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

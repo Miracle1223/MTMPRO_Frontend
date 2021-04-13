@@ -56,7 +56,7 @@ export default {
       editingManu: null
     };
   },
-  created() {
+  mounted() {
     this.getManufacturers();
   },
   methods: {
@@ -72,7 +72,7 @@ export default {
       this.$refs.modal.open(editingManu);
     },
     updateData() {
-      this.manufacturers = [];
+      this.manufacturers = null;
       this.getManufacturers();
     },
     async getManufacturers() {
@@ -86,16 +86,19 @@ export default {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach(ele => {
               if (ele.storeId === this.storeId) {
-                el["showName"] = ele.displayName;
+                el["showName"] = ele.displayName ? ele.displayName : null;
               }
             });
           } else {
             el["showName"] = el.name;
           }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
         });
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);

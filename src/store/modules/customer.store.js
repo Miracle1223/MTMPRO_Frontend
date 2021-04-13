@@ -26,7 +26,7 @@ const actions = {
       return resp;
     } catch (error) {
       const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
+        message: `${error.response.statusText}`,
         color: "error"
       };
       commit("snackbar/showMessage", obj, { root: true });
@@ -40,7 +40,7 @@ const actions = {
       return resp;
     } catch (error) {
       const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
+        message: `${error.response.statusText}`,
         color: "error"
       };
       commit("snackbar/showMessage", obj, { root: true });

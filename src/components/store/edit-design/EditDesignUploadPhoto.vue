@@ -40,7 +40,10 @@
           </v-btn>
         </v-col>
         <!-- alert if camera is not working -->
-        <v-col v-if="!hasCameraWorking" class="col-md-12 pt-5 pb-0 mb-n3">
+        <v-col
+          v-if="!hasCameraWorking && this.$vssWidth > 380"
+          class="col-md-12 pt-5 pb-0 mb-n3"
+        >
           <v-alert outlined type="error" dense>
             This device does not have a camera enabled
           </v-alert>
