@@ -137,29 +137,29 @@
             </v-card>
           </div>
           <div v-else>Please select an item</div>
-
-          <!-- floating button -->
-          <div class="floating-btn">
-            <v-btn
-              class="primary--text"
-              fab
-              large
-              color="white"
-              @click="previousItem()"
-            >
-              <v-icon size="35">mdi-chevron-left</v-icon>
-            </v-btn>
-            <v-btn
-              class="ml-6 primary--text"
-              fab
-              large
-              color="white"
-              @click="nextItem()"
-            >
-              <v-icon size="35">mdi-chevron-right</v-icon>
-            </v-btn>
-          </div>
         </v-col>
+
+        <!-- floating button -->
+        <div class="floating-btn">
+          <v-btn
+            class="primary--text"
+            fab
+            large
+            color="white"
+            @click="previousItem()"
+          >
+            <v-icon size="35">mdi-chevron-left</v-icon>
+          </v-btn>
+          <v-btn
+            class="ml-6 primary--text"
+            fab
+            large
+            color="white"
+            @click="nextItem()"
+          >
+            <v-icon size="35">mdi-chevron-right</v-icon>
+          </v-btn>
+        </div>
       </v-row>
     </v-card>
 
