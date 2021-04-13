@@ -1,13 +1,17 @@
 <template>
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="500">
     <v-card>
-      <v-card-title>{{ manufacturer.name }}</v-card-title>
+      <v-card-title class="title">{{ manufacturer.name }}</v-card-title>
       <v-card-text class="pt-0">
         <v-text-field
-          class="pb-5"
           v-model="displayName"
           label="Display Name"
+          :placeholder="manufacturer.name"
         ></v-text-field>
+        <div class="notice pt-0">
+          The display name will show a customized name for this manufacturer
+          everywhere in MTMPRO.
+        </div>
       </v-card-text>
       <modal-buttons
         @cancel="close()"
@@ -53,7 +57,7 @@ export default {
         };
         await this.$http.put("/manufacturers", payload);
         const obj = {
-          message: `Display-name added for ${this.manufacturer.name}`,
+          message: `Display Name added for ${this.manufacturer.name}`,
           color: "success"
         };
         this.$emit("updateData");

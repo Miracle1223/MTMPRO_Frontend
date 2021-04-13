@@ -78,17 +78,20 @@
         </v-menu>
 
         <div class="d-none d-sm-none d-md-flex">
-          <v-btn large text @click="print" class="mr-3">
-            <v-icon class="mr-3">mdi-download</v-icon>Download PDF
+          <v-btn large text @click="print" class="mr-3" color="primary">
+            <v-icon class="mr-3" color="primary">mdi-download</v-icon>Download
+            PDF
           </v-btn>
           <v-btn
             large
             text
             class="mr-3"
+            color="primary"
             @click="$refs.lockPromptModal.open()"
             :disabled="disableLock"
           >
-            <v-icon class="mr-3">mdi-lock</v-icon>Finalize Garment
+            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Finalize
+            Garment
           </v-btn>
         </div>
         <v-btn

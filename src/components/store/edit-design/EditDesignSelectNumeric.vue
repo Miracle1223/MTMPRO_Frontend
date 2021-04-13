@@ -9,6 +9,7 @@
       flat
       hide-details
       class="input-border"
+      type="number"
     />
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
