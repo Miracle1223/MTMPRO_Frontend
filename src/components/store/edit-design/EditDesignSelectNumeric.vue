@@ -50,6 +50,14 @@ export default {
   },
   mounted() {
     this.setDefault();
+    searchMobileToggle.addEventListener("click", function() {
+      if (mobileSearchblock.classList.contains("active")) {
+        searchField.setAttribute("autofocus", "autofocus");
+        searchField.focus();
+      } else {
+        searchField.removeAttribute("autofocus");
+      }
+    });
   },
   watch: {
     numeric() {
