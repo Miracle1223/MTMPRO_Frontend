@@ -8,11 +8,11 @@
     stateless
     right
   >
-    <v-card class="scrollable" style="height: calc(100vh - 76px );">
+    <v-card class="scrollable pa-4" style="height: calc(100vh - 76px );">
       <v-card-title class="headline">
         {{ editing ? "Edit" : "Add" }} Customer
       </v-card-title>
-      <v-card-text class="scrollable px-8">
+      <v-card-text class="scrollable">
         <v-form ref="form" v-model="valid">
           <v-row class="py-6">
             <!--Name-->
@@ -257,7 +257,7 @@
     </v-card>
     <v-sheet
       style="position:fixed; bottom:0;"
-      class="w-100 elevation-5 py-2 px-0"
+      class="w-100 elevation-5 py-3 px-8"
     >
       <v-card-actions>
         <v-btn

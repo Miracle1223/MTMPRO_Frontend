@@ -8,7 +8,7 @@
     temporary
     stateless
   >
-    <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 76px );">
+    <v-card flat class="scrollable pa-4" style="height: calc(100vh - 76px );">
       <template v-if="items.length !== 0">
         <v-card-title class="title">
           Add Garments
@@ -59,23 +59,6 @@
             </v-expansion-panel>
           </v-expansion-panels>
         </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn text large @click="closeModal()" class="px-12">
-            Cancel
-          </v-btn>
-          <v-btn
-            large
-            depressed
-            color="primary"
-            @click="addToOrder"
-            :loading="isLoading"
-            class="px-12"
-            :disabled="selectedItems === 0"
-          >
-            Add to Order
-          </v-btn>
-        </v-card-actions>
       </template>
 
       <template v-else>
@@ -106,6 +89,28 @@
         </v-card-actions>
       </template>
     </v-card>
+    <v-sheet
+      style="position:fixed; bottom:0;"
+      class="w-100 elevation-5 py-3 px-8"
+    >
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn text large @click="closeModal()" class="px-12">
+          Cancel
+        </v-btn>
+        <v-btn
+          large
+          depressed
+          color="primary"
+          @click="addToOrder"
+          :loading="isLoading"
+          class="px-12"
+          :disabled="selectedItems === 0"
+        >
+          Add to Order
+        </v-btn>
+      </v-card-actions>
+    </v-sheet>
   </v-navigation-drawer>
 </template>
 
@@ -296,15 +301,15 @@ export default {
 </script>
 <style scoped lang="scss">
 .v-expansion-panel-header--active::v-deep {
-  background-color: #ddd;
-  // color: white;
-  min-height: 52px;
+  min-height: 48px;
   transition: all 0.3s ease;
+  background-color: var(--v-secondary-base);
+  color: white;
   i {
-    // color: white !important;
+    color: white !important;
   }
   &:before {
-    // background-color: transparent !important;
+    opacity: 0.1;
   }
 }
 .manf-panel::v-deep {

@@ -84,22 +84,19 @@
                 >
                   <v-sheet class="mt-12">
                     <v-btn
-                      text
-                      color="primary"
+                      depressed
+                      class="primary--text"
                       id="newFieldDialog"
                       @click="createNewField"
                       data-tour-step="8"
                     >
-                      <v-icon left>mdi-plus</v-icon>Add New Field</v-btn
+                      <v-icon left color="primary">mdi-plus</v-icon>Add New
+                      Field</v-btn
                     >
-                    <!-- <v-btn
-                      text
-                      color="primary"
-                      class="ml-2"
-                      data-tour-step="9"
-                    >
+
+                    <v-btn text color="primary" class="ml-4" data-tour-step="9">
                       <v-icon left>mdi-eye-outline</v-icon>Preview Form</v-btn
-                    > -->
+                    >
                   </v-sheet>
                 </v-col>
               </v-row>
