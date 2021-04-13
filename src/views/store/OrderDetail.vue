@@ -35,7 +35,7 @@
           <v-icon left size="18">
             mdi-play-circle-outline
           </v-icon>
-          Watch Demo
+          Demo
         </v-btn>
       </v-col>
     </v-row>
@@ -44,7 +44,7 @@
         <v-row no-gutters>
           <v-col
             class="col-12 col-sm-6 col-md-4"
-            :class="$vuetify.breakpoint.xs ? 'mb-5' : ''"
+            :class="$vuetify.breakpoint.xs ? 'mb-7' : ''"
           >
             <v-card-title class="px-0 pt-0 pb-8 mt-n1 headline"
               >Order</v-card-title
@@ -69,12 +69,15 @@
             </div>
           </v-col>
           <v-col
-            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column flex-wrap"
+            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column"
+            :class="$vuetify.breakpoint.smAndUp ? ' flex-wrap' : ''"
           >
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
-              small
+              :small="$vuetify.breakpoint.smAndUp"
+              :large="$vuetify.breakpoint.xs"
+              :text="$vuetify.breakpoint.xs"
               depressed
               class="mb-3 ml-4 responsive-button"
               @click="removeItem()"

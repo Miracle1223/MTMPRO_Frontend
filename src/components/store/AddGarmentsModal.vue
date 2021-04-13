@@ -8,7 +8,12 @@
     temporary
     stateless
   >
-    <v-card flat class="scrollable pa-4" style="height: calc(100vh - 76px );">
+    <v-card
+      flat
+      class="scrollable"
+      style="height: calc(100vh - 76px );"
+      :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
+    >
       <template v-if="items.length !== 0">
         <v-card-title class="title">
           Add Garments
@@ -95,7 +100,12 @@
     >
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text large @click="closeModal()" class="px-12">
+        <v-btn
+          text
+          large
+          @click="closeModal()"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+        >
           Cancel
         </v-btn>
         <v-btn
@@ -104,7 +114,7 @@
           color="primary"
           @click="addToOrder"
           :loading="isLoading"
-          class="px-12"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
           :disabled="selectedItems === 0"
         >
           Add to Order
@@ -309,7 +319,7 @@ export default {
     color: white !important;
   }
   &:before {
-    opacity: 0.1;
+    opacity: 0 !important;
   }
 }
 .manf-panel::v-deep {

@@ -2,11 +2,16 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
       <v-card-title>{{ headerText }}</v-card-title>
-      <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
+      <v-card-text class="pt-0 notice">{{ bodyText }}</v-card-text>
 
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text large @click="cancel" class="px-12">
+        <v-btn
+          text
+          large
+          @click="cancel"
+          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-12'"
+        >
           Go Back
         </v-btn>
         <v-btn
@@ -16,7 +21,7 @@
           color="error"
           @click="removeItem"
           :loading="isLoading"
-          class="px-12"
+          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-12'"
         >
           DELETE
         </v-btn>
