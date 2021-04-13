@@ -9,6 +9,8 @@
       flat
       hide-details
       class="input-border"
+      inputmode="decimal"
+      pattern="[0-9]*"
     />
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
@@ -48,6 +50,14 @@ export default {
   },
   mounted() {
     this.setDefault();
+    searchMobileToggle.addEventListener("click", function() {
+      if (mobileSearchblock.classList.contains("active")) {
+        searchField.setAttribute("autofocus", "autofocus");
+        searchField.focus();
+      } else {
+        searchField.removeAttribute("autofocus");
+      }
+    });
   },
   watch: {
     numeric() {
