@@ -43,7 +43,7 @@
           depressed
           color="primary"
           @click="handleDone({ loading: true })"
-          :loading="handleDoneLoading"
+          :loading="loading"
         >
           Done
         </v-btn>

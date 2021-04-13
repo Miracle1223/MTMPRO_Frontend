@@ -56,7 +56,7 @@
             depressed
             :color="!hasCameraWorking ? 'primary' : ''"
             :outlined="hasCameraWorking"
-            :class="hasCameraWorkling ? 'primary--text' : ''"
+            :class="hasCameraWorking ? 'primary--text' : ''"
             @click="$refs.uploadImg.click()"
           >
             <input

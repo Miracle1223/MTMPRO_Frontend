@@ -502,16 +502,18 @@ export default {
         }, 0);
       } else {
         if (vm.ReviewLockParam.action === "download") {
-          this.$refs.downloadModal.open();
+          vm.$refs.downloadModal.open();
           vm.$refs.reviewAndLock.print("orderCard");
         } else if (vm.ReviewLockParam.action === "lock") {
-          await this.$refs.reviewAndLock.setItemGI();
-          await this.$refs.reviewAndLock.setBackBookendDesign();
-          await this.$refs.reviewAndLock.setFabricAndButton();
-          await this.$refs.reviewAndLock.setItemMeasurementBasicInfo();
-          await this.$refs.reviewAndLock.setUserGeneratedFormFields();
-          await this.$refs.reviewAndLock.setBackBookendMeasurements();
-          vm.$refs.reviewAndLock.lockGarment("orderCard");
+          await vm.$refs.reviewAndLock.setBackBookendDesign();
+          await vm.$refs.reviewAndLock.setItemGI();
+          await vm.$refs.reviewAndLock.setFabricAndButton();
+          await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+          await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+          await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+          setTimeout(() => {
+            vm.$refs.reviewAndLock.lockGarment("orderCard");
+          }, 0);
         }
       }
     },

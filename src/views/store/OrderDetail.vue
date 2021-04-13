@@ -131,7 +131,6 @@
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          :forceFallback="true"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"

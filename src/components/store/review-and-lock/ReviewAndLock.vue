@@ -1232,7 +1232,7 @@ export default {
       const vm = this;
       let data = [];
       // for custom garments & non master measurements
-      if (vm.fields.garmentType) {
+      if (vm.fields.garmentType && vm.gtfsData && vm.MMdata) {
         vm.fields.garmentType.childFields.forEach(el => {
           let obj = {};
           let foundId = vm.gtfsData.find(fel => fel.fieldId === el.id);
