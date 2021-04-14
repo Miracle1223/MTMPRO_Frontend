@@ -48,6 +48,23 @@
               </v-col>
               <!-- alert if camera is not working -->
               <v-col v-if="!hasCameraWorking" class="col-md-12 pt-5 pb-0 mb-n3">
+                <v-btn
+                  block
+                  large
+                  depressed
+                  color="primary"
+                  outlined
+                  @click="$refs.CaptureUploadImg.click()"
+                >
+                  <input
+                    type="file"
+                    class="d-none pb-0"
+                    ref="CaptureUploadImg"
+                    accept="image/*"
+                    capture="environment"
+                    @change="onFilePicked"
+                  />
+                </v-btn>
                 <v-alert outlined type="error" dense>
                   This device does not have a camera enabled
                 </v-alert>
