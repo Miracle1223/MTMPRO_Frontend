@@ -459,7 +459,7 @@ export default {
 .mobile-cam {
   display: none;
 }
-@media screen and (max-width: 979px) and (hover: hover) and (pointer: coarse) {
+@media screen and (max-width: 979px) and (hover: none) and (pointer: coarse) {
   .alert {
     display: none;
   }
