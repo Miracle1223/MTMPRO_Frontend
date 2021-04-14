@@ -114,7 +114,7 @@ transform: rotate(-90deg);
 .field-value {
 	padding-left: 0px;
 }
-.v-list-item {
+.v-list-item:not(.menu-item) {
     min-height: 42px !important;
 	border-bottom: 1px #eaeaea solid;
 }

@@ -3,11 +3,7 @@
     <v-card>
       <v-card-title class="title">{{ manufacturer.name }}</v-card-title>
       <v-card-text class="pt-0">
-        <v-text-field
-          v-model="displayName"
-          label="Display Name"
-          :placeholder="manufacturer.name"
-        ></v-text-field>
+        <v-text-field v-model="displayName" label="Display Name"></v-text-field>
         <div class="notice pt-0">
           The display name will show a customized name for this manufacturer
           everywhere in MTMPRO.

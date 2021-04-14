@@ -210,23 +210,23 @@
             </template>
 
             <v-list>
-              <v-list-item to="/profile">
+              <v-list-item to="/profile" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon color="grey lighten-1">mdi-account-circle</v-icon>
+                  <v-icon size="22">mdi-account-circle</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>My Profile</v-list-item-title>
               </v-list-item>
 
-              <v-list-item @click="openSupportSite()">
+              <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
+                  <v-icon size="22">mdi-help-circle</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Help and Support</v-list-item-title>
               </v-list-item>
 
-              <v-list-item @click="logout">
+              <v-list-item @click="logout" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon color="grey lighten-1">mdi-logout</v-icon>
+                  <v-icon size="22">mdi-logout</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Logout</v-list-item-title>
               </v-list-item>

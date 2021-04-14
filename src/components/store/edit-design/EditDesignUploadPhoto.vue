@@ -36,13 +36,36 @@
             color="primary"
             @click="(showWebcam = true), takePhotoToggle()"
           >
-            <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Camera
+            <v-icon left size="22">mdi-camera</v-icon>Use Camera
+          </v-btn>
+        </v-col>
+        <!-- 'Use Camera' if mobile -->
+        <v-col
+          v-if="!hasCameraWorking"
+          class="mobile-cam col-md-6 col-sm-12 pb-0"
+        >
+          <v-btn
+            block
+            large
+            depressed
+            color="primary"
+            @click="$refs.CaptureUploadImg.click()"
+          >
+            <input
+              type="file"
+              class="d-none pb-0"
+              ref="CaptureUploadImg"
+              accept="image/*"
+              capture="environment"
+              @change="onFilePicked"
+            />
+            <v-icon left size="22">mdi-camera</v-icon>Use Camera
           </v-btn>
         </v-col>
         <!-- alert if camera is not working -->
         <v-col
-          v-if="!hasCameraWorking && this.$vssWidth > 380"
-          class="col-md-12 pt-5 pb-0 mb-n3"
+          v-if="!hasCameraWorking"
+          class="alert col-sm-12 col-md-6 pt-5 pb-0 mb-n3 mt-n3"
         >
           <v-alert outlined type="error" dense>
             This device does not have a camera enabled
@@ -51,15 +74,14 @@
         <!-- 'Choose File' -->
         <v-col
           class="col-sm-12"
-          :class="hasCameraWorking ? 'col-md-6' : 'col-md-12'"
+          :class="hasCameraWorking ? 'col-md-6' : 'col-md-6'"
         >
           <v-btn
             block
             large
             depressed
-            :color="!hasCameraWorking ? 'primary' : ''"
             :outlined="hasCameraWorking"
-            :class="hasCameraWorking ? 'primary--text' : ''"
+            class="primary--text"
             @click="$refs.uploadImg.click()"
           >
             <input
@@ -69,9 +91,7 @@
               accept="image/*"
               @change="onFilePicked"
             />
-            <v-icon :color="hasCameraWorking ? 'primary' : 'white'" left
-              >mdi-image</v-icon
-            >Choose File
+            <v-icon color="primary" left>mdi-image</v-icon>Choose File
           </v-btn>
         </v-col>
       </v-row>
@@ -344,6 +364,17 @@ export default {
   }
   to {
     background-color: #3c8662;
+  }
+}
+.mobile-cam {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .alert {
+    display: none;
+  }
+  .mobile-cam {
+    display: block;
   }
 }
 </style>

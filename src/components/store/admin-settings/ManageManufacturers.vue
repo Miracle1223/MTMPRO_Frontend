@@ -6,7 +6,6 @@
         :headers="headers"
         :items="manufacturers ? manufacturers : []"
         :items-per-page="-1"
-        disable-sort
         sort-by="name"
         :loading="manufacturers === null"
         no-data-text="No manufacturers exist"
@@ -47,7 +46,7 @@ export default {
     return {
       manufacturers: null,
       headers: [
-        { text: "Name", value: "name" },
+        { text: "Manufacturer", value: "name" },
         { text: "Display Name", value: "showName" },
         { value: "action", align: "right" }
       ],
