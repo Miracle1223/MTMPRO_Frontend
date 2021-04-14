@@ -28,9 +28,7 @@
         <v-btn
           plain
           :ripple="false"
-          @click="
-            openSupportSite('https://support.mtmpro.com/customer-profile/')
-          "
+          @click="openSupportSite('https://support.mtmpro.com/?p=73')"
         >
           <v-icon left size="18">
             mdi-play-circle-outline
@@ -75,10 +73,9 @@
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
-              :small="$vuetify.breakpoint.smAndUp"
               :large="$vuetify.breakpoint.xs"
-              :text="$vuetify.breakpoint.xs"
-              depressed
+              color="primary"
+              text
               class="mb-3 ml-4 responsive-button"
               @click="removeItem()"
             >
