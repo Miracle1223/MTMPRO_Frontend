@@ -96,7 +96,7 @@
                 >
                   <v-sheet class="mt-12">
                     <v-btn
-                      depressed
+                      text
                       class="primary--text"
                       id="newFieldDialog"
                       @click="createNewField"

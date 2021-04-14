@@ -43,7 +43,7 @@
                   outlined
                   @click="(showWebcam = true), takePhotoToggle()"
                 >
-                  <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Camera
+                  <v-icon left size="22">mdi-camera</v-icon>Use Camera
                 </v-btn>
               </v-col>
               <!-- 'Use Camera' if mobile -->
@@ -67,14 +67,13 @@
                     capture="environment"
                     @change="onFilePicked"
                   />
-                  <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Mobile
-                  Camera
+                  <v-icon left size="22">mdi-camera</v-icon>Use Camera
                 </v-btn>
               </v-col>
               <!-- alert if camera is not working -->
               <v-col
                 v-if="!hasCameraWorking"
-                class="alert col-md-12 pt-5 pb-0 mb-n3"
+                class="alert col-sm-12 col-md-12 pt-5 pb-0 mb-n3 mt-n3"
               >
                 <v-alert outlined type="error" dense>
                   This device does not have a camera enabled
@@ -459,7 +458,7 @@ export default {
 .mobile-cam {
   display: none;
 }
-@media screen and (max-width: 979px) and (hover: none) and (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
   .alert {
     display: none;
   }

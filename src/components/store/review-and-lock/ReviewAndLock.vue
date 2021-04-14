@@ -56,7 +56,7 @@
             <!--<v-list-item>
                 <v-list-item-title>view report</v-list-item-title>
               </v-list-item>-->
-            <v-list-item class="pl-4 pr-10" @click="print">
+            <v-list-item class="pl-4 pr-10 menu-item" @click="print">
               <v-list-item-icon class="mr-3">
                 <v-icon size="22">mdi-download</v-icon>
               </v-list-item-icon>
@@ -65,7 +65,7 @@
             <v-list-item
               @click="$refs.lockPromptModal.open()"
               :disabled="garment.garmentStatus === 'locked'"
-              class="pl-4 pr-10"
+              class="pl-4 pr-10 menu-item"
             >
               <v-list-item-icon class="mr-3">
                 <v-icon size="22" :disabled="garment.garmentStatus === 'locked'"

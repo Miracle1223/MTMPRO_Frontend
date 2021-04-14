@@ -338,7 +338,7 @@
         </v-tabs-items>
       </v-tabs>
     </v-card>
-    <v-tour name="customerTour" :steps="steps"></v-tour>
+    <v-tour name="customerTour" :steps="steps" :options="tourOptions"></v-tour>
   </v-container>
 </template>
 
@@ -378,6 +378,14 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
+      tourOptions: {
+        labels: {
+          buttonSkip: "End Tour",
+          buttonPrevious: "Previous",
+          buttonNext: "Next",
+          buttonStop: "Finish"
+        }
+      },
       steps: [
         {
           target: '[data-tour-step="1"]',
