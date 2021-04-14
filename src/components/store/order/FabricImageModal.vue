@@ -34,7 +34,7 @@
           <v-scroll-y-reverse-transition leave-absolute>
             <v-row class="pt-2" v-if="!url && !showWebcam">
               <!-- 'Use Camera' if camera is working -->
-              <v-col v-if="hasCameraWorking" class="col-md-6 col-sm-12">
+              <v-col v-if="hasCameraWorking" class="col-md-6 col-sm-12 pb-0">
                 <v-btn
                   block
                   large
@@ -46,8 +46,11 @@
                   <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Camera
                 </v-btn>
               </v-col>
-              <!-- alert if camera is not working -->
-              <v-col v-if="!hasCameraWorking" class="col-md-12 pt-5 pb-0 mb-n3">
+              <!-- 'Use Camera' if mobile -->
+              <v-col
+                v-if="!hasCameraWorking"
+                class="mobile-cam col-md-12 col-sm-12 pb-0"
+              >
                 <v-btn
                   block
                   large
@@ -64,7 +67,15 @@
                     capture="environment"
                     @change="onFilePicked"
                   />
+                  <v-icon class="mr-2" size="22">mdi-camera</v-icon>Use Mobile
+                  Camera
                 </v-btn>
+              </v-col>
+              <!-- alert if camera is not working -->
+              <v-col
+                v-if="!hasCameraWorking"
+                class="alert col-md-12 pt-5 pb-0 mb-n3"
+              >
                 <v-alert outlined type="error" dense>
                   This device does not have a camera enabled
                 </v-alert>
@@ -443,6 +454,17 @@ export default {
   }
   to {
     background-color: #3c8662;
+  }
+}
+.mobile-cam {
+  display: none;
+}
+@media screen and (max-width: 979px) and (hover: hover) and (pointer: coarse) {
+  .alert {
+    display: none;
+  }
+  .mobile-cam {
+    display: block;
   }
 }
 </style>

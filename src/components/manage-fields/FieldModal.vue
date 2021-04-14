@@ -66,7 +66,10 @@
               "
             >
               <v-card outlined flat>
-                <v-list class="mh-100 oh-auto pa-0">
+                <v-list
+                  class="mh-100 oh-auto pt-0 pb-0"
+                  style="overflow:visible"
+                >
                   <v-list-item
                     v-if="field.options.length === 0"
                     disabled
