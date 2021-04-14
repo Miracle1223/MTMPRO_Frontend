@@ -2,6 +2,7 @@
   <div>
     <v-text-field
       spellcheck="false"
+      autocomplete="new-password"
       autofocus
       v-model="numeric"
       v-on:keypress="isNumber($event)"
