@@ -7,6 +7,7 @@
           Select a manufacturer
         </v-stepper-step>
         <v-stepper-content step="1">
+          <!-- rahul displayName needs fix -->
           <v-autocomplete
             class="pb-5"
             prepend-inner-icon="mdi-magnify"
@@ -113,7 +114,7 @@
 <script lang="ts">
 import { mapActions, mapGetters } from "vuex";
 import Axios from "axios";
-import { isNotNullish, formInputRules } from "../../utils/utils";
+import { isNotNullish, formInputRules } from "../../../utils/utils";
 export default {
   props: {
     activator: String,
@@ -123,10 +124,6 @@ export default {
     }
   },
   data() {
-    // const defaultForm = Object.freeze({
-    //   name: "",
-    //   image: null
-    // });
     return {
       formStep: 1,
       steps: 2,
@@ -137,14 +134,7 @@ export default {
       manufacturerName: null,
       garmentTypeId: [],
       creating: false,
-      //   valid: true,
-      //   form: Object.assign({}, defaultForm),
       rules: formInputRules,
-      //   creatingGarmentType: false,
-      //   snackbar: false,
-      //   snackbarColor: null,
-      //   timeout: 4000,
-      //   createStatus: ""
       loading: false,
       selected: true
     };
@@ -198,7 +188,7 @@ export default {
         vm.reset();
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);

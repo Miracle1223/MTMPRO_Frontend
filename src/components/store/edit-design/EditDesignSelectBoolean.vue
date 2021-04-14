@@ -1,20 +1,23 @@
 <template>
-  <v-col class="px-6 mt-3">
-    <v-card class="py-1 px-5" flat outlined>
-      <v-checkbox
-        v-model="switchToggle"
-        color="primary"
-        @change="update()"
-      ></v-checkbox>
-    </v-card>
-    <v-btn
-      v-if="showclear"
-      class="float-right mt-4 btn-darken"
-      text
-      @click="(switchToggle = false), update()"
-      >Clear Field</v-btn
-    >
-  </v-col>
+  <div>
+    <v-checkbox
+      v-model="switchToggle"
+      color="primary"
+      @change="update()"
+      :label="switchToggle == true ? 'Yes' : 'No'"
+    ></v-checkbox>
+    <div class="w-100 text-right">
+      <v-btn
+        depressed
+        text
+        v-if="showclear"
+        @click="(switchToggle = false), update()"
+      >
+        <v-icon left>mdi-close</v-icon>
+        Clear
+      </v-btn>
+    </div>
+  </div>
 </template>
 
 <script>

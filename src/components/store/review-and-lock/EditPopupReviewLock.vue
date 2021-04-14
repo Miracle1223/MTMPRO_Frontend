@@ -16,7 +16,6 @@
 
         <v-card-actions>
           <v-spacer></v-spacer>
-          <!-- <ModalButtons @cancel="close" @save="close" saveText="Close" :loading="false" /> -->
           <v-btn
             block
             color="success"
@@ -41,7 +40,6 @@ import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextAre
 import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
 import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
-// import ModalButtons from "@/components/utility/ModalButtons.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 export default {
@@ -58,7 +56,6 @@ export default {
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
     EditDesignSelectDate
-    // ModalButtons
   },
   data() {
     return {

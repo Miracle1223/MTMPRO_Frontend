@@ -3,7 +3,8 @@ import Customers from "../views/store/Customers.vue";
 import CustomerDetail from "../views/store/CustomerDetail.vue";
 import Orders from "../views/store/Orders.vue";
 import OrderDetail from "../views/store/OrderDetail.vue";
-import Forms from "../views/store/Forms.vue";
+// import Forms from "../views/store/Forms.vue";
+import AdminSettings from "../views/store/AdminSettings.vue";
 import { storeAdminGuard } from "../auth/storeAdminGuard.js";
 import { authGuard } from "../auth/authGuard";
 import { nullStoreGuard } from "../auth/nullStoreGuard";
@@ -40,10 +41,16 @@ export const storeRoutes = [
     component: OrderDetail,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
+  // {
+  //   path: "/manage-forms",
+  //   name: "manage-forms",
+  //   component: Forms,
+  //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+  // },
   {
-    path: "/manage-forms",
-    name: "manage-forms",
-    component: Forms,
+    path: "/admin-settings",
+    name: "admin-settings",
+    component: AdminSettings,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   }
 ];

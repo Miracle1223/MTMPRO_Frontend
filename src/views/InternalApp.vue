@@ -9,7 +9,8 @@
           v-if="
             $auth.isAuthenticated &&
               ($auth.isGlobalAdmin ||
-                ($auth.isStoreAdmin && $vuetify.breakpoint.width <= 800))
+                (($auth.isStoreAdmin || $auth.isStoreUser) &&
+                  $vuetify.breakpoint.width <= 800))
           "
         >
           <v-list>
@@ -40,15 +41,15 @@
                 </template>
               </template>
 
-              <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+              <template
+                v-if="
+                  $auth.isGlobalAdmin || $auth.isStoreAdmin || $auth.isStoreUser
+                "
+              >
                 <template v-if="$auth.isGlobalAdmin">
                   <v-list-item
                     :class="[
-                      { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
-                      {
-                        'navigation-drawer-store-menu-store-admin':
-                          $auth.isStoreAdmin
-                      }
+                      { 'navigation-drawer-store-menu': $auth.isGlobalAdmin }
                     ]"
                     :ripple="false"
                     disabled
@@ -61,8 +62,9 @@
                   </v-list-item>
                   <v-divider></v-divider>
                 </template>
-                <template v-for="link in storeLinks">
+                <template>
                   <v-list-item
+                    v-for="link in storeLinks"
                     :key="'store-' + link.title"
                     :to="link.path"
                     link
@@ -72,17 +74,13 @@
                       {
                         'navigation-drawer-store-menu-store-admin':
                           $auth.isStoreAdmin
+                      },
+                      {
+                        'navigation-drawer-store-menu-store-admin':
+                          $auth.isStoreUser
                       }
                     ]"
                   >
-                    <!--
-                    <v-list-item-icon>
-                      <v-icon :disabled="storeId === null">{{
-                        link.icon
-                      }}</v-icon>
-                    </v-list-item-icon>
-  -->
-
                     <v-list-item-content>
                       <v-list-item-title>{{ link.title }}</v-list-item-title>
                     </v-list-item-content>
@@ -110,7 +108,8 @@
             :class="[
               'mr-2',
               { 'app-bar-hamburger': $auth.isGlobalAdmin },
-              { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin }
+              { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
+              { 'app-bar-hamburger-store-admin': $auth.isStoreUser }
             ]"
           >
             <v-icon>mdi-menu</v-icon>
@@ -122,16 +121,22 @@
           </div>
 
           <!--Store Menu-->
-          <template v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin">
+          <template
+            v-if="
+              $auth.isGlobalAdmin || $auth.isStoreAdmin || $auth.isStoreUser
+            "
+          >
             <v-toolbar-items
               class="ml-9"
               :class="[
                 { 'app-bar-store-menu': $auth.isGlobalAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin }
+                { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
+                { 'app-bar-store-menu-store-admin': $auth.isStoreUser }
               ]"
             >
-              <template v-for="link in storeLinks">
+              <template>
                 <v-btn
+                  v-for="link in storeLinks"
                   text
                   depressed
                   class="primary-menu px-5"
@@ -146,12 +151,36 @@
             </v-toolbar-items>
           </template>
           <v-spacer></v-spacer>
+          <v-tooltip bottom v-if="!$auth.isStoreUser">
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                icon
+                :to="'/admin-settings'"
+                class="mr-2"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-icon size="22">mdi-cog</v-icon>
+              </v-btn>
+            </template>
+            Settings
+          </v-tooltip>
+          <!-- <v-toolbar-items>
+          <v-btn text depressed
+          :to="'/admin-settings'"
+          class="mr-2"
+
+          >
+            <v-icon class="mr-2">mdi-cog</v-icon>
+          Settings
+          </v-btn>
+          </v-toolbar-items> -->
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                 icon
                 @click="toggleFullscreen"
-                class="mr-3 full-ico"
+                class="mr-4 full-ico"
                 v-bind="attrs"
                 v-on="on"
               >
@@ -163,7 +192,7 @@
                 >
               </v-btn>
             </template>
-            <span v-if="!fullscreen">Fullscreen</span>
+            <span v-if="!fullscreen">View Fullscreen</span>
             <span v-else>Exit Fullscreen</span>
           </v-tooltip>
           <v-menu
@@ -181,23 +210,23 @@
             </template>
 
             <v-list>
-              <v-list-item to="/profile">
+              <v-list-item to="/profile" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon color="grey lighten-1">mdi-account-circle</v-icon>
+                  <v-icon size="22">mdi-account-circle</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>My Profile</v-list-item-title>
               </v-list-item>
 
-              <v-list-item @click="openSupportSite">
+              <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon color="grey lighten-1">mdi-help-circle</v-icon>
+                  <v-icon size="22">mdi-help-circle</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Help and Support</v-list-item-title>
               </v-list-item>
 
-              <v-list-item @click="logout">
+              <v-list-item @click="logout" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon color="grey lighten-1">mdi-logout</v-icon>
+                  <v-icon size="22">mdi-logout</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Logout</v-list-item-title>
               </v-list-item>
@@ -206,7 +235,7 @@
         </v-app-bar>
 
         <!--Content-->
-        <v-main class="background mt-3 pb-5">
+        <v-main class="background pb-5">
           <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
@@ -219,7 +248,7 @@
             </div>
             <v-progress-circular
               indeterminate
-              color="accent"
+              color="#d8d8d8"
               size="70"
               width="2"
             ></v-progress-circular>
@@ -239,7 +268,7 @@
           </div>
           <v-progress-circular
             indeterminate
-            color="acccent"
+            color="#d8d8d8"
             size="70"
             width="2"
           ></v-progress-circular>
@@ -290,6 +319,8 @@ Vue.use(fullscreen);
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID
 // });
+
+import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
   data: () => ({
@@ -324,25 +355,15 @@ export default Vue.extend({
       }
     ],
     storeLinks: [
-      //      {
-      //        title: "Dashboard",
-      //        path: "/store-dashboard",
-      //        icon: "mdi-view-dashboard"
-      //      },
       {
         title: "Customers",
         path: "/customers",
         icon: "mdi-account-multiple"
       },
       {
-        title: "Orders",
+        title: "Recent Orders",
         path: "/orders",
         icon: "mdi-folder-multiple"
-      },
-      {
-        title: "Manage Forms",
-        path: "/manage-forms",
-        icon: "mdi-file-document-edit-outline"
       }
     ],
     drawer: false,
@@ -357,15 +378,7 @@ export default Vue.extend({
     });
   },
   methods: {
-    async openSupportSite() {
-      const resp = await this.$http.get(
-        `${process.env.VUE_APP_BASE_API_URL}/app/help-site-key`
-      );
-      const token = resp.data;
-      this.supportToken = token;
-      const url = "https://support.mtmpro.com/?token=" + token;
-      window.open(url, "_blank");
-    },
+    openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
     },

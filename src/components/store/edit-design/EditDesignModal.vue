@@ -6,109 +6,167 @@
     max-width="1185"
     class="mobile-expand"
   >
-    <v-card class="rounded-0">
-      <v-toolbar dark color="secondary">
+    <v-card>
+      <v-toolbar
+        class="elevation-2"
+        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :dense="$vuetify.breakpoint.xs"
+      >
         <v-toolbar-title class="ml-3"
-          ><span v-if="garment.form.garmentType">
+          ><span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-if="garment.form.compositeGarmentType">
+          <span
+            v-else-if="
+              garment && garment.form && garment.form.compositeGarmentType
+            "
+          >
             {{ garment.form.compositeGarmentType.name }}
           </span>
-          Details</v-toolbar-title
+          <span v-else>
+            {{ garment ? garment.garmentTypeName : null }}
+          </span>
+          Design Details</v-toolbar-title
         >
         <v-spacer></v-spacer>
-        <!-- <v-btn icon @click="clickZoom" class="mr-4">
-          <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
-          <v-icon v-else>mdi-magnify-minus</v-icon>
-        </v-btn> -->
-        <v-toolbar-items class="mr-10 mobile-hide">
-          <div class="autosave d-flex align-center">
+        <v-toolbar-items class="mr-5 mobile-hide">
+          <div class="autosave d-flex align-center" v-if="!previewMode">
+            <span class="mr-2">Autosave</span>
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
             <v-icon size="24" v-else>
               mdi-cloud-check
             </v-icon>
-            <span :class="linearLoading > 0 ? 'save-opacity' : ''" class="ml-3">
-              Saved
-            </span>
+          </div>
+          <div class="autosave d-flex align-center" v-else>
+            <span class="mr-2">Preview Mode</span>
           </div>
         </v-toolbar-items>
-        <v-btn icon @click="handleDone({ loading: true })" :loading="loading">
-          <v-icon>mdi-close</v-icon>
+        <v-btn
+          v-if="!previewMode"
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="handleDone({ loading: true })"
+          :loading="handleDoneLoading"
+        >
+          Done
+        </v-btn>
+        <v-btn
+          v-else
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
+        >
+          Done
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="container-left">
+        <v-col class="container-left col-md-5">
           <v-list
             class="py-0"
             flat
             v-for="(cf, index) in childFields"
             :key="index"
           >
-            <!--Sticky Headings-->
-            <div class="stickyHeader pl-7">
+            <!--sticky header-->
+            <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
-            </div>
+            </v-card-title>
 
-            <!--List Item-->
+            <!--list item-->
             <v-list-item
-              class="px-7"
+              class="px-7 d-block"
               :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
               :key="i"
-              ><div
+            >
+              <div
                 class="scroll-target"
                 :ref="'scroll-to-' + cfsubitem.tid"
               ></div>
-              <v-list-item-content>
-                <v-list-item-title class="d-flex justify-space-between">
-                  <span class="d-block text-capitalize">{{
-                    cfsubitem.name
-                  }}</span>
+
+              <!-- field content -->
+              <div class="d-flex">
+                <v-list-item-content class="align-self-start">
+                  <span class="text-capitalize">{{ cfsubitem.name }}</span>
+                </v-list-item-content>
+                <v-list-item-content>
                   <span
-                    class="d-block"
                     v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected"
-                    ><v-icon class="image-check">mdi-check</v-icon></span
                   >
-                  <span class="d-block form-value" v-else>{{
+                    <v-icon size="20">mdi-checkbox-marked-outline</v-icon></span
+                  >
+                  <span class="form-value" v-else>{{
                     cfsubitem | isSelected
                   }}</span>
-                </v-list-item-title>
-              </v-list-item-content>
+                </v-list-item-content>
+              </div>
             </v-list-item>
           </v-list>
         </v-col>
-        <!--Container Right-->
-        <v-col class="container-right background">
+
+        <!--right container-->
+        <v-col
+          class="container-right col-md-7"
+          :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
+        >
           <div v-if="selectedChildElement">
-            <!--Field Headings-->
-            <div
-              class="ml-7 mt-7 mb-n2 text-capitalize text-h5 grey--text text--darken-3"
+            <!--field card-->
+            <v-card
+              :outlined="$vuetify.breakpoint.smAndUp"
+              :flat="$vuetify.breakpoint.xs"
+              class="px-2 pt-3 pb-4"
+              :class="
+                $vuetify.breakpoint.xs
+                  ? 'ma-0 rounded-0'
+                  : $vuetify.breakpoint.sm
+                  ? 'ma-5'
+                  : 'mt-12 mx-12'
+              "
             >
-              {{ selectedChildElement.name }}
-            </div>
-            <component
-              v-if="showComponent"
-              :is="isComponent"
-              :item="selectedChildElement"
-              @update="updateItem"
-              @beforeExit="saveIndividual"
-              @focus="istaf = true"
-              @blur="istaf = false"
-            />
+              <v-card-title class="text-capitalize headline pb-7">
+                {{ selectedChildElement.name }}
+              </v-card-title>
+              <v-card-text>
+                <component
+                  v-if="showComponent"
+                  :is="isComponent"
+                  :item="selectedChildElement"
+                  @update="updateItem"
+                  @beforeExit="saveIndividual"
+                  @focus="istaf = true"
+                  @blur="istaf = false"
+                />
+              </v-card-text>
+            </v-card>
           </div>
           <div v-else>Please select an item</div>
         </v-col>
+
+        <!-- floating button -->
         <div class="floating-btn">
-          <v-btn fab large color="white" @click="previousItem()">
-            <v-icon size="35">mdi-chevron-left</v-icon>
+          <v-btn
+            class="primary--text"
+            fab
+            large
+            color="white"
+            @click="previousItem()"
+          >
+            <v-icon size="35">mdi-chevron-up</v-icon>
           </v-btn>
-          <v-btn class="ml-8" fab large color="white" @click="nextItem()">
-            <v-icon size="35">mdi-chevron-right</v-icon>
+          <v-btn
+            class="ml-6 primary--text"
+            fab
+            large
+            color="white"
+            @click="nextItem()"
+          >
+            <v-icon size="35">mdi-chevron-down</v-icon>
           </v-btn>
         </div>
       </v-row>
@@ -120,7 +178,7 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
 import EditDesignSelectField from "@/components/store/edit-design/EditDesignSelectField.vue";
 import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
 import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";
@@ -148,6 +206,10 @@ export default {
     gtfsData: {
       type: Array,
       default: () => []
+    },
+    previewMode: {
+      type: Boolean,
+      default: false
     }
   },
   components: {
@@ -221,10 +283,11 @@ export default {
     childFields() {
       const vm = this;
       if (
-        vm.garment &&
-        Object.keys(vm.garment).length &&
-        vm.fields.garmentType &&
-        vm.fields.garmentType.childFields.length
+        (vm.garment &&
+          Object.keys(vm.garment).length &&
+          vm.fields.garmentType &&
+          vm.fields.garmentType.childFields.length) ||
+        (vm.previewMode && vm.fields && vm.fields.garmentType)
       ) {
         let tcounter = 0;
         const filteredBT = vm.fields.garmentType.childFields.filter(
@@ -371,7 +434,7 @@ export default {
         return resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -418,137 +481,105 @@ export default {
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      };
-      try {
-        const formData = new FormData();
-        formData.append("image", imagetobeuploaded);
-        const resp = await vm.$http.post(
-          "/garment/upload-image",
-          formData,
-          options
-        );
-        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+      if (!this.previewMode) {
+        const vm = this;
+        const options = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        try {
+          const formData = new FormData();
+          formData.append("image", imagetobeuploaded);
+          const resp = await vm.$http.post(
+            "/garment/upload-image",
+            formData,
+            options
+          );
+          if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+            const obj = {
+              message: "Image has been uploaded",
+              color: "info"
+            };
+            vm.$root.openSnackbar(obj);
+            return resp.data;
+          } else {
+            const obj = {
+              message: "Error uploading image",
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+            return false;
+          }
+        } catch (error) {
           const obj = {
-            message: "Image has been uploaded",
-            color: "info"
-          };
-          vm.$root.openSnackbar(obj);
-          return resp.data;
-        } else {
-          const obj = {
-            message: "Error uploading image",
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
-          return false;
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
       }
     },
     async saveIndividual(val) {
       const vm = this;
       if (!vm.isOpen) return;
-      vm.linearLoading++;
-      let obj = {};
-      obj["fieldId"] = val.id;
-      if (val.inputType === "SINGLE_SELECT") {
-        if (val.selected >= 0) {
-          obj["value"] = val.options[val.selected].value.toString();
-        }
-      } else if (val.inputType === "MULTI_SELECT") {
-        let selectedItem = [];
-        if (val.selected) {
-          for (let i of val.selected) {
-            selectedItem.push(val.options[i].value);
+      if (!vm.previewMode) {
+        vm.linearLoading++;
+        let obj = {};
+        obj["fieldId"] = val.id;
+        if (val.inputType === "SINGLE_SELECT") {
+          if (val.selected >= 0) {
+            obj["value"] = val.options[val.selected].value.toString();
           }
-          obj["value"] = selectedItem.toString();
-        }
-      } else {
-        obj["value"] = val.selected.toString();
-      }
-      if (obj) {
-        if (val.gtfsId) {
-          obj["gtfsId"] = val.gtfsId;
-          var payload = {
-            status: "NONE",
-            gstatus: "DRAFT",
-            garmentId: vm.garment.id,
-            create: [],
-            update: []
-          };
-          payload.update.push(obj);
+        } else if (val.inputType === "MULTI_SELECT") {
+          let selectedItem = [];
+          if (val.selected) {
+            for (let i of val.selected) {
+              selectedItem.push(val.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          }
         } else {
-          payload = {
-            status: "NONE",
-            gstatus: "DRAFT",
-            garmentId: vm.garment.id,
-            create: [],
-            update: []
-          };
-          payload.create.push(obj);
+          obj["value"] = val.selected.toString();
         }
-      }
-      if (payload) {
-        try {
-          const resp = await vm.$http.put("/garment/solo/editValue", payload);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
-            color: "error"
-          };
-          vm.$root.openSnackbar(obj);
+        if (obj) {
+          if (val.gtfsId) {
+            obj["gtfsId"] = val.gtfsId;
+            var payload = {
+              status: "NONE",
+              gstatus: "NONE",
+              garmentId: vm.garment.id,
+              create: [],
+              update: []
+            };
+            payload.update.push(obj);
+          } else {
+            payload = {
+              status: "NONE",
+              gstatus: "NONE",
+              garmentId: vm.garment.id,
+              create: [],
+              update: []
+            };
+            payload.create.push(obj);
+          }
         }
-      }
-      if (vm.linearLoading > 0) {
-        vm.linearLoading--;
+        if (payload) {
+          try {
+            const resp = await vm.$http.put("/garment/solo/editValue", payload);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
+        if (vm.linearLoading > 0) {
+          vm.linearLoading--;
+        }
       }
     },
-    //     removeDuplicateData(data){
-    //     if (data.length === 2) {
-    //       let final = []
-    //      final = final.concat(data[0].childFields)
-    //       for (let val of data[1].childFields){
-    //        let exist = final.filter((el) => {
-    //       return el.name === data.name
-    //     })
-    //       if (!exist.length) {
-    //           final.push(data)
-    //         }
-    //        }
-    //        return final
-    //     } else {
-    //             let final = []
-    //      final = final.concat(data[0].childFields)
-    //       for (let val of data[1].childFields){
-    //        let exist = final.filter((el) => {
-    //       return el.name === data.name
-    //     })
-    //       if (!exist.length) {
-    //           final.push(data)
-    //         }
-    //        }
-
-    //        for (let val of data[2].childFields){
-    //         let exist = final.filter((el) => {
-    //        return el.name === data.name
-    //         })
-    //         if (!exist.length) {
-    //           final.push(data)
-    //           }
-    //        }
-    //        return final
-    //     }
-    // },
     async handleDone(status) {
       const { loading } = status;
       const vm = this;
@@ -611,7 +642,6 @@ export default {
           // for NUMBERS with index 0
           if (
             typeOF == "number" &&
-            // element.selected >= 0 &&
             vm.garment.status !== "DRAFT" &&
             (element.type === "DESIGN_OPTION" ||
               element.type === "BOOKEND_DESIGN_TOP" ||
@@ -679,11 +709,7 @@ export default {
               } else {
                 obj["value"] = "";
               }
-            } else if (
-              element.inputType === "MULTI_SELECT"
-              // element.selected &&
-              // element.selected.length
-            ) {
+            } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
@@ -773,7 +799,6 @@ export default {
             // for NUMBERS with index 0
             if (
               typeOF == "number" &&
-              // element.selected >= 0 &&
               vm.garment.status !== "DRAFT" &&
               (element.type === "DESIGN_OPTION" ||
                 element.type === "BOOKEND_DESIGN_TOP" ||
@@ -822,7 +847,7 @@ export default {
               }
               payload.push(obj);
             }
-            // for status --DRAFT
+
             if (
               vm.garment.status == "DRAFT" &&
               (element.type === "DESIGN_OPTION" ||
@@ -847,11 +872,7 @@ export default {
                 } else {
                   obj["value"] = "";
                 }
-              } else if (
-                element.inputType === "MULTI_SELECT"
-                // element.selected &&
-                // element.selected.length
-              ) {
+              } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
                 if (element.selected && element.selected.length) {
                   for (let i of element.selected) {
@@ -880,9 +901,6 @@ export default {
           }
         }
       }
-      // if (vm.garment.status !== "DRAFT") {
-      //   payload = payload.filter(el => el.value);
-      // }
       if (payload && payload.length) {
         if (payload[0].name) {
           let arrayData = [];
@@ -924,11 +942,16 @@ export default {
         const isValAvailable = payload.filter(el => el.value);
         const data = {
           status: "NONE",
-          gstatus: isValAvailable.length ? "DRAFT" : "NONE",
+          gstatus: "",
           garmentId: vm.garment.id,
           create: [],
           update: []
         };
+        if (this.garment.garmentImage && isValAvailable.length === 1) {
+          data.gstatus = "NONE";
+        } else {
+          data.gstatus = "DRAFT";
+        }
         const resp = await vm.getGTFS();
         if (resp && resp.length) {
           let filterData = payload.filter(el => !el.gtfsId);
@@ -965,7 +988,7 @@ export default {
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -981,6 +1004,11 @@ export default {
         }
       }
       vm.handleDoneLoading = false;
+    },
+    closeModalPreview() {
+      this.isOpen = false;
+      this.isComponent = null;
+      this.$emit("closePreviewMode");
     }
   },
   filters

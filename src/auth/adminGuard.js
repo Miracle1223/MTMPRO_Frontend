@@ -4,7 +4,11 @@ export const adminGuard = (to, from, next) => {
   const authService = getInstance();
   const fn = () => {
     // If the user is global admin, continue with the route
-    if (authService.isGlobalAdmin || authService.isStoreAdmin) {
+    if (
+      authService.isGlobalAdmin ||
+      authService.isStoreAdmin ||
+      authService.isStoreUser
+    ) {
       return next();
     }
 

@@ -1,18 +1,52 @@
 <template>
-  <v-container>
+  <v-container class="with-help-bar">
+    <v-row no-gutters>
+      <v-col v-if="customer">
+        <router-link
+          :to="'../customers/' + customer.id + '?tab=orders'"
+          class="router-btn"
+        >
+          <v-btn plain :ripple="false">
+            <v-icon left size="18">
+              mdi-arrow-left
+            </v-icon>
+            Back to {{ customer | name }}
+          </v-btn>
+        </router-link> </v-col
+      ><v-spacer></v-spacer
+      ><v-col class="text-right">
+        <!-- <v-btn
+          plain
+          :ripple="false"
+          @click=""
+        >
+          <v-icon left size="18">
+            mdi-help-circle-outline
+          </v-icon>
+          Quick Tips
+        </v-btn> -->
+        <v-btn
+          plain
+          :ripple="false"
+          @click="openSupportSite('https://support.mtmpro.com/?p=73')"
+        >
+          <v-icon left size="18">
+            mdi-play-circle-outline
+          </v-icon>
+          Demo
+        </v-btn>
+      </v-col>
+    </v-row>
     <v-card outlined flat class="mb-6 py-1">
       <v-card-text>
-        <v-row>
-          <v-col class="col-12 col-sm-6 col-md-4">
-            <v-card-title class="pa-0 headline">Order</v-card-title>
-            <div class="mb-10" v-if="customer && customer.id">
-              <!--Customer Back Button-->
-              <router-link
-                :to="'../customers/' + customer.id + '?tab=orders'"
-                >{{ customer | name }}</router-link
-              >
-            </div>
-
+        <v-row no-gutters>
+          <v-col
+            class="col-12 col-sm-6 col-md-4"
+            :class="$vuetify.breakpoint.xs ? 'mb-7' : ''"
+          >
+            <v-card-title class="px-0 pt-0 pb-8 mt-n1 headline"
+              >Order</v-card-title
+            >
             <v-avatar
               size="54"
               class="mr-4 mt-n6 elevation-3"
@@ -24,45 +58,50 @@
               />
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
-            <div class="d-inline-block">
-              {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
+            <div class="d-inline-block subtitle-1">
+              by {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
               <br />
               <span v-if="order && order.createdDate">
-                {{ order.createdDate | filteredDate }}
+                created {{ order.createdDate | filteredDate }}
               </span>
             </div>
           </v-col>
           <v-col
-            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column flex-wrap"
+            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column"
+            :class="$vuetify.breakpoint.smAndUp ? ' flex-wrap' : ''"
           >
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
-              large
+              :large="$vuetify.breakpoint.xs"
+              color="primary"
               text
-              class="mb-3 ml-4 error--text responsive-button above"
+              class="mb-3 ml-4 responsive-button"
               @click="removeItem()"
             >
+              <v-icon left>mdi-delete</v-icon>
               Delete Empty Order
             </v-btn>
 
             <!--Main Buttons-->
-            <div class="flex-row flex-wrap mt-auto" style="text-align:right;">
+            <div
+              class="flex-row flex-wrap mt-auto w-100"
+              style="text-align:right;"
+            >
               <!--switch-->
-              <v-switch
+              <!-- <v-switch
                 class="align-self-end switch-manf responsive-button"
                 color="primary"
                 label="Hide manf."
                 @click="hideManf = !hideManf"
-              ></v-switch>
+              ></v-switch> -->
               <v-btn
-                dark
-                large
                 depressed
+                large
                 class="primary align-self-end above responsive-button button-spacer"
                 @click="$refs.addGarmentModal.open()"
               >
-                <v-icon dark class="mr-3">mdi-plus-circle</v-icon>
+                <v-icon left>mdi-plus</v-icon>
                 Add Garments
               </v-btn>
               <v-btn
@@ -85,13 +124,14 @@
         <!-- tag="v-layout" -->
         <draggable
           v-model="garmentCards"
-          ghost-class="ghost"
+          class="row wrap"
+          @change="changedOrder"
+          animation="200"
+          scroll="true"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          class="row wrap"
-          :options="{ animation: 200, scroll: true }"
-          @change="changedOrder"
+          ghost-class="ghost"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"
@@ -108,14 +148,28 @@
               @reviewed="handleReviewed"
               @updateOngoingCustomer="handleUpdateOngoingCustomer"
               @softreset="softreset"
-            /> </v-col
-        ></draggable>
+            />
+            <div class="ghost-bg"></div>
+          </v-col>
+        </draggable>
       </div>
-      <v-row v-else>
-        <v-col sm="6" md="4" v-if="!loadCards">
-          <div class="empty-card"></div>
-        </v-col>
-        <v-col class="d-flex justify-center" v-else>
+      <v-row>
+        <!-- <v-col sm="6" md="4" v-if="!loadCards">
+          <div
+            class="empty-card d-flex align-center justify-center"
+            @click="$refs.addGarmentModal.open()"
+          >
+            <div class="d-block text-center">
+              <v-icon size="45" color="#ccc"
+                >mdi-plus-circle</v-icon
+              >
+              <v-card-title class="title"
+                ><span style="color: #bbb;">Add <span v-if="garmentCards.length">More </span>Garments</span></v-card-title
+              >
+            </div>
+          </div>
+        </v-col> -->
+        <v-col class="d-flex justify-center" v-if="loadCards">
           <v-progress-circular
             :size="50"
             color="primary"
@@ -159,6 +213,8 @@ import { filters } from "../../utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
+import { openSupportSite } from "@/utils/supportSite";
+
 export default {
   name: "OrderDetail",
   mixins: [mixin],
@@ -186,7 +242,12 @@ export default {
       hardreload: true,
       linearLoading: 0,
       hideManf: true,
-      loadCards: false
+      loadCards: false,
+      lockedData: {
+        garmentTypeName: null,
+        manufacturerDisplayName: null,
+        manufacturerName: null
+      }
     };
   },
   computed: {
@@ -196,6 +257,7 @@ export default {
     })
   },
   methods: {
+    openSupportSite,
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer",
@@ -219,7 +281,7 @@ export default {
         const resp = await vm.$http.post("/garment/change/order", payload);
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -236,7 +298,7 @@ export default {
         vm.order = resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -249,32 +311,44 @@ export default {
       try {
         const resp = await vm.$http.get(`/garment/details/${vm.order.id}`);
         vm.garmentCards = resp.data;
+        vm.garmentCards.forEach(el => {
+          if (
+            el.form &&
+            el.form.manufacturer.displayName &&
+            el.form.manufacturer.displayName.length
+          ) {
+            el.form.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.form.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else if (el.form && el.form.manufacturer) {
+            el.form.manufacturer["showName"] = el.form.manufacturer.name;
+          }
+          if (el.form && !el.form.manufacturer.showName) {
+            el.form.manufacturer["showName"] = el.form.manufacturer.name;
+          }
+          if (el.garmentStatus === "locked" && el.manufacturerDisplayName) {
+            el["lockedData"] = this.lockedData;
+            el.lockedData.garmentTypeName = el.garmentTypeName;
+            el.lockedData.manufacturerDisplayName = el.manufacturerDisplayName;
+            el.lockedData.manufacturerName = el.manufacturerName;
+          } else if (el.garmentStatus === "locked") {
+            el["lockedData"] = this.lockedData;
+            el.lockedData.garmentTypeName = el.garmentTypeName;
+            el.lockedData.manufacturerName = el.manufacturerName;
+          }
+        });
         vm.setAvailableMM();
         vm.setGarForMeasurements();
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
       }
       vm.loadCards = false;
-    },
-    async getFieldsData(param) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/form/${this.storeId}/${param.garmentId}/${param.form.manufacturer.id}`
-        );
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
     },
     async deleteCard(id) {
       if (id) {
@@ -315,7 +389,10 @@ export default {
         );
         if (vm.garmentCards && vm.garmentCards.length) {
           vm.garmentCards.forEach(gCardEl => {
-            if (gCardEl.form.garmentType) {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.garmentType
+            ) {
               resp.data.forEach(ogCustEl => {
                 if (
                   ogCustEl.parentGarmentType !== null &&
@@ -339,7 +416,10 @@ export default {
               });
             }
             // composite garment
-            if (gCardEl.form.compositeGarmentType) {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.compositeGarmentType
+            ) {
               gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
                 iterator => {
                   resp.data.forEach(ogCustEl => {
@@ -371,7 +451,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -398,6 +478,7 @@ export default {
                 const { name } = c.form.manufacturer || {};
                 obj.value = [name];
                 array[i].value = [name];
+                (obj.id = c.form.garmentType.id), (obj["action"] = false);
                 obj.name = c.form.garmentType.name;
                 obj.form = {};
                 obj["form"]["garmentType"] = { ...c.form.garmentType };
@@ -413,6 +494,10 @@ export default {
               c.form.compositeGarmentType.garmentTypeData.forEach(element => {
                 let obj = {};
                 const { name } = c.form.manufacturer || {};
+                (obj.id = element.garmentType
+                  ? element.garmentType.id
+                  : element.id),
+                  (obj["action"] = false);
                 obj.value = [name];
                 obj.name = element.name;
                 element.value = [name];
@@ -585,7 +670,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -723,7 +808,7 @@ export default {
           const resp = await vm.$http.post("measurement/master/solo", param);
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -754,19 +839,12 @@ export default {
             obj["value"] = formEl.selected.toString();
             if (formEl.inputType === "MULTI_SELECT") {
               let selectedItem = formEl.selected;
-              // for (let i of formEl.selected) {
-              //   selectedItem.push(formEl.options[i].value);
-              // }
               if (formEl.gtfsId) {
                 obj["gtfsId"] = formEl.gtfsId;
               }
               obj["fieldId"] = formEl.id;
               obj["value"] = selectedItem.toString();
-            }
-            //  else if (formEl.inputType === "SINGLE_SELECT") {
-            //   obj["value"] = formEl.options[formEl.selected].value.toString();
-            // }
-            else {
+            } else {
               if (formEl.gtfsId) {
                 obj["gtfsId"] = formEl.gtfsId;
               }
@@ -812,7 +890,6 @@ export default {
               obj["gtfsId"] = formEl.gtfsId;
             }
             obj["fieldId"] = formEl.id;
-            // obj["value"] = formEl.options[formEl.selected].value.toString();
             obj["value"] = formEl.selected.toString();
           } else if (typeOF == "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {
@@ -895,7 +972,7 @@ export default {
           vm.closeEMModal();
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -930,7 +1007,7 @@ export default {
         vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -944,13 +1021,54 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.ghost {
+.sortable-drag,
+.sortable-chosen {
   opacity: 1 !important;
+  // background: #f9f9f9 !important;
+  z-index: 999;
+
+  > .v-card {
+    -webkit-box-shadow: 0 0 0 1px var(--v-primary-base),
+      0px 3px 8px -1px rgb(0 0 0 / 50%);
+    box-shadow: 0 0 0 1px var(--v-primary-base),
+      0px 3px 8px -1px rgb(0 0 0 / 50%) !important;
+    border: 1px solid var(--v-primary-base);
+  }
 }
+.ghost-bg {
+  display: none;
+}
+.sortable-ghost {
+  box-shadow: 0 !important;
+  border-bottom: none !important;
+  > .v-card {
+    display: none !important;
+  }
+  > .ghost-bg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(113, 150, 206, 0.1) !important;
+    border-radius: $border-radius-root;
+    padding: 12px;
+  }
+}
+
 .empty-card {
   height: 300px;
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: hsla(0, 0%, 0%, 0.2);
+    background: rgba(0, 0, 0, 0.015);
+  }
+
+  &:hover i {
+    transform: scale(1.1);
+  }
 }
 .button-spacer {
   margin-right: 12px;

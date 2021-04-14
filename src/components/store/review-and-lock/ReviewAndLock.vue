@@ -9,31 +9,99 @@
   >
     <v-card color="background" class="rounded-0">
       <!-- TOOLBAR -->
-      <v-toolbar dark color="secondary" class="mb-4">
-        <v-toolbar-title>
-          {{ garment.form.manufacturer.name }}
-          <span v-if="garment.form.garmentType">
+      <v-toolbar
+        class="elevation-2"
+        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :dense="$vuetify.breakpoint.xs"
+      >
+        <v-toolbar-title class="ml-3 d-none d-sm-flex">
+          {{
+            garment.form
+              ? garment.form.manufacturer.showName
+              : garment.lockedData.manufacturerDisplayName
+              ? garment.lockedData.manufacturerDisplayName
+              : garment.lockedData.manufacturerName
+          }}
+          <span v-if="garment.form && garment.form.garmentType" class="ml-2">
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-if="garment.form.compositeGarmentType">
+          <span
+            v-else-if="garment.form && garment.form.compositeGarmentType"
+            class="ml-2"
+          >
             {{ garment.form.compositeGarmentType.name }}
           </span>
-          {{ garment.form.garmentNumber }}
+          <span v-else class="ml-2">
+            {{ garment.garmentTypeName }}
+          </span>
+
+          <span class="ml-2">{{ garment.garmentNumber }}</span>
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn large text @click="print" class="mr-3">
-          <v-icon class="mr-3">mdi-download</v-icon>Download PDF
-        </v-btn>
+        <!-- mobile menu -->
+        <v-menu offset-y transition="slide-y-transition">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              icon
+              plain
+              v-bind="attrs"
+              v-on="on"
+              class="mr-3 d-xs-flex d-sm-flex d-md-none"
+            >
+              <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
+            >
+          </template>
+
+          <v-list condensed>
+            <!--<v-list-item>
+                <v-list-item-title>view report</v-list-item-title>
+              </v-list-item>-->
+            <v-list-item class="pl-4 pr-10 menu-item" @click="print">
+              <v-list-item-icon class="mr-3">
+                <v-icon size="22">mdi-download</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Download PDF</v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              @click="$refs.lockPromptModal.open()"
+              :disabled="garment.garmentStatus === 'locked'"
+              class="pl-4 pr-10 menu-item"
+            >
+              <v-list-item-icon class="mr-3">
+                <v-icon size="22" :disabled="garment.garmentStatus === 'locked'"
+                  >mdi-lock</v-icon
+                >
+              </v-list-item-icon>
+              <v-list-item-title>Finalize Garment</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+
+        <div class="d-none d-sm-none d-md-flex">
+          <v-btn large text @click="print" class="mr-3" color="primary">
+            <v-icon class="mr-3" color="primary">mdi-download</v-icon>Download
+            PDF
+          </v-btn>
+          <v-btn
+            large
+            text
+            class="mr-3"
+            color="primary"
+            @click="$refs.lockPromptModal.open()"
+            :disabled="disableLock"
+          >
+            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Finalize
+            Garment
+          </v-btn>
+        </div>
         <v-btn
-          large
-          text
-          v-if="garment.garmentStatus !== 'locked'"
-          @click="$refs.lockPromptModal.open()"
+          :large="$vuetify.breakpoint.smAndUp"
+          color="primary"
+          depressed
+          @click="close(), $emit('modalhide')"
         >
-          <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
-        </v-btn>
-        <v-btn icon @click="close(), $emit('modalhide')">
-          <v-icon>mdi-close</v-icon>
+          <v-icon left>mdi-close</v-icon>
+          Close
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
@@ -46,16 +114,35 @@
             <!-- GARMENT TITLE -->
             <v-col class="col-12 col-md-6 col-sm-6 py-0">
               <v-card-title class="form-heading">
-                <span v-if="garment.form.garmentType">
+                <span v-if="garment.form && garment.form.garmentType">
                   {{ garment.form.garmentType.name }}
                 </span>
-                <span v-if="garment.form.compositeGarmentType">
+                <span
+                  v-else-if="garment.form && garment.form.compositeGarmentType"
+                >
                   {{ garment.form.compositeGarmentType.name }}
+                </span>
+                <span v-else>
+                  {{ garment.garmentTypeName }}
                 </span>
               </v-card-title>
               <v-card-subtitle
                 class="mt-n2 text-h5 grey--text font-weight-regular"
-                >{{ garment.form.manufacturer.name }}
+                v-if="garment.form && garment.form.manufacturer"
+                >{{
+                  garment.form.manufacturer.showName
+                    ? garment.form.manufacturer.showName
+                    : garment.form.manufacturer.name
+                }}
+              </v-card-subtitle>
+              <v-card-subtitle
+                class="mt-n2 text-h5 grey--text font-weight-regular"
+                v-if="garment.lockedData && !garment.form"
+                >{{
+                  garment.lockedData.manufacturerDisplayName
+                    ? garment.lockedData.manufacturerDisplayName
+                    : garment.lockedData.manufacturerName
+                }}
               </v-card-subtitle>
             </v-col>
 
@@ -141,7 +228,7 @@
             </v-col>
 
             <!-- FABRIC PHOTO -->
-            <v-col class="col-12 col-md-6">
+            <v-col class="col-sm-6 col-md-6">
               <v-card-text>
                 <div
                   class="d-none"
@@ -178,7 +265,7 @@
           <!-- GARMENT DETAILS FIELDS -->
 
           <!-- Single Garment -->
-          <template v-if="showCLI && garment.form.garmentType">
+          <template v-if="showCLI && garment.form && garment.form.garmentType">
             <user-generated-form-fields
               :childField="userGeneratedFormFieldsDesign"
               :garmentType="garment.form.garmentType.name"
@@ -188,7 +275,36 @@
           </template>
 
           <!-- Composite Garment -->
-          <template v-if="showCLI && !garment.form.garmentType">
+          <template v-if="showCLI && garment.form && !garment.form.garmentType">
+            <user-generated-form-fields
+              v-for="(n, i) in userGeneratedFormFieldsDesign"
+              :key="i"
+              :childField="n.form"
+              :garmentType="n.gType"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Form Delete Garment -->
+          <!-- Single Garment -->
+          <template
+            v-if="showCLI && !garment.form && garment.garmentType === 'single'"
+          >
+            <user-generated-form-fields
+              :childField="userGeneratedFormFieldsDesign"
+              :garmentType="garment.garmentTypeName"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Composite Garment -->
+          <template
+            v-if="
+              showCLI && !garment.form && garment.garmentType === 'composite'
+            "
+          >
             <user-generated-form-fields
               v-for="(n, i) in userGeneratedFormFieldsDesign"
               :key="i"
@@ -256,7 +372,7 @@
 
           <!-- MEASUREMENT FIELDS -->
           <!-- Single Garment -->
-          <template v-if="showCLI && garment.form.garmentType">
+          <template v-if="showCLI && garment.form && garment.form.garmentType">
             <user-generated-form-fields
               :childField="userGeneratedFormFieldsMeasurement"
               :garmentType="garment.form.garmentType.name"
@@ -266,7 +382,36 @@
           </template>
 
           <!-- Composite Garment -->
-          <template v-if="showCLI && !garment.form.garmentType">
+          <template v-if="showCLI && garment.form && !garment.form.garmentType">
+            <user-generated-form-fields
+              v-for="(n, i) in userGeneratedFormFieldsMeasurement"
+              :key="i"
+              :childField="n.form"
+              :garmentType="n.gType"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Form Delete Garment -->
+          <!-- Single Garment -->
+          <template
+            v-if="showCLI && !garment.form && garment.garmentType === 'single'"
+          >
+            <user-generated-form-fields
+              :childField="userGeneratedFormFieldsMeasurement"
+              :garmentType="garment.garmentTypeName"
+              @update="shakeCLI"
+              :edit="edit"
+            />
+          </template>
+
+          <!-- Composite Garment -->
+          <template
+            v-if="
+              showCLI && !garment.form && garment.garmentType === 'composite'
+            "
+          >
             <user-generated-form-fields
               v-for="(n, i) in userGeneratedFormFieldsMeasurement"
               :key="i"
@@ -321,7 +466,11 @@
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay> -->
       <!-- dialogue confirm lock -->
-      <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment()" />
+      <LockPromptModal
+        ref="lockPromptModal"
+        @toggleLock="toggleLock"
+        @lock-confirm="lockGarment()"
+      />
       <DownloadModal ref="downloadModal" />
     </v-card>
   </v-dialog>
@@ -384,9 +533,8 @@ export default {
       edit: true,
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
-      // measurementRotate: [],
-      // designRotate: [],
-      fabricRotate: null
+      fabricRotate: null,
+      disableLock: false
     };
   },
   computed: {
@@ -423,10 +571,8 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          // this.measurementRotate.push(true);
           return true;
         } else {
-          // this.measurementRotate.push(false);
           return false;
         }
       }
@@ -438,10 +584,8 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          // this.designRotate.push(true);
           return true;
         } else {
-          // this.designRotate.push(false);
           return false;
         }
       }
@@ -487,8 +631,6 @@ export default {
     },
     open() {
       this.fabricRotate = null;
-      // this.measurementRotate = [];
-      // this.designRotate = [];
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -530,7 +672,7 @@ export default {
             el["selectedItem"] = el.value;
             this.measurementsBookendBasicInfo.push(el);
           } else {
-            if (this.garment.form.garmentType) {
+            if (this.garment.form && this.garment.form.garmentType) {
               el["selected"] = el.value;
               el["selectedItem"] = el.value;
             } else {
@@ -557,7 +699,7 @@ export default {
           el["selectedItem"] = el.value;
           this.backBookendDesign.push(el);
         } else if (el.type === "DESIGN_OPTION") {
-          if (this.garment.form.garmentType) {
+          if (this.garment.form && this.garment.form.garmentType) {
             el["selected"] = el.value;
             el["selectedItem"] = el.value;
           } else {
@@ -588,7 +730,10 @@ export default {
           }
         });
       }
-      if (!this.garment.form.garmentType) {
+      if (
+        (this.garment.form && !this.garment.form.garmentType) ||
+        (!this.garment.form && this.garment.garmentType === "composite")
+      ) {
         this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
           (a, c) => {
             let te = a.findIndex(
@@ -1085,12 +1230,12 @@ export default {
         );
       }
     },
-    async lockGarment() {
+    async lockGarment(param = null) {
       await this.fetchMMData();
       const vm = this;
       let data = [];
       // for custom garments & non master measurements
-      if (vm.fields.garmentType) {
+      if (vm.fields.garmentType && vm.gtfsData && vm.MMdata) {
         vm.fields.garmentType.childFields.forEach(el => {
           let obj = {};
           let foundId = vm.gtfsData.find(fel => fel.fieldId === el.id);
@@ -1157,13 +1302,61 @@ export default {
           );
         }
       }
-      // data = data.filter(el => el.value);
+      if (vm.garment.form.garmentType) {
+        let objs = { name: "", value: "", fieldId: "" };
+        objs.name = "garmentTypeName";
+        objs.value = vm.garment.form.garmentType.name;
+        objs.fieldId = 0;
+        data.push(objs);
+        let objSG = { name: "", value: "", fieldId: "" };
+        objSG.name = "garmentType";
+        objSG.value = "single";
+        objSG.fieldId = 0;
+        data.push(objSG);
+      } else {
+        let objc = { name: "", value: "", fieldId: "" };
+        objc.name = "garmentTypeName";
+        objc.value = vm.garment.form.compositeGarmentType.name;
+        objc.fieldId = 0;
+        data.push(objc);
+        let objCG = { name: "", value: "", fieldId: "" };
+        objCG.name = "garmentType";
+        objCG.value = "composite";
+        objCG.fieldId = 0;
+        data.push(objCG);
+      }
+      if (vm.garment.form.manufacturer.name) {
+        let obj1 = { name: "", value: "", fieldId: "" };
+        obj1.name = "manufacturerName";
+        obj1.value = vm.garment.form.manufacturer.name;
+        obj1.fieldId = 0;
+        data.push(obj1);
+        let obj2 = { name: "", value: "", fieldId: "" };
+        obj2.name = "manufacturerId";
+        obj2.value = vm.garment.form.manufacturer.id;
+        obj2.fieldId = 0;
+        data.push(obj2);
+      }
       const payload = {
         data,
         garmentId: vm.garment.id,
         customerId: vm.ongoingCustomer.id
       };
-      vm.$refs.lockPromptModal.close();
+      if (
+        vm.garment.form.manufacturer.showName &&
+        vm.garment.form.manufacturer.showName !==
+          vm.garment.form.manufacturer.name
+      ) {
+        let obj = { name: "", value: "", fieldId: "" };
+        obj.name = "manufacturerDisplayName";
+        obj.value = vm.garment.form.manufacturer.showName;
+        obj.fieldId = 0;
+        data.push(obj);
+      }
+      vm.disableLock = false;
+      if (param !== "orderCard") {
+        vm.$refs.lockPromptModal.close();
+      }
       vm.$emit("done", payload);
     },
 
@@ -1176,15 +1369,17 @@ export default {
         vm.MMdata = resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
       }
     },
-    async print() {
+    async print(param = null) {
       // this.pdfloader = true; //button loader
-      this.$refs.downloadModal.open();
+      if (param !== "orderCard") {
+        this.$refs.downloadModal.open();
+      }
       let garmentId = null;
       if (
         this.viewReport &&
@@ -1210,13 +1405,19 @@ export default {
       const lastname = this.ongoingCustomer.lastName;
       const firstname = this.ongoingCustomer.firstName;
       let garment = null;
-      if (this.garment.form.garmentType) {
+      if (this.garment.form && this.garment.form.garmentType) {
         garment = this.garment.form.garmentType.name;
-      } else {
+      } else if (this.garment.form && this.garment.form.compositeGarmentType) {
         garment = this.garment.form.compositeGarmentType.name;
+      } else {
+        garment = this.garment.garmentTypeName;
       }
       const garmentNumber = this.garment.garmentNumber;
-      const manufacturer = this.garment.form.manufacturer.name;
+      const manufacturer = this.garment.form
+        ? this.garment.form.manufacturer.showName
+        : this.garment.lockedData.manufacturerDisplayName
+        ? this.garment.lockedData.manufacturerDisplayName
+        : this.garment.lockedData.manufacturerName;
       let date = new Date().toISOString().substr(0, 10);
       const mmddyyyy = this.formatDate(date);
       // this.pdfloader = false;
@@ -1231,12 +1432,19 @@ export default {
       a.download = `${lastname}_${firstname}_${garment}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
       a.click();
       window.URL.revokeObjectURL(url);
-      this.$refs.downloadModal.close();
+      if (param !== "orderCard") {
+        this.$refs.downloadModal.close();
+      } else {
+        this.$emit("closeDownloadModal");
+      }
     },
     formatDate(date) {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    toggleLock() {
+      this.disableLock = !this.disableLock;
     }
   }
 };

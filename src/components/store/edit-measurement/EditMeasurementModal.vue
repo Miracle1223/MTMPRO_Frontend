@@ -3,38 +3,67 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    content-class="modal-editDesign"
     max-width="1185"
     class="mobile-expand"
   >
-    <v-card class="rounded-0">
-      <v-toolbar dark color="secondary">
-        <v-toolbar-title>Edit Measurements</v-toolbar-title>
+    <v-card>
+      <v-toolbar
+        class="elevation-2"
+        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :dense="$vuetify.breakpoint.xs"
+      >
+        <v-toolbar-title class="ml-3">Edit Measurements </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn icon @click="clickZoom" class="mr-4 mobile-hide">
-          <v-icon v-if="!isZoomed">mdi-magnify-plus</v-icon>
-          <v-icon v-else>mdi-magnify-minus</v-icon>
-        </v-btn>
-        <v-toolbar-items class="mr-10 mobile-hide">
-          <div class="autosave d-flex align-center">
+
+        <v-toolbar-items class="mr-3 d-none d-sm-flex">
+          <div class="autosave d-flex align-center" v-if="!previewMode">
+            <span class="mr-2">Autosave</span>
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
             <v-icon size="24" v-else>
               mdi-cloud-check
             </v-icon>
-            <span :class="linearLoading > 0 ? 'save-opacity' : ''" class="ml-3">
-              Saved
-            </span>
+          </div>
+          <div class="autosave d-flex align-center" v-else>
+            <span class="mr-2">Preview Mode</span>
           </div>
         </v-toolbar-items>
-        <v-btn icon @click="handleDone({ loading: true })" :loading="loading">
-          <v-icon>mdi-close</v-icon>
+        <v-btn
+          :outlined="isZoomed"
+          :color="isZoomed ? 'primary' : ''"
+          :depressed="!isZoomed"
+          :large="$vuetify.breakpoint.smAndUp"
+          @click="clickZoom"
+          class="mr-3 d-none d-sm-flex"
+        >
+          <v-icon v-if="!isZoomed" left>mdi-magnify-plus</v-icon>
+          <v-icon v-else left>mdi-magnify-minus</v-icon>
+          Zoom
+        </v-btn>
+        <v-btn
+          v-if="!previewMode"
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="handleDone({ loading: true })"
+          :loading="loading"
+        >
+          Done
+        </v-btn>
+        <v-btn
+          v-else
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
+        >
+          Done
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
-        <!--Left Container-->
-        <v-col class="container-left">
+        <!--left container-->
+        <v-col class="container-left col-md-5">
           <div :class="{ zoomed: isZoomed }" class="scrollbox">
             <v-list
               class="py-0"
@@ -42,12 +71,19 @@
               v-for="(cf, index) in childFields"
               :key="index"
             >
-              <!--Sticky Header-->
-              <div class="stickyHeader pl-7">
-                {{ cf.name }} <span>{{ cf.manufacturer.name }}</span>
-              </div>
+              <!--sticky header-->
+              <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
+                {{ cf.name }}
+                <span
+                  class="grey--text text--darken-1 align-end d-flex"
+                  v-if="cf.manufacturer"
+                  >{{ cf.manufacturer.showName }}</span
+                >
+              </v-card-title>
+
+              <!-- list item -->
               <v-list-item
-                class="px-7"
+                class="px-7 d-block"
                 :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
@@ -57,64 +93,96 @@
                   class="scroll-target"
                   :ref="'scroll-to-' + cfsubitem.tid"
                 ></div>
-                <v-list-item-content>
-                  <v-list-item-title class="d-flex justify-space-between">
-                    <span class="d-block text-capitalize">{{
-                      cfsubitem.name
-                    }}</span>
+
+                <!-- field content -->
+                <div class="d-flex">
+                  <v-list-item-content class="align-self-start">
+                    <span class="text-capitalize">{{ cfsubitem.name }}</span>
+                  </v-list-item-content>
+                  <v-list-item-content>
                     <span
-                      class="d-block"
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
                       "
-                      ><v-icon class="image-check">mdi-check</v-icon></span
+                      ><v-icon size="20"
+                        >mdi-checkbox-marked-outline</v-icon
+                      ></span
                     >
-                    <span class="d-block" v-else>{{
+                    <span class="form-value" v-else>{{
                       cfsubitem | isSelected
                     }}</span>
-                  </v-list-item-title>
-                </v-list-item-content>
+                  </v-list-item-content>
+                </div>
               </v-list-item>
             </v-list>
           </div>
         </v-col>
 
-        <!-- Right Container -->
-        <v-col class="container-right background">
+        <!-- right container -->
+        <v-col
+          class="container-right col-md-7"
+          :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
+        >
           <div v-if="selectedChildElement" :class="{ zoomed: isZoomed }">
-            <!--Field Headings-->
-            <div
-              class="ml-7 mt-7 mb-n2 text-capitalize text-h5 grey--text text--darken-3"
+            <!--field card-->
+            <v-card
+              :outlined="$vuetify.breakpoint.smAndUp"
+              :flat="$vuetify.breakpoint.xs"
+              class="px-2 pt-3 pb-4"
+              :class="
+                $vuetify.breakpoint.xs
+                  ? 'ma-0 rounded-0'
+                  : $vuetify.breakpoint.sm
+                  ? 'ma-5'
+                  : 'mt-12 mx-12'
+              "
             >
-              {{ selectedChildElement.name }}
-            </div>
-            <component
-              v-if="showComponent"
-              :is="isComponent"
-              :item="selectedChildElement"
-              @update="updateItem"
-              @beforeExit="saveIndividual"
-              @focus="istaf = true"
-              @blur="istaf = false"
-            />
+              <v-card-title class="text-capitalize headline pb-7">
+                {{ selectedChildElement.name }}
+              </v-card-title>
+              <v-card-text>
+                <component
+                  v-if="showComponent"
+                  :is="isComponent"
+                  :item="selectedChildElement"
+                  @update="updateItem"
+                  @beforeExit="saveIndividual"
+                  @focus="istaf = true"
+                  @blur="istaf = false"
+                />
+              </v-card-text>
+            </v-card>
           </div>
           <div v-else>Please select an item</div>
-          <div class="floating-btn">
-            <v-btn fab large color="white" @click="previousItem()">
-              <v-icon size="35">mdi-chevron-left</v-icon>
-            </v-btn>
-            <v-btn class="ml-8" fab large color="white" @click="nextItem()">
-              <v-icon size="35">mdi-chevron-right</v-icon>
-            </v-btn>
-          </div>
         </v-col>
+
+        <!-- floating button -->
+        <div class="floating-btn">
+          <v-btn
+            class="primary--text"
+            fab
+            large
+            color="white"
+            @click="previousItem()"
+          >
+            <v-icon size="35">mdi-chevron-up</v-icon>
+          </v-btn>
+          <v-btn
+            class="ml-6 primary--text"
+            fab
+            large
+            color="white"
+            @click="nextItem()"
+          >
+            <v-icon size="35">mdi-chevron-down</v-icon>
+          </v-btn>
+        </div>
       </v-row>
     </v-card>
-    <!--
-		<v-overlay :value="loading">
+
+    <!-- <v-overlay :value="loading">
 			<v-progress-circular indeterminate size="64"></v-progress-circular>
-		</v-overlay>
--->
+		</v-overlay> -->
   </v-dialog>
 </template>
 
@@ -144,6 +212,10 @@ export default {
     linearLoading: {
       type: Number,
       default: 0
+    },
+    previewMode: {
+      type: Boolean,
+      default: false
     }
   },
   components: {
@@ -311,20 +383,28 @@ export default {
       this.$forceUpdate();
     },
     saveIndividual(val) {
-      if (!this.isOpen) return;
-      const res = this.garment.find(el => {
-        if (el.form && el.form.length) {
-          return el.form.find(el => {
-            if (el.id === val.id && el.name === val.name) return el;
-          });
-        }
-      });
-      setTimeout(() => {
-        this.$emit("beforeExit", { val, res });
-      }, 0);
+      if (!this.previewMode) {
+        if (!this.isOpen) return;
+        const res = this.garment.find(el => {
+          if (el.form && el.form.length) {
+            return el.form.find(el => {
+              if (el.id === val.id && el.name === val.name) return el;
+            });
+          }
+        });
+        setTimeout(() => {
+          this.$emit("beforeExit", { val, res });
+        }, 0);
+      }
     },
     clickZoom() {
       this.isZoomed = !this.isZoomed;
+    },
+    closeModalPreview() {
+      this.isOpen = false;
+      this.isComponent = null;
+      this.isZoomed = false;
+      this.$emit("closePreviewMode");
     }
   },
   filters
@@ -334,9 +414,13 @@ export default {
 <style lang="scss" scoped>
 .stickyHeader span {
   font-size: 0.8em;
-  margin-left: 10px;
+  margin-left: 25px;
+  margin-bottom: -2px;
 }
 .zoomed {
-  zoom: 150%;
+  zoom: 140%;
+  * {
+    -webkit-text-size-adjust: none;
+  }
 }
 </style>

@@ -116,10 +116,12 @@ export default {
         });
     },
     stopCameraStream() {
-      let tracks = this.$refs.camera.srcObject.getTracks();
-      tracks.forEach(track => {
-        track.stop();
-      });
+      if (this.$refs.camera) {
+        let tracks = this.$refs.camera.srcObject.getTracks();
+        tracks.forEach(track => {
+          track.stop();
+        });
+      }
     },
 
     takePhoto() {
