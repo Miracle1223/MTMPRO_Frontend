@@ -94,7 +94,13 @@
                       Field</v-btn
                     >
 
-                    <v-btn text color="primary" class="ml-4" data-tour-step="9">
+                    <v-btn
+                      text
+                      color="primary"
+                      class="ml-4"
+                      @click="activePreviewMode"
+                      data-tour-step="9"
+                    >
                       <v-icon left>mdi-eye-outline</v-icon>Preview Form</v-btn
                     >
                   </v-sheet>
@@ -139,11 +145,28 @@
       </v-container>
     </v-card>
     <v-tour name="formsTour" :steps="steps" :options="tourOptions"></v-tour>
+    <edit-design-modal
+      :fields="fields"
+      :previewMode="previewMode"
+      @closePreviewMode="closePreviewMode"
+      ref="editDesign"
+    />
+    <!-- full screen dialog for editing Master Measurements -->
+    <edit-measurement-modal
+      :garment="garment"
+      :previewMode="previewMode"
+      @closePreviewMode="closePreviewMode"
+      ref="addMeasurementsModal"
+    />
   </v-dialog>
 </template>
 
 <script>
 import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
+import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
+import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
+import bookendDesign from "@/utils/bookendDesign.json";
+import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
 import { openSupportSite } from "@/utils/supportSite";
@@ -154,7 +177,9 @@ Vue.use(VueTour);
 
 export default {
   components: {
-    SelectedFieldsCard
+    SelectedFieldsCard,
+    EditMeasurementModal,
+    EditDesignModal
   },
   props: {
     manufacturer: {
@@ -186,6 +211,9 @@ export default {
           buttonStop: "Finish"
         }
       },
+      previewMode: false,
+      fields: null,
+      garment: null,
       steps: [
         {
           target: '[data-tour-step="1"]',
@@ -487,6 +515,95 @@ export default {
       } else {
         this.$refs.mfcDesign.createNewField();
       }
+    },
+    activePreviewMode() {
+      const vm = this;
+      vm.previewMode = true;
+      vm.fields = {};
+      vm.garment = [];
+      if (vm.tab === "measurements") {
+        this.garment = bookendMeasurement;
+        if (this.garment[1].emFor === "master-set") {
+          this.garment[1].form = this.measurementFields;
+          this.garment[1].name = vm.garmentType;
+        }
+      } else if (vm.tab === "design") {
+        vm.fields = {
+          compositeGarmentType: null,
+          garmentType: {
+            name: vm.garmentType,
+            childFields: JSON.parse(JSON.stringify(bookendDesign))
+          }
+        };
+        vm.designOptionFields.forEach(userfield => {
+          const found = vm.fields.garmentType.childFields.filter(
+            el => el.name === userfield.name
+          );
+          if (found && !found.length) {
+            vm.fields.garmentType.childFields.push(userfield);
+          }
+        });
+      }
+      if (vm.tab === "measurements") {
+        vm.garment[1].form.map(mapel => {
+          if (mapel.inputType === "MULTI_SELECT") {
+            let selectedArray = [];
+            if (selectedArray && selectedArray.length === 0) {
+              for (let index = 0; index < mapel.options.length; index++) {
+                if (mapel.options[index].defaultStatus) {
+                  selectedArray.push(index);
+                }
+              }
+            }
+            mapel["selected"] = selectedArray;
+          } else if (mapel.inputType === "SINGLE_SELECT") {
+            let selectedArray = [];
+            if (selectedArray && selectedArray.length === 0) {
+              for (let index = 0; index < mapel.options.length; index++) {
+                if (mapel.options[index].defaultStatus) {
+                  selectedArray.push(index);
+                }
+              }
+            }
+            mapel["selected"] = selectedArray[0];
+          }
+          return mapel;
+        });
+        setTimeout(() => {
+          vm.$refs.addMeasurementsModal.open();
+        }, 0);
+      } else {
+        vm.fields.garmentType.childFields.map(mapel => {
+          if (mapel.inputType === "MULTI_SELECT") {
+            let selectedArray = [];
+            if (selectedArray && selectedArray.length === 0) {
+              for (let index = 0; index < mapel.options.length; index++) {
+                if (mapel.options[index].defaultStatus) {
+                  selectedArray.push(index);
+                }
+              }
+            }
+            mapel["selected"] = selectedArray;
+          } else if (mapel.inputType === "SINGLE_SELECT") {
+            let selectedArray = [];
+            if (selectedArray && selectedArray.length === 0) {
+              for (let index = 0; index < mapel.options.length; index++) {
+                if (mapel.options[index].defaultStatus) {
+                  selectedArray.push(index);
+                }
+              }
+            }
+            mapel["selected"] = selectedArray[0];
+          }
+          return mapel;
+        });
+        setTimeout(() => {
+          vm.$refs.editDesign.open();
+        }, 0);
+      }
+    },
+    closePreviewMode() {
+      this.previewMode = false;
     }
   }
 };

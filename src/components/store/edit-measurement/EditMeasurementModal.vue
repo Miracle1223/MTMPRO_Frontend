@@ -16,7 +16,7 @@
         <v-spacer></v-spacer>
 
         <v-toolbar-items class="mr-3 d-none d-sm-flex">
-          <div class="autosave d-flex align-center">
+          <div class="autosave d-flex align-center" v-if="!previewMode">
             <span class="mr-2">Autosave</span>
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -25,10 +25,13 @@
               mdi-cloud-check
             </v-icon>
           </div>
+          <div class="autosave d-flex align-center" v-else>
+            <span class="mr-2">Preview Mode</span>
+          </div>
         </v-toolbar-items>
         <v-btn
           :outlined="isZoomed"
-          :color="isZoomed ? primary : ''"
+          :color="isZoomed ? 'primary' : ''"
           :depressed="!isZoomed"
           :large="$vuetify.breakpoint.smAndUp"
           @click="clickZoom"
@@ -39,11 +42,21 @@
           Zoom
         </v-btn>
         <v-btn
+          v-if="!previewMode"
           :large="$vuetify.breakpoint.smAndUp"
           depressed
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="loading"
+        >
+          Done
+        </v-btn>
+        <v-btn
+          v-else
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
         >
           Done
         </v-btn>
@@ -61,9 +74,11 @@
               <!--sticky header-->
               <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
                 {{ cf.name }}
-                <span class="grey--text text--darken-1 align-end d-flex">{{
-                  cf.manufacturer.showName
-                }}</span>
+                <span
+                  class="grey--text text--darken-1 align-end d-flex"
+                  v-if="cf.manufacturer"
+                  >{{ cf.manufacturer.showName }}</span
+                >
               </v-card-title>
 
               <!-- list item -->
@@ -195,6 +210,10 @@ export default {
     linearLoading: {
       type: Number,
       default: 0
+    },
+    previewMode: {
+      type: Boolean,
+      default: false
     }
   },
   components: {
@@ -362,20 +381,28 @@ export default {
       this.$forceUpdate();
     },
     saveIndividual(val) {
-      if (!this.isOpen) return;
-      const res = this.garment.find(el => {
-        if (el.form && el.form.length) {
-          return el.form.find(el => {
-            if (el.id === val.id && el.name === val.name) return el;
-          });
-        }
-      });
-      setTimeout(() => {
-        this.$emit("beforeExit", { val, res });
-      }, 0);
+      if (!this.previewMode) {
+        if (!this.isOpen) return;
+        const res = this.garment.find(el => {
+          if (el.form && el.form.length) {
+            return el.form.find(el => {
+              if (el.id === val.id && el.name === val.name) return el;
+            });
+          }
+        });
+        setTimeout(() => {
+          this.$emit("beforeExit", { val, res });
+        }, 0);
+      }
     },
     clickZoom() {
       this.isZoomed = !this.isZoomed;
+    },
+    closeModalPreview() {
+      this.isOpen = false;
+      this.isComponent = null;
+      this.isZoomed = false;
+      this.$emit("closePreviewMode");
     }
   },
   filters

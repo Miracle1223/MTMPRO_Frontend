@@ -13,20 +13,24 @@
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title class="ml-3"
-          ><span v-if="garment.form && garment.form.garmentType">
+          ><span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
-          <span v-else-if="garment.form && garment.form.compositeGarmentType">
+          <span
+            v-else-if="
+              garment && garment.form && garment.form.compositeGarmentType
+            "
+          >
             {{ garment.form.compositeGarmentType.name }}
           </span>
           <span v-else>
-            {{ garment.garmentTypeName }}
+            {{ garment ? garment.garmentTypeName : null }}
           </span>
           Design Details</v-toolbar-title
         >
         <v-spacer></v-spacer>
         <v-toolbar-items class="mr-5 mobile-hide">
-          <div class="autosave d-flex align-center">
+          <div class="autosave d-flex align-center" v-if="!previewMode">
             <span class="mr-2">Autosave</span>
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -35,13 +39,26 @@
               mdi-cloud-check
             </v-icon>
           </div>
+          <div class="autosave d-flex align-center" v-else>
+            <span class="mr-2">Preview Mode</span>
+          </div>
         </v-toolbar-items>
         <v-btn
+          v-if="!previewMode"
           :large="$vuetify.breakpoint.smAndUp"
           depressed
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="handleDoneLoading"
+        >
+          Done
+        </v-btn>
+        <v-btn
+          v-else
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
         >
           Done
         </v-btn>
@@ -188,6 +205,10 @@ export default {
     gtfsData: {
       type: Array,
       default: () => []
+    },
+    previewMode: {
+      type: Boolean,
+      default: false
     }
   },
   components: {
@@ -261,10 +282,11 @@ export default {
     childFields() {
       const vm = this;
       if (
-        vm.garment &&
-        Object.keys(vm.garment).length &&
-        vm.fields.garmentType &&
-        vm.fields.garmentType.childFields.length
+        (vm.garment &&
+          Object.keys(vm.garment).length &&
+          vm.fields.garmentType &&
+          vm.fields.garmentType.childFields.length) ||
+        (vm.previewMode && vm.fields && vm.fields.garmentType)
       ) {
         let tcounter = 0;
         const filteredBT = vm.fields.garmentType.childFields.filter(
@@ -458,89 +480,36 @@ export default {
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      };
-      try {
-        const formData = new FormData();
-        formData.append("image", imagetobeuploaded);
-        const resp = await vm.$http.post(
-          "/garment/upload-image",
-          formData,
-          options
-        );
-        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
-          const obj = {
-            message: "Image has been uploaded",
-            color: "info"
-          };
-          vm.$root.openSnackbar(obj);
-          return resp.data;
-        } else {
-          const obj = {
-            message: "Error uploading image",
-            color: "error"
-          };
-          vm.$root.openSnackbar(obj);
-          return false;
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveIndividual(val) {
-      const vm = this;
-      if (!vm.isOpen) return;
-      vm.linearLoading++;
-      let obj = {};
-      obj["fieldId"] = val.id;
-      if (val.inputType === "SINGLE_SELECT") {
-        if (val.selected >= 0) {
-          obj["value"] = val.options[val.selected].value.toString();
-        }
-      } else if (val.inputType === "MULTI_SELECT") {
-        let selectedItem = [];
-        if (val.selected) {
-          for (let i of val.selected) {
-            selectedItem.push(val.options[i].value);
+      if (!this.previewMode) {
+        const vm = this;
+        const options = {
+          headers: {
+            "Content-Type": "multipart/form-data"
           }
-          obj["value"] = selectedItem.toString();
-        }
-      } else {
-        obj["value"] = val.selected.toString();
-      }
-      if (obj) {
-        if (val.gtfsId) {
-          obj["gtfsId"] = val.gtfsId;
-          var payload = {
-            status: "NONE",
-            gstatus: "NONE",
-            garmentId: vm.garment.id,
-            create: [],
-            update: []
-          };
-          payload.update.push(obj);
-        } else {
-          payload = {
-            status: "NONE",
-            gstatus: "NONE",
-            garmentId: vm.garment.id,
-            create: [],
-            update: []
-          };
-          payload.create.push(obj);
-        }
-      }
-      if (payload) {
+        };
         try {
-          const resp = await vm.$http.put("/garment/solo/editValue", payload);
+          const formData = new FormData();
+          formData.append("image", imagetobeuploaded);
+          const resp = await vm.$http.post(
+            "/garment/upload-image",
+            formData,
+            options
+          );
+          if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+            const obj = {
+              message: "Image has been uploaded",
+              color: "info"
+            };
+            vm.$root.openSnackbar(obj);
+            return resp.data;
+          } else {
+            const obj = {
+              message: "Error uploading image",
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+            return false;
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -549,8 +518,65 @@ export default {
           vm.$root.openSnackbar(obj);
         }
       }
-      if (vm.linearLoading > 0) {
-        vm.linearLoading--;
+    },
+    async saveIndividual(val) {
+      const vm = this;
+      if (!vm.isOpen) return;
+      if (!vm.previewMode) {
+        vm.linearLoading++;
+        let obj = {};
+        obj["fieldId"] = val.id;
+        if (val.inputType === "SINGLE_SELECT") {
+          if (val.selected >= 0) {
+            obj["value"] = val.options[val.selected].value.toString();
+          }
+        } else if (val.inputType === "MULTI_SELECT") {
+          let selectedItem = [];
+          if (val.selected) {
+            for (let i of val.selected) {
+              selectedItem.push(val.options[i].value);
+            }
+            obj["value"] = selectedItem.toString();
+          }
+        } else {
+          obj["value"] = val.selected.toString();
+        }
+        if (obj) {
+          if (val.gtfsId) {
+            obj["gtfsId"] = val.gtfsId;
+            var payload = {
+              status: "NONE",
+              gstatus: "NONE",
+              garmentId: vm.garment.id,
+              create: [],
+              update: []
+            };
+            payload.update.push(obj);
+          } else {
+            payload = {
+              status: "NONE",
+              gstatus: "NONE",
+              garmentId: vm.garment.id,
+              create: [],
+              update: []
+            };
+            payload.create.push(obj);
+          }
+        }
+        if (payload) {
+          try {
+            const resp = await vm.$http.put("/garment/solo/editValue", payload);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
+        if (vm.linearLoading > 0) {
+          vm.linearLoading--;
+        }
       }
     },
     async handleDone(status) {
@@ -977,6 +1003,11 @@ export default {
         }
       }
       vm.handleDoneLoading = false;
+    },
+    closeModalPreview() {
+      this.isOpen = false;
+      this.isComponent = null;
+      this.$emit("closePreviewMode");
     }
   },
   filters

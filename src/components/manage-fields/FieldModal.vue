@@ -86,7 +86,7 @@
                     @start="drag = true"
                     @end="drag = false"
                     handle=".handle"
-                    :forceFallback="true"
+                    ghost-class="ghost"
                   >
                     <transition-group name="field" tag="div">
                       <v-list-item

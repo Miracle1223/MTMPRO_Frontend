@@ -1,0 +1,115 @@
+[
+    {
+        "inputType": "ALPHA_NUM",
+        "name": "garment number",
+        "options": [],
+        "header": "garment Info",
+        "sortOrder": 1,
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "SINGLE_SELECT",
+        "name": "priority",
+        "header": "garment Info",
+        "options": [
+            {
+                "displayOrder": 0,
+                "value": "Standard"
+            },
+            {
+                "displayOrder": 1,
+                "value": "Rush"
+            }
+        ],
+        "sortOrder": 2,
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "DATE",
+        "name": "expected by",
+        "header": "garment Info",
+        "options": [],
+        "sortOrder": 3,
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "fabric image",
+        "options": [],
+        "header": "fabric",
+        "sortOrder": 4,
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "ALPHA_NUM",
+        "name": "fabric number",
+        "options": [],
+        "sortOrder": 5,
+        "header": "fabric",
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "ALPHA_NUM",
+        "name": "description",
+        "options": [],
+        "sortOrder": 6,
+        "header": "fabric",
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "ALPHA_NUM",
+        "name": "source",
+        "options": [],
+        "sortOrder": 7,
+        "header": "fabric",
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "ALPHA_NUM",
+        "name": "collection",
+        "options": [],
+        "sortOrder": 8,
+        "header": "fabric",
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "NUMERIC",
+        "name": "fabric length",
+        "options": [],
+        "sortOrder": 9,
+        "header": "fabric",
+        "type": "BOOKEND_DESIGN_TOP"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "photo 1",
+        "options": [],
+        "sortOrder" : 1,
+        "header": "design photos",
+        "type": "BOOKEND_DESIGN_BOTTOM"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "photo 2",
+        "options": [],
+        "sortOrder": 2,
+        "header": "design photos",
+        "type": "BOOKEND_DESIGN_BOTTOM"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "photo 3",
+        "options": [],
+        "sortOrder": 3,
+        "header": "design photos",
+        "type": "BOOKEND_DESIGN_BOTTOM"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "photo 4",
+        "options": [],
+        "sortOrder": 4,
+        "header": "design photos",
+        "type": "BOOKEND_DESIGN_BOTTOM"
+    }
+]

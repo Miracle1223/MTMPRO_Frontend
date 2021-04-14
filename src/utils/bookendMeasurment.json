@@ -1,0 +1,82 @@
+[
+    {
+        "form": [
+            {
+                "inputType": "ALPHA_NUM",
+                "name": "Height",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 1
+            },
+            {
+                "inputType": "NUMERIC",
+                "name": "Weight",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 2
+            },
+            {
+                "inputType": "ALPHA_NUM",
+                "name": "Shoe Size",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 3
+            }
+        ],
+        "manufacturer": {
+            "name": ""
+        },
+        "name": "basic info",
+        "bookendType": "BOOKEND_MEASUREMENT_TOP"
+    },
+    {
+        "form": [],
+        "name": "",
+        "emFor": "master-set"
+
+    },
+    {
+        "form": [
+            {
+                "inputType": "IMAGE",
+                "name": "Photo 1",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 1
+            },
+            {
+                "inputType": "IMAGE",
+                "name": "Photo 2",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 2
+            },
+            {
+                "inputType": "IMAGE",
+                "name": "Photo 3",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 3
+            },
+            {
+                "inputType": "IMAGE",
+                "name": "Photo 4",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 4
+            }
+        ],
+        "manufacturer": {
+            "name": ""
+        },
+        "name": "customer photos",
+        "bookendType": "BOOKEND_MEASUREMENT_BOTTOM"
+    }
+]

@@ -131,6 +131,7 @@
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
+          ghost-class="ghost"
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"

@@ -74,12 +74,12 @@
         </v-list-item>
         <draggable
           :list="fields"
+          ghost-class="ghost"
           animation="200"
           scroll="true"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
-          :forceFallback="true"
         >
           <transition-group name="field" tag="div">
             <v-list-item
