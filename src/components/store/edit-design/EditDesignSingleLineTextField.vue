@@ -1,6 +1,7 @@
 <template>
   <div>
     <v-text-field
+      autocomplete="new-password"
       spellcheck="false"
       autofocus
       v-model="singleLine"

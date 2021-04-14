@@ -10,6 +10,7 @@
     >
       <template v-slot:activator="{ on, attrs }">
         <v-text-field
+          autocomplete="new-password"
           prepend-icon="event"
           icon-size="40"
           color="primary"

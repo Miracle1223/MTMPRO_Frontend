@@ -8,7 +8,11 @@
     stateless
     right
   >
-    <v-card class="scrollable pa-4" style="height: calc(100vh - 76px );">
+    <v-card
+      class="scrollable"
+      style="height: calc(100vh - 76px );"
+      :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
+    >
       <v-card-title class="headline">
         {{ editing ? "Edit" : "Add" }} Customer
       </v-card-title>
@@ -257,16 +261,19 @@
     </v-card>
     <v-sheet
       style="position:fixed; bottom:0;"
-      class="w-100 elevation-5 py-3 px-8"
+      class="w-100 elevation-5 py-3"
+      :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-8'"
     >
-      <v-card-actions>
+      <v-card-actions
+        :class="$vuetify.breakpoint.xs ? 'd-flex flex-row-reverse' : ''"
+      >
         <v-btn
           large
           depressed
           color="primary"
           @click="saveCustomer"
           :loading="saving"
-          class="px-12"
+          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
         >
           Save
         </v-btn>
@@ -274,7 +281,7 @@
           text
           large
           @click="editing ? (isOpen = false) : resetForm()"
-          class="px-12"
+          :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'px-12'"
         >
           Cancel
         </v-btn>
