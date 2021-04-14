@@ -1,35 +1,54 @@
 <template>
   <div>
-    <v-divider></v-divider>
     <v-card flat>
-      <v-card-text class="text-right">
-        <v-btn
-          color="primary"
-          large
-          depressed
-          @click="$refs.addOrderMeasurements.open()"
-          id="add-measurements-button"
-          class="btn-xs-100"
-        >
-          <v-icon size="22" dark class="mr-3">mdi-human-male-height</v-icon>Add
-          Measurements
-        </v-btn>
-      </v-card-text>
-      <v-card-text class="pt-0">
+      <v-card-title class="title">
+        <v-row class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
+            Measurements
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-6 col-md-6"
+            style="min-width: fit-content;"
+          >
+            <v-btn
+              color="primary"
+              depressed
+              large
+              @click="$refs.addOrderMeasurements.open()"
+              id="add-measurements-button"
+              class="btn-xs-100 elevation-3"
+              data-tour-step="7"
+            >
+              <v-icon size="22" dark class="mr-2">mdi-plus</v-icon>Add
+              Measurements
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
+      <v-card-text>
         <v-data-table
+          data-tour-step="8"
           class="action-icon"
           :headers="headers"
           :items="items"
-          item-key="name+manufacturer.name"
-          sort-by="manufacturer.name"
+          item-key="name+manufacturer.showName"
+          sort-by="manufacturer.showName"
           :loading="false"
           no-data-text="No Data"
           :items-per-page="-1"
           hide-default-footer
         >
-          <template v-slot:item.action="{ item }">
-            <v-btn class="float-right" icon @click="openEMModal([item])">
-              <v-icon>mdi-pencil</v-icon>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              depressed
+              @click="openEMModal([item])"
+              class="float-right"
+            >
+              <v-icon size="20" class="mr-3" color="grey darken-3"
+                >mdi-pencil</v-icon
+              >
+              Edit
             </v-btn>
           </template>
         </v-data-table>
@@ -90,9 +109,9 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garments", value: "name" },
-        { text: "Edit", value: "action", sortable: false }
+        { value: "action", sortable: false }
       ],
       childFields: [],
       loadingEMModal: false,
@@ -119,6 +138,25 @@ export default {
             });
           }
         });
+        output.forEach(el => {
+          el["action"] = false;
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+              ``;
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
         return output;
       } else {
         return [];
@@ -135,6 +173,23 @@ export default {
             (obj["manufacturer"] = el.manufacturer),
             (obj["name"] = el.parentGarmentType.name),
             arr.push(obj);
+        });
+        arr.forEach(el => {
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
         });
         return arr;
       } else {
@@ -288,7 +343,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.loadingEMModal = false;
@@ -405,7 +460,7 @@ export default {
           const resp = await vm.$http.post("measurement/master/solo", param);
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -558,7 +613,7 @@ export default {
           vm.loadingEMModal = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

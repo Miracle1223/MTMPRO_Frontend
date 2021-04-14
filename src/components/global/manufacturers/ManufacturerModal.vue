@@ -108,27 +108,26 @@ export default {
   data() {
     return {
       dialog: false,
-
       valid: true,
       form: Object.assign({}, defaultForm),
       stores: null,
-
       editing: false,
-
       savingManufacturer: false
     };
   },
   async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get("/stores");
-      this.stores = resp.data;
-    } catch (error) {
-      const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
+    if (this.$auth.isGlobalAdmin) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/stores");
+        this.stores = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
   },
   methods: {
@@ -174,7 +173,7 @@ export default {
           vm.dialog = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -212,7 +211,7 @@ export default {
           vm.dialog = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.status}: ${error.response.statusText}`,
+            message: `${error.response.statusText}`,
             color: "error"
           };
           vm.$root.openSnackbar(obj);

@@ -33,7 +33,7 @@
 </template>
 
 <script>
-// import Cookies from "js-cookie";
+import Cookies from "js-cookie";
 import Vue from "vue";
 import VueScreenSize from "vue-screen-size";
 Vue.use(VueScreenSize);

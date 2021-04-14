@@ -1,38 +1,59 @@
 <template>
   <div>
-    <v-divider></v-divider>
     <v-card flat>
-      <v-card-text class="text-right">
-        <v-btn
-          color="primary"
-          large
-          depressed
-          :loading="isloadingCO"
-          id="add-orders-button"
-          @click="createOrder()"
-          class="btn-xs-100"
-        >
-          <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Create New
-          Order
-        </v-btn>
-      </v-card-text>
-      <v-card-text class="pt-0">
+      <v-card-title class="title">
+        <v-row class="align-center">
+          <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
+            Orders
+          </v-col>
+          <v-col
+            class="text-right col-12 col-sm-6 col-md-6"
+            style="min-width: fit-content;"
+          >
+            <v-btn
+              color="primary"
+              depressed
+              large
+              :loading="isloadingCO"
+              id="add-orders-button"
+              @click="createOrder()"
+              class="btn-xs-100 elevation-3"
+              data-tour-step="4"
+            >
+              <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Add
+              New Order
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-title>
+      <v-card-text>
         <v-data-table
+          data-tour-step="5"
           class="action-icon"
-          outlined
+          :loading="loadingCOLT"
           :headers="headers"
           :items="items"
           :items-per-page="-1"
           sort-by="normalcreated"
           :sort-desc="true"
-          :loading="loadingCOLT"
           no-data-text="No Data"
           hide-default-footer
         >
-          <template v-slot:item.action="{ item }">
-            <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
-              <v-icon size="25">mdi-folder-open</v-icon>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              depressed
+              @click="navToOrderDetail(item.id)"
+              class="float-right"
+            >
+              <v-icon size="20" class="mr-3" color="grey darken-3"
+                >mdi-folder</v-icon
+              >
+              View
             </v-btn>
+            <!-- <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
+              <v-icon size="25">mdi-folder-open</v-icon>
+            </v-btn> -->
           </template>
         </v-data-table>
       </v-card-text>
@@ -60,9 +81,9 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "Garments", value: "garments" },
         { text: "Sales Rep", value: "createdBy" },
-        { text: "View", value: "action", sortable: false }
+        { text: "Garments", value: "garments" },
+        { value: "action", sortable: false }
       ],
       isloadingCO: false
     };
@@ -95,6 +116,8 @@ export default {
   },
   methods: {
     async createOrder() {
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = this.formatDate(date);
       const vm = this;
       vm.isloadingCO = true;
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
@@ -113,7 +136,8 @@ export default {
           storeUserNickName: this.$auth.user.nickname,
           storeUserPicture: this.$auth.user.picture,
           storeUserEmail: this.$auth.user.email,
-          storeUserId: this.$auth.user.sub
+          storeUserId: this.$auth.user.sub,
+          orderDate: createdDate
         });
         if (resp.status === 201) {
           vm.navToOrderDetail(resp.data.id);
@@ -121,7 +145,7 @@ export default {
         vm.isloadingCO = false;
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -130,6 +154,11 @@ export default {
     },
     navToOrderDetail(id) {
       this.$router.push(`/orders/${id}`);
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };

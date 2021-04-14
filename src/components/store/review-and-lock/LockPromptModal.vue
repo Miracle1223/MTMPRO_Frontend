@@ -1,16 +1,28 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title>Lock Garment?</v-card-title>
-      <v-card-text class="pt-0">
-        This will create a permanent record of the garment's measurements and
-        design details. Once locked, you will not be able to make additional
-        edits, or delete this garment.
+      <v-card-title class="title"
+        >Finalize garment?
+        <v-spacer></v-spacer>
+        <v-btn
+          plain
+          icon
+          :ripple="false"
+          @click="openSupportSite('https://support.mtmpro.com/?p=54')"
+        >
+          <v-icon size="20">
+            mdi-help-circle-outline
+          </v-icon>
+        </v-btn>
+      </v-card-title>
+      <v-card-text class="pt-0 pb-10 notice">
+        This action will create a permanent record of this garment. You will not
+        be able to edit or delete this garment once it is finalized.
       </v-card-text>
       <modal-buttons
         @cancel="close()"
-        @save="$emit('lock-confirm')"
-        :saveText="'Lock Garment'"
+        @save="confirmLock"
+        :saveText="'Finalize'"
       />
     </v-card>
   </v-dialog>
@@ -18,6 +30,7 @@
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import { openSupportSite } from "@/utils/supportSite";
 export default {
   props: {
     activator: String
@@ -31,10 +44,17 @@ export default {
     };
   },
   methods: {
+    openSupportSite,
     open() {
       this.isOpen = true;
+      this.$emit("toggleLock");
     },
     close() {
+      this.isOpen = false;
+      this.$emit("toggleLock");
+    },
+    confirmLock() {
+      this.$emit("lock-confirm");
       this.isOpen = false;
     }
   }

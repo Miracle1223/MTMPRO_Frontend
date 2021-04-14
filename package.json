@@ -27,6 +27,7 @@
     "vue-html-to-paper": "^1.3.1",
     "vue-router": "^3.1.3",
     "vue-screen-size": "^1.0.1",
+    "vue-tour": "^1.5.0",
     "vue-web-cam": "^1.9.0",
     "vuedraggable": "^2.23.2",
     "vuetify": "^2.2.1",

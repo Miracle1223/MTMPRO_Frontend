@@ -16,8 +16,12 @@ const localRoutes = [
   {
     path: "/",
     name: "home",
-    component: Landing,
-    beforeEnter: checkLoginGuard
+    // component: Landing,
+    // beforeEnter: checkLoginGuard
+    beforeEnter: authGuard
+    // redirect: to => {
+
+    // }
   },
   {
     path: "/profile",
@@ -44,6 +48,8 @@ const localRoutes = [
 const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
 import InternalApp from "@/views/InternalApp.vue";
 import PdfGen from "@/views/PdfGen.vue";
+import { supportSiteGuard } from "@/utils/supportSite";
+import SupportSiteComponent from "./SupportSiteComponent.vue";
 const newR = [
   {
     path: "/",
@@ -53,6 +59,10 @@ const newR = [
   {
     path: "/pdf-gen",
     component: PdfGen
+  },
+  {
+    path: "/support-site",
+    beforeEnter: multiguard([authGuard, supportSiteGuard])
   }
 ];
 const router = new VueRouter({

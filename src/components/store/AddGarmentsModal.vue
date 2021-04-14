@@ -1,17 +1,24 @@
 <template>
-  <v-dialog
+  <v-navigation-drawer
     v-model="isOpen"
-    persistent
     :activator="activator"
-    max-width="500"
-    scrollable
+    width="500"
+    class="elevation-10"
+    app
+    temporary
+    stateless
   >
-    <v-card class="background">
+    <v-card
+      flat
+      class="scrollable"
+      style="height: calc(100vh - 76px );"
+      :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
+    >
       <template v-if="items.length !== 0">
-        <v-card-title class="secondary white--text">
+        <v-card-title class="title">
           Add Garments
         </v-card-title>
-        <v-card-text class="scrollable">
+        <v-card-text class="pt-5">
           <v-expansion-panels v-model="panel" multiple focusable>
             <v-expansion-panel v-for="(item, index) in items" :key="index">
               <v-expansion-panel-header>{{
@@ -57,23 +64,6 @@
             </v-expansion-panel>
           </v-expansion-panels>
         </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn text large @click="closeModal()" class="px-12">
-            Cancel
-          </v-btn>
-          <v-btn
-            large
-            depressed
-            color="primary"
-            @click="addToOrder"
-            :loading="isLoading"
-            class="px-12"
-            :disabled="selectedItems === 0"
-          >
-            Add to Order
-          </v-btn>
-        </v-card-actions>
       </template>
 
       <template v-else>
@@ -82,7 +72,9 @@
         </v-card-title>
         <v-card-text class="pt-0 pb-8">
           You must first
-          <router-link to="../manage-forms">add a garment form</router-link>
+          <router-link :to="'/admin-settings#forms'"
+            >add a garment form</router-link
+          >
           before adding garments to this order.
         </v-card-text>
         <v-card-actions>
@@ -94,7 +86,7 @@
             large
             depressed
             color="primary"
-            to="../manage-forms"
+            :to="'/admin-settings'"
             class="px-12"
           >
             Add A Form
@@ -102,7 +94,34 @@
         </v-card-actions>
       </template>
     </v-card>
-  </v-dialog>
+    <v-sheet
+      style="position:fixed; bottom:0;"
+      class="w-100 elevation-5 py-3 px-8"
+    >
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          text
+          large
+          @click="closeModal()"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+        >
+          Cancel
+        </v-btn>
+        <v-btn
+          large
+          depressed
+          color="primary"
+          @click="addToOrder"
+          :loading="isLoading"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+          :disabled="selectedItems === 0"
+        >
+          Add to Order
+        </v-btn>
+      </v-card-actions>
+    </v-sheet>
+  </v-navigation-drawer>
 </template>
 
 <script lang="ts">
@@ -119,7 +138,8 @@ export default {
       isLoading: false,
       quantity: [],
       items: [],
-      selectedItems: 0
+      selectedItems: 0,
+      manufacturers: null
     };
   },
   mounted() {
@@ -151,22 +171,46 @@ export default {
     async getGarments() {
       const vm = this;
       try {
-        // const resp = await vm.$http.get("/forms", { storeId: vm.storeId });
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const respManu = await vm.$http.get("/manufacturers");
+        this.manufacturers = respManu.data;
         let singleGarment = [];
         let compositeGarment = [];
+        this.manufacturers.forEach(el => {
+          el["showName"] = "";
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.showName = ele.displayName;
+              }
+            });
+          } else {
+            el.showName = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+        resp.data.forEach(el => {
+          const manus = this.manufacturers.filter(
+            ele =>
+              ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
+          );
+          el.manufacturer = manus[0];
+        });
         resp.data.forEach(element => {
           if (element.garmentType) {
             let obj = {};
             obj["garmentType"] = element.garmentType
               ? element.garmentType.name
               : element.compositeGarmentType.name;
-            obj["manufacturer"] = element.manufacturer.name;
+            obj["manufacturer"] = element.manufacturer.showName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
             singleGarment.push(obj);
           } else {
-            element.manufacturer["manufacturer"] = element.manufacturer.name;
+            element.manufacturer["manufacturer"] =
+              element.manufacturer.showName;
             element.manufacturer["formId"] = element.id;
             element.manufacturer["quantity"] = 0;
             let obj = {};
@@ -174,7 +218,7 @@ export default {
             obj["manufacturer"] = [element.manufacturer];
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
-            compositeGarment.push(obj);
+            compositeGarment.push(JSON.parse(JSON.stringify(obj)));
           }
         });
         let output = [];
@@ -221,7 +265,7 @@ export default {
         vm.items = [...vm.items, ...compositeGarment];
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -255,7 +299,7 @@ export default {
         vm.closeModal();
       } catch (error) {
         const obj = {
-          message: `${error.response.status}: ${error.response.statusText}`,
+          message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -267,15 +311,15 @@ export default {
 </script>
 <style scoped lang="scss">
 .v-expansion-panel-header--active::v-deep {
+  min-height: 48px;
+  transition: all 0.3s ease;
   background-color: var(--v-secondary-base);
   color: white;
-  min-height: 52px;
-  transition: all 0.3s ease;
   i {
     color: white !important;
   }
   &:before {
-    background-color: transparent !important;
+    opacity: 0 !important;
   }
 }
 .manf-panel::v-deep {

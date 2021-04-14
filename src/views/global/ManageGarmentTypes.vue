@@ -82,7 +82,9 @@ export default {
   },
   data() {
     return {
-      garmentTypes: null
+      garmentTypes: null,
+      manufacturer: null,
+      garmentType: null
     };
   },
   async created() {
@@ -93,7 +95,7 @@ export default {
       this.setLoading(false);
     } catch (error) {
       const obj = {
-        message: `${error.response.status}: ${error.response.statusText}`,
+        message: `${error.response.statusText}`,
         color: "error"
       };
       vm.$root.openSnackbar(obj);

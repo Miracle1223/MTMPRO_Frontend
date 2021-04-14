@@ -1,13 +1,24 @@
 <template>
-  <v-col col="12" class="col-sm-6 col-md-7">
-    <v-card class="elevation-4">
-      <v-card-title class="secondary white--text">
+  <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto;">
+    <!-- <v-card-title class="secondary white--text">
         My Form
-      </v-card-title>
-      <v-list class="pb-4">
+      </v-card-title> -->
+    <!-- <v-sheet class="mt-12 mb-4">
+      <v-btn
+        text
+        color="primary"
+        style=""
+        id="newFieldDialog"
+        @click="createNewField"
+      >
+        <v-icon class="mr-3">mdi-plus</v-icon>Add New Field</v-btn
+      >
+    </v-sheet> -->
+    <v-card outlined class="mb-12">
+      <v-list class="py-0">
         <!-- Top Design Bookened -->
         <template v-if="currentStep === 1 && fields.length !== 0">
-          <v-list-item disabled>
+          <v-list-item disabled data-tour-step="4">
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
                 >mdi-drag-horizontal-variant</v-icon
@@ -34,9 +45,10 @@
             </v-list-item-content>
           </v-list-item>
         </template>
+
         <!-- Top Bookened -->
         <template v-else-if="fields.length !== 0">
-          <v-list-item disabled>
+          <v-list-item disabled data-tour-step="4">
             <v-list-item-icon>
               <v-icon disabled class="handle move" size="24"
                 >mdi-drag-horizontal-variant</v-icon
@@ -63,14 +75,19 @@
         <draggable
           :list="fields"
           ghost-class="ghost"
-          :options="{ animation: 200, scroll: true }"
+          animation="200"
+          scroll="true"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
         >
-          <transition-group name="fade" tag="div">
-            <v-list-item v-for="field in fields" :key="field.id">
-              <v-list-item-icon>
+          <transition-group name="field" tag="div">
+            <v-list-item
+              v-for="field in fields"
+              :key="field.id"
+              data-tour-step="6"
+            >
+              <v-list-item-icon data-tour-step="7">
                 <v-icon class="handle move" size="24"
                   >mdi-drag-horizontal-variant</v-icon
                 >
@@ -78,27 +95,58 @@
               <v-list-item-content>
                 <v-list-item-title>
                   {{ field.name }}
-                  <span class="caption pl-2">{{
+                  <span class="caption d-block">{{
                     field.inputType | inputType
                   }}</span>
                 </v-list-item-title>
               </v-list-item-content>
 
-              <v-list-item-icon>
-                <v-btn icon class="mr-2 hidden" @click="editField(field)"
+              <v-list-item-icon
+                style="padding-top:5px;"
+                class="field-buttons"
+                v-if="$vuetify.breakpoint.smAndUp"
+              >
+                <v-btn class="mr-2" @click="editField(field)" small depressed>
+                  <v-icon left size="18">mdi-pencil</v-icon>
+                  Edit
+                </v-btn>
+                <v-btn
+                  small
+                  depressed
+                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                >
+                  <v-icon left size="18">mdi-delete</v-icon>
+                  Delete
+                </v-btn>
+              </v-list-item-icon>
+              <!-- mobile buttons -->
+              <v-list-item-icon
+                style="padding-top:5px;"
+                class="field-buttons"
+                v-else
+              >
+                <v-btn
+                  icon
+                  id="edit-option-button"
+                  class="mr-2"
+                  @click="editField(field)"
                   ><v-icon size="22">mdi-pencil</v-icon>
                 </v-btn>
-                <v-btn icon @click="toggleSelected(field)">
-                  <v-icon size="22">{{
-                    field.isSelected ? "mdi-minus-circle" : "mdi-plus-circle"
-                  }}</v-icon>
-                </v-btn>
+                <v-btn
+                  icon
+                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                >
+                  <v-icon size="22">
+                    mdi-delete
+                  </v-icon></v-btn
+                >
               </v-list-item-icon>
             </v-list-item>
           </transition-group>
         </draggable>
+
         <!--Bookend Footer-->
-        <v-list-item disabled v-if="fields.length !== 0">
+        <v-list-item disabled class="last-field" data-tour-step="5">
           <v-list-item-icon>
             <v-icon disabled class="handle move" size="24"
               >mdi-drag-horizontal-variant</v-icon
@@ -111,26 +159,50 @@
           </v-list-item-content>
         </v-list-item>
       </v-list>
-      <field-modal ref="fieldModal" @fieldUpdated="fieldUpdate"> </field-modal>
+      <field-modal
+        ref="fieldModal"
+        @fieldCreated="addField"
+        @fieldUpdated="fieldUpdate"
+      >
+      </field-modal>
+
+      <remove-prompt-modal
+        :isLoading="loadingRemove"
+        @remove="removeField()"
+        ref="removeModal"
+      />
     </v-card>
   </v-col>
 </template>
 
 <script>
 import FieldModal from "./FieldModal.vue";
+import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
 export default {
   components: {
     FieldModal,
-    draggable
+    draggable,
+    RemovePromptModal
   },
   props: {
     currentStep: Number,
     fields: {
       type: Array,
       default: () => []
+    },
+    newFieldObject: {
+      type: Object,
+      default: () => {}
     }
+  },
+  data() {
+    return {
+      hoverMenu: false,
+      loadingRemove: false,
+      fieldToBeRemoved: null
+    };
   },
   methods: {
     editField(field) {
@@ -146,8 +218,32 @@ export default {
         }
       });
     },
-    toggleSelected(field) {
-      this.$emit("fieldToggled", field);
+    addField(field) {
+      if (this.$auth.isGlobalAdmin) {
+        this.$set(field, "createdBy", "mtmproGlobalAdmin");
+      } else if (this.$auth.isStoreAdmin) {
+        this.$set(field, "createdBy", "mtmproStoreAdmin");
+      } else {
+        this.$set(field, "createdBy", "mtmproStoreUser");
+      }
+      this.fields.unshift(field);
+    },
+    removeField() {
+      // when clicked remove --removeModal
+      this.loadingRemove = true;
+      const field = this.fieldToBeRemoved;
+      this.$emit("deletefield", field);
+      this.fieldToBeRemoved = null;
+    },
+    resetRemovePrompt() {
+      // being called via parent ( ManageTemplate.vue )
+      this.loadingRemove = false;
+      this.$refs.removeModal.cancel();
+    },
+    createNewField() {
+      const field = { ...this.newFieldObject };
+      field.options = [...field.options];
+      this.$refs.fieldModal.open(field);
     }
   },
   filters: {
@@ -158,10 +254,5 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped src="../../scss/steppermodal.scss"></style>
-<style scoped lang="scss">
-.ghost {
-  opacity: 1;
-  background: #eff8ff;
-}
-</style>
+<style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
+<style scoped lang="scss"></style>
