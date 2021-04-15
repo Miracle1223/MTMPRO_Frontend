@@ -84,6 +84,7 @@
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
               :key="i"
+              v-ripple="{ class: `primary--text` }"
             >
               <div
                 class="scroll-target"
@@ -125,8 +126,8 @@
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
-                  ? 'ma-5'
-                  : 'mt-12 mx-12'
+                  ? 'mt-5 mx-5 pad-bottom'
+                  : 'mt-12 mx-12 pad-bottom'
               "
             >
               <v-card-title class="text-capitalize headline pb-7">
