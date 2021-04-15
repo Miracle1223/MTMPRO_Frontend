@@ -752,7 +752,7 @@ export default {
 
 <style lang="scss" scoped src="../scss/formreview.scss"></style>
 <style scoped lang="scss">
-@import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap");
+// @import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap");
 // @import "~vuetify/src/styles/styles.sass";
 .theme--light.v-sheet--outlined {
   border-color: rgba(0, 0, 0, 0.3);
