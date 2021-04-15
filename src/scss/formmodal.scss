@@ -42,6 +42,7 @@ $sub-font-color: #777777;
 		z-index: 1;
 		top: 0;
 		text-transform: capitalize;
+		// letter-spacing: 0.02rem !important;
 	}
 	
 	// list items
@@ -77,12 +78,15 @@ $sub-font-color: #777777;
 			line-height: 1.4rem;
 			margin-bottom: 1px;
 			position: relative;
+			font-weight: 500;
 		}
 		.v-list-item__title {
 			overflow: visible;
 		}
 		.v-list-item__content {
 			padding: 17px 0;
+
+			// .label { font-weight: 600;}
 		}
 		//notes and list value overflow
 		.form-value {
