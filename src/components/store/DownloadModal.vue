@@ -35,7 +35,7 @@
           style="width: 100%; margin: 0 auto;"
           color="primary"
           indeterminate
-          height="4"
+          height="3"
         ></v-progress-linear>
       </v-card-text>
     </v-card>
