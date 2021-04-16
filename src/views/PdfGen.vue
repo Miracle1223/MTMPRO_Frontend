@@ -2,7 +2,7 @@
   <!--CONTAINER -->
   <v-container class="pdfgen">
     <!-- ORDER INFO CARD -->
-    <v-card outlined class="ma-5 pa-3">
+    <v-card outlined class="mx-5 mb-5 mt-5 pa-3">
       <v-row no-gutters>
         <!-- GARMENT TITLE -->
         <v-col class="col-12 col-md-6 col-sm-6 py-0">
@@ -752,8 +752,15 @@ export default {
 
 <style lang="scss" scoped src="../scss/formreview.scss"></style>
 <style scoped lang="scss">
+// @import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap");
 // @import "~vuetify/src/styles/styles.sass";
 .theme--light.v-sheet--outlined {
   border-color: rgba(0, 0, 0, 0.3);
+}
+.container:not(.with-help-bar) {
+  padding-top: 0 !important;
+}
+.pdfgen * {
+  font-family: "Lato", sans-serif !important;
 }
 </style>

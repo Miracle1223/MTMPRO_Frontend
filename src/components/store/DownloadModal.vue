@@ -35,7 +35,7 @@
           style="width: 100%; margin: 0 auto;"
           color="primary"
           indeterminate
-          height="4"
+          height="3"
         ></v-progress-linear>
       </v-card-text>
     </v-card>
@@ -72,6 +72,8 @@ export default {
   animation-delay: 9s;
 }
 .checkmark {
+  top: -4px;
+  position: relative;
   opacity: 0;
   -webkit-animation: checkmark-anim 1s forwards; /* Safari 4+ */
   -moz-animation: checkmark-anim 1s forwards; /* Fx 5+ */

@@ -84,6 +84,7 @@
               @click="selectedItem(cfsubitem)"
               v-for="(cfsubitem, i) in cf.form"
               :key="i"
+              v-ripple="{ class: `primary--text` }"
             >
               <div
                 class="scroll-target"
@@ -93,7 +94,9 @@
               <!-- field content -->
               <div class="d-flex">
                 <v-list-item-content class="align-self-start">
-                  <span class="text-capitalize">{{ cfsubitem.name }}</span>
+                  <span class="text-capitalize label">{{
+                    cfsubitem.name
+                  }}</span>
                 </v-list-item-content>
                 <v-list-item-content>
                   <span
@@ -125,8 +128,8 @@
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
-                  ? 'ma-5'
-                  : 'mt-12 mx-12'
+                  ? 'mt-5 mx-5 pad-bottom'
+                  : 'mt-12 mx-12 pad-bottom'
               "
             >
               <v-card-title class="text-capitalize headline pb-7">
@@ -156,8 +159,10 @@
             large
             color="white"
             @click="previousItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="35">mdi-chevron-up</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
+            Prev
           </v-btn>
           <v-btn
             class="ml-6 primary--text"
@@ -165,8 +170,10 @@
             large
             color="white"
             @click="nextItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="35">mdi-chevron-down</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
+            Next
           </v-btn>
         </div>
       </v-row>
@@ -248,7 +255,7 @@ export default {
       if (index < this.tcounter - 1 && Object.keys(this.$refs).length) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".container-left",
-          easing: "easeInOutCubic"
+          easing: "easeOutQuad"
         });
       }
     },

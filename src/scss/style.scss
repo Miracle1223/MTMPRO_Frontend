@@ -1,9 +1,10 @@
 
 //LAYOUT
 
-// html {
-// 	// overflow: auto !important;
-// }
+html {
+	// overflow: auto !important;
+	overflow-x: hidden !important;
+}
 .scrollable {
 	overflow-y: auto;
   }

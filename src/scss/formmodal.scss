@@ -20,7 +20,7 @@ $sub-font-color: #777777;
 // CONTAINER LEFT
 // appearance
 .container-left{ 
-		height: calc(100vh - 172px);
+		height: calc(100vh - 180px);
 		background: #fff;
 		border-right: thin solid rgba(0, 0, 0, 0.12);
 		overflow-y: auto;
@@ -42,12 +42,22 @@ $sub-font-color: #777777;
 		z-index: 1;
 		top: 0;
 		text-transform: capitalize;
+		// letter-spacing: 0.02rem !important;
+		span {
+			font-size: 0.8em;
+			margin-left: 25px;
+			margin-bottom: -3px;
+		  }
 	}
 	
 	// list items
 	.v-list-item {
 		border-bottom: 1px #f1f1f1 solid;
 		min-height: 54px;
+
+		&:hover {
+			background: $hover-row-background-color;
+		}
 
 		//fix scroll offset
 		.scroll-target {
@@ -73,12 +83,15 @@ $sub-font-color: #777777;
 			line-height: 1.4rem;
 			margin-bottom: 1px;
 			position: relative;
+			font-weight: 500;
 		}
 		.v-list-item__title {
 			overflow: visible;
 		}
 		.v-list-item__content {
 			padding: 17px 0;
+
+			// .label { font-weight: 600;}
 		}
 		//notes and list value overflow
 		.form-value {
@@ -91,11 +104,15 @@ $sub-font-color: #777777;
 }
 // CONTAINER RIGHT
 .container-right {
-height: auto;
-overflow: auto;
--webkit-text-size-adjust: none;
-
-	.v-list-item::v-deep {
+	height: calc(100vh - 180px);
+	overflow: auto;
+	.pad-bottom {
+		margin-bottom: 140px;
+	}
+	.v-list-item {
+		&:hover {
+			background: $hover-row-background-color;
+		}
 		.v-list-item__title {
 			line-height: 1.4;
 			font-size: $sub-font-size;
@@ -145,8 +162,13 @@ overflow: auto;
 .floating-btn {
 	bottom: 40px;
 	z-index: 3;
-	left: calc(41.6666666667% + 54px);
+	left: calc(41.6666666667% + 50px);
 	position: absolute;
+
+	// fix sticky active issue
+	.v-btn:before {
+		opacity: 0 !important;
+	  }
 }
 @media (hover: hover) {
 	// .floating-btn {display: none;}
