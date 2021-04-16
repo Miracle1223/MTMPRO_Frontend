@@ -5,11 +5,12 @@
     :activator="activator"
     max-width="600"
     scrollable
+    :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card>
       <template v-if="itemsForMeasurements.length !== 0">
         <v-card-title class="title">Add Measurements</v-card-title>
-        <v-card-text class="pb-5 pt-0"
+        <v-card-text class="pb-5 pt-0 notice"
           >Select measurements in the sequence you would like them to be
           displayed.</v-card-text
         >
@@ -19,12 +20,15 @@
             :headers="headers"
             :items="itemsForMeasurements"
             item-key="name+manufacturer.showName"
-            sort-by="manufacturer.showName"
+            :sort-by="['manufacturer.showName', 'name']"
+            :sort-desc="[false, false]"
+            multi-sort
             :loading="false"
             no-data-text="No Data"
             :items-per-page="-1"
             hide-default-footer
             @click:row="item => selectItem(item, 'Table')"
+            :ripple="item"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-simple-checkbox
@@ -171,23 +175,16 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-data-table::v-deep tr {
-  cursor: pointer;
-}
-
-// .theme--light.v-list-item--active:before,
-// .theme--light.v-list-item--active:hover:before,
-// .theme--light.v-list-item:focus:before {
-//   opacity: 0.08;
-//   background-color: var(--v-primary-base);
-// }
-// .v-list-item {
-//   border-bottom: 1px solid #ddd;
-// }
-@media only screen and (max-width: 600px) {
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh !important;
-    min-width: 100% !important;
+.v-data-table::v-deep {
+  .v-data-table-header__sort-badge {
+    display: none;
+  }
+  tr {
+    cursor: pointer;
+    i {
+      font-size: 22px;
+    }
   }
 }
+// }
 </style>

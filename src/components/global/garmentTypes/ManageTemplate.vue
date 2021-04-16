@@ -5,7 +5,7 @@
     fullscreen
     transition="dialog-bottom-transition"
   >
-    <v-card class="background">
+    <v-card class="background rounded-0">
       <v-container class="with-help-bar">
         <v-row no-gutters>
           <!-- <v-col>
@@ -96,7 +96,7 @@
                 >
                   <v-sheet class="mt-12">
                     <v-btn
-                      text
+                      depressed
                       class="primary--text"
                       id="newFieldDialog"
                       @click="createNewField"
@@ -162,7 +162,10 @@
       </v-container>
     </v-card>
     <v-tour name="formsTour" :steps="steps" :options="tourOptions"></v-tour>
+
+    <!-- full screen dialog for editing Design -->
     <edit-design-modal
+      v-if="tab === 'design'"
       :fields="fields"
       :previewMode="previewMode"
       @closePreviewMode="closePreviewMode"
@@ -170,6 +173,7 @@
     />
     <!-- full screen dialog for editing Master Measurements -->
     <edit-measurement-modal
+      v-if="tab === 'measurements'"
       :garment="garment"
       :previewMode="previewMode"
       @closePreviewMode="closePreviewMode"
@@ -245,7 +249,8 @@ export default {
         },
         {
           target: '[data-tour-step="2"]',
-          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.`
+          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.</br></br>
+          <i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
         },
         {
           target: '[data-tour-step="2"]',
@@ -303,13 +308,14 @@ export default {
           },
           content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
         },
-        // {
-        //   target: '[data-tour-step="9"]',
-        //   header: {
-        //     title: "Preview Form"
-        //   },
-        //   content: `This will show you an interactive preview of your finished form.`
-        // },
+        {
+          target: '[data-tour-step="9"]',
+          header: {
+            title: "Preview Form"
+          },
+          content: `This action will display an interactive preview of your finished form.</br></br>
+          Previews are different for Measurements and Design Details.`
+        },
         {
           target: '[data-tour-step="10"]',
           // header: {
@@ -322,7 +328,7 @@ export default {
           // header: {
           //   title: "Done"
           // },
-          content: `...and click <b>Done</b> when you are finished.`
+          content: `...and click Done when you are finished.`
         }
       ]
     };

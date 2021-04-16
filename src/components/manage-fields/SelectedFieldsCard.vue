@@ -74,12 +74,13 @@
         </v-list-item>
         <draggable
           :list="fields"
-          ghost-class="ghost"
           animation="200"
           scroll="true"
+          :options="{ animation: 200, scroll: true }"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
+          force-fallback="true"
         >
           <transition-group name="field" tag="div">
             <v-list-item
@@ -159,6 +160,7 @@
           </v-list-item-content>
         </v-list-item>
       </v-list>
+      <v-overlay v-model="fieldModalOpened"></v-overlay>
       <field-modal
         ref="fieldModal"
         @fieldCreated="addField"
@@ -201,7 +203,8 @@ export default {
     return {
       hoverMenu: false,
       loadingRemove: false,
-      fieldToBeRemoved: null
+      fieldToBeRemoved: null,
+      fieldModalOpened: false
     };
   },
   methods: {
@@ -250,6 +253,18 @@ export default {
     inputType(v) {
       return inputTypeMap[v];
     }
+  },
+  mounted() {
+    const vm = this;
+    // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
+    this.$watch(
+      () => {
+        return vm.$refs.fieldModal.isOpen;
+      },
+      v => {
+        vm.fieldModalOpened = v;
+      }
+    );
   }
 };
 </script>
