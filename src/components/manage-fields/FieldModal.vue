@@ -92,45 +92,43 @@
                     ghost-class="ghost"
                   >
                     <transition-group name="field" tag="div">
-                      <v-list-item
-                        v-for="(opt, i) in field.options"
-                        :key="i"
-                        class="option"
-                      >
-                        <v-list-item-icon>
-                          <v-icon class="handle move" size="24"
-                            >mdi-drag-horizontal-variant</v-icon
-                          >
-                        </v-list-item-icon>
-                        <v-list-item-content>
-                          <v-list-item-title
-                            v-text="opt.value"
-                          ></v-list-item-title>
-                        </v-list-item-content>
-                        <v-list-item-action class="mr-4">
-                          <v-chip
-                            @click="setDefaultOption(opt, field.inputType)"
-                            label
-                            outlined
-                            :color="opt.defaultStatus ? 'success' : null"
-                            >default
-                          </v-chip>
-                        </v-list-item-action>
-                        <v-list-item-icon>
-                          <v-btn
-                            icon
-                            id="edit-option-button"
-                            class="mr-2"
-                            @click="editOption(opt)"
-                            ><v-icon size="22">mdi-pencil</v-icon>
-                          </v-btn>
-                          <v-btn icon @click="removeOption(i)">
-                            <v-icon size="22">
-                              mdi-delete
-                            </v-icon></v-btn
-                          >
-                        </v-list-item-icon>
-                      </v-list-item>
+                      <template v-for="(opt, i) in field.options">
+                        <v-list-item :key="i" class="option">
+                          <v-list-item-icon>
+                            <v-icon class="handle move" size="24"
+                              >mdi-drag-horizontal-variant</v-icon
+                            >
+                          </v-list-item-icon>
+                          <v-list-item-content>
+                            <v-list-item-title
+                              v-text="opt.value"
+                            ></v-list-item-title>
+                          </v-list-item-content>
+                          <v-list-item-action class="mr-4">
+                            <v-chip
+                              @click="setDefaultOption(opt, field.inputType)"
+                              label
+                              outlined
+                              :color="opt.defaultStatus ? 'success' : null"
+                              >default
+                            </v-chip>
+                          </v-list-item-action>
+                          <v-list-item-icon>
+                            <v-btn
+                              icon
+                              id="edit-option-button"
+                              class="mr-2"
+                              @click="editOption(opt)"
+                              ><v-icon size="22">mdi-pencil</v-icon>
+                            </v-btn>
+                            <v-btn icon @click="removeOption(i)">
+                              <v-icon size="22">
+                                mdi-delete
+                              </v-icon></v-btn
+                            >
+                          </v-list-item-icon>
+                        </v-list-item>
+                      </template>
                     </transition-group>
                   </draggable>
                   <!-- </v-list-item-group> -->
