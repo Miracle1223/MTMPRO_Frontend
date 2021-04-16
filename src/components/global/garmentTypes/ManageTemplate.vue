@@ -5,7 +5,7 @@
     fullscreen
     transition="dialog-bottom-transition"
   >
-    <v-card class="background">
+    <v-card class="background rounded-0">
       <v-container class="with-help-bar">
         <v-row no-gutters>
           <!-- <v-col>
@@ -314,7 +314,7 @@ export default {
             title: "Preview Form"
           },
           content: `This action will display an interactive preview of your finished form.</br></br>
-          Note that previews are different for Measurements and Design Details.`
+          Previews are different for Measurements and Design Details.`
         },
         {
           target: '[data-tour-step="10"]',

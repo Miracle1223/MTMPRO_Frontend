@@ -3,10 +3,10 @@
     v-model="isOpen"
     width="600"
     class="elevation-10"
-    app
     temporary
     right
     stateless
+    app
   >
     <v-card height="100%" v-if="field" class="pa-0">
       <v-card class="pa-3 scrollable" style="height: calc(100vh - 76px )">
@@ -87,10 +87,11 @@
                     :list="field.options"
                     animation="200"
                     scroll="true"
+                    :options="{ animation: 200, scroll: true }"
                     @start="drag = true"
                     @end="drag = false"
                     handle=".handle"
-                    v-bind="{ ghostClass: 'ghost' }"
+                    force-fallback="true"
                   >
                     <transition-group name="field" tag="div">
                       <v-list-item
