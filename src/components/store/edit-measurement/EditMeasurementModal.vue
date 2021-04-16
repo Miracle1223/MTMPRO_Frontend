@@ -88,7 +88,7 @@
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
                 :key="i"
-                v-ripple="{ class: `primary--text` }"
+                :ripple="{ class: `primary--text` }"
               >
                 <div
                   class="scroll-target"
@@ -171,8 +171,10 @@
             large
             color="white"
             @click="previousItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="35">mdi-chevron-up</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
+            Prev
           </v-btn>
           <v-btn
             class="ml-6 primary--text"
@@ -180,8 +182,10 @@
             large
             color="white"
             @click="nextItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="35">mdi-chevron-down</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
+            Next
           </v-btn>
         </div>
       </v-row>
@@ -267,7 +271,7 @@ export default {
       if (index < this.tcounter - 1) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".scrollbox",
-          easing: "easeInOutCubic"
+          easing: "easeOutQuad"
         });
       }
     },
@@ -419,11 +423,6 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
-.stickyHeader span {
-  font-size: 0.8em;
-  margin-left: 25px;
-  margin-bottom: -2px;
-}
 .zoomed {
   zoom: 140%;
   * {
