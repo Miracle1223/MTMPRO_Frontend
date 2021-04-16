@@ -235,7 +235,7 @@
         </v-app-bar>
 
         <!--Content-->
-        <v-main class="background pb-5 mainContent">
+        <v-main class="background pb-5">
           <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
@@ -515,12 +515,6 @@ export default Vue.extend({
 
 .v-navigation-drawer {
   will-change: initial;
-}
-
-@media only screen and (min-width: 1263px) {
-  .mainContent {
-    padding-left: 256px !important;
-  }
 }
 
 @media only screen and (max-width: 1263px) {
