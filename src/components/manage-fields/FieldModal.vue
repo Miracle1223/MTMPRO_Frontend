@@ -89,7 +89,7 @@
                     @start="drag = true"
                     @end="drag = false"
                     handle=".handle"
-                    ghost-class="ghost"
+                    v-bind="{ ghostClass: 'ghost' }"
                   >
                     <transition-group name="field" tag="div">
                       <v-list-item

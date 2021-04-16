@@ -402,6 +402,9 @@ export default {
     },
     closeModalPreview() {
       this.isOpen = false;
+      setTimeout(() => {
+        this.item = 0;
+      }, 100);
       this.isComponent = null;
       this.isZoomed = false;
       this.$emit("closePreviewMode");

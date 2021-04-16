@@ -162,7 +162,10 @@
       </v-container>
     </v-card>
     <v-tour name="formsTour" :steps="steps" :options="tourOptions"></v-tour>
+
+    <!-- full screen dialog for editing Design -->
     <edit-design-modal
+      v-if="tab === 'design'"
       :fields="fields"
       :previewMode="previewMode"
       @closePreviewMode="closePreviewMode"
@@ -170,6 +173,7 @@
     />
     <!-- full screen dialog for editing Master Measurements -->
     <edit-measurement-modal
+      v-if="tab === 'measurements'"
       :garment="garment"
       :previewMode="previewMode"
       @closePreviewMode="closePreviewMode"

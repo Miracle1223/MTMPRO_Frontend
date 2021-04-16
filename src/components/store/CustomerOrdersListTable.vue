@@ -34,7 +34,7 @@
           :headers="headers"
           :items="items"
           :items-per-page="-1"
-          sort-by="normalcreated"
+          sort-by="created"
           :sort-desc="true"
           no-data-text="No Data"
           hide-default-footer
@@ -63,7 +63,7 @@
 
 <script>
 import { filters } from "../../utils/utils";
-import { mapActions, mapGetters } from "vuex";
+import { mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
   props: {

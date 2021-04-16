@@ -74,7 +74,7 @@
         </v-list-item>
         <draggable
           :list="fields"
-          ghost-class="ghost"
+          v-bind="{ ghostClass: 'ghost' }"
           animation="200"
           scroll="true"
           @start="drag = true"

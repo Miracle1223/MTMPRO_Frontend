@@ -422,6 +422,7 @@ export default {
       }
     },
     setDefault() {
+      this.selectedChildElement = null;
       if (this.childFields && this.childFields.length) {
         this.selectedChildElement = this.childFields[0].form[0];
         this.setComponent();
@@ -947,7 +948,10 @@ export default {
           create: [],
           update: []
         };
-        if (this.garment.garmentImage && isValAvailable.length === 1) {
+        if (
+          (this.garment.garmentImage && isValAvailable.length === 1) ||
+          !isValAvailable.length
+        ) {
           data.gstatus = "NONE";
         } else {
           data.gstatus = "DRAFT";
@@ -1006,6 +1010,9 @@ export default {
       vm.handleDoneLoading = false;
     },
     closeModalPreview() {
+      setTimeout(() => {
+        this.item = 0;
+      }, 100);
       this.isOpen = false;
       this.isComponent = null;
       this.$emit("closePreviewMode");
