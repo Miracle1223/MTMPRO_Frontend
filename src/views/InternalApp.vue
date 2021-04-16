@@ -517,8 +517,10 @@ export default Vue.extend({
   will-change: initial;
 }
 
-.mainContent {
-  padding-left: 256px !important;
+@media only screen and (min-width: 1263px) {
+  .mainContent {
+    padding-left: 256px !important;
+  }
 }
 
 @media only screen and (max-width: 1263px) {
