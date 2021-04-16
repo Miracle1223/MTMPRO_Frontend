@@ -251,8 +251,10 @@ export default {
         }
       });
       this.setComponent();
-
-      if (index < this.tcounter - 1 && Object.keys(this.$refs).length) {
+      if (
+        index < this.tcounter - 1 &&
+        this.$refs[`scroll-to-${index}`].length
+      ) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".container-left",
           easing: "easeOutQuad"
