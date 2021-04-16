@@ -384,6 +384,9 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style lang="scss" scoped>
+.v-navigation-drawer::v-deep {
+  will-change: auto;
+}
 // .add-option.v-btn--disabled {
 //   opacity: 1;
 // }
