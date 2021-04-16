@@ -9,9 +9,14 @@
           <v-card-title class="form-heading">
             <span> {{ garmentName }} </span>
           </v-card-title>
-          <v-card-subtitle class="mt-n2 text-h5 grey--text font-weight-regular">
+          <v-card-subtitle class="mt-n2 text-h5 grey--text">
             <span v-if="!loading">
-              {{ garment.form.manufacturer.name }}
+              <!-- {{ garment.form.manufacturer.name }} -->
+              {{
+                garment.form.manufacturer.showName
+                  ? garment.form.manufacturer.showName
+                  : garment.form.manufacturer.name
+              }}
             </span>
           </v-card-subtitle>
         </v-col>
