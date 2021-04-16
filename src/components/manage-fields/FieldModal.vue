@@ -74,6 +74,7 @@
                     v-if="field.options.length === 0"
                     disabled
                     class="option"
+                    style="border-bottom: none;"
                   >
                     <v-list-item-content>
                       <v-list-item-title
@@ -200,10 +201,10 @@ export default {
           name: "Multi Select",
           type: "MULTI_SELECT"
         },
-        {
-          name: "Checkbox",
-          type: "BOOLEAN"
-        },
+        // {
+        //   name: "Checkbox",
+        //   type: "BOOLEAN"
+        // },
         {
           name: "Text Area",
           type: "TEXT"
