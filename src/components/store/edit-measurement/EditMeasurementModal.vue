@@ -88,7 +88,7 @@
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
                 :key="i"
-                v-ripple="{ class: `primary--text` }"
+                :ripple="{ class: `primary--text` }"
               >
                 <div
                   class="scroll-target"

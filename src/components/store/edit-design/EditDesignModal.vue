@@ -160,7 +160,8 @@
             color="white"
             @click="previousItem()"
           >
-            <v-icon size="35">mdi-chevron-up</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
+            Prev
           </v-btn>
           <v-btn
             class="ml-6 primary--text"
@@ -169,7 +170,8 @@
             color="white"
             @click="nextItem()"
           >
-            <v-icon size="35">mdi-chevron-down</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
+            Next
           </v-btn>
         </div>
       </v-row>
