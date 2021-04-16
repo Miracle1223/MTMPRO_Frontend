@@ -159,6 +159,7 @@
             large
             color="white"
             @click="previousItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
             <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
             Prev
@@ -169,6 +170,7 @@
             large
             color="white"
             @click="nextItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
             <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
             Next
@@ -253,7 +255,7 @@ export default {
       if (index < this.tcounter - 1 && Object.keys(this.$refs).length) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".container-left",
-          easing: "easeInOutCubic"
+          easing: "easeOutQuad"
         });
       }
     },

@@ -2,7 +2,7 @@
   <!--CONTAINER -->
   <v-container class="pdfgen">
     <!-- ORDER INFO CARD -->
-    <v-card outlined class="mx-5 mb-5 mt-3 pa-3">
+    <v-card outlined class="mx-5 mb-5 mt-5 pa-3">
       <v-row no-gutters>
         <!-- GARMENT TITLE -->
         <v-col class="col-12 col-md-6 col-sm-6 py-0">

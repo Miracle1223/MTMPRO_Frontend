@@ -43,6 +43,11 @@ $sub-font-color: #777777;
 		top: 0;
 		text-transform: capitalize;
 		// letter-spacing: 0.02rem !important;
+		span {
+			font-size: 0.8em;
+			margin-left: 25px;
+			margin-bottom: -3px;
+		  }
 	}
 	
 	// list items
@@ -159,6 +164,11 @@ $sub-font-color: #777777;
 	z-index: 3;
 	left: calc(41.6666666667% + 50px);
 	position: absolute;
+
+	// fix sticky active issue
+	.v-btn:before {
+		opacity: 0 !important;
+	  }
 }
 @media (hover: hover) {
 	// .floating-btn {display: none;}

@@ -96,7 +96,7 @@
                 >
                   <v-sheet class="mt-12">
                     <v-btn
-                      text
+                      depressed
                       class="primary--text"
                       id="newFieldDialog"
                       @click="createNewField"
@@ -245,7 +245,8 @@ export default {
         },
         {
           target: '[data-tour-step="2"]',
-          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.`
+          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.</br></br>
+          <i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
         },
         {
           target: '[data-tour-step="2"]',
@@ -303,13 +304,14 @@ export default {
           },
           content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
         },
-        // {
-        //   target: '[data-tour-step="9"]',
-        //   header: {
-        //     title: "Preview Form"
-        //   },
-        //   content: `This will show you an interactive preview of your finished form.`
-        // },
+        {
+          target: '[data-tour-step="9"]',
+          header: {
+            title: "Preview Form"
+          },
+          content: `This action will display an interactive preview of your finished form.</br></br>
+          Note that previews are different for Measurements and Design Details.`
+        },
         {
           target: '[data-tour-step="10"]',
           // header: {
@@ -322,7 +324,7 @@ export default {
           // header: {
           //   title: "Done"
           // },
-          content: `...and click <b>Done</b> when you are finished.`
+          content: `...and click Done when you are finished.`
         }
       ]
     };
