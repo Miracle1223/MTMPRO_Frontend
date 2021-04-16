@@ -64,13 +64,11 @@
             </v-list-item>
             <v-list-item
               @click="$refs.lockPromptModal.open()"
-              :disabled="garment.garmentStatus === 'locked'"
+              :disabled="disableLock || garment.garmentStatus === 'locked'"
               class="pl-4 pr-10 menu-item"
             >
               <v-list-item-icon class="mr-3">
-                <v-icon size="22" :disabled="garment.garmentStatus === 'locked'"
-                  >mdi-lock</v-icon
-                >
+                <v-icon size="22">mdi-lock</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Finalize Garment</v-list-item-title>
             </v-list-item>
@@ -88,7 +86,7 @@
             class="mr-3"
             color="primary"
             @click="$refs.lockPromptModal.open()"
-            :disabled="disableLock"
+            :disabled="disableLock || garment.garmentStatus === 'locked'"
           >
             <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Finalize
             Garment
@@ -127,7 +125,7 @@
                 </span>
               </v-card-title>
               <v-card-subtitle
-                class="mt-n2 text-h5 grey--text font-weight-regular"
+                class="mt-n2 text-h5 grey--text"
                 v-if="garment.form && garment.form.manufacturer"
                 >{{
                   garment.form.manufacturer.showName
@@ -136,7 +134,7 @@
                 }}
               </v-card-subtitle>
               <v-card-subtitle
-                class="mt-n2 text-h5 grey--text font-weight-regular"
+                class="mt-n2 text-h5 grey--text"
                 v-if="garment.lockedData && !garment.form"
                 >{{
                   garment.lockedData.manufacturerDisplayName
