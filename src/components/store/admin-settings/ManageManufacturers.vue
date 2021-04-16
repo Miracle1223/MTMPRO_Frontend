@@ -48,7 +48,7 @@ export default {
       headers: [
         { text: "Manufacturer", value: "name" },
         { text: "Display Name", value: "showName" },
-        { value: "action", align: "right" }
+        { value: "action", align: "right", sortable: false }
       ],
       search: "",
       editedIndex: -1,

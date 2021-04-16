@@ -513,6 +513,10 @@ export default Vue.extend({
   background-color: black !important;
 }
 
+.v-navigation-drawer {
+  will-change: initial;
+}
+
 @media only screen and (max-width: 1263px) {
   .app-bar-hamburger {
     display: block;

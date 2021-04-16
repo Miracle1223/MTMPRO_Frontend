@@ -24,7 +24,7 @@
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="normalcreated"
+          sort-by="created"
           :sort-desc="true"
           class="elevation-0 action-icon"
           no-data-text="No Data"

@@ -88,6 +88,7 @@
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
                 :key="i"
+                :ripple="{ class: `primary--text` }"
               >
                 <div
                   class="scroll-target"
@@ -97,7 +98,9 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-                    <span class="text-capitalize">{{ cfsubitem.name }}</span>
+                    <span class="text-capitalize label">{{
+                      cfsubitem.name
+                    }}</span>
                   </v-list-item-content>
                   <v-list-item-content>
                     <span
@@ -123,7 +126,11 @@
           class="container-right col-md-7"
           :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
         >
-          <div v-if="selectedChildElement" :class="{ zoomed: isZoomed }">
+          <div
+            v-if="selectedChildElement"
+            :class="{ zoomed: isZoomed }"
+            class="scrollbox-right"
+          >
             <!--field card-->
             <v-card
               :outlined="$vuetify.breakpoint.smAndUp"
@@ -133,8 +140,8 @@
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
-                  ? 'ma-5'
-                  : 'mt-12 mx-12'
+                  ? 'mt-5 mx-5 pad-bottom'
+                  : 'mt-12 mx-12 pad-bottom'
               "
             >
               <v-card-title class="text-capitalize headline pb-7">
@@ -164,8 +171,10 @@
             large
             color="white"
             @click="previousItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="35">mdi-chevron-up</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
+            Prev
           </v-btn>
           <v-btn
             class="ml-6 primary--text"
@@ -173,8 +182,10 @@
             large
             color="white"
             @click="nextItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="35">mdi-chevron-down</v-icon>
+            <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
+            Next
           </v-btn>
         </div>
       </v-row>
@@ -260,7 +271,7 @@ export default {
       if (index < this.tcounter - 1) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".scrollbox",
-          easing: "easeInOutCubic"
+          easing: "easeOutQuad"
         });
       }
     },
@@ -402,6 +413,9 @@ export default {
     },
     closeModalPreview() {
       this.isOpen = false;
+      setTimeout(() => {
+        this.item = 0;
+      }, 100);
       this.isComponent = null;
       this.isZoomed = false;
       this.$emit("closePreviewMode");
@@ -412,11 +426,6 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
-.stickyHeader span {
-  font-size: 0.8em;
-  margin-left: 25px;
-  margin-bottom: -2px;
-}
 .zoomed {
   zoom: 140%;
   * {

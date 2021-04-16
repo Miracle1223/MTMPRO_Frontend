@@ -22,8 +22,8 @@
           ></v-autocomplete>
           <div class="text-right mb-6" style="position: relative;">
             <a
-              href="https://support.mtmpro.com/add-a-manufacturer/"
-              target="_blank"
+              href="#"
+              @click="openSupportSite('https://support.mtmpro.com/?p=26')"
               >my manufacturer is not listed</a
             >
           </div>
@@ -112,6 +112,7 @@
 </template>
 
 <script lang="ts">
+import { openSupportSite } from "@/utils/supportSite";
 import { mapActions, mapGetters } from "vuex";
 import Axios from "axios";
 import { isNotNullish, formInputRules } from "../../../utils/utils";
@@ -151,6 +152,7 @@ export default {
     }
   },
   methods: {
+    openSupportSite,
     open() {
       this.dialog = true;
     },

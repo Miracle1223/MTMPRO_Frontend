@@ -3,10 +3,10 @@
     v-model="isOpen"
     width="600"
     class="elevation-10"
-    app
     temporary
     right
     stateless
+    app
   >
     <v-card height="100%" v-if="field" class="pa-0">
       <v-card class="pa-3 scrollable" style="height: calc(100vh - 76px )">
@@ -74,6 +74,7 @@
                     v-if="field.options.length === 0"
                     disabled
                     class="option"
+                    style="border-bottom: none;"
                   >
                     <v-list-item-content>
                       <v-list-item-title
@@ -86,10 +87,11 @@
                     :list="field.options"
                     animation="200"
                     scroll="true"
+                    :options="{ animation: 200, scroll: true }"
                     @start="drag = true"
                     @end="drag = false"
                     handle=".handle"
-                    ghost-class="ghost"
+                    force-fallback="true"
                   >
                     <transition-group name="field" tag="div">
                       <template v-for="(opt, i) in field.options">
@@ -198,10 +200,10 @@ export default {
           name: "Multi Select",
           type: "MULTI_SELECT"
         },
-        {
-          name: "Checkbox",
-          type: "BOOLEAN"
-        },
+        // {
+        //   name: "Checkbox",
+        //   type: "BOOLEAN"
+        // },
         {
           name: "Text Area",
           type: "TEXT"
