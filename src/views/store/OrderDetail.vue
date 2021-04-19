@@ -127,7 +127,6 @@
           class="row wrap"
           @change="changedOrder"
           animation="200"
-          scroll="true"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"
