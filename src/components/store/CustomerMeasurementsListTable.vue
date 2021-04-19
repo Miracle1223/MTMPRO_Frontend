@@ -148,7 +148,6 @@ export default {
               if (ele.storeId === this.storeId) {
                 el.manufacturer["showName"] = ele.displayName;
               }
-              ``;
             });
           } else {
             el.manufacturer["showName"] = el.manufacturer.name;

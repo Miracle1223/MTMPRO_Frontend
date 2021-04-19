@@ -10,12 +10,14 @@
             <span> {{ garmentName }} </span>
           </v-card-title>
           <v-card-subtitle class="mt-n2 text-h5 grey--text">
-            <span v-if="!loading">
-              <!-- {{ garment.form.manufacturer.name }} -->
+            <span v-if="!loading && garment && garment.form">
+              {{ manufacturerDisplayName }}
+            </span>
+            <span v-if="!loading && garment && !garment.form">
               {{
-                garment.form.manufacturer.showName
-                  ? garment.form.manufacturer.showName
-                  : garment.form.manufacturer.name
+                garment.manufacturerDisplayName
+                  ? garment.manufacturerDisplayName
+                  : garment.manufacturerName
               }}
             </span>
           </v-card-subtitle>
@@ -132,9 +134,9 @@
                     </v-list-item-title>
                   </v-list-item-content>
 
-                  <v-list-item-action v-if="edit" @click="editItem(item)">
+                  <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
                     <v-icon class="edit">mdi-pencil</v-icon>
-                  </v-list-item-action>
+                  </v-list-item-action> -->
                   <!-- <v-list-item-action v-else></v-list-item-action> -->
                 </div>
               </v-list-item>
@@ -164,7 +166,13 @@
       <!-- GARMENT DETAILS FIELDS -->
 
       <!-- Single Garment -->
-      <div v-if="!loading && garment.form.garmentType">
+      <div
+        v-if="
+          !loading &&
+            ((garment.form && garment.form.garmentType) ||
+              garment.garmentType === 'single')
+        "
+      >
         <v-card-title class="form-subheading">
           {{ garmentName }}
         </v-card-title>
@@ -202,7 +210,13 @@
       </div>
 
       <!-- Composite Garment -->
-      <div v-if="!loading && garment.form.compositeGarmentType">
+      <div
+        v-if="
+          !loading &&
+            ((garment.form && garment.form.compositeGarmentType) ||
+              garment.garmentType === 'composite')
+        "
+      >
         <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
           <v-card-title class="form-subheading">
             {{ garmentType.gType }}
@@ -311,7 +325,13 @@
       <!-- MEASUREMENT FIELDS -->
 
       <!-- Single Garment -->
-      <div v-if="!loading && garment.form.garmentType">
+      <div
+        v-if="
+          !loading &&
+            ((garment.form && garment.form.garmentType) ||
+              garment.garmentType === 'single')
+        "
+      >
         <v-card-title class="form-subheading">
           {{ garmentName }}
         </v-card-title>
@@ -352,7 +372,13 @@
       </div>
 
       <!-- Composite Garment -->
-      <div v-if="!loading && garment.form.compositeGarmentType">
+      <div
+        v-if="
+          !loading &&
+            ((garment.form && garment.form.compositeGarmentType) ||
+              garment.garmentType === 'composite')
+        "
+      >
         <div
           class="d-block"
           v-for="(garmentType, i) in measurementColumnsComposite"
@@ -431,6 +457,7 @@
 
 <script>
 import { filters } from "@/utils/utils";
+
 export default {
   components: {},
   data() {
@@ -441,8 +468,6 @@ export default {
       lockedData: [],
       loading: false,
       cols: 2,
-      // measurementRotate: [],
-      // designRotate: [],
       fabricRotate: null
     };
   },
@@ -452,14 +477,47 @@ export default {
   filters,
   computed: {
     garmentName() {
-      if (this.garment && Object.keys(this.garment).length) {
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.form
+      ) {
         if (this.garment.form.compositeGarmentType) {
           return this.garment.form.compositeGarmentType.name;
         } else {
           return this.garment.form.garmentType.name;
         }
+      } else if (this.garment.garmentTypeName) {
+        return this.garment.garmentTypeName;
       } else {
         return "EMPTY garmentName";
+      }
+    },
+    manufacturerDisplayName() {
+      if (
+        this.garment &&
+        Object.keys(this.garment).length &&
+        this.garment.form
+      ) {
+        let showName = null;
+        if (
+          this.garment.form.manufacturer.displayName &&
+          this.garment.form.manufacturer.displayName.length
+        ) {
+          this.garment.form.manufacturer.displayName.forEach(ele => {
+            if (ele.storeId === this.store.id) {
+              showName = ele.displayName;
+            }
+          });
+        } else {
+          showName = this.garment.form.manufacturer.name;
+        }
+        if (!showName) {
+          showName = this.garment.form.manufacturer.name;
+        }
+        return showName;
+      } else {
+        return "EMPTY manufacturerName";
       }
     },
     bookend_design_top() {
@@ -499,7 +557,8 @@ export default {
       if (
         this.lockedData &&
         this.lockedData.length &&
-        this.garment.form.garmentType
+        ((this.garment.form && this.garment.form.garmentType) ||
+          this.garment.garmentType === "single")
       ) {
         const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
         let columns = [];
@@ -516,13 +575,25 @@ export default {
       if (
         this.lockedData &&
         this.lockedData.length &&
-        this.garment.form.compositeGarmentType
+        ((this.garment.form && this.garment.form.compositeGarmentType) ||
+          this.garment.garmentType === "composite")
       ) {
-        let garmentType = [];
-        this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
-          garmentType.push({ gType: el.name });
-        });
         const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        let garmentType = [];
+        if (this.garment.form) {
+          this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
+            garmentType.push({ gType: el.name });
+          });
+        } else {
+          UDT.forEach(el => {
+            const found = garmentType.filter(
+              f => f.gType === el.parentGarmentType.name
+            );
+            if (found && !found.length) {
+              garmentType.push({ gType: el.parentGarmentType.name });
+            }
+          });
+        }
         garmentType.forEach(ele => {
           ele["childField"] = [];
           UDT.forEach(el => {
@@ -586,7 +657,8 @@ export default {
       if (
         this.lockedData &&
         this.lockedData.length &&
-        this.garment.form.compositeGarmentType
+        ((this.garment.form && this.garment.form.compositeGarmentType) ||
+          this.garment.garmentType === "composite")
       ) {
         const allowed = ["Height", "Weight", "Shoe Size"];
         const UMT = this.lockedData.filter(
@@ -596,9 +668,20 @@ export default {
             el.inputType !== "IMAGE"
         );
         let garmentType = [];
-        this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
-          garmentType.push({ gType: el.name });
-        });
+        if (this.garment.form) {
+          this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
+            garmentType.push({ gType: el.name });
+          });
+        } else {
+          UMT.forEach(el => {
+            const found = garmentType.filter(
+              f => f.gType === el.parentGarmentType.name
+            );
+            if (found && !found.length) {
+              garmentType.push({ gType: el.parentGarmentType.name });
+            }
+          });
+        }
         garmentType.forEach(ele => {
           ele["childField"] = [];
           UMT.forEach(el => {
@@ -635,8 +718,6 @@ export default {
   methods: {
     async fetchGarmentCards() {
       this.fabricRotate = null;
-      // this.measurementRotate = [];
-      // this.designRotate = [];
       const vm = this;
       vm.loading = true;
       try {
@@ -689,10 +770,8 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          // this.measurementRotate.push(true);
           return true;
         } else {
-          // this.measurementRotate.push(false);
           return false;
         }
       }
@@ -704,10 +783,8 @@ export default {
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
         if (aspectRatio < 1) {
-          // this.designRotate.push(true);
           return true;
         } else {
-          // this.designRotate.push(false);
           return false;
         }
       }
