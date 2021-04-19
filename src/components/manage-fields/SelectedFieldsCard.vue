@@ -75,7 +75,6 @@
         <draggable
           :list="fields"
           animation="200"
-          scroll="true"
           :options="{ animation: 200, scroll: true }"
           @start="drag = true"
           @end="drag = false"

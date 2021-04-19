@@ -28,7 +28,6 @@
             :items-per-page="-1"
             hide-default-footer
             @click:row="item => selectItem(item, 'Table')"
-            :ripple="item"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-simple-checkbox
