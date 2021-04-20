@@ -84,14 +84,13 @@
     </v-card>
 
     <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
-    <!-- @customerSaved="updateCustomer" -->
   </v-container>
 </template>
 
 <script>
 import CustomerModal from "@/components/store/CustomerModal";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "../../utils/utils";
+import { filters } from "@/utils/utils";
 
 export default {
   components: {

@@ -292,7 +292,7 @@
 
 <script>
 import { mapGetters } from "vuex";
-import { formInputRules, filters } from "../../utils/utils";
+import { formInputRules } from "@/utils/utils";
 import {
   TiptapVuetify,
   Heading,
@@ -405,7 +405,6 @@ export default {
 
     async saveCustomer() {
       const vm = this;
-      // this.snackbar = true
       if (vm.$refs.form.validate()) {
         vm.saving = true;
         const options = {

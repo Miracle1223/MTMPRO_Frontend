@@ -756,7 +756,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        // vm.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       } finally {
         this.$forceUpdate();
         vm.loading = false;
