@@ -112,10 +112,10 @@
 </template>
 
 <script lang="ts">
-import { openSupportSite } from "@/utils/supportSite";
-import { mapActions, mapGetters } from "vuex";
+import { openSupportSite } from "@/utils/supportSite.js";
+import { mapGetters } from "vuex";
 import Axios from "axios";
-import { isNotNullish, formInputRules } from "../../../utils/utils";
+import { formInputRules } from "@/utils/utils.js";
 export default {
   props: {
     activator: String,
@@ -142,7 +142,7 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
-    sortedArray: function() {
+    sortedArray() {
       function compare(a, b) {
         if (a.name < b.name) return -1;
         if (a.name > b.name) return 1;

@@ -208,7 +208,7 @@ import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
 import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import { mapActions, mapGetters } from "vuex";
-import { filters } from "../../utils/utils";
+import { filters } from "@/utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";

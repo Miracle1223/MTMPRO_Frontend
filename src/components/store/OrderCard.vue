@@ -311,7 +311,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadModal from "@/components/store/DownloadModal";
 import { mapActions, mapGetters } from "vuex";
-import { filters } from "../../utils/utils";
+import { filters } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 
 export default {
@@ -730,11 +730,7 @@ export default {
       this.openEMModal(this.garment, item);
     },
     handleEditMeasurements(item) {
-      // if (item[0].emFor === "this-garment-only") {
-      //   this.addSpecificMeasurements(item);
-      // } else {
       this.editMasterMeasurements(item);
-      // }
     },
     async handleReviewAndLock(payload) {
       const vm = this;
@@ -1057,7 +1053,6 @@ export default {
       }
     },
     async openEMModal(item, emFor) {
-      // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
@@ -1146,7 +1141,6 @@ export default {
               return ele;
             });
           obj["manufacturer"] = item.form.manufacturer;
-          // obj["name"] = item.value ? item.value[0] : data.garmentType.name;
           obj["name"] = data.garmentType.name;
           obj["garmentId"] = item.id;
           obj["emFor"] = emFor;

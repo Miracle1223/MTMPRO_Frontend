@@ -590,6 +590,7 @@ export default {
         }
       }
     },
+
     async handleDone(status) {
       const { loading } = status;
       const vm = this;
@@ -757,7 +758,6 @@ export default {
             const typeOF = typeof element.selected;
             if (
               typeOF !== "number" &&
-              // element.selected &&
               vm.garment.status !== "DRAFT" &&
               (element.type === "DESIGN_OPTION" ||
                 element.type === "BOOKEND_DESIGN_TOP" ||

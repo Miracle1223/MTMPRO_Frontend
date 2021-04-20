@@ -69,7 +69,8 @@
 </template>
 
 <script lang="ts">
-import ManufacturerModal from "./ManufacturerModal.vue";
+import ManufacturerModal from "@/components/global/manufacturers/ManufacturerModal.vue";
+
 export default {
   components: {
     ManufacturerModal

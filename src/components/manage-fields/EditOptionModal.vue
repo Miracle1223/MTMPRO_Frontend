@@ -51,7 +51,6 @@ export default {
     resetForm() {
       this.isOpen = false;
       this.option.value = this.oldValue;
-      //   this.$refs.form.reset();
     },
     saveOption() {
       if (this.option && this.option.value) {

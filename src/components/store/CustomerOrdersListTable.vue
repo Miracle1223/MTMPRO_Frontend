@@ -62,7 +62,7 @@
 </template>
 
 <script>
-import { filters } from "../../utils/utils";
+import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
@@ -97,13 +97,9 @@ export default {
         this.customer.orders &&
         this.customer.orders.length
       ) {
-        // const date1 = '10/10/2021'
-        // const date2 = '12/12/2021'
-        // let count = 0
         this.customer.orders.forEach(item => {
           let obj = {};
           (obj.id = item.id),
-            // obj.created = count === 0 ? date1 : count === 1 ? date2 : filters.filteredDate(item.createdDate),
             (obj.created = filters.filteredDate(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
             (obj.createdBy =
@@ -111,7 +107,6 @@ export default {
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garmentCount);
           items.push(obj);
-          // count = count +1
         });
         return items;
       } else {
