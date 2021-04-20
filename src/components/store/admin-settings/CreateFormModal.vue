@@ -23,7 +23,7 @@
           <div class="text-right mb-6" style="position: relative;">
             <a
               href="#"
-              @click="openSupportSite('https://support.mtmpro.com/?p=26')"
+              @click="openSupportSite('https://support.mtmpro.com/26')"
               >my manufacturer is not listed</a
             >
           </div>
