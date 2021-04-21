@@ -28,7 +28,7 @@
         <v-btn
           plain
           :ripple="false"
-          @click="openSupportSite('https://support.mtmpro.com/?p=73')"
+          @click="openSupportSite('https://support.mtmpro.com/73')"
         >
           <v-icon left size="18">
             mdi-play-circle-outline
