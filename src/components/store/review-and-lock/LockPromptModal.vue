@@ -8,7 +8,7 @@
           plain
           icon
           :ripple="false"
-          @click="openSupportSite('https://support.mtmpro.com/?p=54')"
+          @click="openSupportSite('https://support.mtmpro.com/54')"
         >
           <v-icon size="20">
             mdi-help-circle-outline

@@ -4,8 +4,9 @@
       <v-card-title style="text-align: center;"
         >Generating PDF...
         <v-spacer></v-spacer>
-        <v-btn icon>
-          <v-icon @click="close()">mdi-close</v-icon>
+        <v-btn @click="close()" plain>
+          <v-icon left size="16" class="mr-1">mdi-close</v-icon>
+          Hide
         </v-btn>
       </v-card-title>
       <v-card-text class="pt-0 pb-8">
