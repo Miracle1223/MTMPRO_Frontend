@@ -75,7 +75,7 @@
             <!--sticky header-->
             <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
-              <v-spacer></v-spacer>
+              <!-- <v-spacer></v-spacer>
               <v-menu left offset-y transition="slide-y-transition">
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
@@ -101,7 +101,7 @@
                     <v-list-item-title>Template 3</v-list-item-title>
                   </v-list-item>
                 </v-list>
-              </v-menu>
+              </v-menu> -->
             </v-card-title>
 
             <!--list item-->
