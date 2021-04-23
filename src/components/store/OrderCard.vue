@@ -765,6 +765,8 @@ export default {
       let garmentTypeId = null;
       if (this.MMformData.compositeGarmentType && itemEl.garmentType) {
         garmentTypeId = itemEl.garmentType.id;
+      } else if (itemEl.garmentType) {
+        garmentTypeId = itemEl.garmentType.id;
       }
       const manufactureId = itemEl.manufacturer ? itemEl.manufacturer.id : null;
       const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;

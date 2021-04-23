@@ -580,6 +580,7 @@ export default {
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
         if (resp && resp.data) {
+          resp.data = resp.data.filter(el => el.gtfs.value);
           let uniqueData = resp.data.reduce((acc, curr) => {
             if (curr.parentGarmentType) {
               let te = acc.findIndex(
@@ -595,7 +596,6 @@ export default {
               return acc;
             }
           }, []);
-          uniqueData = uniqueData.filter(el => el.gtfs.value);
           this.cmlt = uniqueData;
         }
       } catch (error) {
