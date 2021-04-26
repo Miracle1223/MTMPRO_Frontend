@@ -60,8 +60,7 @@
 </template>
 
 <script>
-import EditPopupReviewLock from "./EditPopupReviewLock";
-import chunk from "chunk";
+import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
 import { filters } from "@/utils/utils";
 export default {
   data: function() {

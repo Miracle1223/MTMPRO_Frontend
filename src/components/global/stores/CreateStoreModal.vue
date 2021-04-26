@@ -77,7 +77,6 @@ export default {
   data() {
     const defaultForm = Object.freeze({
       name: "",
-      // email: "",
       address: "",
       state: "",
       zip: ""
@@ -111,7 +110,6 @@ export default {
     },
     async createStore() {
       const vm = this;
-      // this.snackbar = true
       if (vm.$refs.form.validate()) {
         vm.crudStore = true;
         const options = {
@@ -141,7 +139,6 @@ export default {
     },
     async saveStore() {
       const vm = this;
-      // this.snackbar = true
       if (vm.$refs.form.validate()) {
         vm.crudStore = true;
         const options = {

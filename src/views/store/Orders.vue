@@ -50,7 +50,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "../../utils/utils";
+import { filters } from "@/utils/utils";
 export default {
   name: "Orders",
   created() {

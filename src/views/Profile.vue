@@ -205,7 +205,6 @@ export default {
   },
   mounted() {
     this.setDefault();
-    // const token = this.$auth.getTokenSilently();
   },
   computed: {
     confirmPwd() {

@@ -307,11 +307,9 @@
 import Vue from "vue";
 import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
-import { getInstance } from "@/auth/index";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
-import createAuth0Client from "@auth0/auth0-spa-js";
 import LogRocket from "logrocket";
 LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
@@ -415,16 +413,9 @@ export default Vue.extend({
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     },
-    // toggle() {
-    //   this.$refs["fullscreen"].toggle();
-    // },
-    // fullscreenChange(fullscreen) {
-    //   this.fullscreen = fullscreen;
-    // },
     toggleFullscreen() {
       if (!document.fullscreenElement) {
         this.fullscreen = fullscreen;
-        // document.documentElement.requestFullscreen();
         if (document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen();
           // @ts-ignore
@@ -441,9 +432,6 @@ export default Vue.extend({
         this.fullscreen === true;
       } else {
         this.fullscreen = !fullscreen;
-        // if (document.exitFullscreen) {
-        //   document.exitFullscreen();
-        // }
         if (document.exitFullscreen) {
           document.exitFullscreen();
           // @ts-ignore

@@ -75,6 +75,33 @@
             <!--sticky header-->
             <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
+              <!-- <v-spacer></v-spacer>
+              <v-menu left offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                    v-bind="attrs"
+                    v-on="on"
+                    small
+                    depressed
+                    class="grey--text text--darken-1"
+                  >
+                    <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
+                    Templates
+                  </v-btn>
+                </template>
+
+                <v-list condensed>
+                  <v-list-item class="pl-4 pr-10">
+                    <v-list-item-title>Template 1</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item class="pl-4 pr-10">
+                    <v-list-item-title>Template 2</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item class="pl-4 pr-10">
+                    <v-list-item-title>Template 3</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu> -->
             </v-card-title>
 
             <!--list item-->
@@ -590,6 +617,7 @@ export default {
         }
       }
     },
+
     async handleDone(status) {
       const { loading } = status;
       const vm = this;
@@ -757,7 +785,6 @@ export default {
             const typeOF = typeof element.selected;
             if (
               typeOF !== "number" &&
-              // element.selected &&
               vm.garment.status !== "DRAFT" &&
               (element.type === "DESIGN_OPTION" ||
                 element.type === "BOOKEND_DESIGN_TOP" ||

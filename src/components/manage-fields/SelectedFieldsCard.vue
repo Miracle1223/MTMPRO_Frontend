@@ -177,7 +177,7 @@
 </template>
 
 <script>
-import FieldModal from "./FieldModal.vue";
+import FieldModal from "@/components/manage-fields/FieldModal.vue";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";

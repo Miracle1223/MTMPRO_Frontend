@@ -86,8 +86,8 @@ import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasur
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { mapActions, mapGetters } from "vuex";
-import { isNotNullish } from "@/utils/utils.js";
 import mixin from "@/utils/mixin";
+
 export default {
   name: "customerMeasurementsListTable",
   mixins: [mixin],
@@ -130,7 +130,6 @@ export default {
         vm.garmentTypes.filter(element => {
           if (element.garmentType) {
             output.push({
-              // id: element.id,
               id: element.garmentType.id,
               name: element.garmentType.name,
               manufacturer: element.manufacturer,
@@ -167,7 +166,6 @@ export default {
         this.tblData.forEach(el => {
           let obj = {};
           obj["form"] = el.parentGarmentType.childFields;
-          // (obj["id"] = el.id),
           (obj["id"] = el.parentGarmentType.id),
             (obj["manufacturer"] = el.manufacturer),
             (obj["name"] = el.parentGarmentType.name),
@@ -201,7 +199,6 @@ export default {
       handleImgUpload: "measurement/handleImgUpload"
     }),
     async openEMModal(item) {
-      // const { mastermeasurement } = this.ongoingCustomer || {};
       const vm = this;
       vm.loadingEMModal = true;
       try {
@@ -249,7 +246,6 @@ export default {
                       });
                     }
                     ele.gtfsId = item.gtfs.id;
-                    // ele.fieldId = item.gtfs.fieldId;
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
                     const checkSelectedExist = isNaN(ele.selected);
@@ -261,11 +257,9 @@ export default {
                       });
                     }
                     ele.gtfsId = item.gtfs.id;
-                    // ele.fieldId = item.gtfs.fieldId;
                   } else {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
-                    // ele.fieldId = item.gtfs.fieldId;
                   }
                 } else {
                   if (ele.inputType === "SINGLE_SELECT") {

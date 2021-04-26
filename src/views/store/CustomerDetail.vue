@@ -349,7 +349,7 @@ import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable"
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { isNotNullish, isNullish, filters } from "../../utils/utils";
+import { isNullish, filters } from "@/utils/utils";
 import Vue from "vue";
 //tour
 import VueTour from "vue-tour";
@@ -549,7 +549,6 @@ export default {
       vm.setCMLT();
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        // vm.getGarmentType();
         return;
       } else {
         const obj = {
@@ -564,7 +563,6 @@ export default {
       vm.customerOrder = {};
       vm.loadingCOLT = true;
       const resp = await vm.$http.get("/orders/customer/" + vm.id);
-      // vm.setCMLT();
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         vm.customerOrder = { orders: resp.data };
@@ -581,8 +579,8 @@ export default {
         const resp = await this.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
-        // const mastermeasurement = this.ongoingCustomer;
         if (resp && resp.data) {
+          resp.data = resp.data.filter(el => el.gtfs.value);
           let uniqueData = resp.data.reduce((acc, curr) => {
             if (curr.parentGarmentType) {
               let te = acc.findIndex(
@@ -598,7 +596,6 @@ export default {
               return acc;
             }
           }, []);
-          uniqueData = uniqueData.filter(el => el.gtfs.value);
           this.cmlt = uniqueData;
         }
       } catch (error) {
