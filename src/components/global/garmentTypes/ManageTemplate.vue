@@ -59,8 +59,9 @@
               data-tour-step="10"
               :block="$vuetify.breakpoint.xs"
             >
-              Save </v-btn
-            ><v-btn
+              Done
+            </v-btn>
+            <!-- <v-btn
               text
               @click="close()"
               color="primary"
@@ -69,8 +70,8 @@
               :block="$vuetify.breakpoint.xs"
             >
               Done
-            </v-btn></v-card-title
-          >
+            </v-btn> -->
+          </v-card-title>
           <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
             <v-tab href="#measurements" data-tour-step="2">
               Measurements
@@ -482,7 +483,7 @@ export default {
           options
         );
         const obj = {
-          message: "Form saved",
+          message: "Form updated",
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -494,6 +495,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.savingData = false;
+      this.dialog = false;
     },
     async dfMeasurement(field) {
       const res = await this.deleteFormField(field.id);
