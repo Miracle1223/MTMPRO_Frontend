@@ -8,8 +8,8 @@
     stateless
     app
   >
-    <v-card height="100%" v-if="field" class="pa-0">
-      <v-card class="pa-3 scrollable" style="height: calc(100vh - 76px )">
+    <v-card flat height="100%" v-if="field" class="pa-0">
+      <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 84px )">
         <v-card-title class="title pb-6">{{
           editing ? "Edit Field" : "Add New Field"
         }}</v-card-title>
@@ -383,8 +383,11 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style lang="scss" scoped>
-.v-navigation-drawer::v-deep {
+nav::v-deep {
   will-change: auto;
+  .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
 }
 // .add-option.v-btn--disabled {
 //   opacity: 1;
