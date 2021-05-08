@@ -12,7 +12,7 @@
         :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
-        <v-toolbar-title class="ml-3"
+        <v-toolbar-title class="ml-3" v-if="!templateMode"
           ><span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -28,9 +28,15 @@
           </span>
           Design Details</v-toolbar-title
         >
+        <v-toolbar-title class="ml-3" v-if="templateMode && templateDetail"
+          >Template: {{ templateDetail.name }}</v-toolbar-title
+        >
         <v-spacer></v-spacer>
         <v-toolbar-items class="mr-5 mobile-hide">
-          <div class="autosave d-flex align-center" v-if="!previewMode">
+          <div
+            class="autosave d-flex align-center"
+            v-if="!previewMode && !templateMode"
+          >
             <span class="mr-2">Autosave</span>
             <v-icon size="24" v-if="linearLoading > 0">
               mdi-cloud-sync
@@ -39,12 +45,12 @@
               mdi-cloud-check
             </v-icon>
           </div>
-          <div class="autosave d-flex align-center" v-else>
+          <div class="autosave d-flex align-center" v-if="previewMode">
             <span class="mr-2">Preview Mode</span>
           </div>
         </v-toolbar-items>
         <v-btn
-          v-if="!previewMode"
+          v-if="!previewMode && !templateMode"
           :large="$vuetify.breakpoint.smAndUp"
           depressed
           color="primary"
@@ -54,11 +60,21 @@
           Done
         </v-btn>
         <v-btn
-          v-else
+          v-if="previewMode"
           :large="$vuetify.breakpoint.smAndUp"
           depressed
           color="primary"
           @click="closeModalPreview"
+        >
+          Done
+        </v-btn>
+        <v-btn
+          v-if="templateMode"
+          :large="$vuetify.breakpoint.smAndUp"
+          depressed
+          color="primary"
+          @click="closeModalTemplate({ loading: true })"
+          :loading="handleDoneLoading"
         >
           Done
         </v-btn>
@@ -75,8 +91,18 @@
             <!--sticky header-->
             <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
-              <!-- <v-spacer></v-spacer>
-              <v-menu left offset-y transition="slide-y-transition">
+              <v-spacer></v-spacer>
+              <v-menu
+                left
+                offset-y
+                transition="slide-y-transition"
+                v-if="
+                  cf.header !== 'garment Info' &&
+                    cf.header !== 'fabric' &&
+                    cf.header !== 'design photos' &&
+                    !templateMode
+                "
+              >
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
                     v-bind="attrs"
@@ -91,17 +117,16 @@
                 </template>
 
                 <v-list condensed>
-                  <v-list-item class="pl-4 pr-10">
-                    <v-list-item-title>Template 1</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item class="pl-4 pr-10">
-                    <v-list-item-title>Template 2</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item class="pl-4 pr-10">
-                    <v-list-item-title>Template 3</v-list-item-title>
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    v-for="index in 3"
+                    :key="index"
+                    @click="selectedTemplate(index)"
+                  >
+                    <v-list-item-title>Template {{ index }}</v-list-item-title>
                   </v-list-item>
                 </v-list>
-              </v-menu> -->
+              </v-menu>
             </v-card-title>
 
             <!--list item-->
@@ -244,6 +269,14 @@ export default {
     previewMode: {
       type: Boolean,
       default: false
+    },
+    templateMode: {
+      type: Boolean,
+      default: false
+    },
+    templateDetail: {
+      type: Object,
+      default: () => {}
     }
   },
   components: {
@@ -323,7 +356,9 @@ export default {
           Object.keys(vm.garment).length &&
           vm.fields.garmentType &&
           vm.fields.garmentType.childFields.length) ||
-        (vm.previewMode && vm.fields && vm.fields.garmentType)
+        ((vm.templateMode || vm.previewMode) &&
+          vm.fields &&
+          vm.fields.garmentType)
       ) {
         let tcounter = 0;
         const filteredBT = vm.fields.garmentType.childFields.filter(
@@ -560,7 +595,7 @@ export default {
     async saveIndividual(val) {
       const vm = this;
       if (!vm.isOpen) return;
-      if (!vm.previewMode) {
+      if (!vm.previewMode && !vm.templateMode) {
         vm.linearLoading++;
         let obj = {};
         obj["fieldId"] = val.id;
@@ -1052,6 +1087,64 @@ export default {
       this.isOpen = false;
       this.isComponent = null;
       this.$emit("closePreviewMode");
+    },
+    selectedTemplate(index) {
+      alert(index);
+    },
+    async closeModalTemplate(status) {
+      const vm = this;
+      const { loading } = status;
+      if (loading) {
+        vm.handleDoneLoading = true;
+      }
+      let data = [];
+      if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
+        vm.fields.garmentType.childFields.forEach(el => {
+          let obj = { value: "", id: "" };
+          if (el.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            if (el.selected) {
+              for (let i of el.selected) {
+                selectedItem.push(el.options[i].value);
+              }
+              obj.value = selectedItem.toString();
+            } else {
+              obj.value = "";
+            }
+          } else if (el.inputType === "SINGLE_SELECT") {
+            if (el.selected) {
+              obj.value = el.options[el.selected].value.toString();
+            } else {
+              obj.value = "";
+            }
+          } else {
+            obj.value = el.selected ? el.selected.toString() : "";
+          }
+          obj.id = el.id;
+          data.push(obj);
+        });
+      }
+      data = data.filter(el => el.value);
+      const payload = {
+        data: data
+      };
+      try {
+        const resp = await vm.$http.put("/template/field", payload);
+        // Form is empty
+        const obj = {
+          message: `${resp.data}`,
+          color: "info"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.close();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.handleDoneLoading = false;
     }
   },
   filters
