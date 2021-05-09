@@ -464,10 +464,11 @@ export default Vue.extend({
 <style lang="scss" scoped>
 //@import "../scss/typography.css";
 .store-name {
-  font-family: "Lusitana";
+  font-family: "Montserrat";
   text-transform: uppercase;
-  letter-spacing: 0.1rem;
-  font-size: 1.08rem;
+  letter-spacing: 0.15rem;
+  font-size: 1.09rem;
+  font-weight: 400;
   text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {
