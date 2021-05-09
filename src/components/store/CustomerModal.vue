@@ -261,9 +261,9 @@
     </v-card>
     <template v-slot:append>
       <v-sheet
-        class="w-100 elevation-5 py-3"
+        class="w-100 py-2"
         style="z-index:1"
-        :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-8'"
+        :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-7'"
       >
         <v-card-actions
           :class="$vuetify.breakpoint.xs ? 'd-flex flex-row-reverse' : ''"

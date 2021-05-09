@@ -9,7 +9,7 @@
     app
   >
     <v-card flat height="100%" v-if="field" class="pa-0">
-      <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 84px )">
+      <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 76px )">
         <v-card-title class="title pb-6">{{
           editing ? "Edit Field" : "Add New Field"
         }}</v-card-title>
@@ -139,10 +139,7 @@
           </transition>
         </v-card-text>
       </v-card>
-      <v-sheet
-        style="position:fixed; bottom:0;"
-        class="w-100 elevation-5 py-3 px-8"
-      >
+      <v-sheet style="position:fixed; bottom:0;" class="w-100 py-2 px-7">
         <v-card-actions>
           <v-btn
             class="px-12"

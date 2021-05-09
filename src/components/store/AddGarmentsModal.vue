@@ -94,7 +94,7 @@
       </template>
     </v-card>
     <template v-slot:append>
-      <v-sheet class="w-100 elevation-5 py-3 px-8">
+      <v-sheet class="w-100 py-2 px-7">
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
