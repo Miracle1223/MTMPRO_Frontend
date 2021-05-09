@@ -1408,29 +1408,31 @@ export default {
 }
 .photo-container {
   height: 100%;
-  width: calc(100% - 250px);
+  width: 100%; //calc(100% - 250px); for hover
   position: absolute;
-  right: 125px;
+  // right: 125px;
 
-  &:hover .photo-icon-bg {
-    opacity: 1;
-    margin-top: 12px;
-  }
+  // &:hover .photo-icon-bg {
+  //   opacity: 1;
+  //   margin-top: 12px;
+  // }
 
   .photo-icon-bg {
     position: relative;
     margin-left: auto;
     margin-right: auto;
-    margin-top: 30px;
-    opacity: 0;
+    margin-top: 12px; //30 for hover
+    opacity: 1; //0 for hover
     height: 70px;
     width: 70px;
     border-radius: 50%;
     transition: all 0.2s;
-    background: rgba(0, 0, 0, 0.15);
+    background: rgba(0, 0, 0, 0.1);
     cursor: pointer;
     transition: all 0.3s ease;
-
+    &:hover {
+      background: rgba(0, 0, 0, 0.18);
+    }
     > i {
       // position:absolute;
       left: 20px;
