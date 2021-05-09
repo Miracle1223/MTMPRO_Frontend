@@ -290,7 +290,7 @@ export default {
         },
         {
           target: '[data-tour-step="6"]',
-          content: `The Edit action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
+          content: `The 'Edit' action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
         },
         {
           params: {
@@ -322,14 +322,7 @@ export default {
           // header: {
           //   title: "Save"
           // },
-          content: `Don't forget to periodically save your work...`
-        },
-        {
-          target: '[data-tour-step="11"]',
-          // header: {
-          //   title: "Done"
-          // },
-          content: `...and click Done when you are finished.`
+          content: `Click 'Done' when you are finished editing your form.`
         }
       ]
     };

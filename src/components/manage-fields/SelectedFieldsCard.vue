@@ -67,8 +67,8 @@
         <v-list-item v-if="fields.length === 0" id="list">
           <v-list-item-content>
             <v-list-item-title
-              >This form is blank. Please add a field from 'Available Fields' to
-              get started.</v-list-item-title
+              >This form is blank. Click 'Add New Field' to add begin building
+              your form.</v-list-item-title
             >
           </v-list-item-content>
         </v-list-item>

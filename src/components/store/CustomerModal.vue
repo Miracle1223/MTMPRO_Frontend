@@ -9,8 +9,8 @@
     right
   >
     <v-card
+      flat
       class="scrollable"
-      style="height: calc(100vh - 76px );"
       :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
     >
       <v-card-title class="headline">
@@ -259,34 +259,36 @@
         </v-form>
       </v-card-text>
     </v-card>
-    <v-sheet
-      style="position:fixed; bottom:0;"
-      class="w-100 elevation-5 py-3"
-      :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-8'"
-    >
-      <v-card-actions
-        :class="$vuetify.breakpoint.xs ? 'd-flex flex-row-reverse' : ''"
+    <template v-slot:append>
+      <v-sheet
+        class="w-100 elevation-5 py-3"
+        style="z-index:1"
+        :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-8'"
       >
-        <v-btn
-          large
-          depressed
-          color="primary"
-          @click="saveCustomer"
-          :loading="saving"
-          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
+        <v-card-actions
+          :class="$vuetify.breakpoint.xs ? 'd-flex flex-row-reverse' : ''"
         >
-          Save
-        </v-btn>
-        <v-btn
-          text
-          large
-          @click="editing ? (isOpen = false) : resetForm()"
-          :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'px-12'"
-        >
-          Cancel
-        </v-btn>
-      </v-card-actions>
-    </v-sheet>
+          <v-btn
+            large
+            depressed
+            color="primary"
+            @click="saveCustomer"
+            :loading="saving"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
+          >
+            Save
+          </v-btn>
+          <v-btn
+            text
+            large
+            @click="editing ? (isOpen = false) : resetForm()"
+            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'px-12'"
+          >
+            Cancel
+          </v-btn>
+        </v-card-actions>
+      </v-sheet>
+    </template>
   </v-navigation-drawer>
 </template>
 
@@ -472,6 +474,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+nav::v-deep .v-navigation-drawer__append {
+  z-index: 1 !important;
+}
 @media only screen and (max-width: 540px) {
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
