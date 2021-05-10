@@ -17,13 +17,8 @@ const isSelectedMS = function(v) {
   }
 };
 const isSelectedSS = function(v) {
-  if (v.options) {
-    const { options, selected } = v;
-    alert(v.options, "BREAK", v.selected);
-    return options[selected].value;
-  } else {
-    return v.selected;
-  }
+  const { options, selected } = v;
+  return options[selected].value;
 };
 const isSelectedMSPDF = function(v) {
   const { options, value } = v;
@@ -123,7 +118,6 @@ const filters = {
           returnVal = isSelectedMS(value);
           break;
         case "SINGLE_SELECT":
-          alert(value.selected);
           returnVal = isSelectedSS(value);
           break;
         case "TEXT":
