@@ -17,8 +17,12 @@ const isSelectedMS = function(v) {
   }
 };
 const isSelectedSS = function(v) {
-  const { options, selected } = v;
-  return options[selected].value;
+  if (v.options) {
+    const { options, selected } = v;
+    return options[selected].value;
+  } else {
+    return v.selected;
+  }
 };
 const isSelectedMSPDF = function(v) {
   const { options, value } = v;
