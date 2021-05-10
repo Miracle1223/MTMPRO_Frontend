@@ -73,36 +73,73 @@
             :key="index"
           >
             <!--sticky header-->
-            <v-card-title class="stickyHeader title pl-7 pt-10">
-              {{ cf.header }}
-              <!-- <v-spacer></v-spacer>
-              <v-menu left offset-y transition="slide-y-transition">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                    v-bind="attrs"
-                    v-on="on"
-                    small
-                    depressed
-                    class="grey--text text--darken-1"
-                  >
-                    <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
-                    Templates
-                  </v-btn>
-                </template>
+            <div class="stickyHeader">
+              <v-card-title class="title pl-7 pt-10">
+                {{ cf.header }}
+                <!-- <v-btn
+                v-bind="attrs"
+                v-on="on"
+                small
+                outlined
+                color="primary"
+                class="ml-4 primary--text"
+              >
+                Section
+                <v-icon right color="primary">mdi-menu-down</v-icon>
+              </v-btn> -->
+                <v-spacer></v-spacer>
+                <v-menu left offset-y transition="slide-y-transition">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      v-bind="attrs"
+                      v-on="on"
+                      text
+                      class="grey--text text--darken-1"
+                    >
+                      Templates
+                      <v-icon right color="grey darken-1">mdi-menu-down</v-icon>
+                    </v-btn>
+                  </template>
 
-                <v-list condensed>
-                  <v-list-item class="pl-4 pr-10">
-                    <v-list-item-title>Template 1</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item class="pl-4 pr-10">
-                    <v-list-item-title>Template 2</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item class="pl-4 pr-10">
-                    <v-list-item-title>Template 3</v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-menu> -->
-            </v-card-title>
+                  <v-list condensed>
+                    <v-list-item class="pl-4 pr-10">
+                      <v-list-item-title>Template 1</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item class="pl-4 pr-10">
+                      <v-list-item-title>Template 2</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item class="pl-4 pr-10">
+                      <v-list-item-title>Template 3</v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </v-card-title>
+              <v-card-text
+                v-dragscroll.x="true"
+                class="mt-n1 mb-n1 pt-0 pb-0 header-scroll"
+                style="overflow: hidden; white-space: nowrap;"
+              >
+                <div style="overflow-x: scroll; padding-bottom:5px">
+                  <v-chip outlined class="ml-0 mr-1">Collars</v-chip>
+                  <v-chip outlined class="ml-0 mr-1" color="primary"
+                    >Cuffs</v-chip
+                  >
+                  <v-chip outlined class="ml-0 mr-1">Trim</v-chip>
+                  <v-chip outlined class="ml-0 mr-1">Front</v-chip>
+                  <v-chip outlined class="ml-0 mr-1">Monogram</v-chip>
+                  <v-chip outlined class="ml-0 mr-1">Bottom</v-chip>
+                  <v-chip outlined class="ml-0 mr-1">Bottom</v-chip>
+                  <v-btn
+                    icon
+                    outlined
+                    depressed
+                    class="elevation-3"
+                    style="position:absolute; right:24px"
+                    ><v-icon>mdi-arrow-right</v-icon></v-btn
+                  >
+                </div>
+              </v-card-text>
+            </div>
 
             <!--list item-->
             <v-list-item
@@ -223,6 +260,7 @@ import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSe
 import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
+import { dragscroll } from "vue-dragscroll";
 
 export default {
   name: "EditDesignModal",
@@ -245,6 +283,9 @@ export default {
       type: Boolean,
       default: false
     }
+  },
+  directives: {
+    dragscroll
   },
   components: {
     EditDesignSelectField,
@@ -430,6 +471,34 @@ export default {
   },
 
   methods: {
+    horizontalScroll() {
+      const slider = this.$refs.headerScroll;
+      let isDown = false;
+      let startX;
+      let scrollLeft;
+
+      slider.addEventListener("mousedown", e => {
+        isDown = true;
+        slider.classList.add("active");
+        startX = e.pageX - slider.offsetLeft;
+        scrollLeft = slider.scrollLeft;
+      });
+      slider.addEventListener("mouseleave", () => {
+        isDown = false;
+        slider.classList.remove("active");
+      });
+      slider.addEventListener("mouseup", () => {
+        isDown = false;
+        slider.classList.remove("active");
+      });
+      slider.addEventListener("mousemove", e => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - slider.offsetLeft;
+        const walk = x - startX;
+        slider.scrollLeft = scrollLeft - walk;
+      });
+    },
     open() {
       this.isOpen = true;
       this.setDefault();
@@ -1058,3 +1127,11 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped>
+.header-scroll {
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+}
+</style>
