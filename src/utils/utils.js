@@ -19,6 +19,7 @@ const isSelectedMS = function(v) {
 const isSelectedSS = function(v) {
   if (v.options) {
     const { options, selected } = v;
+    alert(options, "BREAK", selected);
     return options[selected].value;
   } else {
     return v.selected;
@@ -122,6 +123,7 @@ const filters = {
           returnVal = isSelectedMS(value);
           break;
         case "SINGLE_SELECT":
+          alert(value);
           returnVal = isSelectedSS(value);
           break;
         case "TEXT":
