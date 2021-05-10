@@ -23,6 +23,12 @@
           </v-icon>
           Manufacturers
         </v-tab>
+        <v-tab href="#">
+          <v-icon left size="25">
+            mdi-format-list-bulleted-type
+          </v-icon>
+          Templates
+        </v-tab>
         <v-tabs-items :value="tab">
           <v-tab-item
             value="forms"
