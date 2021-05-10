@@ -74,6 +74,7 @@
               depressed
               class="mr-2 float-right"
               @click="EditTemplate(item)"
+              :loading="btnloader === item.id"
             >
               <v-icon size="20" class="mr-2" color="grey darken-3"
                 >mdi-pencil</v-icon
@@ -154,7 +155,8 @@ export default {
       search: "",
       fields: null,
       templateDetail: {},
-      templateMode: false
+      templateMode: false,
+      btnloader: false
     };
   },
   created() {
@@ -196,6 +198,7 @@ export default {
     },
     async EditTemplate(val) {
       const vm = this;
+      vm.btnloader = val.id;
       vm.templateMode = true;
       vm.fields = {
         compositeGarmentType: null,
@@ -225,13 +228,6 @@ export default {
                   selectedArray.push(i);
                 }
               });
-              if (selectedArray && selectedArray.length === 0) {
-                mapel.options.forEach(el => {
-                  if (el.defaultStatus) {
-                    selectedArray.push(el.displayOrder);
-                  }
-                });
-              }
               mapel["selected"] = selectedArray;
             } else if (mapel.inputType === "SINGLE_SELECT") {
               const selArray = mapel.selected.split();
@@ -242,18 +238,12 @@ export default {
                   selectedArray.push(i);
                 }
               });
-              if (selectedArray && selectedArray.length === 0) {
-                mapel.options.forEach(el => {
-                  if (el.defaultStatus) {
-                    selectedArray.push(el.displayOrder);
-                  }
-                });
-              }
               mapel["selected"] = selectedArray[0];
             }
             return mapel;
           });
         } else {
+          vm.btnloader = false;
           return;
         }
         vm.fields.garmentType.childFields = childFields;
@@ -265,6 +255,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.btnloader = false;
       setTimeout(() => {
         vm.$refs.editDesignTemplate.open();
       }, 0);

@@ -698,7 +698,7 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (element.selected) {
+              if (element.selected || element.selected >= 0) {
                 obj["value"] = element.options[
                   element.selected
                 ].value.toString();
@@ -798,7 +798,8 @@ export default {
             ) {
               obj["value"] =
                 element.options[element.selected] &&
-                element.options[element.selected].value
+                (element.options[element.selected].value ||
+                  element.options[element.selected].value === 0)
                   ? element.options[element.selected].value.toString()
                   : "";
             } else {
@@ -960,7 +961,8 @@ export default {
               ) {
                 obj["value"] =
                   element.options[element.selected] &&
-                  element.options[element.selected].value
+                  (element.options[element.selected].value ||
+                    element.options[element.selected].value === 0)
                     ? element.options[element.selected].value.toString()
                     : "";
               } else {
@@ -1112,7 +1114,7 @@ export default {
               obj.value = "";
             }
           } else if (el.inputType === "SINGLE_SELECT") {
-            if (el.selected) {
+            if (el.selected || el.selected === 0) {
               obj.value = el.options[el.selected].value.toString();
             } else {
               obj.value = "";
