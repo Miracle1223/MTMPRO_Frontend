@@ -105,6 +105,7 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
+                    v-if="templates && templates.length"
                     v-bind="attrs"
                     v-on="on"
                     small
@@ -119,11 +120,12 @@
                 <v-list condensed>
                   <v-list-item
                     class="pl-4 pr-10"
-                    v-for="index in 3"
+                    v-for="(template, index) in templates"
+                    v-show="template.garmentType.name === cf.header"
                     :key="index"
-                    @click="selectedTemplate(index)"
+                    @click="selectedTemplate(template)"
                   >
-                    <v-list-item-title>Template {{ index }}</v-list-item-title>
+                    <v-list-item-title>{{ template.name }}</v-list-item-title>
                   </v-list-item>
                 </v-list>
               </v-menu>
@@ -277,6 +279,10 @@ export default {
     templateDetail: {
       type: Object,
       default: () => {}
+    },
+    templates: {
+      type: Array,
+      default: () => []
     }
   },
   components: {
@@ -299,7 +305,9 @@ export default {
       showComponent: true,
       tcounter: 0,
       linearLoading: 0,
-      istaf: false
+      istaf: false,
+      templateData: [],
+      templateGarmentName: null
     };
   },
   watch: {
@@ -356,7 +364,7 @@ export default {
           Object.keys(vm.garment).length &&
           vm.fields.garmentType &&
           vm.fields.garmentType.childFields.length) ||
-        ((vm.templateMode || vm.previewMode) &&
+        ((vm.templateMode || vm.previewMode || vm.templateData) &&
           vm.fields &&
           vm.fields.garmentType)
       ) {
@@ -379,6 +387,42 @@ export default {
         const filteredCf = vm.fields.garmentType.childFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
+        if (vm.templateData && vm.templateData.length) {
+          filteredCf.map(mapel => {
+            vm.templateData.forEach(tempsel => {
+              if (tempsel.field.id === mapel.id) {
+                if (mapel.inputType === "MULTI_SELECT") {
+                  const gtfselArray = tempsel.value.split(",");
+                  let selectedArray = [];
+                  mapel.options.forEach((optionsel, i) => {
+                    const valFound = gtfselArray.find(
+                      str => str === optionsel.value
+                    );
+                    if (valFound) {
+                      selectedArray.push(i);
+                    }
+                  });
+                  mapel.selected = selectedArray;
+                } else if (mapel.inputType === "SINGLE_SELECT") {
+                  const gtfselArray = tempsel.value.split();
+                  let selectedArray = [];
+                  mapel.options.forEach((optionsel, i) => {
+                    const valFound = gtfselArray.find(
+                      str => str === optionsel.value
+                    );
+                    if (valFound) {
+                      selectedArray.push(i);
+                    }
+                  });
+                  mapel.selected = selectedArray[0];
+                } else {
+                  mapel.selected = tempsel.value;
+                }
+                return mapel;
+              }
+            });
+          });
+        }
         const filteredBB = vm.fields.garmentType.childFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
@@ -406,10 +450,14 @@ export default {
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
-        vm.garment &&
-        Object.keys(vm.garment).length &&
-        vm.fields.compositeGarmentType &&
-        vm.fields.compositeGarmentType.garmentTypeData.length
+        (vm.garment &&
+          Object.keys(vm.garment).length &&
+          vm.fields.compositeGarmentType &&
+          vm.fields.compositeGarmentType.garmentTypeData.length) ||
+        (vm.templateData &&
+          vm.fields &&
+          vm.fields.compositeGarmentType &&
+          vm.fields.compositeGarmentType.garmentTypeData.length)
       ) {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
@@ -434,6 +482,46 @@ export default {
           val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
           filteredCf.push({ header: el.name, form: val });
         });
+        if (vm.templateData && vm.templateData.length) {
+          filteredCf.forEach(el => {
+            if (el.header === vm.templateGarmentName) {
+              el.form.map(mapel => {
+                vm.templateData.forEach(tempsel => {
+                  if (tempsel.field.id === mapel.id) {
+                    if (mapel.inputType === "MULTI_SELECT") {
+                      const gtfselArray = tempsel.value.split(",");
+                      let selectedArray = [];
+                      mapel.options.forEach((optionsel, i) => {
+                        const valFound = gtfselArray.find(
+                          str => str === optionsel.value
+                        );
+                        if (valFound) {
+                          selectedArray.push(i);
+                        }
+                      });
+                      mapel.selected = selectedArray;
+                    } else if (mapel.inputType === "SINGLE_SELECT") {
+                      const gtfselArray = tempsel.value.split();
+                      let selectedArray = [];
+                      mapel.options.forEach((optionsel, i) => {
+                        const valFound = gtfselArray.find(
+                          str => str === optionsel.value
+                        );
+                        if (valFound) {
+                          selectedArray.push(i);
+                        }
+                      });
+                      mapel.selected = selectedArray[0];
+                    } else {
+                      mapel.selected = tempsel.value;
+                    }
+                    return mapel;
+                  }
+                });
+              });
+            }
+          });
+        }
         const filteredBB = garmentTypeData[0].childFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
@@ -468,6 +556,8 @@ export default {
     open() {
       this.isOpen = true;
       this.setDefault();
+      this.templateData = [];
+      this.templateGarmentName = null;
     },
     close() {
       this.isOpen = false;
@@ -829,6 +919,7 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
+              obj["inputType"] = element.inputType;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -880,6 +971,7 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
+              obj["inputType"] = element.inputType;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -930,6 +1022,7 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
+              obj["inputType"] = element.inputType;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -982,7 +1075,11 @@ export default {
           for (let i = 0; i < payload.length; i++) {
             let flag = false;
             for (let j = 0; j < payload.length; j++) {
-              if (payload[i].name === payload[j].name && i !== j) {
+              if (
+                payload[i].name === payload[j].name &&
+                i !== j &&
+                payload[i].inputType === payload[j].inputType
+              ) {
                 flag = true;
                 break;
               }
@@ -1090,8 +1187,19 @@ export default {
       this.isComponent = null;
       this.$emit("closePreviewMode");
     },
-    selectedTemplate(index) {
-      alert(index);
+    async selectedTemplate(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/template/single/${param.id}`);
+        vm.templateData = resp.data;
+        vm.templateGarmentName = param.garmentType.name;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     async closeModalTemplate(status) {
       const vm = this;
@@ -1132,7 +1240,6 @@ export default {
       };
       try {
         const resp = await vm.$http.put("/template/field", payload);
-        // Form is empty
         const obj = {
           message: `${resp.data}`,
           color: "info"
