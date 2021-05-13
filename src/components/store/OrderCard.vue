@@ -265,6 +265,7 @@
           :garment="editGarment"
           :fields="fields"
           :gtfsData="gtfsData"
+          :templates="templates"
           @close="close"
           ref="editDesign"
         />
@@ -355,7 +356,8 @@ export default {
       ReviewLockParam: {
         openModal: true,
         action: ""
-      }
+      },
+      templates: []
     };
   },
   computed: {
@@ -549,6 +551,7 @@ export default {
     },
     async openEditDesignModal(item) {
       const vm = this;
+      vm.fetchTemplates();
       const gtfs = await vm.getGTFS();
       this.gtfsData = gtfs;
       const data = await vm.getFieldsData(item.form.manufacturer);
@@ -1052,6 +1055,24 @@ export default {
           color: "error"
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchTemplates() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
+        vm.templates = resp.data;
+        if (vm.garment.form.garmentType) {
+          vm.templates = vm.templates.filter(
+            el => el.garmentType.name === vm.garment.form.garmentType.name
+          );
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async openEMModal(item, emFor) {

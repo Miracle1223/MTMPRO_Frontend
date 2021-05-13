@@ -244,10 +244,15 @@ export default {
     async checkDelete(param) {
       this.deleteForm = false;
       const data = await this.crudForm(param, "check");
+      let response = null;
       if (data.data === "Success") {
         this.deleteForm = true;
+      } else if (data.data === "Active Forms") {
+        response = data.data;
+      } else if (data.data === "Active Templates") {
+        response = data.data;
       }
-      this.$refs.deleteFormModal.open(param);
+      this.$refs.deleteFormModal.open(param, response);
     },
     async deleteFormPermanently(param) {
       const data = await this.crudForm(param, "delete");
