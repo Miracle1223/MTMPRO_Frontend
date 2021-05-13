@@ -10,19 +10,18 @@
     <v-card>
       <template v-if="itemsforTemplate.length !== 0">
         <v-card-title class="title">Add Template</v-card-title>
-        <v-card-text class="scrollable pt-0">
+        <v-card-text class="scrollable pt-0" style="min-height:363px">
           <v-data-table
             class="action-icon"
             :headers="headers"
             :items="itemsforTemplate"
-            item-key="name+manufacturer.showName"
-            :sort-by="['manufacturer.showName', 'name']"
+            item-key="name+manufacturer.name"
+            :sort-by="['manufacturer.name', 'name']"
             :sort-desc="[false, false]"
             multi-sort
             :loading="false"
             no-data-text="No Data"
-            :items-per-page="-1"
-            hide-default-footer
+            :items-per-page="5"
             @click:row="item => selectItem(item)"
           >
             <template v-slot:[`item.action`]="{ item }">
@@ -90,7 +89,7 @@ export default {
       allowSpaces: [],
       disableBtn: false,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Manufacturer", value: "manufacturer.name" },
         { text: "Garments", value: "garmentName" },
         { text: "Add", value: "action", sortable: false }
       ]
@@ -161,6 +160,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-input::v-deep {
+  position: absolute;
+  margin-top: -15px;
+}
 .v-data-table::v-deep {
   .v-data-table-header__sort-badge {
     display: none;

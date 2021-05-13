@@ -3,16 +3,16 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="500"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card v-if="choosedTemplate && choosedTemplate.garmentType">
       <v-card-title class="title"
-        >Apply {{ choosedTemplate.name }}</v-card-title
+        >Apply {{ choosedTemplate.name }}?</v-card-title
       >
-      <v-card-text class="scrollable pt-0"
-        >Applying this template will overwrite any existing values for this
+      <v-card-text class="scrollable pt-0 notice"
+        >This will overwrite any existing values for the selected
         {{ choosedTemplate.garmentType.name }}.</v-card-text
       >
       <v-card-actions>
