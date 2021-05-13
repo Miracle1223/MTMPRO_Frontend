@@ -232,7 +232,10 @@
         </div>
       </v-row>
     </v-card>
-
+    <add-template-prompt-modal
+      ref="templatepromptmodal"
+      @continueAddTemplateValues="continueAddTemplateValues"
+    />
     <!-- <v-overlay :value="handleDoneLoading">
 			<v-progress-circular indeterminate size="64"></v-progress-circular>
 		</v-overlay> -->
@@ -248,6 +251,7 @@ import EditDesignUploadPhoto from "@/components/store/edit-design/EditDesignUplo
 import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
 import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
+import AddTemplatePromptModal from "@/components/store/AddTemplatePromptModal.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 import { dragscroll } from "vue-dragscroll";
@@ -297,7 +301,8 @@ export default {
     EditDesignUploadPhoto,
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
-    EditDesignSelectDate
+    EditDesignSelectDate,
+    AddTemplatePromptModal
   },
   data() {
     return {
@@ -1219,7 +1224,7 @@ export default {
       this.isComponent = null;
       this.$emit("closePreviewMode");
     },
-    async selectedTemplate(param) {
+    async continueAddTemplateValues(param) {
       const vm = this;
       try {
         const resp = await vm.$http.get(`/template/single/${param.id}`);
@@ -1232,6 +1237,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    selectedTemplate(param) {
+      this.$refs.templatepromptmodal.open(param);
     },
     async closeModalTemplate(status) {
       const vm = this;

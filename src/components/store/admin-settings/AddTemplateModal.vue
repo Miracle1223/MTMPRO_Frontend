@@ -26,14 +26,9 @@
             @click:row="item => selectItem(item)"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-simple-checkbox
-                v-model="item.action"
-                color="primary"
-                @click="selectItem(item)"
-                value
-                hide-details
-                :ripple="false"
-              ></v-simple-checkbox>
+              <v-radio-group v-model="item.action">
+                <v-radio @click="selectItem(item)" :value="true" />
+              </v-radio-group>
             </template>
           </v-data-table>
         </v-card-text>
@@ -127,6 +122,7 @@ export default {
     },
     async continueAddTemplate() {
       const vm = this;
+      vm.disableBtn = true;
       const item = vm.allowSpaces[0];
       const payload = {
         name: "My Template",
