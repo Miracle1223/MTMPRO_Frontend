@@ -254,7 +254,6 @@ import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelec
 import AddTemplatePromptModal from "@/components/store/AddTemplatePromptModal.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
-import { dragscroll } from "vue-dragscroll";
 
 export default {
   name: "EditDesignModal",
@@ -289,9 +288,6 @@ export default {
       type: Array,
       default: () => []
     }
-  },
-  directives: {
-    dragscroll
   },
   components: {
     EditDesignSelectField,
@@ -562,34 +558,6 @@ export default {
   },
 
   methods: {
-    horizontalScroll() {
-      const slider = this.$refs.headerScroll;
-      let isDown = false;
-      let startX;
-      let scrollLeft;
-
-      slider.addEventListener("mousedown", e => {
-        isDown = true;
-        slider.classList.add("active");
-        startX = e.pageX - slider.offsetLeft;
-        scrollLeft = slider.scrollLeft;
-      });
-      slider.addEventListener("mouseleave", () => {
-        isDown = false;
-        slider.classList.remove("active");
-      });
-      slider.addEventListener("mouseup", () => {
-        isDown = false;
-        slider.classList.remove("active");
-      });
-      slider.addEventListener("mousemove", e => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - slider.offsetLeft;
-        const walk = x - startX;
-        slider.scrollLeft = scrollLeft - walk;
-      });
-    },
     open() {
       this.isOpen = true;
       this.setDefault();
