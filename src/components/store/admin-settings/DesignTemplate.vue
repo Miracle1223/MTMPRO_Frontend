@@ -45,7 +45,8 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
-          sort-by="garmentName"
+          :sort-by="['garmentName', 'name']"
+          :sort-desc="[false, false]"
         >
           <template v-slot:[`group.header`]="{ group }">
             <td class="font-weight-bold">{{ group }}</td>

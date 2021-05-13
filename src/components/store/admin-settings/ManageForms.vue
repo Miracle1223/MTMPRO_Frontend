@@ -56,7 +56,7 @@
             <span v-if="item.garmentType"> {{ item.garmentType.name }}</span>
             <span v-else>
               {{ item.compositeGarmentType.name }}
-              <span class="grey--text"
+              <span
                 >(<span
                   v-for="(gar, index) in item.compositeGarmentType
                     .garmentTypeData"
