@@ -25,7 +25,7 @@
           </v-icon>
           Quick Tips
         </v-btn> -->
-        <v-btn
+        <!-- <v-btn
           plain
           :ripple="false"
           @click="openSupportSite('https://support.mtmpro.com/73')"
@@ -34,7 +34,7 @@
             mdi-play-circle-outline
           </v-icon>
           Demo
-        </v-btn>
+        </v-btn> -->
       </v-col>
     </v-row>
     <v-card outlined flat class="mb-6 py-1">

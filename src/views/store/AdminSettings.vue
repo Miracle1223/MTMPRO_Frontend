@@ -25,7 +25,7 @@
         </v-tab>
         <v-tab href="#template">
           <v-icon left size="25">
-            mdi-format-list-bulleted-square
+            mdi-format-list-bulleted-type
           </v-icon>
           Templates
         </v-tab>

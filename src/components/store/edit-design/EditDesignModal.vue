@@ -109,7 +109,7 @@
                     v-bind="attrs"
                     v-on="on"
                     small
-                    depressed
+                    text
                     class="grey--text text--darken-1"
                   >
                     <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
@@ -117,7 +117,7 @@
                   </v-btn>
                 </template>
 
-                <v-list condensed>
+                <v-list>
                   <v-list-item
                     class="pl-4 pr-10"
                     v-for="(template, index) in templates"
@@ -1268,3 +1268,11 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped>
+.header-scroll {
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+}
+</style>

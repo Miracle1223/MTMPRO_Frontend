@@ -26,7 +26,7 @@
               large
               @click="$refs.addTemplateModal.open()"
               id="add-measurements-button"
-              class="btn-xs-100 elevation-3"
+              class="btn-xs-100"
               data-tour-step="7"
             >
               <v-icon size="22" dark class="mr-2">mdi-plus</v-icon>Add Template
@@ -45,7 +45,8 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
-          sort-by="garmentName"
+          :sort-by="['garmentName', 'name']"
+          :sort-desc="[false, false]"
         >
           <template v-slot:[`group.header`]="{ group }">
             <td class="font-weight-bold">{{ group }}</td>

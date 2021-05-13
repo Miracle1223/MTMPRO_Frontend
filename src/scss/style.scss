@@ -171,6 +171,11 @@ width: auto;
 //   }
 
 // TABLES
+//table sort icon
+.theme--light.v-data-table .v-data-table-header th.sortable .v-data-table-header__icon {
+    color: rgba(0, 0, 0, 0.38) !important;
+}
+
 //table link
 .v-data-table a:not(.v-btn) {
 	text-decoration: none;
