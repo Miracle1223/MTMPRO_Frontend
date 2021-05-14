@@ -17,7 +17,7 @@
               :loading="isloadingCO"
               id="add-orders-button"
               @click="createOrder()"
-              class="btn-xs-100 elevation-3"
+              class="btn-xs-100"
               data-tour-step="4"
             >
               <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Add
