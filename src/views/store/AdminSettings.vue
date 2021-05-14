@@ -23,6 +23,12 @@
           </v-icon>
           Manufacturers
         </v-tab>
+        <v-tab href="#template">
+          <v-icon left size="25">
+            mdi-format-list-bulleted-type
+          </v-icon>
+          Templates
+        </v-tab>
         <v-tabs-items :value="tab">
           <v-tab-item
             value="forms"
@@ -40,6 +46,14 @@
           >
             <Manufacturers ref="manufacturer"></Manufacturers>
           </v-tab-item>
+          <v-tab-item
+            value="template"
+            class="mb-10"
+            transition="fade-up"
+            reverse-transition="fade-up"
+          >
+            <DesignTemplate></DesignTemplate>
+          </v-tab-item>
         </v-tabs-items>
       </v-tabs>
     </v-card>
@@ -49,13 +63,15 @@
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
+import DesignTemplate from "@/components/store/admin-settings/DesignTemplate";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
   name: "AdminSettings",
   components: {
     Forms,
-    Manufacturers
+    Manufacturers,
+    DesignTemplate
   },
   data() {
     return {
@@ -65,7 +81,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 800);
+    }, 500);
   },
   computed: {
     tab: {
