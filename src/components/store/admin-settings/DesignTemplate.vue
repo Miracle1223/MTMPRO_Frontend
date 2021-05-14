@@ -114,6 +114,11 @@
         @close="close"
         ref="editDesignTemplate"
       />
+      <remove-prompt-modal
+        :isLoading="loadingRemove"
+        @remove="removeTemplate()"
+        ref="removeModal"
+      />
     </v-card>
     <v-overlay :value="loadingModal">
       <v-progress-circular
@@ -129,6 +134,7 @@
 <script>
 import AddTemplateModal from "@/components/store/admin-settings/AddTemplateModal.vue";
 import EditTemplateName from "@/components/store/admin-settings/EditTemplateName.vue";
+import RemovePromptModal from "@/components/store/RemovePromptModal";
 import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
@@ -139,7 +145,8 @@ export default {
   components: {
     AddTemplateModal,
     EditTemplateName,
-    EditDesignModal
+    EditDesignModal,
+    RemovePromptModal
   },
   data() {
     return {
@@ -156,7 +163,9 @@ export default {
       fields: null,
       templateDetail: {},
       templateMode: false,
-      btnloader: false
+      btnloader: false,
+      deletingTemplate: {},
+      loadingRemove: false
     };
   },
   created() {
@@ -264,10 +273,13 @@ export default {
       this.items = [];
       this.fetchTemplates();
     },
-    async DeleteTemplate(param) {
+    async removeTemplate() {
       const vm = this;
+      vm.loadingRemove = true;
       try {
-        const resp = await vm.$http.delete(`/template/delete/${param.id}`);
+        const resp = await vm.$http.delete(
+          `/template/delete/${vm.deletingTemplate.id}`
+        );
         const obj = {
           message: `${resp.data}`,
           color: "info"
@@ -280,7 +292,14 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      await this.fetchTemplates();
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+      await vm.fetchTemplates();
+    },
+    DeleteTemplate(param) {
+      this.deletingTemplate = {};
+      this.deletingTemplate = param;
+      this.$refs.removeModal.open();
     },
     RenameTemplate(param) {
       this.$refs.editTemplateNameModal.open(param);
