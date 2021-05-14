@@ -16,7 +16,7 @@
               large
               @click="$refs.addOrderMeasurements.open()"
               id="add-measurements-button"
-              class="btn-xs-100 elevation-3"
+              class="btn-xs-100"
               data-tour-step="7"
             >
               <v-icon size="22" dark class="mr-2">mdi-plus</v-icon>Add
