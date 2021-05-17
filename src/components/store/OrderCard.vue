@@ -33,22 +33,51 @@
             ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
         </v-img>
-        <div style="position:absolute; right:12px; margin-top: 15px;">
-          <v-tooltip bottom>
+        <div style="position:absolute; right:16px; margin-top: 14px;">
+          <v-menu
+            :close-on-content-click="false"
+            :close-on-click="true"
+            nudge-width="300"
+            nudge-right="40"
+            left
+            offset-y
+            transition="slide-y-transition"
+          >
             <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                icon
-                plain
-                @click.prevent="viewForm(garment)"
-                class="mr-2"
-              >
-                <v-icon size="22">mdi-text-box-outline</v-icon>
+              <v-btn v-bind="attrs" v-on="on" icon plain class="mr-2">
+                <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
-            View Form
-          </v-tooltip>
+            <v-card>
+              <v-card-text class="pt-7 pb-0">
+                <v-text-field
+                  dense
+                  autocomplete="new-password"
+                  label="Garment Number"
+                ></v-text-field>
+                <v-text-field
+                  dense
+                  autocomplete="new-password"
+                  label="Need By"
+                ></v-text-field>
+                <v-checkbox
+                  class="mt-0"
+                  v-model="switchToggle"
+                  color="primary"
+                  label="Rush"
+                ></v-checkbox>
+              </v-card-text>
+              <v-card-actions class="pt-0 px-6 pb-4">
+                <v-spacer></v-spacer>
+                <v-btn text>
+                  Cancel
+                </v-btn>
+                <v-btn depressed color="primary">
+                  Update
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-menu>
           <!-- <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
@@ -77,7 +106,7 @@
             </template>
               Duplicate Garment
           </v-tooltip>      -->
-          <v-menu left offset-y transition="slide-y-transition">
+          <v-menu right offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon plain v-bind="attrs" v-on="on">
                 <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
@@ -85,9 +114,15 @@
             </template>
 
             <v-list condensed>
-              <!--<v-list-item>
-                <v-list-item-title>view report</v-list-item-title>
-              </v-list-item>-->
+              <v-list-item
+                class="pl-4 pr-10"
+                @click.prevent="viewForm(garment)"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="22">mdi-text-box-outline</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Review Order</v-list-item-title>
+              </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="22">mdi-download</v-icon>
@@ -106,7 +141,7 @@
                     >mdi-lock</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>Finalize Garment</v-list-item-title>
+                <v-list-item-title>Lock Garment</v-list-item-title>
               </v-list-item>
 
               <v-divider class="my-2"></v-divider>
@@ -144,7 +179,7 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-subtitle>
+        <v-card-subtitle class="pb-5">
           <v-fade-transition leave-absolute>
             <span v-if="visible && garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -169,7 +204,7 @@
         <!-- <v-divider class="mt-2"></v-divider> -->
 
         <v-card-text class="px-5">
-          <v-list ripple class="py-3">
+          <v-list ripple class="pt-0 pb-2">
             <v-list-item
               @click="openEditDesignModal(garment)"
               class="rounded-lg px-5"
@@ -183,7 +218,7 @@
                   v-if="garment.garmentStatus === 'locked'"
                   >mdi-lock
                 </v-icon>
-                <v-icon v-else size="20"> mdi-pencil</v-icon>
+                <v-icon v-else size="19"> mdi-pencil</v-icon>
               </v-list-item-icon>
               <v-list-item-content>Design Details</v-list-item-content>
               <v-list-item-action>
@@ -218,7 +253,7 @@
                   v-if="garment.garmentStatus === 'locked'"
                   >mdi-lock
                 </v-icon>
-                <v-icon v-else size="20">mdi-pencil</v-icon>
+                <v-icon v-else size="19">mdi-pencil</v-icon>
               </v-list-item-icon>
               <v-list-item-content>Measurements</v-list-item-content>
               <v-list-item-action>
@@ -1388,7 +1423,7 @@ export default {
 
 <style lang="scss" scoped>
 .v-list-item::v-deep {
-  max-height: 54px;
+  max-height: 52px;
 }
 // .card-hover:hover {
 //   box-shadow: 0 0 0 1px #ccc;
