@@ -42,7 +42,7 @@ Vue.use(Auth0Plugin, {
           return router.push({ name: "global-dashboard" });
         } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
           // next({ name: "store-dashboard" });
-          return router.push({ name: "customers" });
+          return router.push({ name: "store-dashboard" });
         }
       }
     }

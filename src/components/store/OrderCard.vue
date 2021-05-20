@@ -35,6 +35,7 @@
         </v-img>
         <div style="position:absolute; right:16px; margin-top: 14px;">
           <v-menu
+            v-model="garmentInfoMenu"
             :close-on-content-click="false"
             :close-on-click="true"
             nudge-width="300"
@@ -51,28 +52,70 @@
             <v-card>
               <v-card-text class="pt-7 pb-0">
                 <v-text-field
+                  v-model="garmentNumber"
                   dense
                   autocomplete="new-password"
                   label="Garment Number"
                 ></v-text-field>
-                <v-text-field
+                <!-- <v-text-field
+                  v-model="expectedBy"
                   dense
                   autocomplete="new-password"
                   label="Need By"
-                ></v-text-field>
+                ></v-text-field> -->
+                <v-menu
+                  clearable
+                  ref="expectedBymenu"
+                  v-model="expectedBymenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="expectedBy"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="290px"
+                >
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      data-private
+                      v-model="expectedBy"
+                      label="Need By"
+                      prepend-icon="mdi-calendar-star"
+                      readonly
+                      v-on="on"
+                      clearable
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                    ref="picker"
+                    v-model="defaultFormatDate"
+                    color="accent"
+                    no-title
+                    scrollable
+                  >
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="expectedBymenu = false"
+                      >Cancel</v-btn
+                    >
+                    <v-btn
+                      depressed
+                      color="primary"
+                      @click="$refs.expectedBymenu.save(expectedBy)"
+                      >OK</v-btn
+                    >
+                  </v-date-picker>
+                </v-menu>
                 <v-checkbox
+                  v-model="priority"
                   class="mt-0"
-                  v-model="switchToggle"
                   color="primary"
                   label="Rush"
                 ></v-checkbox>
               </v-card-text>
               <v-card-actions class="pt-0 px-6 pb-4">
                 <v-spacer></v-spacer>
-                <v-btn text>
+                <v-btn @click="resetGarmentInfo" text>
                   Cancel
                 </v-btn>
-                <v-btn depressed color="primary">
+                <v-btn @click="updateGarmentInfo" depressed color="primary">
                   Update
                 </v-btn>
               </v-card-actions>
@@ -392,7 +435,13 @@ export default {
         openModal: true,
         action: ""
       },
-      templates: []
+      templates: [],
+      garmentInfoMenu: false,
+      garmentNumber: "",
+      expectedBy: "",
+      expectedBymenu: false,
+      defaultFormatDate: "",
+      priority: false
     };
   },
   computed: {
@@ -486,12 +535,37 @@ export default {
     }
   },
 
+  watch: {
+    defaultFormatDate(value) {
+      this.expectedBy = this.formatDate(value);
+    },
+    expectedBy(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      }
+    }
+  },
+
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
     }),
     openFabricImage() {
       this.$refs.fabricImageModal.open();
+    },
+    resetGarmentInfo() {
+      this.garmentInfoMenu = false;
+      this.garmentNumber = "";
+      this.expectedBy = "";
+      this.priority = false;
+    },
+    updateGarmentInfo() {
+      const payload = {
+        garmentNumber: this.garmentNumber,
+        expectedBy: this.expectedBy,
+        priority: this.priority
+      };
+      // console.log(payload)
     },
     async removeItem() {
       const vm = this;
@@ -1415,6 +1489,11 @@ export default {
     },
     closeDownloadModal() {
       this.$refs.downloadModal.close();
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   },
   filters
