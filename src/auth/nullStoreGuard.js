@@ -20,19 +20,16 @@ export const nullStoreGuard = (to, from, next) => {
   };
   // if not authenticated, redirect to unauthorized
   if (!authService.isAuthenticated) {
-    console.log("not authed");
     return next("/unauthorized");
   }
   // authed && access token retrieved
   else if (authService.accessTokenClaims) {
-    console.log("access claims yeah");
     return fn();
   }
 
   // Watch for the accessTokenClaims to be defined to check role
   authService.$watch("accessTokenClaims", atc => {
     if (atc !== null) {
-      console.log("watched claims");
       return fn();
     }
   });

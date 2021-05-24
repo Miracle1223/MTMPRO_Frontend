@@ -38,12 +38,16 @@ Vue.use(Auth0Plugin, {
       // if authed & not going to support site, determine whether user
       // should be routed to global dash or store customers
       else if ($auth.isAuthenticated) {
-        // if ($auth.isGlobalAdmin) {
-        //   return router.push({ name: "global-dashboard" });
-        // } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
-        //   // next({ name: "store-dashboard" });
-        //   return router.push({ name: "customers" });
-        // }
+        if ($auth.isGlobalAdmin) {
+          if (appState && appState.targetUrl && appState.targetUrl === "/") {
+            return router.push({ name: "global-dashboard" });
+          }
+        } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
+          if (appState && appState.targetUrl && appState.targetUrl === "/") {
+            // next({ name: "store-dashboard" });
+            return router.push({ name: "store-dashboard" });
+          }
+        }
         return router.push(appState.targetUrl);
       }
     }
