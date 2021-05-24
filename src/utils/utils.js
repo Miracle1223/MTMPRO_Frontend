@@ -91,6 +91,11 @@ const filters = {
       cust.lastName
     }`;
   },
+  dobWithoutYr(date) {
+    if (!date) return null;
+    const [month, day] = date.split("/");
+    return `${month}/${day}`;
+  },
   filteredDate(date) {
     if (isNullish(date)) return "--";
     if (date === "") return "";

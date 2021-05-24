@@ -410,7 +410,7 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          message: "Image cannot exeed a maximum filesize of 7 megabytes.",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
