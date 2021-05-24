@@ -375,7 +375,11 @@ export default {
       ) {
         let tcounter = 0;
         const filteredBT = vm.fields.garmentType.childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_TOP"
+          el =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name != "garment number" &&
+            el.name != "expected by" &&
+            el.name != "priority"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
@@ -467,7 +471,11 @@ export default {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         const filteredBT = garmentTypeData[0].childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_TOP"
+          el =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name != "garment number" &&
+            el.name != "expected by" &&
+            el.name != "priority"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
@@ -793,7 +801,10 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (element.selected || element.selected >= 0) {
+              if (
+                element.selected >= 0 &&
+                typeof element.selected === "string"
+              ) {
                 obj["value"] = element.options[
                   element.selected
                 ].value.toString();

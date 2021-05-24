@@ -45,7 +45,14 @@
             transition="slide-y-transition"
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-bind="attrs" v-on="on" icon plain class="mr-2">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                icon
+                plain
+                @click="getGarmentIds"
+                class="mr-2"
+              >
                 <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
@@ -437,6 +444,7 @@ export default {
       },
       templates: [],
       garmentInfoMenu: false,
+      garmentInfoData: {},
       garmentNumber: "",
       expectedBy: "",
       expectedBymenu: false,
@@ -559,13 +567,52 @@ export default {
       this.expectedBy = "";
       this.priority = false;
     },
-    updateGarmentInfo() {
+    async updateGarmentInfo() {
+      const vm = this;
       const payload = {
-        garmentNumber: this.garmentNumber,
-        expectedBy: this.expectedBy,
-        priority: this.priority
+        status: vm.garment.garmentStatus,
+        data: []
       };
-      // console.log(payload)
+      const array = Object.entries(vm.garmentInfoData);
+      array.forEach(keyData => {
+        let obj = { id: "", value: "", garmentId: "" };
+        if (keyData[0] === "priority") {
+          obj.id = keyData[1];
+          if (vm.priority) {
+            obj.value = "Rush";
+          } else {
+            obj.value = "Standard";
+          }
+          obj.garmentId = vm.garment.id;
+        } else if (keyData[0] === "garment_number") {
+          obj.id = keyData[1];
+          obj.value = vm.garmentNumber;
+          obj.garmentId = vm.garment.id;
+        } else {
+          obj.id = keyData[1];
+          obj.value = vm.expectedBy;
+          obj.garmentId = vm.garment.id;
+        }
+        payload.data.push(obj);
+      });
+      try {
+        const resp = await vm.$http.post("garment/designFields/add", payload);
+        this.garment.garmentNumber = vm.garmentNumber;
+        this.garment.priority = vm.priority ? "rush" : "standard";
+        this.garment.expected_by = vm.expectedBy;
+        const obj = {
+          message: "Garment Info Added",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.resetGarmentInfo();
     },
     async removeItem() {
       const vm = this;
@@ -1494,6 +1541,21 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    async getGarmentIds() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/designFields/${vm.storeId}/${vm.garment.id}/${this.garment.form.manufacturer.id}`
+        );
+        vm.garmentInfoData = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
     }
   },
   filters
