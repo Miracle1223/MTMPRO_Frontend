@@ -12,14 +12,16 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon small class="mr-2">mdi-chevron-right</v-icon>
+              <v-icon @click="routeToOrderPage(item)" small class="mr-2"
+                >mdi-chevron-right</v-icon
+              >
             </template>
           </v-data-table>
         </v-card>
       </v-col>
       <v-col>
         <v-card>
-          <div class="d-flex align-baseline">
+          <div class="d-flex align-baseline tableHeadingHeight">
             <v-card-title>Expected Rush Arrivals</v-card-title>
             <v-spacer></v-spacer>
             <v-col cols="4">
@@ -40,7 +42,9 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon small class="mr-2">mdi-chevron-right</v-icon>
+              <v-icon @click="routeToOrderPage(item)" small class="mr-2"
+                >mdi-chevron-right</v-icon
+              >
             </template>
           </v-data-table>
         </v-card>
@@ -49,7 +53,7 @@
     <v-row>
       <v-col>
         <v-card>
-          <div class="d-flex align-baseline">
+          <div class="d-flex align-baseline tableHeadingHeight">
             <v-card-title>Expected Arrivals</v-card-title>
             <v-spacer></v-spacer>
             <v-col>
@@ -70,14 +74,16 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon small class="mr-2">mdi-chevron-right</v-icon>
+              <v-icon @click="routeToOrderPage(item)" small class="mr-2"
+                >mdi-chevron-right</v-icon
+              >
             </template>
           </v-data-table>
         </v-card>
       </v-col>
       <v-col>
         <v-card>
-          <div class="d-flex align-baseline">
+          <div class="d-flex align-baseline tableHeadingHeight">
             <v-card-title>Upcoming Birthdays</v-card-title>
             <v-spacer></v-spacer>
             <v-col>
@@ -98,7 +104,9 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon small class="mr-2">mdi-chevron-right</v-icon>
+              <v-icon @click="routeToCustomerPage(item)" small class="mr-2"
+                >mdi-chevron-right</v-icon
+              >
             </template>
           </v-data-table>
         </v-card>
@@ -117,16 +125,11 @@ export default {
       const respStore = await this.$http.get(
         `/garment/storeGarments/${this.storeId}`
       );
-      const respCust = await this.$http.get(
-        `/customers?storeId=${this.storeId}`
-      );
       const respOrders = await this.$http.get(
-        "/orders/store/" + parseInt(this.storeId)
+        "/orders/store/" + parseInt(this.storeId) + "?limit=14"
       );
       this.orders = respOrders.data;
-      this.customers = respCust.data;
       this.expectedData = respStore.data;
-      // console.log(this.expectedData)
       this.setLoading(false);
     } catch (error) {
       const obj = {
@@ -139,7 +142,6 @@ export default {
   data() {
     return {
       expectedData: null,
-      customers: null,
       orders: null,
       defaultdays: [
         { text: "Next 30 days", value: "next" },
@@ -153,21 +155,19 @@ export default {
         { text: "", value: "action", align: "right" }
       ],
       headersrushArrivals: [
-        { text: "Need By", value: "" },
-        { text: "Customer", value: "" },
-        { text: "Garments", value: "" },
-        { text: "Garment#", value: "" },
+        { text: "Need By", value: "expected_by" },
+        { text: "Customer", value: "Customer" },
+        { text: "Garments", value: "garmentTypeName" },
+        { text: "Garment#", value: "garmentNumber" },
         { text: "", value: "action", align: "right" }
       ],
-      rushArrivals: [],
       headersexpectedArrivals: [
-        { text: "Need By", value: "" },
-        { text: "Customer", value: "" },
-        { text: "Garments", value: "" },
-        { text: "Garment#", value: "" },
+        { text: "Need By", value: "expected_by" },
+        { text: "Customer", value: "Customer" },
+        { text: "Garments", value: "garmentTypeName" },
+        { text: "Garment#", value: "garmentNumber" },
         { text: "", value: "action", align: "right" }
       ],
-      expectedArrivals: [],
       headersbirthdaysCust: [
         { text: "Birthday", value: "dob" },
         { text: "Customer", value: "customer" },
@@ -179,46 +179,83 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     recentOrders() {
       let items = [];
       if (this.orders && this.orders.length) {
         this.orders.forEach(item => {
           let obj = {};
-          (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate));
+          obj.orderId = item.id;
+          obj.created = filters.filteredDate(item.createdDate);
           obj.normalcreated = filters.normalDate(obj.created);
           obj.garments = item.garments ? item.garments.length : 0;
           obj.user = filters.name(item.customer);
+          obj.customerId = item.customer.id;
           obj.createdBy =
             item.storeUserFirstName + " " + item.storeUserLastName;
           items.push(obj);
         });
-        return items;
-      } else {
-        return items;
       }
+      return items;
+    },
+    rushArrivals() {
+      let items = [];
+      if (this.rushArrivalsDays === "next") {
+        items = this.expectedData ? this.expectedData.rushArrivalsNext : [];
+      } else {
+        items = this.expectedData ? this.expectedData.rushArrivalsLast : [];
+      }
+      return items;
+    },
+    expectedArrivals() {
+      let items = [];
+      if (this.expectedArrivalsDays === "next") {
+        items = this.expectedData ? this.expectedData.expectedArrivalsNext : [];
+      } else {
+        items = this.expectedData ? this.expectedData.expectedArrivalsLast : [];
+      }
+      return items;
     },
     birthdaysCust() {
       let items = [];
-      if (this.customers && this.customers.length) {
-        this.customers.forEach(item => {
-          let obj = {};
-          (obj.id = item.id),
-            (obj.dob = item.dob ? filters.dobWithoutYr(item.dob) : "N/A");
-          obj.customer = filters.name(item);
-          items.push(obj);
-        });
-        return items;
+      if (this.birthdaysCustDays === "next") {
+        items = this.expectedData ? this.expectedData.customer30 : [];
       } else {
-        return items;
+        items = this.expectedData ? this.expectedData.customerBefore30 : [];
       }
+      let updatedArray = [];
+      items.forEach(el => {
+        let obj = {};
+        obj.id = el.id;
+        obj.dob = filters.dobWithoutYr(el.dob);
+        obj.customer = filters.name(el);
+        updatedArray.push(obj);
+      });
+      return updatedArray;
     }
   },
   methods: {
-    ...mapActions(["setLoading"])
+    ...mapActions({
+      setLoading: "setLoading",
+      fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
+    }),
+    async routeToOrderPage(param) {
+      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
+        this.$router.push(`/orders/${param.orderId}`);
+      } else {
+        await this.fetchCustomer({ customerId: param.customerId });
+        this.$router.push(`/orders/${param.orderId}`);
+      }
+    },
+    routeToCustomerPage(cust) {
+      this.$router.push("/customers/" + cust.id + "?tab=details");
+    }
   }
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.tableHeadingHeight {
+  max-height: 64px;
+}
+</style>
