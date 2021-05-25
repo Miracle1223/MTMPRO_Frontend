@@ -2,11 +2,6 @@ import store from "../store/index";
 import { getInstance } from "./index";
 export const nullStoreGuard = (to, from, next) => {
   const authService = getInstance();
-  console.log(
-    { authService },
-    authService.isStoreAdmin,
-    authService.isStoreUser
-  );
   const fn = () => {
     if (
       store.getters.storeId !== null ||
