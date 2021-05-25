@@ -375,7 +375,11 @@ export default {
       ) {
         let tcounter = 0;
         const filteredBT = vm.fields.garmentType.childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_TOP"
+          el =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name != "garment number" &&
+            el.name != "expected by" &&
+            el.name != "priority"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
@@ -467,7 +471,11 @@ export default {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         const filteredBT = garmentTypeData[0].childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_TOP"
+          el =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name != "garment number" &&
+            el.name != "expected by" &&
+            el.name != "priority"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
@@ -793,7 +801,10 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (element.selected || element.selected >= 0) {
+              if (
+                element.selected >= 0 &&
+                typeof element.selected === "string"
+              ) {
                 obj["value"] = element.options[
                   element.selected
                 ].value.toString();
@@ -924,7 +935,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -976,7 +989,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -1027,7 +1042,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -1083,7 +1100,9 @@ export default {
               if (
                 payload[i].name === payload[j].name &&
                 i !== j &&
-                payload[i].inputType === payload[j].inputType
+                (payload[i].type !== "DESIGN_OPTION" ||
+                  (payload[i].type === "DESIGN_OPTION" &&
+                    payload[i].garment === payload[j].garment))
               ) {
                 flag = true;
                 break;
