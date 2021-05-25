@@ -935,7 +935,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -987,7 +989,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -1038,7 +1042,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -1094,7 +1100,9 @@ export default {
               if (
                 payload[i].name === payload[j].name &&
                 i !== j &&
-                payload[i].inputType === payload[j].inputType
+                (payload[i].type !== "DESIGN_OPTION" ||
+                  (payload[i].type === "DESIGN_OPTION" &&
+                    payload[i].garment === payload[j].garment))
               ) {
                 flag = true;
                 break;
