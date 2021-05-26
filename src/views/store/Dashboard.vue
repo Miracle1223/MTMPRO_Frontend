@@ -1,9 +1,9 @@
 <template>
   <v-container>
     <v-row>
-      <v-col>
-        <v-card>
-          <v-card-title>Recent Orders</v-card-title>
+      <v-col class="mb-4">
+        <v-card outlined>
+          <v-card-title class="headline title mb-4">Recent Orders</v-card-title>
           <v-data-table
             :headers="headersrecentOrders"
             :items="recentOrders"
@@ -19,10 +19,12 @@
           </v-data-table>
         </v-card>
       </v-col>
-      <v-col>
-        <v-card>
-          <div class="d-flex align-baseline tableHeadingHeight">
-            <v-card-title>Expected Rush Arrivals</v-card-title>
+      <v-col class="mb-4">
+        <v-card outlined>
+          <div class="d-flex tableHeadingHeight mb-4">
+            <v-card-title class="headline title"
+              >Expected Rush Arrivals</v-card-title
+            >
             <v-spacer></v-spacer>
             <v-col cols="4">
               <v-select
@@ -30,7 +32,7 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                solo
+                class="mt-n2 pr-4"
               ></v-select>
             </v-col>
           </div>
@@ -52,9 +54,9 @@
     </v-row>
     <v-row>
       <v-col>
-        <v-card>
-          <div class="d-flex align-baseline tableHeadingHeight">
-            <v-card-title>Expected Arrivals</v-card-title>
+        <v-card outlined class="mb-4">
+          <div class="d-flex tableHeadingHeight mb-4">
+            <v-card-title class="header title">Expected Arrivals</v-card-title>
             <v-spacer></v-spacer>
             <v-col>
               <v-select
@@ -62,7 +64,7 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                solo
+                class="mt-n2 pr-4"
               ></v-select>
             </v-col>
           </div>
@@ -82,9 +84,11 @@
         </v-card>
       </v-col>
       <v-col>
-        <v-card>
-          <div class="d-flex align-baseline tableHeadingHeight">
-            <v-card-title>Upcoming Birthdays</v-card-title>
+        <v-card outlined>
+          <div class="d-flex tableHeadingHeight mb-4">
+            <v-card-title class="headline title"
+              >Upcoming Birthdays</v-card-title
+            >
             <v-spacer></v-spacer>
             <v-col>
               <v-select
@@ -92,7 +96,7 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                solo
+                class="mt-n2 mr-4"
               ></v-select>
             </v-col>
           </div>
@@ -255,6 +259,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-data-table::v-deep .v-data-table__wrapper {
+  min-height: 288px;
+}
 .tableHeadingHeight {
   max-height: 64px;
 }

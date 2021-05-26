@@ -25,9 +25,10 @@
               <v-icon size="30" dark>mdi-camera</v-icon>
             </div>
           </div>
-
-          <span v-if="garment.priority === 'rush'" class="rush-tag"
-            >RUSH {{ garment.expected_by }}</span
+          <v-slide-x-transition>
+            <span v-if="garment.priority === 'rush'" class="rush-tag"
+              >RUSH {{ garment.expected_by }}</span
+            ></v-slide-x-transition
           >
           <span class="handle"
             ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
@@ -37,9 +38,9 @@
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
-            :close-on-click="true"
-            nudge-width="300"
-            nudge-right="40"
+            :close-on-click="false"
+            nudge-width="270"
+            nudge-right="50"
             left
             offset-y
             transition="slide-y-transition"
@@ -62,8 +63,24 @@
                   v-model="garmentNumber"
                   dense
                   autocomplete="new-password"
-                  label="Garment Number"
+                  label="Order #"
                 ></v-text-field>
+                <v-text-field
+                  class="mt-2"
+                  dense
+                  autocomplete="new-password"
+                  label="Previous Order #"
+                ></v-text-field>
+                <!-- <v-checkbox
+                  class="mt-0"
+                  color="primary"
+                  label="Use previous measurements"
+                ></v-checkbox>
+                <v-checkbox
+                  class="mt-n2 pt-0"
+                  color="primary"
+                  label="Use previous design details"
+                ></v-checkbox> -->
                 <!-- <v-text-field
                   v-model="expectedBy"
                   dense
@@ -85,10 +102,11 @@
                       data-private
                       v-model="expectedBy"
                       label="Need By"
-                      prepend-icon="mdi-calendar-star"
+                      prepend-icon="mdi-calendar-clock"
                       readonly
                       v-on="on"
                       clearable
+                      class="pt-0"
                     ></v-text-field>
                   </template>
                   <v-date-picker
@@ -113,16 +131,21 @@
                 <v-checkbox
                   v-model="priority"
                   class="mt-0"
-                  color="primary"
+                  color="error"
                   label="Rush"
                 ></v-checkbox>
               </v-card-text>
               <v-card-actions class="pt-0 px-6 pb-4">
                 <v-spacer></v-spacer>
-                <v-btn @click="resetGarmentInfo" text>
+                <v-btn @click="resetGarmentInfo" text class="px-4">
                   Cancel
                 </v-btn>
-                <v-btn @click="updateGarmentInfo" depressed color="primary">
+                <v-btn
+                  @click="updateGarmentInfo"
+                  depressed
+                  color="primary"
+                  class="px-4"
+                >
                   Update
                 </v-btn>
               </v-card-actions>
@@ -142,20 +165,7 @@
             </template>
             Bookmark
           </v-tooltip>
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                icon
-                plain
-                class="mr-2"
-                  >
-                    <v-icon size="20">mdi-content-copy</v-icon>
-              </v-btn>
-            </template>
-              Duplicate Garment
-          </v-tooltip>      -->
+          -->
           <v-menu right offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon plain v-bind="attrs" v-on="on">
@@ -163,7 +173,7 @@
               >
             </template>
 
-            <v-list condensed>
+            <v-list>
               <v-list-item
                 class="pl-4 pr-10"
                 @click.prevent="viewForm(garment)"
@@ -179,6 +189,12 @@
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
+              <!-- <v-list-item class="pl-4 pr-10">
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="21">mdi-content-duplicate</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Duplicate</v-list-item-title>
+              </v-list-item> -->
               <v-list-item
                 @click="$refs.lockPromptModal.open()"
                 :disabled="garment.garmentStatus === 'locked'"
@@ -191,7 +207,7 @@
                     >mdi-lock</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>Lock Garment</v-list-item-title>
+                <v-list-item-title>Lock</v-list-item-title>
               </v-list-item>
 
               <v-divider class="my-2"></v-divider>
@@ -567,6 +583,9 @@ export default {
       this.expectedBy = "";
       this.priority = false;
     },
+    closeGarmentInfo() {
+      this.garmentInfoMenu = false;
+    },
     async updateGarmentInfo() {
       const vm = this;
       const payload = {
@@ -601,7 +620,7 @@ export default {
         this.garment.priority = vm.priority ? "rush" : "standard";
         this.garment.expected_by = vm.expectedBy;
         const obj = {
-          message: "Garment Info Added",
+          message: "Garment updated",
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -612,7 +631,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.resetGarmentInfo();
+      vm.closeGarmentInfo();
     },
     async removeItem() {
       const vm = this;
