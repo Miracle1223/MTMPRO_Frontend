@@ -204,7 +204,7 @@
           >
             <!-- open-on-hover -->
             <template v-slot:activator="{ on, attrs }">
-              <v-avatar size="48" v-bind="attrs" v-on="on"
+              <v-avatar size="45" v-bind="attrs" v-on="on"
                 ><img :src="$auth.user.picture"
               /></v-avatar>
             </template>

@@ -25,9 +25,10 @@
               <v-icon size="30" dark>mdi-camera</v-icon>
             </div>
           </div>
-
-          <span v-if="garment.priority === 'rush'" class="rush-tag"
-            >RUSH {{ garment.expected_by }}</span
+          <v-slide-x-transition>
+            <span v-if="garment.priority === 'rush'" class="rush-tag"
+              >RUSH {{ garment.expected_by }}</span
+            ></v-slide-x-transition
           >
           <span class="handle"
             ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
@@ -164,20 +165,7 @@
             </template>
             Bookmark
           </v-tooltip>
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                icon
-                plain
-                class="mr-2"
-                  >
-                    <v-icon size="20">mdi-content-copy</v-icon>
-              </v-btn>
-            </template>
-              Duplicate Garment
-          </v-tooltip>      -->
+          -->
           <v-menu right offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon plain v-bind="attrs" v-on="on">
@@ -201,12 +189,12 @@
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
-              <v-list-item class="pl-4 pr-10">
+              <!-- <v-list-item class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="21">mdi-content-duplicate</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
-              </v-list-item>
+              </v-list-item> -->
               <v-list-item
                 @click="$refs.lockPromptModal.open()"
                 :disabled="garment.garmentStatus === 'locked'"
@@ -595,6 +583,9 @@ export default {
       this.expectedBy = "";
       this.priority = false;
     },
+    closeGarmentInfo() {
+      this.garmentInfoMenu = false;
+    },
     async updateGarmentInfo() {
       const vm = this;
       const payload = {
@@ -629,7 +620,7 @@ export default {
         this.garment.priority = vm.priority ? "rush" : "standard";
         this.garment.expected_by = vm.expectedBy;
         const obj = {
-          message: "Garment Info Added",
+          message: "Garment updated",
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -640,7 +631,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.resetGarmentInfo();
+      vm.closeGarmentInfo();
     },
     async removeItem() {
       const vm = this;
