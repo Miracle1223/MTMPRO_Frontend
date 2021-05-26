@@ -11,6 +11,12 @@
             no-data-text="No data"
             :mobile-breakpoint="200"
           >
+            <template v-slot:[`item.createdBy`]="{ item }">
+              <v-avatar size="32px">
+                <img alt="Avatar" :src="item.createdBy" />
+              </v-avatar>
+            </template>
+
             <template v-slot:[`item.action`]="{ item }">
               <v-icon @click="routeToOrderPage(item)" small class="mr-2"
                 >mdi-chevron-right</v-icon
@@ -42,6 +48,7 @@
             :items-per-page="5"
             no-data-text="No data"
             :mobile-breakpoint="200"
+            :item-class="itemRowHighlight"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-icon @click="routeToOrderPage(item)" small class="mr-2"
@@ -195,8 +202,7 @@ export default {
           obj.garments = item.garments ? item.garments.length : 0;
           obj.user = filters.name(item.customer);
           obj.customerId = item.customer.id;
-          obj.createdBy =
-            item.storeUserFirstName + " " + item.storeUserLastName;
+          obj.createdBy = item.storeUserPicture;
           items.push(obj);
         });
       }
@@ -253,6 +259,15 @@ export default {
     },
     routeToCustomerPage(cust) {
       this.$router.push("/customers/" + cust.id + "?tab=details");
+    },
+    itemRowHighlight(item) {
+      const date = filters.normalDate(item.expected_by);
+      const comparingDate = new Date(date);
+      const lastfourteendays = new Date(Date.now() + 12096e5);
+      return comparingDate < lastfourteendays &&
+        this.rushArrivalsDays === "next"
+        ? "highlightRow"
+        : null;
     }
   }
 };
@@ -264,5 +279,10 @@ export default {
 }
 .tableHeadingHeight {
   max-height: 64px;
+}
+</style>
+<style lang="css">
+.highlightRow {
+  color: red;
 }
 </style>

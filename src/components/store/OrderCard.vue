@@ -66,6 +66,7 @@
                   label="Order #"
                 ></v-text-field>
                 <v-text-field
+                  v-model="previousOrder"
                   class="mt-2"
                   dense
                   autocomplete="new-password"
@@ -462,6 +463,7 @@ export default {
       garmentInfoMenu: false,
       garmentInfoData: {},
       garmentNumber: "",
+      previousOrder: "",
       expectedBy: "",
       expectedBymenu: false,
       defaultFormatDate: "",
@@ -580,6 +582,7 @@ export default {
     resetGarmentInfo() {
       this.garmentInfoMenu = false;
       this.garmentNumber = "";
+      this.previousOrder = "";
       this.expectedBy = "";
       this.priority = false;
     },
@@ -1563,17 +1566,26 @@ export default {
     },
     async getGarmentIds() {
       const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/designFields/${vm.storeId}/${vm.garment.id}/${this.garment.form.manufacturer.id}`
-        );
-        vm.garmentInfoData = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
+      vm.garmentNumber = vm.garment.garmentNumber;
+      vm.previousOrder = "";
+      vm.expectedBy = vm.garment.expected_by;
+      vm.priority = vm.garment.priority === "rush" ? true : false;
+      const manufacturerId = vm.garment.form
+        ? vm.garment.form.manufacturer.id
+        : vm.garment.manufacturerId;
+      if (manufacturerId) {
+        try {
+          const resp = await vm.$http.get(
+            `/garment/designFields/${vm.storeId}/${vm.garment.id}/${manufacturerId}`
+          );
+          vm.garmentInfoData = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
       }
     }
   },
