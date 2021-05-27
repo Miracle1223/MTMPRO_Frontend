@@ -1,11 +1,18 @@
 <template>
-  <v-container>
+  <v-container class="mt-n4">
     <v-row>
-      <v-col class="mb-4">
+      <v-col class="mb-3">
         <v-card outlined>
-          <v-card-title class="headline title mb-4">Recent Orders</v-card-title>
+          <v-card-title class="headline title mb-4">
+            <v-icon size="30" class="dash-header-icons"
+              >mdi-folder-open
+            </v-icon>
+            Recent Orders
+          </v-card-title>
           <v-data-table
             :headers="headersrecentOrders"
+            sort-by="created"
+            sort-desc="false"
             :items="recentOrders"
             :items-per-page="5"
             no-data-text="No data"
@@ -18,21 +25,24 @@
             </template>
 
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon @click="routeToOrderPage(item)" small class="mr-2"
-                >mdi-chevron-right</v-icon
-              >
+              <v-btn @click="routeToOrderPage(item)" icon>
+                <v-icon size="22">mdi-chevron-right</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
         </v-card>
       </v-col>
-      <v-col class="mb-4">
+      <v-col class="mb-3">
         <v-card outlined>
           <div class="d-flex tableHeadingHeight mb-4">
-            <v-card-title class="headline title"
-              >Expected Rush Arrivals</v-card-title
+            <v-card-title class="headline title">
+              <v-icon size="30" class="dash-header-icons"
+                >mdi-calendar-alert
+              </v-icon>
+              Upcoming Rush Orders</v-card-title
             >
             <v-spacer></v-spacer>
-            <v-col cols="4">
+            <v-col class="col-md-4">
               <v-select
                 v-model="rushArrivalsDays"
                 item-text="text"
@@ -45,15 +55,17 @@
           <v-data-table
             :headers="headersrushArrivals"
             :items="rushArrivals"
+            sort-by="expected_by"
+            sort-asc="true"
             :items-per-page="5"
             no-data-text="No data"
             :mobile-breakpoint="200"
             :item-class="itemRowHighlight"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon @click="routeToOrderPage(item)" small class="mr-2"
-                >mdi-chevron-right</v-icon
-              >
+              <v-btn @click="routeToOrderPage(item)" icon>
+                <v-icon size="22">mdi-chevron-right</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
         </v-card>
@@ -61,11 +73,15 @@
     </v-row>
     <v-row>
       <v-col>
-        <v-card outlined class="mb-4">
+        <v-card outlined class="mb-3">
           <div class="d-flex tableHeadingHeight mb-4">
-            <v-card-title class="header title">Expected Arrivals</v-card-title>
+            <v-card-title class="header title">
+              <v-icon size="32" class="dash-header-icons"
+                >mdi-calendar-clock </v-icon
+              >Expected Arrivals</v-card-title
+            >
             <v-spacer></v-spacer>
-            <v-col>
+            <v-col class="col-md-4">
               <v-select
                 v-model="expectedArrivalsDays"
                 item-text="text"
@@ -83,21 +99,23 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon @click="routeToOrderPage(item)" small class="mr-2"
-                >mdi-chevron-right</v-icon
-              >
+              <v-btn @click="routeToOrderPage(item)" icon>
+                <v-icon size="22">mdi-chevron-right</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
         </v-card>
       </v-col>
-      <v-col>
+      <v-col class="mb-3">
         <v-card outlined>
           <div class="d-flex tableHeadingHeight mb-4">
-            <v-card-title class="headline title"
+            <v-card-title class="headline title">
+              <v-icon size="30" class="dash-header-icons"
+                >mdi-glass-cocktail </v-icon
               >Upcoming Birthdays</v-card-title
             >
             <v-spacer></v-spacer>
-            <v-col>
+            <v-col class="col-md-4">
               <v-select
                 v-model="birthdaysCustDays"
                 item-text="text"
@@ -115,11 +133,24 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
-              <v-icon @click="routeToCustomerPage(item)" small class="mr-2"
-                >mdi-chevron-right</v-icon
-              >
+              <v-btn icon @click="routeToCustomerPage(item)">
+                <v-icon size="22">mdi-chevron-right</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
+        </v-card>
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col class="col-md-6">
+        <v-card outlined class="mb-3">
+          <v-card-title class="header title mb-5">
+            <v-icon size="32" class="dash-header-icons">mdi-school </v-icon
+            >Tutorials</v-card-title
+          >
+          <v-card-text>
+            Hi!
+          </v-card-text>
         </v-card>
       </v-col>
     </v-row>
@@ -163,20 +194,20 @@ export default {
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Sales Rep", value: "createdBy" },
-        { text: "", value: "action", align: "right" }
+        { text: "", value: "action", align: "right", sortable: false }
       ],
       headersrushArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Customer", value: "Customer" },
-        { text: "Garments", value: "garmentTypeName" },
-        { text: "Garment#", value: "garmentNumber" },
+        { text: "Garment", value: "garmentTypeName" },
+        { text: "Order #", value: "garmentNumber" },
         { text: "", value: "action", align: "right" }
       ],
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Customer", value: "Customer" },
-        { text: "Garments", value: "garmentTypeName" },
-        { text: "Garment#", value: "garmentNumber" },
+        { text: "Garment", value: "garmentTypeName" },
+        { text: "Order #", value: "garmentNumber" },
         { text: "", value: "action", align: "right" }
       ],
       headersbirthdaysCust: [
@@ -263,9 +294,8 @@ export default {
     itemRowHighlight(item) {
       const date = filters.normalDate(item.expected_by);
       const comparingDate = new Date(date);
-      const lastfourteendays = new Date(Date.now() + 12096e5);
-      return comparingDate < lastfourteendays &&
-        this.rushArrivalsDays === "next"
+      const lasttendays = new Date(Date.now() + 864e6); //14days 12096e5
+      return comparingDate < lasttendays && this.rushArrivalsDays === "next"
         ? "highlightRow"
         : null;
     }
@@ -282,7 +312,16 @@ export default {
 }
 </style>
 <style lang="css">
+.dash-header-icons {
+  color: #d1d1d1 !important;
+  margin-right: 15px;
+  /* display: none !important; */
+}
 .highlightRow {
-  color: red;
+  color: var(--v-error-base);
+  background: #fff6f6;
+}
+.highlightRow:hover {
+  background: #fcefef !important;
 }
 </style>
