@@ -12,7 +12,7 @@
           <v-data-table
             :headers="headersrecentOrders"
             sort-by="created"
-            sort-desc="false"
+            :sort-desc="false"
             :items="recentOrders"
             :items-per-page="5"
             no-data-text="No data"
@@ -56,7 +56,7 @@
             :headers="headersrushArrivals"
             :items="rushArrivals"
             sort-by="expected_by"
-            sort-asc="true"
+            :sort-asc="true"
             :items-per-page="5"
             no-data-text="No data"
             :mobile-breakpoint="200"
