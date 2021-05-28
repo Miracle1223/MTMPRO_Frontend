@@ -787,7 +787,10 @@ export default {
           });
         }
         // composite garment
-        if (data.compositeGarmentType) {
+        if (
+          data.compositeGarmentType &&
+          data.compositeGarmentType.garmentTypeData.length
+        ) {
           for (const iterator of data.compositeGarmentType.garmentTypeData) {
             iterator.childFields.map(mapel => {
               gtfs.forEach(gtfsel => {
@@ -871,7 +874,10 @@ export default {
           });
         }
         // composite garment
-        if (data.compositeGarmentType) {
+        if (
+          data.compositeGarmentType &&
+          data.compositeGarmentType.garmentTypeData.length
+        ) {
           for (const iterator of data.compositeGarmentType.garmentTypeData) {
             iterator.childFields.map(mapel => {
               if (mapel.inputType === "MULTI_SELECT") {

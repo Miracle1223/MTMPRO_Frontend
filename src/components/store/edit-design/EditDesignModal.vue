@@ -705,7 +705,9 @@ export default {
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
           if (val.selected >= 0) {
-            obj["value"] = val.options[val.selected].value.toString();
+            obj["value"] = val.options[val.selected]
+              ? val.options[val.selected].value.toString()
+              : "";
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
@@ -802,13 +804,10 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (
-                element.selected >= 0 &&
-                typeof element.selected === "string"
-              ) {
-                obj["value"] = element.options[
-                  element.selected
-                ].value.toString();
+              if (element.selected >= 0) {
+                obj["value"] = element.options[element.selected]
+                  ? element.options[element.selected].value.toString()
+                  : "";
               } else {
                 obj["value"] = "";
               }
@@ -854,9 +853,9 @@ export default {
               }
             } else if (element.inputType === "SINGLE_SELECT") {
               if (element.selected >= 0) {
-                obj["value"] = element.options[
-                  element.selected
-                ].value.toString();
+                obj["value"] = element.options[element.selected]
+                  ? element.options[element.selected].value.toString()
+                  : "";
               } else {
                 obj["value"] = "";
               }
@@ -966,9 +965,9 @@ export default {
                 }
               } else if (element.inputType === "SINGLE_SELECT") {
                 if (element.selected) {
-                  obj["value"] = element.options[
-                    element.selected
-                  ].value.toString();
+                  obj["value"] = element.options[element.selected]
+                    ? element.options[element.selected].value.toString()
+                    : "";
                 } else {
                   obj["value"] = "";
                 }
@@ -1020,9 +1019,9 @@ export default {
                 }
               } else if (element.inputType === "SINGLE_SELECT") {
                 if (element.selected >= 0) {
-                  obj["value"] = element.options[
-                    element.selected
-                  ].value.toString();
+                  obj["value"] = element.options[element.selected]
+                    ? element.options[element.selected].value.toString()
+                    : "";
                 } else {
                   obj["value"] = "";
                 }

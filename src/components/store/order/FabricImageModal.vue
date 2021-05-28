@@ -342,6 +342,12 @@ export default {
       vm.loading = true;
       const resp = await vm.handleImgUpload(this.imageFile);
       let obj = { value: null, fieldId: null };
+      if (resp && resp.imgUrl) {
+        obj.value = resp.imgUrl;
+      } else {
+        vm.loading = false;
+        return;
+      }
       if (!this.garment.garmentImageId) {
         const { data } = await vm.$http.get(
           `/garment/form/${this.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
@@ -353,9 +359,6 @@ export default {
         });
       } else {
         obj.fieldId = this.garment.garmentImageId;
-      }
-      if (resp && resp.imgUrl) {
-        obj.value = resp.imgUrl;
       }
       const payload = {
         status: "NONE",
@@ -379,41 +382,46 @@ export default {
       vm.cancel();
     },
     async handleImgUpload(imagetobeuploaded) {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      };
-      try {
-        const formData = new FormData();
-        formData.append("image", imagetobeuploaded);
-        const resp = await vm.$http.post(
-          "/garment/upload-image",
-          formData,
-          options
-        );
-        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+      if (imagetobeuploaded) {
+        const vm = this;
+        const options = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        try {
+          const formData = new FormData();
+          formData.append("image", imagetobeuploaded);
+          const resp = await vm.$http.post(
+            "/garment/upload-image",
+            formData,
+            options
+          );
+          if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+            const obj = {
+              message: "Image has been uploaded",
+              color: "info"
+            };
+            vm.$root.openSnackbar(obj);
+            return resp.data;
+          } else {
+            const obj = {
+              message: "Error uploading image",
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+            return false;
+          }
+        } catch (error) {
           const obj = {
-            message: "Image has been uploaded",
-            color: "info"
-          };
-          vm.$root.openSnackbar(obj);
-          return resp.data;
-        } else {
-          const obj = {
-            message: "Error uploading image",
+            message:
+              "Error: Image exceeds the maximum file size of 7 megabytes",
             color: "error"
           };
           vm.$root.openSnackbar(obj);
-          return false;
         }
-      } catch (error) {
-        const obj = {
-          message: "Error: Image exceeds the maximum file size of 7 megabytes",
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
+      } else {
+        return false;
       }
     }
   },
