@@ -82,6 +82,16 @@
       <v-row no-gutters>
         <!--Left Container-->
         <v-col class="container-left col-md-5">
+          <v-sheet class="pt-5 px-7">
+            <v-text-field
+              dense
+              clearable
+              hide-details
+              outlined
+              prepend-inner-icon="mdi-magnify"
+              placeholder="Search"
+            ></v-text-field>
+          </v-sheet>
           <v-list
             class="py-0"
             flat
@@ -116,7 +126,18 @@
                     Templates
                   </v-btn>
                 </template>
-
+                <v-sheet class="mt-2">
+                  <v-text-field
+                    autofocus
+                    dense
+                    clearable
+                    hide-details
+                    solo
+                    flat
+                    prepend-inner-icon="mdi-magnify"
+                    placeholder="Search"
+                  ></v-text-field>
+                </v-sheet>
                 <v-list>
                   <v-list-item
                     class="pl-4 pr-10"
