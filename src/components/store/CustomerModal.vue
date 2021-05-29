@@ -17,7 +17,7 @@
         {{ editing ? "Edit" : "Add" }} Customer
       </v-card-title>
       <v-card-text class="scrollable">
-        <v-form ref="form" v-model="valid">
+        <v-form autocomplete="off" ref="form" v-model="valid">
           <v-row class="py-6">
             <!--Name-->
             <v-col class="py-0" cols="12" sm="6" md="6">
