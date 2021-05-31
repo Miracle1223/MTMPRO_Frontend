@@ -10,7 +10,7 @@
     <v-card>
       <template v-if="itemsForMeasurements.length !== 0">
         <v-card-title class="title">Add Measurements</v-card-title>
-        <v-card-text class="pb-5 pt-0 notice"
+        <v-card-text class="pb-5 pt-0 notice" style="overflow-y: hidden;"
           >Select measurements in the sequence you would like them to be
           displayed.</v-card-text
         >
