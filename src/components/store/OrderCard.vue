@@ -59,20 +59,21 @@
             </template>
             <v-card>
               <v-card-text class="pt-7 pb-0">
-                <v-text-field
-                  v-model="garmentNumber"
-                  dense
-                  autocomplete="new-password"
-                  label="Order #"
-                ></v-text-field>
-                <v-text-field
-                  v-model="previousOrder"
-                  class="mt-2"
-                  dense
-                  autocomplete="new-password"
-                  label="Previous Order #"
-                ></v-text-field>
-                <!-- <v-checkbox
+                <form autocomplete="off">
+                  <v-text-field
+                    v-model="garmentNumber"
+                    dense
+                    autocomplete="new-password"
+                    label="Order #"
+                  ></v-text-field>
+                  <v-text-field
+                    v-model="previousOrder"
+                    class="mt-2"
+                    dense
+                    autocomplete="new-password"
+                    label="Previous Order #"
+                  ></v-text-field>
+                  <!-- <v-checkbox
                   class="mt-0"
                   color="primary"
                   label="Use previous measurements"
@@ -82,59 +83,63 @@
                   color="primary"
                   label="Use previous design details"
                 ></v-checkbox> -->
-                <!-- <v-text-field
+                  <!-- <v-text-field
                   v-model="expectedBy"
                   dense
                   autocomplete="new-password"
                   label="Need By"
                 ></v-text-field> -->
-                <v-menu
-                  clearable
-                  ref="expectedBymenu"
-                  v-model="expectedBymenu"
-                  :close-on-content-click="false"
-                  :return-value.sync="expectedBy"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="290px"
-                >
-                  <template v-slot:activator="{ on }">
-                    <v-text-field
-                      data-private
-                      v-model="expectedBy"
-                      label="Need By"
-                      prepend-icon="mdi-calendar-clock"
-                      readonly
-                      v-on="on"
-                      clearable
-                      class="pt-0"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    ref="picker"
-                    v-model="defaultFormatDate"
-                    color="accent"
-                    no-title
-                    scrollable
+                  <v-menu
+                    clearable
+                    ref="expectedBymenu"
+                    v-model="expectedBymenu"
+                    :close-on-content-click="false"
+                    :return-value.sync="expectedBy"
+                    transition="scale-transition"
+                    offset-y
+                    min-width="290px"
                   >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="expectedBymenu = false"
-                      >Cancel</v-btn
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        data-private
+                        v-model="expectedBy"
+                        label="Need By"
+                        prepend-icon="mdi-calendar-clock"
+                        readonly
+                        v-on="on"
+                        clearable
+                        class="pt-0"
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                      ref="picker"
+                      v-model="defaultFormatDate"
+                      color="accent"
+                      no-title
+                      scrollable
                     >
-                    <v-btn
-                      depressed
-                      color="primary"
-                      @click="$refs.expectedBymenu.save(expectedBy)"
-                      >OK</v-btn
-                    >
-                  </v-date-picker>
-                </v-menu>
-                <v-checkbox
-                  v-model="priority"
-                  class="mt-0"
-                  color="error"
-                  label="Rush"
-                ></v-checkbox>
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="expectedBymenu = false"
+                        >Cancel</v-btn
+                      >
+                      <v-btn
+                        depressed
+                        color="primary"
+                        @click="$refs.expectedBymenu.save(expectedBy)"
+                        >OK</v-btn
+                      >
+                    </v-date-picker>
+                  </v-menu>
+                  <v-checkbox
+                    v-model="priority"
+                    class="mt-0"
+                    color="error"
+                    label="Rush"
+                  ></v-checkbox>
+                </form>
               </v-card-text>
               <v-card-actions class="pt-0 px-6 pb-4">
                 <v-spacer></v-spacer>
@@ -190,12 +195,12 @@
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
-              <!-- <v-list-item class="pl-4 pr-10">
+              <v-list-item class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="21">mdi-content-duplicate</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
-              </v-list-item> -->
+              </v-list-item>
               <v-list-item
                 @click="$refs.lockPromptModal.open()"
                 :disabled="garment.garmentStatus === 'locked'"
