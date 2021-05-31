@@ -729,7 +729,7 @@ export default {
     },
     async openEditDesignModal(item) {
       const vm = this;
-      vm.fetchTemplates();
+      vm.fetchTemplates(item.form.manufacturer);
       const gtfs = await vm.getGTFS();
       this.gtfsData = gtfs;
       const data = await vm.getFieldsData(item.form.manufacturer);
@@ -1241,10 +1241,12 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async fetchTemplates() {
+    async fetchTemplates(param) {
       const vm = this;
       try {
-        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
+        const resp = await this.$http.get(
+          `/template/details/${vm.storeId}?manu=${param.id}`
+        );
         vm.templates = resp.data;
         if (vm.garment.form.garmentType) {
           vm.templates = vm.templates.filter(
