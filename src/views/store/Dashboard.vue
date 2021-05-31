@@ -44,11 +44,13 @@
             <v-spacer></v-spacer>
             <v-col class="col-md-4">
               <v-select
+                solo
+                flat
                 v-model="rushArrivalsDays"
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="mt-n2 pr-4"
+                class="mt-n1 pr-4"
               ></v-select>
             </v-col>
           </div>
@@ -83,11 +85,13 @@
             <v-spacer></v-spacer>
             <v-col class="col-md-4">
               <v-select
+                solo
+                flat
                 v-model="expectedArrivalsDays"
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="mt-n2 pr-4"
+                class="mt-n1 pr-4"
               ></v-select>
             </v-col>
           </div>
@@ -117,11 +121,13 @@
             <v-spacer></v-spacer>
             <v-col class="col-md-4">
               <v-select
+                solo
+                flat
                 v-model="birthdaysCustDays"
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="mt-n2 mr-4"
+                class="mt-n1 mr-4"
               ></v-select>
             </v-col>
           </div>
@@ -306,22 +312,24 @@ export default {
 <style scoped lang="scss">
 .v-data-table::v-deep .v-data-table__wrapper {
   min-height: 288px;
+
+  .highlightRow {
+    color: var(--v-error-base);
+    background: #fff6f6;
+  }
+  .highlightRow:hover {
+    background: #fcefef !important;
+  }
+}
+.v-input::v-deep .v-select__selection--comma {
+  overflow: visible;
 }
 .tableHeadingHeight {
   max-height: 64px;
 }
-</style>
-<style lang="css">
 .dash-header-icons {
   color: #d1d1d1 !important;
   margin-right: 15px;
   /* display: none !important; */
-}
-.highlightRow {
-  color: var(--v-error-base);
-  background: #fff6f6;
-}
-.highlightRow:hover {
-  background: #fcefef !important;
 }
 </style>
