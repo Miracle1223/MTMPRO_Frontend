@@ -90,6 +90,7 @@
               outlined
               prepend-inner-icon="mdi-magnify"
               placeholder="Search"
+              v-model="searchFields"
             ></v-text-field>
           </v-sheet>
           <v-list
@@ -102,6 +103,8 @@
             <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
               <v-spacer></v-spacer>
+
+              <!-- template menu -->
               <v-menu
                 left
                 offset-y
@@ -126,22 +129,27 @@
                     Templates
                   </v-btn>
                 </template>
-                <v-sheet class="mt-2">
-                  <v-text-field
-                    autofocus
-                    dense
-                    clearable
-                    hide-details
-                    solo
-                    flat
-                    prepend-inner-icon="mdi-magnify"
-                    placeholder="Search"
-                  ></v-text-field>
+                <v-sheet class="py-1">
+                  <form autocomplete="off">
+                    <v-text-field
+                      v-model="searchTemplates"
+                      ref="searchTemplates"
+                      autofocus
+                      dense
+                      clearable
+                      hide-details
+                      solo
+                      flat
+                      prepend-inner-icon="mdi-magnify"
+                      placeholder="Search"
+                    ></v-text-field>
+                  </form>
                 </v-sheet>
+                <v-divider></v-divider>
                 <v-list>
                   <v-list-item
                     class="pl-4 pr-10"
-                    v-for="(template, index) in templates"
+                    v-for="(template, index) in filteredTemplates"
                     v-show="template.garmentType.name === cf.header"
                     :key="index"
                     @click="selectedTemplate(template)"
@@ -157,7 +165,7 @@
               class="px-7 d-block"
               :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
-              v-for="(cfsubitem, i) in cf.form"
+              v-for="(cfsubitem, i) in filteredFields"
               :key="i"
               v-ripple="{ class: `primary--text` }"
             >
@@ -333,7 +341,9 @@ export default {
       linearLoading: 0,
       istaf: false,
       templateData: [],
-      templateGarmentName: null
+      templateGarmentName: null,
+      searchFields: "",
+      searchTemplates: ""
     };
   },
   watch: {
@@ -383,6 +393,26 @@ export default {
     window.removeEventListener("keyup", null);
   },
   computed: {
+    // RAHUL FIX
+    filteredFields() {
+      if (!this.cf) return [];
+      if (this.searchFields && this.searchFields === "") {
+        return this.cf.form;
+      }
+      const lowerSearchString = this.searchFields.toLowerCase();
+      return this.formFields.filter(cfsubitem => {
+        return cfsubitem.name.toLowerCase().includes(lowerSearchString);
+      });
+    },
+    filteredTemplates() {
+      if (this.searchTemplates && this.searchTemplates === "") {
+        return this.templates;
+      }
+      const lowerSearchString = this.searchTemplates.toLowerCase();
+      return this.templates.filter(template => {
+        return template.name.toLowerCase().includes(lowerSearchString);
+      });
+    },
     childFields() {
       const vm = this;
       if (
@@ -1249,6 +1279,7 @@ export default {
     },
     selectedTemplate(param) {
       this.$refs.templatepromptmodal.open(param);
+      this.searchTemplates = "";
     },
     async closeModalTemplate(status) {
       const vm = this;
