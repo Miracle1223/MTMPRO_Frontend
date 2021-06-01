@@ -143,7 +143,7 @@
               </v-card-text>
               <v-card-actions class="pt-0 px-6 pb-4">
                 <v-spacer></v-spacer>
-                <v-btn @click="resetGarmentInfo" text class="px-4">
+                <v-btn @click="closeGarmentInfo" text class="px-4">
                   Cancel
                 </v-btn>
                 <v-btn
@@ -195,7 +195,11 @@
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
-              <v-list-item class="pl-4 pr-10">
+              <v-list-item
+                v-if="garment.garmentStatus !== 'locked'"
+                class="pl-4 pr-10"
+                @click="duplicateGarment(garment)"
+              >
                 <v-list-item-icon class="mr-3">
                   <v-icon size="21">mdi-content-duplicate</v-icon>
                 </v-list-item-icon>
@@ -583,13 +587,6 @@ export default {
     }),
     openFabricImage() {
       this.$refs.fabricImageModal.open();
-    },
-    resetGarmentInfo() {
-      this.garmentInfoMenu = false;
-      this.garmentNumber = "";
-      this.previousOrder = "";
-      this.expectedBy = "";
-      this.priority = false;
     },
     closeGarmentInfo() {
       this.garmentInfoMenu = false;
@@ -1600,6 +1597,19 @@ export default {
           vm.$root.openSnackbar(obj);
         }
       }
+    },
+    async duplicateGarment(param) {
+      const vm = this;
+      try {
+        const resp = await this.$http.post(`/garment/duplicate/${param.id}`);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.$emit("updateCard");
     }
   },
   filters

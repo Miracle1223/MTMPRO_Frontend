@@ -113,7 +113,8 @@
                   cf.header !== 'garment Info' &&
                     cf.header !== 'fabric' &&
                     cf.header !== 'design photos' &&
-                    !templateMode
+                    !templateMode &&
+                    !searchFields
                 "
               >
                 <template v-slot:activator="{ on, attrs }">
@@ -133,7 +134,6 @@
                   <form autocomplete="off">
                     <v-text-field
                       v-model="searchTemplates"
-                      ref="searchTemplates"
                       autofocus
                       dense
                       clearable
@@ -149,7 +149,7 @@
                 <v-list>
                   <v-list-item
                     class="pl-4 pr-10"
-                    v-for="(template, index) in filteredTemplates"
+                    v-for="(template, index) in templates"
                     v-show="template.garmentType.name === cf.header"
                     :key="index"
                     @click="selectedTemplate(template)"
@@ -165,7 +165,7 @@
               class="px-7 d-block"
               :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
               @click="selectedItem(cfsubitem)"
-              v-for="(cfsubitem, i) in filteredFields"
+              v-for="(cfsubitem, i) in cf.form"
               :key="i"
               v-ripple="{ class: `primary--text` }"
             >
@@ -393,26 +393,6 @@ export default {
     window.removeEventListener("keyup", null);
   },
   computed: {
-    // RAHUL FIX
-    filteredFields() {
-      if (!this.cf) return [];
-      if (this.searchFields && this.searchFields === "") {
-        return this.cf.form;
-      }
-      const lowerSearchString = this.searchFields.toLowerCase();
-      return this.formFields.filter(cfsubitem => {
-        return cfsubitem.name.toLowerCase().includes(lowerSearchString);
-      });
-    },
-    filteredTemplates() {
-      if (this.searchTemplates && this.searchTemplates === "") {
-        return this.templates;
-      }
-      const lowerSearchString = this.searchTemplates.toLowerCase();
-      return this.templates.filter(template => {
-        return template.name.toLowerCase().includes(lowerSearchString);
-      });
-    },
     childFields() {
       const vm = this;
       if (
@@ -424,8 +404,15 @@ export default {
           vm.fields &&
           vm.fields.garmentType)
       ) {
+        let singleGarmentFields = vm.fields.garmentType.childFields;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          singleGarmentFields = singleGarmentFields.filter(field =>
+            field.name.toLowerCase().includes(lowerSearch)
+          );
+        }
         let tcounter = 0;
-        const filteredBT = vm.fields.garmentType.childFields.filter(
+        const filteredBT = singleGarmentFields.filter(
           el =>
             el.type === "BOOKEND_DESIGN_TOP" &&
             el.name != "garment number" &&
@@ -444,7 +431,7 @@ export default {
           }
           return acc;
         }, []);
-        const filteredCf = vm.fields.garmentType.childFields.filter(
+        const filteredCf = singleGarmentFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
         if (vm.templateData && vm.templateData.length) {
@@ -483,7 +470,7 @@ export default {
             });
           });
         }
-        const filteredBB = vm.fields.garmentType.childFields.filter(
+        const filteredBB = singleGarmentFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
         const actualBB = filteredBB.reduce((acc, curr) => {
@@ -498,9 +485,10 @@ export default {
           }
           return acc;
         }, []);
-        const actualCf = [
-          { header: vm.fields.garmentType.name, form: filteredCf }
-        ];
+        let actualCf = [];
+        if (filteredCf.length || !vm.searchFields) {
+          actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
+        }
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach(el => {
           return el.form.map(el => {
@@ -521,13 +509,26 @@ export default {
       ) {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
-        const filteredBT = garmentTypeData[0].childFields.filter(
-          el =>
-            el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name != "garment number" &&
-            el.name != "expected by" &&
-            el.name != "priority"
-        );
+        let filteredBT;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          filteredBT = garmentTypeData[0].childFields.filter(
+            el =>
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name != "garment number" &&
+              el.name != "expected by" &&
+              el.name != "priority" &&
+              el.name.toLowerCase().includes(lowerSearch)
+          );
+        } else {
+          filteredBT = garmentTypeData[0].childFields.filter(
+            el =>
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name != "garment number" &&
+              el.name != "expected by" &&
+              el.name != "priority"
+          );
+        }
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -543,8 +544,19 @@ export default {
         let filteredCf = [];
         garmentTypeData.forEach(el => {
           let val = null;
-          val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
-          filteredCf.push({ header: el.name, form: val });
+          if (vm.searchFields) {
+            const lowerSearch = vm.searchFields.toLowerCase();
+            val = el.childFields.filter(
+              fel =>
+                fel.type === "DESIGN_OPTION" &&
+                fel.name.toLowerCase().includes(lowerSearch)
+            );
+          } else {
+            val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
+          }
+          if (val.length || !vm.searchFields) {
+            filteredCf.push({ header: el.name, form: val });
+          }
         });
         if (vm.templateData && vm.templateData.length) {
           filteredCf.forEach(el => {
@@ -586,9 +598,19 @@ export default {
             }
           });
         }
-        const filteredBB = garmentTypeData[0].childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_BOTTOM"
-        );
+        let filteredBB;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          filteredBB = garmentTypeData[0].childFields.filter(
+            el =>
+              el.type === "BOOKEND_DESIGN_BOTTOM" &&
+              el.name.toLowerCase().includes(lowerSearch)
+          );
+        } else {
+          filteredBB = garmentTypeData[0].childFields.filter(
+            el => el.type === "BOOKEND_DESIGN_BOTTOM"
+          );
+        }
         const actualBB = filteredBB.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -1278,7 +1300,6 @@ export default {
     },
     selectedTemplate(param) {
       this.$refs.templatepromptmodal.open(param);
-      this.searchTemplates = "";
     },
     async closeModalTemplate(status) {
       const vm = this;

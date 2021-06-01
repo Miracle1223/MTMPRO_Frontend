@@ -64,6 +64,17 @@
       <v-row no-gutters>
         <!--left container-->
         <v-col class="container-left col-md-5">
+          <v-sheet class="pt-5 px-7">
+            <v-text-field
+              dense
+              clearable
+              hide-details
+              outlined
+              prepend-inner-icon="mdi-magnify"
+              placeholder="Search"
+              v-model="searchFields"
+            ></v-text-field>
+          </v-sheet>
           <div :class="{ zoomed: isZoomed }" class="scrollbox">
             <v-list
               class="py-0"
@@ -247,7 +258,8 @@ export default {
       tcounter: 0,
       showComponent: true,
       istaf: false,
-      isZoomed: false
+      isZoomed: false,
+      searchFields: ""
     };
   },
   watch: {

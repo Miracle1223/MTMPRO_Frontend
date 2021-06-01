@@ -352,11 +352,27 @@ export default {
         const { data } = await vm.$http.get(
           `/garment/form/${this.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
         );
-        data.garmentType.childFields.forEach(el => {
-          if (el.name === "fabric image" && el.type === "BOOKEND_DESIGN_TOP") {
-            obj.fieldId = el.id;
-          }
-        });
+        if (data.garmentType) {
+          data.garmentType.childFields.forEach(el => {
+            if (
+              el.name === "fabric image" &&
+              el.type === "BOOKEND_DESIGN_TOP"
+            ) {
+              obj.fieldId = el.id;
+            }
+          });
+        } else if (data.compositeGarmentType) {
+          data.compositeGarmentType.garmentTypeData[0].childFields.forEach(
+            el => {
+              if (
+                el.name === "fabric image" &&
+                el.type === "BOOKEND_DESIGN_TOP"
+              ) {
+                obj.fieldId = el.id;
+              }
+            }
+          );
+        }
       } else {
         obj.fieldId = this.garment.garmentImageId;
       }
