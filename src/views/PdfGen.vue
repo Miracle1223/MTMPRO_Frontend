@@ -522,7 +522,12 @@ export default {
     },
     bookend_design_top() {
       if (this.lockedData && this.lockedData.length) {
-        const allowed = ["garment number", "priority", "expected by"];
+        const allowed = [
+          "garment number",
+          "priority",
+          "expected by",
+          "last order"
+        ];
         const BDT = this.lockedData.filter(el => allowed.includes(el.name));
         return BDT;
       } else {
@@ -543,7 +548,8 @@ export default {
           "garment number",
           "priority",
           "expected by",
-          "fabric image"
+          "fabric image",
+          "last order"
         ];
         const BDT = this.lockedData.filter(
           el => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"

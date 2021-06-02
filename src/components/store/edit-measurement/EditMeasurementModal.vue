@@ -318,14 +318,28 @@ export default {
     childFields() {
       const vm = this;
       if (this.garment && this.garment.length) {
+        let measurementData = JSON.parse(JSON.stringify(vm.garment));
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          let filteredData = [];
+          measurementData.forEach(el => {
+            el.form = el.form.filter(field =>
+              field.name.toLowerCase().includes(lowerSearch)
+            );
+            if (el.form && el.form.length) {
+              filteredData.push(el);
+            }
+          });
+          measurementData = filteredData;
+        }
         let tcounter = 0;
-        this.garment.forEach(element => {
+        measurementData.forEach(element => {
           return element.form.map(el => {
             el["tid"] = tcounter++;
           });
         });
         vm.tcounter = tcounter;
-        return this.garment;
+        return measurementData;
       } else {
         return [];
       }
