@@ -453,7 +453,8 @@ export default {
             el.type === "BOOKEND_DESIGN_TOP" &&
             el.name != "garment number" &&
             el.name != "expected by" &&
-            el.name != "priority"
+            el.name != "priority" &&
+            el.name != "last order"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
@@ -554,6 +555,7 @@ export default {
               el.name != "garment number" &&
               el.name != "expected by" &&
               el.name != "priority" &&
+              el.name != "last order" &&
               el.name.toLowerCase().includes(lowerSearch)
           );
         } else {
@@ -562,7 +564,8 @@ export default {
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name != "garment number" &&
               el.name != "expected by" &&
-              el.name != "priority"
+              el.name != "priority" &&
+              el.name != "last order"
           );
         }
         const actualBT = filteredBT.reduce((acc, curr) => {
