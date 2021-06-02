@@ -64,17 +64,22 @@
       <v-row no-gutters>
         <!--left container-->
         <v-col class="container-left col-md-5">
-          <v-sheet class="pt-5 px-7">
-            <v-text-field
-              dense
-              clearable
-              hide-details
-              outlined
-              prepend-inner-icon="mdi-magnify"
-              placeholder="Search"
-              v-model="searchFields"
-            ></v-text-field>
-          </v-sheet>
+          <!-- Search Bar -->
+          <div class="search-wrapper">
+            <form autocomplete="off">
+              <v-text-field
+                clearable
+                ref="searchFields"
+                prepend-inner-icon="mdi-magnify"
+                @keydown.ctrl.70="focusSearch"
+                class="search"
+                hide-details
+                placeholder="Search"
+                v-model="searchFields"
+                v-on:keydown.enter.prevent
+              ></v-text-field>
+            </form>
+          </div>
           <div :class="{ zoomed: isZoomed }" class="scrollbox">
             <v-list
               class="py-0"
@@ -298,9 +303,14 @@ export default {
       }
     }
   },
+  mounted() {
+    this.setDefault();
+    window.addEventListener("keydown", this.focusSearch);
+  },
   beforeDestroy() {
     this.resetDocScroll();
     window.removeEventListener("keyup", null);
+    window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
     window.addEventListener("keyup", event => {
@@ -346,6 +356,14 @@ export default {
     }
   },
   methods: {
+    focusSearch(e) {
+      if (!(e.keyCode === 70 && e.ctrlKey)) {
+        return;
+      }
+      e.preventDefault();
+      if (!this.$refs.searchFields) return "";
+      this.$refs.searchFields.focus();
+    },
     open() {
       this.isOpen = true;
       this.setDefault();

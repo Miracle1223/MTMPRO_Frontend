@@ -84,35 +84,18 @@
         <v-col class="col-md-5 container-left">
           <!-- Search Bar -->
           <div class="search-wrapper">
-            <!-- <v-btn icon style="right:10px; top: 8px; position: absolute; z-index:4" @click="toggleSearch">
-              <v-icon size="24" v-if="showSearch">mdi-close</v-icon>
-              <v-icon size="24" v-else>mdi-magnify</v-icon>
-            </v-btn> -->
             <form autocomplete="off">
-              <!-- <v-text-field
-                    ref="searchFields"
-                    @keydown.ctrl.70="focusSearch"
-                    class="search"
-                    clearable
-                    hide-details
-                    prepend-inner-icon="mdi-magnify"
-                    placeholder="Search"
-                    v-model="searchFields"
-                    v-on:keydown.enter.prevent
-                  ></v-text-field> -->
-              <v-slide-x-reverse-transition>
-                <v-text-field
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                ></v-text-field>
-              </v-slide-x-reverse-transition>
+              <v-text-field
+                clearable
+                ref="searchFields"
+                prepend-inner-icon="mdi-magnify"
+                @keydown.ctrl.70="focusSearch"
+                class="search"
+                hide-details
+                placeholder="Search"
+                v-model="searchFields"
+                v-on:keydown.enter.prevent
+              ></v-text-field>
             </form>
           </div>
           <v-list
@@ -367,7 +350,6 @@ export default {
       templateData: [],
       templateGarmentName: null,
       searchFields: "",
-      showSearch: false,
       searchTemplates: ""
     };
   },
@@ -678,17 +660,11 @@ export default {
   },
 
   methods: {
-    toggleSearch() {
-      this.showSearch = !this.showSearch;
-      // this.$refs.searchFields.focus();
-      this.searchFields = "";
-    },
     focusSearch(e) {
       if (!(e.keyCode === 70 && e.ctrlKey)) {
         return;
       }
       e.preventDefault();
-      // this.showSearch = !this.showSearch;
       if (!this.$refs.searchFields) return "";
       this.$refs.searchFields.focus();
     },
