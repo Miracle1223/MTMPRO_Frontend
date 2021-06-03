@@ -85,6 +85,15 @@ const filters = {
   emptify(v) {
     return isNotNullish(v) ? v : "--";
   },
+  updateName(v) {
+    if (v === "garment number") {
+      return "Order #";
+    } else if (v === "last order") {
+      return "Previous Order #";
+    } else {
+      return v;
+    }
+  },
   name(cust) {
     if (isNullish(cust)) return "--";
     return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
