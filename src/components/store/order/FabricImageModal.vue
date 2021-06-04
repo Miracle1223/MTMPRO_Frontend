@@ -177,6 +177,7 @@
           class="px-12"
           @click="saveFabricImage"
           :loading="loading"
+          :disabled="!url"
         >
           Save
         </v-btn>
