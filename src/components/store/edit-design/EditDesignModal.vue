@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    class="mobile-expand"
+    class="mobile-expand design-modal"
   >
     <v-card>
       <v-toolbar
@@ -81,18 +81,32 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="container-left col-md-5">
-          <v-sheet class="pt-5 px-7">
-            <v-text-field
-              dense
-              clearable
-              hide-details
-              outlined
-              prepend-inner-icon="mdi-magnify"
-              placeholder="Search"
-              v-model="searchFields"
-            ></v-text-field>
-          </v-sheet>
+        <v-col class="col-md-5 container-left design">
+          <!-- Search Bar -->
+          <div class="search-wrapper">
+            <form autocomplete="off">
+              <v-text-field
+                clearable
+                ref="searchFields"
+                prepend-inner-icon="mdi-magnify"
+                @keydown.ctrl.70="focusSearch"
+                class="search"
+                hide-details
+                placeholder="Search"
+                v-model="searchFields"
+                v-on:keydown.enter.prevent
+              ></v-text-field>
+            </form>
+            <!-- <v-fade-transition>
+                <div class="keyboard-hint" 
+                v-if="displaySearchHint && 
+                  !this.searchFields && 
+                  $vuetify.breakpoint.mdAndUp"
+                >
+                  Ctrl + F
+                </div>
+              </v-fade-transition> -->
+          </div>
           <v-list
             class="py-0"
             flat
@@ -130,33 +144,35 @@
                     Templates
                   </v-btn>
                 </template>
-                <v-sheet class="py-1">
-                  <form autocomplete="off">
-                    <v-text-field
-                      v-model="searchTemplates"
-                      autofocus
-                      dense
-                      clearable
-                      hide-details
-                      solo
-                      flat
-                      prepend-inner-icon="mdi-magnify"
-                      placeholder="Search"
-                    ></v-text-field>
-                  </form>
+                <v-sheet>
+                  <div class="py-1">
+                    <form autocomplete="off">
+                      <v-text-field
+                        v-model="searchTemplates"
+                        autofocus
+                        dense
+                        clearable
+                        hide-details
+                        solo
+                        flat
+                        prepend-inner-icon="mdi-magnify"
+                        placeholder="Search Templates"
+                      ></v-text-field>
+                    </form>
+                  </div>
+                  <v-divider></v-divider>
+                  <v-list>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      v-for="(template, index) in filteredTemplates"
+                      v-show="template.garmentType.name === cf.header"
+                      :key="index"
+                      @click="selectedTemplate(template)"
+                    >
+                      <v-list-item-title>{{ template.name }}</v-list-item-title>
+                    </v-list-item>
+                  </v-list>
                 </v-sheet>
-                <v-divider></v-divider>
-                <v-list>
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    v-for="(template, index) in templates"
-                    v-show="template.garmentType.name === cf.header"
-                    :key="index"
-                    @click="selectedTemplate(template)"
-                  >
-                    <v-list-item-title>{{ template.name }}</v-list-item-title>
-                  </v-list-item>
-                </v-list>
               </v-menu>
             </v-card-title>
 
@@ -234,7 +250,7 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating button -->
+        <!-- floating nav -->
         <div class="floating-btn">
           <v-btn
             class="primary--text"
@@ -343,6 +359,7 @@ export default {
       templateData: [],
       templateGarmentName: null,
       searchFields: "",
+      // displaySearchHint: true,
       searchTemplates: ""
     };
   },
@@ -387,12 +404,23 @@ export default {
   },
   mounted() {
     this.setDefault();
+    window.addEventListener("keydown", this.focusSearch);
   },
   beforeDestroy() {
     this.resetDocScroll();
     window.removeEventListener("keyup", null);
+    window.removeEventListener("keydown", this.focusSearch);
   },
   computed: {
+    filteredTemplates() {
+      if (this.searchTemplates && this.searchTemplates === "") {
+        return this.templates;
+      }
+      const lowerSearchString = this.searchTemplates.toLowerCase();
+      return this.templates.filter(template => {
+        return template.name.toLowerCase().includes(lowerSearchString);
+      });
+    },
     childFields() {
       const vm = this;
       if (
@@ -642,6 +670,14 @@ export default {
   },
 
   methods: {
+    focusSearch(e) {
+      if (!(e.keyCode === 70 && e.ctrlKey)) {
+        return;
+      }
+      e.preventDefault();
+      if (!this.$refs.searchFields) return "";
+      this.$refs.searchFields.focus();
+    },
     open() {
       this.isOpen = true;
       this.setDefault();
@@ -1303,6 +1339,9 @@ export default {
     },
     selectedTemplate(param) {
       this.$refs.templatepromptmodal.open(param);
+      setTimeout(() => {
+        this.searchTemplates = "";
+      }, 200);
     },
     async closeModalTemplate(status) {
       const vm = this;
@@ -1363,11 +1402,4 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped>
-.header-scroll {
-  ::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
-  }
-}
-</style>
+<style lang="scss" scoped></style>

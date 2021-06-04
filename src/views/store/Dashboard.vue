@@ -19,7 +19,7 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.createdBy`]="{ item }">
-              <v-avatar size="32px">
+              <v-avatar size="30px">
                 <img alt="Avatar" :src="item.createdBy" />
               </v-avatar>
             </template>

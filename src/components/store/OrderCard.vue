@@ -196,12 +196,16 @@
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
               <v-list-item
-                v-if="garment.garmentStatus !== 'locked'"
+                :disabled="garment.garmentStatus == 'locked'"
                 class="pl-4 pr-10"
                 @click="duplicateGarment(garment)"
               >
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="21">mdi-content-duplicate</v-icon>
+                  <v-icon
+                    size="21"
+                    :disabled="garment.garmentStatus == 'locked'"
+                    >mdi-content-duplicate</v-icon
+                  >
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
