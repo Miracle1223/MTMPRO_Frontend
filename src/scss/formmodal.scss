@@ -270,17 +270,14 @@ $search-offset: 28px; //45
 	.container-right {
 		height: calc(100vh - 70px);
 	}
+	.container-left .search-wrapper {
+		width: calc(50% - 22px) !important;
+	}
 	.image-check {
 		top: -14px;
 	}
 	.floating-btn {
 		left: calc(50% + 25px);
-	}
-}
-@media only screen and (max-width: 864px) {
-	.container-left .search-wrapper {
-		width: calc(50% - 22px) !important;
-		.v-input::v-deep { width: 100%;}
 	}
 }
 @media only screen and (max-width: 600px) {
@@ -291,10 +288,18 @@ $search-offset: 28px; //45
 	.v-toolbar {
 		position: sticky;
 	}
-	.container-left {
+	.container-left.design::v-deep,
+	.container-left.measurements::v-deep .scrollbox {
 		margin-top: 0px;
 		max-height: calc(60vh - 48px);
 		min-width: 100% !important;
+		padding-top: 0 ;
+
+		.search-wrapper {
+			width: calc(100%) !important;
+			position: relative;
+			margin-top: 0px;
+		}
 	
 		.stickyHeader {
 			padding-top: 16px !important;

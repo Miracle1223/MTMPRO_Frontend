@@ -88,8 +88,7 @@
             @click="$refs.lockPromptModal.open()"
             :disabled="disableLock || garment.garmentStatus === 'locked'"
           >
-            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Finalize
-            Garment
+            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Lock Garment
           </v-btn>
         </div>
         <v-btn
