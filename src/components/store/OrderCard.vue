@@ -612,6 +612,10 @@ export default {
           obj.id = keyData[1];
           obj.value = vm.garmentNumber;
           obj.garmentId = vm.garment.id;
+        } else if (keyData[0] === "last_order") {
+          obj.id = keyData[1];
+          obj.value = vm.previousOrder;
+          obj.garmentId = vm.garment.id;
         } else {
           obj.id = keyData[1];
           obj.value = vm.expectedBy;
@@ -620,10 +624,11 @@ export default {
         payload.data.push(obj);
       });
       try {
-        const resp = await vm.$http.post("garment/designFields/add", payload);
-        this.garment.garmentNumber = vm.garmentNumber;
-        this.garment.priority = vm.priority ? "rush" : "standard";
-        this.garment.expected_by = vm.expectedBy;
+        await vm.$http.post("garment/designFields/add", payload);
+        vm.garment.garmentNumber = vm.garmentNumber;
+        vm.garment.priority = vm.priority ? "rush" : "standard";
+        vm.garment.expected_by = vm.expectedBy;
+        vm.garment.last_order = vm.previousOrder;
         const obj = {
           message: "Garment updated",
           color: "success"
@@ -1577,7 +1582,7 @@ export default {
     async getGarmentIds() {
       const vm = this;
       vm.garmentNumber = vm.garment.garmentNumber;
-      vm.previousOrder = "";
+      vm.previousOrder = vm.garment.last_order;
       vm.expectedBy = vm.garment.expected_by;
       vm.priority = vm.garment.priority === "rush" ? true : false;
       const manufacturerId = vm.garment.form

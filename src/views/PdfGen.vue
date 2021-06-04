@@ -84,7 +84,7 @@
                   <!--Field Name-->
                   <v-list-item-content class="field-name">
                     <v-list-item-title>
-                      {{ bdt.name }}
+                      {{ bdt.name | updateName }}
                     </v-list-item-title>
                   </v-list-item-content>
                   <!--Field Value-->
