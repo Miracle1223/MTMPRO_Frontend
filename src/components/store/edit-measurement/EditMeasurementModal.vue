@@ -63,24 +63,29 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--left container-->
-        <v-col class="container-left col-md-5">
-          <!-- Search Bar -->
-          <div class="search-wrapper">
-            <form autocomplete="off">
-              <v-text-field
-                clearable
-                ref="searchFields"
-                prepend-inner-icon="mdi-magnify"
-                @keydown.ctrl.70="focusSearch"
-                class="search"
-                hide-details
-                placeholder="Search"
-                v-model="searchFields"
-                v-on:keydown.enter.prevent
-              ></v-text-field>
-            </form>
-          </div>
+        <v-col class="container-left col-md-5 measurements">
           <div :class="{ zoomed: isZoomed }" class="scrollbox">
+            <!-- Search Bar -->
+            <div class="search-wrapper">
+              <form autocomplete="off">
+                <v-text-field
+                  clearable
+                  ref="searchFields"
+                  prepend-inner-icon="mdi-magnify"
+                  @keydown.ctrl.70="focusSearch"
+                  class="search"
+                  hide-details
+                  placeholder="Search"
+                  v-model="searchFields"
+                  v-on:keydown.enter.prevent
+                ></v-text-field>
+              </form>
+              <!-- <v-fade-transition>
+                <div class="keyboard-hint" v-if="displaySearchHint">
+                  Ctrl + F
+                </div>
+              </v-fade-transition> -->
+            </div>
             <v-list
               class="py-0"
               flat
@@ -265,6 +270,7 @@ export default {
       istaf: false,
       isZoomed: false,
       searchFields: ""
+      // displaySearchHint: true
     };
   },
   watch: {

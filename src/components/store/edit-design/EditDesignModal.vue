@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    class="mobile-expand"
+    class="mobile-expand design-modal"
   >
     <v-card>
       <v-toolbar
@@ -81,7 +81,7 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-md-5 container-left">
+        <v-col class="col-md-5 container-left design">
           <!-- Search Bar -->
           <div class="search-wrapper">
             <form autocomplete="off">
@@ -97,6 +97,15 @@
                 v-on:keydown.enter.prevent
               ></v-text-field>
             </form>
+            <!-- <v-fade-transition>
+                <div class="keyboard-hint" 
+                v-if="displaySearchHint && 
+                  !this.searchFields && 
+                  $vuetify.breakpoint.mdAndUp"
+                >
+                  Ctrl + F
+                </div>
+              </v-fade-transition> -->
           </div>
           <v-list
             class="py-0"
@@ -350,6 +359,7 @@ export default {
       templateData: [],
       templateGarmentName: null,
       searchFields: "",
+      // displaySearchHint: true,
       searchTemplates: ""
     };
   },
@@ -1392,11 +1402,4 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped>
-.header-scroll {
-  ::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
-  }
-}
-</style>
+<style lang="scss" scoped></style>
