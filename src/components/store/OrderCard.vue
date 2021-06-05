@@ -25,30 +25,138 @@
               <v-icon size="30" dark>mdi-camera</v-icon>
             </div>
           </div>
-
-          <span v-if="garment.priority === 'rush'" class="rush-tag"
-            >RUSH {{ garment.expected_by }}</span
+          <v-slide-x-transition>
+            <span v-if="garment.priority === 'rush'" class="rush-tag"
+              >RUSH {{ garment.expected_by }}</span
+            ></v-slide-x-transition
           >
           <span class="handle"
             ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
         </v-img>
-        <div style="position:absolute; right:12px; margin-top: 15px;">
-          <v-tooltip bottom>
+        <div style="position:absolute; right:16px; margin-top: 14px;">
+          <v-menu
+            v-model="garmentInfoMenu"
+            :close-on-content-click="false"
+            :close-on-click="false"
+            nudge-width="270"
+            nudge-right="50"
+            left
+            offset-y
+            transition="slide-y-transition"
+          >
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                 v-bind="attrs"
                 v-on="on"
                 icon
                 plain
-                @click.prevent="viewForm(garment)"
+                @click="getGarmentIds"
                 class="mr-2"
               >
-                <v-icon size="22">mdi-text-box-outline</v-icon>
+                <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
-            View Form
-          </v-tooltip>
+            <v-card>
+              <v-card-text class="pt-7 pb-0">
+                <form autocomplete="off">
+                  <v-text-field
+                    v-model="garmentNumber"
+                    dense
+                    autocomplete="new-password"
+                    label="Order #"
+                  ></v-text-field>
+                  <v-text-field
+                    v-model="previousOrder"
+                    class="mt-2"
+                    dense
+                    autocomplete="new-password"
+                    label="Previous Order #"
+                  ></v-text-field>
+                  <!-- <v-checkbox
+                  class="mt-0"
+                  color="primary"
+                  label="Use previous measurements"
+                ></v-checkbox>
+                <v-checkbox
+                  class="mt-n2 pt-0"
+                  color="primary"
+                  label="Use previous design details"
+                ></v-checkbox> -->
+                  <!-- <v-text-field
+                  v-model="expectedBy"
+                  dense
+                  autocomplete="new-password"
+                  label="Need By"
+                ></v-text-field> -->
+                  <v-menu
+                    clearable
+                    ref="expectedBymenu"
+                    v-model="expectedBymenu"
+                    :close-on-content-click="false"
+                    :return-value.sync="expectedBy"
+                    transition="scale-transition"
+                    offset-y
+                    min-width="290px"
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        data-private
+                        v-model="expectedBy"
+                        label="Need By"
+                        prepend-icon="mdi-calendar-clock"
+                        readonly
+                        v-on="on"
+                        clearable
+                        class="pt-0"
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                      ref="picker"
+                      v-model="defaultFormatDate"
+                      color="accent"
+                      no-title
+                      scrollable
+                    >
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="expectedBymenu = false"
+                        >Cancel</v-btn
+                      >
+                      <v-btn
+                        depressed
+                        color="primary"
+                        @click="$refs.expectedBymenu.save(expectedBy)"
+                        >OK</v-btn
+                      >
+                    </v-date-picker>
+                  </v-menu>
+                  <v-checkbox
+                    v-model="priority"
+                    class="mt-0"
+                    color="error"
+                    label="Rush"
+                  ></v-checkbox>
+                </form>
+              </v-card-text>
+              <v-card-actions class="pt-0 px-6 pb-4">
+                <v-spacer></v-spacer>
+                <v-btn @click="closeGarmentInfo" text class="px-4">
+                  Cancel
+                </v-btn>
+                <v-btn
+                  @click="updateGarmentInfo"
+                  depressed
+                  color="primary"
+                  class="px-4"
+                >
+                  Update
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-menu>
           <!-- <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
@@ -63,36 +171,43 @@
             </template>
             Bookmark
           </v-tooltip>
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                icon
-                plain
-                class="mr-2"
-                  >
-                    <v-icon size="20">mdi-content-copy</v-icon>
-              </v-btn>
-            </template>
-              Duplicate Garment
-          </v-tooltip>      -->
-          <v-menu left offset-y transition="slide-y-transition">
+          -->
+          <v-menu right offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon plain v-bind="attrs" v-on="on">
                 <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
               >
             </template>
 
-            <v-list condensed>
-              <!--<v-list-item>
-                <v-list-item-title>view report</v-list-item-title>
-              </v-list-item>-->
+            <v-list>
+              <v-list-item
+                class="pl-4 pr-10"
+                @click.prevent="viewForm(garment)"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="22">mdi-text-box-outline</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Review Order</v-list-item-title>
+              </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="22">mdi-download</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
+              </v-list-item>
+              <v-list-item
+                :disabled="garment.garmentStatus == 'locked'"
+                class="pl-4 pr-10"
+                @click="duplicateGarment(garment)"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon
+                    size="21"
+                    :disabled="garment.garmentStatus == 'locked'"
+                    >mdi-content-duplicate</v-icon
+                  >
+                </v-list-item-icon>
+                <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
               <v-list-item
                 @click="$refs.lockPromptModal.open()"
@@ -106,7 +221,7 @@
                     >mdi-lock</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>Finalize Garment</v-list-item-title>
+                <v-list-item-title>Lock</v-list-item-title>
               </v-list-item>
 
               <v-divider class="my-2"></v-divider>
@@ -144,7 +259,7 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-subtitle>
+        <v-card-subtitle class="pb-5">
           <v-fade-transition leave-absolute>
             <span v-if="visible && garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -169,7 +284,7 @@
         <!-- <v-divider class="mt-2"></v-divider> -->
 
         <v-card-text class="px-5">
-          <v-list ripple class="py-3">
+          <v-list ripple class="pt-0 pb-2">
             <v-list-item
               @click="openEditDesignModal(garment)"
               class="rounded-lg px-5"
@@ -183,7 +298,7 @@
                   v-if="garment.garmentStatus === 'locked'"
                   >mdi-lock
                 </v-icon>
-                <v-icon v-else size="20"> mdi-pencil</v-icon>
+                <v-icon v-else size="19"> mdi-pencil</v-icon>
               </v-list-item-icon>
               <v-list-item-content>Design Details</v-list-item-content>
               <v-list-item-action>
@@ -218,7 +333,7 @@
                   v-if="garment.garmentStatus === 'locked'"
                   >mdi-lock
                 </v-icon>
-                <v-icon v-else size="20">mdi-pencil</v-icon>
+                <v-icon v-else size="19">mdi-pencil</v-icon>
               </v-list-item-icon>
               <v-list-item-content>Measurements</v-list-item-content>
               <v-list-item-action>
@@ -357,7 +472,15 @@ export default {
         openModal: true,
         action: ""
       },
-      templates: []
+      templates: [],
+      garmentInfoMenu: false,
+      garmentInfoData: {},
+      garmentNumber: "",
+      previousOrder: "",
+      expectedBy: "",
+      expectedBymenu: false,
+      defaultFormatDate: "",
+      priority: false
     };
   },
   computed: {
@@ -451,12 +574,78 @@ export default {
     }
   },
 
+  watch: {
+    defaultFormatDate(value) {
+      this.expectedBy = this.formatDate(value);
+    },
+    expectedBy(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      }
+    }
+  },
+
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
     }),
     openFabricImage() {
       this.$refs.fabricImageModal.open();
+    },
+    closeGarmentInfo() {
+      this.garmentInfoMenu = false;
+    },
+    async updateGarmentInfo() {
+      const vm = this;
+      const payload = {
+        status: vm.garment.garmentStatus,
+        data: []
+      };
+      const array = Object.entries(vm.garmentInfoData);
+      array.forEach(keyData => {
+        let obj = { id: "", value: "", garmentId: "" };
+        if (keyData[0] === "priority") {
+          obj.id = keyData[1];
+          if (vm.priority) {
+            obj.value = "Rush";
+          } else {
+            obj.value = "Standard";
+          }
+          obj.garmentId = vm.garment.id;
+        } else if (keyData[0] === "garment_number") {
+          obj.id = keyData[1];
+          obj.value = vm.garmentNumber;
+          obj.garmentId = vm.garment.id;
+        } else if (keyData[0] === "last_order") {
+          obj.id = keyData[1];
+          obj.value = vm.previousOrder;
+          obj.garmentId = vm.garment.id;
+        } else {
+          obj.id = keyData[1];
+          obj.value = vm.expectedBy;
+          obj.garmentId = vm.garment.id;
+        }
+        payload.data.push(obj);
+      });
+      try {
+        await vm.$http.post("garment/designFields/add", payload);
+        vm.garment.garmentNumber = vm.garmentNumber;
+        vm.garment.priority = vm.priority ? "rush" : "standard";
+        vm.garment.expected_by = vm.expectedBy;
+        vm.garment.last_order = vm.previousOrder;
+        const obj = {
+          message: "Garment updated",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.closeGarmentInfo();
     },
     async removeItem() {
       const vm = this;
@@ -551,7 +740,7 @@ export default {
     },
     async openEditDesignModal(item) {
       const vm = this;
-      vm.fetchTemplates();
+      vm.fetchTemplates(item.form.manufacturer);
       const gtfs = await vm.getGTFS();
       this.gtfsData = gtfs;
       const data = await vm.getFieldsData(item.form.manufacturer);
@@ -609,7 +798,10 @@ export default {
           });
         }
         // composite garment
-        if (data.compositeGarmentType) {
+        if (
+          data.compositeGarmentType &&
+          data.compositeGarmentType.garmentTypeData.length
+        ) {
           for (const iterator of data.compositeGarmentType.garmentTypeData) {
             iterator.childFields.map(mapel => {
               gtfs.forEach(gtfsel => {
@@ -693,7 +885,10 @@ export default {
           });
         }
         // composite garment
-        if (data.compositeGarmentType) {
+        if (
+          data.compositeGarmentType &&
+          data.compositeGarmentType.garmentTypeData.length
+        ) {
           for (const iterator of data.compositeGarmentType.garmentTypeData) {
             iterator.childFields.map(mapel => {
               if (mapel.inputType === "MULTI_SELECT") {
@@ -1057,10 +1252,12 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async fetchTemplates() {
+    async fetchTemplates(param) {
       const vm = this;
       try {
-        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
+        const resp = await this.$http.get(
+          `/template/details/${vm.storeId}?manu=${param.id}`
+        );
         vm.templates = resp.data;
         if (vm.garment.form.garmentType) {
           vm.templates = vm.templates.filter(
@@ -1380,6 +1577,48 @@ export default {
     },
     closeDownloadModal() {
       this.$refs.downloadModal.close();
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
+    },
+    async getGarmentIds() {
+      const vm = this;
+      vm.garmentNumber = vm.garment.garmentNumber;
+      vm.previousOrder = vm.garment.last_order;
+      vm.expectedBy = vm.garment.expected_by;
+      vm.priority = vm.garment.priority === "rush" ? true : false;
+      const manufacturerId = vm.garment.form
+        ? vm.garment.form.manufacturer.id
+        : vm.garment.manufacturerId;
+      if (manufacturerId) {
+        try {
+          const resp = await vm.$http.get(
+            `/garment/designFields/${vm.storeId}/${vm.garment.id}/${manufacturerId}`
+          );
+          vm.garmentInfoData = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+    },
+    async duplicateGarment(param) {
+      const vm = this;
+      try {
+        const resp = await this.$http.post(`/garment/duplicate/${param.id}`);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.$emit("updateCard");
     }
   },
   filters
@@ -1388,7 +1627,7 @@ export default {
 
 <style lang="scss" scoped>
 .v-list-item::v-deep {
-  max-height: 54px;
+  max-height: 52px;
 }
 // .card-hover:hover {
 //   box-shadow: 0 0 0 1px #ccc;

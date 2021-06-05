@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    class="mobile-expand"
+    class="mobile-expand design-modal"
   >
     <v-card>
       <v-toolbar
@@ -81,7 +81,32 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="container-left col-md-5">
+        <v-col class="col-md-5 container-left design">
+          <!-- Search Bar -->
+          <div class="search-wrapper">
+            <form autocomplete="off">
+              <v-text-field
+                clearable
+                ref="searchFields"
+                prepend-inner-icon="mdi-magnify"
+                @keydown.ctrl.70="focusSearch"
+                class="search"
+                hide-details
+                placeholder="Search"
+                v-model="searchFields"
+                v-on:keydown.enter.prevent
+              ></v-text-field>
+            </form>
+            <!-- <v-fade-transition>
+                <div class="keyboard-hint" 
+                v-if="displaySearchHint && 
+                  !this.searchFields && 
+                  $vuetify.breakpoint.mdAndUp"
+                >
+                  Ctrl + F
+                </div>
+              </v-fade-transition> -->
+          </div>
           <v-list
             class="py-0"
             flat
@@ -92,6 +117,8 @@
             <v-card-title class="stickyHeader title pl-7 pt-10">
               {{ cf.header }}
               <v-spacer></v-spacer>
+
+              <!-- template menu -->
               <v-menu
                 left
                 offset-y
@@ -100,7 +127,8 @@
                   cf.header !== 'garment Info' &&
                     cf.header !== 'fabric' &&
                     cf.header !== 'design photos' &&
-                    !templateMode
+                    !templateMode &&
+                    !searchFields
                 "
               >
                 <template v-slot:activator="{ on, attrs }">
@@ -116,18 +144,35 @@
                     Templates
                   </v-btn>
                 </template>
-
-                <v-list>
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    v-for="(template, index) in templates"
-                    v-show="template.garmentType.name === cf.header"
-                    :key="index"
-                    @click="selectedTemplate(template)"
-                  >
-                    <v-list-item-title>{{ template.name }}</v-list-item-title>
-                  </v-list-item>
-                </v-list>
+                <v-sheet>
+                  <div class="py-1">
+                    <form autocomplete="off">
+                      <v-text-field
+                        v-model="searchTemplates"
+                        autofocus
+                        dense
+                        clearable
+                        hide-details
+                        solo
+                        flat
+                        prepend-inner-icon="mdi-magnify"
+                        placeholder="Search Templates"
+                      ></v-text-field>
+                    </form>
+                  </div>
+                  <v-divider></v-divider>
+                  <v-list>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      v-for="(template, index) in filteredTemplates"
+                      v-show="template.garmentType.name === cf.header"
+                      :key="index"
+                      @click="selectedTemplate(template)"
+                    >
+                      <v-list-item-title>{{ template.name }}</v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </v-sheet>
               </v-menu>
             </v-card-title>
 
@@ -205,7 +250,7 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating button -->
+        <!-- floating nav -->
         <div class="floating-btn">
           <v-btn
             class="primary--text"
@@ -312,7 +357,10 @@ export default {
       linearLoading: 0,
       istaf: false,
       templateData: [],
-      templateGarmentName: null
+      templateGarmentName: null,
+      searchFields: "",
+      // displaySearchHint: true,
+      searchTemplates: ""
     };
   },
   watch: {
@@ -356,12 +404,23 @@ export default {
   },
   mounted() {
     this.setDefault();
+    window.addEventListener("keydown", this.focusSearch);
   },
   beforeDestroy() {
     this.resetDocScroll();
     window.removeEventListener("keyup", null);
+    window.removeEventListener("keydown", this.focusSearch);
   },
   computed: {
+    filteredTemplates() {
+      if (this.searchTemplates && this.searchTemplates === "") {
+        return this.templates;
+      }
+      const lowerSearchString = this.searchTemplates.toLowerCase();
+      return this.templates.filter(template => {
+        return template.name.toLowerCase().includes(lowerSearchString);
+      });
+    },
     childFields() {
       const vm = this;
       if (
@@ -373,9 +432,21 @@ export default {
           vm.fields &&
           vm.fields.garmentType)
       ) {
+        let singleGarmentFields = vm.fields.garmentType.childFields;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          singleGarmentFields = singleGarmentFields.filter(field =>
+            field.name.toLowerCase().includes(lowerSearch)
+          );
+        }
         let tcounter = 0;
-        const filteredBT = vm.fields.garmentType.childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_TOP"
+        const filteredBT = singleGarmentFields.filter(
+          el =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name != "garment number" &&
+            el.name != "expected by" &&
+            el.name != "priority" &&
+            el.name != "last order"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
@@ -389,7 +460,7 @@ export default {
           }
           return acc;
         }, []);
-        const filteredCf = vm.fields.garmentType.childFields.filter(
+        const filteredCf = singleGarmentFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
         if (vm.templateData && vm.templateData.length) {
@@ -428,7 +499,7 @@ export default {
             });
           });
         }
-        const filteredBB = vm.fields.garmentType.childFields.filter(
+        const filteredBB = singleGarmentFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
         const actualBB = filteredBB.reduce((acc, curr) => {
@@ -443,9 +514,10 @@ export default {
           }
           return acc;
         }, []);
-        const actualCf = [
-          { header: vm.fields.garmentType.name, form: filteredCf }
-        ];
+        let actualCf = [];
+        if (filteredCf.length || !vm.searchFields) {
+          actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
+        }
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach(el => {
           return el.form.map(el => {
@@ -466,9 +538,28 @@ export default {
       ) {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
-        const filteredBT = garmentTypeData[0].childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_TOP"
-        );
+        let filteredBT;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          filteredBT = garmentTypeData[0].childFields.filter(
+            el =>
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name != "garment number" &&
+              el.name != "expected by" &&
+              el.name != "priority" &&
+              el.name != "last order" &&
+              el.name.toLowerCase().includes(lowerSearch)
+          );
+        } else {
+          filteredBT = garmentTypeData[0].childFields.filter(
+            el =>
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name != "garment number" &&
+              el.name != "expected by" &&
+              el.name != "priority" &&
+              el.name != "last order"
+          );
+        }
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -484,8 +575,19 @@ export default {
         let filteredCf = [];
         garmentTypeData.forEach(el => {
           let val = null;
-          val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
-          filteredCf.push({ header: el.name, form: val });
+          if (vm.searchFields) {
+            const lowerSearch = vm.searchFields.toLowerCase();
+            val = el.childFields.filter(
+              fel =>
+                fel.type === "DESIGN_OPTION" &&
+                fel.name.toLowerCase().includes(lowerSearch)
+            );
+          } else {
+            val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
+          }
+          if (val.length || !vm.searchFields) {
+            filteredCf.push({ header: el.name, form: val });
+          }
         });
         if (vm.templateData && vm.templateData.length) {
           filteredCf.forEach(el => {
@@ -527,9 +629,19 @@ export default {
             }
           });
         }
-        const filteredBB = garmentTypeData[0].childFields.filter(
-          el => el.type === "BOOKEND_DESIGN_BOTTOM"
-        );
+        let filteredBB;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          filteredBB = garmentTypeData[0].childFields.filter(
+            el =>
+              el.type === "BOOKEND_DESIGN_BOTTOM" &&
+              el.name.toLowerCase().includes(lowerSearch)
+          );
+        } else {
+          filteredBB = garmentTypeData[0].childFields.filter(
+            el => el.type === "BOOKEND_DESIGN_BOTTOM"
+          );
+        }
         const actualBB = filteredBB.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -558,6 +670,14 @@ export default {
   },
 
   methods: {
+    focusSearch(e) {
+      if (!(e.keyCode === 70 && e.ctrlKey)) {
+        return;
+      }
+      e.preventDefault();
+      if (!this.$refs.searchFields) return "";
+      this.$refs.searchFields.focus();
+    },
     open() {
       this.isOpen = true;
       this.setDefault();
@@ -648,7 +768,7 @@ export default {
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {
-      if (!this.previewMode) {
+      if (!this.previewMode && imagetobeuploaded) {
         const vm = this;
         const options = {
           headers: {
@@ -680,7 +800,8 @@ export default {
           }
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message:
+              "Error: Image exceeds the maximum file size of 7 megabytes",
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -696,7 +817,9 @@ export default {
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
           if (val.selected >= 0) {
-            obj["value"] = val.options[val.selected].value.toString();
+            obj["value"] = val.options[val.selected]
+              ? val.options[val.selected].value.toString()
+              : "";
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
@@ -793,10 +916,10 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (element.selected || element.selected >= 0) {
-                obj["value"] = element.options[
-                  element.selected
-                ].value.toString();
+              if (element.selected >= 0) {
+                obj["value"] = element.options[element.selected]
+                  ? element.options[element.selected].value.toString()
+                  : "";
               } else {
                 obj["value"] = "";
               }
@@ -842,9 +965,9 @@ export default {
               }
             } else if (element.inputType === "SINGLE_SELECT") {
               if (element.selected >= 0) {
-                obj["value"] = element.options[
-                  element.selected
-                ].value.toString();
+                obj["value"] = element.options[element.selected]
+                  ? element.options[element.selected].value.toString()
+                  : "";
               } else {
                 obj["value"] = "";
               }
@@ -924,7 +1047,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -952,9 +1077,9 @@ export default {
                 }
               } else if (element.inputType === "SINGLE_SELECT") {
                 if (element.selected) {
-                  obj["value"] = element.options[
-                    element.selected
-                  ].value.toString();
+                  obj["value"] = element.options[element.selected]
+                    ? element.options[element.selected].value.toString()
+                    : "";
                 } else {
                   obj["value"] = "";
                 }
@@ -976,7 +1101,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -1004,9 +1131,9 @@ export default {
                 }
               } else if (element.inputType === "SINGLE_SELECT") {
                 if (element.selected >= 0) {
-                  obj["value"] = element.options[
-                    element.selected
-                  ].value.toString();
+                  obj["value"] = element.options[element.selected]
+                    ? element.options[element.selected].value.toString()
+                    : "";
                 } else {
                   obj["value"] = "";
                 }
@@ -1027,7 +1154,9 @@ export default {
               let obj = {};
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
-              obj["inputType"] = element.inputType;
+              obj["garment"] = iterator.name;
+              obj["header"] = element.header;
+              obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -1083,7 +1212,9 @@ export default {
               if (
                 payload[i].name === payload[j].name &&
                 i !== j &&
-                payload[i].inputType === payload[j].inputType
+                (payload[i].type !== "DESIGN_OPTION" ||
+                  (payload[i].type === "DESIGN_OPTION" &&
+                    payload[i].garment === payload[j].garment))
               ) {
                 flag = true;
                 break;
@@ -1208,6 +1339,9 @@ export default {
     },
     selectedTemplate(param) {
       this.$refs.templatepromptmodal.open(param);
+      setTimeout(() => {
+        this.searchTemplates = "";
+      }, 200);
     },
     async closeModalTemplate(status) {
       const vm = this;
@@ -1268,11 +1402,4 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped>
-.header-scroll {
-  ::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
-  }
-}
-</style>
+<style lang="scss" scoped></style>

@@ -85,11 +85,25 @@ const filters = {
   emptify(v) {
     return isNotNullish(v) ? v : "--";
   },
+  updateName(v) {
+    if (v === "garment number") {
+      return "Order #";
+    } else if (v === "last order") {
+      return "Previous Order #";
+    } else {
+      return v;
+    }
+  },
   name(cust) {
     if (isNullish(cust)) return "--";
     return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
       cust.lastName
     }`;
+  },
+  dobWithoutYr(date) {
+    if (!date) return null;
+    const [month, day] = date.split("/");
+    return `${month}/${day}`;
   },
   filteredDate(date) {
     if (isNullish(date)) return "--";

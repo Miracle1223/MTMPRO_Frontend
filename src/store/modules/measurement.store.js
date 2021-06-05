@@ -28,7 +28,7 @@ const actions = {
       }
     } catch (error) {
       const obj = {
-        message: `${error.response.statusText}`,
+        message: "Error: Image exceeds the maximum file size of 7 megabytes",
         color: "error"
       };
       commit("snackbar/showMessage", obj, { root: true });

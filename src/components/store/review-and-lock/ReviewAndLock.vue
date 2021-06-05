@@ -70,7 +70,7 @@
               <v-list-item-icon class="mr-3">
                 <v-icon size="22">mdi-lock</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>Finalize Garment</v-list-item-title>
+              <v-list-item-title>Lock Garment</v-list-item-title>
             </v-list-item>
           </v-list>
         </v-menu>
@@ -88,8 +88,7 @@
             @click="$refs.lockPromptModal.open()"
             :disabled="disableLock || garment.garmentStatus === 'locked'"
           >
-            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Finalize
-            Garment
+            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Lock Garment
           </v-btn>
         </div>
         <v-btn

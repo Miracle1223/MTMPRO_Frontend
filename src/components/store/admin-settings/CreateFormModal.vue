@@ -241,7 +241,6 @@ export default {
           Axios.all([gtReq, manuReq])
             .then(
               Axios.spread((gtResp, manuResp) => {
-                // console.log(gtResp, manuResp);
                 vm.manufacturers = manuResp.data;
                 vm.garmentTypes = gtResp.data.filter(el => !el.garmentTypeData);
               })

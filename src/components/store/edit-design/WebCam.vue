@@ -108,7 +108,9 @@ export default {
         .getUserMedia(constraints)
         .then(stream => {
           this.isLoading = false;
-          this.$refs.camera.srcObject = stream;
+          if (this.$refs.camera) {
+            this.$refs.camera.srcObject = stream;
+          }
         })
         .catch(error => {
           this.isLoading = false;
@@ -116,7 +118,7 @@ export default {
         });
     },
     stopCameraStream() {
-      if (this.$refs.camera) {
+      if (this.$refs.camera && "srcObject" in this.$refs.camera) {
         let tracks = this.$refs.camera.srcObject.getTracks();
         tracks.forEach(track => {
           track.stop();
@@ -258,7 +260,6 @@ export default {
       this.$refs.camera.onloadedmetadata = () => {
         this.$emit("video-live", stream);
       };
-
       this.$emit("started", stream);
     },
 
