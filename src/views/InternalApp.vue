@@ -204,7 +204,7 @@
           >
             <!-- open-on-hover -->
             <template v-slot:activator="{ on, attrs }">
-              <v-avatar size="48" v-bind="attrs" v-on="on"
+              <v-avatar size="40" v-bind="attrs" v-on="on"
                 ><img :src="$auth.user.picture"
               /></v-avatar>
             </template>
@@ -353,6 +353,11 @@ export default Vue.extend({
       }
     ],
     storeLinks: [
+      {
+        title: "Dashboard",
+        path: "/store-dashboard",
+        icon: "mdi-view-dashboard"
+      },
       {
         title: "Customers",
         path: "/customers",

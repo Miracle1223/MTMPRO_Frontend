@@ -63,8 +63,29 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--left container-->
-        <v-col class="container-left col-md-5">
+        <v-col class="container-left col-md-5 measurements">
           <div :class="{ zoomed: isZoomed }" class="scrollbox">
+            <!-- Search Bar -->
+            <div class="search-wrapper">
+              <form autocomplete="off">
+                <v-text-field
+                  clearable
+                  ref="searchFields"
+                  prepend-inner-icon="mdi-magnify"
+                  @keydown.ctrl.70="focusSearch"
+                  class="search"
+                  hide-details
+                  placeholder="Search"
+                  v-model="searchFields"
+                  v-on:keydown.enter.prevent
+                ></v-text-field>
+              </form>
+              <!-- <v-fade-transition>
+                <div class="keyboard-hint" v-if="displaySearchHint">
+                  Ctrl + F
+                </div>
+              </v-fade-transition> -->
+            </div>
             <v-list
               class="py-0"
               flat
@@ -247,7 +268,9 @@ export default {
       tcounter: 0,
       showComponent: true,
       istaf: false,
-      isZoomed: false
+      isZoomed: false,
+      searchFields: ""
+      // displaySearchHint: true
     };
   },
   watch: {
@@ -286,9 +309,14 @@ export default {
       }
     }
   },
+  mounted() {
+    this.setDefault();
+    window.addEventListener("keydown", this.focusSearch);
+  },
   beforeDestroy() {
     this.resetDocScroll();
     window.removeEventListener("keyup", null);
+    window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
     window.addEventListener("keyup", event => {
@@ -306,20 +334,42 @@ export default {
     childFields() {
       const vm = this;
       if (this.garment && this.garment.length) {
+        let measurementData = JSON.parse(JSON.stringify(vm.garment));
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          let filteredData = [];
+          measurementData.forEach(el => {
+            el.form = el.form.filter(field =>
+              field.name.toLowerCase().includes(lowerSearch)
+            );
+            if (el.form && el.form.length) {
+              filteredData.push(el);
+            }
+          });
+          measurementData = filteredData;
+        }
         let tcounter = 0;
-        this.garment.forEach(element => {
+        measurementData.forEach(element => {
           return element.form.map(el => {
             el["tid"] = tcounter++;
           });
         });
         vm.tcounter = tcounter;
-        return this.garment;
+        return measurementData;
       } else {
         return [];
       }
     }
   },
   methods: {
+    focusSearch(e) {
+      if (!(e.keyCode === 70 && e.ctrlKey)) {
+        return;
+      }
+      e.preventDefault();
+      if (!this.$refs.searchFields) return "";
+      this.$refs.searchFields.focus();
+    },
     open() {
       this.isOpen = true;
       this.setDefault();

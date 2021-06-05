@@ -14,7 +14,7 @@
         <div class="d-flex">
           <!--Field Name-->
           <v-list-item-content class="field-name">
-            <v-list-item-title>{{ item.name }}</v-list-item-title>
+            <v-list-item-title>{{ item.name | updateName }}</v-list-item-title>
           </v-list-item-content>
 
           <!--Field Value-->

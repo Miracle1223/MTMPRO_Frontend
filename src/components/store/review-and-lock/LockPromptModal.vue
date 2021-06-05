@@ -2,7 +2,7 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
       <v-card-title class="title"
-        >Finalize garment?
+        >Lock this garment?
         <v-spacer></v-spacer>
         <v-btn
           plain
@@ -17,7 +17,7 @@
       </v-card-title>
       <v-card-text class="pt-0 pb-10 notice">
         This action will create a permanent record of this garment. You will not
-        be able to edit or delete this garment once it is finalized.
+        be able to edit or delete this garment once it is locked.
       </v-card-text>
       <modal-buttons
         @cancel="close()"

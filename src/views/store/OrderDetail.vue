@@ -378,9 +378,8 @@ export default {
       const vm = this;
       vm.hardreload = false;
       let availableMMBookend = [];
-      if (!vm.ongoingCustomer) {
-        vm.$router.replace(`/customers/${vm.customer.id}?tab=orders`);
-        return;
+      if (!vm.ongoingCustomer && vm.customer) {
+        await vm.fetchCustomer({ customerId: vm.customer.id });
       }
       try {
         const resp = await vm.$http.get(
