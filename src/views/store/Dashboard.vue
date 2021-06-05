@@ -1,5 +1,5 @@
 <template>
-  <v-container class="mt-n4">
+  <v-container class="mt-n2">
     <v-row>
       <v-col class="mb-3">
         <v-card outlined>
@@ -330,6 +330,6 @@ export default {
 .dash-header-icons {
   color: #d1d1d1 !important;
   margin-right: 15px;
-  /* display: none !important; */
+  display: none !important;
 }
 </style>
