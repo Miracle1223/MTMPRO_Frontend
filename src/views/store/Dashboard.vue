@@ -147,7 +147,7 @@
         </v-card>
       </v-col>
     </v-row>
-    <v-row>
+    <!--<v-row>
       <v-col class="col-md-6">
         <v-card outlined class="mb-3">
           <v-card-title class="header title mb-5">
@@ -159,7 +159,7 @@
           </v-card-text>
         </v-card>
       </v-col>
-    </v-row>
+    </v-row>-->
   </v-container>
 </template>
 
