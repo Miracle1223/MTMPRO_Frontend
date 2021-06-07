@@ -3,6 +3,8 @@
     <v-card>
       <v-card-text>
         <v-text-field
+          autofocus
+          clearable
           v-model="templateName"
           label="Template Name"
         ></v-text-field>

@@ -164,7 +164,7 @@
                   <v-list>
                     <v-list-item
                       class="pl-4 pr-10"
-                      v-for="(template, index) in filteredTemplates"
+                      v-for="(template, index) in sortedTemplates"
                       v-show="template.garmentType.name === cf.header"
                       :key="index"
                       @click="selectedTemplate(template)"
@@ -359,7 +359,6 @@ export default {
       templateData: [],
       templateGarmentName: null,
       searchFields: "",
-      // displaySearchHint: true,
       searchTemplates: ""
     };
   },
@@ -420,6 +419,14 @@ export default {
       return this.templates.filter(template => {
         return template.name.toLowerCase().includes(lowerSearchString);
       });
+    },
+    sortedTemplates() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      return this.filteredTemplates.slice().sort(compare);
     },
     childFields() {
       const vm = this;
