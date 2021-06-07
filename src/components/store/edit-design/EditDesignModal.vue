@@ -411,22 +411,20 @@ export default {
     window.removeEventListener("keydown", this.focusSearch);
   },
   computed: {
-    filteredTemplates() {
-      if (this.searchTemplates && this.searchTemplates === "") {
-        return this.templates;
-      }
-      const lowerSearchString = this.searchTemplates.toLowerCase();
-      return this.templates.filter(template => {
-        return template.name.toLowerCase().includes(lowerSearchString);
-      });
-    },
     sortedTemplates() {
+      let filteredArray = this.templates;
+      if (this.searchTemplates) {
+        const lowerSearchString = this.searchTemplates.toLowerCase();
+        filteredArray = filteredArray.filter(template => {
+          return template.name.toLowerCase().includes(lowerSearchString);
+        });
+      }
       function compare(a, b) {
         if (a.name < b.name) return -1;
         if (a.name > b.name) return 1;
         return 0;
       }
-      return this.filteredTemplates.slice().sort(compare);
+      return filteredArray.slice().sort(compare);
     },
     childFields() {
       const vm = this;
