@@ -363,14 +363,11 @@ export default {
   },
   methods: {
     focusSearch(e) {
+      if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
-      if (!(e.keyCode === 70 && e.ctrlKey)) {
-        return;
-      }
+      if (!(e.keyCode === 70 && e.ctrlKey)) return;
       e.preventDefault();
-      if (!this.$refs.searchFields) return "";
       this.$refs.searchFields.focus();
-
       if (this.$refs.searchFields) inputText.select();
     },
     open() {
