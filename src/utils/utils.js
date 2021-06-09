@@ -90,6 +90,8 @@ const filters = {
       return "Order #";
     } else if (v === "last order") {
       return "Previous Order #";
+    } else if (v === "expected by") {
+      return "Need By";
     } else {
       return v;
     }

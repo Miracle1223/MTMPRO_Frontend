@@ -26,19 +26,6 @@
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title
-                >Order Info (Garment Number, Rush Status, Expected
-                Date)</v-list-item-title
-              >
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item disabled>
-            <v-list-item-icon>
-              <v-icon disabled class="handle move" size="24"
-                >mdi-drag-horizontal-variant</v-icon
-              >
-            </v-list-item-icon>
-            <v-list-item-content>
-              <v-list-item-title
                 >Fabric Info (Fabric Image, Supplier, Collection, Fabric Number,
                 Length)</v-list-item-title
               >
