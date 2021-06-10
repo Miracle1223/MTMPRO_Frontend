@@ -92,52 +92,62 @@
               v-for="(cf, index) in childFields"
               :key="index"
             >
-              <!--sticky header-->
-              <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
-                {{ cf.name }}
-                <span
-                  class="grey--text text--darken-1 align-end d-flex"
-                  v-if="cf.manufacturer"
-                  >{{ cf.manufacturer.showName }}</span
-                >
-              </v-card-title>
+              <!-- property added in childFields to determine if section contains any fields that match search condition -->
+              <template v-if="cf.sectionContainsSearchedFields">
+                <!--sticky header-->
+                <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
+                  {{ cf.name }}
+                  <span
+                    class="grey--text text--darken-1 align-end d-flex"
+                    v-if="cf.manufacturer"
+                    >{{ cf.manufacturer.showName }}</span
+                  >
+                </v-card-title>
 
-              <!-- list item -->
-              <v-list-item
-                class="px-7 d-block"
-                :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
-                @click="selectedItem(cfsubitem)"
-                v-for="(cfsubitem, i) in cf.form"
-                :key="i"
-                :ripple="{ class: `primary--text` }"
-              >
-                <div
-                  class="scroll-target"
-                  :ref="'scroll-to-' + cfsubitem.tid"
-                ></div>
-
-                <!-- field content -->
-                <div class="d-flex">
-                  <v-list-item-content class="align-self-start">
-                    <span class="text-capitalize label">{{
-                      cfsubitem.name
-                    }}</span>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <span
-                      v-if="
-                        cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
-                      "
-                      ><v-icon size="20"
-                        >mdi-checkbox-marked-outline</v-icon
-                      ></span
+                <!-- list item -->
+                <template v-for="(cfsubitem, i) in cf.form">
+                  <!-- property added in childFields to determine if field matches search condition -->
+                  <template v-if="cfsubitem.isPresentInSearch">
+                    <v-list-item
+                      class="px-7 d-block"
+                      :class="[
+                        cfsubitem.tid === item ? 'active-form-item' : ''
+                      ]"
+                      @click="selectedItem(cfsubitem)"
+                      :key="i"
+                      :ripple="{ class: `primary--text` }"
                     >
-                    <span class="form-value" v-else>{{
-                      cfsubitem | isSelected
-                    }}</span>
-                  </v-list-item-content>
-                </div>
-              </v-list-item>
+                      <div
+                        class="scroll-target"
+                        :ref="'scroll-to-' + cfsubitem.tid"
+                      ></div>
+
+                      <!-- field content -->
+                      <div class="d-flex">
+                        <v-list-item-content class="align-self-start">
+                          <span class="text-capitalize label">{{
+                            cfsubitem.name
+                          }}</span>
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          <span
+                            v-if="
+                              cfsubitem.inputType === 'IMAGE' &&
+                                cfsubitem.selected
+                            "
+                            ><v-icon size="20"
+                              >mdi-checkbox-marked-outline</v-icon
+                            ></span
+                          >
+                          <span class="form-value" v-else>{{
+                            cfsubitem | isSelected
+                          }}</span>
+                        </v-list-item-content>
+                      </div>
+                    </v-list-item>
+                  </template>
+                </template>
+              </template>
             </v-list>
           </div>
         </v-col>
@@ -334,26 +344,57 @@ export default {
     childFields() {
       const vm = this;
       if (this.garment && this.garment.length) {
-        let measurementData = JSON.parse(JSON.stringify(vm.garment));
-        if (vm.searchFields) {
-          const lowerSearch = vm.searchFields.toLowerCase();
-          let filteredData = [];
-          measurementData.forEach(el => {
-            el.form = el.form.filter(field =>
-              field.name.toLowerCase().includes(lowerSearch)
-            );
-            if (el.form && el.form.length) {
-              filteredData.push(el);
-            }
-          });
-          measurementData = filteredData;
-        }
+        // this detaches objects.. with the way the rest of the component is written, this cant happen
+        // let measurementData = JSON.parse(JSON.stringify(vm.garment));
+
+        let measurementData = vm.garment;
+        const lowerSearch = vm.searchFields
+          ? vm.searchFields.toLowerCase()
+          : null;
         let tcounter = 0;
-        measurementData.forEach(element => {
-          return element.form.map(el => {
-            el["tid"] = tcounter++;
-          });
+        measurementData.forEach(el => {
+          let sectionContainsSearchedFields = false;
+          if (vm.searchFields) {
+            el.form.forEach(field => {
+              field.isPresentInSearch = field.name
+                .toLowerCase()
+                .includes(lowerSearch);
+              if (field.isPresentInSearch) {
+                sectionContainsSearchedFields = true;
+                field.tid = tcounter;
+                tcounter += 1;
+              }
+            });
+          } else {
+            el.form.forEach(field => {
+              field.isPresentInSearch = true;
+              field.tid = tcounter;
+              tcounter += 1;
+            });
+            sectionContainsSearchedFields = true;
+          }
+          el.sectionContainsSearchedFields = sectionContainsSearchedFields;
         });
+
+        // old code -- need to delete at some point
+
+        // if (el.form && el.form.length) {
+        //   filteredData.push(el);
+        // }
+        // el.form = el.form.filter(field =>
+        //   field.name.toLowerCase().includes(lowerSearch)
+        // );
+        // if (el.form && el.form.length) {
+        //   filteredData.push(el);
+        // }
+
+        // old code -- need to delete at some point
+        // let tcounter = 0;
+        // measurementData.forEach(element => {
+        //   return element.form.map(el => {
+        //     el["tid"] = tcounter++;
+        //   });
+        // });
         vm.tcounter = tcounter;
         return measurementData;
       } else {
