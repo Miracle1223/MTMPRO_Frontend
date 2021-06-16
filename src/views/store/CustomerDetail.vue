@@ -546,23 +546,27 @@ export default {
       const vm = this;
       vm.loadingCOLT = true;
       const resp = await this.fetchCustomer({ customerId: vm.id });
-      vm.setCMLT();
-      vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
-        return;
-      } else {
-        const obj = {
-          message: `${resp.response.status}: ${resp.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
+        vm.setCMLT();
+        vm.loadingCOLT = false;
+        if (resp.status >= 200 && resp.status < 400) {
+          return;
+        } else {
+          const obj = {
+            message: `${resp.response.status}: ${resp.response.statusText}`,
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+        }
       }
     },
     async getCustomerOrder() {
       const vm = this;
       vm.customerOrder = {};
       vm.loadingCOLT = true;
-      const resp = await vm.$http.get("/orders/customer/" + vm.id);
+      const resp = await vm.$http.get(
+        `/orders/customer/${this.storeId}/` + vm.id
+      );
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         vm.customerOrder = { orders: resp.data };
