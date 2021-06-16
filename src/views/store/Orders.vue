@@ -120,7 +120,11 @@ export default {
       }
     },
     async navToOrderDetail(id, customer) {
-      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
+      if (
+        this.ongoingCustomer &&
+        Object.keys(this.ongoingCustomer).length &&
+        this.ongoingCustomer.id === customer.id
+      ) {
         this.$router.push(`/orders/${id}`);
       } else {
         await this.fetchCustomer({ customerId: customer.id });

@@ -842,7 +842,7 @@ export default {
             obj["gtfsId"] = val.gtfsId;
             var payload = {
               status: "NONE",
-              gstatus: "NONE",
+              gstatus: "DRAFT",
               garmentId: vm.garment.id,
               create: [],
               update: []
@@ -851,7 +851,7 @@ export default {
           } else {
             payload = {
               status: "NONE",
-              gstatus: "NONE",
+              gstatus: "DRAFT",
               garmentId: vm.garment.id,
               create: [],
               update: []
