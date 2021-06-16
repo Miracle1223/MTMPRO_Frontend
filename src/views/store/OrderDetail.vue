@@ -291,24 +291,29 @@ export default {
       vm.loadCards = true;
       try {
         const resp = await vm.$http.get(
-          "/orders/" + vm.$router.currentRoute.params.id
+          `/orders/api/${vm.$router.currentRoute.params.id}/${vm.storeId}`
         );
         vm.customer = resp.data.customer;
         vm.order = resp.data;
+        vm.loadCards = false;
+        return true;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
+        vm.loadCards = false;
+        return false;
       }
-      vm.loadCards = false;
     },
     async fetchGarmentCards() {
       const vm = this;
       vm.loadCards = true;
       try {
-        const resp = await vm.$http.get(`/garment/details/${vm.order.id}`);
+        const resp = await vm.$http.get(
+          `/garment/details/${this.storeId}/${vm.order.id}`
+        );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach(el => {
           if (
@@ -370,8 +375,10 @@ export default {
     },
     async fetchAllDetails() {
       this.setLoading(true);
-      await this.fetchOrders();
-      await this.fetchGarmentCards();
+      const shouldConitnue = await this.fetchOrders();
+      if (shouldConitnue) {
+        await this.fetchGarmentCards();
+      }
       this.setLoading(false);
     },
     async setAvailableMM() {

@@ -15,18 +15,20 @@ const getters = {
 };
 
 const actions = {
-  async fetchCustomer({ dispatch, commit }, payload) {
+  async fetchCustomer({ rootState, dispatch, commit }, payload) {
     const { customerId } = payload;
     dispatch("setLoading", true, { root: true });
     try {
-      const resp = await http.get("/customers/" + customerId);
+      const resp = await http.get(
+        `/customers/api/${customerId}/${rootState.storeId}`
+      );
       commit("SET_CUSTOMER", resp.data);
       dispatch("setOngoingCustomer", resp.data, { root: true });
       dispatch("setLoading", false, { root: true });
       return resp;
     } catch (error) {
       const obj = {
-        message: `${error.response.statusText}`,
+        message: "Customer not found",
         color: "error"
       };
       commit("snackbar/showMessage", obj, { root: true });
