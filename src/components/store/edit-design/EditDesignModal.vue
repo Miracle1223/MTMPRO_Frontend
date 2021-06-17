@@ -55,8 +55,8 @@
           depressed
           color="primary"
           @click="handleDone({ loading: true })"
-          :loading="handleDoneLoading"
         >
+          <!-- :loading="handleDoneLoading" -->
           Done
         </v-btn>
         <v-btn
@@ -74,8 +74,8 @@
           depressed
           color="primary"
           @click="closeModalTemplate({ loading: true })"
-          :loading="handleDoneLoading"
         >
+          <!-- :loading="handleDoneLoading" -->
           Done
         </v-btn>
       </v-toolbar>
