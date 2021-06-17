@@ -44,10 +44,10 @@
             class="col-12 col-sm-6 col-md-4"
             :class="$vuetify.breakpoint.xs ? 'mb-7' : ''"
           >
-            <v-card-title class="px-0 pt-0 pb-4 mt-n1 headline"
+            <v-card-title class="px-0 pt-0 pb-5 mt-n1 headline"
               >Order</v-card-title
             >
-            <v-card-subtitle class="px-0 pt-0 pb-8 headline title"
+            <v-card-subtitle class="px-0 pt-0 pb-8"
               ><router-link
                 :to="'../customers/' + customer.id + '?tab=orders'"
                 class="customer-name"
@@ -1036,6 +1036,7 @@ export default {
 .v-card__subtitle::v-deep a.customer-name {
   color: rgba(0, 0, 0, 0.6);
   text-decoration: none;
+  font-size: 1.15rem;
   &:hover {
     text-decoration: underline;
   }

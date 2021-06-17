@@ -195,9 +195,14 @@ $search-offset: 28px; //45
 			line-height: 1.4;
 			font-size: $sub-font-size;
 			color: $sub-font-color;
+			white-space: normal; //word wrap for options
 		}
 		.v-list-item__action {
 			margin-right: 22px !important;
+			align-self: flex-start;
+			.v-input--checkbox {
+				margin-top: 3px !important;
+			}
 		}
 	}
 	.input-border {
