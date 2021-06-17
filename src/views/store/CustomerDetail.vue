@@ -45,7 +45,7 @@
             mdi-account-circle
           </v-icon>
           <div class="d-inline-block">
-            <div data-private class="headline customer-name">
+            <div class="headline customer-name">
               {{ customer | name }}
             </div>
             <div
@@ -59,14 +59,6 @@
               >
             </div>
           </div>
-
-          <!--<v-btn
-                icon
-                color="red"
-                class="ml-3"
-                @click="$refs.removeuser.open()">
-                <v-icon>mdi-trash-can</v-icon>
-              </v-btn>-->
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -318,13 +310,6 @@
               :loadingCOLT="loadingCOLT"
             />
             <v-spacer class="pb-10"></v-spacer>
-            <remove-prompt-modal
-              :isLoading="loading"
-              :headerText="headerText"
-              :bodyText="bodyText"
-              @remove="removeUser()"
-              ref="removeuser"
-            />
           </v-tab-item>
           <!--Measurements-->
           <v-tab-item value="measurements" transition="fade-up">
@@ -347,7 +332,6 @@ import { openSupportSite } from "@/utils/supportSite";
 import CustomerModal from "@/components/store/CustomerModal";
 import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
-import RemovePromptModal from "@/components/store/RemovePromptModal";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
 import Vue from "vue";
@@ -361,8 +345,7 @@ export default {
   components: {
     CustomerModal,
     CustomerOrdersListTable,
-    CustomerMeasurementsListTable,
-    RemovePromptModal
+    CustomerMeasurementsListTable
   },
   props: {
     id: {
