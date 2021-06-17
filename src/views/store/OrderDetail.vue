@@ -47,7 +47,7 @@
             <v-card-title class="px-0 pt-0 pb-5 mt-n1 headline"
               >Order</v-card-title
             >
-            <v-card-subtitle class="px-0 pt-0 pb-8"
+            <v-card-subtitle class="px-0 pt-0 pb-8" v-if="customer"
               ><router-link
                 :to="'../customers/' + customer.id + '?tab=orders'"
                 class="customer-name"
@@ -1003,30 +1003,30 @@ export default {
       this.loadCards = true;
       await this.fetchGarmentCards();
       this.loadCards = false;
+    },
+    async removeItem() {
+      const vm = this;
+      this.setLoading(true);
+      try {
+        const resp = await vm.$http.delete(
+          `/orders/${vm.$router.currentRoute.params.id}`
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "info"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        this.setLoading(false);
+      }
     }
-    // async removeItem() {
-    //   const vm = this;
-    //   this.setLoading(true);
-    //   try {
-    //     const resp = await vm.$http.delete(
-    //       `/orders/${vm.$router.currentRoute.params.id}`
-    //     );
-    //     const obj = {
-    //       message: `${resp.data}`,
-    //       color: "info"
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //     vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error"
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   } finally {
-    //     this.setLoading(false);
-    //   }
-    // }
   },
   filters
 };
