@@ -207,7 +207,7 @@
                     >mdi-content-duplicate</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>Duplicate</v-list-item-title>
+                <v-list-item-title>Quick Duplicate</v-list-item-title>
               </v-list-item>
               <v-list-item
                 @click="$refs.lockPromptModal.open()"

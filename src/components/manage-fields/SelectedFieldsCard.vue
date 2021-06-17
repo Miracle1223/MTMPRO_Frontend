@@ -69,66 +69,79 @@
           force-fallback="true"
         >
           <transition-group name="field" tag="div">
-            <v-list-item
-              v-for="field in fields"
-              :key="field.id"
-              data-tour-step="6"
-            >
-              <v-list-item-icon data-tour-step="7">
-                <v-icon class="handle move" size="24"
-                  >mdi-drag-horizontal-variant</v-icon
-                >
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>
-                  {{ field.name }}
-                  <span class="caption d-block">{{
-                    field.inputType | inputType
-                  }}</span>
-                </v-list-item-title>
-              </v-list-item-content>
+            <div v-for="field in fields" :key="field.id" data-tour-step="6">
+              <v-list-item>
+                <v-list-item-icon data-tour-step="7">
+                  <v-icon class="handle move" size="24"
+                    >mdi-drag-horizontal-variant</v-icon
+                  >
+                </v-list-item-icon>
+                <v-list-item-content>
+                  <v-list-item-title>
+                    {{ field.name }}
+                    <span class="caption d-block">{{
+                      field.inputType | inputType
+                    }}</span>
+                  </v-list-item-title>
+                </v-list-item-content>
 
-              <v-list-item-icon
-                style="padding-top:5px;"
-                class="field-buttons"
-                v-if="$vuetify.breakpoint.smAndUp"
-              >
-                <v-btn class="mr-2" @click="editField(field)" small depressed>
-                  <v-icon left size="18">mdi-pencil</v-icon>
-                  Edit
-                </v-btn>
-                <v-btn
-                  small
-                  depressed
-                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                <v-list-item-icon
+                  style="padding-top:5px;"
+                  class="field-buttons"
+                  v-if="$vuetify.breakpoint.smAndUp"
                 >
-                  <v-icon left size="18">mdi-delete</v-icon>
-                  Delete
-                </v-btn>
-              </v-list-item-icon>
-              <!-- mobile buttons -->
-              <v-list-item-icon
-                style="padding-top:5px;"
-                class="field-buttons"
-                v-else
-              >
-                <v-btn
-                  icon
-                  id="edit-option-button"
-                  class="mr-2"
-                  @click="editField(field)"
-                  ><v-icon size="22">mdi-pencil</v-icon>
-                </v-btn>
-                <v-btn
-                  icon
-                  @click="$refs.removeModal.open(), (fieldToBeRemoved = field)"
+                  <v-btn class="mr-2" @click="editField(field)" small depressed>
+                    <v-icon left size="18">mdi-pencil</v-icon>
+                    Edit
+                  </v-btn>
+                  <v-btn
+                    small
+                    depressed
+                    @click="
+                      $refs.removeModal.open(), (fieldToBeRemoved = field)
+                    "
+                  >
+                    <v-icon left size="18">mdi-delete</v-icon>
+                    Delete
+                  </v-btn>
+                </v-list-item-icon>
+                <!-- mobile buttons -->
+                <v-list-item-icon
+                  style="padding-top:5px;"
+                  class="field-buttons"
+                  v-else
                 >
-                  <v-icon size="22">
-                    mdi-delete
-                  </v-icon></v-btn
+                  <v-btn
+                    icon
+                    id="edit-option-button"
+                    class="mr-2"
+                    @click="editField(field)"
+                    ><v-icon size="22">mdi-pencil</v-icon>
+                  </v-btn>
+                  <v-btn
+                    icon
+                    @click="
+                      $refs.removeModal.open(), (fieldToBeRemoved = field)
+                    "
+                  >
+                    <v-icon size="22">
+                      mdi-delete
+                    </v-icon></v-btn
+                  >
+                </v-list-item-icon>
+              </v-list-item>
+              <v-list-item class="add-field-between">
+                <div
+                  class="add-field-active"
+                  @mouseover="hoverAddField = true"
+                  @mouseleave="hoverAddField = false"
+                ></div>
+                <v-icon size="30" color="primary" v-if="hoverAddField"
+                  >mdi-plus-box</v-icon
                 >
-              </v-list-item-icon>
-            </v-list-item>
+                <div v-if="hoverAddField" class="add-item-divider"></div>
+              </v-list-item>
+            </div>
           </transition-group>
         </draggable>
 
@@ -190,7 +203,8 @@ export default {
       hoverMenu: false,
       loadingRemove: false,
       fieldToBeRemoved: null,
-      fieldModalOpened: false
+      fieldModalOpened: false,
+      hoverAddField: false
     };
   },
   methods: {
@@ -256,4 +270,36 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-list-item.add-field-between::v-deep {
+  position: absolute;
+  margin-top: -6px;
+  width: -webkit-fill-available;
+  padding: 0;
+  margin-left: -28px;
+  max-height: 12px;
+  min-height: 12px;
+  z-index: 5;
+  border: none !important;
+  background-color: none !important;
+  &:hover {
+    background-color: transparent !important;
+  }
+  .add-field-active {
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 6px;
+    cursor: pointer;
+  }
+  .v-icon {
+    margin-right: -4px;
+    cursor: pointer;
+  }
+  .add-item-divider {
+    width: 100%;
+    height: 2px;
+    background: var(--v-primary-base);
+  }
+}
+</style>

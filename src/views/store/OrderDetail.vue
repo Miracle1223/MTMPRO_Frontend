@@ -44,8 +44,15 @@
             class="col-12 col-sm-6 col-md-4"
             :class="$vuetify.breakpoint.xs ? 'mb-7' : ''"
           >
-            <v-card-title class="px-0 pt-0 pb-8 mt-n1 headline"
+            <v-card-title class="px-0 pt-0 pb-4 mt-n1 headline"
               >Order</v-card-title
+            >
+            <v-card-subtitle class="px-0 pt-0 pb-8 headline title"
+              ><router-link
+                :to="'../customers/' + customer.id + '?tab=orders'"
+                class="customer-name"
+                >{{ customer | name }}</router-link
+              ></v-card-subtitle
             >
             <v-avatar
               size="54"
@@ -996,36 +1003,43 @@ export default {
       this.loadCards = true;
       await this.fetchGarmentCards();
       this.loadCards = false;
-    },
-    async removeItem() {
-      const vm = this;
-      this.setLoading(true);
-      try {
-        const resp = await vm.$http.delete(
-          `/orders/${vm.$router.currentRoute.params.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info"
-        };
-        vm.$root.openSnackbar(obj);
-        vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        this.setLoading(false);
-      }
     }
+    // async removeItem() {
+    //   const vm = this;
+    //   this.setLoading(true);
+    //   try {
+    //     const resp = await vm.$http.delete(
+    //       `/orders/${vm.$router.currentRoute.params.id}`
+    //     );
+    //     const obj = {
+    //       message: `${resp.data}`,
+    //       color: "info"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error"
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   } finally {
+    //     this.setLoading(false);
+    //   }
+    // }
   },
   filters
 };
 </script>
 
 <style scoped lang="scss">
+.v-card__subtitle::v-deep a.customer-name {
+  color: rgba(0, 0, 0, 0.6);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
 .sortable-drag,
 .sortable-chosen {
   opacity: 1 !important;
