@@ -130,17 +130,22 @@
                   >
                 </v-list-item-icon>
               </v-list-item>
-              <v-list-item class="add-field-between">
-                <div
-                  class="add-field-active"
-                  @mouseover="hoverAddField = true"
-                  @mouseleave="hoverAddField = false"
-                ></div>
-                <v-icon size="30" color="primary" v-if="hoverAddField"
-                  >mdi-plus-box</v-icon
+
+              <!-- Add Field Between -->
+              <!-- (add @click to this div V) -->
+              <!-- <div
+                class="add-field-target"
+                @mouseover="hoverAddField = true"
+                @mouseleave="hoverAddField = false"
+              ></div> -->
+              <!-- <v-fade-transition> -->
+              <!-- <div class="add-field-show" v-if="hoverAddField">
+                <v-icon size="30" color="primary" 
+                  >mdi-plus-circle</v-icon
                 >
-                <div v-if="hoverAddField" class="add-item-divider"></div>
-              </v-list-item>
+                <div class="divider"></div>
+              </div> -->
+              <!-- </v-fade-transition> -->
             </div>
           </transition-group>
         </draggable>
@@ -271,33 +276,31 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
-.v-list-item.add-field-between::v-deep {
+.add-field-target {
+  // background: rgba(0,0,0,.5);
+  height: 32px;
+  width: 30px;
   position: absolute;
-  margin-top: -6px;
+  margin: -17px 0 0 -31px;
+  cursor: pointer;
+  z-index: 3;
+}
+.add-field-show {
+  position: absolute;
   width: -webkit-fill-available;
   padding: 0;
-  margin-left: -28px;
-  max-height: 12px;
-  min-height: 12px;
-  z-index: 5;
-  border: none !important;
-  background-color: none !important;
-  &:hover {
-    background-color: transparent !important;
-  }
-  .add-field-active {
-    position: absolute;
-    height: 20px;
-    width: 20px;
-    left: 6px;
-    cursor: pointer;
-  }
+  z-index: 2;
+  margin-left: -32px;
+  margin-top: -6px;
+
   .v-icon {
-    margin-right: -4px;
-    cursor: pointer;
+    margin-right: -8px;
+    margin-top: -18px;
   }
-  .add-item-divider {
-    width: 100%;
+  .divider {
+    width: calc(100% - 26px);
+    margin-left: 26px;
+    margin-top: -20px;
     height: 2px;
     background: var(--v-primary-base);
   }
