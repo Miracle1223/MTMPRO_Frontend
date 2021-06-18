@@ -92,7 +92,7 @@
                 @keydown.ctrl.70="focusSearch"
                 class="search"
                 hide-details
-                placeholder="Search"
+                placeholder="Search (Ctrl + F)"
                 v-model="searchFields"
                 v-on:keydown.enter.prevent
               ></v-text-field>

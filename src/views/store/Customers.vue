@@ -8,7 +8,6 @@
           </v-col>
           <v-col class="col-12 col-sm-4 col-md-3">
             <v-text-field
-              data-private
               placeholder="Search Customers"
               v-model="search"
               outlined
@@ -36,7 +35,6 @@
       </v-card-title>
       <v-card-text class="pt-6">
         <v-data-table
-          data-private
           class="action-icon"
           :headers="headers"
           :items="filteredCustomers"
@@ -55,14 +53,14 @@
           <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate }}</span>
           </template>
-          <template v-slot:[`item.userEmail`]="{ item }">
+          <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
               <div>
                 <span style="margin-right: 3px;">{{ item.email }}</span>
               </div>
             </a>
           </template>
-          <template v-slot:[`item.userPhone`]="{ item }">
+          <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <span>{{ item.phonePrimary }}</span>
             <span v-if="item.phonePrimaryType" class="phone-type"
               >({{ item.phonePrimaryType }})</span
