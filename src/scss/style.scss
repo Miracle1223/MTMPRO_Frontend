@@ -17,10 +17,6 @@ html {
 		padding-top: 48px;
 	}
 }
-//fix v-dialog
-.v-dialog:not(.v-dialog--fullscreen) {
-	max-height: calc(90% + 15px);
-}
 //container overwrites vuetify.css 25684
 @media (min-width: 1904px) {
 	.container {
