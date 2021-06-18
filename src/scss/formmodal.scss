@@ -9,7 +9,7 @@ $divider :#f1f1f1;
 	
 	// autosave
 	.autosave {
-		background:rgba(255,255,255,.1);
+		background:rgba(245, 245, 245, 0.1);
 		padding:0px 25px;
 		height: -webkit-fill-available;
 		font-weight: 400;
@@ -49,7 +49,7 @@ $search-offset: 28px; //45
 	padding-top: $search-offset;
 }
 .container-left{ 
-		height: calc(100vh - 180px);
+		height: calc(90vh - 70px);
 		background: #fff;
 		border-right: thin solid rgba(0, 0, 0, 0.12);
 		overflow-y: auto;
@@ -182,7 +182,7 @@ $search-offset: 28px; //45
 }
 // CONTAINER RIGHT
 .container-right {
-	height: calc(100vh - 180px);
+	height: calc(90vh - 70px);
 	overflow: auto;
 	.pad-bottom {
 		margin-bottom: 140px;
@@ -195,9 +195,14 @@ $search-offset: 28px; //45
 			line-height: 1.4;
 			font-size: $sub-font-size;
 			color: $sub-font-color;
+			white-space: normal; //word wrap for options
 		}
 		.v-list-item__action {
 			margin-right: 22px !important;
+			align-self: flex-start;
+			.v-input--checkbox {
+				margin-top: 5px !important;
+			}
 		}
 	}
 	.input-border {
@@ -256,6 +261,10 @@ $search-offset: 28px; //45
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
 		min-width: 100% !important;
+		border-radius: 0px;
+	}
+	.v-toolbar {
+		border-radius: 0px !important;
 	}
 	.container-left,
 	.container-right {
@@ -281,9 +290,6 @@ $search-offset: 28px; //45
 	}
 }
 @media only screen and (max-width: 600px) {
-	.v-dialog {
-		border-radius: 0px !important;
-	}
 	// TOOLBAR
 	.v-toolbar {
 		position: sticky;

@@ -5,13 +5,16 @@
       <v-card-text class="pt-0">
         <v-row>
           <v-col cols="12" class="py-0">
-            <v-text-field
-              @keyup.enter="saveOption()"
-              onfocus="this.value = this.value;"
-              autofocus
-              v-model="option.value"
-              required
-            ></v-text-field>
+            <form autocomplete="off">
+              <v-text-field
+                v-on:keydown.enter.prevent
+                @keyup.enter="saveOption()"
+                onfocus="this.value = this.value;"
+                autofocus
+                v-model="option.value"
+                required
+              ></v-text-field>
+            </form>
           </v-col>
         </v-row>
       </v-card-text>

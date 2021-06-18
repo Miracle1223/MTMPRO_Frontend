@@ -15,7 +15,6 @@
         }}</v-card-title>
         <v-card-text>
           <v-text-field
-            autocomplete="new-password"
             autofocus
             v-model="field.name"
             label="Field Name"
