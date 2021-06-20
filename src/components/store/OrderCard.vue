@@ -1656,16 +1656,6 @@ export default {
   padding: 8px 15px;
   border-radius: 4px;
 }
-
-.text-sep {
-  display: inline-block;
-  font-size: 23px;
-  line-height: 0;
-  margin: 0px 8px;
-  position: relative;
-  top: 2px;
-  opacity: 0.3;
-}
 .photo-container {
   height: 100%;
   width: 100%; //calc(100% - 250px); for hover
