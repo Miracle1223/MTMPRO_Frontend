@@ -81,7 +81,7 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-md-5 container-left design">
+        <v-col class="col-md-5 container-left design custom-scroll">
           <!-- Search Bar -->
           <div class="search-wrapper">
             <form autocomplete="off">

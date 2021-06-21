@@ -17,7 +17,7 @@ $navigation-drawer-border-width: 0px !default;
 
 //BUTTONS
 $btn-font-weight: 400;
-$btn-letter-spacing: .05rem;
+$btn-letter-spacing: .015rem;
 $btn-text-transform: none !default;
 $btn-outline-border-width: 1px !default;
 $btn-focus-opacity: 0.3 !default; //.24 default
@@ -25,6 +25,9 @@ $btn-focus-opacity: 0.3 !default; //.24 default
 //ICONS
 $icon-size: 20px !default;
 $icon-size-dense: 18px !default;
+
+//FORMS
+// $text-field-outlined-fieldset-border-width: 1px !default; //border width
 
 //CARDS
 //card titles
