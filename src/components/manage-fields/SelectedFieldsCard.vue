@@ -133,19 +133,18 @@
 
               <!-- Add Field Between -->
               <!-- (add @click to this div V) -->
-              <!-- <div
+              <div
                 class="add-field-target"
-                @mouseover="hoverAddField = true"
+                @click="addFieldInbetween(field)"
+                @mouseover="hoverAddField = field.id"
                 @mouseleave="hoverAddField = false"
-              ></div> -->
-              <!-- <v-fade-transition> -->
-              <!-- <div class="add-field-show" v-if="hoverAddField">
-                <v-icon size="30" color="primary" 
-                  >mdi-plus-circle</v-icon
-                >
-                <div class="divider"></div>
-              </div> -->
-              <!-- </v-fade-transition> -->
+              ></div>
+              <v-fade-transition>
+                <div class="add-field-show" v-if="hoverAddField === field.id">
+                  <v-icon size="30" color="primary">mdi-plus-circle</v-icon>
+                  <div class="divider"></div>
+                </div>
+              </v-fade-transition>
             </div>
           </transition-group>
         </draggable>
@@ -209,7 +208,8 @@ export default {
       loadingRemove: false,
       fieldToBeRemoved: null,
       fieldModalOpened: false,
-      hoverAddField: false
+      hoverAddField: false,
+      addFieldInBetween: null
     };
   },
   methods: {
@@ -234,7 +234,12 @@ export default {
       } else {
         this.$set(field, "createdBy", "mtmproStoreUser");
       }
-      this.fields.unshift(field);
+      if (this.addFieldInBetween) {
+        this.fields.splice(this.addFieldInBetween.sortOrder, 0, field);
+      } else {
+        this.fields.unshift(field);
+      }
+      this.addFieldInBetween = null;
     },
     removeField() {
       // when clicked remove --removeModal
@@ -251,6 +256,13 @@ export default {
     createNewField() {
       const field = { ...this.newFieldObject };
       field.options = [...field.options];
+      this.$refs.fieldModal.open(field);
+    },
+    addFieldInbetween(val) {
+      this.addFieldInBetween = val;
+      const field = { ...this.newFieldObject };
+      field.options = [...field.options];
+      field["sortOrder"] = val.sortOrder + 1;
       this.$refs.fieldModal.open(field);
     }
   },
