@@ -3,66 +3,119 @@
     v-model="isOpen"
     :activator="activator"
     width="500"
-    class="elevation-10"
+    class="elevation-10 custom-scroll"
     app
     temporary
     stateless
   >
-    <v-card
-      flat
-      class="scrollable"
-      :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
-    >
+    <template v-slot:prepend v-if="items.length !== 0">
+      <v-tabs fixed-tabs v-model="tab">
+        <v-tab href="#new">
+          <v-icon left class="pr-1" size="22">mdi-content-cut</v-icon>
+          New</v-tab
+        >
+        <v-tab href="#duplicate">
+          <v-icon left class="pr-1" size="22">mdi-content-duplicate</v-icon>
+          Duplicate
+        </v-tab>
+      </v-tabs>
+      <v-divider></v-divider>
+    </template>
+    <v-card flat class="pa-0">
+      <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->
       <template v-if="items.length !== 0">
-        <v-card-title class="title">
-          Add Garments
-        </v-card-title>
-        <v-card-text class="pt-5">
-          <v-expansion-panels v-model="panel" multiple focusable>
-            <v-expansion-panel v-for="(item, index) in items" :key="index">
-              <v-expansion-panel-header>{{
-                item.garmentType
-              }}</v-expansion-panel-header>
-              <v-expansion-panel-content class="mx-0 manf-panel">
-                <div
-                  v-for="(manu, manuIndex) in item.manufacturer"
-                  :key="manuIndex"
-                  class="d-flex justify-space-between px-6 py-2 manf-row"
-                >
-                  <div class="d-flex align-center">
-                    {{ manu.manufacturer }}
-                  </div>
-                  <div class="d-flex align-center">
-                    <v-btn
-                      icon
-                      @click="
-                        manu.quantity > 0
-                          ? (manu.quantity--, selectedItems--)
-                          : null
-                      "
+        <v-tabs-items :value="tab">
+          <!-- New Tab -->
+          <v-tab-item value="new">
+            <v-card-text class="pt-12 px-8">
+              <v-expansion-panels v-model="panel" multiple focusable>
+                <v-expansion-panel v-for="(item, index) in items" :key="index">
+                  <v-expansion-panel-header>{{
+                    item.garmentType
+                  }}</v-expansion-panel-header>
+                  <v-expansion-panel-content class="mx-0 manf-panel">
+                    <div
+                      v-for="(manu, manuIndex) in item.manufacturer"
+                      :key="manuIndex"
+                      class="d-flex justify-space-between px-6 py-2 manf-row"
                     >
-                      <v-icon>mdi-minus</v-icon>
-                    </v-btn>
-                    <v-btn
-                      icon
-                      class="ml-2"
-                      @click="manu.quantity++, selectedItems++"
-                    >
-                      <v-icon>mdi-plus</v-icon>
-                    </v-btn>
+                      <div class="d-flex align-center">
+                        {{ manu.manufacturer }}
+                      </div>
+                      <div class="d-flex align-center">
+                        <v-btn
+                          icon
+                          @click="
+                            manu.quantity > 0
+                              ? (manu.quantity--, selectedItems--)
+                              : null
+                          "
+                        >
+                          <v-icon>mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn
+                          icon
+                          class="ml-2"
+                          @click="manu.quantity++, selectedItems++"
+                        >
+                          <v-icon>mdi-plus</v-icon>
+                        </v-btn>
 
-                    <input
-                      class="custom-text-field ml-3 text-center"
-                      v-model="manu.quantity"
-                      disabled="true"
-                      type="text"
-                    />
-                  </div>
-                </div>
-              </v-expansion-panel-content>
-            </v-expansion-panel>
-          </v-expansion-panels>
-        </v-card-text>
+                        <input
+                          class="custom-text-field ml-3 text-center"
+                          v-model="manu.quantity"
+                          disabled="true"
+                          type="text"
+                        />
+                      </div>
+                    </div>
+                  </v-expansion-panel-content>
+                </v-expansion-panel>
+              </v-expansion-panels>
+            </v-card-text>
+          </v-tab-item>
+
+          <!-- Duplicate Tab -->
+          <v-tab-item value="duplicate">
+            <v-card-text class="pt-12 px-8">
+              <v-expansion-panels multiple focusable>
+                <v-expansion-panel>
+                  <v-expansion-panel-header>
+                    2 Piece Suit
+                  </v-expansion-panel-header>
+                  <v-expansion-panel-content class="dup-panel">
+                    <div class="d-flex">
+                      <v-avatar tile size="86" color="grey"></v-avatar>
+                      <div class="d-flex align-center">
+                        <div class="pl-5">
+                          <div>02/14/2021</div>
+                          <v-card-subtitle class="pa-0"
+                            >MTM Factory 1</v-card-subtitle
+                          >
+                          <v-card-subtitle class="pa-0">23405</v-card-subtitle>
+                        </div>
+                      </div>
+                      <div class="d-flex align-center ml-auto pr-5">
+                        <v-btn icon>
+                          <v-icon>mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn icon class="ml-2">
+                          <v-icon>mdi-plus</v-icon>
+                        </v-btn>
+                        <input
+                          class="custom-text-field ml-3 text-center"
+                          disabled="true"
+                          type="text"
+                        />
+                      </div>
+                      <!-- <v-simple-checkbox class="d-flex align-self-center ml-auto" style="margin-right:14px"></v-simple-checkbox> -->
+                    </div>
+                  </v-expansion-panel-content>
+                </v-expansion-panel>
+              </v-expansion-panels>
+            </v-card-text>
+          </v-tab-item>
+        </v-tabs-items>
       </template>
 
       <template v-else>
@@ -77,10 +130,6 @@
           before adding garments to this order.
         </v-card-text>
         <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn text large @click="closeModal()" class="px-12">
-            Cancel
-          </v-btn>
           <v-btn
             large
             depressed
@@ -89,6 +138,9 @@
             class="px-12"
           >
             Add A Form
+          </v-btn>
+          <v-btn text large @click="closeModal()" class="px-12">
+            Cancel
           </v-btn>
         </v-card-actions>
       </template>
@@ -144,7 +196,15 @@ export default {
     this.getGarments();
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
+    tab: {
+      set(tab) {
+        this.$router.replace({ query: { ...this.$route.query, tab } });
+      },
+      get() {
+        return this.$route.query.tab;
+      }
+    }
   },
   methods: {
     open() {
@@ -308,6 +368,18 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.v-tabs::v-deep .v-tabs-bar {
+  height: 70px;
+}
+.v-tab::v-deep {
+  padding-top: 8px;
+}
+.dup-panel::v-deep {
+  border-top: 1px solid #eee;
+  .v-expansion-panel-content__wrap {
+    padding: 0;
+  }
+}
 nav::v-deep .v-navigation-drawer__append {
   z-index: 1 !important;
 }
@@ -332,7 +404,7 @@ nav::v-deep .v-navigation-drawer__append {
   }
 }
 .custom-text-field {
-  width: 66px;
+  width: 40px;
   min-height: 39px;
   background: #d3d3d33d;
   border-radius: 3px;
