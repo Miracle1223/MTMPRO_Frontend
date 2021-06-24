@@ -81,7 +81,7 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-md-5 container-left design">
+        <v-col class="col-md-5 container-left design custom-scroll">
           <!-- Search Bar -->
           <div class="search-wrapper">
             <form autocomplete="off">
@@ -359,7 +359,8 @@ export default {
       templateData: [],
       templateGarmentName: null,
       searchFields: "",
-      searchTemplates: ""
+      searchTemplates: "",
+      useTemplate: false
     };
   },
   watch: {
@@ -468,7 +469,7 @@ export default {
         const filteredCf = singleGarmentFields.filter(
           el => el.type === "DESIGN_OPTION"
         );
-        if (vm.templateData && vm.templateData.length) {
+        if (vm.templateData && vm.templateData.length && vm.useTemplate) {
           filteredCf.map(mapel => {
             vm.templateData.forEach(tempsel => {
               if (tempsel.field.id === mapel.id) {
@@ -503,6 +504,7 @@ export default {
               }
             });
           });
+          vm.useTemplate = false;
         }
         const filteredBB = singleGarmentFields.filter(
           el => el.type === "BOOKEND_DESIGN_BOTTOM"
@@ -594,7 +596,7 @@ export default {
             filteredCf.push({ header: el.name, form: val });
           }
         });
-        if (vm.templateData && vm.templateData.length) {
+        if (vm.templateData && vm.templateData.length && vm.useTemplate) {
           filteredCf.forEach(el => {
             if (el.header === vm.templateGarmentName) {
               el.form.map(mapel => {
@@ -633,6 +635,7 @@ export default {
               });
             }
           });
+          vm.useTemplate = false;
         }
         let filteredBB;
         if (vm.searchFields) {
@@ -1333,6 +1336,7 @@ export default {
       try {
         const resp = await vm.$http.get(`/template/single/${param.id}`);
         vm.templateData = resp.data;
+        vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
       } catch (error) {
         const obj = {
