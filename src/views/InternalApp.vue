@@ -93,7 +93,14 @@
         <!-- for store admin -->
 
         <!--Header Bar-->
-        <v-app-bar app color="yellow" absolute dark clipped-left class="mb-4">
+        <v-app-bar
+          app
+          color="secondary"
+          absolute
+          dark
+          clipped-left
+          class="mb-4"
+        >
           <v-btn
             v-if="$route.path !== '/'"
             @click.stop="drawer = !drawer"
