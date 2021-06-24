@@ -63,8 +63,8 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--left container-->
-        <v-col class="container-left col-md-5 measurements">
-          <div :class="{ zoomed: isZoomed }" class="scrollbox">
+        <v-col class="container-left col-md-5 measurements custom-scroll">
+          <div :class="{ zoomed: isZoomed }" class="scrollbox custom-scroll">
             <!-- Search Bar -->
             <div class="search-wrapper">
               <form autocomplete="off">

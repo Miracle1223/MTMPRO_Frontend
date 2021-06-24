@@ -623,6 +623,9 @@ export default {
     closePreviewMode() {
       this.previewMode = false;
     }
+  },
+  beforeDestroy() {
+    this.save();
   }
 };
 </script>

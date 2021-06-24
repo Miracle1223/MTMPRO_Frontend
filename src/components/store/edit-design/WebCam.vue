@@ -204,11 +204,13 @@ export default {
         .getUserMedia(constraints)
         .then(stream => {
           //Make sure to stop this MediaStream
-          let tracks = stream.getTracks();
-          tracks.forEach(track => {
-            track.stop();
-          });
-          this.loadCameras();
+          if (stream) {
+            let tracks = stream.getTracks();
+            tracks.forEach(track => {
+              track.stop();
+            });
+            this.loadCameras();
+          }
         })
         .catch(error => {
           const obj = {
