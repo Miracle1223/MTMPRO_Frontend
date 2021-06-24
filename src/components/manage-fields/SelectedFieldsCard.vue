@@ -139,12 +139,12 @@
                 @mouseover="hoverAddField = field.id"
                 @mouseleave="hoverAddField = false"
               ></div>
-              <v-fade-transition>
-                <div class="add-field-show" v-if="hoverAddField === field.id">
-                  <v-icon size="30" color="primary">mdi-plus-circle</v-icon>
-                  <div class="divider"></div>
-                </div>
-              </v-fade-transition>
+              <!-- <v-fade-transition> -->
+              <div class="add-field-show" v-if="hoverAddField === field.id">
+                <v-icon size="30" color="primary">mdi-plus-circle</v-icon>
+                <div class="divider"></div>
+              </div>
+              <!-- </v-fade-transition> -->
             </div>
           </transition-group>
         </draggable>
@@ -306,7 +306,7 @@ export default {
   margin-top: -6px;
 
   .v-icon {
-    margin-right: -8px;
+    margin-left: 3px;
     margin-top: -18px;
   }
   .divider {
