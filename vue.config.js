@@ -5,9 +5,9 @@ module.exports = {
     msTileColor: "#272e3b",
     manifestOptions: {
       background_color: "#ffffff"
-    },
-    workboxOptions: {
-      skipWaiting: true
     }
+    // workboxOptions: {
+    //   skipWaiting: true
+    // }
   }
 };
