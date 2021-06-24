@@ -297,6 +297,8 @@
 </template>
 
 <script lang="ts">
+import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
+
 import Vue from "vue";
 import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
@@ -314,6 +316,7 @@ Vue.use(fullscreen);
 import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
+  mixins: [ServiceWorkerMixin],
   data: () => ({
     snackbarVisible: false,
     timeout: null,
