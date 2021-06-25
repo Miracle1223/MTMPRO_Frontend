@@ -136,6 +136,7 @@
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
+                    @updateSortOrder="updateMeasurementOrder"
                     :fields="measurementFields"
                   ></selected-fields-card>
                 </v-row>
@@ -151,6 +152,7 @@
                   <selected-fields-card
                     ref="mfcDesign"
                     @deletefield="dfDesign"
+                    @updateSortOrder="updateDesignOrder"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
@@ -496,6 +498,11 @@ export default {
         this.measurementFields = this.measurementFields.filter(
           f => f.id !== field.id
         );
+        this.measurementFields.forEach(el => {
+          if (el.sortOrder > field.sortOrder) {
+            el.sortOrder = el.sortOrder - 1;
+          }
+        });
       }
       this.$refs.mfcMeasurement.resetRemovePrompt();
     },
@@ -505,6 +512,11 @@ export default {
         this.designOptionFields = this.designOptionFields.filter(
           d => d.id !== field.id
         );
+        this.designOptionFields.forEach(el => {
+          if (el.sortOrder > field.sortOrder) {
+            el.sortOrder = el.sortOrder - 1;
+          }
+        });
       }
       this.$refs.mfcDesign.resetRemovePrompt();
     },
@@ -533,6 +545,20 @@ export default {
       } else {
         this.$refs.mfcDesign.createNewField();
       }
+    },
+    updateMeasurementOrder(val) {
+      this.measurementFields.forEach(el => {
+        if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+          el.sortOrder = el.sortOrder + 1;
+        }
+      });
+    },
+    updateDesignOrder(val) {
+      this.designOptionFields.forEach(el => {
+        if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+          el.sortOrder = el.sortOrder + 1;
+        }
+      });
     },
     activePreviewMode() {
       const vm = this;
