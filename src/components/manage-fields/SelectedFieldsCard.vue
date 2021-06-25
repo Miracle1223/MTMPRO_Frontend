@@ -139,12 +139,12 @@
                 @mouseover="hoverAddField = field.id"
                 @mouseleave="hoverAddField = false"
               ></div>
-              <v-fade-transition>
-                <div class="add-field-show" v-if="hoverAddField === field.id">
-                  <v-icon size="30" color="primary">mdi-plus-circle</v-icon>
-                  <div class="divider"></div>
-                </div>
-              </v-fade-transition>
+              <!-- <v-fade-transition> -->
+              <div class="add-field-show" v-if="hoverAddField === field.id">
+                <v-icon size="30" color="primary">mdi-plus-circle</v-icon>
+                <div class="divider"></div>
+              </div>
+              <!-- </v-fade-transition> -->
             </div>
           </transition-group>
         </draggable>
@@ -209,7 +209,7 @@ export default {
       fieldToBeRemoved: null,
       fieldModalOpened: false,
       hoverAddField: false,
-      addFieldInBetween: null
+      addFieldAfter: null
     };
   },
   methods: {
@@ -234,12 +234,13 @@ export default {
       } else {
         this.$set(field, "createdBy", "mtmproStoreUser");
       }
-      if (this.addFieldInBetween) {
-        this.fields.splice(this.addFieldInBetween.sortOrder, 0, field);
+      if (this.addFieldAfter) {
+        this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
       } else {
         this.fields.unshift(field);
       }
-      this.addFieldInBetween = null;
+      this.$emit("updateSortOrder", field);
+      this.addFieldAfter = null;
     },
     removeField() {
       // when clicked remove --removeModal
@@ -259,7 +260,7 @@ export default {
       this.$refs.fieldModal.open(field);
     },
     addFieldInbetween(val) {
-      this.addFieldInBetween = val;
+      this.addFieldAfter = val;
       const field = { ...this.newFieldObject };
       field.options = [...field.options];
       field["sortOrder"] = val.sortOrder + 1;
@@ -306,7 +307,7 @@ export default {
   margin-top: -6px;
 
   .v-icon {
-    margin-right: -8px;
+    margin-left: 3px;
     margin-top: -18px;
   }
   .divider {
