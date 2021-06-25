@@ -28,7 +28,7 @@
         <!-- <v-tabs-items :value="tab"> -->
         <!-- New Tab -->
         <!-- <v-tab-item value="new"> -->
-        <v-card-text class="pt-12 px-8">
+        <v-card-text class="pt-8 px-8">
           <v-expansion-panels v-model="panel" multiple focusable>
             <v-expansion-panel v-for="(item, index) in items" :key="index">
               <v-expansion-panel-header>{{
