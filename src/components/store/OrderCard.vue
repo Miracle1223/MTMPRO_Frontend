@@ -227,17 +227,29 @@
               <v-divider class="my-2"></v-divider>
               <v-list-item
                 @click="$refs.removeModal.open()"
-                :disabled="garment.garmentStatus === 'locked'"
+                :disabled="
+                  garment.garmentStatus === 'locked' && $auth.isStoreUser
+                "
                 class="pl-4 pr-10"
               >
                 <v-list-item-icon class="mr-3">
                   <v-icon
                     size="22"
-                    :disabled="garment.garmentStatus === 'locked'"
+                    :disabled="
+                      garment.garmentStatus === 'locked' && $auth.isStoreUser
+                    "
                     >mdi-delete</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>Delete</v-list-item-title>
+                <v-list-item-title>
+                  <span
+                    v-if="
+                      garment.garmentStatus === 'locked' && !$auth.isStoreUser
+                    "
+                    >Delete (Admin)</span
+                  >
+                  <span v-else>Delete</span>
+                </v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
