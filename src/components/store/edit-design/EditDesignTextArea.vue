@@ -7,6 +7,7 @@
       @focus="(isFocused = true), $emit('focus')"
       @blur="(isFocused = false), $emit('blur')"
       :class="{ 'tiptap-focus': isFocused }"
+      @keydown="onKeyDown"
     />
   </div>
 </template>
@@ -50,7 +51,9 @@ export default {
   },
   watch: {
     textarea() {
-      this.update();
+      if (this.textarea.length <= 700) {
+        this.update();
+      }
     }
   },
   methods: {
@@ -63,6 +66,19 @@ export default {
       if (Object.keys(this.item).length) {
         this.textarea = this.item.selected;
         this.initialVal = this.item.selected ? this.item.selected : "";
+      }
+    },
+    onKeyDown(evt) {
+      if (this.textarea.length >= 700) {
+        if (evt.keyCode >= 48 && evt.keyCode <= 90) {
+          evt.preventDefault();
+          const obj = {
+            message: "Text Limit cannot exceed 700 characters",
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
       }
     }
   }
