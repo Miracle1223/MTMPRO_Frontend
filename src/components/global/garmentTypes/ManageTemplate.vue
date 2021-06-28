@@ -651,7 +651,14 @@ export default {
     }
   },
   beforeDestroy() {
-    this.save();
+    if (
+      this.measurementFields &&
+      this.measurementFields.length &&
+      this.designOptionFields &&
+      this.designOptionFields.length
+    ) {
+      this.save();
+    }
   }
 };
 </script>

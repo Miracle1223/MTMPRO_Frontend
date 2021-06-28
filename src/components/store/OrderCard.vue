@@ -1621,8 +1621,12 @@ export default {
     },
     async duplicateGarment(param) {
       const vm = this;
+      const payload = {
+        ids: []
+      };
+      payload.ids.push(param.id);
       try {
-        const resp = await this.$http.post(`/garment/duplicate/${param.id}`);
+        const resp = await this.$http.post("/garment/duplicate", payload);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
