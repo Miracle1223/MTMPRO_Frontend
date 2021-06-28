@@ -9,7 +9,7 @@
     stateless
   >
     <template v-slot:prepend v-if="items.length !== 0">
-      <v-tabs fixed-tabs v-model="tab">
+      <!-- <v-tabs fixed-tabs v-model="tab">
         <v-tab href="#new">
           <v-icon left class="pr-1" size="22">mdi-content-cut</v-icon>
           New</v-tab
@@ -19,64 +19,65 @@
           Duplicate
         </v-tab>
       </v-tabs>
-      <v-divider></v-divider>
+      <v-divider></v-divider> -->
+      <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title>
     </template>
     <v-card flat class="pa-0">
       <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->
       <template v-if="items.length !== 0">
-        <v-tabs-items :value="tab">
-          <!-- New Tab -->
-          <v-tab-item value="new">
-            <v-card-text class="pt-12 px-8">
-              <v-expansion-panels v-model="panel" multiple focusable>
-                <v-expansion-panel v-for="(item, index) in items" :key="index">
-                  <v-expansion-panel-header>{{
-                    item.garmentType
-                  }}</v-expansion-panel-header>
-                  <v-expansion-panel-content class="mx-0 manf-panel">
-                    <div
-                      v-for="(manu, manuIndex) in item.manufacturer"
-                      :key="manuIndex"
-                      class="d-flex justify-space-between px-6 py-2 manf-row"
+        <!-- <v-tabs-items :value="tab"> -->
+        <!-- New Tab -->
+        <!-- <v-tab-item value="new"> -->
+        <v-card-text class="pt-8 px-8">
+          <v-expansion-panels v-model="panel" multiple focusable>
+            <v-expansion-panel v-for="(item, index) in items" :key="index">
+              <v-expansion-panel-header>{{
+                item.garmentType
+              }}</v-expansion-panel-header>
+              <v-expansion-panel-content class="mx-0 manf-panel">
+                <div
+                  v-for="(manu, manuIndex) in item.manufacturer"
+                  :key="manuIndex"
+                  class="d-flex justify-space-between px-6 py-2 manf-row"
+                >
+                  <div class="d-flex align-center">
+                    {{ manu.manufacturer }}
+                  </div>
+                  <div class="d-flex align-center">
+                    <v-btn
+                      icon
+                      @click="
+                        manu.quantity > 0
+                          ? (manu.quantity--, selectedItems--)
+                          : null
+                      "
                     >
-                      <div class="d-flex align-center">
-                        {{ manu.manufacturer }}
-                      </div>
-                      <div class="d-flex align-center">
-                        <v-btn
-                          icon
-                          @click="
-                            manu.quantity > 0
-                              ? (manu.quantity--, selectedItems--)
-                              : null
-                          "
-                        >
-                          <v-icon>mdi-minus</v-icon>
-                        </v-btn>
-                        <v-btn
-                          icon
-                          class="ml-2"
-                          @click="manu.quantity++, selectedItems++"
-                        >
-                          <v-icon>mdi-plus</v-icon>
-                        </v-btn>
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                    <v-btn
+                      icon
+                      class="ml-2"
+                      @click="manu.quantity++, selectedItems++"
+                    >
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
 
-                        <input
-                          class="custom-text-field ml-3 text-center"
-                          v-model="manu.quantity"
-                          disabled="true"
-                          type="text"
-                        />
-                      </div>
-                    </div>
-                  </v-expansion-panel-content>
-                </v-expansion-panel>
-              </v-expansion-panels>
-            </v-card-text>
-          </v-tab-item>
+                    <input
+                      class="custom-text-field ml-3 text-center"
+                      v-model="manu.quantity"
+                      disabled="true"
+                      type="text"
+                    />
+                  </div>
+                </div>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
+        </v-card-text>
+        <!-- </v-tab-item> -->
 
-          <!-- Duplicate Tab -->
-          <v-tab-item value="duplicate">
+        <!-- Duplicate Tab -->
+        <!-- <v-tab-item value="duplicate">
             <v-card-text class="pt-12 px-8">
               <v-expansion-panels multiple focusable>
                 <v-expansion-panel
@@ -123,14 +124,14 @@
                           :value="item.id"
                         ></v-checkbox>
                       </div>
-                      <!-- <v-simple-checkbox class="d-flex align-self-center ml-auto" style="margin-right:14px"></v-simple-checkbox> -->
+                      <v-simple-checkbox class="d-flex align-self-center ml-auto" style="margin-right:14px"></v-simple-checkbox>
                     </div>
                   </v-expansion-panel-content>
                 </v-expansion-panel>
               </v-expansion-panels>
             </v-card-text>
           </v-tab-item>
-        </v-tabs-items>
+        </v-tabs-items> -->
       </template>
 
       <template v-else>
