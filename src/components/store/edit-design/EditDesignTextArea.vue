@@ -50,8 +50,8 @@ export default {
     this.setDefault();
   },
   watch: {
-    textarea() {
-      if (this.textarea.length <= 700) {
+    textarea(val) {
+      if (val.length <= 700) {
         this.update();
       }
     }
