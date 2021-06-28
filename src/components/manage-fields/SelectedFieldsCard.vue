@@ -67,6 +67,7 @@
           @end="drag = false"
           handle=".handle"
           force-fallback="true"
+          @change="updateDragSortOrder"
         >
           <transition-group name="field" tag="div">
             <div v-for="field in fields" :key="field.id" data-tour-step="6">
@@ -265,6 +266,11 @@ export default {
       field.options = [...field.options];
       field["sortOrder"] = val.sortOrder + 1;
       this.$refs.fieldModal.open(field);
+    },
+    updateDragSortOrder() {
+      this.fields.forEach((el, index) => {
+        el.sortOrder = index + 1;
+      });
     }
   },
   filters: {

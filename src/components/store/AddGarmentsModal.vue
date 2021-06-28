@@ -80,34 +80,49 @@
         <!-- <v-tab-item value="duplicate">
             <v-card-text class="pt-12 px-8">
               <v-expansion-panels multiple focusable>
-                <v-expansion-panel>
+                <v-expansion-panel
+                  v-for="(item, index) in duplicateGarments"
+                  :key="index"
+                >
                   <v-expansion-panel-header>
-                    2 Piece Suit
+                    <span v-if="item.form && item.form.garmentType">
+                      {{ item.form.garmentType.name }}
+                    </span>
+                    <span
+                      v-else-if="item.form && item.form.compositeGarmentType"
+                    >
+                      {{ item.form.compositeGarmentType.name }}
+                    </span>
+                    <span v-else>
+                      {{ item.garmentTypeName }}
+                    </span>
                   </v-expansion-panel-header>
                   <v-expansion-panel-content class="dup-panel">
                     <div class="d-flex">
-                      <v-avatar tile size="86" color="grey"></v-avatar>
+                      <v-avatar
+                        v-if="item.garmentImage"
+                        tile
+                        size="86"
+                        color="grey"
+                        ><img alt="Avatar" :src="item.garmentImage"
+                      /></v-avatar>
+                      <v-avatar v-else tile size="86" color="grey"></v-avatar>
                       <div class="d-flex align-center">
                         <div class="pl-5">
-                          <div>02/14/2021</div>
-                          <v-card-subtitle class="pa-0"
-                            >MTM Factory 1</v-card-subtitle
-                          >
-                          <v-card-subtitle class="pa-0">23405</v-card-subtitle>
+                          <div>{{ item.createdDate | filteredDate }}</div>
+                          <v-card-subtitle class="pa-0">{{
+                            item.form.manufacturer.name
+                          }}</v-card-subtitle>
+                          <v-card-subtitle class="pa-0">{{
+                            item.garmentNumber
+                          }}</v-card-subtitle>
                         </div>
                       </div>
                       <div class="d-flex align-center ml-auto pr-5">
-                        <v-btn icon>
-                          <v-icon>mdi-minus</v-icon>
-                        </v-btn>
-                        <v-btn icon class="ml-2">
-                          <v-icon>mdi-plus</v-icon>
-                        </v-btn>
-                        <input
-                          class="custom-text-field ml-3 text-center"
-                          disabled="true"
-                          type="text"
-                        />
+                        <v-checkbox
+                          v-model="selected"
+                          :value="item.id"
+                        ></v-checkbox>
                       </div>
                       <v-simple-checkbox class="d-flex align-self-center ml-auto" style="margin-right:14px"></v-simple-checkbox>
                     </div>
@@ -165,7 +180,7 @@
             @click="addToOrder"
             :loading="isLoading"
             :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
-            :disabled="selectedItems === 0"
+            :disabled="disableAddButton"
           >
             Add to Order
           </v-btn>
@@ -177,10 +192,15 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { filters } from "@/utils/utils";
 export default {
   props: {
     activator: String,
-    order: Object
+    order: Object,
+    duplicateGarments: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
@@ -190,29 +210,34 @@ export default {
       quantity: [],
       items: [],
       selectedItems: 0,
-      manufacturers: null
+      manufacturers: null,
+      selected: [],
+      tab: null
     };
   },
   mounted() {
     this.getGarments();
   },
   computed: {
-    ...mapGetters(["storeId"])
-    // tab: {
-    //   set(tab) {
-    //     this.$router.replace({ query: { ...this.$route.query, tab } });
-    //   },
-    //   get() {
-    //     return this.$route.query.tab;
-    //   }
-    // }
+    ...mapGetters(["storeId"]),
+    disableAddButton() {
+      if (this.selectedItems === 0 && this.selected && !this.selected.length) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  },
+  watch: {
+    tab(val) {
+      if (val === "duplicate") {
+        this.$emit("getDuplicateTabCards");
+      }
+    }
   },
   methods: {
     open() {
       this.isOpen = true;
-    },
-    collapse() {
-      this.items = [];
     },
     closeModal() {
       // reset quantity
@@ -225,6 +250,7 @@ export default {
       }
       this.selectedItems = 0;
       this.panel = [];
+      this.selected = [];
       this.isOpen = false;
     },
     async getGarments() {
@@ -351,9 +377,17 @@ export default {
         obj["garmentFormId"] = arr_formId;
       });
       formItems.push(obj);
+      const payload = {
+        ids: vm.selected
+      };
       try {
-        const resp = await vm.$http.post("/garment", formItems[0]);
-        vm.$emit("garments", resp.data);
+        if (vm.selected && vm.selected.length) {
+          await this.$http.post("/garment/duplicate", payload);
+        }
+        if (formItems[0].quantity && formItems[0].quantity.length) {
+          const resp = await vm.$http.post("/garment", formItems[0]);
+        }
+        vm.$emit("garments", true);
         vm.isLoading = false;
         vm.closeModal();
       } catch (error) {
@@ -365,7 +399,8 @@ export default {
         vm.isLoading = false;
       }
     }
-  }
+  },
+  filters
 };
 </script>
 <style scoped lang="scss">
