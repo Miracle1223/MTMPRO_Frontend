@@ -92,20 +92,25 @@
                 @keydown.ctrl.70="focusSearch"
                 class="search"
                 hide-details
-                placeholder="Search (Ctrl + F)"
+                placeholder="Search"
                 v-model="searchFields"
                 v-on:keydown.enter.prevent
+                @focus="displaySearchHint = false"
+                @blur="displaySearchHint = true"
               ></v-text-field>
             </form>
-            <!-- <v-fade-transition>
-                <div class="keyboard-hint" 
-                v-if="displaySearchHint && 
-                  !this.searchFields && 
-                  $vuetify.breakpoint.mdAndUp"
-                >
-                  Ctrl + F
-                </div>
-              </v-fade-transition> -->
+            <v-chip
+              v-if="
+                displaySearchHint &&
+                  !searchFields &&
+                  $vuetify.breakpoint.mdAndUp
+              "
+              class="keyboard-hint grey--text"
+              color="grey lighten-4"
+              small
+              label
+              >Ctrl + F
+            </v-chip>
           </div>
           <v-list
             class="py-0"
@@ -360,7 +365,9 @@ export default {
       templateGarmentName: null,
       searchFields: "",
       searchTemplates: "",
-      useTemplate: false
+      useTemplate: false,
+      displaySearchHint: true
+      // checkFields: false,
     };
   },
   watch: {
