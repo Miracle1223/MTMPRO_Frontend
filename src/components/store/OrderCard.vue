@@ -179,7 +179,7 @@
               >
             </template>
 
-            <v-list>
+            <v-list v-if="!loadingEDModal">
               <v-list-item
                 class="pl-4 pr-10"
                 @click.prevent="viewForm(garment)"
@@ -485,6 +485,7 @@ export default {
     return {
       loading: false,
       loadingEMModal: false,
+      loadingEDModal: false,
       loadingRLModal: false,
       childFields: [],
       linearLoading: 0,
@@ -766,6 +767,7 @@ export default {
     },
     async openEditDesignModal(item) {
       const vm = this;
+      vm.loadingEDModal = true;
       vm.fetchTemplates(item.form.manufacturer);
       const gtfs = await vm.getGTFS();
       this.gtfsData = gtfs;
@@ -946,6 +948,7 @@ export default {
           vm.$refs.editDesign.open();
         }, 0);
       }
+      vm.loadingEDModal = false;
     },
     close() {
       this.$emit("closeEditDesign");
