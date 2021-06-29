@@ -40,7 +40,6 @@
               >
                 <div @keydown.enter="addOption">
                   <v-text-field
-                    autocomplete="new-password"
                     label="Add Option"
                     v-model="option"
                   ></v-text-field>
@@ -50,8 +49,20 @@
                     class="py-5"
                     :disabled="option.length === 0"
                     @click="addOption"
-                    >Add Option [enter]</v-btn
-                  >
+                    >Add Option
+                    <v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint ml-3 white text"
+                      :class="
+                        option.length === 0
+                          ? 'grey--text text--lighten-1'
+                          : 'white--text'
+                      "
+                      small
+                      label
+                      >Enter
+                    </v-chip>
+                  </v-btn>
                 </div>
               </div>
             </transition>
@@ -394,6 +405,11 @@ nav::v-deep {
 //     min-width: 100% !important;
 //   }
 // }
+
+.keyboard-hint::v-deep {
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
 
 //transitions
 

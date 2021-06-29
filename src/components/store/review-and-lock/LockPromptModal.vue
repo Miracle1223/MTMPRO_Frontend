@@ -16,14 +16,11 @@
         </v-btn>
       </v-card-title>
       <v-card-text class="pt-0 pb-10 notice">
-        This action will create a permanent record of this garment. You will not
-        be able to edit or delete this garment once it is locked.
+        This action will create a permanent record of this garment. When a
+        garment is locked, it can no longer be edited and only be deleted by an
+        administrator.
       </v-card-text>
-      <modal-buttons
-        @cancel="close()"
-        @save="confirmLock"
-        :saveText="'Finalize'"
-      />
+      <modal-buttons @cancel="close()" @save="confirmLock" :saveText="'Lock'" />
     </v-card>
   </v-dialog>
 </template>

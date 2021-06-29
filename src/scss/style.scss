@@ -69,7 +69,19 @@ font-family: "Lato", sans-serif !important;
 
 // ELEMENTS
 
-// CUSTOM SCROLLBAR
+//snackbar
+.v-sheet.v-snack__wrapper:not(.v-sheet--outlined) {
+	box-shadow: none;
+	//-webkit-box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 6px 10px 0px rgb(0 0 0 / 14%), 0px 1px 18px 0px rgb(0 0 0 / 12%);
+    //box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 6px 10px 0px rgb(0 0 0 / 14%), 0px 1px 18px 0px rgb(0 0 0 / 12%);
+}
+.keyboard-hint {
+	letter-spacing: .03rem;
+	&:before {
+		display: none !important;
+	}
+}
+// custom scrollbar
 .custom-scroll,
 .custom-scroll > .v-navigation-drawer__content {
 	&::-webkit-scrollbar {
