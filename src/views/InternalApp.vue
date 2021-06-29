@@ -281,7 +281,6 @@
         :color="snackbarColor"
         transition="slide-y-reverse-transition"
         dark
-        elevation="4"
       >
         {{ snackbarMessage }}
         <!--
