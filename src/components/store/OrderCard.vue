@@ -189,13 +189,7 @@
                 </v-list-item-icon>
                 <v-list-item-title>Review Order</v-list-item-title>
               </v-list-item>
-              <v-list-item
-                class="pl-4 pr-10"
-                @click="
-                  downloadPdf(garment);
-                  pdfSnack = true;
-                "
-              >
+              <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="22">mdi-download</v-icon>
                 </v-list-item-icon>
@@ -426,12 +420,7 @@
         />
 
         <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
-        <DownloadModal ref="downloadModal" />
-        <DownloadPdfSnack
-          v-model="pdfSnack"
-          ref="downloadPdfSnack"
-          :timeout="50 * 1000"
-        />
+        <DownloadPdfSnack ref="downloadPdfSnack" :timeout="110 * 1000" />
       </v-card>
     </template>
   </v-hover>
@@ -447,7 +436,7 @@ import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
-import DownloadModal from "@/components/store/DownloadModal";
+// import DownloadModal from "@/components/store/DownloadModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
@@ -464,7 +453,7 @@ export default {
     EditDesignModal,
     ReviewAndLock,
     LockPromptModal,
-    DownloadModal,
+    // DownloadModal,
     DownloadPdfSnack
   },
   props: {
@@ -505,8 +494,7 @@ export default {
       expectedBy: "",
       expectedBymenu: false,
       defaultFormatDate: "",
-      priority: false,
-      pdfSnack: false
+      priority: false
     };
   },
   computed: {
@@ -719,8 +707,7 @@ export default {
         }, 0);
       } else {
         if (vm.ReviewLockParam.action === "download") {
-          vm.pdfSnack = true;
-          vm.$refs.downloadModal.open();
+          vm.$refs.downloadPdfSnack.open();
           vm.$refs.reviewAndLock.print("orderCard"); //HERE
         } else if (vm.ReviewLockParam.action === "lock") {
           await vm.$refs.reviewAndLock.setBackBookendDesign();
@@ -1605,7 +1592,7 @@ export default {
       this.openReviewLock(this.garment);
     },
     closeDownloadModal() {
-      this.$refs.downloadModal.close();
+      this.$refs.downloadPdfSnack.close();
     },
     formatDate(date) {
       if (!date) return null;

@@ -186,8 +186,6 @@
     </div>
     <AddGarmentModal
       @garments="addToGarments"
-      :duplicateGarments="duplicateGarments"
-      @getDuplicateTabCards="getDuplicateTabCards"
       ref="addGarmentModal"
       :order="order"
     />
@@ -244,7 +242,6 @@ export default {
       customer: null,
       order: {},
       garmentCards: [],
-      duplicateGarments: [],
       garForMeasurement: [],
       childFields: [],
       loadingEMModal: false,
@@ -370,21 +367,6 @@ export default {
         await this.fetchGarmentCards();
       }
       this.loadCards = false;
-    },
-    async getDuplicateTabCards() {
-      const vm = this;
-      try {
-        const respo = await vm.$http.get(
-          `/garment/details/${this.storeId}/${vm.order.id}`
-        );
-        vm.duplicateGarments = respo.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-      }
     },
     async addToGarments(items) {
       if (items) {
