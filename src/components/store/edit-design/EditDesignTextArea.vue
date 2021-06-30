@@ -64,12 +64,12 @@ export default {
     },
     setDefault() {
       if (Object.keys(this.item).length) {
-        this.textarea = this.item.selected;
+        this.textarea = this.item.selected ? this.item.selected : "";
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
     },
     onKeyDown(evt) {
-      if (this.textarea.length >= 700) {
+      if (this.textarea && this.textarea.length >= 700) {
         if (evt.keyCode >= 48 && evt.keyCode <= 90) {
           evt.preventDefault();
           const obj = {

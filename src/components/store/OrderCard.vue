@@ -179,7 +179,7 @@
               >
             </template>
 
-            <v-list>
+            <v-list v-if="!loadingEDModal">
               <v-list-item
                 class="pl-4 pr-10"
                 @click.prevent="viewForm(garment)"
@@ -227,17 +227,29 @@
               <v-divider class="my-2"></v-divider>
               <v-list-item
                 @click="$refs.removeModal.open()"
-                :disabled="garment.garmentStatus === 'locked'"
+                :disabled="
+                  garment.garmentStatus === 'locked' && $auth.isStoreUser
+                "
                 class="pl-4 pr-10"
               >
                 <v-list-item-icon class="mr-3">
                   <v-icon
                     size="22"
-                    :disabled="garment.garmentStatus === 'locked'"
+                    :disabled="
+                      garment.garmentStatus === 'locked' && $auth.isStoreUser
+                    "
                     >mdi-delete</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>Delete</v-list-item-title>
+                <v-list-item-title>
+                  <span
+                    v-if="
+                      garment.garmentStatus === 'locked' && !$auth.isStoreUser
+                    "
+                    >Delete (Admin)</span
+                  >
+                  <span v-else>Delete</span>
+                </v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -461,6 +473,7 @@ export default {
     return {
       loading: false,
       loadingEMModal: false,
+      loadingEDModal: false,
       loadingRLModal: false,
       childFields: [],
       linearLoading: 0,
@@ -740,6 +753,7 @@ export default {
     },
     async openEditDesignModal(item) {
       const vm = this;
+      vm.loadingEDModal = true;
       vm.fetchTemplates(item.form.manufacturer);
       const gtfs = await vm.getGTFS();
       this.gtfsData = gtfs;
@@ -920,6 +934,7 @@ export default {
           vm.$refs.editDesign.open();
         }, 0);
       }
+      vm.loadingEDModal = false;
     },
     close() {
       this.$emit("closeEditDesign");
