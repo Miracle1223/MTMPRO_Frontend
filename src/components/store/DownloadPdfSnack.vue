@@ -8,8 +8,6 @@
     <v-progress-linear
       absolute
       top
-      stream
-      buffer-value="0"
       size="30"
       height="5"
       color="success"
