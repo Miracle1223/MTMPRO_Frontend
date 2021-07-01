@@ -110,7 +110,7 @@
                       <div class="d-flex align-center">
                         <div class="pl-5">
                           <div>{{ item.createdDate | filteredDate }}</div>
-                          <v-card-subtitle class="pa-0">{{
+                          <v-card-subtitle class="pa-0" v-if="item.form">{{
                             item.form.manufacturer.name
                           }}</v-card-subtitle>
                           <v-card-subtitle class="pa-0">{{
