@@ -7,7 +7,7 @@
   >
     <v-progress-linear
       stream
-      buffer-value="85"
+      buffer-value="75"
       absolute
       top
       size="30"
