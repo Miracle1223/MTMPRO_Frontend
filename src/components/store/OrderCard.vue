@@ -196,11 +196,16 @@
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
               <v-list-item
+                :disabled="garment.garmentStatus == 'locked'"
                 class="pl-4 pr-10"
                 @click="duplicateGarment(garment)"
               >
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="21">mdi-content-duplicate</v-icon>
+                  <v-icon
+                    size="21"
+                    :disabled="garment.garmentStatus == 'locked'"
+                    >mdi-content-duplicate</v-icon
+                  >
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
@@ -1619,18 +1624,11 @@ export default {
       }
     },
     async duplicateGarment(param) {
-      if (!param.form) {
-        const obj = {
-          message: "Action not supported",
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-        return;
-      }
       const vm = this;
       const payload = {
-        garmentId: parseInt(param.id)
+        ids: []
       };
+      payload.ids.push(param.id);
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
       } catch (error) {
