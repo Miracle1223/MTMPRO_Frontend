@@ -6,8 +6,6 @@
     class="d-flex"
   >
     <v-progress-linear
-      stream
-      buffer-value="70"
       absolute
       top
       size="30"
