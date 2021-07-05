@@ -232,7 +232,7 @@ export default {
     this.getGarments();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     disableAddButton() {
       if (this.selectedItems === 0 && this.selected && !this.selected.length) {
         return true;
@@ -367,7 +367,7 @@ export default {
       const vm = this;
       try {
         const respo = await vm.$http.get(
-          `/garment/details/${this.storeId}/${vm.order.id}`
+          `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
         );
         respo.data.forEach(el => {
           el["quantity"] = 0;

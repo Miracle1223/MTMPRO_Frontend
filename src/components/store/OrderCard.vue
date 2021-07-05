@@ -1619,6 +1619,7 @@ export default {
       }
     },
     async duplicateGarment(param) {
+      const vm = this;
       if (!param.form) {
         const obj = {
           message: "Action not supported",
@@ -1627,12 +1628,19 @@ export default {
         vm.$root.openSnackbar(obj);
         return;
       }
-      const vm = this;
       const payload = {
         garmentId: parseInt(param.id)
       };
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
+        if (resp.data === "action not supported") {
+          const obj = {
+            message: "Action not supported",
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
