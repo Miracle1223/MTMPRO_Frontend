@@ -118,20 +118,22 @@
                           }}</v-card-subtitle>
                         </div>
                       </div>
-                      <!-- <div class="d-flex align-center ml-auto pr-5">
-                        <v-checkbox
-                          v-model="selected"
-                          :value="item.id"
-                        ></v-checkbox>
-                      </div> -->
                       <div class="d-flex align-center">
                         <v-btn
-                          @click="item.quantity > 0 ? item.quantity-- : null"
+                          @click="
+                            item.quantity > 0
+                              ? (item.quantity--, selectedItems--)
+                              : null
+                          "
                           icon
                         >
                           <v-icon>mdi-minus</v-icon>
                         </v-btn>
-                        <v-btn @click="item.quantity++" icon class="ml-2">
+                        <v-btn
+                          @click="item.quantity++, selectedItems++"
+                          icon
+                          class="ml-2"
+                        >
                           <v-icon>mdi-plus</v-icon>
                         </v-btn>
                         <input
@@ -224,7 +226,6 @@ export default {
       duplicateGarments: [],
       selectedItems: 0,
       manufacturers: null,
-      selected: [],
       tab: null
     };
   },
@@ -234,7 +235,7 @@ export default {
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     disableAddButton() {
-      if (this.selectedItems === 0 && this.selected && !this.selected.length) {
+      if (this.selectedItems === 0) {
         return true;
       } else {
         return false;
@@ -257,7 +258,6 @@ export default {
       }
       this.selectedItems = 0;
       this.panel = [];
-      this.selected = [];
       this.isOpen = false;
     },
     async getGarments() {
@@ -385,29 +385,39 @@ export default {
       const vm = this;
       vm.isLoading = true;
       let formItems = [];
+      let duplicateItems = [];
       let arr_quantity = [];
       let arr_formId = [];
-      let obj = {};
-      obj["orderId"] = vm.order.id;
-      obj["priority"] = "STANDARD";
-      obj["status"] = "NEW";
-      obj["customId"] = vm.order.customId;
-      obj["storeId"] = vm.storeId;
+      let FormObj = {};
+      FormObj["orderId"] = vm.order.id;
+      FormObj["priority"] = "STANDARD";
+      FormObj["status"] = "NEW";
+      FormObj["customId"] = vm.order.customId;
+      FormObj["storeId"] = vm.storeId;
       vm.items.forEach(item => {
         item.manufacturer.forEach(element => {
           if (element.quantity !== 0) arr_quantity.push(element.quantity);
           if (element.quantity !== 0) arr_formId.push(element.formId);
         });
-        obj["quantity"] = arr_quantity;
-        obj["garmentFormId"] = arr_formId;
+        FormObj["quantity"] = arr_quantity;
+        FormObj["garmentFormId"] = arr_formId;
       });
-      formItems.push(obj);
+      formItems.push(FormObj);
+      vm.duplicateGarments.forEach(el => {
+        let DuplicateObj = { garmentId: "", quantity: 0 };
+        if (el.quantity) {
+          DuplicateObj.garmentId = el.id;
+          DuplicateObj.quantity = el.quantity;
+          duplicateItems.push(DuplicateObj);
+        }
+      });
       const payload = {
-        ids: vm.selected
+        data: duplicateItems,
+        orderId: vm.order.id
       };
       try {
-        if (vm.selected && vm.selected.length) {
-          await this.$http.post("/garment/duplicate", payload);
+        if (duplicateItems && duplicateItems.length && vm.order) {
+          await this.$http.post("/garment/duplicate/multiple", payload);
         }
         if (formItems[0].quantity && formItems[0].quantity.length) {
           const resp = await vm.$http.post("/garment", formItems[0]);
