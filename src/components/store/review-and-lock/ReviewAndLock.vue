@@ -468,7 +468,7 @@
         @toggleLock="toggleLock"
         @lock-confirm="lockGarment()"
       />
-      <DownloadModal ref="downloadModal" />
+      <DownloadPdfSnack ref="downloadPdfSnack" :timeout="150 * 1000" />
     </v-card>
   </v-dialog>
 </template>
@@ -477,7 +477,7 @@
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
-import DownloadModal from "@/components/store/DownloadModal";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
 export default {
   name: "ReviewAndLock",
@@ -512,7 +512,7 @@ export default {
     LockPromptModal,
     CustomListItem,
     UserGeneratedFormFields,
-    DownloadModal
+    DownloadPdfSnack
   },
   data() {
     return {
@@ -1375,7 +1375,7 @@ export default {
     async print(param = null) {
       // this.pdfloader = true; //button loader
       if (param !== "orderCard") {
-        this.$refs.downloadModal.open();
+        this.$refs.downloadPdfSnack.open();
       }
       let garmentId = null;
       if (
@@ -1430,7 +1430,7 @@ export default {
       a.click();
       window.URL.revokeObjectURL(url);
       if (param !== "orderCard") {
-        this.$refs.downloadModal.close();
+        this.$refs.downloadPdfSnack.close();
       } else {
         this.$emit("closeDownloadModal");
       }

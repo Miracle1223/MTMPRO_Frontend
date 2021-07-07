@@ -1,6 +1,6 @@
 <template>
   <v-snackbar
-    :value="value"
+    :value="isOpen"
     transition="slide-y-reverse-transition"
     :timeout="timeout"
     class="d-flex"
@@ -11,11 +11,11 @@
       size="30"
       height="5"
       color="success"
-      :value="Math.floor(100 * (currentTime / timeout))"
+      :value="Math.ceil(100 * (currentTime / timeout))"
     />
     <div class="d-flex justify-space-between">
       <span class="d-flex align-center">Generating PDF</span>
-      <v-btn depressed class="d-flex align-center">
+      <v-btn @click="close" depressed class="d-flex align-center">
         Hide
       </v-btn>
     </div>
@@ -25,20 +25,24 @@
 <script lang="ts">
 export default {
   props: {
-    activator: String,
     timeout: {
-      default: 10 * 1000 //10 seconds
-    },
-    value: {
-      default: false
+      default: 100 * 1000 //10 seconds
     }
   },
   data() {
     return {
+      isOpen: false,
       currentTime: 0
     };
   },
   methods: {
+    open() {
+      this.isOpen = true;
+      this.syncPbar();
+    },
+    close() {
+      this.isOpen = false;
+    },
     syncPbar() {
       //Create a timeout every 100 miliseconds
       setTimeout(() => {
@@ -49,7 +53,6 @@ export default {
         if (this.timeout <= this.currentTime) {
           //Wait 500 miliseconds for the dom to catch up, then reset the snackbar
           setTimeout(() => {
-            this.$emit("input", false); //Update the v-model to false
             this.currentTime = 0; // reset the current time
           }, 500);
         } else {
@@ -57,11 +60,6 @@ export default {
           this.syncPbar();
         }
       }, 100);
-    }
-  },
-  watch: {
-    value(v) {
-      if (v) this.syncPbar();
     }
   }
 };
