@@ -372,7 +372,7 @@ export default {
         respo.data.forEach(el => {
           el["quantity"] = 0;
         });
-        vm.duplicateGarments = respo.data;
+        vm.duplicateGarments = respo.data.filter(el => el.form);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
