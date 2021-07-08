@@ -1,5 +1,23 @@
 <template>
   <v-container class="mt-n2">
+    <template>
+      <!-- template if expiration date is present -->
+      <v-row>
+        <v-col>
+          <v-alert
+            border="bottom"
+            colored-border
+            type="warning"
+            elevation="4"
+            class="py-7 text-subtitle-1"
+            icon="mdi-alert"
+          >
+            You have XX days left in your free trial.
+            <a href="#">Click here to see how to get started.</a>
+          </v-alert>
+        </v-col>
+      </v-row>
+    </template>
     <v-row>
       <v-col class="mb-3">
         <v-card outlined>

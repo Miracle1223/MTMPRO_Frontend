@@ -51,6 +51,12 @@
                 :disabled="editing"
               ></v-text-field>
             </v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
+              <v-text-field
+                clearable
+                label="Trial Expiration Date"
+              ></v-text-field>
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>

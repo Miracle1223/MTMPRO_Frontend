@@ -947,7 +947,7 @@ export default {
       try {
         const resp = await vm.$http.post("garment/lock", payload);
         const obj = {
-          message: "Garment finalized",
+          message: "Garment locked",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
