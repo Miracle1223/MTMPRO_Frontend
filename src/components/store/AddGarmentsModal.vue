@@ -200,7 +200,7 @@
             :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
             :disabled="disableAddButton"
           >
-            Add to Order
+            Add to Order {{ selectedItems }}
           </v-btn>
         </v-card-actions>
       </v-sheet>
@@ -417,10 +417,23 @@ export default {
       };
       try {
         if (duplicateItems && duplicateItems.length && vm.order) {
-          await this.$http.post("/garment/duplicate/multiple", payload);
+          const resp = await this.$http.post(
+            "/garment/duplicate/multiple",
+            payload
+          );
+          if (
+            resp.data ===
+            "Some duplicate garments could not be added to this order"
+          ) {
+            const obj = {
+              message: resp.data,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+          }
         }
         if (formItems[0].quantity && formItems[0].quantity.length) {
-          const resp = await vm.$http.post("/garment", formItems[0]);
+          await vm.$http.post("/garment", formItems[0]);
         }
         vm.$emit("garments", true);
         vm.isLoading = false;

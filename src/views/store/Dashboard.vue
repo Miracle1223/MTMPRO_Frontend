@@ -12,7 +12,7 @@
             class="py-7 text-subtitle-1"
             icon="mdi-alert"
           >
-            You have XX days left in your free trial.
+            You have {{ daysLeft }} days left in your free trial.
             <a href="#">Click here to see how to get started.</a>
           </v-alert>
         </v-col>
@@ -246,6 +246,32 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
+    daysLeft() {
+      let diffDays = 0;
+      if (
+        this.expectedData &&
+        this.expectedData.storeData &&
+        this.expectedData.storeData.expirationDate !== "not available"
+      ) {
+        const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
+        const CurrentDate = new Date();
+        const expirationDate = new Date(
+          this.expectedData.storeData.expirationDate
+        );
+        const startDate = new Date(
+          CurrentDate.getFullYear(),
+          CurrentDate.getMonth(),
+          CurrentDate.getDate()
+        );
+        const EndDate = new Date(
+          expirationDate.getFullYear(),
+          expirationDate.getMonth(),
+          expirationDate.getDate()
+        );
+        diffDays = Math.round(Math.abs((startDate - EndDate) / oneDay));
+      }
+      return diffDays;
+    },
     recentOrders() {
       let items = [];
       if (this.orders && this.orders.length) {

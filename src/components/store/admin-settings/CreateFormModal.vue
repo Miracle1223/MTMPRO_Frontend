@@ -19,6 +19,7 @@
             label="Type a manufacturer name"
             v-model="manufacturerId"
             @change="garmentTypeId = []"
+            :search-input.sync="searchInput"
           ></v-autocomplete>
           <div class="text-right mb-6" style="position: relative;">
             <a
@@ -137,7 +138,8 @@ export default {
       creating: false,
       rules: formInputRules,
       loading: false,
-      selected: true
+      selected: true,
+      searchInput: ""
     };
   },
   computed: {
@@ -148,7 +150,11 @@ export default {
         if (a.name > b.name) return 1;
         return 0;
       }
-      return this.manufacturers.slice().sort(compare);
+      if (this.searchInput) {
+        return this.manufacturers.slice().sort(compare);
+      } else {
+        return [];
+      }
     }
   },
   methods: {
@@ -159,7 +165,6 @@ export default {
     resetManf() {
       this.manufacturerId = null;
       this.manufacturerName = null;
-      this.manufacturerId = "";
     },
     reset() {
       this.manufacturers = [];
