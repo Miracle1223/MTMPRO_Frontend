@@ -28,8 +28,8 @@
         <v-tabs-items :value="tab">
           <!-- New Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-8 px-8">
-              <v-expansion-panels v-model="panel" multiple focusable>
+            <v-card-text class="pt-10 pl-8 pr-4">
+              <v-expansion-panels v-model="panel" focusable>
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header>{{
                     item.garmentType
@@ -79,8 +79,8 @@
           <!-- Duplicate Tab -->
           <v-tab-item value="duplicate">
             <template v-if="duplicateGarments.length">
-              <v-card-text class="pt-12 px-8">
-                <v-expansion-panels multiple focusable>
+              <v-card-text class="pt-10 pl-8 pr-4">
+                <v-expansion-panels focusable>
                   <v-expansion-panel
                     v-for="(item, index) in duplicateGarments"
                     :key="index"
@@ -92,7 +92,7 @@
                     </v-expansion-panel-header>
                     <v-expansion-panel-content class="dup-panel">
                       <div
-                        class="d-flex justify-space-around py-2"
+                        class="d-flex justify-space-between dup-row"
                         v-for="(manu, manuIndex) in item.manufacturer"
                         :key="manuIndex"
                       >
@@ -101,9 +101,15 @@
                           tile
                           size="86"
                           color="grey"
-                          ><img alt="Avatar" :src="manu.garmentImage"
+                          class="swatch"
+                          ><img :src="manu.garmentImage" class="img-optimize"
                         /></v-avatar>
-                        <v-avatar v-else tile size="86" color="grey"></v-avatar>
+                        <v-avatar
+                          v-else
+                          tile
+                          size="86"
+                          color="grey lighten-4"
+                        ></v-avatar>
                         <div class="d-flex align-center">
                           <div class="pl-5">
                             <div>{{ manu.createdDate | filteredDate }}</div>
@@ -115,7 +121,7 @@
                             }}</v-card-subtitle>
                           </div>
                         </div>
-                        <div class="d-flex align-center">
+                        <div class="d-flex align-center ml-auto pr-6">
                           <v-btn
                             @click="
                               manu.quantity > 0
@@ -204,7 +210,7 @@
             :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
             :disabled="disableAddButton"
           >
-            Add to Order {{ selectedItems }}
+            Add to Order<span class="item-count">{{ selectedItems }}</span>
           </v-btn>
         </v-card-actions>
       </v-sheet>
@@ -511,7 +517,9 @@ export default {
   padding-top: 8px;
 }
 .dup-panel::v-deep {
-  border-top: 1px solid #eee;
+  .dup-row:not(:first-of-type) {
+    border-top: 1px solid #eee;
+  }
   .v-expansion-panel-content__wrap {
     padding: 0;
   }
@@ -519,8 +527,20 @@ export default {
 .v-avatar.swatch::v-deep > img {
   height: 190%;
 }
-nav::v-deep .v-navigation-drawer__append {
-  z-index: 1 !important;
+nav::v-deep {
+  .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
+  .v-navigation-drawer__content {
+    overflow-y: scroll;
+  }
+}
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+  > .v-expansion-panel--active {
+  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
 }
 .v-expansion-panel-header--active::v-deep {
   min-height: 48px;
@@ -552,6 +572,25 @@ nav::v-deep .v-navigation-drawer__append {
     outline: none;
   }
 }
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+  > .v-expansion-panel--next-active
+  .v-expansion-panel-header {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+.item-count {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  height: 22px;
+  width: 22px;
+  margin-top: 0px;
+  font-size: 0.9rem;
+}
+
 //:not(.v-item--active)
 .v-expansion-panel:before {
   -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
