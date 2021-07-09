@@ -1270,6 +1270,8 @@ export default {
             if (!foundId) {
               foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
             }
+            obj["parentGarmentType"] = el.parentGarmentType;
+            obj["parentManufacturer"] = el.parentManufacturer;
             obj["name"] = el.name ? el.name : null;
             obj["value"] = el.selectedItem ? el.selectedItem : "";
             obj["fieldId"] = foundId
@@ -1282,9 +1284,26 @@ export default {
             data.push(obj);
           });
         });
-        data = data.filter(
-          (v, i, a) => a.findIndex(t => t.name === v.name) === i
-        );
+        const multipleFieldsData = [];
+        for (let val of data) {
+          if (val.parentGarmentType && val.parentManufacturer) {
+            const exist = multipleFieldsData.find(
+              el =>
+                el.name === val.name &&
+                el.parentGarmentType.id === val.parentGarmentType.id &&
+                el.parentManufacturer.id === val.parentManufacturer.id
+            );
+            if (!exist) {
+              multipleFieldsData.push(val);
+            }
+          } else {
+            const exist = multipleFieldsData.find(el => el.name === val.name);
+            if (!exist) {
+              multipleFieldsData.push(val);
+            }
+          }
+        }
+        data = multipleFieldsData;
         if (
           vm.garment.form.compositeGarmentType &&
           vm.garment.form.compositeGarmentType.garmentTypeData

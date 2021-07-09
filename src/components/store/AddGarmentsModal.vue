@@ -85,44 +85,40 @@
                   :key="index"
                 >
                   <v-expansion-panel-header>
-                    <span v-if="item.form && item.form.garmentType">
-                      {{ item.form.garmentType.name }}
-                    </span>
-                    <span
-                      v-else-if="item.form && item.form.compositeGarmentType"
-                    >
-                      {{ item.form.compositeGarmentType.name }}
-                    </span>
-                    <span v-else>
+                    <span>
                       {{ item.garmentTypeName }}
                     </span>
                   </v-expansion-panel-header>
                   <v-expansion-panel-content class="dup-panel">
-                    <div class="d-flex justify-space-around">
+                    <div
+                      class="d-flex justify-space-around py-2"
+                      v-for="(manu, manuIndex) in item.manufacturer"
+                      :key="manuIndex"
+                    >
                       <v-avatar
-                        v-if="item.garmentImage"
+                        v-if="manu.garmentImage"
                         tile
                         size="86"
                         color="grey"
-                        ><img alt="Avatar" :src="item.garmentImage"
+                        ><img alt="Avatar" :src="manu.garmentImage"
                       /></v-avatar>
                       <v-avatar v-else tile size="86" color="grey"></v-avatar>
                       <div class="d-flex align-center">
                         <div class="pl-5">
-                          <div>{{ item.createdDate | filteredDate }}</div>
-                          <v-card-subtitle class="pa-0" v-if="item.form">{{
-                            item.form.manufacturer.name
+                          <div>{{ manu.createdDate | filteredDate }}</div>
+                          <v-card-subtitle class="pa-0">{{
+                            manu.manufacturer
                           }}</v-card-subtitle>
                           <v-card-subtitle class="pa-0">{{
-                            item.garmentNumber
+                            manu.garmentNumber
                           }}</v-card-subtitle>
                         </div>
                       </div>
                       <div class="d-flex align-center">
                         <v-btn
                           @click="
-                            item.quantity > 0
-                              ? (item.quantity--, selectedItems--)
+                            manu.quantity > 0
+                              ? (manu.quantity--, selectedItems--)
                               : null
                           "
                           icon
@@ -130,14 +126,14 @@
                           <v-icon>mdi-minus</v-icon>
                         </v-btn>
                         <v-btn
-                          @click="item.quantity++, selectedItems++"
+                          @click="manu.quantity++, selectedItems++"
                           icon
                           class="ml-2"
                         >
                           <v-icon>mdi-plus</v-icon>
                         </v-btn>
                         <input
-                          v-model="item.quantity"
+                          v-model="manu.quantity"
                           class="custom-text-field ml-3 text-center"
                           disabled="true"
                           type="text"
@@ -293,9 +289,7 @@ export default {
         resp.data.forEach(element => {
           if (element.garmentType) {
             let obj = {};
-            obj["garmentType"] = element.garmentType
-              ? element.garmentType.name
-              : element.compositeGarmentType.name;
+            obj["garmentType"] = element.garmentType.name;
             obj["manufacturer"] = element.manufacturer.showName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
@@ -314,7 +308,6 @@ export default {
           }
         });
         let output = [];
-
         singleGarment.forEach(function(item) {
           let existing = output.filter(function(v, i) {
             return v.garmentType == item.garmentType;
@@ -369,10 +362,59 @@ export default {
         const respo = await vm.$http.get(
           `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
         );
-        respo.data.forEach(el => {
-          el["quantity"] = 0;
+        let data = [];
+        respo.data.forEach(ele => {
+          let obj = {};
+          if (ele.form) {
+            obj["id"] = ele.id;
+            obj["garmentTypeName"] = ele.form.garmentType
+              ? ele.form.garmentType.name
+              : ele.form.compositeGarmentType.name;
+            obj["garmentNumber"] = ele.garmentNumber;
+            obj["garmentImage"] = ele.garmentImage;
+            obj["createdDate"] = ele.createdDate;
+            obj["manufacturer"] = ele.form.manufacturer.name;
+            data.push(obj);
+          }
         });
-        vm.duplicateGarments = respo.data.filter(el => el.form);
+        let output = [];
+        data.forEach(function(item) {
+          let existing = output.filter(function(v, i) {
+            return v.garmentTypeName == item.garmentTypeName;
+          });
+          if (existing.length) {
+            let existingIndex = output.indexOf(existing[0]);
+            output[existingIndex].manufacturer = output[
+              existingIndex
+            ].manufacturer.concat({
+              id: item.id,
+              garmentNumber: item.garmentNumber,
+              garmentImage: item.garmentImage,
+              createdDate: item.createdDate,
+              manufacturer: item.manufacturer,
+              quantity: 0
+            });
+          } else {
+            if (typeof item.manufacturer == "string") {
+              item.manufacturer = [
+                {
+                  id: item.id,
+                  garmentNumber: item.garmentNumber,
+                  garmentImage: item.garmentImage,
+                  createdDate: item.createdDate,
+                  manufacturer: item.manufacturer,
+                  quantity: 0
+                }
+              ];
+            }
+            delete item.id;
+            delete item.garmentNumber;
+            delete item.garmentImage;
+            delete item.createdDate;
+            output.push(item);
+          }
+        });
+        vm.duplicateGarments = output;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -403,13 +445,15 @@ export default {
         FormObj["garmentFormId"] = arr_formId;
       });
       formItems.push(FormObj);
-      vm.duplicateGarments.forEach(el => {
-        let DuplicateObj = { garmentId: "", quantity: 0 };
-        if (el.quantity) {
-          DuplicateObj.garmentId = el.id;
-          DuplicateObj.quantity = el.quantity;
-          duplicateItems.push(DuplicateObj);
-        }
+      vm.duplicateGarments.forEach(item => {
+        item.manufacturer.forEach(element => {
+          let DuplicateObj = { garmentId: "", quantity: 0 };
+          if (element.quantity) {
+            DuplicateObj.garmentId = element.id;
+            DuplicateObj.quantity = element.quantity;
+            duplicateItems.push(DuplicateObj);
+          }
+        });
       });
       const payload = {
         data: duplicateItems,

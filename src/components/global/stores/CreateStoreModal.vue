@@ -209,7 +209,8 @@ export default {
             address: vm.form.address,
             city: vm.form.city,
             state: vm.form.state,
-            zip: vm.form.zip
+            zip: vm.form.zip,
+            expirationDate: vm.form.expirationDate
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
