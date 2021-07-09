@@ -204,8 +204,13 @@
           >
             <!-- open-on-hover -->
             <template v-slot:activator="{ on, attrs }">
-              <v-avatar size="40" v-bind="attrs" v-on="on"
-                ><img :src="$auth.user.picture"
+              <v-avatar
+                size="40"
+                v-bind="attrs"
+                v-on="on"
+                style="border: 0px white solid"
+                class="elevation-3"
+                ><img :src="$auth.user.picture" class="img-optimize"
               /></v-avatar>
             </template>
 
@@ -475,7 +480,7 @@ export default Vue.extend({
   text-transform: uppercase;
   letter-spacing: 0.15rem;
   font-size: 1.09rem;
-  font-weight: 400;
+  font-weight: 300;
   text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {

@@ -257,6 +257,16 @@
 
           <small class="py-2">*indicates required field</small>
         </v-form>
+        <v-btn
+          v-if="!$auth.isStoreUser"
+          color="error"
+          text
+          class="right d-flex ml-auto mt-10"
+          @click="$refs.deletecustomer.open()"
+        >
+          <v-icon left>mdi-delete</v-icon>
+          Delete Customer (Admin)
+        </v-btn>
       </v-card-text>
     </v-card>
     <template v-slot:append>
@@ -288,6 +298,10 @@
           </v-btn>
         </v-card-actions>
       </v-sheet>
+      <customer-delete-prompt-modal
+        @delete="deleteCustomer()"
+        ref="deletecustomer"
+      />
     </template>
   </v-navigation-drawer>
 </template>
@@ -295,6 +309,7 @@
 <script>
 import { mapGetters } from "vuex";
 import { formInputRules } from "@/utils/utils";
+import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
 import {
   TiptapVuetify,
   Heading,
@@ -340,7 +355,8 @@ const defaultForm = Object.freeze({
 });
 export default {
   components: {
-    TiptapVuetify
+    TiptapVuetify,
+    CustomerDeletePromptModal
   },
   data: () => ({
     disableBtn: false,
@@ -392,6 +408,29 @@ export default {
     }
   },
   methods: {
+    async deleteCustomer() {
+      //Rahul fix customer delete
+      const vm = this;
+      vm.loading = true;
+      try {
+        const resp = await vm.$http.delete("/customers/" + vm.id);
+        const obj = {
+          message: `Customer deleted`,
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+        vm.$refs.deletecustomer.cancel();
+        vm.$router.push("/customers");
+      } catch (error) {
+        const obj = {
+          message: `Customer record deleted`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+      }
+    },
     open(cust = null) {
       const vm = this;
       if (cust) {

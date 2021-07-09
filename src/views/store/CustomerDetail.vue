@@ -405,7 +405,7 @@ export default {
           header: {
             title: "Add New Order"
           },
-          content: `This important action will create a new order for the customer. From here, you can design garments and print your finalized orders. You can also add measurements for the customer when creating a new order.`
+          content: `This important action will create a new order for the customer. From here, you can design garments and print your locked orders. You can also add measurements for the customer when creating a new order.`
         },
         {
           target: '[data-tour-step="5"]',
