@@ -479,8 +479,8 @@ export default Vue.extend({
   font-family: "Montserrat";
   text-transform: uppercase;
   letter-spacing: 0.15rem;
-  font-size: 1.09rem;
-  font-weight: 300;
+  font-size: 1.1rem;
+  font-weight: 400;
   text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {
