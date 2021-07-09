@@ -5,19 +5,21 @@
       <v-row>
         <v-col>
           <v-alert
-            outlined
-            border="bottom"
+            border="left"
             colored-border
             type="warning"
             class="py-7 text-subtitle-1"
-            icon="mdi-alert"
+            icon="mdi-clock-fast"
+            elevation="4"
           >
-            You have {{ daysLeft }} days left in your free trial.
+            There are
+            <span class="font-weight-bold">{{ daysLeft }} days</span> remaining
+            in your free trial.
             <a
               href="https://my.mtmpro.com/support-site#/"
               target="_blank"
               class="ml-1"
-              >Click here to get started</a
+              >Watch the Get Started Guide</a
             >
           </v-alert>
         </v-col>
@@ -360,8 +362,14 @@ export default {
 
 <style scoped lang="scss">
 .v-alert::v-deep {
-  border: thin solid rgba(0, 0, 0, 0.12) !important;
+  // border: thin solid rgba(0, 0, 0, 0.12) !important;
   background-color: #fff !important;
+
+  .v-alert__icon.v-icon {
+    font-size: 32px;
+    margin-left: 16px;
+    top: 2px;
+  }
 }
 .v-data-table::v-deep .v-data-table__wrapper {
   min-height: 288px;
