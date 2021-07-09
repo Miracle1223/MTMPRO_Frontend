@@ -408,7 +408,7 @@
 
                         <!--Field Value-->
                         <v-list-item-content class="field-value">
-                          <v-list-item-title v-html="item.value">
+                          <v-list-item-title>
                             {{ item | isSelectedBeforeLock }}
                             <!-- CHECK -->
                           </v-list-item-title>

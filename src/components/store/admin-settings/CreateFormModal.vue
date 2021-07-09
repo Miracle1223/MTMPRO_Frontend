@@ -20,7 +20,15 @@
             v-model="manufacturerId"
             @change="garmentTypeId = []"
             :search-input.sync="searchInput"
-          ></v-autocomplete>
+          >
+            <template v-slot:no-data>
+              <v-list-item>
+                <v-list-item-title>
+                  Type a manufacturer name
+                </v-list-item-title>
+              </v-list-item>
+            </template>
+          </v-autocomplete>
           <div class="text-right mb-6" style="position: relative;">
             <a
               href="#"
