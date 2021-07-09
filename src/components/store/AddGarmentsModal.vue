@@ -20,7 +20,7 @@
         </v-tab>
       </v-tabs>
       <v-divider></v-divider>
-      <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title>
+      <!-- <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
     </template>
     <v-card flat class="pa-0">
       <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->
@@ -78,72 +78,80 @@
 
           <!-- Duplicate Tab -->
           <v-tab-item value="duplicate">
-            <v-card-text class="pt-12 px-8">
-              <v-expansion-panels multiple focusable>
-                <v-expansion-panel
-                  v-for="(item, index) in duplicateGarments"
-                  :key="index"
-                >
-                  <v-expansion-panel-header>
-                    <span>
-                      {{ item.garmentTypeName }}
-                    </span>
-                  </v-expansion-panel-header>
-                  <v-expansion-panel-content class="dup-panel">
-                    <div
-                      class="d-flex justify-space-around py-2"
-                      v-for="(manu, manuIndex) in item.manufacturer"
-                      :key="manuIndex"
-                    >
-                      <v-avatar
-                        v-if="manu.garmentImage"
-                        tile
-                        size="86"
-                        color="grey"
-                        ><img alt="Avatar" :src="manu.garmentImage"
-                      /></v-avatar>
-                      <v-avatar v-else tile size="86" color="grey"></v-avatar>
-                      <div class="d-flex align-center">
-                        <div class="pl-5">
-                          <div>{{ manu.createdDate | filteredDate }}</div>
-                          <v-card-subtitle class="pa-0">{{
-                            manu.manufacturer
-                          }}</v-card-subtitle>
-                          <v-card-subtitle class="pa-0">{{
-                            manu.garmentNumber
-                          }}</v-card-subtitle>
+            <template v-if="duplicateGarments.length">
+              <v-card-text class="pt-12 px-8">
+                <v-expansion-panels multiple focusable>
+                  <v-expansion-panel
+                    v-for="(item, index) in duplicateGarments"
+                    :key="index"
+                  >
+                    <v-expansion-panel-header>
+                      <span>
+                        {{ item.garmentTypeName }}
+                      </span>
+                    </v-expansion-panel-header>
+                    <v-expansion-panel-content class="dup-panel">
+                      <div
+                        class="d-flex justify-space-around py-2"
+                        v-for="(manu, manuIndex) in item.manufacturer"
+                        :key="manuIndex"
+                      >
+                        <v-avatar
+                          v-if="manu.garmentImage"
+                          tile
+                          size="86"
+                          color="grey"
+                          ><img alt="Avatar" :src="manu.garmentImage"
+                        /></v-avatar>
+                        <v-avatar v-else tile size="86" color="grey"></v-avatar>
+                        <div class="d-flex align-center">
+                          <div class="pl-5">
+                            <div>{{ manu.createdDate | filteredDate }}</div>
+                            <v-card-subtitle class="pa-0">{{
+                              manu.manufacturer
+                            }}</v-card-subtitle>
+                            <v-card-subtitle class="pa-0">{{
+                              manu.garmentNumber
+                            }}</v-card-subtitle>
+                          </div>
+                        </div>
+                        <div class="d-flex align-center">
+                          <v-btn
+                            @click="
+                              manu.quantity > 0
+                                ? (manu.quantity--, selectedItems--)
+                                : null
+                            "
+                            icon
+                          >
+                            <v-icon>mdi-minus</v-icon>
+                          </v-btn>
+                          <v-btn
+                            @click="manu.quantity++, selectedItems++"
+                            icon
+                            class="ml-2"
+                          >
+                            <v-icon>mdi-plus</v-icon>
+                          </v-btn>
+                          <input
+                            v-model="manu.quantity"
+                            class="custom-text-field ml-3 text-center"
+                            disabled="true"
+                            type="text"
+                          />
                         </div>
                       </div>
-                      <div class="d-flex align-center">
-                        <v-btn
-                          @click="
-                            manu.quantity > 0
-                              ? (manu.quantity--, selectedItems--)
-                              : null
-                          "
-                          icon
-                        >
-                          <v-icon>mdi-minus</v-icon>
-                        </v-btn>
-                        <v-btn
-                          @click="manu.quantity++, selectedItems++"
-                          icon
-                          class="ml-2"
-                        >
-                          <v-icon>mdi-plus</v-icon>
-                        </v-btn>
-                        <input
-                          v-model="manu.quantity"
-                          class="custom-text-field ml-3 text-center"
-                          disabled="true"
-                          type="text"
-                        />
-                      </div>
-                    </div>
-                  </v-expansion-panel-content>
-                </v-expansion-panel>
-              </v-expansion-panels>
-            </v-card-text>
+                    </v-expansion-panel-content>
+                  </v-expansion-panel>
+                </v-expansion-panels>
+              </v-card-text>
+            </template>
+            <template v-else>
+              <v-card-text class="notice mt-2 px-8">
+                The customer has no previous orders from which to duplicate a
+                garment.
+              </v-card-text>
+            </template>
           </v-tab-item>
         </v-tabs-items>
       </template>
@@ -507,6 +515,9 @@ export default {
   .v-expansion-panel-content__wrap {
     padding: 0;
   }
+}
+.v-avatar.swatch::v-deep > img {
+  height: 190%;
 }
 nav::v-deep .v-navigation-drawer__append {
   z-index: 1 !important;
