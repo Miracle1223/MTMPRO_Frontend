@@ -23,8 +23,11 @@
           >
             <template v-slot:no-data>
               <v-list-item>
-                <v-list-item-title>
+                <v-list-item-title v-if="manufacturers && manufacturers.length">
                   Type a manufacturer name
+                </v-list-item-title>
+                <v-list-item-title v-else>
+                  No Data Available
                 </v-list-item-title>
               </v-list-item>
             </template>
@@ -158,11 +161,15 @@ export default {
         if (a.name > b.name) return 1;
         return 0;
       }
-      if (this.searchInput) {
-        return this.manufacturers.slice().sort(compare);
-      } else {
-        return [];
+      let searchResult = [];
+      const hasSpace = /\s/g.test(this.searchInput);
+      if (this.searchInput.length !== 0 && !hasSpace) {
+        searchResult = this.manufacturers.filter(
+          word =>
+            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
+        );
       }
+      return searchResult.slice(0, 5).sort(compare);
     }
   },
   methods: {

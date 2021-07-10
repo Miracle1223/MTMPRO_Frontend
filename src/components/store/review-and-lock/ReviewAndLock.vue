@@ -641,7 +641,7 @@ export default {
       }
       this.dialog = true;
     },
-    showReport() {
+    async showReport() {
       this.designBookendGarmentInfoAndGeneralInfo = [];
       this.measurementsBookendBasicInfo = [];
       this.userGeneratedFormFieldsMeasurement = [];
@@ -712,6 +712,7 @@ export default {
       if (this.backBookendDesign.length) {
         this.backBookendDesign.forEach(async el => {
           if (el.selectedItem) {
+            el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
             el["isRotate"] = isDRotate;
             this.$forceUpdate();
@@ -721,6 +722,7 @@ export default {
       if (this.backBookendMeasurements.length) {
         this.backBookendMeasurements.forEach(async el => {
           if (el.selectedItem) {
+            el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isMRotate = await this.fitMeasurementImage(el.selectedItem);
             el["isRotate"] = isMRotate;
             this.$forceUpdate();
@@ -768,6 +770,9 @@ export default {
         );
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
+        );
+        this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
+          this.fabricAndButton.img[0].selectedItem
         );
       }
     },
@@ -1114,6 +1119,7 @@ export default {
       if (this.backBookendMeasurements.length) {
         this.backBookendMeasurements.forEach(async el => {
           if (el.selectedItem) {
+            el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isMRotate = await this.fitMeasurementImage(el.selectedItem);
             el["isRotate"] = isMRotate;
             this.$forceUpdate();
@@ -1170,6 +1176,7 @@ export default {
       if (this.backBookendDesign) {
         this.backBookendDesign.forEach(async el => {
           if (el.selectedItem) {
+            el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
             el["isRotate"] = isDRotate;
             this.$forceUpdate();
@@ -1183,7 +1190,7 @@ export default {
       img = item ? item : null;
       return img;
     },
-    setFabricAndButton() {
+    async setFabricAndButton() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
         this.fabricAndButton = {};
         let childFields_FAB = [];
@@ -1224,6 +1231,9 @@ export default {
         );
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
+        );
+        this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
+          this.fabricAndButton.img[0].selectedItem
         );
       }
     },
@@ -1461,6 +1471,16 @@ export default {
     },
     toggleLock() {
       this.disableLock = !this.disableLock;
+    },
+    UpdateURL(url) {
+      const dynamicWidth = "w_400,f_auto/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
     }
   }
 };
