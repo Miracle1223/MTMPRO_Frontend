@@ -437,6 +437,12 @@ export default {
               if (a.createdDate > b.createdDate) {
                 return -1;
               }
+              if (a.manufacturer < b.manufacturer) {
+                return -1;
+              }
+              if (a.manufacturer > b.manufacturer) {
+                return 1;
+              }
               return 0;
             }
           });
