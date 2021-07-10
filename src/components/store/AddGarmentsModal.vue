@@ -9,7 +9,7 @@
     stateless
   >
     <template v-slot:prepend v-if="items.length !== 0">
-      <!-- <v-tabs fixed-tabs v-model="tab">
+      <v-tabs fixed-tabs v-model="tab">
         <v-tab href="#new">
           <v-icon left class="pr-1" size="22">mdi-content-cut</v-icon>
           New</v-tab
@@ -19,119 +19,147 @@
           Duplicate
         </v-tab>
       </v-tabs>
-      <v-divider></v-divider> -->
-      <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title>
+      <v-divider></v-divider>
+      <!-- <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
     </template>
     <v-card flat class="pa-0">
       <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->
       <template v-if="items.length !== 0">
-        <!-- <v-tabs-items :value="tab"> -->
-        <!-- New Tab -->
-        <!-- <v-tab-item value="new"> -->
-        <v-card-text class="pt-8 px-8">
-          <v-expansion-panels v-model="panel" multiple focusable>
-            <v-expansion-panel v-for="(item, index) in items" :key="index">
-              <v-expansion-panel-header>{{
-                item.garmentType
-              }}</v-expansion-panel-header>
-              <v-expansion-panel-content class="mx-0 manf-panel">
-                <div
-                  v-for="(manu, manuIndex) in item.manufacturer"
-                  :key="manuIndex"
-                  class="d-flex justify-space-between px-6 py-2 manf-row"
-                >
-                  <div class="d-flex align-center">
-                    {{ manu.manufacturer }}
-                  </div>
-                  <div class="d-flex align-center">
-                    <v-btn
-                      icon
-                      @click="
-                        manu.quantity > 0
-                          ? (manu.quantity--, selectedItems--)
-                          : null
-                      "
+        <v-tabs-items :value="tab">
+          <!-- New Tab -->
+          <v-tab-item value="new">
+            <v-card-text class="pt-10 pl-8 pr-4">
+              <v-expansion-panels v-model="panel" focusable>
+                <v-expansion-panel v-for="(item, index) in items" :key="index">
+                  <v-expansion-panel-header>{{
+                    item.garmentType
+                  }}</v-expansion-panel-header>
+                  <v-expansion-panel-content class="mx-0 manf-panel">
+                    <div
+                      v-for="(manu, manuIndex) in item.manufacturer"
+                      :key="manuIndex"
+                      class="d-flex justify-space-between px-6 py-2 manf-row"
                     >
-                      <v-icon>mdi-minus</v-icon>
-                    </v-btn>
-                    <v-btn
-                      icon
-                      class="ml-2"
-                      @click="manu.quantity++, selectedItems++"
-                    >
-                      <v-icon>mdi-plus</v-icon>
-                    </v-btn>
-
-                    <input
-                      class="custom-text-field ml-3 text-center"
-                      v-model="manu.quantity"
-                      disabled="true"
-                      type="text"
-                    />
-                  </div>
-                </div>
-              </v-expansion-panel-content>
-            </v-expansion-panel>
-          </v-expansion-panels>
-        </v-card-text>
-        <!-- </v-tab-item> -->
-
-        <!-- Duplicate Tab -->
-        <!-- <v-tab-item value="duplicate">
-            <v-card-text class="pt-12 px-8">
-              <v-expansion-panels multiple focusable>
-                <v-expansion-panel
-                  v-for="(item, index) in duplicateGarments"
-                  :key="index"
-                >
-                  <v-expansion-panel-header>
-                    <span v-if="item.form && item.form.garmentType">
-                      {{ item.form.garmentType.name }}
-                    </span>
-                    <span
-                      v-else-if="item.form && item.form.compositeGarmentType"
-                    >
-                      {{ item.form.compositeGarmentType.name }}
-                    </span>
-                    <span v-else>
-                      {{ item.garmentTypeName }}
-                    </span>
-                  </v-expansion-panel-header>
-                  <v-expansion-panel-content class="dup-panel">
-                    <div class="d-flex">
-                      <v-avatar
-                        v-if="item.garmentImage"
-                        tile
-                        size="86"
-                        color="grey"
-                        ><img alt="Avatar" :src="item.garmentImage"
-                      /></v-avatar>
-                      <v-avatar v-else tile size="86" color="grey"></v-avatar>
                       <div class="d-flex align-center">
-                        <div class="pl-5">
-                          <div>{{ item.createdDate | filteredDate }}</div>
-                          <v-card-subtitle class="pa-0">{{
-                            item.form.manufacturer.name
-                          }}</v-card-subtitle>
-                          <v-card-subtitle class="pa-0">{{
-                            item.garmentNumber
-                          }}</v-card-subtitle>
-                        </div>
+                        {{ manu.manufacturer }}
                       </div>
-                      <div class="d-flex align-center ml-auto pr-5">
-                        <v-checkbox
-                          v-model="selected"
-                          :value="item.id"
-                        ></v-checkbox>
+                      <div class="d-flex align-center">
+                        <v-btn
+                          icon
+                          @click="
+                            manu.quantity > 0
+                              ? (manu.quantity--, selectedItems--)
+                              : null
+                          "
+                        >
+                          <v-icon>mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn
+                          icon
+                          class="ml-2"
+                          @click="manu.quantity++, selectedItems++"
+                        >
+                          <v-icon>mdi-plus</v-icon>
+                        </v-btn>
+
+                        <input
+                          class="custom-text-field ml-3 text-center"
+                          v-model="manu.quantity"
+                          disabled="true"
+                          type="text"
+                        />
                       </div>
-                      <v-simple-checkbox class="d-flex align-self-center ml-auto" style="margin-right:14px"></v-simple-checkbox>
                     </div>
                   </v-expansion-panel-content>
                 </v-expansion-panel>
               </v-expansion-panels>
             </v-card-text>
           </v-tab-item>
-        </v-tabs-items> -->
+
+          <!-- Duplicate Tab -->
+          <v-tab-item value="duplicate">
+            <template v-if="duplicateGarments.length">
+              <v-card-text class="pt-10 pl-8 pr-4">
+                <v-expansion-panels focusable>
+                  <v-expansion-panel
+                    v-for="(item, index) in duplicateGarments"
+                    :key="index"
+                  >
+                    <v-expansion-panel-header>
+                      <span>
+                        {{ item.garmentTypeName }}
+                      </span>
+                    </v-expansion-panel-header>
+                    <v-expansion-panel-content class="dup-panel">
+                      <div
+                        class="d-flex justify-space-between dup-row"
+                        v-for="(manu, manuIndex) in item.manufacturer"
+                        :key="manuIndex"
+                      >
+                        <v-avatar
+                          v-if="manu.garmentImage"
+                          tile
+                          size="86"
+                          color="grey"
+                          class="swatch"
+                          ><img :src="manu.garmentImage" class="img-optimize"
+                        /></v-avatar>
+                        <v-avatar
+                          v-else
+                          tile
+                          size="86"
+                          color="grey lighten-4"
+                        ></v-avatar>
+                        <div class="d-flex align-center">
+                          <div class="pl-5">
+                            <div>{{ manu.createdDate | filteredDate }}</div>
+                            <v-card-subtitle class="pa-0">{{
+                              manu.manufacturer
+                            }}</v-card-subtitle>
+                            <v-card-subtitle class="pa-0">{{
+                              manu.garmentNumber
+                            }}</v-card-subtitle>
+                          </div>
+                        </div>
+                        <div class="d-flex align-center ml-auto pr-6">
+                          <v-btn
+                            @click="
+                              manu.quantity > 0
+                                ? (manu.quantity--, selectedItems--)
+                                : null
+                            "
+                            icon
+                          >
+                            <v-icon>mdi-minus</v-icon>
+                          </v-btn>
+                          <v-btn
+                            @click="manu.quantity++, selectedItems++"
+                            icon
+                            class="ml-2"
+                          >
+                            <v-icon>mdi-plus</v-icon>
+                          </v-btn>
+                          <input
+                            v-model="manu.quantity"
+                            class="custom-text-field ml-3 text-center"
+                            disabled="true"
+                            type="text"
+                          />
+                        </div>
+                      </div>
+                    </v-expansion-panel-content>
+                  </v-expansion-panel>
+                </v-expansion-panels>
+              </v-card-text>
+            </template>
+            <template v-else>
+              <v-card-text class="notice mt-2 px-8">
+                The customer has no previous orders from which to duplicate a
+                garment.
+              </v-card-text>
+            </template>
+          </v-tab-item>
+        </v-tabs-items>
       </template>
 
       <template v-else>
@@ -182,7 +210,7 @@
             :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
             :disabled="disableAddButton"
           >
-            Add to Order
+            Add to Order<span class="item-count">{{ selectedItems }}</span>
           </v-btn>
         </v-card-actions>
       </v-sheet>
@@ -196,11 +224,7 @@ import { filters } from "@/utils/utils";
 export default {
   props: {
     activator: String,
-    order: Object,
-    duplicateGarments: {
-      type: Array,
-      default: () => []
-    }
+    order: Object
   },
   data() {
     return {
@@ -209,9 +233,9 @@ export default {
       isLoading: false,
       quantity: [],
       items: [],
+      duplicateGarments: [],
       selectedItems: 0,
       manufacturers: null,
-      selected: [],
       tab: null
     };
   },
@@ -219,25 +243,19 @@ export default {
     this.getGarments();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     disableAddButton() {
-      if (this.selectedItems === 0 && this.selected && !this.selected.length) {
+      if (this.selectedItems === 0) {
         return true;
       } else {
         return false;
       }
     }
   },
-  watch: {
-    tab(val) {
-      if (val === "duplicate") {
-        this.$emit("getDuplicateTabCards");
-      }
-    }
-  },
   methods: {
     open() {
       this.isOpen = true;
+      this.getDuplicateTabCards();
     },
     closeModal() {
       // reset quantity
@@ -250,7 +268,6 @@ export default {
       }
       this.selectedItems = 0;
       this.panel = [];
-      this.selected = [];
       this.isOpen = false;
     },
     async getGarments() {
@@ -286,9 +303,7 @@ export default {
         resp.data.forEach(element => {
           if (element.garmentType) {
             let obj = {};
-            obj["garmentType"] = element.garmentType
-              ? element.garmentType.name
-              : element.compositeGarmentType.name;
+            obj["garmentType"] = element.garmentType.name;
             obj["manufacturer"] = element.manufacturer.showName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
@@ -307,7 +322,6 @@ export default {
           }
         });
         let output = [];
-
         singleGarment.forEach(function(item) {
           let existing = output.filter(function(v, i) {
             return v.garmentType == item.garmentType;
@@ -356,36 +370,147 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async getDuplicateTabCards() {
+      const vm = this;
+      try {
+        const respo = await vm.$http.get(
+          `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
+        );
+        let data = [];
+        respo.data.forEach(ele => {
+          let obj = {};
+          if (ele.form) {
+            obj["id"] = ele.id;
+            obj["garmentTypeName"] = ele.form.garmentType
+              ? ele.form.garmentType.name
+              : ele.form.compositeGarmentType.name;
+            obj["garmentNumber"] = ele.garmentNumber;
+            obj["garmentImage"] = ele.garmentImage;
+            obj["createdDate"] = ele.createdDate;
+            obj["manufacturer"] = ele.form.manufacturer.name;
+            data.push(obj);
+          }
+        });
+        let output = [];
+        data.forEach(function(item) {
+          let existing = output.filter(function(v, i) {
+            return v.garmentTypeName == item.garmentTypeName;
+          });
+          if (existing.length) {
+            let existingIndex = output.indexOf(existing[0]);
+            output[existingIndex].manufacturer = output[
+              existingIndex
+            ].manufacturer.concat({
+              id: item.id,
+              garmentNumber: item.garmentNumber,
+              garmentImage: item.garmentImage,
+              createdDate: item.createdDate,
+              manufacturer: item.manufacturer,
+              quantity: 0
+            });
+          } else {
+            if (typeof item.manufacturer == "string") {
+              item.manufacturer = [
+                {
+                  id: item.id,
+                  garmentNumber: item.garmentNumber,
+                  garmentImage: item.garmentImage,
+                  createdDate: item.createdDate,
+                  manufacturer: item.manufacturer,
+                  quantity: 0
+                }
+              ];
+            }
+            delete item.id;
+            delete item.garmentNumber;
+            delete item.garmentImage;
+            delete item.createdDate;
+            output.push(item);
+          }
+        });
+        output.forEach(el => {
+          el.manufacturer = el.manufacturer.sort((a, b) => {
+            {
+              if (a.createdDate < b.createdDate) {
+                return 1;
+              }
+              if (a.createdDate > b.createdDate) {
+                return -1;
+              }
+              if (a.manufacturer < b.manufacturer) {
+                return -1;
+              }
+              if (a.manufacturer > b.manufacturer) {
+                return 1;
+              }
+              return 0;
+            }
+          });
+        });
+        vm.duplicateGarments = output;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async addToOrder() {
       const vm = this;
       vm.isLoading = true;
       let formItems = [];
+      let duplicateItems = [];
       let arr_quantity = [];
       let arr_formId = [];
-      let obj = {};
-      obj["orderId"] = vm.order.id;
-      obj["priority"] = "STANDARD";
-      obj["status"] = "NEW";
-      obj["customId"] = vm.order.customId;
-      obj["storeId"] = vm.storeId;
+      let FormObj = {};
+      FormObj["orderId"] = vm.order.id;
+      FormObj["priority"] = "STANDARD";
+      FormObj["status"] = "NEW";
+      FormObj["customId"] = vm.order.customId;
+      FormObj["storeId"] = vm.storeId;
       vm.items.forEach(item => {
         item.manufacturer.forEach(element => {
           if (element.quantity !== 0) arr_quantity.push(element.quantity);
           if (element.quantity !== 0) arr_formId.push(element.formId);
         });
-        obj["quantity"] = arr_quantity;
-        obj["garmentFormId"] = arr_formId;
+        FormObj["quantity"] = arr_quantity;
+        FormObj["garmentFormId"] = arr_formId;
       });
-      formItems.push(obj);
+      formItems.push(FormObj);
+      vm.duplicateGarments.forEach(item => {
+        item.manufacturer.forEach(element => {
+          let DuplicateObj = { garmentId: "", quantity: 0 };
+          if (element.quantity) {
+            DuplicateObj.garmentId = element.id;
+            DuplicateObj.quantity = element.quantity;
+            duplicateItems.push(DuplicateObj);
+          }
+        });
+      });
       const payload = {
-        ids: vm.selected
+        data: duplicateItems,
+        orderId: vm.order.id
       };
       try {
-        if (vm.selected && vm.selected.length) {
-          await this.$http.post("/garment/duplicate", payload);
+        if (duplicateItems && duplicateItems.length && vm.order) {
+          const resp = await this.$http.post(
+            "/garment/duplicate/multiple",
+            payload
+          );
+          if (
+            resp.data ===
+            "Some duplicate garments could not be added to this order"
+          ) {
+            const obj = {
+              message: resp.data,
+              color: "error"
+            };
+            vm.$root.openSnackbar(obj);
+          }
         }
         if (formItems[0].quantity && formItems[0].quantity.length) {
-          const resp = await vm.$http.post("/garment", formItems[0]);
+          await vm.$http.post("/garment", formItems[0]);
         }
         vm.$emit("garments", true);
         vm.isLoading = false;
@@ -411,13 +536,30 @@ export default {
   padding-top: 8px;
 }
 .dup-panel::v-deep {
-  border-top: 1px solid #eee;
+  .dup-row:not(:first-of-type) {
+    border-top: 1px solid #eee;
+  }
   .v-expansion-panel-content__wrap {
     padding: 0;
   }
 }
-nav::v-deep .v-navigation-drawer__append {
-  z-index: 1 !important;
+.v-avatar.swatch::v-deep > img {
+  height: 190%;
+}
+nav::v-deep {
+  .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
+  .v-navigation-drawer__content {
+    overflow-y: scroll;
+  }
+}
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+  > .v-expansion-panel--active {
+  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
 }
 .v-expansion-panel-header--active::v-deep {
   min-height: 48px;
@@ -449,6 +591,25 @@ nav::v-deep .v-navigation-drawer__append {
     outline: none;
   }
 }
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+  > .v-expansion-panel--next-active
+  .v-expansion-panel-header {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+.item-count {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  height: 22px;
+  width: 22px;
+  margin-top: 0px;
+  font-size: 0.9rem;
+}
+
 //:not(.v-item--active)
 .v-expansion-panel:before {
   -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;

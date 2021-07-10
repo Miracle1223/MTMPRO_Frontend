@@ -19,7 +19,19 @@
             label="Type a manufacturer name"
             v-model="manufacturerId"
             @change="garmentTypeId = []"
-          ></v-autocomplete>
+            :search-input.sync="searchInput"
+          >
+            <template v-slot:no-data>
+              <v-list-item>
+                <v-list-item-title v-if="manufacturers && manufacturers.length">
+                  Type a manufacturer name
+                </v-list-item-title>
+                <v-list-item-title v-else>
+                  No Data Available
+                </v-list-item-title>
+              </v-list-item>
+            </template>
+          </v-autocomplete>
           <div class="text-right mb-6" style="position: relative;">
             <a
               href="#"
@@ -137,7 +149,8 @@ export default {
       creating: false,
       rules: formInputRules,
       loading: false,
-      selected: true
+      selected: true,
+      searchInput: ""
     };
   },
   computed: {
@@ -148,7 +161,15 @@ export default {
         if (a.name > b.name) return 1;
         return 0;
       }
-      return this.manufacturers.slice().sort(compare);
+      let searchResult = [];
+      const hasSpace = /\s/g.test(this.searchInput);
+      if (this.searchInput && !hasSpace) {
+        searchResult = this.manufacturers.filter(
+          word =>
+            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
+        );
+      }
+      return searchResult.slice(0, 5).sort(compare);
     }
   },
   methods: {
@@ -159,7 +180,6 @@ export default {
     resetManf() {
       this.manufacturerId = null;
       this.manufacturerName = null;
-      this.manufacturerId = "";
     },
     reset() {
       this.manufacturers = [];

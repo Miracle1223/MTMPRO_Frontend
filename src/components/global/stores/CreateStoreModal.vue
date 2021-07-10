@@ -51,6 +51,49 @@
                 :disabled="editing"
               ></v-text-field>
             </v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
+              <v-menu
+                clearable
+                ref="expiringDateMenu"
+                v-model="expiringDateMenu"
+                :close-on-content-click="false"
+                :return-value.sync="form.expirationDate"
+                transition="scale-transition"
+                offset-y
+                min-width="290px"
+              >
+                <template v-slot:activator="{ on }">
+                  <v-text-field
+                    data-private
+                    v-model="form.expirationDate"
+                    label="Trial Expiration Date"
+                    prepend-icon="mdi-calendar-clock"
+                    readonly
+                    v-on="on"
+                    clearable
+                    class="pt-0"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                  ref="picker"
+                  v-model="defaultFormatDate"
+                  color="accent"
+                  no-title
+                  scrollable
+                >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="expiringDateMenu = false"
+                    >Cancel</v-btn
+                  >
+                  <v-btn
+                    depressed
+                    color="primary"
+                    @click="$refs.expiringDateMenu.save(form.expirationDate)"
+                    >OK</v-btn
+                  >
+                </v-date-picker>
+              </v-menu>
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
@@ -79,7 +122,8 @@ export default {
       name: "",
       address: "",
       state: "",
-      zip: ""
+      zip: "",
+      expirationDate: ""
     });
     return {
       isOpen: false,
@@ -92,8 +136,20 @@ export default {
       snackbarColor: null,
       timeout: 4000,
       createStatus: "",
-      states: stateAbbrs
+      states: stateAbbrs,
+      expiringDateMenu: false,
+      defaultFormatDate: ""
     };
+  },
+  watch: {
+    defaultFormatDate(value) {
+      this.form.expirationDate = this.formatDate(value);
+    },
+    "form.expirationDate"(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      }
+    }
   },
   methods: {
     open(editingManu) {
@@ -153,7 +209,8 @@ export default {
             address: vm.form.address,
             city: vm.form.city,
             state: vm.form.state,
-            zip: vm.form.zip
+            zip: vm.form.zip,
+            expirationDate: vm.form.expirationDate
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
@@ -174,6 +231,11 @@ export default {
         }
         vm.crudStore = false;
       }
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     }
   }
 };

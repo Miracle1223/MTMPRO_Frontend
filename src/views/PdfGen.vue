@@ -408,7 +408,7 @@
 
                         <!--Field Value-->
                         <v-list-item-content class="field-value">
-                          <v-list-item-title v-html="item.value">
+                          <v-list-item-title>
                             {{ item | isSelectedBeforeLock }}
                             <!-- CHECK -->
                           </v-list-item-title>
@@ -537,6 +537,7 @@ export default {
     fabricImage() {
       if (this.lockedData && this.lockedData.length) {
         const BDT = this.lockedData.filter(el => el.name === "fabric image");
+        BDT[0].value = this.UpdateURL(BDT[0].value);
         return BDT[0].value;
       } else {
         return "http://res.cloudinary.com/mtmpro/image/upload/v1607100960/69c64863-1571-4466-9622-6f09cf802528.jpg";
@@ -740,6 +741,7 @@ export default {
           );
           if (BDB.length) {
             BDB.forEach(async el => {
+              el.value = await this.UpdateURL(el.value);
               const isDRotate = await this.fitDesignImage(el.value);
               el["isRotate"] = isDRotate;
               this.$forceUpdate();
@@ -751,6 +753,7 @@ export default {
           );
           if (BMB.length) {
             BMB.forEach(async el => {
+              el.value = await this.UpdateURL(el.value);
               const isMRotate = await this.fitMeasurementImage(el.value);
               el["isRotate"] = isMRotate;
               this.$forceUpdate();
@@ -833,6 +836,16 @@ export default {
           img.src = url;
         });
       }
+    },
+    UpdateURL(url) {
+      const dynamicWidth = "w_400,f_auto/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
     }
   }
 };
