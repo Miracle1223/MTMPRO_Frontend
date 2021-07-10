@@ -32,6 +32,11 @@ html {
 		overflow: visible;
 	}
 }
+//image sharpen custom class
+.img-optimize {
+	image-rendering: -webkit-optimize-contrast;
+    filter: brightness(1.05);
+}
 
 // FONTS
 

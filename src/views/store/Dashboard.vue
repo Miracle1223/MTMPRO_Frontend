@@ -1,5 +1,31 @@
 <template>
   <v-container class="mt-n2">
+    <template v-if="daysLeft">
+      <!-- template if expiration date is present -->
+      <v-row>
+        <v-col>
+          <v-alert
+            outlined
+            border="left"
+            colored-border
+            type="warning"
+            class="py-7 text-subtitle-1 mb-3"
+            icon="mdi-clock-fast"
+            elevation="0"
+          >
+            There are
+            <span class="font-weight-bold">{{ daysLeft }} days</span> remaining
+            in your free trial.
+            <a
+              href="https://my.mtmpro.com/support-site#/"
+              target="_blank"
+              class="ml-1"
+              >View Tutorials</a
+            >
+          </v-alert>
+        </v-col>
+      </v-row>
+    </template>
     <v-row>
       <v-col class="mb-3">
         <v-card outlined>
@@ -12,7 +38,7 @@
           <v-data-table
             :headers="headersrecentOrders"
             sort-by="created"
-            :sort-desc="false"
+            :sort-desc="true"
             :items="recentOrders"
             :items-per-page="5"
             no-data-text="No data"
@@ -101,6 +127,8 @@
             :items-per-page="5"
             no-data-text="No data"
             :mobile-breakpoint="200"
+            sort-by="expected_by"
+            :sort-asc="true"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-btn @click="routeToOrderPage(item)" icon>
@@ -228,6 +256,32 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
+    daysLeft() {
+      let diffDays = 0;
+      if (
+        this.expectedData &&
+        this.expectedData.storeData &&
+        this.expectedData.storeData.expirationDate !== "not available"
+      ) {
+        const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
+        const CurrentDate = new Date();
+        const expirationDate = new Date(
+          this.expectedData.storeData.expirationDate
+        );
+        const startDate = new Date(
+          CurrentDate.getFullYear(),
+          CurrentDate.getMonth(),
+          CurrentDate.getDate()
+        );
+        const EndDate = new Date(
+          expirationDate.getFullYear(),
+          expirationDate.getMonth(),
+          expirationDate.getDate()
+        );
+        diffDays = Math.round(Math.abs((startDate - EndDate) / oneDay));
+      }
+      return diffDays;
+    },
     recentOrders() {
       let items = [];
       if (this.orders && this.orders.length) {
@@ -310,6 +364,16 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-alert::v-deep {
+  border: thin solid rgba(0, 0, 0, 0.12) !important;
+  background-color: #fff !important;
+
+  .v-alert__icon.v-icon {
+    font-size: 32px;
+    margin-left: 16px;
+    top: 2px;
+  }
+}
 .v-data-table::v-deep .v-data-table__wrapper {
   min-height: 288px;
 

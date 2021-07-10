@@ -196,16 +196,11 @@
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
               <v-list-item
-                :disabled="garment.garmentStatus == 'locked'"
                 class="pl-4 pr-10"
                 @click="duplicateGarment(garment)"
               >
                 <v-list-item-icon class="mr-3">
-                  <v-icon
-                    size="21"
-                    :disabled="garment.garmentStatus == 'locked'"
-                    >mdi-content-duplicate</v-icon
-                  >
+                  <v-icon size="21">mdi-content-duplicate</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
@@ -420,7 +415,7 @@
         />
 
         <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
-        <DownloadPdfSnack ref="downloadPdfSnack" :timeout="140 * 1000" />
+        <DownloadPdfSnack ref="downloadPdfSnack" :timeout="150 * 1000" />
       </v-card>
     </template>
   </v-hover>
@@ -952,7 +947,7 @@ export default {
       try {
         const resp = await vm.$http.post("garment/lock", payload);
         const obj = {
-          message: "Garment finalized",
+          message: "Garment locked",
           color: "info"
         };
         vm.$root.openSnackbar(obj);
@@ -1625,12 +1620,28 @@ export default {
     },
     async duplicateGarment(param) {
       const vm = this;
+      if (!param.form) {
+        const obj = {
+          message: "Action not supported",
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        return;
+      }
       const payload = {
-        ids: []
+        garmentId: parseInt(param.id),
+        orderId: vm.order.id
       };
-      payload.ids.push(param.id);
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
+        if (resp.data === "action not supported") {
+          const obj = {
+            message: "Action not supported",
+            color: "error"
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

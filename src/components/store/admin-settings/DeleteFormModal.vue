@@ -6,9 +6,9 @@
       <template v-if="!deleteForm && activeData === 'Active Forms'">
         <v-card-title>You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
-          You currently have unfinalized garments that use this form! You must
-          delete or finalize all garments that use this form before you are able
-          to delete it.
+          You currently have unlocked garments that use this form. You must
+          delete or lock all garments that use this form before you are able to
+          delete it.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
