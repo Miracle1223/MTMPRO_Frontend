@@ -428,6 +428,19 @@ export default {
             output.push(item);
           }
         });
+        output.forEach(el => {
+          el.manufacturer = el.manufacturer.sort((a, b) => {
+            {
+              if (a.createdDate < b.createdDate) {
+                return 1;
+              }
+              if (a.createdDate > b.createdDate) {
+                return -1;
+              }
+              return 0;
+            }
+          });
+        });
         vm.duplicateGarments = output;
       } catch (error) {
         const obj = {
