@@ -163,7 +163,7 @@ export default {
       }
       let searchResult = [];
       const hasSpace = /\s/g.test(this.searchInput);
-      if (this.searchInput.length !== 0 && !hasSpace) {
+      if (this.searchInput && !hasSpace) {
         searchResult = this.manufacturers.filter(
           word =>
             word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
