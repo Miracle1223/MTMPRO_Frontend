@@ -5,12 +5,13 @@
       <v-row>
         <v-col>
           <v-alert
+            outlined
             border="left"
             colored-border
             type="warning"
-            class="py-7 text-subtitle-1"
+            class="py-7 text-subtitle-1 mb-3"
             icon="mdi-clock-fast"
-            elevation="4"
+            elevation="0"
           >
             There are
             <span class="font-weight-bold">{{ daysLeft }} days</span> remaining
@@ -19,7 +20,7 @@
               href="https://my.mtmpro.com/support-site#/"
               target="_blank"
               class="ml-1"
-              >Watch the Get Started Guide</a
+              >View Tutorials</a
             >
           </v-alert>
         </v-col>
@@ -37,7 +38,7 @@
           <v-data-table
             :headers="headersrecentOrders"
             sort-by="created"
-            :sort-desc="false"
+            :sort-desc="true"
             :items="recentOrders"
             :items-per-page="5"
             no-data-text="No data"
@@ -126,6 +127,8 @@
             :items-per-page="5"
             no-data-text="No data"
             :mobile-breakpoint="200"
+            sort-by="expected_by"
+            :sort-asc="true"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-btn @click="routeToOrderPage(item)" icon>
@@ -362,7 +365,7 @@ export default {
 
 <style scoped lang="scss">
 .v-alert::v-deep {
-  // border: thin solid rgba(0, 0, 0, 0.12) !important;
+  border: thin solid rgba(0, 0, 0, 0.12) !important;
   background-color: #fff !important;
 
   .v-alert__icon.v-icon {

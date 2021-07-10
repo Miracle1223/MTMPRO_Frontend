@@ -257,7 +257,7 @@
 
           <small class="py-2">*indicates required field</small>
         </v-form>
-        <v-btn
+        <!-- <v-btn
           v-if="!$auth.isStoreUser"
           color="error"
           text
@@ -266,7 +266,7 @@
         >
           <v-icon left>mdi-delete</v-icon>
           Delete Customer (Admin)
-        </v-btn>
+        </v-btn> -->
       </v-card-text>
     </v-card>
     <template v-slot:append>
