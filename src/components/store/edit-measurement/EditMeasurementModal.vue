@@ -365,6 +365,7 @@ export default {
           let sectionContainsSearchedFields = false;
           if (vm.searchFields) {
             el.form.forEach(field => {
+              // console.log(field.name, 'sadsadsadas')
               field.isPresentInSearch = field.name
                 .toLowerCase()
                 .includes(lowerSearch);
@@ -405,6 +406,14 @@ export default {
         //   });
         // });
         vm.tcounter = tcounter;
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          measurementData.forEach(el => {
+            el.form = el.form.filter(field =>
+              field.name.toLowerCase().includes(lowerSearch)
+            );
+          });
+        }
         return measurementData;
       } else {
         return [];
