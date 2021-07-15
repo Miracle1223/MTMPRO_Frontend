@@ -441,6 +441,7 @@ export default {
       this.$emit("close");
       this.isComponent = null;
       this.isZoomed = false;
+      this.searchFields = "";
     },
     selectedItem(val) {
       this.item = val.tid;
