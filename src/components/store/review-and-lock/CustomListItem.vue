@@ -23,7 +23,7 @@
               <span v-if="item && item.inputType === 'DATE'">
                 {{ item.selectedItem }}
               </span>
-              <span v-else> {{ item.selectedItem | emptify }} </span>
+              <span v-else> {{ item | emptify }} </span>
             </v-list-item-title>
           </v-list-item-content>
           <v-list-item-action v-if="item.selectedItem">

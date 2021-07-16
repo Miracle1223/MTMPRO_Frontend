@@ -679,6 +679,11 @@ export default {
               el["selectedItem"] = el.value;
               el["form"] = [el];
             }
+            if (el.inputType === "MULTI_SELECT" && el.value) {
+              const arrayValue = el.value.split(",");
+              el.value = arrayValue;
+              el.selectedItem = arrayValue;
+            }
             this.userGeneratedFormFieldsMeasurement.push(el);
           }
         } else if (el.type == "BOOKEND_DESIGN_TOP") {
@@ -705,6 +710,11 @@ export default {
             el["selected"] = el.value;
             el["selectedItem"] = el.value;
             el["form"] = [el];
+          }
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
           }
           this.userGeneratedFormFieldsDesign.push(el);
         }
@@ -1046,6 +1056,20 @@ export default {
       this.userGeneratedFormFieldsDesign = childFields_UGF.filter(
         el => el.type === "DESIGN_OPTION"
       );
+      this.userGeneratedFormFieldsMeasurement.forEach(el => {
+        if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
+          const arrayValue = el.selectedItem.split(",");
+          el.value = arrayValue;
+          el.selectedItem = arrayValue;
+        }
+      });
+      this.userGeneratedFormFieldsDesign.forEach(el => {
+        if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
+          const arrayValue = el.selectedItem.split(",");
+          el.value = arrayValue;
+          el.selectedItem = arrayValue;
+        }
+      });
       // for composite garment
       if (this.fields.compositeGarmentType) {
         this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
@@ -1232,9 +1256,11 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
-        this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
-          this.fabricAndButton.img[0].selectedItem
-        );
+        if (this.fabricAndButton.img[0].selectedItem) {
+          this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
+            this.fabricAndButton.img[0].selectedItem
+          );
+        }
       }
     },
     async lockGarment(param = null) {

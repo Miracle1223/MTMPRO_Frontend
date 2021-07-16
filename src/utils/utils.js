@@ -83,7 +83,11 @@ const formInputRules = {
 
 const filters = {
   emptify(v) {
-    return isNotNullish(v) ? v : "--";
+    if (v.name === "priority" && !v.selectedItem) {
+      return "Standard";
+    } else {
+      return isNotNullish(v.selectedItem) ? v.selectedItem : "--";
+    }
   },
   updateName(v) {
     if (v === "garment number") {
