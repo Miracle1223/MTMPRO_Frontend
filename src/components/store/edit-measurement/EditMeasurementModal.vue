@@ -354,9 +354,8 @@ export default {
       const vm = this;
       if (this.garment && this.garment.length) {
         // this detaches objects.. with the way the rest of the component is written, this cant happen
-        // let measurementData = JSON.parse(JSON.stringify(vm.garment));
-
-        let measurementData = vm.garment;
+        let measurementData = JSON.parse(JSON.stringify(vm.garment));
+        // let measurementData = vm.garment;
         const lowerSearch = vm.searchFields
           ? vm.searchFields.toLowerCase()
           : null;
@@ -405,14 +404,17 @@ export default {
         //   });
         // });
         vm.tcounter = tcounter;
-        // if (vm.searchFields) {
-        //   const lowerSearch = vm.searchFields.toLowerCase();
-        //   measurementData.forEach(el => {
-        //     el.form = el.form.filter(field =>
-        //       field.name.toLowerCase().includes(lowerSearch)
-        //     );
-        //   });
-        // }
+        if (vm.searchFields) {
+          const lowerSearch = vm.searchFields.toLowerCase();
+          measurementData.forEach(el => {
+            el.form = el.form.filter(field =>
+              field.name.toLowerCase().includes(lowerSearch)
+            );
+          });
+          measurementData = measurementData.filter(
+            el => el.form && el.form.length
+          );
+        }
         return measurementData;
       } else {
         return [];
