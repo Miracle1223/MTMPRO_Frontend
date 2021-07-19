@@ -194,8 +194,22 @@
                       </v-list-item-content>
 
                       <!--Field Value-->
-                      <v-list-item-content class="field-value">
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.inputType !== 'MULTI_SELECT'"
+                      >
                         <v-list-item-title v-html="item.value">
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <v-list-item-content class="field-value" v-else>
+                        <v-list-item-title>
+                          <li
+                            v-for="(val, index1) in item.selectedItem"
+                            :key="index1"
+                          >
+                            {{ val }}
+                          </li>
                         </v-list-item-title>
                       </v-list-item-content>
 
@@ -241,8 +255,22 @@
                         </v-list-item-content>
 
                         <!--Field Value-->
-                        <v-list-item-content class="field-value">
+                        <v-list-item-content
+                          class="field-value"
+                          v-if="item.inputType !== 'MULTI_SELECT'"
+                        >
                           <v-list-item-title v-html="item.value">
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-content class="field-value" v-else>
+                          <v-list-item-title>
+                            <li
+                              v-for="(val, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              {{ val }}
+                            </li>
                           </v-list-item-title>
                         </v-list-item-content>
 
@@ -355,12 +383,25 @@
                       </v-list-item-content>
 
                       <!--Field Value-->
-                      <v-list-item-content class="field-value">
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.inputType !== 'MULTI_SELECT'"
+                      >
                         <v-list-item-title>
                           {{ item | isSelectedBeforeLock }}
                         </v-list-item-title>
                       </v-list-item-content>
 
+                      <v-list-item-content class="field-value" v-else>
+                        <v-list-item-title>
+                          <li
+                            v-for="(val, index1) in item.selectedItem"
+                            :key="index1"
+                          >
+                            {{ val }}
+                          </li>
+                        </v-list-item-title>
+                      </v-list-item-content>
                       <v-list-item-action> </v-list-item-action>
                     </div>
                   </v-list-item>
@@ -407,10 +448,24 @@
                         </v-list-item-content>
 
                         <!--Field Value-->
-                        <v-list-item-content class="field-value">
+                        <v-list-item-content
+                          class="field-value"
+                          v-if="item.inputType !== 'MULTI_SELECT'"
+                        >
                           <v-list-item-title>
                             {{ item | isSelectedBeforeLock }}
                             <!-- CHECK -->
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-content class="field-value" v-else>
+                          <v-list-item-title>
+                            <li
+                              v-for="(val, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              {{ val }}
+                            </li>
                           </v-list-item-title>
                         </v-list-item-content>
 
@@ -529,6 +584,11 @@ export default {
           "last order"
         ];
         const BDT = this.lockedData.filter(el => allowed.includes(el.name));
+        BDT.forEach(val => {
+          if (val.name === "priority" && !val.value) {
+            val.value = "Standard";
+          }
+        });
         return BDT;
       } else {
         return [];
@@ -568,6 +628,13 @@ export default {
           this.garment.garmentType === "single")
       ) {
         const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        UDT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let columns = [];
         let mid = Math.ceil(UDT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
@@ -586,6 +653,13 @@ export default {
           this.garment.garmentType === "composite")
       ) {
         const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        UDT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let garmentType = [];
         if (this.garment.form) {
           this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
@@ -650,6 +724,13 @@ export default {
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
+        UMT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let columns = [];
         let mid = Math.ceil(UMT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
@@ -674,6 +755,13 @@ export default {
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
+        UMT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let garmentType = [];
         if (this.garment.form) {
           this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
