@@ -726,9 +726,12 @@ export default {
         );
         UMT.forEach(el => {
           if (el.inputType === "MULTI_SELECT" && el.value) {
-            const arrayValue = el.value.split(",");
-            el.value = arrayValue;
-            el.selectedItem = arrayValue;
+            const { options, value } = el;
+            const result = options
+              .filter((f, index) => value.includes(index))
+              .map(ele => ele.value);
+            el.value = result;
+            el.selectedItem = result;
           }
         });
         let columns = [];

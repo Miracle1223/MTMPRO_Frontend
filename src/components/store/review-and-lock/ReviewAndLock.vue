@@ -1001,7 +1001,7 @@ export default {
               found["value"] = foundM.gtfs.value;
             }
           } else if (foundM && foundM.field.inputType === "MULTI_SELECT") {
-            const selected = foundM.gtfs.value.split(", ");
+            const selected = foundM.gtfs.value.split(",");
             const unmuted = foundM.gtfs.value;
             const result = foundM.field.options
               .filter((p, index) => selected.includes(index.toString()))
@@ -1394,6 +1394,12 @@ export default {
         garmentId: vm.garment.id,
         customerId: vm.ongoingCustomer.id
       };
+      payload.data.forEach(el => {
+        const typeOfData = typeof el.value;
+        if (typeOfData === "object") {
+          el.value = el.value.toString();
+        }
+      });
       if (
         vm.garment.form.manufacturer.showName &&
         vm.garment.form.manufacturer.showName !==
