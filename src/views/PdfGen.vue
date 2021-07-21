@@ -597,10 +597,12 @@ export default {
     fabricImage() {
       if (this.lockedData && this.lockedData.length) {
         const BDT = this.lockedData.filter(el => el.name === "fabric image");
-        BDT[0].value = this.UpdateURL(BDT[0].value);
+        if (BDT[0].value) {
+          BDT[0].value = this.UpdateURL(BDT[0].value);
+        }
         return BDT[0].value;
       } else {
-        return "http://res.cloudinary.com/mtmpro/image/upload/v1607100960/69c64863-1571-4466-9622-6f09cf802528.jpg";
+        return "";
       }
     },
     bookend_design_top_garment_details() {
@@ -726,12 +728,18 @@ export default {
         );
         UMT.forEach(el => {
           if (el.inputType === "MULTI_SELECT" && el.value) {
-            const { options, value } = el;
-            const result = options
-              .filter((f, index) => value.includes(index))
-              .map(ele => ele.value);
-            el.value = result;
-            el.selectedItem = result;
+            if (el.garment && el.garment.garmentStatus === "locked") {
+              const arrayValue = el.value.split(",");
+              el.value = arrayValue;
+              el.selectedItem = arrayValue;
+            } else {
+              const { options, value } = el;
+              const result = options
+                .filter((f, index) => value.includes(index))
+                .map(ele => ele.value);
+              el.value = result;
+              el.selectedItem = result;
+            }
           }
         });
         let columns = [];
@@ -832,10 +840,12 @@ export default {
           );
           if (BDB.length) {
             BDB.forEach(async el => {
-              el.value = await this.UpdateURL(el.value);
-              const isDRotate = await this.fitDesignImage(el.value);
-              el["isRotate"] = isDRotate;
-              this.$forceUpdate();
+              if (el.value) {
+                el.value = await this.UpdateURL(el.value);
+                const isDRotate = await this.fitDesignImage(el.value);
+                el["isRotate"] = isDRotate;
+                this.$forceUpdate();
+              }
             });
           }
           const BMB = this.lockedData.filter(
@@ -844,10 +854,12 @@ export default {
           );
           if (BMB.length) {
             BMB.forEach(async el => {
-              el.value = await this.UpdateURL(el.value);
-              const isMRotate = await this.fitMeasurementImage(el.value);
-              el["isRotate"] = isMRotate;
-              this.$forceUpdate();
+              if (el.value) {
+                el.value = await this.UpdateURL(el.value);
+                const isMRotate = await this.fitMeasurementImage(el.value);
+                el["isRotate"] = isMRotate;
+                this.$forceUpdate();
+              }
             });
           }
         }

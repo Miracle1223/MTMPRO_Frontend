@@ -781,9 +781,11 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
-        this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
-          this.fabricAndButton.img[0].selectedItem
-        );
+        if (this.fabricAndButton.img[0].selectedItem) {
+          this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
+            this.fabricAndButton.img[0].selectedItem
+          );
+        }
       }
     },
     close() {

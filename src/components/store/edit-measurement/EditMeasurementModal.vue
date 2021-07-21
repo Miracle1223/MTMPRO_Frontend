@@ -289,32 +289,47 @@ export default {
       istaf: false,
       isZoomed: false,
       searchFields: "",
-      displaySearchHint: true
+      displaySearchHint: true,
+      clickedSelected: false
     };
   },
   watch: {
     item(index) {
-      this.childFields.forEach(element => {
-        let founditem = element.form.find(el => el.tid === index);
-        if (founditem) {
-          if (
-            founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
-            founditem.selected
-          ) {
-            founditem.selected = founditem.selected.filter(
-              value => !Number.isNaN(value)
-            );
-          }
-          this.selectedChildElement = founditem;
-        }
-      });
-      this.setComponent();
-
-      if (index < this.tcounter - 1) {
-        this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          container: ".scrollbox",
-          easing: "easeOutQuad"
+      let dataArray = [];
+      if (this.searchFields) {
+        const lowerSearch = this.searchFields.toLowerCase();
+        dataArray = JSON.parse(JSON.stringify(this.garment));
+        dataArray.forEach(el => {
+          el.form = el.form.filter(field =>
+            field.name.toLowerCase().includes(lowerSearch)
+          );
         });
+      }
+      if (!this.clickedSelected) {
+        dataArray.forEach(element => {
+          let founditem = element.form.find(el => el.tid === index);
+          if (founditem) {
+            if (
+              founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
+              founditem.selected
+            ) {
+              founditem.selected = founditem.selected.filter(
+                value => !Number.isNaN(value)
+              );
+            }
+            this.selectedChildElement = founditem;
+          }
+        });
+        this.setComponent();
+
+        if (index < this.tcounter - 1) {
+          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+            container: ".scrollbox",
+            easing: "easeOutQuad"
+          });
+        }
+      } else {
+        this.clickedSelected = false;
       }
     },
     garment() {
@@ -437,6 +452,7 @@ export default {
       this.item = val.tid;
       this.selectedChildElement = val;
       this.setComponent();
+      this.clickedSelected = true;
     },
     nextItem() {
       if (this.item < this.tcounter - 1) {
