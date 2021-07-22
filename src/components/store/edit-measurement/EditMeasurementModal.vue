@@ -295,10 +295,9 @@ export default {
   },
   watch: {
     item(index) {
-      let dataArray = [];
+      let dataArray = JSON.parse(JSON.stringify(this.garment));
       if (this.searchFields) {
         const lowerSearch = this.searchFields.toLowerCase();
-        dataArray = JSON.parse(JSON.stringify(this.garment));
         dataArray.forEach(el => {
           el.form = el.form.filter(field =>
             field.name.toLowerCase().includes(lowerSearch)

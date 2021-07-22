@@ -29,7 +29,7 @@
           <!-- Rush Status -->
           <v-slide-x-transition>
             <span v-if="garment.priority === 'rush'" class="rush-tag"
-              >RUSH {{ garment.expected_by }}</span
+              >RUSH {{ garment.expected_by | twoformatyear }}</span
             ></v-slide-x-transition
           >
           <!-- Drag Handle -->
@@ -45,7 +45,7 @@
               <v-card-subtitle
                 class="d-flex align-self-end white--text pb-8 px-7"
               >
-                Gladson 446-7B
+                Gladson {{ garment.fabric_number }}
               </v-card-subtitle>
             </div>
           </v-slide-y-reverse-transition>
@@ -512,7 +512,7 @@ export default {
       expectedBymenu: false,
       defaultFormatDate: "",
       priority: false,
-      hoverAddField: false
+      hoverFabric: false
     };
   },
   computed: {

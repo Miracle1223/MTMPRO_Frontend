@@ -388,8 +388,6 @@ export default {
           container: ".container-left",
           easing: "easeOutQuad"
         });
-      } else {
-        alert(index);
       }
     },
     isOpen(isOpened) {

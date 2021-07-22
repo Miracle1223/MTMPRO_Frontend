@@ -51,7 +51,7 @@
             </router-link>
           </template>
           <template v-slot:[`item.lastOrderDate`]="{ item }">
-            <span>{{ item.lastOrderDate }}</span>
+            <span>{{ item.lastOrderDate | twoformatyear }}</span>
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">

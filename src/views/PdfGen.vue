@@ -587,6 +587,8 @@ export default {
         BDT.forEach(val => {
           if (val.name === "priority" && !val.value) {
             val.value = "Standard";
+          } else if (val.name === "expected by" && val.value) {
+            val.value = filters.twoformatyear(val.value);
           }
         });
         return BDT;

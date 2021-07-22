@@ -90,6 +90,10 @@
             :mobile-breakpoint="200"
             :item-class="itemRowHighlight"
           >
+            <template v-slot:[`item.expected_by`]="{ item }">
+              <span>{{ item.expected_by | twoformatyear }}</span>
+            </template>
+
             <template v-slot:[`item.action`]="{ item }">
               <v-btn @click="routeToOrderPage(item)" icon>
                 <v-icon size="22">mdi-chevron-right</v-icon>
@@ -130,6 +134,9 @@
             sort-by="expected_by"
             :sort-asc="true"
           >
+            <template v-slot:[`item.expected_by`]="{ item }">
+              <span>{{ item.expected_by | twoformatyear }}</span>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-btn @click="routeToOrderPage(item)" icon>
                 <v-icon size="22">mdi-chevron-right</v-icon>
@@ -359,7 +366,8 @@ export default {
         ? "highlightRow"
         : null;
     }
-  }
+  },
+  filters
 };
 </script>
 
