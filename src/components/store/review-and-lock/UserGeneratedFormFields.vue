@@ -30,10 +30,24 @@
                   </v-list-item-content>
 
                   <!--Field Value-->
-                  <v-list-item-content class="field-value">
+                  <v-list-item-content
+                    class="field-value"
+                    v-if="item.inputType !== 'MULTI_SELECT'"
+                  >
                     <v-list-item-title
                       v-html="item.selectedItem"
                     ></v-list-item-title>
+                  </v-list-item-content>
+
+                  <v-list-item-content class="field-value" v-else>
+                    <v-list-item-title>
+                      <li
+                        v-for="(val, index1) in item.selectedItem"
+                        :key="index1"
+                      >
+                        {{ val }}
+                      </li>
+                    </v-list-item-title>
                   </v-list-item-content>
 
                   <!--Icon-->

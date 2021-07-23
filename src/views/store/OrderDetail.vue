@@ -546,6 +546,8 @@ export default {
     },
     async openEMModal(item) {
       const vm = this;
+      let formIds = [];
+      let childfieldsData = [];
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -561,13 +563,28 @@ export default {
                   el.garmentType.id == val.form.garmentType.id &&
                   val.manufacturer.id == el.manufacturer.id
                 ) {
-                  val.form = el.garmentType.childFields;
+                  formIds.push(el.id);
                   val["garmentType"] = { id: el.garmentType.id };
                 }
               }
             }
           });
         }
+        const payload = {
+          storeId: JSON.stringify(this.storeId),
+          formIds: formIds
+        };
+        childfieldsData = await vm.$http.post("forms/particular", payload);
+        childfieldsData.data.forEach(el => {
+          for (const data of item) {
+            if (
+              el.garmentType.id == data.id &&
+              data.manufacturer.id == el.manufacturer.id
+            ) {
+              data.form = el.garmentType.childFields;
+            }
+          }
+        });
         const mastermeasurement = resp.data;
         if (item && item.length) {
           item.forEach(element => {

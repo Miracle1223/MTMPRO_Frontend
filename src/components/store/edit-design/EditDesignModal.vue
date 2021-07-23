@@ -66,7 +66,7 @@
           color="primary"
           @click="closeModalPreview"
         >
-          Done
+          Exit Preview
         </v-btn>
         <v-btn
           v-if="templateMode"
@@ -76,7 +76,7 @@
           @click="closeModalTemplate({ loading: true })"
           :loading="handleDoneLoading"
         >
-          Done
+          Save Template
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
@@ -388,8 +388,6 @@ export default {
           container: ".container-left",
           easing: "easeOutQuad"
         });
-      } else {
-        alert(index);
       }
     },
     isOpen(isOpened) {

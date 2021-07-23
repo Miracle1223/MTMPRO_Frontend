@@ -58,7 +58,7 @@
           color="primary"
           @click="closeModalPreview"
         >
-          Done
+          Exit Preview
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
@@ -289,32 +289,46 @@ export default {
       istaf: false,
       isZoomed: false,
       searchFields: "",
-      displaySearchHint: true
+      displaySearchHint: true,
+      clickedSelected: false
     };
   },
   watch: {
     item(index) {
-      this.childFields.forEach(element => {
-        let founditem = element.form.find(el => el.tid === index);
-        if (founditem) {
-          if (
-            founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
-            founditem.selected
-          ) {
-            founditem.selected = founditem.selected.filter(
-              value => !Number.isNaN(value)
-            );
-          }
-          this.selectedChildElement = founditem;
-        }
-      });
-      this.setComponent();
-
-      if (index < this.tcounter - 1) {
-        this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          container: ".scrollbox",
-          easing: "easeOutQuad"
+      let dataArray = JSON.parse(JSON.stringify(this.garment));
+      if (this.searchFields) {
+        const lowerSearch = this.searchFields.toLowerCase();
+        dataArray.forEach(el => {
+          el.form = el.form.filter(field =>
+            field.name.toLowerCase().includes(lowerSearch)
+          );
         });
+      }
+      if (!this.clickedSelected) {
+        dataArray.forEach(element => {
+          let founditem = element.form.find(el => el.tid === index);
+          if (founditem) {
+            if (
+              founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
+              founditem.selected
+            ) {
+              founditem.selected = founditem.selected.filter(
+                value => !Number.isNaN(value)
+              );
+            }
+            this.selectedChildElement = founditem;
+          }
+        });
+        this.setComponent();
+
+        if (index < this.tcounter - 1) {
+          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+            container: ".scrollbox",
+            easing: "easeOutQuad"
+          });
+        }
+      } else {
+        this.clickedSelected = false;
       }
     },
     garment() {
@@ -355,7 +369,6 @@ export default {
       if (this.garment && this.garment.length) {
         // this detaches objects.. with the way the rest of the component is written, this cant happen
         // let measurementData = JSON.parse(JSON.stringify(vm.garment));
-
         let measurementData = vm.garment;
         const lowerSearch = vm.searchFields
           ? vm.searchFields.toLowerCase()
@@ -432,11 +445,13 @@ export default {
       this.$emit("close");
       this.isComponent = null;
       this.isZoomed = false;
+      this.searchFields = "";
     },
     selectedItem(val) {
       this.item = val.tid;
       this.selectedChildElement = val;
       this.setComponent();
+      this.clickedSelected = true;
     },
     nextItem() {
       if (this.item < this.tcounter - 1) {
@@ -491,6 +506,25 @@ export default {
       this.$emit("done", this.garment);
     },
     updateItem(val) {
+      this.garment.forEach(ele => {
+        if (
+          ele.bookendType &&
+          val.bookendType &&
+          ele.bookendType === val.bookendType
+        ) {
+          ele.form.forEach(el => {
+            if (el.name === val.name) {
+              el.selected = val.selected;
+            }
+          });
+        } else {
+          ele.form.forEach(el => {
+            if (el.name === val.name && el.id === val.id) {
+              el.selected = val.selected;
+            }
+          });
+        }
+      });
       this.$forceUpdate();
     },
     saveIndividual(val) {
