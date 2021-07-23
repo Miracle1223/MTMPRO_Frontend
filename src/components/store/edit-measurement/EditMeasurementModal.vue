@@ -506,6 +506,25 @@ export default {
       this.$emit("done", this.garment);
     },
     updateItem(val) {
+      this.garment.forEach(ele => {
+        if (
+          ele.bookendType &&
+          val.bookendType &&
+          ele.bookendType === val.bookendType
+        ) {
+          ele.form.forEach(el => {
+            if (el.name === val.name) {
+              el.selected = val.selected;
+            }
+          });
+        } else {
+          ele.form.forEach(el => {
+            if (el.name === val.name && el.id === val.id) {
+              el.selected = val.selected;
+            }
+          });
+        }
+      });
       this.$forceUpdate();
     },
     saveIndividual(val) {

@@ -45,7 +45,7 @@
               <v-card-subtitle
                 class="d-flex align-self-end white--text pb-8 px-7"
               >
-                Gladson {{ garment.fabric_number }}
+                {{ garment.fabric_source }} {{ garment.fabric_number }}
               </v-card-subtitle>
             </div>
           </v-slide-y-reverse-transition>
