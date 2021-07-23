@@ -58,7 +58,7 @@
           color="primary"
           @click="closeModalPreview"
         >
-          Done
+          Exit Preview
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
