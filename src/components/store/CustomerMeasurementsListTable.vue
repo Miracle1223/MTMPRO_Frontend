@@ -201,22 +201,56 @@ export default {
     async openEMModal(item) {
       const vm = this;
       vm.loadingEMModal = true;
+      let formIds = [];
+      let childfieldsData = [];
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
         if (item.length) {
-          let childfieldsData = await vm.$http.get(
-            `/forms?storeId=${vm.storeId}`
-          );
+          let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+          if (item.length === 1) {
+            FormData.data.forEach(el => {
+              if (el && el.garmentType) {
+                if (
+                  el.garmentType.id == item[0].id &&
+                  item[0].manufacturer.id == el.manufacturer.id
+                ) {
+                  formIds.push(el.id);
+                  item[0]["garmentType"] = { id: el.garmentType.id };
+                }
+              }
+            });
+          } else {
+            FormData.data.forEach(el => {
+              for (const data of item) {
+                if (el && el.garmentType) {
+                  if (
+                    el.garmentType.id == data.id &&
+                    data.manufacturer.id == el.manufacturer.id
+                  ) {
+                    formIds.push(el.id);
+                  }
+                }
+              }
+            });
+          }
+        }
+        const payload = {
+          storeId: JSON.stringify(this.storeId),
+          formIds: formIds
+        };
+        childfieldsData = await vm.$http.post("forms/particular", payload);
+        if (item.length === 1) {
+          item[0].form = childfieldsData.data[0].garmentType.childFields;
+        } else {
           childfieldsData.data.forEach(el => {
-            if (el && el.garmentType) {
+            for (const data of item) {
               if (
-                el.garmentType.id == item[0].id &&
-                item[0].manufacturer.id == el.manufacturer.id
+                el.garmentType.id == data.id &&
+                data.manufacturer.id == el.manufacturer.id
               ) {
-                item[0].form = el.garmentType.childFields;
-                item[0]["garmentType"] = { id: el.garmentType.id };
+                data.form = el.garmentType.childFields;
               }
             }
           });

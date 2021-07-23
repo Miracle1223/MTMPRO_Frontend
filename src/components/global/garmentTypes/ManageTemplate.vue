@@ -477,11 +477,6 @@ export default {
           payload,
           options
         );
-        const obj = {
-          message: "Form updated",
-          color: "success"
-        };
-        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

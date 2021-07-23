@@ -83,7 +83,11 @@ const formInputRules = {
 
 const filters = {
   emptify(v) {
-    return isNotNullish(v) ? v : "--";
+    if (v.name === "priority" && !v.selectedItem) {
+      return "Standard";
+    } else {
+      return isNotNullish(v.selectedItem) ? v.selectedItem : "--";
+    }
   },
   updateName(v) {
     if (v === "garment number") {
@@ -114,12 +118,20 @@ const filters = {
     const d = a.split("-")[2];
     const m = a.split("-")[1];
     const y = a.split("-")[0];
-    return `${m}/${d}/${y}`;
+    const formatedyear = y.toString().substr(-2);
+    return `${m}/${d}/${formatedyear}`;
   },
   normalDate(date) {
     if (!date) return null;
     const [month, day, year] = date.split("/");
-    return `${year}-${month}-${day}`;
+    const formatedyear = year.toString().substr(-2);
+    return `${formatedyear}-${month}-${day}`;
+  },
+  twoformatyear(date) {
+    if (!date) return null;
+    const [month, day, year] = date.split("/");
+    const formatedyear = year.toString().substr(-2);
+    return `${month}/${day}/${formatedyear}`;
   },
   isSelected(value) {
     const { inputType } = value || {};

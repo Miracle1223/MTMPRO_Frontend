@@ -194,8 +194,22 @@
                       </v-list-item-content>
 
                       <!--Field Value-->
-                      <v-list-item-content class="field-value">
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.inputType !== 'MULTI_SELECT'"
+                      >
                         <v-list-item-title v-html="item.value">
+                        </v-list-item-title>
+                      </v-list-item-content>
+
+                      <v-list-item-content class="field-value" v-else>
+                        <v-list-item-title>
+                          <li
+                            v-for="(val, index1) in item.selectedItem"
+                            :key="index1"
+                          >
+                            {{ val }}
+                          </li>
                         </v-list-item-title>
                       </v-list-item-content>
 
@@ -241,8 +255,22 @@
                         </v-list-item-content>
 
                         <!--Field Value-->
-                        <v-list-item-content class="field-value">
+                        <v-list-item-content
+                          class="field-value"
+                          v-if="item.inputType !== 'MULTI_SELECT'"
+                        >
                           <v-list-item-title v-html="item.value">
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-content class="field-value" v-else>
+                          <v-list-item-title>
+                            <li
+                              v-for="(val, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              {{ val }}
+                            </li>
                           </v-list-item-title>
                         </v-list-item-content>
 
@@ -355,12 +383,25 @@
                       </v-list-item-content>
 
                       <!--Field Value-->
-                      <v-list-item-content class="field-value">
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.inputType !== 'MULTI_SELECT'"
+                      >
                         <v-list-item-title>
                           {{ item | isSelectedBeforeLock }}
                         </v-list-item-title>
                       </v-list-item-content>
 
+                      <v-list-item-content class="field-value" v-else>
+                        <v-list-item-title>
+                          <li
+                            v-for="(val, index1) in item.selectedItem"
+                            :key="index1"
+                          >
+                            {{ val }}
+                          </li>
+                        </v-list-item-title>
+                      </v-list-item-content>
                       <v-list-item-action> </v-list-item-action>
                     </div>
                   </v-list-item>
@@ -407,10 +448,24 @@
                         </v-list-item-content>
 
                         <!--Field Value-->
-                        <v-list-item-content class="field-value">
+                        <v-list-item-content
+                          class="field-value"
+                          v-if="item.inputType !== 'MULTI_SELECT'"
+                        >
                           <v-list-item-title>
                             {{ item | isSelectedBeforeLock }}
                             <!-- CHECK -->
+                          </v-list-item-title>
+                        </v-list-item-content>
+
+                        <v-list-item-content class="field-value" v-else>
+                          <v-list-item-title>
+                            <li
+                              v-for="(val, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              {{ val }}
+                            </li>
                           </v-list-item-title>
                         </v-list-item-content>
 
@@ -529,6 +584,13 @@ export default {
           "last order"
         ];
         const BDT = this.lockedData.filter(el => allowed.includes(el.name));
+        BDT.forEach(val => {
+          if (val.name === "priority" && !val.value) {
+            val.value = "Standard";
+          } else if (val.name === "expected by" && val.value) {
+            val.value = filters.twoformatyear(val.value);
+          }
+        });
         return BDT;
       } else {
         return [];
@@ -537,10 +599,12 @@ export default {
     fabricImage() {
       if (this.lockedData && this.lockedData.length) {
         const BDT = this.lockedData.filter(el => el.name === "fabric image");
-        BDT[0].value = this.UpdateURL(BDT[0].value);
+        if (BDT[0].value) {
+          BDT[0].value = this.UpdateURL(BDT[0].value);
+        }
         return BDT[0].value;
       } else {
-        return "http://res.cloudinary.com/mtmpro/image/upload/v1607100960/69c64863-1571-4466-9622-6f09cf802528.jpg";
+        return "";
       }
     },
     bookend_design_top_garment_details() {
@@ -568,6 +632,13 @@ export default {
           this.garment.garmentType === "single")
       ) {
         const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        UDT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let columns = [];
         let mid = Math.ceil(UDT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
@@ -586,6 +657,13 @@ export default {
           this.garment.garmentType === "composite")
       ) {
         const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
+        UDT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let garmentType = [];
         if (this.garment.form) {
           this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
@@ -650,6 +728,22 @@ export default {
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
+        UMT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            if (el.garment && el.garment.garmentStatus === "locked") {
+              const arrayValue = el.value.split(",");
+              el.value = arrayValue;
+              el.selectedItem = arrayValue;
+            } else {
+              const { options, value } = el;
+              const result = options
+                .filter((f, index) => value.includes(index))
+                .map(ele => ele.value);
+              el.value = result;
+              el.selectedItem = result;
+            }
+          }
+        });
         let columns = [];
         let mid = Math.ceil(UMT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
@@ -674,6 +768,13 @@ export default {
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
+        UMT.forEach(el => {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
+            const arrayValue = el.value.split(",");
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
+          }
+        });
         let garmentType = [];
         if (this.garment.form) {
           this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
@@ -741,10 +842,12 @@ export default {
           );
           if (BDB.length) {
             BDB.forEach(async el => {
-              el.value = await this.UpdateURL(el.value);
-              const isDRotate = await this.fitDesignImage(el.value);
-              el["isRotate"] = isDRotate;
-              this.$forceUpdate();
+              if (el.value) {
+                el.value = await this.UpdateURL(el.value);
+                const isDRotate = await this.fitDesignImage(el.value);
+                el["isRotate"] = isDRotate;
+                this.$forceUpdate();
+              }
             });
           }
           const BMB = this.lockedData.filter(
@@ -753,10 +856,12 @@ export default {
           );
           if (BMB.length) {
             BMB.forEach(async el => {
-              el.value = await this.UpdateURL(el.value);
-              const isMRotate = await this.fitMeasurementImage(el.value);
-              el["isRotate"] = isMRotate;
-              this.$forceUpdate();
+              if (el.value) {
+                el.value = await this.UpdateURL(el.value);
+                const isMRotate = await this.fitMeasurementImage(el.value);
+                el["isRotate"] = isMRotate;
+                this.$forceUpdate();
+              }
             });
           }
         }

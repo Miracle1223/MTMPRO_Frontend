@@ -21,9 +21,9 @@
           <v-list-item-content class="field-value">
             <v-list-item-title>
               <span v-if="item && item.inputType === 'DATE'">
-                {{ item.selectedItem }}
+                {{ item.selectedItem | twoformatyear }}
               </span>
-              <span v-else> {{ item.selectedItem | emptify }} </span>
+              <span v-else> {{ item | emptify }} </span>
             </v-list-item-title>
           </v-list-item-content>
           <v-list-item-action v-if="item.selectedItem">
