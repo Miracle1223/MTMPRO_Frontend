@@ -68,12 +68,8 @@
         :vertical="$vuetify.breakpoint.mdAndUp"
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
-        <v-tab href="#details" data-tour-step="1">
-          <v-icon left class="pr-1" size="25">mdi-account</v-icon>
-          Customer Details
-        </v-tab>
         <v-tab href="#orders" data-tour-step="3">
-          <v-icon left class="pr-2" size="23">mdi-folder</v-icon>
+          <v-icon left class="pr-1" size="25">mdi-folder-open</v-icon>
           Orders
           <div class="order-count d-flex justify-center align-center">
             <span style="top:-2px; position:relative;">{{
@@ -84,6 +80,14 @@
         <v-tab href="#measurements" data-tour-step="6">
           <v-icon left class="pr-1" size="25">mdi-human-male-height</v-icon>
           Measurements
+        </v-tab>
+        <!-- <v-tab href="#wardrobe" data-tour-step="6">
+          <v-icon left class="pr-1" size="25">mdi-select-inverse</v-icon>
+          Wardrobe
+        </v-tab> -->
+        <v-tab href="#details" data-tour-step="1">
+          <v-icon left class="pr-1" size="25">mdi-account-box-outline</v-icon>
+          Contact Details
         </v-tab>
         <div style="height:30px" class="d-block"></div>
 
@@ -97,17 +101,10 @@
               <v-card-title class="title">
                 <v-row class="align-center">
                   <v-col
-                    class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title"
-                  >
-                    Customer Details
-                  </v-col>
-                  <v-col
-                    class="text-right col-12 col-sm-6 col-md-6"
-                    style="min-width: fit-content;"
+                    class="col-12 col-sm-4 col-md-12 mr-auto mobile-pad-title"
                   >
                     <v-btn
-                      :text="$vuetify.breakpoint.smAndUp"
-                      :depressed="$vuetify.breakpoint.xs"
+                      depressed
                       :large="$vuetify.breakpoint.xs"
                       :block="$vuetify.breakpoint.xs"
                       @click="$refs.customerModal.open(customer)"
@@ -311,6 +308,7 @@
             />
             <v-spacer class="pb-10"></v-spacer>
           </v-tab-item>
+
           <!--Measurements-->
           <v-tab-item value="measurements" transition="fade-up">
             <CustomerMeasurementsListTable
@@ -318,6 +316,12 @@
               :garmentTypes="garmentTypes"
               :tblData="cmlt"
             />
+            <v-spacer class="pb-10"></v-spacer>
+          </v-tab-item>
+
+          <!--Wardrobe-->
+          <v-tab-item value="wardrobe" transition="fade-up">
+            <CustomerWardrobe />
             <v-spacer class="pb-10"></v-spacer>
           </v-tab-item>
         </v-tabs-items>

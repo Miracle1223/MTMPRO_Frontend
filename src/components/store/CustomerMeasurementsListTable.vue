@@ -1,30 +1,24 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="title">
-        <v-row class="align-center">
-          <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
-            Measurements
-          </v-col>
-          <v-col
-            class="text-right col-12 col-sm-6 col-md-6"
-            style="min-width: fit-content;"
-          >
-            <v-btn
-              color="primary"
-              depressed
-              large
-              @click="$refs.addOrderMeasurements.open()"
-              id="add-measurements-button"
-              class="btn-xs-100"
-              data-tour-step="7"
-            >
-              <v-icon size="22" dark class="mr-2">mdi-plus</v-icon>Add
-              Measurements
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-title>
+      <v-card-text>
+        <!-- <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
+            Orders
+          </v-col> -->
+        <v-btn
+          color="primary"
+          depressed
+          large
+          :loading="isloadingCO"
+          id="add-orders-button"
+          @click="$refs.addOrderMeasurements.open()"
+          class="btn-xs-100"
+          data-tour-step="4"
+        >
+          <v-icon size="22" dark left>mdi-plus</v-icon>
+          Add Measurements
+        </v-btn>
+      </v-card-text>
       <v-card-text>
         <v-data-table
           data-tour-step="8"
