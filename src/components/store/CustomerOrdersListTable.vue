@@ -1,31 +1,24 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="title">
-        <v-row class="align-center">
-          <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
+      <v-card-text>
+        <!-- <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
             Orders
-          </v-col>
-          <v-col
-            class="text-right col-12 col-sm-6 col-md-6"
-            style="min-width: fit-content;"
-          >
-            <v-btn
-              color="primary"
-              depressed
-              large
-              :loading="isloadingCO"
-              id="add-orders-button"
-              @click="createOrder()"
-              class="btn-xs-100"
-              data-tour-step="4"
-            >
-              <v-icon size="22" dark class="mr-3">mdi-folder-plus</v-icon>Add
-              New Order
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-title>
+          </v-col> -->
+        <v-btn
+          color="primary"
+          depressed
+          large
+          :loading="isloadingCO"
+          id="add-orders-button"
+          @click="createOrder()"
+          class="btn-xs-100"
+          data-tour-step="4"
+        >
+          <v-icon size="22" dark left>mdi-plus</v-icon>
+          Add New Order
+        </v-btn>
+      </v-card-text>
       <v-card-text>
         <v-data-table
           data-tour-step="5"
@@ -36,7 +29,7 @@
           :items-per-page="-1"
           sort-by="created"
           :sort-desc="true"
-          no-data-text="No Data"
+          no-data-text="This customer has no orders. Click 'Add New Order' to create one."
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
