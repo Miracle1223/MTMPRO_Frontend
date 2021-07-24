@@ -86,6 +86,10 @@ font-family: "Lato", sans-serif !important;
 		display: none !important;
 	}
 }
+//tooltip
+.v-tooltip__content.menuable__content__active {
+	opacity: .9 !important;
+  }
 // custom scrollbar
 .custom-scroll,
 .custom-scroll > .v-navigation-drawer__content {
@@ -156,12 +160,13 @@ nav.v-navigation-drawer {
 
 	&.vertical {
 	  .v-tabs-bar__content {
-		margin-top: 20px;
+		margin-top: 10px;
 		}
 	  .v-tab {
 		height: auto;
-		padding: 18px 65px 18px 35px;
+		padding: 18px 38px 18px;
 		justify-content: left;
+		min-width: 250px;
 		}
 	}
 	&.horizontal {
@@ -223,6 +228,12 @@ width: auto;
 //   }
 
 // TABLES
+
+//empty table text
+.v-data-table__empty-wrapper {
+	text-align: left;
+	color: #555 !important;
+}
 //table sort icon
 .theme--light.v-data-table .v-data-table-header th.sortable .v-data-table-header__icon {
     color: rgba(0, 0, 0, 0.38) !important;
