@@ -46,7 +46,7 @@
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
-            <router-link :to="'/customers/' + item.id + '?tab=details'">
+            <router-link :to="'/customers/' + item.id + '?tab=orders'">
               {{ item | name }}
             </router-link>
           </template>
