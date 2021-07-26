@@ -336,6 +336,7 @@ import { openSupportSite } from "@/utils/supportSite";
 import CustomerModal from "@/components/store/CustomerModal";
 import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
 import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
+import CustomerWardrobe from "@/components/store/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
 import Vue from "vue";
@@ -349,7 +350,8 @@ export default {
   components: {
     CustomerModal,
     CustomerOrdersListTable,
-    CustomerMeasurementsListTable
+    CustomerMeasurementsListTable,
+    CustomerWardrobe
   },
   props: {
     id: {
