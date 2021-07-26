@@ -71,10 +71,10 @@
               small
               depressed
               :to="'/customers/' + item.id + '?tab=orders'"
-              class="float-right"
+              class="float-right primary--text"
             >
-              <v-icon size="18" left>mdi-account</v-icon>
-              View
+              <!-- <v-icon size="18" left>mdi-account</v-icon> -->
+              View Customer
             </v-btn>
           </template>
         </v-data-table>
