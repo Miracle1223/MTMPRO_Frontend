@@ -138,18 +138,21 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
-                    v-if="templates && templates.length"
                     v-bind="attrs"
                     v-on="on"
                     small
-                    text
-                    class="grey--text text--darken-1"
+                    color="primary"
+                    outlined
                   >
+                    <!-- class="grey--text text--darken-1" -->
                     <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
                     Templates
                   </v-btn>
                 </template>
-                <v-sheet>
+                <v-sheet
+                  v-if="templates && templates.length"
+                  class="template-menu"
+                >
                   <div class="py-1">
                     <form autocomplete="off">
                       <v-text-field
@@ -177,6 +180,23 @@
                       <v-list-item-title>{{ template.name }}</v-list-item-title>
                     </v-list-item>
                   </v-list>
+                </v-sheet>
+                <v-sheet v-else class="template-menu py-1">
+                  <v-card-text class="notice"
+                    ><div>
+                      There are no templates available for this garment.
+                    </div>
+                    <div class="mt-2">
+                      <router-link
+                        :to="'/admin-settings?tab=template#template'"
+                        target="_blank"
+                        >Click here to create a template</router-link
+                      >
+                      <v-icon size="18" color="grey darken-1" class="ml-1"
+                        >mdi-open-in-new</v-icon
+                      >
+                    </div>
+                  </v-card-text>
                 </v-sheet>
               </v-menu>
             </v-card-title>
@@ -1419,4 +1439,8 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.template-menu {
+  max-width: 300px;
+}
+</style>
