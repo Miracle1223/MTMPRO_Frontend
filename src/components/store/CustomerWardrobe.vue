@@ -50,7 +50,7 @@
         </v-hover>
       </v-col>
       <v-col sm="12" md="12" lg="12" class="pb-0">
-        <v-card-title class="title pa-0">Suits</v-card-title>
+        <v-card-title class="title pa-0">Shirt</v-card-title>
       </v-col>
       <!-- Wardrobe Card -->
       <v-col md="4">
@@ -186,6 +186,6 @@ export default {
 
 <style lang="scss" scoped>
 .v-chip {
-  // visibility: hidden;
+  visibility: hidden;
 }
 </style>

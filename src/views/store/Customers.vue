@@ -46,7 +46,7 @@
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
-            <router-link :to="'/customers/' + item.id + '?tab=details'">
+            <router-link :to="'/customers/' + item.id + '?tab=orders'">
               {{ item | name }}
             </router-link>
           </template>
@@ -71,10 +71,10 @@
               small
               depressed
               :to="'/customers/' + item.id + '?tab=orders'"
-              class="float-right"
+              class="float-right primary--text"
             >
-              <v-icon size="18" left>mdi-account</v-icon>
-              View
+              <!-- <v-icon size="18" left>mdi-account</v-icon> -->
+              View Customer
             </v-btn>
           </template>
         </v-data-table>
@@ -165,7 +165,7 @@ export default {
     },
     addNewCustomer(cust) {
       this.customers.push(cust);
-      this.$router.push("/customers/" + cust.id + "?tab=details");
+      this.$router.push("/customers/" + cust.id + "?tab=orders");
     }
   },
   filters

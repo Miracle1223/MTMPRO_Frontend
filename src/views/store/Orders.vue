@@ -29,17 +29,23 @@
           class="elevation-0 action-icon"
           no-data-text="No Data"
         >
+          <template v-slot:[`item.createdBy`]="{ item }">
+            <v-avatar size="30px">
+              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
+            </v-avatar>
+            <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed
               @click="navToOrderDetail(item.id, item.customer)"
-              class="float-right"
+              class="float-right primary--text"
             >
-              <v-icon size="20" class="mr-3" color="grey darken-3"
+              <!-- <v-icon size="20" class="mr-3" color="grey darken-3"
                 >mdi-folder</v-icon
-              >
-              View
+              > -->
+              View Order
             </v-btn>
           </template>
         </v-data-table>
@@ -61,8 +67,8 @@ export default {
       headers: [
         { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
-        { text: "Sales Rep", value: "createdBy" },
         { text: "Garments", value: "garments" },
+        { text: "Sales Rep", value: "createdBy" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
@@ -86,8 +92,10 @@ export default {
           obj.address = item.customer.address;
           obj.city = item.customer.city;
           obj.customer = item.customer;
-          obj.createdBy =
-            item.storeUserFirstName + " " + item.storeUserLastName;
+          obj.createdBy = item.storeUserPicture;
+          // obj.createdByName =
+          //   item.storeUserFirstName + " " + item.storeUserLastName;
+          obj.createdByName = item.storeUserFirstName;
           items.push(obj);
         });
         return items;
