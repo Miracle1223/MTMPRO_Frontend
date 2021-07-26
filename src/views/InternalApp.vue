@@ -144,7 +144,13 @@
                   :to="link.path"
                   :disabled="storeId === null"
                 >
-                  <!--<v-icon :disabled="storeId === null">{{ link.icon }}</v-icon>-->
+                  <v-icon
+                    :disabled="storeId === null"
+                    size="24"
+                    class="mr-2"
+                    style="opacity: .5;"
+                    >{{ link.icon }}</v-icon
+                  >
                   {{ link.title }}
                 </v-btn>
               </template>
@@ -361,9 +367,9 @@ export default Vue.extend({
     ],
     storeLinks: [
       {
-        title: "Dashboard",
+        title: "Home",
         path: "/store-dashboard",
-        icon: "mdi-view-dashboard"
+        icon: "mdi-home"
       },
       {
         title: "Customers",
@@ -371,10 +377,15 @@ export default Vue.extend({
         icon: "mdi-account-multiple"
       },
       {
-        title: "Recent Orders",
+        title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-multiple"
+        icon: "mdi-folder-open"
       }
+      // {
+      //   title: "Garments",
+      //   path: "/garments",
+      //   icon: "mdi-hanger"
+      // }
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || ""

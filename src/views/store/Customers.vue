@@ -46,7 +46,7 @@
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
-            <router-link :to="'/customers/' + item.id + '?tab=details'">
+            <router-link :to="'/customers/' + item.id + '?tab=orders'">
               {{ item | name }}
             </router-link>
           </template>
@@ -165,7 +165,7 @@ export default {
     },
     addNewCustomer(cust) {
       this.customers.push(cust);
-      this.$router.push("/customers/" + cust.id + "?tab=details");
+      this.$router.push("/customers/" + cust.id + "?tab=orders");
     }
   },
   filters
