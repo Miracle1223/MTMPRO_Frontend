@@ -40,11 +40,11 @@
               small
               depressed
               @click="navToOrderDetail(item.id, item.customer)"
-              class="float-right"
+              class="float-right primary--text"
             >
-              <v-icon size="20" class="mr-3" color="grey darken-3"
+              <!-- <v-icon size="20" class="mr-3" color="grey darken-3"
                 >mdi-folder</v-icon
-              >
+              > -->
               View Order
             </v-btn>
           </template>
