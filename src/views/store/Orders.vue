@@ -31,9 +31,9 @@
         >
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-avatar size="30px">
-              <img alt="Avatar" :src="item.createdBy" />
+              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
-            <span class="ml-2">{{ item.createdByName }}</span>
+            <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
