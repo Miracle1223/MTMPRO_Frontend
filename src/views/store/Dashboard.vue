@@ -213,6 +213,19 @@ export default {
       );
       this.orders = respOrders.data;
       this.expectedData = respStore.data;
+      if (respStore.data.storeData) {
+        const data = localStorage.getItem("storeName");
+        if (!data) {
+          localStorage.setItem("storeName", respStore.data.storeData.name);
+          window.dispatchEvent(
+            new CustomEvent("storeName-ls", {
+              detail: {
+                storage: localStorage.getItem("storeName")
+              }
+            })
+          );
+        }
+      }
       this.setLoading(false);
     } catch (error) {
       const obj = {
