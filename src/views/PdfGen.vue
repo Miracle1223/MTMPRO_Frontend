@@ -1,6 +1,10 @@
 <template>
   <!--CONTAINER -->
-  <v-container class="pdfgen">
+  <v-container
+    class="pdfgen"
+    v-if="!loading"
+    :id="finishedRendering ? 'pdf-gen-container' : null"
+  >
     <!-- ORDER INFO CARD -->
     <v-card outlined class="mx-5 mb-5 mt-5 pa-3">
       <v-row no-gutters>
@@ -521,7 +525,8 @@ export default {
       customer: {},
       store: {},
       lockedData: [],
-      loading: false,
+      loading: true,
+      finishedRendering: false,
       cols: 2,
       fabricRotate: null
     };
@@ -874,6 +879,9 @@ export default {
       } finally {
         this.$forceUpdate();
         vm.loading = false;
+        vm.$nextTick(() => {
+          vm.finishedRendering = true;
+        });
       }
     },
     //Auto-rotate Image
