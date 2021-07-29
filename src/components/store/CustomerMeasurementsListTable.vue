@@ -9,7 +9,6 @@
           color="primary"
           depressed
           large
-          :loading="isloadingCO"
           id="add-orders-button"
           @click="$refs.addOrderMeasurements.open()"
           class="btn-xs-100"

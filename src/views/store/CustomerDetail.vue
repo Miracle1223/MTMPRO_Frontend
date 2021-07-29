@@ -81,10 +81,10 @@
           <v-icon left class="pr-1" size="25">mdi-human-male-height</v-icon>
           Measurements
         </v-tab>
-        <!-- <v-tab href="#wardrobe" data-tour-step="6">
+        <v-tab href="#wardrobe" data-tour-step="6">
           <v-icon left class="pr-1" size="25">mdi-select-inverse</v-icon>
           Wardrobe
-        </v-tab> -->
+        </v-tab>
         <v-tab href="#details" data-tour-step="1">
           <v-icon left class="pr-1" size="25">mdi-account-box-outline</v-icon>
           Contact Details
@@ -321,7 +321,7 @@
 
           <!--Wardrobe-->
           <v-tab-item value="wardrobe" transition="fade-up">
-            <CustomerWardrobe />
+            <CustomerWardrobe :customerWardobe="customerWardobe" />
             <v-spacer class="pb-10"></v-spacer>
           </v-tab-item>
         </v-tabs-items>
@@ -367,6 +367,7 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
+      customerWardobe: [],
       tourOptions: {
         labels: {
           buttonSkip: "End Tour",
@@ -456,6 +457,8 @@ export default {
           this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
+        } else if (tab === "wardrobe") {
+          this.getCustomerWardobe();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
@@ -485,6 +488,9 @@ export default {
     if (this.tab === "orders") {
       this.getCustomerOrder();
       this.getCustomer();
+    } else if (this.tab === "wardrobe") {
+      this.getCustomer();
+      this.getCustomerWardobe();
     } else {
       this.getCustomer();
     }
@@ -599,6 +605,31 @@ export default {
         this.$root.openSnackbar(obj);
         this.loading = false;
       }
+    },
+    async getCustomerWardobe() {
+      const vm = this;
+      const resp = await vm.$http.get(
+        `garment/wardrobeGarments/${vm.storeId}/${vm.id}?limit=5&page=1`
+      );
+      vm.customerWardobe = resp.data;
+      vm.customerWardobe.forEach(el => {
+        if (
+          el.form &&
+          el.form.manufacturer.displayName &&
+          el.form.manufacturer.displayName.length
+        ) {
+          el.form.manufacturer.displayName.forEach(ele => {
+            if (ele.storeId === this.storeId) {
+              el.form.manufacturer["showName"] = ele.displayName;
+            }
+          });
+        } else if (el.form && el.form.manufacturer) {
+          el.form.manufacturer["showName"] = el.form.manufacturer.name;
+        }
+        if (el.form && !el.form.manufacturer.showName) {
+          el.form.manufacturer["showName"] = el.form.manufacturer.name;
+        }
+      });
     }
   },
   filters
