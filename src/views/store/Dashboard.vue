@@ -372,12 +372,17 @@ export default {
       this.$router.push("/customers/" + cust.id + "?tab=details");
     },
     itemRowHighlight(item) {
-      const date = filters.normalDate(item.expected_by);
+      const date = this.normalDate(item.expected_by);
       const comparingDate = new Date(date);
       const lasttendays = new Date(Date.now() + 864e6); //14days 12096e5
       return comparingDate < lasttendays && this.rushArrivalsDays === "next"
         ? "highlightRow"
         : null;
+    },
+    normalDate(date) {
+      if (!date) return null;
+      const [month, day, year] = date.split("/");
+      return `${year}-${month}-${day}`;
     }
   },
   filters

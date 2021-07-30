@@ -609,7 +609,7 @@ export default {
     async getCustomerWardobe() {
       const vm = this;
       const resp = await vm.$http.get(
-        `garment/wardrobeGarments/${vm.storeId}/${vm.id}?limit=5&page=1`
+        `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
       );
       vm.customerWardobe = resp.data;
       vm.customerWardobe.forEach(el => {
