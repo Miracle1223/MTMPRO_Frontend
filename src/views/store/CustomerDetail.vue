@@ -614,25 +614,56 @@ export default {
       const resp = await vm.$http.get(
         `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
       );
-      vm.customerWardobe = resp.data;
-      vm.customerWardobe.forEach(el => {
-        if (
-          el.form &&
-          el.form.manufacturer.displayName &&
-          el.form.manufacturer.displayName.length
-        ) {
-          el.form.manufacturer.displayName.forEach(ele => {
-            if (ele.storeId === this.storeId) {
-              el.form.manufacturer["showName"] = ele.displayName;
-            }
-          });
-        } else if (el.form && el.form.manufacturer) {
-          el.form.manufacturer["showName"] = el.form.manufacturer.name;
+      let data = [];
+      resp.data.forEach(ele => {
+        let obj = {};
+        if (ele.form) {
+          obj["garmentTypeName"] = ele.form.garmentType
+            ? ele.form.garmentType.name
+            : ele.form.compositeGarmentType.name;
+        } else {
+          obj["garmentTypeName"] = ele.garmentTypeName;
         }
-        if (el.form && !el.form.manufacturer.showName) {
-          el.form.manufacturer["showName"] = el.form.manufacturer.name;
+        obj["garments"] = [ele];
+        data.push(obj);
+      });
+      let output = [];
+      data.forEach(function(item) {
+        let existing = output.filter(function(v, i) {
+          return v.garmentTypeName == item.garmentTypeName;
+        });
+        if (existing.length) {
+          let existingIndex = output.indexOf(existing[0]);
+          output[existingIndex].garments = output[
+            existingIndex
+          ].garments.concat(item.garments);
+        } else {
+          output.push(item);
         }
       });
+      output.forEach(el => {
+        el.garments = el.garments.sort((a, b) => {
+          {
+            if (a.createdDate < b.createdDate) {
+              return 1;
+            }
+            if (a.createdDate > b.createdDate) {
+              return -1;
+            }
+            return 0;
+          }
+        });
+      });
+      output.sort(function(a, b) {
+        if (a.garmentTypeName < b.garmentTypeName) {
+          return -1;
+        }
+        if (a.garmentTypeName > b.garmentTypeName) {
+          return 1;
+        }
+        return 0;
+      });
+      vm.customerWardobe = output;
     }
   },
   filters
