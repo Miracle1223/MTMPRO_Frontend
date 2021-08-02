@@ -37,24 +37,70 @@
         </v-btn> -->
       </v-col>
     </v-row>
-    <v-card outlined flat class="mb-6 py-1">
+
+    <v-card outlined flat class="mb-9 py-1">
       <v-card-text>
-        <v-row no-gutters>
-          <v-col
-            class="col-12 col-sm-6 col-md-4"
-            :class="$vuetify.breakpoint.xs ? 'mb-7' : ''"
+        <v-card-title class="px-0 pt-0 pb-5 mt-n1 headline">Order</v-card-title>
+        <v-card-subtitle class="px-0 pt-0 pb-8" v-if="customer"
+          ><router-link
+            :to="'../customers/' + customer.id + '?tab=orders'"
+            class="customer-name"
+            >{{ customer | name }}</router-link
+          ></v-card-subtitle
+        >
+
+        <!--Main Buttons-->
+        <!--switch-->
+        <!-- <v-switch
+                class="align-self-end switch-manf responsive-button"
+                color="primary"
+                label="Hide manf."
+                @click="hideManf = !hideManf"
+              ></v-switch> -->
+        <div class="d-flex">
+          <v-btn
+            class="primary responsive-button button-spacer"
+            @click="$refs.addGarmentModal.open()"
           >
-            <v-card-title class="px-0 pt-0 pb-5 mt-n1 headline"
-              >Order</v-card-title
-            >
-            <v-card-subtitle class="px-0 pt-0 pb-8" v-if="customer"
-              ><router-link
-                :to="'../customers/' + customer.id + '?tab=orders'"
-                class="customer-name"
-                >{{ customer | name }}</router-link
-              ></v-card-subtitle
-            >
-            <v-avatar
+            <v-icon left size="19">mdi-plus</v-icon>
+            Add Garments
+          </v-btn>
+          <v-btn
+            outlined
+            class="primary--text responsive-button"
+            @click="$refs.addOrderMeasurements.open()"
+            :disabled="!garForMeasurement.length"
+          >
+            <v-icon left size="19">mdi-human-male-height</v-icon>
+            Add Measurements
+          </v-btn>
+
+          <v-spacer></v-spacer>
+
+          <!--Delete Button-->
+          <v-btn
+            v-if="!garmentCards.length"
+            :large="$vuetify.breakpoint.xs"
+            depressed
+            class="responsive-button d-flex error--text"
+            @click="removeItem()"
+          >
+            <v-icon left color="error">mdi-delete</v-icon>
+            Delete Order
+          </v-btn>
+          <!-- Send to Production -->
+          <!-- <v-btn
+                v-else
+                
+                class="responsive-button primary--text"
+                @click="$refs.submitOrderModal.open()"
+              >
+                <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
+                Select for Production
+              </v-btn> -->
+        </div>
+
+        <!-- <v-avatar
               size="54"
               class="mr-4 mt-n6 elevation-3"
               style="border:2px #ddd"
@@ -71,63 +117,29 @@
               <span v-if="order && order.createdDate">
                 created {{ order.createdDate | filteredDate }}
               </span>
-            </div>
-          </v-col>
-          <v-col
-            class="col-12 col-sm-6 col-md-8 d-flex align-end flex-column"
-            :class="$vuetify.breakpoint.smAndUp ? ' flex-wrap' : ''"
-          >
-            <!--Delete Button-->
-            <v-btn
-              v-if="!garmentCards.length"
-              :large="$vuetify.breakpoint.xs"
-              color="primary"
-              text
-              class="mb-3 ml-4 responsive-button"
-              @click="removeItem()"
-            >
-              <v-icon left>mdi-delete</v-icon>
-              Delete Empty Order
-            </v-btn>
-
-            <!--Main Buttons-->
-            <div
-              class="flex-row flex-wrap mt-auto w-100"
-              style="text-align:right;"
-            >
-              <!--switch-->
-              <!-- <v-switch
-                class="align-self-end switch-manf responsive-button"
-                color="primary"
-                label="Hide manf."
-                @click="hideManf = !hideManf"
-              ></v-switch> -->
-              <v-btn
-                depressed
-                large
-                class="primary align-self-end above responsive-button button-spacer"
-                @click="$refs.addGarmentModal.open()"
-              >
-                <v-icon left>mdi-plus</v-icon>
-                Add Garments
-              </v-btn>
-              <v-btn
-                large
-                outlined
-                class="primary--text align-self-end responsive-button"
-                @click="$refs.addOrderMeasurements.open()"
-                :disabled="!garForMeasurement.length"
-              >
-                <v-icon dark class="mr-3">mdi-human-male-height</v-icon>
-                Add Measurements
-              </v-btn>
-            </div>
-          </v-col>
-        </v-row>
+            </div> -->
       </v-card-text>
     </v-card>
-    <div class="card-container my-3">
-      <div v-if="garmentCards.length && hardreload">
+    <div v-if="hardreload">
+      <div class="card-container my-3">
+        <v-col
+          class="pa-0"
+          sm="6"
+          md="4"
+          v-if="!loadCards && !garmentCards.length"
+        >
+          <div
+            class="empty-card d-flex align-center justify-center"
+            @click="$refs.addGarmentModal.open()"
+          >
+            <div class="d-block text-center">
+              <v-icon size="45" color="#ccc">mdi-plus</v-icon>
+              <v-card-title class="headline" style="font-weight:400"
+                ><span style="color: #bbb;">Add Garments</span></v-card-title
+              >
+            </div>
+          </div>
+        </v-col>
         <!-- tag="v-layout" -->
         <draggable
           v-model="garmentCards"
@@ -155,35 +167,20 @@
               @updateOngoingCustomer="handleUpdateOngoingCustomer"
               @softreset="softreset"
             />
-            <div class="ghost-bg"></div>
+            <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
+          </v-col>
+          <v-col class="d-flex justify-center" v-if="loadCards">
+            <v-progress-circular
+              :size="50"
+              color="primary"
+              indeterminate
+            ></v-progress-circular>
           </v-col>
         </draggable>
       </div>
-      <v-row>
-        <!-- <v-col sm="6" md="4" v-if="!loadCards">
-          <div
-            class="empty-card d-flex align-center justify-center"
-            @click="$refs.addGarmentModal.open()"
-          >
-            <div class="d-block text-center">
-              <v-icon size="45" color="#ccc"
-                >mdi-plus-circle</v-icon
-              >
-              <v-card-title class="title"
-                ><span style="color: #bbb;">Add <span v-if="garmentCards.length">More </span>Garments</span></v-card-title
-              >
-            </div>
-          </div>
-        </v-col> -->
-        <v-col class="d-flex justify-center" v-if="loadCards">
-          <v-progress-circular
-            :size="50"
-            color="primary"
-            indeterminate
-          ></v-progress-circular>
-        </v-col>
-      </v-row>
     </div>
+    <!-- submit orders modal -->
+    <SubmitOrderModal ref="submitOrderModal" />
     <AddGarmentModal
       @garments="addToGarments"
       ref="addGarmentModal"
@@ -220,6 +217,7 @@ import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
+import SubmitOrderModal from "@/components/store/SubmitOrderModal.vue";
 
 export default {
   name: "OrderDetail",
@@ -229,7 +227,8 @@ export default {
     AddGarmentModal,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
-    draggable
+    draggable,
+    SubmitOrderModal
   },
   created() {
     this.fetchAllDetails();
@@ -1096,16 +1095,15 @@ export default {
   border: 2px dashed hsla(0, 0%, 84%, 0.7);
   border-radius: 5px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  // transition: all 0.3s ease;
 
   &:hover {
     border-color: hsla(0, 0%, 0%, 0.2);
     background: rgba(0, 0, 0, 0.015);
   }
-
-  &:hover i {
-    transform: scale(1.1);
-  }
+  // &:hover i {
+  //   transform: scale(1.2);
+  // }
 }
 .button-spacer {
   margin-right: 12px;

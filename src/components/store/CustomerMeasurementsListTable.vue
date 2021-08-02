@@ -7,14 +7,12 @@
           </v-col> -->
         <v-btn
           color="primary"
-          depressed
-          large
           id="add-orders-button"
           @click="$refs.addOrderMeasurements.open()"
           class="btn-xs-100"
           data-tour-step="4"
         >
-          <v-icon size="22" dark left>mdi-plus</v-icon>
+          <v-icon size="19" dark left>mdi-plus</v-icon>
           Add Measurements
         </v-btn>
       </v-card-text>
@@ -25,7 +23,8 @@
           :headers="headers"
           :items="items"
           item-key="name+manufacturer.showName"
-          sort-by="manufacturer.showName"
+          :sort-by="['name', 'manufacturer.showName']"
+          :sort-desc="[false, false]"
           :loading="false"
           no-data-text="No Data"
           :items-per-page="-1"
@@ -38,10 +37,8 @@
               @click="openEMModal([item])"
               class="float-right"
             >
-              <v-icon size="20" class="mr-3" color="grey darken-3"
-                >mdi-pencil</v-icon
-              >
-              Edit
+              <v-icon size="18" left>mdi-pencil</v-icon>
+              Edit Measurements
             </v-btn>
           </template>
         </v-data-table>
@@ -102,8 +99,8 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garments", value: "name" },
+        { text: "Manufacturer", value: "manufacturer.showName" },
         { value: "action", sortable: false }
       ],
       childFields: [],

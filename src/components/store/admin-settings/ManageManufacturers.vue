@@ -1,14 +1,13 @@
 <template>
   <v-card flat>
-    <v-card-title class="title">Manufacturers</v-card-title>
-    <v-card-text class="pt-0">
+    <v-card-text class="pt-3">
       <v-data-table
         :headers="headers"
         :items="manufacturers ? manufacturers : []"
         :items-per-page="-1"
         sort-by="name"
         :loading="manufacturers === null"
-        no-data-text="No manufacturers exist"
+        no-data-text="Add an Order Form to view manufacturer options here."
         :mobile-breakpoint="200"
         hide-default-footer
       >

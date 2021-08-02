@@ -2,8 +2,8 @@
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
     <v-card outlined flat style="min-height: calc(100vh - 180px)">
-      <v-card-title class="headline">
-        Settings
+      <v-card-title class="headline pb-8">
+        Administator Settings
       </v-card-title>
       <v-tabs
         v-model="tab"
@@ -12,22 +12,28 @@
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
         <v-tab href="#forms">
-          <v-icon left size="25">
+          <v-icon left size="23">
             mdi-file-document
           </v-icon>
-          Manage Forms
-        </v-tab>
-        <v-tab href="#manufacturers">
-          <v-icon left size="25">
-            mdi-factory
-          </v-icon>
-          Manufacturers
+          Order Forms
         </v-tab>
         <v-tab href="#template">
-          <v-icon left size="25">
+          <v-icon left size="23">
             mdi-format-list-bulleted-type
           </v-icon>
           Templates
+        </v-tab>
+        <!-- <v-tab href="#workflow">
+          <v-icon left size="23">
+            mdi-timeline-check
+          </v-icon>
+          Garment Status
+        </v-tab> -->
+        <v-tab href="#manufacturers">
+          <v-icon left size="23">
+            mdi-factory
+          </v-icon>
+          Manf. Options
         </v-tab>
         <v-tabs-items :value="tab">
           <v-tab-item

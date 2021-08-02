@@ -1,15 +1,17 @@
 <template>
   <div>
-    <v-text-field
-      autocomplete="new-password"
-      spellcheck="false"
-      autofocus
-      v-model="singleLine"
-      solo
-      flat
-      hide-details
-      class="input-border"
-    ></v-text-field>
+    <form autocomplete="off">
+      <v-text-field
+        autofocus
+        v-on:keydown.enter.prevent
+        spellcheck="false"
+        v-model="singleLine"
+        solo
+        flat
+        hide-details
+        class="input-border"
+      ></v-text-field>
+    </form>
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
       <v-btn
