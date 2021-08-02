@@ -3,11 +3,12 @@
     <template v-slot="{ hover }">
       <v-card
         class="mx-auto transition-swing mb-3 mx-2"
-        :elevation="hover ? 2 : 2"
+        :elevation="hover ? 5 : 2"
       >
         <v-img
-          height="95px"
+          height="90px"
           :src="Image"
+          class="grey lighten-4"
           :class="{ 'default-image': !hasImage }"
           @mouseover="hoverFabric = true"
           @mouseleave="hoverFabric = false"
@@ -50,13 +51,13 @@
             </div>
           </v-slide-y-reverse-transition>
         </v-img>
-        <div style="position:absolute; right:16px; margin-top: 14px;">
+        <v-divider class="grey lighten-2"></v-divider>
+        <div style="position:absolute; right:16px; margin-top: 15px;">
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
             :close-on-click="false"
-            nudge-width="270"
-            nudge-right="50"
+            nudge-width="250"
             left
             offset-y
             transition="slide-y-transition"
@@ -66,11 +67,11 @@
                 v-bind="attrs"
                 v-on="on"
                 icon
-                plain
                 @click="getGarmentIds"
-                class="mr-2 grey--text text--darken-3"
+                class="mr-2"
+                plain
               >
-                <v-icon size="23">mdi-square-edit-outline</v-icon>
+                <v-icon size="24">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
             <v-card>
@@ -188,12 +189,10 @@
             Bookmark
           </v-tooltip>
           -->
-          <v-menu right offset-y transition="slide-y-transition">
+          <v-menu left offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
-              <v-btn icon plain v-bind="attrs" v-on="on">
-                <v-icon size="23 grey--text text--darken-4"
-                  >mdi-dots-horizontal</v-icon
-                ></v-btn
+              <v-btn icon v-bind="attrs" v-on="on" plain>
+                <v-icon size="24">mdi-menu</v-icon></v-btn
               >
             </template>
 
@@ -205,7 +204,7 @@
                 <v-list-item-icon class="mr-3">
                   <v-icon size="22">mdi-text-box-outline</v-icon>
                 </v-list-item-icon>
-                <v-list-item-title>Review Garment</v-list-item-title>
+                <v-list-item-title>Review Garment Order</v-list-item-title>
               </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
@@ -267,9 +266,12 @@
             </v-list>
           </v-menu>
         </div>
-
+        <!-- <v-sheet class="pt-2 px-5">
+            
+        </v-sheet>
+        <v-divider class="mt-2"></v-divider> -->
         <!--Garment Type-->
-        <v-card-title class="title">
+        <v-card-title class="headline">
           <div>
             <span v-if="garment.form && garment.form.garmentType">
               {{ garment.form.garmentType.name }}
@@ -284,7 +286,7 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-subtitle class="pb-5 mt-n4">
+        <v-card-text class="pb-2 mt-n5 text-subtitle-1">
           <v-fade-transition leave-absolute>
             <span v-if="visible && garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -304,19 +306,77 @@
             </span>
           </v-fade-transition>
           {{ garment.garmentNumber }}
-        </v-card-subtitle>
+        </v-card-text>
 
-        <!-- <v-divider class="mt-2"></v-divider> -->
+        <!-- <v-divider class="mt-0"></v-divider> -->
+        <!-- <v-chip small outlined color="success" class="ml-6">New</v-chip> -->
+        <v-card-text class="px-0">
+          <v-btn
+            @click="openEditDesignModal(garment)"
+            tile
+            large
+            text
+            class="pl-6 d-block w-100 edit-btn"
+          >
+            <!-- details none -->
+            <v-icon
+              class="pr-2"
+              size="24"
+              color="grey lighten-1"
+              v-if="
+                (garment.statusDesign === 'NEW' ||
+                  garment.statusDesign === 'NONE') &&
+                  garment.garmentStatus !== 'locked'
+              "
+              >mdi-checkbox-blank-circle-outline
+            </v-icon>
 
-        <v-card-text class="px-5">
-          <v-list ripple class="pt-0 pb-2">
+            <!-- details available -->
+            <v-icon size="24" v-else color="success" class="pr-2"
+              >mdi-check-circle
+            </v-icon>
+            Design Details
+          </v-btn>
+          <v-btn
+            @click="openEMModal(garment, 'master-set')"
+            large
+            text
+            class="pl-6 d-block w-100 edit-btn "
+          >
+            <!-- measurements none -->
+            <v-icon
+              class="pr-2"
+              size="24"
+              v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+              color="grey lighten-1"
+            >
+              mdi-checkbox-blank-circle-outline
+            </v-icon>
+
+            <!-- measurements modified -->
+            <!-- <v-chip
+              key="3"
+              v-else-if="garment.statusMeasurement === 'MODIFIED'"
+              small
+              pill
+              id="status-modified"
+              >Modified
+            </v-chip> -->
+
+            <!-- measurements available -->
+            <v-icon size="23" v-else color="success" class="pr-2"
+              >mdi-check-circle
+            </v-icon>
+            Measurements
+          </v-btn>
+
+          <!-- <v-list ripple class="pt-0 pb-2">
             <v-list-item
               @click="openEditDesignModal(garment)"
-              class="rounded-lg px-5"
-              style="border: solid 1px #eee; margin-bottom: 10px"
+              class="rounded-lg px-5 mb-2 form-button"
               :disabled="garment.garmentStatus === 'locked'"
-            >
-              <v-list-item-icon class="mr-2">
+            > -->
+          <!-- <v-list-item-icon class="mr-2">
                 <v-icon
                   size="22"
                   disabled
@@ -326,11 +386,11 @@
                 <v-icon v-else size="19" style="margin-top: -3px"
                   >mdi-pencil</v-icon
                 >
-              </v-list-item-icon>
-              <v-list-item-content>Design Details</v-list-item-content>
-              <v-list-item-action>
-                <!-- details none -->
-                <v-icon
+              </v-list-item-icon> -->
+          <!-- <v-list-item-content>Design Details</v-list-item-content>
+              <v-list-item-action> -->
+          <!-- details none -->
+          <!-- <v-icon
                   size="23"
                   color="grey lighten-1"
                   v-if="
@@ -339,21 +399,20 @@
                       garment.garmentStatus !== 'locked'
                   "
                   >mdi-checkbox-blank-circle-outline
-                </v-icon>
+                </v-icon> -->
 
-                <!-- details available -->
-                <v-icon size="23" v-else color="success"
+          <!-- details available -->
+          <!-- <v-icon size="23" v-else color="success"
                   >mdi-check-circle
                 </v-icon>
               </v-list-item-action>
             </v-list-item>
             <v-list-item
               @click="openEMModal(garment, 'master-set')"
-              class="elevation-0 rounded-lg px-5"
-              style="border: solid 1px #eee"
+              class="rounded-lg px-5 form-button"
               :disabled="garment.garmentStatus === 'locked'"
-            >
-              <v-list-item-icon class="mr-2">
+            > -->
+          <!-- <v-list-item-icon class="mr-2">
                 <v-icon
                   size="22"
                   disabled
@@ -363,35 +422,35 @@
                 <v-icon v-else size="19" style="margin-top: -3px"
                   >mdi-pencil</v-icon
                 >
-              </v-list-item-icon>
-              <v-list-item-content>Measurements</v-list-item-content>
-              <v-list-item-action>
-                <!-- measurements none -->
-                <v-icon
+              </v-list-item-icon> -->
+          <!-- <v-list-item-content>Measurements</v-list-item-content>
+              <v-list-item-action> -->
+          <!-- measurements none -->
+          <!-- <v-icon
                   size="23"
                   v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
                   color="grey lighten-1"
                 >
                   mdi-checkbox-blank-circle-outline
-                </v-icon>
+                </v-icon> -->
 
-                <!-- measurements modified -->
-                <v-chip
+          <!-- measurements modified -->
+          <!-- <v-chip
                   key="3"
                   v-else-if="garment.statusMeasurement === 'MODIFIED'"
                   small
                   pill
                   id="status-modified"
                   >Modified
-                </v-chip>
+                </v-chip> -->
 
-                <!-- measurements available -->
-                <v-icon size="23" v-else color="success"
+          <!-- measurements available -->
+          <!-- <v-icon size="23" v-else color="success"
                   >mdi-check-circle
                 </v-icon>
               </v-list-item-action>
             </v-list-item>
-          </v-list>
+          </v-list> -->
         </v-card-text>
         <!-- fabric image modal -->
         <FabricImageModal :garment="garment" ref="fabricImageModal" />
@@ -528,7 +587,7 @@ export default {
       }
     },
     Image() {
-      let img = require("../../assets/imgs/garment_card.png");
+      let img = require("../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
       }
@@ -1680,17 +1739,19 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+// .form-button {
+//   border: 1px #f0f0f0 solid;
+// }
 .v-list-item::v-deep {
   max-height: 48px;
 }
 // .card-hover:hover {
 //   box-shadow: 0 0 0 1px #ccc;
 // }
-
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 0px;
-  opacity: 0.75;
+  opacity: 0.8;
   transition: all 0.2s ease;
 }
 .default-image::v-deep .v-image__image {
@@ -1731,7 +1792,7 @@ export default {
     width: 70px;
     border-radius: 50%;
     transition: all 0.2s;
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(0, 0, 0, 0.13);
     cursor: pointer;
     transition: all 0.3s ease;
     &:hover {
@@ -1744,6 +1805,9 @@ export default {
       z-index: 999;
     }
   }
+}
+.edit-btn::v-deep > .v-btn__content {
+  justify-content: flex-start;
 }
 @media (hover: none) {
   .photo-container > .photo-icon-bg {
