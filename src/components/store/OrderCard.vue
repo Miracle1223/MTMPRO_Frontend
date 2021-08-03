@@ -668,6 +668,7 @@ export default {
       ) {
         status = this.garment.statusMeasurement;
       }
+      alert(status);
       return status;
     },
     isReadyForLock() {
