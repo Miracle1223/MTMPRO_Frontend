@@ -15,7 +15,7 @@
         >
           <!-- Add Image Button -->
           <div
-            class="photo-container"
+            class="photo-container d-flex justify-center align-center"
             v-if="!hasImage && garment.garmentStatus !== 'locked'"
           >
             <div
@@ -41,7 +41,7 @@
           <v-slide-y-reverse-transition>
             <div
               v-if="hasImage && hoverFabric"
-              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n12"
+              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n10"
             >
               <v-card-subtitle
                 class="d-flex align-self-end white--text pb-8 px-6"
@@ -1804,7 +1804,6 @@ export default {
     position: relative;
     margin-left: auto;
     margin-right: auto;
-    margin-top: 12px; //30 for hover
     opacity: 1; //0 for hover
     height: 70px;
     width: 70px;
@@ -1826,11 +1825,5 @@ export default {
 }
 .edit-btn::v-deep > .v-btn__content {
   justify-content: flex-start;
-}
-@media (hover: none) {
-  .photo-container > .photo-icon-bg {
-    opacity: 1;
-    margin-top: 12px;
-  }
 }
 </style>
