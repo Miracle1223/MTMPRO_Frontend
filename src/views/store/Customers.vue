@@ -34,7 +34,7 @@
           sort-by="lastOrderDate"
           :sort-desc="true"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">

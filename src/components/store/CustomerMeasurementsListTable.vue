@@ -23,7 +23,7 @@
           :headers="headers"
           :items="items"
           item-key="name+manufacturer.showName"
-          :sort-by="['name', 'manufacturer.showName']"
+          :sort-by="['manufacturer.showName', 'name']"
           :sort-desc="[false, false]"
           :loading="false"
           no-data-text="No Data"
@@ -99,8 +99,8 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Garments", value: "name" },
         { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Garments", value: "name" },
         { value: "action", sortable: false }
       ],
       childFields: [],

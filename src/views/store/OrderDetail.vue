@@ -38,89 +38,91 @@
       </v-col>
     </v-row>
 
-    <v-card outlined flat class="mb-9 py-1">
+    <v-card outlined flat class="mb-8 py-1">
       <v-card-text>
-        <v-card-title class="px-0 pt-0 pb-5 mt-n1 headline">Order</v-card-title>
-        <v-card-subtitle class="px-0 pt-0 pb-8" v-if="customer"
+        <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline">Order</v-card-title>
+        <v-card-subtitle class="px-0 pt-0 pb-4" v-if="customer"
           ><router-link
+            class="subtitle-1 customer-name"
             :to="'../customers/' + customer.id + '?tab=orders'"
-            class="customer-name"
             >{{ customer | name }}</router-link
           ></v-card-subtitle
         >
-
-        <!--Main Buttons-->
-        <!--switch-->
-        <!-- <v-switch
-                class="align-self-end switch-manf responsive-button"
-                color="primary"
-                label="Hide manf."
-                @click="hideManf = !hideManf"
-              ></v-switch> -->
-        <div class="d-flex">
-          <v-btn
-            class="primary responsive-button button-spacer"
-            @click="$refs.addGarmentModal.open()"
-          >
-            <v-icon left size="19">mdi-plus</v-icon>
-            Add Garments
-          </v-btn>
-          <v-btn
-            outlined
-            class="primary--text responsive-button"
-            @click="$refs.addOrderMeasurements.open()"
-            :disabled="!garForMeasurement.length"
-          >
-            <v-icon left size="19">mdi-human-male-height</v-icon>
-            Add Measurements
-          </v-btn>
-
-          <v-spacer></v-spacer>
-
-          <!--Delete Button-->
-          <v-btn
-            v-if="!garmentCards.length"
-            :large="$vuetify.breakpoint.xs"
-            depressed
-            class="responsive-button d-flex error--text"
-            @click="removeItem()"
-          >
-            <v-icon left color="error">mdi-delete</v-icon>
-            Delete Order
-          </v-btn>
-          <!-- Send to Production -->
-          <!-- <v-btn
-                v-else
-                
-                class="responsive-button primary--text"
-                @click="$refs.submitOrderModal.open()"
-              >
-                <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
-                Select for Production
-              </v-btn> -->
-        </div>
-
-        <!-- <v-avatar
-              size="54"
-              class="mr-4 mt-n6 elevation-3"
+        <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
+          <div :class="$vuetify.breakpoint.xs ? 'd-block pb-7' : ''">
+            <v-avatar
+              size="46"
+              class="mr-3 mt-n6"
               style="border:2px #ddd"
               :class="{ primary: !order.storeUserNickName }"
               ><img
                 v-if="order.storeUserPicture"
                 :src="order.storeUserPicture"
+                class="img-optimize"
               />
               <v-icon dark v-else>mdi mdi-account</v-icon>
             </v-avatar>
-            <div class="d-inline-block subtitle-1">
+            <div class="d-inline-block">
               by {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
               <br />
               <span v-if="order && order.createdDate">
-                created {{ order.createdDate | filteredDate }}
+                {{ order.createdDate | filteredDate }}
               </span>
-            </div> -->
+            </div>
+          </div>
+          <div
+            :class="
+              $vuetify.breakpoint.xs
+                ? 'd-block'
+                : 'd-flex align-self-end ml-auto'
+            "
+          >
+            <v-btn
+              class="primary"
+              :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : 'mr-3'"
+              @click="$refs.addGarmentModal.open()"
+            >
+              <v-icon left size="19">mdi-plus</v-icon>
+              Add Garments
+            </v-btn>
+            <v-btn
+              :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : 'mr-3'"
+              color="primary"
+              @click="$refs.addOrderMeasurements.open()"
+              :disabled="!garForMeasurement.length"
+            >
+              <v-icon left size="19">mdi-human-male-height</v-icon>
+              Add Measurements
+            </v-btn>
+
+            <!-- <v-spacer></v-spacer> -->
+
+            <!--Delete Button-->
+            <v-btn
+              v-if="!garmentCards.length"
+              :class="$vuetify.breakpoint.xs ? 'd-block w-100' : ''"
+              depressed
+              class="responsive-button d-flex error--text"
+              @click="removeItem()"
+            >
+              <v-icon left color="error">mdi-delete</v-icon>
+              Delete Order
+            </v-btn>
+            <!-- Send to Production -->
+            <!-- <v-btn
+                    v-else
+                    depressed
+                    class="responsive-button primary--text"
+                    @click="$refs.submitOrderModal.open()"
+                  >
+                    <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
+                    Select for Production
+              </v-btn> -->
+          </div>
+        </div>
       </v-card-text>
     </v-card>
-    <div v-if="hardreload">
+    <div>
       <div class="card-container my-3">
         <v-col
           class="pa-0"
@@ -133,9 +135,9 @@
             @click="$refs.addGarmentModal.open()"
           >
             <div class="d-block text-center">
-              <v-icon size="45" color="#ccc">mdi-plus</v-icon>
+              <v-icon size="45">mdi-plus</v-icon>
               <v-card-title class="headline" style="font-weight:400"
-                ><span style="color: #bbb;">Add Garments</span></v-card-title
+                >Add Garments</v-card-title
               >
             </div>
           </div>
@@ -157,7 +159,6 @@
             :key="index"
           >
             <order-card
-              :visible="hideManf"
               :garment="garment"
               :order="order"
               @delete="deleteCard"
@@ -246,7 +247,6 @@ export default {
       loadingEMModal: false,
       hardreload: true,
       linearLoading: 0,
-      hideManf: true,
       loadCards: false,
       lockedData: {
         garmentTypeName: null,
@@ -1052,7 +1052,6 @@ export default {
 .v-card__subtitle::v-deep a.customer-name {
   color: rgba(0, 0, 0, 0.6);
   text-decoration: none;
-  font-size: 1.15rem;
   &:hover {
     text-decoration: underline;
   }
@@ -1096,55 +1095,30 @@ export default {
   border-radius: 5px;
   cursor: pointer;
   // transition: all 0.3s ease;
+  .v-icon {
+    color: #ccc;
+    -webkit-transition: none !important;
+    -moz-transition: none !important;
+    -o-transition: none !important;
+    transition: none !important;
+  }
+  div {
+    color: #bbb;
+  }
 
   &:hover {
     border-color: hsla(0, 0%, 0%, 0.2);
     background: rgba(0, 0, 0, 0.015);
+
+    .v-icon {
+      color: #999;
+    }
+    div {
+      color: #999;
+    }
   }
   // &:hover i {
   //   transform: scale(1.2);
   // }
-}
-.button-spacer {
-  margin-right: 12px;
-}
-.switch-manf::v-deep {
-  margin: 0 28px -20px 0;
-  display: inline-block;
-  .v-label {
-    font-size: 0.9rem;
-  }
-  .v-input__control {
-    bottom: -5px;
-    position: relative;
-  }
-}
-@media only screen and (max-width: 1260px) {
-  .responsive-button {
-    width: 260px;
-  }
-  .button-spacer {
-    margin-right: 10px;
-  }
-  .switch-manf::v-deep {
-    display: block;
-    margin: 0;
-  }
-}
-@media only screen and (max-width: 960px) {
-  .switch-manf::v-deep {
-    display: inline-block;
-  }
-  .responsive-button.above {
-    margin-bottom: 10px;
-  }
-  .button-spacer {
-    margin-right: 0;
-  }
-}
-@media only screen and (max-width: 600px) {
-  .responsive-button {
-    width: 100%;
-  }
 }
 </style>
