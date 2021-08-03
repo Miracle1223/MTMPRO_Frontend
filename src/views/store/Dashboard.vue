@@ -1,5 +1,5 @@
 <template>
-  <v-container class="mt-n2">
+  <v-container class="mt-n3">
     <template v-if="daysLeft">
       <!-- template if expiration date is present -->
       <v-row>
@@ -9,7 +9,7 @@
             border="left"
             colored-border
             type="warning"
-            class="py-7 text-subtitle-1 mb-3"
+            class="py-7 text-subtitle-1 mb-2"
             icon="mdi-clock-fast"
             elevation="0"
           >
@@ -27,9 +27,9 @@
       </v-row>
     </template>
     <v-row>
-      <v-col class="mb-3">
+      <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
-          <v-card-title class="headline title mb-4">
+          <v-card-title class="pb-7">
             <v-icon size="30" class="dash-header-icons"
               >mdi-folder-open
             </v-icon>
@@ -41,7 +41,7 @@
             :sort-desc="true"
             :items="recentOrders"
             :items-per-page="5"
-            no-data-text="No data"
+            no-data-text="No recent orders"
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.createdBy`]="{ item }">
@@ -58,17 +58,13 @@
           </v-data-table>
         </v-card>
       </v-col>
-      <v-col class="mb-3">
+      <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
-          <div class="d-flex tableHeadingHeight mb-4">
-            <v-card-title class="headline title">
-              <v-icon size="30" class="dash-header-icons"
-                >mdi-calendar-alert
-              </v-icon>
-              Upcoming Rush Orders</v-card-title
-            >
-            <v-spacer></v-spacer>
-            <v-col class="col-md-4">
+          <v-row no-gutters class="pb-3">
+            <v-col md="8" sm="8">
+              <v-card-title> Upcoming Rush Orders</v-card-title>
+            </v-col>
+            <v-col md="4" sm="4">
               <v-select
                 solo
                 flat
@@ -76,17 +72,18 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="mt-n1 pr-4"
+                class="pt-2 pr-3 pl-6"
+                hide-details
               ></v-select>
             </v-col>
-          </div>
+          </v-row>
           <v-data-table
             :headers="headersrushArrivals"
             :items="rushArrivals"
             sort-by="expected_by"
             :sort-asc="true"
             :items-per-page="5"
-            no-data-text="No data"
+            no-data-text="No upcoming rush orders"
             :mobile-breakpoint="200"
             :item-class="itemRowHighlight"
           >
@@ -102,18 +99,13 @@
           </v-data-table>
         </v-card>
       </v-col>
-    </v-row>
-    <v-row>
-      <v-col>
+      <v-col class="col-sm-12 col-md-6">
         <v-card outlined class="mb-3">
-          <div class="d-flex tableHeadingHeight mb-4">
-            <v-card-title class="header title">
-              <v-icon size="32" class="dash-header-icons"
-                >mdi-calendar-clock </v-icon
-              >Expected Arrivals</v-card-title
-            >
-            <v-spacer></v-spacer>
-            <v-col class="col-md-4">
+          <v-row no-gutters class="pb-3">
+            <v-col md="8" sm="8">
+              <v-card-title> Expected Arrivals</v-card-title>
+            </v-col>
+            <v-col md="4" sm="4">
               <v-select
                 solo
                 flat
@@ -121,15 +113,15 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="mt-n1 pr-4"
+                class="pt-2 pr-3 pl-6"
               ></v-select>
             </v-col>
-          </div>
+          </v-row>
           <v-data-table
             :headers="headersexpectedArrivals"
             :items="expectedArrivals"
             :items-per-page="5"
-            no-data-text="No data"
+            no-data-text="No expected arrivals"
             :mobile-breakpoint="200"
             sort-by="expected_by"
             :sort-asc="true"
@@ -145,16 +137,13 @@
           </v-data-table>
         </v-card>
       </v-col>
-      <v-col class="mb-3">
+      <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
-          <div class="d-flex tableHeadingHeight mb-4">
-            <v-card-title class="headline title">
-              <v-icon size="30" class="dash-header-icons"
-                >mdi-glass-cocktail </v-icon
-              >Upcoming Birthdays</v-card-title
-            >
-            <v-spacer></v-spacer>
-            <v-col class="col-md-4">
+          <v-row no-gutters class="pb-3">
+            <v-col md="8" sm="8">
+              <v-card-title> Upcoming Birthdays</v-card-title>
+            </v-col>
+            <v-col md="4" sm="4">
               <v-select
                 solo
                 flat
@@ -162,15 +151,15 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="mt-n1 mr-4"
+                class="pt-2 pr-3 pl-6"
               ></v-select>
             </v-col>
-          </div>
+          </v-row>
           <v-data-table
             :headers="headersbirthdaysCust"
             :items="birthdaysCust"
             :items-per-page="5"
-            no-data-text="No data"
+            no-data-text="No upcoming birthdays"
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.action`]="{ item }">
@@ -372,12 +361,17 @@ export default {
       this.$router.push("/customers/" + cust.id + "?tab=details");
     },
     itemRowHighlight(item) {
-      const date = filters.normalDate(item.expected_by);
+      const date = this.normalDate(item.expected_by);
       const comparingDate = new Date(date);
       const lasttendays = new Date(Date.now() + 864e6); //14days 12096e5
       return comparingDate < lasttendays && this.rushArrivalsDays === "next"
         ? "highlightRow"
         : null;
+    },
+    normalDate(date) {
+      if (!date) return null;
+      const [month, day, year] = date.split("/");
+      return `${year}-${month}-${day}`;
     }
   },
   filters
@@ -395,22 +389,27 @@ export default {
     top: 2px;
   }
 }
-.v-data-table::v-deep .v-data-table__wrapper {
-  min-height: 288px;
-
-  .highlightRow {
-    color: var(--v-error-base);
-    background: #fff6f6;
+.v-data-table::v-deep {
+  .v-data-footer {
+    justify-content: flex-end;
   }
-  .highlightRow:hover {
-    background: #fcefef !important;
+  .v-data-footer__select {
+    display: none !important;
+  }
+  .v-data-table__wrapper {
+    min-height: 288px;
+
+    .highlightRow {
+      color: var(--v-error-base);
+      background: #fff6f6;
+    }
+    .highlightRow:hover {
+      background: #fcefef !important;
+    }
   }
 }
 .v-input::v-deep .v-select__selection--comma {
   overflow: visible;
-}
-.tableHeadingHeight {
-  max-height: 64px;
 }
 .dash-header-icons {
   color: #d1d1d1 !important;

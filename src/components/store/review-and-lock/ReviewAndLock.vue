@@ -183,7 +183,7 @@
                         <v-list-item-title>Customer</v-list-item-title>
                       </v-list-item-content>
                       <v-list-item-content class="form-value">
-                        <v-list-item-title>
+                        <v-list-item-title v-if="ongoingCustomer">
                           {{ ongoingCustomer.firstName }}
                           {{ ongoingCustomer.lastName }}
                         </v-list-item-title>

@@ -133,7 +133,7 @@
                     cf.header !== 'fabric' &&
                     cf.header !== 'design photos' &&
                     !templateMode &&
-		    !previewMode &&
+                    !previewMode &&
                     !searchFields
                 "
               >
