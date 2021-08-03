@@ -13,17 +13,17 @@
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
-          <v-text-field
-            placeholder="Search Customers"
-            v-model="search"
-            outlined
-            hide-details
-            prepend-inner-icon="mdi-magnify"
-            dense
-            :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-          ></v-text-field>
           <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
         </v-btn>
+        <v-text-field
+          placeholder="Search Customers"
+          v-model="search"
+          outlined
+          hide-details
+          prepend-inner-icon="mdi-magnify"
+          dense
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-text-field>
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
