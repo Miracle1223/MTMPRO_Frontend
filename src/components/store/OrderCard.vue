@@ -41,7 +41,7 @@
           <v-slide-y-reverse-transition>
             <div
               v-if="hasImage && hoverFabric"
-              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n10"
+              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n12"
             >
               <v-card-subtitle
                 class="d-flex align-self-end white--text pb-8 px-6"
