@@ -539,6 +539,7 @@ import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 import mixin from "@/utils/mixin";
+import { log } from "logrocket";
 
 export default {
   name: "OrderCard",
@@ -648,7 +649,9 @@ export default {
         Object.keys(this.garment.form.compositeGarmentType).length
       ) {
         const { garmentTypeData } = this.garment.form.compositeGarmentType;
-        const availableMM = garmentTypeData.filter(el => !el.availableMM);
+        const availableMM = garmentTypeData.filter(
+          el => el.availableMM && !Object.keys(el.availableMM).length
+        );
         if (availableMM.length) {
           return status;
         } else {
@@ -668,7 +671,6 @@ export default {
       ) {
         status = this.garment.statusMeasurement;
       }
-      alert(status);
       return status;
     },
     isReadyForLock() {
