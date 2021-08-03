@@ -41,18 +41,21 @@
           <v-slide-y-reverse-transition>
             <div
               v-if="hasImage && hoverFabric"
-              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n10"
+              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n12"
             >
               <v-card-subtitle
-                class="d-flex align-self-end white--text pb-8 px-7"
+                class="d-flex align-self-end white--text pb-8 px-6"
               >
-                {{ garment.fabric_source }} {{ garment.fabric_number }}
+                <span v-if="garment.fabric_source || garment.fabric_number"
+                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
+                >
+                <span v-else>No fabric info</span>
               </v-card-subtitle>
             </div>
           </v-slide-y-reverse-transition>
         </v-img>
-        <v-divider class="grey lighten-2"></v-divider>
-        <div style="position:absolute; right:16px; margin-top: 15px;">
+        <v-divider class="grey lighten-3"></v-divider>
+        <div style="position:absolute; right:16px; margin-top: 12px;">
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
@@ -71,7 +74,7 @@
                 class="mr-2"
                 plain
               >
-                <v-icon size="24">mdi-square-edit-outline</v-icon>
+                <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
             <v-card>
@@ -192,7 +195,7 @@
           <v-menu left offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
-                <v-icon size="24">mdi-menu</v-icon></v-btn
+                <v-icon size="23">mdi-menu</v-icon></v-btn
               >
             </template>
 
@@ -266,12 +269,9 @@
             </v-list>
           </v-menu>
         </div>
-        <!-- <v-sheet class="pt-2 px-5">
-            
-        </v-sheet>
-        <v-divider class="mt-2"></v-divider> -->
+
         <!--Garment Type-->
-        <v-card-title class="headline">
+        <v-card-title class="headline pb-0">
           <div>
             <span v-if="garment.form && garment.form.garmentType">
               {{ garment.form.garmentType.name }}
@@ -286,17 +286,15 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-text class="pb-2 mt-n5 text-subtitle-1">
+        <v-card-text class="pb-1 text-subtitle-1">
           <v-fade-transition leave-absolute>
-            <span v-if="visible && garment.form && garment.form.manufacturer"
+            <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
               <span class="text-sep" v-if="garment.garmentNumber">·</span>
             </span>
             <span
               v-else-if="
-                visible &&
-                  garment.garmentStatus === 'locked' &&
-                  garment.lockedData
+                garment.garmentStatus === 'locked' && garment.lockedData
               "
               >{{
                 garment.lockedData.manufacturerDisplayName
@@ -311,50 +309,63 @@
         <!-- <v-divider class="mt-0"></v-divider> -->
         <!-- <v-chip small outlined color="success" class="ml-6">New</v-chip> -->
         <v-card-text class="px-0">
-          <v-btn
-            @click="openEditDesignModal(garment)"
-            tile
-            large
-            text
-            class="pl-6 d-block w-100 edit-btn"
-          >
-            <!-- details none -->
-            <v-icon
-              class="pr-2"
-              size="24"
-              color="grey lighten-1"
-              v-if="
-                (garment.statusDesign === 'NEW' ||
-                  garment.statusDesign === 'NONE') &&
-                  garment.garmentStatus !== 'locked'
-              "
-              >mdi-checkbox-blank-circle-outline
-            </v-icon>
-
-            <!-- details available -->
-            <v-icon size="24" v-else color="success" class="pr-2"
-              >mdi-check-circle
-            </v-icon>
-            Design Details
-          </v-btn>
-          <v-btn
-            @click="openEMModal(garment, 'master-set')"
-            large
-            text
-            class="pl-6 d-block w-100 edit-btn "
-          >
-            <!-- measurements none -->
-            <v-icon
-              class="pr-2"
-              size="24"
-              v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
-              color="grey lighten-1"
+          <v-hover v-slot:default="{ hover }">
+            <v-btn
+              @click="openEditDesignModal(garment)"
+              tile
+              large
+              text
+              class="pl-6 d-block w-100 edit-btn"
             >
-              mdi-checkbox-blank-circle-outline
-            </v-icon>
+              <!-- details none -->
+              <v-icon
+                class="pr-2"
+                size="24"
+                color="grey lighten-1"
+                v-if="
+                  (garment.statusDesign === 'NEW' ||
+                    garment.statusDesign === 'NONE') &&
+                    garment.garmentStatus !== 'locked'
+                "
+                >mdi-checkbox-blank-circle-outline
+              </v-icon>
 
-            <!-- measurements modified -->
-            <!-- <v-chip
+              <!-- details available -->
+              <v-icon size="23" v-else color="success" class="pr-2"
+                >mdi-check-circle
+              </v-icon>
+              Design Details
+              <v-fade-transition>
+                <v-icon
+                  size="18"
+                  color="grey darken-3"
+                  class="pl-4 transition-fast-in-fast-out"
+                  v-if="hover"
+                >
+                  mdi-pencil
+                </v-icon>
+              </v-fade-transition>
+            </v-btn>
+          </v-hover>
+          <v-hover v-slot:default="{ hover }">
+            <v-btn
+              @click="openEMModal(garment, 'master-set')"
+              large
+              text
+              class="pl-6 d-block w-100 edit-btn "
+            >
+              <!-- measurements none -->
+              <v-icon
+                class="pr-2"
+                size="24"
+                v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+                color="grey lighten-1"
+              >
+                mdi-checkbox-blank-circle-outline
+              </v-icon>
+
+              <!-- measurements modified -->
+              <!-- <v-chip
               key="3"
               v-else-if="garment.statusMeasurement === 'MODIFIED'"
               small
@@ -363,12 +374,23 @@
               >Modified
             </v-chip> -->
 
-            <!-- measurements available -->
-            <v-icon size="23" v-else color="success" class="pr-2"
-              >mdi-check-circle
-            </v-icon>
-            Measurements
-          </v-btn>
+              <!-- measurements available -->
+              <v-icon size="23" v-else color="success" class="pr-2"
+                >mdi-check-circle
+              </v-icon>
+              Measurements
+              <v-fade-transition>
+                <v-icon
+                  size="18"
+                  color="grey darken-3"
+                  class="pl-4 transition-fast-in-fast-out"
+                  v-if="hover"
+                >
+                  mdi-pencil
+                </v-icon>
+              </v-fade-transition>
+            </v-btn>
+          </v-hover>
 
           <!-- <v-list ripple class="pt-0 pb-2">
             <v-list-item
@@ -540,10 +562,6 @@ export default {
     order: {
       type: Object,
       default: () => {}
-    },
-    visible: {
-      type: Boolean,
-      required: true
     }
   },
   data() {

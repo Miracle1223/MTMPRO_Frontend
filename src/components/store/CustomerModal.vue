@@ -296,18 +296,8 @@
         :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-7'"
       >
         <v-card-actions
-          :class="$vuetify.breakpoint.xs ? 'd-flex flex-row-reverse' : ''"
+          :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-8'"
         >
-          <v-btn
-            large
-            depressed
-            color="primary"
-            @click="saveCustomer"
-            :loading="saving"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
-          >
-            Save
-          </v-btn>
           <v-btn
             text
             large
@@ -315,6 +305,15 @@
             :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'px-12'"
           >
             Cancel
+          </v-btn>
+          <v-btn
+            large
+            color="primary"
+            @click="saveCustomer"
+            :loading="saving"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
+          >
+            Save
           </v-btn>
         </v-card-actions>
       </v-sheet>

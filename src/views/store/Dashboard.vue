@@ -52,7 +52,7 @@
 
             <template v-slot:[`item.action`]="{ item }">
               <v-btn @click="routeToOrderPage(item)" icon>
-                <v-icon size="18">mdi-arrow-right</v-icon>
+                <v-icon size="22">mdi-chevron-right</v-icon>
               </v-btn>
             </template>
           </v-data-table>
@@ -141,11 +141,7 @@
         <v-card outlined>
           <v-row no-gutters class="pb-3">
             <v-col md="8" sm="8">
-              <v-card-title>
-                <v-icon size="30" class="dash-header-icons"
-                  >mdi-glass-cocktail </v-icon
-                >Upcoming Birthdays</v-card-title
-              >
+              <v-card-title> Upcoming Birthdays</v-card-title>
             </v-col>
             <v-col md="4" sm="4">
               <v-select

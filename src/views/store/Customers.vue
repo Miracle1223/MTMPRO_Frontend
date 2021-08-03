@@ -13,17 +13,17 @@
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
+          <v-text-field
+            placeholder="Search Customers"
+            v-model="search"
+            outlined
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+            dense
+            :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          ></v-text-field>
           <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
         </v-btn>
-        <v-text-field
-          placeholder="Search Customers"
-          v-model="search"
-          outlined
-          hide-details
-          prepend-inner-icon="mdi-magnify"
-          dense
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-        ></v-text-field>
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
@@ -34,7 +34,7 @@
           sort-by="lastOrderDate"
           :sort-desc="true"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
