@@ -1,39 +1,31 @@
 <template>
   <v-container>
     <v-card outlined flat>
-      <v-card-title class="headline">
-        <v-row no-gutters class="align-center">
-          <v-col class="col-12 col-sm-4 col-md-4 mr-auto mobile-pad-title">
-            Customers
-          </v-col>
-          <v-col class="col-12 col-sm-4 col-md-3">
-            <v-text-field
-              placeholder="Search Customers"
-              v-model="search"
-              outlined
-              hide-details
-              prepend-inner-icon="mdi-magnify"
-              dense
-              autofocus
-            ></v-text-field>
-          </v-col>
-          <v-col
-            class="text-right col-12 col-sm-4 col-md-2"
-            style="min-width: fit-content;"
-          >
-            <v-btn
-              color="primary"
-              depressed
-              large
-              @click="$refs.customerModal.open()"
-              class="btn-xs-100"
-            >
-              <v-icon dark class="mr-3">mdi-account-plus</v-icon>Add Customer
-            </v-btn>
-          </v-col>
-        </v-row>
+      <v-card-title class="headline pb-8">
+        Customers
       </v-card-title>
-      <v-card-text class="pt-6">
+      <v-card-text
+        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+      >
+        <v-btn
+          color="primary"
+          @click="$refs.customerModal.open()"
+          class="btn-xs-100"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+        >
+          <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
+        </v-btn>
+        <v-text-field
+          placeholder="Search Customers"
+          v-model="search"
+          outlined
+          hide-details
+          prepend-inner-icon="mdi-magnify"
+          dense
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-text-field>
+      </v-card-text>
+      <v-card-text class="pt-2">
         <v-data-table
           class="action-icon"
           :headers="headers"
@@ -42,7 +34,7 @@
           sort-by="lastOrderDate"
           :sort-desc="true"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
@@ -55,9 +47,7 @@
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
-              <div>
-                <span style="margin-right: 3px;">{{ item.email }}</span>
-              </div>
+              <span style="margin-right: 3px;">{{ item.email }}</span>
             </a>
           </template>
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
@@ -173,10 +163,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-tbody::v-deep tr td:first-child {
-  background: blue;
-  font-weight: 600 !important;
-}
 .phone-type {
   text-transform: lowercase;
   margin-left: 6px;
