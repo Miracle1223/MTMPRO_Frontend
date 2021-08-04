@@ -362,6 +362,15 @@ export default {
         }, []);
         vm.items = output;
         vm.items = [...vm.items, ...compositeGarment];
+        vm.items.sort(function(a, b) {
+          if (a.garmentType < b.garmentType) {
+            return -1;
+          }
+          if (a.garmentType > b.garmentType) {
+            return 1;
+          }
+          return 0;
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -446,6 +455,15 @@ export default {
               return 0;
             }
           });
+        });
+        output.sort(function(a, b) {
+          if (a.garmentTypeName < b.garmentTypeName) {
+            return -1;
+          }
+          if (a.garmentTypeName > b.garmentTypeName) {
+            return 1;
+          }
+          return 0;
         });
         vm.duplicateGarments = output;
       } catch (error) {
