@@ -124,7 +124,7 @@ export default {
       vm.disableBtn = true;
       const item = vm.allowSpaces[0];
       const payload = {
-        name: "My Template",
+        name: "New Template",
         storeId: item.store.id,
         manufacturerId: item.manufacturer.id,
         garmentTypeId: item.garmentType.id
