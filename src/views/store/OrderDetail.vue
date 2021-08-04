@@ -109,15 +109,16 @@
               Delete Order
             </v-btn>
             <!-- Send to Production -->
-            <!-- <v-btn
-                    v-else
-                    depressed
-                    class="responsive-button primary--text"
-                    @click="$refs.submitOrderModal.open()"
-                  >
-                    <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
-                    Select for Production
-              </v-btn> -->
+            <v-btn
+              :loading="loadingsubmitOrderModal"
+              v-else
+              depressed
+              class="responsive-button primary--text"
+              @click="openSOModal"
+            >
+              <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
+              Select for Production
+            </v-btn>
           </div>
         </div>
       </v-card-text>
@@ -181,7 +182,10 @@
       </div>
     </div>
     <!-- submit orders modal -->
-    <SubmitOrderModal ref="submitOrderModal" />
+    <SubmitOrderModal
+      :submitOrderData="submitOrderData"
+      ref="submitOrderModal"
+    />
     <AddGarmentModal
       @garments="addToGarments"
       ref="addGarmentModal"
@@ -242,9 +246,11 @@ export default {
       customer: null,
       order: {},
       garmentCards: [],
+      submitOrderData: [],
       garForMeasurement: [],
       childFields: [],
       loadingEMModal: false,
+      loadingsubmitOrderModal: false,
       hardreload: true,
       linearLoading: 0,
       loadCards: false,
@@ -1041,6 +1047,51 @@ export default {
         vm.$root.openSnackbar(obj);
       } finally {
         this.setLoading(false);
+      }
+    },
+    async openSOModal() {
+      this.loadingsubmitOrderModal = true;
+      await this.fetchSubmitOrderModalData();
+      this.loadingsubmitOrderModal = false;
+      this.$refs.submitOrderModal.open();
+    },
+    async fetchSubmitOrderModalData() {
+      const vm = this;
+      vm.submitOrderData = [];
+      try {
+        const resp = await vm.$http.get(
+          `/garment/details/${this.storeId}/${vm.order.id}`
+        );
+        resp.data.forEach(el => {
+          let obj = {};
+          if (el.form) {
+            obj["garmentTypeName"] = el.form.garmentType
+              ? el.form.garmentType.name
+              : el.form.compositeGarmentType.name;
+          } else {
+            obj["garmentTypeName"] = el.garmentTypeName;
+          }
+          if (el.form) {
+            obj["manufacturer"] = el.form.manufacturer;
+          } else {
+            obj["manufacturer"] = {
+              name: el.manufacturerName,
+              id: el.manufacturerId
+            };
+          }
+          obj["garmentNumber"] = el.garmentNumber;
+          obj["fabric_source"] = el.fabric_source;
+          obj["fabric_number"] = el.fabric_number;
+          obj["garmentImage"] = el.garmentImage;
+          obj["action"] = false;
+          this.submitOrderData.push(obj);
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
     }
   },
