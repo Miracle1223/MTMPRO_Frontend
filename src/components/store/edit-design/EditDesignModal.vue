@@ -193,7 +193,7 @@
                         target="_blank"
                         >Click here to create a template</router-link
                       >
-                      <v-icon size="18" color="grey darken-1" class="ml-1"
+                      <v-icon size="16" color="grey" class="ml-1"
                         >mdi-open-in-new</v-icon
                       >
                     </div>
