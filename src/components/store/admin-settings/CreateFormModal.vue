@@ -1,15 +1,20 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
-      <v-card-title class="secondary white--text">Add New Forms</v-card-title>
-      <v-stepper class="pb-5" v-model="formStep" vertical>
+      <v-card-title class="pb-1">Add New Forms</v-card-title>
+      <v-stepper
+        class="pb-5"
+        v-model="formStep"
+        vertical
+        style="box-shadow: none;"
+      >
         <v-stepper-step dark step="1" :complete="formStep > 1">
           Select a manufacturer
         </v-stepper-step>
         <v-stepper-content step="1">
           <!-- rahul displayName needs fix -->
           <v-autocomplete
-            class="pb-5"
+            class="pb-2"
             prepend-inner-icon="mdi-magnify"
             clearable
             @click:clear="resetManf()"
@@ -32,35 +37,36 @@
               </v-list-item>
             </template>
           </v-autocomplete>
-          <div class="text-right mb-6" style="position: relative;">
-            <a
-              href="#"
-              @click="openSupportSite('https://support.mtmpro.com/26')"
-              >my manufacturer is not listed</a
+          <div class="mb-8 d-flex align-end">
+            <v-btn
+              color="primary"
+              :disabled="manufacturerId == null || manufacturerId == ''"
+              @click="formStep = 2"
+              class="mr-3"
             >
-          </div>
-          <div class="text-right">
+              <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+              Continue
+            </v-btn>
             <v-btn
               text
-              large
-              class="mr-2 px-12"
+              class="mr-2"
               @click="
                 reset();
                 resetManf();
               "
             >
-              Cancel </v-btn
-            ><v-btn
-              color="primary"
-              large
-              depressed
-              :disabled="manufacturerId == null || manufacturerId == ''"
-              @click="formStep = 2"
-              class="px-12"
-            >
-              <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
-              Next
+              Cancel
             </v-btn>
+            <div class="ml-auto">
+              <a
+                href="#"
+                @click="openSupportSite('https://support.mtmpro.com/26')"
+                >My manufacturer is not listed</a
+              >
+              <v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              >
+            </div>
           </div>
         </v-stepper-content>
         <v-stepper-step step="2">
@@ -83,12 +89,14 @@
                   v-model="selected"
                   :label="gt.name"
                   :disabled="!manufacturerId || alreadyExist(gt)"
+                  hide-details
                 ></v-checkbox>
                 <v-checkbox
                   v-else
                   v-model="garmentTypeId"
                   :value="gt.id"
                   :label="gt.name"
+                  hide-details
                 ></v-checkbox>
               </v-list-item>
             </v-col>
@@ -101,20 +109,18 @@
               ></v-row
             ></v-card-subtitle
           >
-          <div class="text-right">
-            <v-btn text large @click="formStep = 1" class="mr-2 px-12">
-              Back
-            </v-btn>
+          <div class="pb-3">
             <v-btn
-              large
               color="primary"
-              depressed
               @click="createForm"
               :loading="creating"
-              class="px-12"
+              class="mr-3"
               :disabled="!manufacturerId || !garmentTypeId.length"
             >
               Add Forms
+            </v-btn>
+            <v-btn text large @click="formStep = 1">
+              Back
             </v-btn>
           </div>
         </v-stepper-content>
@@ -162,8 +168,9 @@ export default {
         return 0;
       }
       let searchResult = [];
-      const hasSpace = /\s/g.test(this.searchInput);
-      if (this.searchInput && !hasSpace) {
+      // const hasSpace = /\s/g.test(this.searchInput);
+      // if (this.searchInput && !hasSpace) {
+      if (this.searchInput) {
         searchResult = this.manufacturers.filter(
           word =>
             word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
