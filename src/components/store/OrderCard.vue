@@ -205,7 +205,7 @@
                 @click.prevent="viewForm(garment)"
               >
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="22">mdi-text-box-outline</v-icon>
+                  <v-icon size="22">mdi-clipboard-check-outline</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Review Garment Order</v-list-item-title>
               </v-list-item>
