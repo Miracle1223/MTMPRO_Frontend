@@ -2,29 +2,59 @@
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="500">
     <v-card>
       <v-card-title class="title">{{ manufacturer.name }}</v-card-title>
-      <v-card-text class="pt-0">
-        <v-text-field v-model="displayName" label="Display Name"></v-text-field>
-        <div class="notice pt-0">
-          The display name will show a customized name for this manufacturer
-          everywhere in MTMPRO.
+      <v-divider></v-divider>
+      <v-card-title class="pb-3">Custom Display Name</v-card-title>
+      <v-card-text class="pt-0 notice">
+        <div class="pb-7">
+          Enter a custom name for this manufacturer to be displayed everywhere
+          in MTMPRO
         </div>
+        <v-text-field
+          v-model="displayName"
+          label="Display Name"
+          outlined
+        ></v-text-field>
       </v-card-text>
-      <modal-buttons
-        @cancel="close()"
-        :saveText="'Save'"
-        @save="saveDisplayName"
-      />
+      <!-- <v-divider></v-divider> -->
+      <v-card-title class="pt-0 pb-3">Email Address for Orders</v-card-title>
+      <v-card-text class="pt-0 pb-2 notice">
+        <div class="pb-7">
+          Enter the email address for this manufacturer that will receive orders
+          from your company
+        </div>
+        <v-text-field
+          label="Email Address"
+          outlined
+          prepend-inner-icon="mdi-email"
+        ></v-text-field>
+      </v-card-text>
+
+      <v-card-actions class="pb-5">
+        <v-btn
+          large
+          color="primary"
+          @click="saveDisplayName"
+          :loading="loading"
+          class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+        >
+          Save
+        </v-btn>
+        <v-btn
+          text
+          large
+          @click="close()"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
-import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { mapGetters } from "vuex";
 export default {
-  components: {
-    ModalButtons
-  },
   props: {
     activator: String
   },
@@ -37,7 +67,11 @@ export default {
   },
   methods: {
     open(param) {
-      this.displayName = param.showName;
+      if (param.showName == this.manufacturer.name) {
+        this.displayName = "";
+      } else {
+        this.displayName = param.showName;
+      }
       this.manufacturer = param;
       this.isOpen = true;
     },
@@ -53,7 +87,7 @@ export default {
         };
         await this.$http.put("/manufacturers", payload);
         const obj = {
-          message: `Display Name added for ${this.manufacturer.name}`,
+          message: `Display name updated for ${this.manufacturer.name}`,
           color: "success"
         };
         this.$emit("updateData");
