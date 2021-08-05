@@ -23,6 +23,7 @@
           from your company
         </div>
         <v-text-field
+          v-model="email"
           label="Email Address"
           outlined
           prepend-inner-icon="mdi-email"
@@ -34,7 +35,6 @@
           large
           color="primary"
           @click="saveDisplayName"
-          :loading="loading"
           class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
         >
           Save
@@ -62,14 +62,13 @@ export default {
     return {
       isOpen: false,
       manufacturer: {},
-      displayName: ""
+      displayName: "",
+      email: ""
     };
   },
   methods: {
     open(param) {
-      if (param.showName == this.manufacturer.name) {
-        this.displayName = "";
-      } else {
+      if (param.showName !== param.name) {
         this.displayName = param.showName;
       }
       this.manufacturer = param;
@@ -77,6 +76,8 @@ export default {
     },
     close() {
       this.isOpen = false;
+      this.displayName = "";
+      this.email = "";
     },
     async saveDisplayName() {
       try {
@@ -85,9 +86,23 @@ export default {
           storeId: this.storeId,
           manuId: this.manufacturer.id
         };
-        await this.$http.put("/manufacturers", payload);
+        const payload2 = {
+          manuId: this.manufacturer.id,
+          email: this.email
+        };
+        if (this.email) {
+          await this.$http.put("/manufacturers/email", payload2);
+        } else if (
+          this.displayName &&
+          this.displayName !== this.manufacturer.showName
+        ) {
+          await this.$http.put("/manufacturers", payload);
+        } else {
+          this.close();
+          return;
+        }
         const obj = {
-          message: `Display name updated for ${this.manufacturer.name}`,
+          message: `${this.manufacturer.name} details updated`,
           color: "success"
         };
         this.$emit("updateData");
