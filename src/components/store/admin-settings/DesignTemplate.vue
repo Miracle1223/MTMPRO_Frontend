@@ -6,7 +6,6 @@
       >
         <v-btn
           color="primary"
-          depressed
           @click="$refs.addTemplateModal.open()"
           id="add-measurements-button"
           class="btn-xs-100"
@@ -30,7 +29,7 @@
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are currently no templates. Click 'Add Template' to get started."
           :search="search"
           :items-per-page="-1"
           hide-default-footer

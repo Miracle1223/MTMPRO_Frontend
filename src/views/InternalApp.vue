@@ -222,7 +222,7 @@
             <v-list>
               <v-list-item to="/profile" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="22">mdi-account-circle</v-icon>
+                  <v-icon size="22">mdi-account-box-outline</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>My Profile</v-list-item-title>
               </v-list-item>
