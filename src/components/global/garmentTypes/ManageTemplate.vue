@@ -7,8 +7,8 @@
   >
     <v-card class="background rounded-0">
       <v-container class="with-help-bar">
-        <v-row no-gutters>
-          <!-- <v-col>
+        <!-- <v-row no-gutters>
+          <v-col>
             <router-link :to="'/admin-settings?tab=forms'" class="router-btn">
               <v-btn plain :ripple="false">
                 <v-icon left size="18">
@@ -17,7 +17,7 @@
                 Back to Manage Forms
               </v-btn>
             </router-link> </v-col
-          ><v-spacer></v-spacer> -->
+          ><v-spacer></v-spacer>
           <v-col class="text-right">
             <v-btn plain :ripple="false" @click="startTour()">
               <v-icon left size="18">
@@ -25,7 +25,7 @@
               </v-icon>
               Quick Tour
             </v-btn>
-            <!-- <v-btn
+            <v-btn
               plain
               :ripple="false"
               @click="
@@ -36,9 +36,9 @@
                 mdi-play-circle-outline
               </v-icon>
               Watch Demo
-            </v-btn> -->
+            </v-btn>
           </v-col>
-        </v-row>
+        </v-row> -->
         <v-card outlined>
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
           <v-card-title
@@ -52,14 +52,23 @@
               {{ garmentType }}</span
             ><v-spacer></v-spacer>
             <v-btn
-              depressed
+              outlined
               @click="save"
               color="primary"
               class="mr-2 mt-2"
               data-tour-step="10"
               :block="$vuetify.breakpoint.xs"
             >
-              Done
+              Save
+            </v-btn>
+            <v-btn
+              @click="saveAndExit"
+              color="primary"
+              class="mr-2 mt-2"
+              data-tour-step="10"
+              :block="$vuetify.breakpoint.xs"
+            >
+              Save and Exit
             </v-btn>
             <!-- <v-btn
               text
@@ -86,14 +95,14 @@
               <v-divider></v-divider>
               <v-row
                 no-gutters
-                style="position:absolute"
+                style="position: absolute"
                 class="w-100"
                 :class="$vuetify.breakpoint.xs ? 'pl-6' : 'px-7'"
               >
                 <v-col
                   col="12"
                   class="col-sm-12 col-md-6"
-                  style="margin: 0 auto;"
+                  style="margin: 0 auto"
                 >
                   <v-sheet class="mt-12">
                     <v-btn
@@ -126,7 +135,7 @@
               <v-tab-item
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="measurements"
-                style="padding-top:100px"
+                style="padding-top: 100px"
                 transition="fade-left"
                 reverse-transition="fade-left"
               >
@@ -144,7 +153,7 @@
               <v-tab-item
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="design"
-                style="padding-top:100px"
+                style="padding-top: 100px"
                 transition="fade-left"
                 reverse-trasition="fade-left"
               >
@@ -477,6 +486,11 @@ export default {
           payload,
           options
         );
+        const obj = {
+          message: "Form saved",
+          color: "success"
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -485,6 +499,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.savingData = false;
+    },
+    saveAndExit() {
+      this.save();
       this.dialog = false;
     },
     async dfMeasurement(field) {
