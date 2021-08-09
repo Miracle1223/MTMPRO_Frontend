@@ -352,7 +352,7 @@
               @click="openEMModal(garment, 'master-set')"
               large
               text
-              class="pl-6 d-block w-100 edit-btn "
+              class="pl-6 d-block w-100 edit-btn"
             >
               <!-- measurements none -->
               <v-icon

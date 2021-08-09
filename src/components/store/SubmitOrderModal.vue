@@ -8,14 +8,16 @@
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card>
-      <v-card-title class="title">Select Garments for Production</v-card-title>
-      <v-card-text class="scrollable pt-0">
+      <v-card-title class="title pb-2"
+        >Select Garments for Production</v-card-title
+      >
+      <v-card-text class="scrollable pt-0 custom-scroll">
         <v-data-table
           class="action-icon"
           :headers="headers"
           :items="submitOrderData"
           :sort-desc="[false, false]"
-          :sort-by="['manufacturer.name']"
+          :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
           :loading="false"
           no-data-text="No Data"
@@ -23,27 +25,32 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
+          @click:row="item => selectItem(item)"
         >
           <template v-slot:[`group.header`]="{ group }">
-            <td class="font-weight-bold">{{ group }}</td>
-            <td></td>
-            <td>
-              <v-checkbox
-                v-model="headerCheckbox"
-                color="primary"
-                :value="group"
-                hide-details
-                :ripple="false"
-              ></v-checkbox>
+            <td colspan="6">
+              <div class="d-flex align-center justify-space-between">
+                <span class="pl-3 font-weight-bold">{{ group }}</span>
+                <v-checkbox
+                  v-model="headerCheckbox"
+                  class="float-right"
+                  color="primary"
+                  :value="group"
+                  hide-details
+                  :ripple="false"
+                  :on-icon="'mdi-checkbox-multiple-marked'"
+                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                ></v-checkbox>
+              </div>
             </td>
           </template>
 
-          <template v-slot:[`item.garmentType`]="{ item }">
-            <v-avatar tile size="86" color="grey"
-              ><img :src="Image(item.garmentImage)"
-            /></v-avatar>
-            <span> {{ item.garmentTypeName }}</span>
-            <span class="ml-4"> {{ item.garmentNumber }}</span>
+          <template v-slot:[`item.fabricImage`]="{ item }">
+            <td>
+              <v-avatar tile size="60" color="grey" class="pr-1"
+                ><img :src="Image(item.garmentImage)" style="height: 300%"
+              /></v-avatar>
+            </td>
           </template>
 
           <template v-slot:[`item.fabricDetails`]="{ item }">
@@ -54,6 +61,7 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-simple-checkbox
               v-model="item.action"
+              class="float-right"
               color="primary"
               value
               hide-details
@@ -62,28 +70,38 @@
             ></v-simple-checkbox>
           </template>
         </v-data-table>
-        <div class="mt-6 d-flex justify-center align-center">
-          <v-switch v-model="toggleBtn"></v-switch> I am sure I want to send
-          these garments to these manufacturers
-        </div>
       </v-card-text>
-      <ModalButtons
-        @cancel="cancel"
-        @save="continueSending"
-        saveText="Send"
-        :goodLoading="isLoading"
-        :disableBtn="disableBtn"
-      />
+      <!-- <v-divider></v-divider> -->
+      <v-sheet class="px-7 pt-3">
+        <v-switch
+          :disabled="toggleChk == false"
+          v-model="toggleBtn"
+          color="success"
+          label="Selected garments are ready to be sent for production"
+        ></v-switch>
+      </v-sheet>
+      <v-card-actions class="pt-0 pb-6">
+        <v-spacer></v-spacer>
+        <v-btn text @click="cancel" class="mr-1">Cancel</v-btn>
+        <v-btn
+          color="success"
+          depressed
+          class="px-3"
+          @click="continueSending()"
+          :loading="goodLoading"
+          :disabled="disableBtn"
+        >
+          <v-icon left>mdi-send</v-icon>
+          Send to Production
+          <span class="item-count">X</span>
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
-  components: {
-    ModalButtons
-  },
   props: {
     activator: String,
     submitOrderData: {
@@ -97,13 +115,17 @@ export default {
       isLoading: true,
       disableBtn: true,
       headers: [
-        { text: "Garment", value: "garmentType" },
-        { text: "Fabric", value: "fabricDetails" },
-        { text: "", value: "action" }
+        { text: "", value: "fabricImage", sortable: false },
+        { text: "Garment", value: "garmentTypeName", sortable: false },
+        { text: "", value: "garmentNumber", sortable: false },
+        { text: "Fabric", value: "fabric_source", sortable: false },
+        { text: "", value: "fabric_number", sortable: false },
+        { text: "", value: "action", sortable: false }
       ],
       headerCheckbox: [],
       toggleBtn: false,
-      booleanForHeaderWatch: true
+      booleanForHeaderWatch: true,
+      toggleChk: false
     };
   },
   methods: {
@@ -134,6 +156,7 @@ export default {
         );
         if (!filteredArray.length) {
           this.headerCheckbox.push(param.manufacturer.name);
+          this.toggleBtn = false;
         }
       } else {
         const filteredArray = this.headerCheckbox.filter(
@@ -144,6 +167,7 @@ export default {
             el => param.manufacturer.name !== el
           );
           this.headerCheckbox = resultArray;
+          this.toggleBtn = false;
         }
       }
       setTimeout(() => {
@@ -178,15 +202,32 @@ export default {
 
 <style scoped lang="scss">
 .v-data-table::v-deep {
+  table {
+    // table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
   .v-data-table-header__sort-badge {
     display: none;
   }
-  tr {
+  tbody tr:not(.v-row-group__header) {
     cursor: pointer;
-    i {
-      font-size: 22px;
-    }
+  }
+  td,
+  th,
+  tr {
+    padding: 0px !important;
+  }
+  td:first-of-type {
+    width: 76px !important;
+  }
+  td {
+    // width: 25%;
   }
 }
-// }
+.v-input::v-deep {
+  margin-top: 0px;
+  padding-top: 0px;
+}
 </style>
