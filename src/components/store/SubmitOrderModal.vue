@@ -25,7 +25,7 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
-          @click:row="item => selectItem(item)"
+          @click:row="item => selectItem(item, 'Table')"
         >
           <template v-slot:[`group.header`]="{ group }">
             <td colspan="6">
@@ -74,7 +74,7 @@
       <!-- <v-divider></v-divider> -->
       <v-sheet class="px-7 pt-3">
         <v-switch
-          :disabled="toggleChk == false"
+          :disabled="!selectedCount"
           v-model="toggleBtn"
           color="success"
           label="Selected garments are ready to be sent for production"
@@ -88,12 +88,12 @@
           depressed
           class="px-3"
           @click="continueSending()"
-          :loading="goodLoading"
+          :loading="isLoading"
           :disabled="disableBtn"
         >
           <v-icon left>mdi-send</v-icon>
           Send to Production
-          <span class="item-count">X</span>
+          <span class="item-count">{{ selectedCount }}</span>
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -112,8 +112,9 @@ export default {
   data() {
     return {
       isOpen: false,
-      isLoading: true,
+      isLoading: false,
       disableBtn: true,
+      selectedItems: [],
       headers: [
         { text: "", value: "fabricImage", sortable: false },
         { text: "Garment", value: "garmentTypeName", sortable: false },
@@ -124,8 +125,7 @@ export default {
       ],
       headerCheckbox: [],
       toggleBtn: false,
-      booleanForHeaderWatch: true,
-      toggleChk: false
+      booleanForHeaderWatch: true
     };
   },
   methods: {
@@ -145,10 +145,23 @@ export default {
       }
       return img;
     },
+    selectItem(param, call) {
+      if (call === "Table") {
+        this.submitOrderData.forEach(el => {
+          if (el.id === param.id) {
+            el.action = !param.action;
+            this.checkHeaderBox(el);
+          }
+        });
+      } else {
+        this.checkHeaderBox(param);
+      }
+    },
     continueSending() {
+      const filteredArray = this.submitOrderData.filter(el => el.action);
       this.cancel();
     },
-    selectItem(param) {
+    checkHeaderBox(param) {
       this.booleanForHeaderWatch = false;
       if (param.action) {
         const filteredArray = this.submitOrderData.filter(
@@ -156,7 +169,6 @@ export default {
         );
         if (!filteredArray.length) {
           this.headerCheckbox.push(param.manufacturer.name);
-          this.toggleBtn = false;
         }
       } else {
         const filteredArray = this.headerCheckbox.filter(
@@ -167,7 +179,6 @@ export default {
             el => param.manufacturer.name !== el
           );
           this.headerCheckbox = resultArray;
-          this.toggleBtn = false;
         }
       }
       setTimeout(() => {
@@ -195,6 +206,19 @@ export default {
           }
         });
       }
+    }
+  },
+  computed: {
+    selectedCount() {
+      const vm = this;
+      let filteredArray = [];
+      if (this.submitOrderData && this.submitOrderData.length) {
+        filteredArray = this.submitOrderData.filter(el => el.action);
+      }
+      if (!filteredArray.length) {
+        vm.toggleBtn = false;
+      }
+      return filteredArray.length;
     }
   }
 };

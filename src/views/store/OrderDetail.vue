@@ -1079,6 +1079,7 @@ export default {
               id: el.manufacturerId
             };
           }
+          obj["id"] = el.id;
           obj["garmentNumber"] = el.garmentNumber;
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_number"] = el.fabric_number;
