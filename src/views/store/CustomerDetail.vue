@@ -4,9 +4,7 @@
       <v-col>
         <router-link :to="'/customers'" class="router-btn">
           <v-btn plain :ripple="false">
-            <v-icon left size="18">
-              mdi-arrow-left
-            </v-icon>
+            <v-icon left size="18"> mdi-arrow-left </v-icon>
             Back to Customers
           </v-btn>
         </router-link> </v-col
@@ -81,24 +79,24 @@
           <v-icon left class="pr-1" size="23">mdi-folder-open</v-icon>
           Orders
           <div class="order-count d-flex justify-center align-center">
-            <span style="top:-2px; position:relative;">{{
+            <span style="top: -2px; position: relative">{{
               customer.orderCount
             }}</span>
           </div>
-        </v-tab>
-        <v-tab href="#measurements" data-tour-step="6">
-          <v-icon left class="pr-1" size="23">mdi-human-male-height</v-icon>
-          Measurements
         </v-tab>
         <v-tab href="#wardrobe" data-tour-step="6">
           <v-icon left class="pr-1" size="23">mdi-select-inverse</v-icon>
           Wardrobe
         </v-tab>
+        <v-tab href="#measurements" data-tour-step="6">
+          <v-icon left class="pr-1" size="23">mdi-human-male-height</v-icon>
+          Measurements
+        </v-tab>
         <v-tab href="#details" data-tour-step="1">
           <v-icon left class="pr-1" size="23">mdi-account-box-outline</v-icon>
           Contact Details
         </v-tab>
-        <div style="height:30px" class="d-block"></div>
+        <div style="height: 30px" class="d-block"></div>
 
         <v-tabs-items :value="tab">
           <v-tab-item
@@ -142,7 +140,7 @@
                             }}</a
                             ><span
                               v-if="customer.phonePrimaryType !== null"
-                              style="text-transform:lowercase;"
+                              style="text-transform: lowercase"
                               class="pl-1"
                               >({{ customer.phonePrimaryType }})</span
                             >
@@ -159,7 +157,7 @@
                             }}</a>
                             <span
                               v-if="customer.phoneSecondaryType !== null"
-                              style="text-transform:lowercase;"
+                              style="text-transform: lowercase"
                               class="pl-1"
                               >({{ customer.phoneSecondaryType }})</span
                             >

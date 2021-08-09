@@ -157,7 +157,7 @@
                     :disabled="storeId === null"
                     size="21"
                     class="mr-2"
-                    style="opacity: .5;"
+                    style="opacity: 0.5"
                     >{{ link.icon }}</v-icon
                   >
                   {{ link.title }}
