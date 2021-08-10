@@ -272,6 +272,12 @@ export default {
         this.expectedData.storeData &&
         this.expectedData.storeData.expirationDate !== "not available"
       ) {
+        const UserDate = this.expectedData.storeData.expirationDate;
+        const ToDate = new Date();
+
+        if (new Date(UserDate).getTime() <= ToDate.getTime()) {
+          return diffDays;
+        }
         const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
         const CurrentDate = new Date();
         const expirationDate = new Date(

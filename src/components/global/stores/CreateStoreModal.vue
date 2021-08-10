@@ -168,6 +168,9 @@ export default {
       const vm = this;
       if (vm.$refs.form.validate()) {
         vm.crudStore = true;
+        if (!vm.form.expirationDate) {
+          vm.form.expirationDate = "not available";
+        }
         const options = {
           headers: {
             "Content-Type": "application/json"
@@ -211,6 +214,8 @@ export default {
             state: vm.form.state,
             zip: vm.form.zip,
             expirationDate: vm.form.expirationDate
+              ? vm.form.expirationDate
+              : "not available"
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
