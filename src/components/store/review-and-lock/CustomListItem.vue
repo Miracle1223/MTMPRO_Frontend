@@ -6,7 +6,7 @@
         class="d-block"
         v-for="(item, index) in items"
         :key="index"
-        :class="{ highlighter: !item.selectedItem }"
+        :class="{ highlighter: !item.selectedItem && item.name !== 'priority' }"
         v-on="
           item.selectedItem ? { click: () => copyVal(item.selectedItem) } : {}
         "
@@ -26,7 +26,9 @@
               <span v-else> {{ item | emptify }} </span>
             </v-list-item-title>
           </v-list-item-content>
-          <v-list-item-action v-if="item.selectedItem">
+          <v-list-item-action
+            v-if="item.selectedItem || item.name === 'priority'"
+          >
             <v-icon class="copy-ico grey--text">mdi-content-copy</v-icon>
             <!-- @click.prevent="copyVal(item.selectedItem)" -->
           </v-list-item-action>

@@ -4,20 +4,18 @@
       <v-col>
         <router-link :to="'/customers'" class="router-btn">
           <v-btn plain :ripple="false">
-            <v-icon left size="18">
-              mdi-arrow-left
-            </v-icon>
+            <v-icon left size="18"> mdi-arrow-left </v-icon>
             Back to Customers
           </v-btn>
         </router-link> </v-col
-      ><v-spacer></v-spacer
-      ><v-col class="text-right">
-        <v-btn plain :ripple="false" @click="startTour()">
+      ><v-spacer></v-spacer>
+      <v-col class="text-right">
+        <!-- <v-btn plain :ripple="false" @click="startTour()">
           <v-icon left size="18">
             mdi-map-marker-outline
           </v-icon>
           Quick Tour
-        </v-btn>
+        </v-btn> -->
         <!-- <v-btn
           plain
           :ripple="false"
@@ -34,31 +32,40 @@
     </v-row>
     <v-card outlined>
       <!--Heading-->
-      <v-card-title class="pb-5">
+      <v-card-title class="pb-10">
         <v-row no-gutters class="pt-2">
-          <v-icon
-            size="62"
-            class="ml-n1 mr-4 d-inline-block"
-            color="grey lighten-2"
-            style="vertical-align: top"
-          >
-            mdi-account-circle
-          </v-icon>
-          <div class="d-inline-block">
-            <div class="headline customer-name">
-              {{ customer | name }}
-            </div>
-            <div
-              data-private
-              class="d-block text-subtitle-1 grey--text text--darken-1"
-              style="margin-top: 3px;"
+          <v-col>
+            <v-icon
+              size="62"
+              class="ml-n1 mr-4 d-inline-block"
+              color="grey lighten-2"
+              style="vertical-align: top"
             >
-              {{ customer.title }}
-              <span v-if="customer.company" style="line-height: 1.7rem">
-                at {{ customer.company }}</span
+              mdi-account-circle
+            </v-icon>
+            <div class="d-inline-block">
+              <v-card-title class="headline pa-0">
+                {{ customer | name }}
+                <v-btn
+                  icon
+                  small
+                  plain
+                  class="ml-1"
+                  @click="$refs.customerModal.open(customer)"
+                  ><v-icon size="19">mdi-pencil</v-icon></v-btn
+                >
+              </v-card-title>
+              <div
+                data-private
+                class="d-block text-subtitle-1 grey--text text--darken-1"
               >
+                {{ customer.title }}
+                <span v-if="customer.company" style="line-height: 1.7rem">
+                  at {{ customer.company }}</span
+                >
+              </div>
             </div>
-          </div>
+          </v-col>
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -69,27 +76,27 @@
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
         <v-tab href="#orders" data-tour-step="3">
-          <v-icon left class="pr-1" size="25">mdi-folder-open</v-icon>
+          <v-icon left class="pr-1" size="23">mdi-folder-open</v-icon>
           Orders
           <div class="order-count d-flex justify-center align-center">
-            <span style="top:-2px; position:relative;">{{
+            <span style="top: -2px; position: relative">{{
               customer.orderCount
             }}</span>
           </div>
         </v-tab>
+        <v-tab href="#wardrobe" data-tour-step="6">
+          <v-icon left class="pr-1" size="23">mdi-select-inverse</v-icon>
+          Wardrobe
+        </v-tab>
         <v-tab href="#measurements" data-tour-step="6">
-          <v-icon left class="pr-1" size="25">mdi-human-male-height</v-icon>
+          <v-icon left class="pr-1" size="23">mdi-human-male-height</v-icon>
           Measurements
         </v-tab>
-        <!-- <v-tab href="#wardrobe" data-tour-step="6">
-          <v-icon left class="pr-1" size="25">mdi-select-inverse</v-icon>
-          Wardrobe
-        </v-tab> -->
         <v-tab href="#details" data-tour-step="1">
-          <v-icon left class="pr-1" size="25">mdi-account-box-outline</v-icon>
+          <v-icon left class="pr-1" size="23">mdi-account-box-outline</v-icon>
           Contact Details
         </v-tab>
-        <div style="height:30px" class="d-block"></div>
+        <div style="height: 30px" class="d-block"></div>
 
         <v-tabs-items :value="tab">
           <v-tab-item
@@ -104,16 +111,14 @@
                     class="col-12 col-sm-4 col-md-12 mr-auto mobile-pad-title"
                   >
                     <v-btn
-                      depressed
                       :large="$vuetify.breakpoint.xs"
                       :block="$vuetify.breakpoint.xs"
                       @click="$refs.customerModal.open(customer)"
-                      class="primary--text"
+                      color="primary"
                       data-tour-step="2"
                     >
-                      <v-icon color="primary" class="mr-2" size="18"
-                        >mdi-pencil</v-icon
-                      >Edit Customer
+                      <v-icon left size="16">mdi-pencil</v-icon>Edit Contact
+                      Details
                     </v-btn>
                   </v-col>
                 </v-row>
@@ -135,7 +140,7 @@
                             }}</a
                             ><span
                               v-if="customer.phonePrimaryType !== null"
-                              style="text-transform:lowercase;"
+                              style="text-transform: lowercase"
                               class="pl-1"
                               >({{ customer.phonePrimaryType }})</span
                             >
@@ -152,7 +157,7 @@
                             }}</a>
                             <span
                               v-if="customer.phoneSecondaryType !== null"
-                              style="text-transform:lowercase;"
+                              style="text-transform: lowercase"
                               class="pl-1"
                               >({{ customer.phoneSecondaryType }})</span
                             >
@@ -292,11 +297,6 @@
                   </v-col>
                 </v-row>
               </v-card-text>
-
-              <CustomerModal
-                ref="customerModal"
-                @customerSaved="updateCustomer"
-              />
             </v-card>
           </v-tab-item>
 
@@ -321,11 +321,12 @@
 
           <!--Wardrobe-->
           <v-tab-item value="wardrobe" transition="fade-up">
-            <CustomerWardrobe />
+            <CustomerWardrobe :customerWardobe="customerWardobe" />
             <v-spacer class="pb-10"></v-spacer>
           </v-tab-item>
         </v-tabs-items>
       </v-tabs>
+      <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
     </v-card>
     <v-tour name="customerTour" :steps="steps" :options="tourOptions"></v-tour>
   </v-container>
@@ -367,6 +368,7 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
+      customerWardobe: [],
       tourOptions: {
         labels: {
           buttonSkip: "End Tour",
@@ -456,6 +458,8 @@ export default {
           this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
+        } else if (tab === "wardrobe") {
+          this.getCustomerWardobe();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
@@ -485,6 +489,9 @@ export default {
     if (this.tab === "orders") {
       this.getCustomerOrder();
       this.getCustomer();
+    } else if (this.tab === "wardrobe") {
+      this.getCustomer();
+      this.getCustomerWardobe();
     } else {
       this.getCustomer();
     }
@@ -599,6 +606,62 @@ export default {
         this.$root.openSnackbar(obj);
         this.loading = false;
       }
+    },
+    async getCustomerWardobe() {
+      const vm = this;
+      const resp = await vm.$http.get(
+        `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
+      );
+      let data = [];
+      resp.data.forEach(ele => {
+        let obj = {};
+        if (ele.form) {
+          obj["garmentTypeName"] = ele.form.garmentType
+            ? ele.form.garmentType.name
+            : ele.form.compositeGarmentType.name;
+        } else {
+          obj["garmentTypeName"] = ele.garmentTypeName;
+        }
+        obj["garments"] = [ele];
+        data.push(obj);
+      });
+      let output = [];
+      data.forEach(function(item) {
+        let existing = output.filter(function(v, i) {
+          return v.garmentTypeName == item.garmentTypeName;
+        });
+        if (existing.length) {
+          let existingIndex = output.indexOf(existing[0]);
+          output[existingIndex].garments = output[
+            existingIndex
+          ].garments.concat(item.garments);
+        } else {
+          output.push(item);
+        }
+      });
+      output.forEach(el => {
+        el.garments = el.garments.sort((a, b) => {
+          {
+            if (a.createdDate < b.createdDate) {
+              return 1;
+            }
+            if (a.createdDate > b.createdDate) {
+              return -1;
+            }
+            return 0;
+          }
+        });
+      });
+      output.sort(function(a, b) {
+        if (a.garmentTypeName < b.garmentTypeName) {
+          return -1;
+        }
+        if (a.garmentTypeName > b.garmentTypeName) {
+          return 1;
+        }
+        return 0;
+      });
+      vm.customerWardobe = output;
     }
   },
   filters
@@ -641,10 +704,5 @@ export default {
 }
 .hover-row a:hover i {
   display: inline;
-}
-@media only screen and (max-width: 600px) {
-  .customer-name {
-    font-size: 1.6rem !important;
-  }
 }
 </style>

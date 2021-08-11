@@ -1,5 +1,11 @@
 <template>
-  <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto;">
+  <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto">
+    <div
+      style="height: 100%; width: 50%; left: 0; position: absolute"
+      @mouseup="hideFieldHint = false"
+      @mouseover="hideFieldHint = false"
+      @mouseout="hideFieldHint = true"
+    ></div>
     <!-- <v-card-title class="secondary white--text">
         My Form
       </v-card-title> -->
@@ -70,8 +76,9 @@
           @change="updateDragSortOrder"
         >
           <transition-group name="field" tag="div">
+            <!-- Form Fields -->
             <div v-for="field in fields" :key="field.id" data-tour-step="6">
-              <v-list-item>
+              <v-list-item @mouseover="hideFieldHint = true">
                 <v-list-item-icon data-tour-step="7">
                   <v-icon class="handle move" size="24"
                     >mdi-drag-horizontal-variant</v-icon
@@ -87,7 +94,7 @@
                 </v-list-item-content>
 
                 <v-list-item-icon
-                  style="padding-top:5px;"
+                  style="padding-top: 5px"
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
                 >
@@ -108,7 +115,7 @@
                 </v-list-item-icon>
                 <!-- mobile buttons -->
                 <v-list-item-icon
-                  style="padding-top:5px;"
+                  style="padding-top: 5px"
                   class="field-buttons"
                   v-else
                 >
@@ -125,27 +132,41 @@
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon size="22">
-                      mdi-delete
-                    </v-icon></v-btn
+                    <v-icon size="22"> mdi-delete </v-icon></v-btn
                   >
                 </v-list-item-icon>
               </v-list-item>
 
               <!-- Add Field Between -->
-              <!-- (add @click to this div V) -->
               <div
                 class="add-field-target"
-                @click="addFieldInbetween(field)"
-                @mouseover="hoverAddField = field.id"
+                @click="
+                  addFieldInbetween(field);
+                  hideFieldHint = true;
+                "
+                @mouseover="
+                  hoverAddField = field.id;
+                  hideFieldHint = false;
+                "
                 @mouseleave="hoverAddField = false"
               ></div>
-              <!-- <v-fade-transition> -->
-              <div class="add-field-show" v-if="hoverAddField === field.id">
-                <v-icon size="30" color="primary">mdi-plus-circle</v-icon>
-                <div class="divider"></div>
+
+              <div class="add-field-show" v-if="!hideFieldHint">
+                <v-icon
+                  v-if="hoverAddField === field.id"
+                  size="24"
+                  color="primary"
+                  @click="addFieldInbetween(field)"
+                  >mdi-plus-circle</v-icon
+                >
+                <v-icon
+                  v-if="!hideFieldHint && hoverAddField !== field.id"
+                  color="grey lighten-2"
+                  size="24"
+                  >mdi-plus-circle</v-icon
+                >
+                <div class="divider" v-if="hoverAddField === field.id"></div>
               </div>
-              <!-- </v-fade-transition> -->
             </div>
           </transition-group>
         </draggable>
@@ -210,7 +231,8 @@ export default {
       fieldToBeRemoved: null,
       fieldModalOpened: false,
       hoverAddField: false,
-      addFieldAfter: null
+      addFieldAfter: null,
+      hideFieldHint: false
     };
   },
   methods: {
@@ -296,11 +318,11 @@ export default {
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
 .add-field-target {
-  // background: rgba(0,0,0,.5);
+  // background: rgba(0, 0, 0, 0.5);
   height: 32px;
-  width: 30px;
+  width: 34px;
   position: absolute;
-  margin: -17px 0 0 -31px;
+  margin: -14px 0 0 -35px;
   cursor: pointer;
   z-index: 3;
 }
@@ -313,12 +335,12 @@ export default {
   margin-top: -6px;
 
   .v-icon {
-    margin-left: 3px;
+    margin-left: -3px;
     margin-top: -18px;
   }
   .divider {
-    width: calc(100% - 26px);
-    margin-left: 26px;
+    width: calc(100% - 18px);
+    margin-left: 18px;
     margin-top: -20px;
     height: 2px;
     background: var(--v-primary-base);

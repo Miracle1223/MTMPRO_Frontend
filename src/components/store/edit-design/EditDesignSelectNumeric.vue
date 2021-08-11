@@ -1,18 +1,20 @@
 <template>
   <div>
-    <v-text-field
-      spellcheck="false"
-      autocomplete="new-password"
-      autofocus
-      v-model="numeric"
-      v-on:keypress="isNumber($event)"
-      solo
-      flat
-      hide-details
-      class="input-border"
-      inputmode="decimal"
-      pattern="[0-9]*"
-    />
+    <form autocomplete="off">
+      <v-text-field
+        autofocus
+        spellcheck="false"
+        v-on:keydown.enter.prevent
+        v-model="numeric"
+        v-on:keypress="isNumber($event)"
+        solo
+        flat
+        hide-details
+        class="input-border"
+        inputmode="decimal"
+        pattern="[0-9]*"
+      />
+    </form>
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
       <v-btn

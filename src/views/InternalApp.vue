@@ -81,6 +81,9 @@
                       }
                     ]"
                   >
+                    <v-list-item-icon class="mr-4">
+                      <v-icon>{{ link.icon }}</v-icon>
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title>{{ link.title }}</v-list-item-title>
                     </v-list-item-content>
@@ -96,11 +99,13 @@
         <v-app-bar
           app
           color="secondary"
-          absolute
           dark
           clipped-left
           class="mb-4"
+          hide-on-scroll
+          elevate-on-scroll
         >
+          <!-- :hide-on-scroll="$vuetify.breakpoint.mdAndDown" -->
           <v-btn
             v-if="$route.path !== '/'"
             @click.stop="drawer = !drawer"
@@ -112,11 +117,11 @@
               { 'app-bar-hamburger-store-admin': $auth.isStoreUser }
             ]"
           >
-            <v-icon>mdi-menu</v-icon>
+            <v-icon size="30">mdi-menu</v-icon>
           </v-btn>
 
           <!-- Store Name -->
-          <div class="store-name">
+          <div class="store-name" v-if="$vuetify.breakpoint.mdAndUp">
             {{ storeName }}
           </div>
 
@@ -127,12 +132,16 @@
             "
           >
             <v-toolbar-items
-              class="ml-9"
-              :class="[
-                { 'app-bar-store-menu': $auth.isGlobalAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreUser }
-              ]"
+              v-if="$vuetify.breakpoint.smAndUp"
+              :class="
+                [
+                  { 'app-bar-store-menu': $auth.isGlobalAdmin },
+                  { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
+                  { 'app-bar-store-menu-store-admin': $auth.isStoreUser }
+                ] && $vuetify.breakpoint.mdAndUp
+                  ? 'ml-9'
+                  : 'ml-n4'
+              "
             >
               <template>
                 <v-btn
@@ -146,9 +155,9 @@
                 >
                   <v-icon
                     :disabled="storeId === null"
-                    size="24"
+                    size="21"
                     class="mr-2"
-                    style="opacity: .5;"
+                    style="opacity: 0.5"
                     >{{ link.icon }}</v-icon
                   >
                   {{ link.title }}
@@ -157,49 +166,39 @@
             </v-toolbar-items>
           </template>
           <v-spacer></v-spacer>
+          <v-tooltip bottom v-if="$vuetify.breakpoint.mdAndUp">
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                icon
+                @click="toggleFullscreen"
+                class="full-ico"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-icon v-if="!fullscreen" dark color="background" size="28"
+                  >mdi-fullscreen</v-icon
+                >
+                <v-icon v-else dark color="background" size="28"
+                  >mdi-fullscreen-exit</v-icon
+                >
+              </v-btn>
+            </template>
+            <span v-if="!fullscreen">Fullscreen</span>
+            <span v-else>Exit Fullscreen</span>
+          </v-tooltip>
           <v-tooltip bottom v-if="!$auth.isStoreUser">
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                 icon
                 :to="'/admin-settings'"
-                class="mr-2"
+                class="mr-3"
                 v-bind="attrs"
                 v-on="on"
               >
-                <v-icon size="22">mdi-cog</v-icon>
+                <v-icon size="21">mdi-cog</v-icon>
               </v-btn>
             </template>
-            Settings
-          </v-tooltip>
-          <!-- <v-toolbar-items>
-          <v-btn text depressed
-          :to="'/admin-settings'"
-          class="mr-2"
-
-          >
-            <v-icon class="mr-2">mdi-cog</v-icon>
-          Settings
-          </v-btn>
-          </v-toolbar-items> -->
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                icon
-                @click="toggleFullscreen"
-                class="mr-4 full-ico"
-                v-bind="attrs"
-                v-on="on"
-              >
-                <v-icon v-if="!fullscreen" dark color="background" size="30"
-                  >mdi-fullscreen</v-icon
-                >
-                <v-icon v-else dark color="background" size="30"
-                  >mdi-fullscreen-exit</v-icon
-                >
-              </v-btn>
-            </template>
-            <span v-if="!fullscreen">View Fullscreen</span>
-            <span v-else>Exit Fullscreen</span>
+            Admin Settings
           </v-tooltip>
           <v-menu
             left
@@ -211,7 +210,7 @@
             <!-- open-on-hover -->
             <template v-slot:activator="{ on, attrs }">
               <v-avatar
-                size="40"
+                size="38"
                 v-bind="attrs"
                 v-on="on"
                 style="border: 0px white solid"
@@ -223,7 +222,7 @@
             <v-list>
               <v-list-item to="/profile" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="22">mdi-account-circle</v-icon>
+                  <v-icon size="22">mdi-account-box-outline</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>My Profile</v-list-item-title>
               </v-list-item>
@@ -374,7 +373,7 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
-        icon: "mdi-account-multiple"
+        icon: "mdi-account-circle"
       },
       {
         title: "Orders",
@@ -534,7 +533,7 @@ export default Vue.extend({
     display: block;
   }
 }
-@media only screen and (max-width: 800px) {
+@media only screen and (max-width: 600px) {
   .app-bar-store-menu {
     display: none;
   }

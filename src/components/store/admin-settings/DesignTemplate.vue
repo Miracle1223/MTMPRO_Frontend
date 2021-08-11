@@ -1,45 +1,35 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="title">
-        <v-row class="align-center">
-          <v-col class="col-12 col-sm-4 col-md-3 mr-auto mobile-pad-title">
-            Templates
-          </v-col>
-          <v-col class="col-12 col-sm-4 col-md-3">
-            <v-text-field
-              placeholder="Search Forms"
-              v-model="search"
-              outlined
-              hide-details
-              prepend-inner-icon="mdi-magnify"
-              dense
-            ></v-text-field>
-          </v-col>
-          <v-col
-            class="text-right col-12 col-sm-4 col-md-3"
-            style="min-width: fit-content;"
-          >
-            <v-btn
-              color="primary"
-              depressed
-              large
-              @click="$refs.addTemplateModal.open()"
-              id="add-measurements-button"
-              class="btn-xs-100"
-              data-tour-step="7"
-            >
-              <v-icon size="22" dark class="mr-2">mdi-plus</v-icon>Add Template
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-title>
+      <v-card-text
+        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+      >
+        <v-btn
+          color="primary"
+          @click="$refs.addTemplateModal.open()"
+          id="add-measurements-button"
+          class="btn-xs-100"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+        >
+          <v-icon size="22" dark class="mr-2">mdi-shape-rectangle-plus</v-icon
+          >Add Template
+        </v-btn>
+        <v-text-field
+          placeholder="Search Forms"
+          v-model="search"
+          outlined
+          hide-details
+          prepend-inner-icon="mdi-magnify"
+          dense
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-text-field>
+      </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are currently no templates. Click 'Add Template' to get started."
           :search="search"
           :items-per-page="-1"
           hide-default-footer

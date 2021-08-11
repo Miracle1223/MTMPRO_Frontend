@@ -2,18 +2,18 @@
   <v-navigation-drawer
     v-model="isOpen"
     width="600"
-    class="elevation-10"
+    class="elevation-10 custom-scroll"
     app
     temporary
     stateless
-    right
+    left
   >
     <v-card
       flat
       class="scrollable"
       :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
     >
-      <v-card-title class="headline">
+      <v-card-title class="headline pt-0">
         {{ editing ? "Edit" : "Add" }} Customer
       </v-card-title>
       <v-card-text class="scrollable">
@@ -22,9 +22,10 @@
             <!--Name-->
             <v-col class="py-0" cols="12" sm="6" md="6">
               <v-text-field
-                data-private
-                :autofocus="!editing"
+                hide-details
                 autocomplete="new-password"
+                dense
+                :autofocus="!editing"
                 v-model="form.firstName"
                 label="First Name*"
                 :rules="[rules.required]"
@@ -32,15 +33,18 @@
             </v-col>
             <v-col class="py-0" cols="12" sm="6" md="6">
               <v-text-field
-                data-private
                 autocomplete="new-password"
+                dense
+                data-private
                 v-model="form.middleName"
                 label="Middle Name or Initial"
               ></v-text-field>
             </v-col>
             <v-col class="py-0" cols="12" sm="12" md="12">
               <v-text-field
-                data-private
+                hide-details
+                class="pb-5"
+                dense
                 autocomplete="new-password"
                 v-model="form.lastName"
                 label="Last Name*"
@@ -50,16 +54,18 @@
             <!--Company-->
             <v-col class="py-0" cols="12" md="6">
               <v-text-field
-                data-private
+                dense
                 autocomplete="new-password"
+                data-private
                 label="Title"
                 v-model="form.title"
               ></v-text-field>
             </v-col>
             <v-col class="py-0" cols="12" md="6">
               <v-text-field
-                data-private
+                dense
                 autocomplete="new-password"
+                data-private
                 label="Company"
                 v-model="form.company"
               ></v-text-field>
@@ -78,6 +84,8 @@
               >
                 <template v-slot:activator="{ on }">
                   <v-text-field
+                    dense
+                    autocomplete="new-password"
                     data-private
                     v-model="form.dob"
                     label="Date of Birth"
@@ -116,6 +124,7 @@
             <!--Primary No.-->
             <v-col class="py-0" cols="12" md="6">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 prepend-icon="phone"
@@ -126,6 +135,7 @@
             </v-col>
             <v-col class="py-0" cols="12" md="6">
               <v-select
+                dense
                 clearable
                 :items="phoneType"
                 label="Type"
@@ -137,6 +147,7 @@
             <!--Secondary No.-->
             <v-col class="py-0" cols="12" md="6">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 prepend-icon="phone"
@@ -147,6 +158,7 @@
             </v-col>
             <v-col class="py-0" cols="12" md="6">
               <v-select
+                dense
                 clearable
                 :items="phoneType"
                 label="Type"
@@ -158,6 +170,7 @@
             <!--Email-->
             <v-col class="py-0" cols="12">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 prepend-icon="email"
@@ -170,6 +183,7 @@
             <!--Web presence-->
             <v-col class="py-0" cols="12" md="12">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 prepend-icon="mdi-earth"
@@ -179,6 +193,7 @@
             </v-col>
             <v-col class="py-0" cols="12" md="12">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 prepend-icon="mdi-linkedin"
@@ -201,6 +216,7 @@
             </v-col>
             <v-col class="py-0" cols="12">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 label="Address Line 1"
@@ -209,6 +225,7 @@
             </v-col>
             <v-col class="py-0" cols="12">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 label="Address Line 2"
@@ -217,6 +234,7 @@
             </v-col>
             <v-col class="py-0" cols="12" md="6">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 label="City"
@@ -225,6 +243,7 @@
             </v-col>
             <v-col class="py-0" cols="6" sm="6" md="3">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 label="State"
@@ -233,6 +252,7 @@
             </v-col>
             <v-col class="py-0" cols="6" sm="6" md="3">
               <v-text-field
+                dense
                 data-private
                 autocomplete="new-password"
                 label="ZIP"
@@ -276,18 +296,8 @@
         :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-7'"
       >
         <v-card-actions
-          :class="$vuetify.breakpoint.xs ? 'd-flex flex-row-reverse' : ''"
+          :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-8'"
         >
-          <v-btn
-            large
-            depressed
-            color="primary"
-            @click="saveCustomer"
-            :loading="saving"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
-          >
-            Save
-          </v-btn>
           <v-btn
             text
             large
@@ -295,6 +305,15 @@
             :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'px-12'"
           >
             Cancel
+          </v-btn>
+          <v-btn
+            large
+            color="primary"
+            @click="saveCustomer"
+            :loading="saving"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
+          >
+            Save
           </v-btn>
         </v-card-actions>
       </v-sheet>

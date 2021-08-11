@@ -1,0 +1,257 @@
+<template>
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    max-width="600"
+    scrollable
+    :fullscreen="$vuetify.breakpoint.xs"
+  >
+    <v-card>
+      <v-card-title class="title pb-2"
+        >Select Garments for Production</v-card-title
+      >
+      <v-card-text class="scrollable pt-0 custom-scroll">
+        <v-data-table
+          class="action-icon"
+          :headers="headers"
+          :items="submitOrderData"
+          :sort-desc="[false, false]"
+          :sort-by="['manufacturer.name', 'garmentTypeName']"
+          multi-sort
+          :loading="false"
+          no-data-text="No Data"
+          :items-per-page="-1"
+          hide-default-footer
+          group-by="manufacturer.name"
+          :group-desc="false"
+          @click:row="item => selectItem(item, 'Table')"
+        >
+          <template v-slot:[`group.header`]="{ group }">
+            <td colspan="6">
+              <div class="d-flex align-center justify-space-between">
+                <span class="pl-3 font-weight-bold">{{ group }}</span>
+                <v-checkbox
+                  v-model="headerCheckbox"
+                  class="float-right"
+                  color="primary"
+                  :value="group"
+                  hide-details
+                  :ripple="false"
+                  :on-icon="'mdi-checkbox-multiple-marked'"
+                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                ></v-checkbox>
+              </div>
+            </td>
+          </template>
+
+          <template v-slot:[`item.fabricImage`]="{ item }">
+            <td>
+              <v-avatar tile size="60" color="grey" class="pr-1"
+                ><img :src="Image(item.garmentImage)" style="height: 300%"
+              /></v-avatar>
+            </td>
+          </template>
+
+          <template v-slot:[`item.fabricDetails`]="{ item }">
+            <span> {{ item.fabric_source }}</span>
+            <span class="ml-6"> {{ item.fabric_number }}</span>
+          </template>
+
+          <template v-slot:[`item.action`]="{ item }">
+            <v-simple-checkbox
+              v-model="item.action"
+              class="float-right"
+              color="primary"
+              value
+              hide-details
+              :ripple="false"
+              @click="selectItem(item, 'Checkbox')"
+            ></v-simple-checkbox>
+          </template>
+        </v-data-table>
+      </v-card-text>
+      <!-- <v-divider></v-divider> -->
+      <v-sheet class="px-7 pt-3">
+        <v-switch
+          :disabled="!selectedCount"
+          v-model="toggleBtn"
+          color="success"
+          label="Selected garments are ready to be sent for production"
+        ></v-switch>
+      </v-sheet>
+      <v-card-actions class="pt-0 pb-6">
+        <v-spacer></v-spacer>
+        <v-btn text @click="cancel" class="mr-1">Cancel</v-btn>
+        <v-btn
+          color="success"
+          depressed
+          class="px-3"
+          @click="continueSending()"
+          :loading="isLoading"
+          :disabled="disableBtn"
+        >
+          <v-icon left>mdi-send</v-icon>
+          Send to Production
+          <span class="item-count">{{ selectedCount }}</span>
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+export default {
+  props: {
+    activator: String,
+    submitOrderData: {
+      type: Array,
+      default: () => []
+    }
+  },
+  data() {
+    return {
+      isOpen: false,
+      isLoading: false,
+      disableBtn: true,
+      selectedItems: [],
+      headers: [
+        { text: "", value: "fabricImage", sortable: false },
+        { text: "Garment", value: "garmentTypeName", sortable: false },
+        { text: "", value: "garmentNumber", sortable: false },
+        { text: "Fabric", value: "fabric_source", sortable: false },
+        { text: "", value: "fabric_number", sortable: false },
+        { text: "", value: "action", sortable: false }
+      ],
+      headerCheckbox: [],
+      toggleBtn: false,
+      booleanForHeaderWatch: true
+    };
+  },
+  methods: {
+    open() {
+      this.isOpen = true;
+      this.headerCheckbox = [];
+      this.booleanForHeaderWatch = true;
+      this.toggleBtn = false;
+    },
+    cancel() {
+      this.isOpen = false;
+    },
+    Image(val) {
+      let img = require("../../assets/imgs/dummy.jpg");
+      if (val) {
+        img = val;
+      }
+      return img;
+    },
+    selectItem(param, call) {
+      if (call === "Table") {
+        this.submitOrderData.forEach(el => {
+          if (el.id === param.id) {
+            el.action = !param.action;
+            this.checkHeaderBox(el);
+          }
+        });
+      } else {
+        this.checkHeaderBox(param);
+      }
+    },
+    continueSending() {
+      const filteredArray = this.submitOrderData.filter(el => el.action);
+      this.cancel();
+    },
+    checkHeaderBox(param) {
+      this.booleanForHeaderWatch = false;
+      if (param.action) {
+        const filteredArray = this.submitOrderData.filter(
+          el => param.manufacturer.id === el.manufacturer.id && !el.action
+        );
+        if (!filteredArray.length) {
+          this.headerCheckbox.push(param.manufacturer.name);
+        }
+      } else {
+        const filteredArray = this.headerCheckbox.filter(
+          el => param.manufacturer.name === el
+        );
+        if (filteredArray.length) {
+          const resultArray = this.headerCheckbox.filter(
+            el => param.manufacturer.name !== el
+          );
+          this.headerCheckbox = resultArray;
+        }
+      }
+      setTimeout(() => {
+        this.booleanForHeaderWatch = true;
+      }, 1000);
+    }
+  },
+  watch: {
+    toggleBtn(val) {
+      this.disableBtn = !val;
+    },
+    headerCheckbox(newVal, oldVal) {
+      if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
+        const removedManuf = oldVal.filter(i => !newVal.includes(i));
+        this.submitOrderData.forEach(el => {
+          if (el.manufacturer.name === removedManuf[0]) {
+            el.action = false;
+          }
+        });
+      } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
+        const addedManuf = newVal.filter(i => !oldVal.includes(i));
+        this.submitOrderData.forEach(el => {
+          if (el.manufacturer.name === addedManuf[0]) {
+            el.action = true;
+          }
+        });
+      }
+    }
+  },
+  computed: {
+    selectedCount() {
+      const vm = this;
+      let filteredArray = [];
+      if (this.submitOrderData && this.submitOrderData.length) {
+        filteredArray = this.submitOrderData.filter(el => el.action);
+      }
+      if (!filteredArray.length) {
+        vm.toggleBtn = false;
+      }
+      return filteredArray.length;
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss">
+.v-data-table::v-deep {
+  table {
+    // table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .v-data-table-header__sort-badge {
+    display: none;
+  }
+  tbody tr:not(.v-row-group__header) {
+    cursor: pointer;
+  }
+  td,
+  th,
+  tr {
+    padding: 0px !important;
+  }
+  td:first-of-type {
+    width: 76px !important;
+  }
+  td {
+    // width: 25%;
+  }
+}
+.v-input::v-deep {
+  margin-top: 0px;
+  padding-top: 0px;
+}
+</style>

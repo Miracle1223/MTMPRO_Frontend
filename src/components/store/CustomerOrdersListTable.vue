@@ -7,15 +7,13 @@
           </v-col> -->
         <v-btn
           color="primary"
-          depressed
-          large
           :loading="isloadingCO"
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"
           data-tour-step="4"
         >
-          <v-icon size="22" dark left>mdi-plus</v-icon>
+          <v-icon size="19" dark left>mdi-plus</v-icon>
           Add New Order
         </v-btn>
       </v-card-text>
@@ -32,17 +30,20 @@
           no-data-text="This customer has no orders. Click 'Add New Order' to create one."
           hide-default-footer
         >
+          <template v-slot:[`item.createdBy`]="{ item }">
+            <v-avatar size="30px">
+              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
+            </v-avatar>
+            <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               depressed
               @click="navToOrderDetail(item.id)"
-              class="float-right"
+              class="float-right primary--text"
             >
-              <v-icon size="20" class="mr-3" color="grey darken-3"
-                >mdi-folder</v-icon
-              >
-              View
+              View Order
             </v-btn>
             <!-- <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
               <v-icon size="25">mdi-folder-open</v-icon>
@@ -74,8 +75,8 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "Sales Rep", value: "createdBy" },
         { text: "Garments", value: "garments" },
+        { text: "Sales Rep", value: "createdBy" },
         { value: "action", sortable: false }
       ],
       isloadingCO: false
@@ -95,8 +96,10 @@ export default {
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
-            (obj.createdBy =
-              item.storeUserFirstName + " " + item.storeUserLastName),
+            // (obj.createdBy =
+            //   item.storeUserFirstName + " " + item.storeUserLastName),
+            (obj.createdBy = item.storeUserPicture),
+            (obj.createdByName = item.storeUserFirstName),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garmentCount);
           items.push(obj);
