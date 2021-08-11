@@ -316,6 +316,7 @@
               large
               text
               class="pl-6 d-block w-100 edit-btn"
+              :disabled="garment.garmentStatus === 'locked'"
             >
               <!-- details none -->
               <v-icon
@@ -353,6 +354,7 @@
               large
               text
               class="pl-6 d-block w-100 edit-btn"
+              :disabled="garment.garmentStatus === 'locked'"
             >
               <!-- measurements none -->
               <v-icon
