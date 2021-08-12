@@ -23,11 +23,22 @@
           from your company
         </div>
         <v-text-field
-          v-model="email"
+          v-for="(email, index) in emailArray"
+          :key="index"
+          v-model="email.email"
           label="Email Address"
           outlined
           prepend-inner-icon="mdi-email"
         ></v-text-field>
+        <v-btn
+          text
+          large
+          @click="addEmailField"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+        >
+          <v-icon size="20">mdi-plus</v-icon>
+          Add Recipient
+        </v-btn>
       </v-card-text>
 
       <v-card-actions class="pb-5">
@@ -35,7 +46,7 @@
           large
           color="primary"
           @click="saveDisplayName"
-          class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
         >
           Save
         </v-btn>
@@ -56,50 +67,104 @@
 import { mapGetters } from "vuex";
 export default {
   props: {
-    activator: String
+    activator: String,
+    emails: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
       isOpen: false,
       manufacturer: {},
       displayName: "",
-      email: ""
+      emailArray: []
     };
   },
   methods: {
     open(param) {
+      this.manufacturer = param;
       if (param.showName !== param.name) {
         this.displayName = param.showName;
       }
-      this.manufacturer = param;
+      if (this.emails && this.emails.length) {
+        this.emails.forEach(el => {
+          this.emailArray.push({ email: el.email });
+        });
+      } else {
+        this.emailArray = [{ email: "" }];
+      }
       this.isOpen = true;
     },
     close() {
       this.isOpen = false;
       this.displayName = "";
-      this.email = "";
+      this.emailArray = [];
     },
     async saveDisplayName() {
       try {
-        const payload = {
-          displayName: this.displayName,
-          storeId: this.storeId,
-          manuId: this.manufacturer.id
-        };
-        const payload2 = {
-          manuId: this.manufacturer.id,
-          email: this.email
-        };
-        if (this.email) {
-          await this.$http.put("/manufacturers/email", payload2);
+        if (
+          !this.displayName &&
+          this.manufacturer.showName !== this.manufacturer.name
+        ) {
+          let deleteID;
+          if (this.manufacturer.displayName.length) {
+            this.manufacturer.displayName.forEach(el => {
+              if (el.displayName === this.manufacturer.showName) {
+                deleteID = el.id;
+              }
+            });
+          }
+          await this.$http.delete(
+            `/manufacturers/displayName/${this.storeId}/${deleteID}`
+          );
         } else if (
           this.displayName &&
           this.displayName !== this.manufacturer.showName
         ) {
+          const payload = {
+            displayName: this.displayName,
+            storeId: this.storeId,
+            manuId: this.manufacturer.id
+          };
           await this.$http.put("/manufacturers", payload);
-        } else {
-          this.close();
-          return;
+        }
+        let addedMail = [];
+        if (!this.emails.length && this.emailArray[0].email) {
+          this.emailArray.forEach(el => {
+            if (el.email) {
+              addedMail.push(el.email);
+            }
+          });
+        } else if (
+          this.emails.length &&
+          this.emails.length <= this.emailArray.length
+        ) {
+          this.emailArray.forEach(el => {
+            const foundMail = this.emails.filter(ele => ele.email === el.email);
+            if (!foundMail.length && el.email) {
+              addedMail.push(el.email);
+            }
+          });
+        }
+        if (addedMail.length) {
+          const payload2 = {
+            manuId: this.manufacturer.id,
+            email: addedMail
+          };
+          await this.$http.put("/manufacturers/email", payload2);
+        }
+        if (this.emails.length) {
+          this.emails.forEach(async el => {
+            const foundMail = this.emailArray.filter(
+              ele => ele.email === el.email
+            );
+            if (!foundMail.length) {
+              await this.$http.delete(
+                `/manufacturers/email/${this.storeId}/${el.id}`
+              );
+            }
+          });
         }
         const obj = {
           message: `${this.manufacturer.name} details updated`,
@@ -115,6 +180,9 @@ export default {
         this.$root.openSnackbar(obj);
       }
       this.close();
+    },
+    addEmailField() {
+      this.emailArray.push({ email: "" });
     }
   },
   computed: {
