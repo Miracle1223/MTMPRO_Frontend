@@ -1,45 +1,60 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="500">
-    <v-card>
+  <v-dialog
+    scrollable
+    v-model="isOpen"
+    :activator="activator"
+    persistent
+    max-width="500"
+  >
+    <v-card ref="options">
       <v-card-title class="title">{{ manufacturer.name }}</v-card-title>
       <v-divider></v-divider>
-      <v-card-title class="pb-3">Custom Display Name</v-card-title>
-      <v-card-text class="pt-0 notice">
-        <div class="pb-7">
-          Enter a custom name for this manufacturer to be displayed everywhere
-          in MTMPRO
-        </div>
-        <v-text-field
-          v-model="displayName"
-          label="Display Name"
-          outlined
-        ></v-text-field>
-      </v-card-text>
-      <!-- <v-divider></v-divider> -->
-      <v-card-title class="pt-0 pb-3">Email Address for Orders</v-card-title>
-      <v-card-text class="pt-0 pb-2 notice">
-        <div class="pb-7">
-          Enter the email address for this manufacturer that will receive orders
-          from your company
-        </div>
-        <v-text-field
-          v-for="(email, index) in emailArray"
-          :key="index"
-          v-model="email.email"
-          label="Email Address"
-          outlined
-          prepend-inner-icon="mdi-email"
-        ></v-text-field>
-        <v-btn
-          text
-          large
-          @click="addEmailField"
-          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
-        >
-          <v-icon size="20">mdi-plus</v-icon>
-          Add Recipient
-        </v-btn>
-      </v-card-text>
+      <div class="scrollable">
+        <v-card-title class="pb-2">Custom Display Name</v-card-title>
+        <v-card-text class="pt-0">
+          <div class="pb-7">
+            Enter a custom name for this manufacturer to be displayed everywhere
+            in MTMPRO
+          </div>
+          <v-text-field
+            v-model="displayName"
+            label="Display Name"
+            outlined
+          ></v-text-field>
+        </v-card-text>
+        <!-- <v-divider></v-divider> -->
+        <v-card-title class="pt-0 pb-2">Email Address for Orders</v-card-title>
+        <v-card-text class="pt-0 pb-2">
+          <div class="pb-7">
+            Enter the email recipient(s) for this manufacturer that will receive
+            orders from your company. Recipients will not see each others email
+            addresses.
+          </div>
+          <v-text-field
+            class="recipient-email"
+            label="Email Address"
+            outlined
+            prepend-inner-icon="mdi-email"
+          ></v-text-field>
+          <transition-group name="slide-x-transition" tag="div">
+            <v-text-field
+              v-for="(email, index) in emailArray"
+              :key="index"
+              v-model="email.email"
+              class="recipient-email"
+              label="Email Address"
+              outlined
+              prepend-inner-icon="mdi-email"
+              append-outer-icon="mdi-delete"
+              @click:append-outer="deleteEmailField(index)"
+            ></v-text-field>
+          </transition-group>
+          <v-btn text color="primary" @click="addEmailField" class="mb-10">
+            <v-icon size="20" left>mdi-plus</v-icon>
+            Add Recipient
+          </v-btn>
+        </v-card-text>
+      </div>
 
       <v-card-actions class="pb-5">
         <v-btn
@@ -183,6 +198,9 @@ export default {
     },
     addEmailField() {
       this.emailArray.push({ email: "" });
+    },
+    deleteEmailField(index) {
+      this.emailArray.splice(index, 1);
     }
   },
   computed: {
@@ -190,4 +208,8 @@ export default {
   }
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.recipient-email::v-deep .v-input__append-outer .v-icon {
+  color: var(--v-error-base) !important;
+}
+</style>
