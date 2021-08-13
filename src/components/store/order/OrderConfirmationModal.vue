@@ -40,19 +40,19 @@ export default {
       loader: true
     };
   },
-  mounted() {
-    setTimeout(() => (this.loader = false), 8000);
-    setTimeout(() => (this.isOpen = false), 15000);
-  },
   methods: {
     open() {
       this.isOpen = true;
+      setTimeout(() => {
+        this.loader = false;
+      }, 8000);
+      setTimeout(() => {
+        this.close();
+      }, 10000);
     },
     close() {
       this.isOpen = false;
-    },
-    resetWindow() {
-      Object.assign(this.$data, initialState());
+      this.loader = true;
     }
   }
 };

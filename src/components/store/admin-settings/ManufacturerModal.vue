@@ -32,6 +32,7 @@
           </div>
           <form autocomplete="off">
             <v-text-field
+              v-model="fixedMail"
               class="recipient-email"
               label="Email Address"
               outlined
@@ -47,7 +48,7 @@
                 outlined
                 prepend-inner-icon="mdi-email"
                 append-outer-icon="mdi-delete"
-                @click:append-outer="deleteEmailField(index)"
+                @click:append-outer="deleteEmailField(email, index)"
               ></v-text-field>
             </transition-group>
           </form>
@@ -95,6 +96,7 @@ export default {
       isOpen: false,
       manufacturer: {},
       displayName: "",
+      fixedMail: "",
       emailArray: []
     };
   },
@@ -105,17 +107,20 @@ export default {
         this.displayName = param.showName;
       }
       if (this.emails && this.emails.length) {
-        this.emails.forEach(el => {
-          this.emailArray.push({ email: el.email });
+        this.emails.forEach((el, index) => {
+          if (index === 0) {
+            this.fixedMail = el.email;
+          } else {
+            this.emailArray.push({ email: el.email, id: el.id });
+          }
         });
-      } else {
-        this.emailArray = [{ email: "" }];
       }
       this.isOpen = true;
     },
     close() {
       this.isOpen = false;
       this.displayName = "";
+      this.fixedMail = "";
       this.emailArray = [];
     },
     async saveDisplayName() {
@@ -147,16 +152,18 @@ export default {
           await this.$http.put("/manufacturers", payload);
         }
         let addedMail = [];
-        if (!this.emails.length && this.emailArray[0].email) {
-          this.emailArray.forEach(el => {
-            if (el.email) {
-              addedMail.push(el.email);
-            }
-          });
-        } else if (
-          this.emails.length &&
-          this.emails.length <= this.emailArray.length
+        if (
+          this.fixedMail &&
+          (!this.emails[0] ||
+            (this.emails[0] && this.fixedMail !== this.emails[0].email))
         ) {
+          addedMail.push(this.fixedMail);
+        } else if (!this.fixedMail && this.emails[0] && this.emails[0].email) {
+          await this.$http.delete(
+            `/manufacturers/email/${this.storeId}/${this.emails[0].id}`
+          );
+        }
+        if (this.emailArray[0] && this.emailArray[0].email) {
           this.emailArray.forEach(el => {
             const foundMail = this.emails.filter(ele => ele.email === el.email);
             if (!foundMail.length && el.email) {
@@ -170,18 +177,6 @@ export default {
             email: addedMail
           };
           await this.$http.put("/manufacturers/email", payload2);
-        }
-        if (this.emails.length) {
-          this.emails.forEach(async el => {
-            const foundMail = this.emailArray.filter(
-              ele => ele.email === el.email
-            );
-            if (!foundMail.length) {
-              await this.$http.delete(
-                `/manufacturers/email/${this.storeId}/${el.id}`
-              );
-            }
-          });
         }
         const obj = {
           message: `${this.manufacturer.name} details updated`,
@@ -201,8 +196,13 @@ export default {
     addEmailField() {
       this.emailArray.push({ email: "" });
     },
-    deleteEmailField(index) {
+    async deleteEmailField(data, index) {
       this.emailArray.splice(index, 1);
+      if (data && data.id) {
+        await this.$http.delete(
+          `/manufacturers/email/${this.storeId}/${data.id}`
+        );
+      }
     }
   },
   computed: {
