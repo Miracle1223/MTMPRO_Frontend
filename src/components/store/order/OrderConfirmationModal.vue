@@ -42,7 +42,7 @@ export default {
   },
   mounted() {
     setTimeout(() => (this.loader = false), 9000);
-    setTimeout(() => (this.isOpen = false), 16000);
+    setTimeout(() => (this.isOpen = false), 15200);
   },
   methods: {
     open() {
