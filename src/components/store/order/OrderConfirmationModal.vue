@@ -48,7 +48,7 @@ export default {
       }, 8000);
       setTimeout(() => {
         this.close();
-      }, 10000);
+      }, 12000);
     },
     close() {
       this.isOpen = false;
