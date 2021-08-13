@@ -97,11 +97,14 @@
         </v-btn>
       </v-card-actions>
     </v-card>
+    <order-confirmation-modal ref="orderConfirmation" />
   </v-dialog>
 </template>
 
 <script lang="ts">
+import OrderConfirmationModal from "./order/OrderConfirmationModal.vue";
 export default {
+  components: { OrderConfirmationModal },
   props: {
     activator: String,
     submitOrderData: {
@@ -159,6 +162,7 @@ export default {
     },
     continueSending() {
       const filteredArray = this.submitOrderData.filter(el => el.action);
+      this.$refs.orderConfirmation.open();
       this.cancel();
     },
     checkHeaderBox(param) {

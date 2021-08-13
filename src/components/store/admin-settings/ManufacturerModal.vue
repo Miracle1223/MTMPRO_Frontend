@@ -30,25 +30,27 @@
             orders from your company. Recipients will not see each others email
             addresses.
           </div>
-          <v-text-field
-            class="recipient-email"
-            label="Email Address"
-            outlined
-            prepend-inner-icon="mdi-email"
-          ></v-text-field>
-          <transition-group name="slide-x-transition" tag="div">
+          <form autocomplete="off">
             <v-text-field
-              v-for="(email, index) in emailArray"
-              :key="index"
-              v-model="email.email"
               class="recipient-email"
               label="Email Address"
               outlined
               prepend-inner-icon="mdi-email"
-              append-outer-icon="mdi-delete"
-              @click:append-outer="deleteEmailField(index)"
             ></v-text-field>
-          </transition-group>
+            <transition-group name="slide-x-transition" tag="div">
+              <v-text-field
+                v-for="(email, index) in emailArray"
+                :key="index"
+                v-model="email.email"
+                class="recipient-email"
+                label="Email Address"
+                outlined
+                prepend-inner-icon="mdi-email"
+                append-outer-icon="mdi-delete"
+                @click:append-outer="deleteEmailField(index)"
+              ></v-text-field>
+            </transition-group>
+          </form>
           <v-btn text color="primary" @click="addEmailField" class="mb-10">
             <v-icon size="20" left>mdi-plus</v-icon>
             Add Recipient
