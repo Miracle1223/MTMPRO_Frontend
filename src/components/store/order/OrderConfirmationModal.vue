@@ -41,8 +41,8 @@ export default {
     };
   },
   mounted() {
-    setTimeout(() => (this.loader = false), 5000);
-    setTimeout(() => (this.isOpen = false), 14000);
+    setTimeout(() => (this.loader = false), 9000);
+    setTimeout(() => (this.isOpen = false), 16000);
   },
   methods: {
     open() {
