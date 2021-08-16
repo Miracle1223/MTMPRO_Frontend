@@ -10,12 +10,13 @@
       </div>
 
       <v-text-field
+        v-model="companyMail"
         style="max-width: 300px !important;"
         outlined
         name="name"
         label="Email Address for Responses"
       ></v-text-field>
-      <v-btn color="primary">
+      <v-btn color="primary" @click="saveCompanyMail">
         Save
       </v-btn>
       <div class="mt-3">
@@ -28,15 +29,21 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex";
+import { mapGetters } from "vuex";
 export default {
   data() {
-    return {};
+    return {
+      companyMail: ""
+    };
   },
   computed: {
     ...mapGetters(["storeId"])
   },
-  methods: {}
+  methods: {
+    saveCompanyMail() {
+      alert(this.companyMail);
+    }
+  }
 };
 </script>
 <style scoped lang="scss"></style>

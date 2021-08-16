@@ -1452,6 +1452,12 @@ export default {
       }
       const storeId = this.storeId;
       const location = window.location.origin;
+      // const payload = {
+      //   location: location,
+      //   garmentId: garmentId,
+      //   storeId: storeId,
+      // }
+      // const resp = await this.$http.post(`${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,payload,{responseType: 'blob'});
       const resp = await this.$http.post(
         `/garment/download-garment-pdf/${garmentId}/${storeId}`,
         { location: location }
@@ -1461,6 +1467,9 @@ export default {
       const a = document.createElement("a");
       a.style.display = "none";
       const url = window.URL.createObjectURL(blob);
+      // const a = document.createElement("a");
+      // a.style.display = "none";
+      // const url = window.URL.createObjectURL(resp.data);
       a.href = url;
       const lastname = this.ongoingCustomer.lastName;
       const firstname = this.ongoingCustomer.firstName;
