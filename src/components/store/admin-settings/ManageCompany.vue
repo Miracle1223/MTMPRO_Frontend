@@ -1,0 +1,42 @@
+<template>
+  <v-card flat>
+    <v-card-title>
+      Email for Responses
+    </v-card-title>
+    <v-card-text class="">
+      <div class="mb-5">
+        This email address will receive responses and confirmations from your
+        manufacturers, for orders submitted through MTMPRO.
+      </div>
+
+      <v-text-field
+        style="max-width: 300px !important;"
+        outlined
+        name="name"
+        label="Email Address for Responses"
+      ></v-text-field>
+      <v-btn color="primary">
+        Save
+      </v-btn>
+      <div class="mt-3">
+        <router-link to="?tab=manufacturers"
+          >Customize where your orders are sent</router-link
+        >
+      </div>
+    </v-card-text>
+  </v-card>
+</template>
+
+<script>
+import { mapActions, mapGetters } from "vuex";
+export default {
+  data() {
+    return {};
+  },
+  computed: {
+    ...mapGetters(["storeId"])
+  },
+  methods: {}
+};
+</script>
+<style scoped lang="scss"></style>
