@@ -3,7 +3,7 @@
     <!-- <v-container class="with-help-bar"> -->
     <v-card outlined flat style="min-height: calc(100vh - 180px)">
       <v-card-title class="headline pb-8">
-        Administator Settings
+        Admin Settings
       </v-card-title>
       <v-tabs
         v-model="tab"
@@ -12,15 +12,9 @@
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
         <v-tab href="#forms">
-          <v-icon left size="23">
-            mdi-file-document
-          </v-icon>
           Order Forms
         </v-tab>
         <v-tab href="#template">
-          <v-icon left size="23">
-            mdi-format-list-bulleted-type
-          </v-icon>
           Templates
         </v-tab>
         <!-- <v-tab href="#workflow">
@@ -30,10 +24,10 @@
           Garment Status
         </v-tab> -->
         <v-tab href="#manufacturers">
-          <v-icon left size="23">
-            mdi-factory
-          </v-icon>
-          Manf. Options
+          Manfacturers
+        </v-tab>
+        <v-tab href="#company">
+          My Company
         </v-tab>
         <v-tabs-items :value="tab">
           <v-tab-item
@@ -45,6 +39,14 @@
             <Forms></Forms>
           </v-tab-item>
           <v-tab-item
+            value="template"
+            class="mb-10"
+            transition="fade-up"
+            reverse-transition="fade-up"
+          >
+            <DesignTemplate></DesignTemplate>
+          </v-tab-item>
+          <v-tab-item
             value="manufacturers"
             class="mb-10"
             transition="fade-up"
@@ -53,12 +55,12 @@
             <Manufacturers ref="manufacturer"></Manufacturers>
           </v-tab-item>
           <v-tab-item
-            value="template"
+            value="company"
             class="mb-10"
             transition="fade-up"
             reverse-transition="fade-up"
           >
-            <DesignTemplate></DesignTemplate>
+            <ManageCompany></ManageCompany>
           </v-tab-item>
         </v-tabs-items>
       </v-tabs>
@@ -70,6 +72,7 @@
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 import DesignTemplate from "@/components/store/admin-settings/DesignTemplate";
+import ManageCompany from "@/components/store/admin-settings/ManageCompany";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -77,7 +80,8 @@ export default {
   components: {
     Forms,
     Manufacturers,
-    DesignTemplate
+    DesignTemplate,
+    ManageCompany
   },
   data() {
     return {

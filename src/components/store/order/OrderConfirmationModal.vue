@@ -10,14 +10,15 @@
             size="100"
           ></v-progress-circular>
         </div>
-
-        <div v-else>
-          <v-icon size="80" color="success">mdi-check</v-icon>
-          <div class="success-title pt-5 pb-3 white--text">Success</div>
-          <div class="text-subtitle-1 grey--text">
-            Your garments have been submitted for production.
+        <v-fade-transition>
+          <div v-if="!loader">
+            <v-icon size="80" color="success">mdi-check</v-icon>
+            <div class="success-title pt-5 pb-3 white--text">Success</div>
+            <div class="text-subtitle-1 grey--text">
+              Your garments have been submitted for production.
+            </div>
           </div>
-        </div>
+        </v-fade-transition>
       </div>
     </v-card>
     <div class="light x1"></div>
@@ -45,7 +46,7 @@ export default {
       this.isOpen = true;
       setTimeout(() => {
         this.loader = false;
-      }, 8000);
+      }, 6000);
       setTimeout(() => {
         this.close();
       }, 12000);
