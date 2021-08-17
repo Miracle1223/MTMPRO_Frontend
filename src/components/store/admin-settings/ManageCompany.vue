@@ -40,9 +40,43 @@ export default {
     ...mapGetters(["storeId"])
   },
   methods: {
-    saveCompanyMail() {
-      alert(this.companyMail);
+    async saveCompanyMail() {
+      if (this.companyMail && this.storeId) {
+        try {
+          const payload = {
+            storeId: this.storeId,
+            email: this.companyMail
+          };
+          const resp = await this.$http.post("/stores/email", payload);
+          if (resp.data.store) {
+            const obj = {
+              message: `${resp.data.store.name} email added`,
+              color: "success"
+            };
+            this.$root.openSnackbar(obj);
+            this.companyMail = "";
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      }
     }
+    // async getEmails() {
+    //   try {
+    //     const resp = await this.$http.get(`/stores/email/${this.storeId}`);
+    //     console.log(resp)
+    //   } catch (error) {
+    //     const obj = {
+    //     message: `${error.response.statusText}`,
+    //     color: "error"
+    //   };
+    //   this.$root.openSnackbar(obj);
+    //   }
+    // }
   }
 };
 </script>
