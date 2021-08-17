@@ -1,6 +1,15 @@
 <template>
   <div>
     <v-card flat>
+      <v-card-text class="pb-8">
+        <v-icon size="20" color="grey">mdi-information-outline</v-icon>
+        Add and customize order forms for different types of garments from
+        various manufacturers.
+        <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
+          >Learn more</a
+        >
+        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      </v-card-text>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
@@ -11,7 +20,8 @@
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
-          <v-icon size="22" dark class="mr-2">mdi-file-plus</v-icon>Add Forms
+          <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add Order
+          Forms
         </v-btn>
         <v-text-field
           placeholder="Search Forms"

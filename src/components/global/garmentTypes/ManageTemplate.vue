@@ -110,6 +110,8 @@
                       class="primary--text"
                       id="newFieldDialog"
                       @click="createNewField"
+                      @mouseover="hideFieldHint = false"
+                      @mouseout="hideFieldHint = true"
                       data-tour-step="8"
                     >
                       <v-icon left color="primary">mdi-plus</v-icon>Add New
@@ -140,8 +142,10 @@
                 reverse-transition="fade-left"
               >
                 <v-row v-if="isReady" no-gutters>
+                  <!-- Selected Field Card -->
                   <selected-fields-card
                     ref="mfcMeasurement"
+                    :hideFieldHint="hideFieldHint"
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
@@ -162,6 +166,7 @@
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
+                    @hideFieldHint="hideFieldHint"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
@@ -226,6 +231,7 @@ export default {
   },
   data() {
     return {
+      hideFieldHint: true,
       garmentTypeId: null,
       garmentTypeTemplateId: null,
       newMsmntFieldObject: null,
