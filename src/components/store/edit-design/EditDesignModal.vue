@@ -222,10 +222,9 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-                    <span class="text-capitalize label"
-                      >{{ cfsubitem.name }}
-                      {{ "scroll-to-" + cfsubitem.tid }}</span
-                    >
+                    <span class="text-capitalize label">{{
+                      cfsubitem.name
+                    }}</span>
                   </v-list-item-content>
                   <v-list-item-content>
                     <span
