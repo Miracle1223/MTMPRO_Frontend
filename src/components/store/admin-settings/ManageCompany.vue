@@ -48,7 +48,7 @@ export default {
             email: this.companyMail
           };
           const resp = await this.$http.post("/stores/email", payload);
-          if (resp.data.store) {
+          if (resp.data && resp.data.store) {
             const obj = {
               message: `${resp.data.store.name} email added`,
               color: "success"
