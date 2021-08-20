@@ -65,18 +65,6 @@ export default {
         }
       }
     }
-    // async getEmails() {
-    //   try {
-    //     const resp = await this.$http.get(`/stores/email/${this.storeId}`);
-    //     console.log(resp)
-    //   } catch (error) {
-    //     const obj = {
-    //     message: `${error.response.statusText}`,
-    //     color: "error"
-    //   };
-    //   this.$root.openSnackbar(obj);
-    //   }
-    // }
   }
 };
 </script>

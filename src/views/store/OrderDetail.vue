@@ -184,6 +184,7 @@
     <!-- submit orders modal -->
     <SubmitOrderModal
       :submitOrderData="submitOrderData"
+      :customer="customer"
       ref="submitOrderModal"
     />
     <AddGarmentModal
@@ -1076,7 +1077,8 @@ export default {
           } else {
             obj["manufacturer"] = {
               name: el.manufacturerName,
-              id: el.manufacturerId
+              id: el.manufacturerId,
+              showDisplayName: el.manufacturerDisplayName
             };
           }
           obj["id"] = el.id;
@@ -1084,8 +1086,24 @@ export default {
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_number"] = el.fabric_number;
           obj["garmentImage"] = el.garmentImage;
+          obj["needBy"] = el.expected_by;
+          obj["priority"] = el.priority;
           obj["action"] = false;
           this.submitOrderData.push(obj);
+        });
+        this.submitOrderData.forEach(el => {
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showDisplayName"] = ele.displayName
+                  ? ele.displayName
+                  : null;
+              }
+            });
+          }
         });
       } catch (error) {
         const obj = {
