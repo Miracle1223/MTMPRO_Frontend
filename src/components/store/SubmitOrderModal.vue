@@ -20,7 +20,7 @@
           :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on your order."
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
