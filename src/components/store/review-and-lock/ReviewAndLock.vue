@@ -39,7 +39,7 @@
         </v-toolbar-title>
         <v-spacer></v-spacer>
         <!-- mobile menu -->
-        <v-menu offset-y transition="slide-y-transition">
+        <!-- <v-menu offset-y transition="slide-y-transition">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               icon
@@ -50,12 +50,9 @@
             >
               <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
             >
-          </template>
+          </template> -->
 
-          <v-list condensed>
-            <!--<v-list-item>
-                <v-list-item-title>view report</v-list-item-title>
-              </v-list-item>-->
+        <!-- <v-list condensed>
             <v-list-item class="pl-4 pr-10 menu-item" @click="print">
               <v-list-item-icon class="mr-3">
                 <v-icon size="22">mdi-download</v-icon>
@@ -73,31 +70,22 @@
               <v-list-item-title>Lock Garment</v-list-item-title>
             </v-list-item>
           </v-list>
-        </v-menu>
+        </v-menu> -->
 
         <div class="d-none d-sm-none d-md-flex">
-          <v-btn large text @click="print" class="mr-3" color="primary">
-            <v-icon class="mr-3" color="primary">mdi-download</v-icon>Download
-            PDF
+          <v-btn depressed @click="print" class="mr-3 primary--text">
+            <v-icon class="mr-3">mdi-download</v-icon>Download PDF
           </v-btn>
           <v-btn
-            large
-            text
-            class="mr-3"
-            color="primary"
+            depressed
+            class="mr-3 primary--text"
             @click="$refs.lockPromptModal.open()"
             :disabled="disableLock || garment.garmentStatus === 'locked'"
           >
-            <v-icon class="mr-3" color="primary">mdi-lock</v-icon>Lock Garment
+            <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
           </v-btn>
         </div>
-        <v-btn
-          :large="$vuetify.breakpoint.smAndUp"
-          color="primary"
-          depressed
-          @click="close(), $emit('modalhide')"
-        >
-          <v-icon left>mdi-close</v-icon>
+        <v-btn color="primary" @click="close(), $emit('modalhide')">
           Close
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->

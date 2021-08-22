@@ -32,9 +32,9 @@
     </v-row>
     <v-card outlined>
       <!--Heading-->
-      <v-card-title class="pb-10">
-        <v-row no-gutters class="pt-2">
-          <v-col>
+      <v-card-title class="pt-6 pb-10">
+        <v-row>
+          <v-col cols="12" xs="12" sm="6" md="6">
             <v-icon
               size="62"
               class="ml-n1 mr-4 d-inline-block"
@@ -66,6 +66,40 @@
               </div>
             </div>
           </v-col>
+          <!-- <v-col cols="12" xs="12" sm="12" md="6" v-if="!$auth.isStoreUser">
+						<v-card-text
+							class="pt-1 px-2 d-flex align-center"
+							:class="$vuetify.breakpoint.mdAndUp ? 'justify-end' : ''"
+						>
+							Assigned to:
+
+							<v-menu offset-y>
+								<template v-slot:activator="{ on, attrs }">
+									<v-btn depressed class="ml-2" v-bind="attrs" v-on="on">
+										Jamie Reynolds
+										<v-icon right size="20">mdi-menu-down</v-icon>
+									</v-btn>
+								</template>
+								<v-card>
+									<v-list dense>
+										<v-list-item @click="assignCustomer()">
+                      <v-list-item-icon class="mr-2"><v-icon v-if="salesRep" color="primary">mdi-check</v-icon></v-list-item-icon>
+											<v-list-item-content>
+												Unassigned
+											</v-list-item-content>
+										</v-list-item>
+                    <v-divider></v-divider>
+										<v-list-item @click="assignCustomer()" v-for="salesRep in salesReps" :key="salesRep.name">
+                      <v-list-item-icon class="mr-2"><v-icon v-if="salesRep.isSelected">mdi-check</v-icon></v-list-item-icon>
+											<v-list-item-content>
+												{{salesRep.name}}
+											</v-list-item-content>
+										</v-list-item>
+									</v-list>
+								</v-card>
+							</v-menu>
+						</v-card-text>
+					</v-col> -->
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -76,7 +110,9 @@
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
         <v-tab href="#orders" data-tour-step="3">
-          <v-icon left class="pr-1" size="23">mdi-folder-open</v-icon>
+          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+            >mdi-folder-open</v-icon
+          >
           Orders
           <div class="order-count d-flex justify-center align-center">
             <span style="top: -2px; position: relative">{{
@@ -85,15 +121,21 @@
           </div>
         </v-tab>
         <v-tab href="#wardrobe" data-tour-step="6">
-          <v-icon left class="pr-1" size="23">mdi-select-inverse</v-icon>
+          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+            >mdi-select-inverse</v-icon
+          >
           Wardrobe
         </v-tab>
         <v-tab href="#measurements" data-tour-step="6">
-          <v-icon left class="pr-1" size="23">mdi-human-male-height</v-icon>
+          <v-icon left v-if="$vuetify.breakpoint.smAndUp" class="pr-1" size="23"
+            >mdi-human-male-height</v-icon
+          >
           Measurements
         </v-tab>
         <v-tab href="#details" data-tour-step="1">
-          <v-icon left class="pr-1" size="23">mdi-account-box-outline</v-icon>
+          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+            >mdi-phone</v-icon
+          >
           Contact Details
         </v-tab>
         <div style="height: 30px" class="d-block"></div>
@@ -341,10 +383,6 @@ import CustomerWardrobe from "@/components/store/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
 import Vue from "vue";
-//tour
-import VueTour from "vue-tour";
-import "@/scss/tour.scss";
-Vue.use(VueTour);
 
 export default {
   name: "CustomerDetails",
@@ -361,6 +399,12 @@ export default {
   },
   data() {
     return {
+      // salesReps: [
+      //   { name: "Jamie Reynolds", isSelected: true },
+      //   { name: "Joanathan Smith" },
+      //   { name: "Jared Wilmer" },
+      //   { name: "Gennaro Budesheim" },
+      // ],
       loading: false,
       headerText: "Delete customer",
       bodyText:
@@ -368,80 +412,7 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
-      customerWardobe: [],
-      tourOptions: {
-        labels: {
-          buttonSkip: "End Tour",
-          buttonPrevious: "Previous",
-          buttonNext: "Next",
-          buttonStop: "Finish"
-        }
-      },
-      steps: [
-        {
-          target: '[data-tour-step="1"]',
-          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Customer Details</b>, then click Next.`
-        },
-        {
-          target: '[data-tour-step="1"]',
-          header: {
-            title: "Customer Details"
-          },
-          content: `This is where you can view and edit the customer's contact details.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          header: {
-            title: "Edit Customer"
-          },
-          content: `This action allows you to edit information about the customer. The information you enter is displayed in the the 'Customer Details' section below.`
-        },
-        {
-          target: '[data-tour-step="3"]',
-
-          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Orders</b>, then click Next to continue.`
-        },
-        {
-          target: '[data-tour-step="3"]',
-          header: {
-            title: "Orders"
-          },
-          content: `This is where you can add, open, and edit this customer's orders.`
-        },
-        {
-          target: '[data-tour-step="4"]',
-          header: {
-            title: "Add New Order"
-          },
-          content: `This important action will create a new order for the customer. From here, you can design garments and print your locked orders. You can also add measurements for the customer when creating a new order.`
-        },
-        {
-          target: '[data-tour-step="5"]',
-          content: `All of the orders will be organized here, where they can be viewed or edited.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          content: `<i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          header: {
-            title: "Measurements"
-          },
-          content: `This is where you can view and edit the customer's measurements.`
-        },
-        {
-          target: '[data-tour-step="7"]',
-          header: {
-            title: "Add Measurements"
-          },
-          content: `This action allows you to add measurements for any type of garment for this customer. </br></br>Keep in mind that you can also add measurements when you are working with orders.`
-        },
-        {
-          target: '[data-tour-step="8"]',
-          content: `The customer's measurements will be organized here, where they can be edited at any time.</br></br>Once measurements are added, they will automatically be applied to garments on new orders.`
-        }
-      ]
+      customerWardobe: []
     };
   },
   mounted() {
@@ -499,6 +470,14 @@ export default {
 
   methods: {
     openSupportSite,
+    // assignCustomer() {
+    //   const obj = {
+    //       message: `CustomerName is now assigned to SelectedUserName`,
+    //       color: "success"
+    //     };
+    //     $this.root.openSnackbar(obj);
+    //     return;
+    // },
     startTour() {
       this.$tours["customerTour"].start();
     },
