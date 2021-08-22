@@ -1809,6 +1809,7 @@ export default {
     position: relative;
     margin-left: auto;
     margin-right: auto;
+    z-index: 0;
     opacity: 1; //0 for hover
     height: 70px;
     width: 70px;

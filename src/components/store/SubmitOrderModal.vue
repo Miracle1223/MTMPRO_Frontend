@@ -27,10 +27,17 @@
           :group-desc="false"
           @click:row="item => selectItem(item, 'Table')"
         >
-          <template v-slot:[`group.header`]="{ group }">
+          <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="6">
               <div class="d-flex align-center justify-space-between">
-                <span class="pl-3 font-weight-bold">{{ group }}</span>
+                <span
+                  class="pl-3 font-weight-bold"
+                  v-if="items[0].manufacturer.showDisplayName"
+                  >{{ group }} ({{
+                    items[0].manufacturer.showDisplayName
+                  }})</span
+                >
+                <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
                 <v-checkbox
                   v-model="headerCheckbox"
                   class="float-right"
@@ -101,8 +108,11 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
 import OrderConfirmationModal from "./order/OrderConfirmationModal.vue";
+import { mapGetters } from "vuex";
+import { filters } from "@/utils/utils";
+
 export default {
   components: { OrderConfirmationModal },
   props: {
@@ -110,6 +120,10 @@ export default {
     submitOrderData: {
       type: Array,
       default: () => []
+    },
+    customer: {
+      type: Object,
+      default: () => {}
     }
   },
   data() {
@@ -117,7 +131,6 @@ export default {
       isOpen: false,
       isLoading: false,
       disableBtn: true,
-      selectedItems: [],
       headers: [
         { text: "", value: "fabricImage", sortable: false },
         { text: "Garment", value: "garmentTypeName", sortable: false },
@@ -128,7 +141,10 @@ export default {
       ],
       headerCheckbox: [],
       toggleBtn: false,
-      booleanForHeaderWatch: true
+      booleanForHeaderWatch: true,
+      companyMails: null,
+      manufMails: null,
+      storeName: localStorage.getItem("storeName") || ""
     };
   },
   methods: {
@@ -137,6 +153,7 @@ export default {
       this.headerCheckbox = [];
       this.booleanForHeaderWatch = true;
       this.toggleBtn = false;
+      this.getEmails();
     },
     cancel() {
       this.isOpen = false;
@@ -160,8 +177,48 @@ export default {
         this.checkHeaderBox(param);
       }
     },
-    continueSending() {
+    async continueSending() {
       const filteredArray = this.submitOrderData.filter(el => el.action);
+      let garments = [];
+      let toEmails = [];
+      filteredArray.forEach(el => {
+        let obj = {};
+        obj["garmentId"] = el.id;
+        obj["garmentName"] = el.garmentTypeName;
+        obj["priority"] = el.priority;
+        obj["needBy"] = filters.twoformatyear(el.needBy);
+        obj["garmentNumber"] = el.garmentNumber;
+        obj["fabricSource"] = el.fabric_source;
+        obj["fabricNumber"] = el.fabric_number;
+        garments.push(obj);
+        const getEmail = this.manufMails.filter(
+          ele => ele.manu.id === el.manufacturer.id
+        );
+        if (getEmail && getEmail.length) {
+          getEmail.forEach(mail => {
+            if (!toEmails.includes(mail.email)) {
+              toEmails.push(mail.email);
+            }
+          });
+        }
+      });
+      const customerName =
+        this.customer.firstName + " " + this.customer.lastName;
+      const currentDate = new Date().toISOString().substr(0, 10);
+      const payload = {
+        location: window.location.origin,
+        to: toEmails,
+        adminEmail: this.companyMails ? this.companyMails.email : "",
+        storeId: this.storeId,
+        storeName: this.storeName,
+        customerName: customerName,
+        date: filters.filteredDate(currentDate),
+        garments: garments
+      };
+      await this.$http.post(
+        `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+        payload
+      );
       this.$refs.orderConfirmation.open();
       this.cancel();
     },
@@ -188,6 +245,25 @@ export default {
       setTimeout(() => {
         this.booleanForHeaderWatch = true;
       }, 1000);
+    },
+    async getEmails() {
+      try {
+        const resp = await this.$http.get(`/stores/email/${this.storeId}`);
+        const respo = await this.$http.get(
+          `/manufacturers/email/${this.storeId}`
+        );
+        this.companyMails = resp.data[0];
+        this.manufMails = respo.data.emails;
+        if (!this.storeName) {
+          this.storeName = respo.data.storeData[0].name;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     }
   },
   watch: {
@@ -213,6 +289,8 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(["storeId"]),
+
     selectedCount() {
       const vm = this;
       let filteredArray = [];
@@ -224,7 +302,8 @@ export default {
       }
       return filteredArray.length;
     }
-  }
+  },
+  filters
 };
 </script>
 
