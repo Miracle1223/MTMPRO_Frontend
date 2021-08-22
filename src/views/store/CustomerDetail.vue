@@ -109,7 +109,7 @@
         :vertical="$vuetify.breakpoint.mdAndUp"
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
-        <v-tab href="#orders" data-tour-step="3">
+        <v-tab href="#orders">
           <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-folder-open</v-icon
           >
@@ -120,19 +120,19 @@
             }}</span>
           </div>
         </v-tab>
-        <v-tab href="#wardrobe" data-tour-step="6">
-          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
-            >mdi-select-inverse</v-icon
-          >
-          Wardrobe
-        </v-tab>
-        <v-tab href="#measurements" data-tour-step="6">
+        <v-tab href="#measurements">
           <v-icon left v-if="$vuetify.breakpoint.smAndUp" class="pr-1" size="23"
             >mdi-human-male-height</v-icon
           >
           Measurements
         </v-tab>
-        <v-tab href="#details" data-tour-step="1">
+        <v-tab href="#wardrobe">
+          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+            >mdi-select-inverse</v-icon
+          >
+          Wardrobe
+        </v-tab>
+        <v-tab href="#details">
           <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-phone</v-icon
           >
@@ -157,7 +157,6 @@
                       :block="$vuetify.breakpoint.xs"
                       @click="$refs.customerModal.open(customer)"
                       color="primary"
-                      data-tour-step="2"
                     >
                       <v-icon left size="16">mdi-pencil</v-icon>Edit Contact
                       Details
@@ -656,10 +655,10 @@ export default {
 }
 
 .order-count {
-  background: #f2f2f2;
-  font-size: 0.85rem;
-  width: 28px;
-  height: 28px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 0.825rem;
+  width: 26px;
+  height: 26px;
   border-radius: 20px;
   margin-left: 9px;
   vertical-align: middle;
