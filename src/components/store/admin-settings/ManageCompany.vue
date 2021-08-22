@@ -50,7 +50,7 @@ export default {
           const resp = await this.$http.post("/stores/email", payload);
           if (resp.data && resp.data.store) {
             const obj = {
-              message: `${resp.data.store.name} email added`,
+              message: `Response email for ${resp.data.store.name} updated`,
               color: "success"
             };
             this.$root.openSnackbar(obj);

@@ -307,7 +307,7 @@
         </v-card-text>
 
         <!-- <v-divider class="mt-0"></v-divider> -->
-        <v-chip small outlined color="blue" class="ml-6">Submitted</v-chip>
+        <v-chip small outlined color="blue" class="ml-6">In Production</v-chip>
         <v-card-text class="px-0">
           <v-hover v-slot:default="{ hover }">
             <v-btn

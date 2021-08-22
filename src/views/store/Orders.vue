@@ -26,7 +26,7 @@
           sort-by="created"
           :sort-desc="true"
           class="elevation-0 action-icon"
-          no-data-text="No Data"
+          no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-avatar size="30px">

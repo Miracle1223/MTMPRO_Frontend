@@ -1,9 +1,10 @@
-
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap');
 //LAYOUT
 
 html {
 	// overflow: auto !important;
 	overflow-x: hidden !important;
+	background: var(--v-background-base) !important;
 	// overflow-y: scroll !important;
 }
 .scrollable {

@@ -37,11 +37,14 @@
               label="Email Address"
               outlined
               prepend-inner-icon="mdi-email"
+              v-on:keydown.enter.prevent
+              :rules="[rules.email]"
             ></v-text-field>
             <transition-group name="slide-x-transition" tag="div">
               <v-text-field
                 v-for="(email, index) in emailArray"
-                :key="index"
+                v-on:keydown.enter.prevent
+                :key="email"
                 v-model="email.email"
                 class="recipient-email"
                 label="Email Address"
@@ -49,6 +52,7 @@
                 prepend-inner-icon="mdi-email"
                 append-outer-icon="mdi-delete"
                 @click:append-outer="deleteEmailField(email, index)"
+                :v-click-outside="[rules.email]"
               ></v-text-field>
             </transition-group>
           </form>
@@ -83,6 +87,7 @@
 
 <script>
 import { mapGetters } from "vuex";
+import { formInputRules } from "@/utils/utils";
 export default {
   props: {
     activator: String,
@@ -93,6 +98,7 @@ export default {
   },
   data() {
     return {
+      rules: formInputRules,
       isOpen: false,
       manufacturer: {},
       displayName: "",
