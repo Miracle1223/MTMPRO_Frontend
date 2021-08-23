@@ -55,41 +55,43 @@
           </v-slide-y-reverse-transition>
         </v-img>
         <v-divider class="grey lighten-3"></v-divider>
-        <div style="position:absolute; right:16px; margin-top: 12px;">
+        <div style="position:absolute; right:16px; margin-top: 14px;">
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
-            :close-on-click="false"
-            nudge-width="250"
-            left
             offset-y
+            left
+            min-width="300"
             transition="slide-y-transition"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                v-bind="attrs"
                 v-on="on"
+                v-bind="attrs"
                 icon
                 @click="getGarmentIds"
-                class="mr-2"
+                class="mr-1"
                 plain
               >
                 <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
             <v-card>
-              <v-card-text class="pt-7 pb-0">
+              <!-- <v-card-title class="pb-0">Order Info</v-card-title> -->
+              <v-card-text class="pb-0 pt-3">
                 <form autocomplete="off">
                   <v-text-field
                     v-model="garmentNumber"
-                    dense
                     autocomplete="new-password"
                     label="Order #"
+                    clearable
+                    hide-details
                   ></v-text-field>
                   <v-text-field
+                    clearable
+                    hide-details
                     v-model="previousOrder"
                     class="mt-2"
-                    dense
                     autocomplete="new-password"
                     label="Previous Order #"
                   ></v-text-field>
@@ -110,25 +112,22 @@
                   label="Need By"
                 ></v-text-field> -->
                   <v-menu
-                    clearable
                     ref="expectedBymenu"
                     v-model="expectedBymenu"
                     :close-on-content-click="false"
                     :return-value.sync="expectedBy"
                     transition="scale-transition"
                     offset-y
-                    min-width="290px"
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
-                        data-private
                         v-model="expectedBy"
                         label="Need By"
-                        prepend-icon="mdi-calendar-clock"
+                        prepend-inner-icon="mdi-calendar"
                         readonly
                         v-on="on"
                         clearable
-                        class="pt-0"
+                        class="mt-2"
                       ></v-text-field>
                     </template>
                     <v-date-picker
@@ -137,6 +136,7 @@
                       color="accent"
                       no-title
                       scrollable
+                      class="mb-0"
                     >
                       <v-spacer></v-spacer>
                       <v-btn
@@ -161,18 +161,12 @@
                   ></v-checkbox>
                 </form>
               </v-card-text>
-              <v-card-actions class="pt-0 px-6 pb-4">
-                <v-spacer></v-spacer>
-                <v-btn @click="closeGarmentInfo" text class="px-4">
-                  Cancel
+              <v-card-actions class="pt-2 px-6 pb-4">
+                <v-btn @click="updateGarmentInfo" color="primary">
+                  Save
                 </v-btn>
-                <v-btn
-                  @click="updateGarmentInfo"
-                  depressed
-                  color="primary"
-                  class="px-4"
-                >
-                  Update
+                <v-btn @click="closeGarmentInfo" text>
+                  Cancel
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -202,27 +196,27 @@
             <v-list v-if="!loadingEDModal">
               <v-list-item
                 class="pl-4 pr-10"
+                @click="duplicateGarment(garment)"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="21">mdi-content-copy</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Duplicate</v-list-item-title>
+              </v-list-item>
+              <v-list-item
+                class="pl-4 pr-10"
                 @click.prevent="viewForm(garment)"
               >
                 <v-list-item-icon class="mr-3">
                   <v-icon size="22">mdi-clipboard-check-outline</v-icon>
                 </v-list-item-icon>
-                <v-list-item-title>Review Garment Order</v-list-item-title>
+                <v-list-item-title>Review</v-list-item-title>
               </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="22">mdi-download</v-icon>
+                  <v-icon size="23">mdi-cloud-download-outline</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
-              </v-list-item>
-              <v-list-item
-                class="pl-4 pr-10"
-                @click="duplicateGarment(garment)"
-              >
-                <v-list-item-icon class="mr-3">
-                  <v-icon size="21">mdi-content-duplicate</v-icon>
-                </v-list-item-icon>
-                <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
               <v-list-item
                 @click="$refs.lockPromptModal.open()"
@@ -233,7 +227,7 @@
                   <v-icon
                     size="22"
                     :disabled="garment.garmentStatus === 'locked'"
-                    >mdi-lock</v-icon
+                    >mdi-lock-outline</v-icon
                   >
                 </v-list-item-icon>
                 <v-list-item-title>Lock</v-list-item-title>
@@ -249,14 +243,15 @@
               >
                 <v-list-item-icon class="mr-3">
                   <v-icon
+                    color="error"
                     size="22"
                     :disabled="
                       garment.garmentStatus === 'locked' && $auth.isStoreUser
                     "
-                    >mdi-delete</v-icon
+                    >mdi-trash-can-outline</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-title>
+                <v-list-item-title class="error--text">
                   <span
                     v-if="
                       garment.garmentStatus === 'locked' && !$auth.isStoreUser
@@ -307,7 +302,9 @@
         </v-card-text>
 
         <!-- <v-divider class="mt-0"></v-divider> -->
-        <v-chip small outlined color="blue" class="ml-6">In Production</v-chip>
+        <v-chip label small outlined color="blue" class="ml-6"
+          >In Production</v-chip
+        >
         <v-card-text class="px-0">
           <v-hover v-slot:default="{ hover }">
             <v-btn
@@ -369,7 +366,7 @@
               <!-- measurements modified -->
               <!-- <v-chip
               key="3"
-              v-else-if="garment.statusMeasurement === 'MODIFIED'"
+              v-elsFe-if="garment.statusMeasurement === 'MODIFIED'"
               small
               pill
               id="status-modified"
@@ -1831,5 +1828,8 @@ export default {
 }
 .edit-btn::v-deep > .v-btn__content {
   justify-content: flex-start;
+}
+.v-picker::v-deep .v-date-picker-table {
+  height: auto;
 }
 </style>
