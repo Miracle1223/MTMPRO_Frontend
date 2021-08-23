@@ -64,6 +64,20 @@ export default {
           this.$root.openSnackbar(obj);
         }
       }
+    },
+    async getEmails() {
+      try {
+        const resp = await this.$http.get(`/stores/email/${this.storeId}`);
+        if (resp.data[0].email) {
+          this.companyMail = resp.data[0].email;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     }
   }
 };

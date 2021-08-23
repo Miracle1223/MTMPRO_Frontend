@@ -47,6 +47,9 @@
                   :ripple="false"
                   :on-icon="'mdi-checkbox-multiple-marked'"
                   :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                  :disabled="
+                    !companyMails || !availableManufMails.includes(group)
+                  "
                 ></v-checkbox>
               </div>
             </td>
@@ -74,6 +77,10 @@
               hide-details
               :ripple="false"
               @click="selectItem(item, 'Checkbox')"
+              :disabled="
+                !companyMails ||
+                  !availableManufMails.includes(item.manufacturer.name)
+              "
             ></v-simple-checkbox>
           </template>
         </v-data-table>
@@ -144,16 +151,17 @@ export default {
       booleanForHeaderWatch: true,
       companyMails: null,
       manufMails: null,
-      storeName: localStorage.getItem("storeName") || ""
+      storeName: localStorage.getItem("storeName") || "",
+      availableManufMails: []
     };
   },
   methods: {
-    open() {
+    async open() {
+      await this.getEmails();
       this.isOpen = true;
       this.headerCheckbox = [];
       this.booleanForHeaderWatch = true;
       this.toggleBtn = false;
-      this.getEmails();
     },
     cancel() {
       this.isOpen = false;
@@ -166,15 +174,20 @@ export default {
       return img;
     },
     selectItem(param, call) {
-      if (call === "Table") {
-        this.submitOrderData.forEach(el => {
-          if (el.id === param.id) {
-            el.action = !param.action;
-            this.checkHeaderBox(el);
-          }
-        });
-      } else {
-        this.checkHeaderBox(param);
+      if (
+        this.companyMails &&
+        this.availableManufMails.includes(param.manufacturer.name)
+      ) {
+        if (call === "Table") {
+          this.submitOrderData.forEach(el => {
+            if (el.id === param.id) {
+              el.action = !param.action;
+              this.checkHeaderBox(el);
+            }
+          });
+        } else {
+          this.checkHeaderBox(param);
+        }
       }
     },
     async continueSending() {
@@ -252,11 +265,16 @@ export default {
         const respo = await this.$http.get(
           `/manufacturers/email/${this.storeId}`
         );
-        this.companyMails = resp.data[0];
+        this.companyMails = resp.data.length ? resp.data[0] : null;
         this.manufMails = respo.data.emails;
         if (!this.storeName) {
           this.storeName = respo.data.storeData[0].name;
         }
+        this.manufMails.forEach(el => {
+          if (!this.availableManufMails.includes(el.manu.name)) {
+            this.availableManufMails.push(el.manu.name);
+          }
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

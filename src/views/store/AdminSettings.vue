@@ -60,7 +60,7 @@
             transition="fade-up"
             reverse-transition="fade-up"
           >
-            <ManageCompany></ManageCompany>
+            <ManageCompany ref="companyMail"></ManageCompany>
           </v-tab-item>
         </v-tabs-items>
       </v-tabs>
@@ -98,6 +98,8 @@ export default {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {
           this.$refs.manufacturer.getManufacturers();
+        } else if (tab === "company" && this.$refs.companyMail) {
+          this.$refs.companyMail.getEmails();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
