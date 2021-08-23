@@ -228,9 +228,14 @@ export default {
         date: filters.filteredDate(currentDate),
         garments: garments
       };
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + this.$auth.accessToken
+      };
       await this.$http.post(
         `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-        payload
+        payload,
+        { headers }
       );
       this.$refs.orderConfirmation.open();
       this.cancel();
