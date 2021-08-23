@@ -235,7 +235,7 @@ export default {
       await this.$http.post(
         `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
         payload,
-        { headers }
+        { headers: headers }
       );
       this.$refs.orderConfirmation.open();
       this.cancel();
