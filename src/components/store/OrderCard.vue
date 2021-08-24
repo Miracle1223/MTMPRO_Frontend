@@ -116,7 +116,7 @@
                       ></v-text-field>
                     </template>
                     <v-date-picker
-                      min="2021-08-23"
+                      :min="new Date().toISOString().slice(0, 10)"
                       ref="picker"
                       v-model="defaultFormatDate"
                       color="accent"
@@ -145,6 +145,7 @@
                     color="error"
                     label="Rush"
                     tabindex="4"
+                    @change="updateGarmentInfo"
                   ></v-checkbox>
                 </form>
               </v-card-text>
@@ -684,6 +685,8 @@ export default {
     expectedBy(val) {
       if (!val) {
         this.defaultFormatDate = "";
+      } else if (val && this.$refs.expectedBymenu) {
+        this.$refs.expectedBymenu.save(val);
       }
     }
   },
