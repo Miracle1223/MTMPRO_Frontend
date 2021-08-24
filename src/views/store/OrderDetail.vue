@@ -100,7 +100,7 @@
             <!--Delete Button-->
             <v-btn
               v-if="!garmentCards.length"
-              :class="$vuetify.breakpoint.xs ? 'd-block w-100' : ''"
+              :block="$vuetify.breakpoint.xs"
               depressed
               class="responsive-button d-flex error--text"
               @click="removeItem()"
@@ -115,6 +115,7 @@
               depressed
               class="responsive-button primary--text"
               @click="openSOModal"
+              :block="$vuetify.breakpoint.xs"
             >
               <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
               Select for Production

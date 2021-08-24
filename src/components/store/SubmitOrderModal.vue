@@ -5,7 +5,7 @@
     :activator="activator"
     max-width="600"
     scrollable
-    :fullscreen="$vuetify.breakpoint.xs"
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
       <v-card-title class="title pb-2"
@@ -13,6 +13,7 @@
       >
       <v-card-text class="scrollable pt-0 custom-scroll">
         <v-data-table
+          :mobile-breakpoint="200"
           class="action-icon"
           :headers="headers"
           :items="submitOrderData"
@@ -99,7 +100,6 @@
         <v-btn text @click="cancel" class="mr-1">Cancel</v-btn>
         <v-btn
           color="success"
-          depressed
           class="px-3"
           @click="continueSending()"
           :loading="isLoading"
@@ -142,8 +142,18 @@ export default {
         { text: "", value: "fabricImage", sortable: false },
         { text: "Garment", value: "garmentTypeName", sortable: false },
         { text: "", value: "garmentNumber", sortable: false },
-        { text: "Fabric", value: "fabric_source", sortable: false },
-        { text: "", value: "fabric_number", sortable: false },
+        {
+          text: "Fabric",
+          value: "fabric_source",
+          sortable: false,
+          align: " d-none d-sm-table-cell"
+        },
+        {
+          text: "",
+          value: "fabric_number",
+          sortable: false,
+          align: " d-none d-sm-table-cell"
+        },
         { text: "", value: "action", sortable: false }
       ],
       headerCheckbox: [],

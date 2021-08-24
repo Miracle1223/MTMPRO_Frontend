@@ -59,10 +59,13 @@
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
-            offset-y
+            :close-on-click="false"
+            offset-x
             left
-            min-width="300"
-            transition="slide-y-transition"
+            min-width="280"
+            transition="slide-y-reverse-transition"
+            nudge-top="110"
+            flat
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn
@@ -76,54 +79,62 @@
                 <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
-            <v-card @keydown.enter="updateGarmentInfo">
-              <v-card-text class="pb-0 pt-3">
-                <form autocomplete="off">
-                  <v-text-field
-                    v-model="garmentNumber"
-                    :autofocus="!garmentNumber"
-                    label="Order #"
-                    clearable
-                    hide-details
-                    tabindex="1"
-                  ></v-text-field>
-                  <v-text-field
-                    clearable
-                    hide-details
-                    v-model="previousOrder"
-                    class="mt-2"
-                    label="Previous Order #"
-                    tabindex="2"
-                  ></v-text-field>
-                  <v-menu
-                    ref="expectedBymenu"
-                    v-model="expectedBymenu"
-                    :close-on-content-click="false"
-                    :return-value.sync="expectedBy"
-                    transition="scale-transition"
-                    offset-y
-                  >
-                    <template v-slot:activator="{ on }">
-                      <v-text-field
-                        v-model="expectedBy"
-                        label="Need By"
-                        prepend-inner-icon="mdi-calendar-star"
-                        readonly
-                        v-on="on"
-                        clearable
-                        class="mt-2"
-                        tabindex="3"
-                      ></v-text-field>
-                    </template>
-                    <v-date-picker
-                      :min="new Date().toISOString().slice(0, 10)"
-                      ref="picker"
-                      v-model="defaultFormatDate"
-                      color="accent"
-                      no-title
-                      class="mb-0"
+            <v-card>
+              <v-card-title class="pb-0">Garment Info</v-card-title>
+              <div
+                @keyup.enter="updateGarmentInfo()"
+                tabindex="0"
+                id="updateGarmentInfo"
+                ref="updateGarmentDiv"
+              >
+                <v-card-text class="pb-0 pt-1">
+                  <form autocomplete="off">
+                    <v-text-field
+                      v-model="garmentNumber"
+                      label="Order #"
+                      clearable
+                      hide-details
+                      tabindex="1"
+                    ></v-text-field>
+                    <v-text-field
+                      clearable
+                      hide-details
+                      v-model="previousOrder"
+                      class="mt-2"
+                      label="Previous Order #"
+                      tabindex="2"
+                    ></v-text-field>
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
                     >
-                      <v-card-actions>
+                      <template v-slot:activator="{ on }">
+                        <v-text-field
+                          v-model="expectedBy"
+                          label="Need By"
+                          prepend-inner-icon="mdi-calendar-star"
+                          readonly
+                          v-on="on"
+                          clearable
+                          class="mt-2"
+                          tabindex="3"
+                          hide-details
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.updateGarmentDiv.focus()"
+                      >
+                        <!-- <v-card-actions>
                         <v-btn
                           depressed
                           color="primary"
@@ -136,34 +147,40 @@
                           @click="expectedBymenu = false"
                           >Cancel</v-btn
                         >
-                      </v-card-actions>
-                    </v-date-picker>
-                  </v-menu>
-                  <v-checkbox
-                    v-model="priority"
-                    class="mt-0"
-                    color="error"
-                    label="Rush"
-                    tabindex="4"
-                    @change="updateGarmentInfo"
-                  ></v-checkbox>
-                </form>
-              </v-card-text>
-              <v-card-actions class="pt-2 px-6 pb-4">
-                <v-btn @click="updateGarmentInfo" color="primary" class="pl-4">
-                  Save
-                  <v-chip
-                    v-if="$vuetify.breakpoint.mdAndUp"
-                    class="keyboard-hint ml-4 white text white--text"
-                    small
-                    label
-                    >Enter
-                  </v-chip>
-                </v-btn>
-                <v-btn @click="closeGarmentInfo" text>
-                  Cancel
-                </v-btn>
-              </v-card-actions>
+                      </v-card-actions> -->
+                      </v-date-picker>
+                    </v-menu>
+                    <v-checkbox
+                      v-model="priority"
+                      class="pt-3"
+                      color="error"
+                      label="Rush"
+                      tabindex="4"
+                      style="width: min-content"
+                    ></v-checkbox>
+                  </form>
+                </v-card-text>
+                <v-card-actions class="pt-2 px-6 pb-4">
+                  <v-btn
+                    @click="updateGarmentInfo"
+                    @submit="updateGarmentInfo"
+                    color="primary"
+                    :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
+                  >
+                    Save
+                    <v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint ml-4 white text white--text"
+                      small
+                      label
+                      >Enter
+                    </v-chip>
+                  </v-btn>
+                  <v-btn @click="closeGarmentInfo" text>
+                    Cancel
+                  </v-btn>
+                </v-card-actions>
+              </div>
             </v-card>
           </v-menu>
           <!-- <v-tooltip bottom>
@@ -181,13 +198,12 @@
             Bookmark
           </v-tooltip>
           -->
-          <v-menu left offset-y transition="slide-y-transition">
+          <v-menu left offset-x transition="slide-y-reverse-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
                 <v-icon size="23">mdi-menu</v-icon></v-btn
               >
             </template>
-
             <v-list v-if="!loadingEDModal">
               <v-list-item
                 class="pl-4 pr-10"
@@ -1754,6 +1770,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+#updateGarmentInfo:focus {
+  outline: none;
+}
 .keyboard-hint::v-deep {
   cursor: pointer;
   background-color: rgba(255, 255, 255, 0.1) !important;
