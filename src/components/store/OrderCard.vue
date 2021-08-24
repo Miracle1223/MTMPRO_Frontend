@@ -76,41 +76,25 @@
                 <v-icon size="23">mdi-square-edit-outline</v-icon>
               </v-btn>
             </template>
-            <v-card>
-              <!-- <v-card-title class="pb-0">Order Info</v-card-title> -->
+            <v-card @keydown.enter="updateGarmentInfo">
               <v-card-text class="pb-0 pt-3">
                 <form autocomplete="off">
                   <v-text-field
                     v-model="garmentNumber"
-                    autocomplete="new-password"
+                    :autofocus="!garmentNumber"
                     label="Order #"
                     clearable
                     hide-details
+                    tabindex="1"
                   ></v-text-field>
                   <v-text-field
                     clearable
                     hide-details
                     v-model="previousOrder"
                     class="mt-2"
-                    autocomplete="new-password"
                     label="Previous Order #"
+                    tabindex="2"
                   ></v-text-field>
-                  <!-- <v-checkbox
-                  class="mt-0"
-                  color="primary"
-                  label="Use previous measurements"
-                ></v-checkbox>
-                <v-checkbox
-                  class="mt-n2 pt-0"
-                  color="primary"
-                  label="Use previous design details"
-                ></v-checkbox> -->
-                  <!-- <v-text-field
-                  v-model="expectedBy"
-                  dense
-                  autocomplete="new-password"
-                  label="Need By"
-                ></v-text-field> -->
                   <v-menu
                     ref="expectedBymenu"
                     v-model="expectedBymenu"
@@ -123,34 +107,36 @@
                       <v-text-field
                         v-model="expectedBy"
                         label="Need By"
-                        prepend-inner-icon="mdi-calendar"
+                        prepend-inner-icon="mdi-calendar-star"
                         readonly
                         v-on="on"
                         clearable
                         class="mt-2"
+                        tabindex="3"
                       ></v-text-field>
                     </template>
                     <v-date-picker
+                      min="2021-08-23"
                       ref="picker"
                       v-model="defaultFormatDate"
                       color="accent"
                       no-title
-                      scrollable
                       class="mb-0"
                     >
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        text
-                        color="primary"
-                        @click="expectedBymenu = false"
-                        >Cancel</v-btn
-                      >
-                      <v-btn
-                        depressed
-                        color="primary"
-                        @click="$refs.expectedBymenu.save(expectedBy)"
-                        >OK</v-btn
-                      >
+                      <v-card-actions>
+                        <v-btn
+                          depressed
+                          color="primary"
+                          @click="$refs.expectedBymenu.save(expectedBy)"
+                          >OK</v-btn
+                        >
+                        <v-btn
+                          text
+                          color="primary"
+                          @click="expectedBymenu = false"
+                          >Cancel</v-btn
+                        >
+                      </v-card-actions>
                     </v-date-picker>
                   </v-menu>
                   <v-checkbox
@@ -158,12 +144,20 @@
                     class="mt-0"
                     color="error"
                     label="Rush"
+                    tabindex="4"
                   ></v-checkbox>
                 </form>
               </v-card-text>
               <v-card-actions class="pt-2 px-6 pb-4">
-                <v-btn @click="updateGarmentInfo" color="primary">
+                <v-btn @click="updateGarmentInfo" color="primary" class="pl-4">
                   Save
+                  <v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint ml-4 white text white--text"
+                    small
+                    label
+                    >Enter
+                  </v-chip>
                 </v-btn>
                 <v-btn @click="closeGarmentInfo" text>
                   Cancel
@@ -267,21 +261,19 @@
 
         <!--Garment Type-->
         <v-card-title class="headline pb-0">
-          <div>
-            <span v-if="garment.form && garment.form.garmentType">
-              {{ garment.form.garmentType.name }}
-            </span>
-            <span v-else-if="garment.form && garment.form.compositeGarmentType">
-              {{ garment.form.compositeGarmentType.name }}
-            </span>
-            <span v-else>
-              {{ garment.garmentTypeName }}
-            </span>
-          </div>
+          <span v-if="garment.form && garment.form.garmentType">
+            {{ garment.form.garmentType.name }}
+          </span>
+          <span v-else-if="garment.form && garment.form.compositeGarmentType">
+            {{ garment.form.compositeGarmentType.name }}
+          </span>
+          <span v-else>
+            {{ garment.garmentTypeName }}
+          </span>
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-text class="pb-1 text-subtitle-1">
+        <v-card-text class="pb-4">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -745,7 +737,7 @@ export default {
         vm.garment.expected_by = vm.expectedBy;
         vm.garment.last_order = vm.previousOrder;
         const obj = {
-          message: "Garment updated",
+          message: "Order info updated",
           color: "success"
         };
         vm.$root.openSnackbar(obj);
@@ -1759,6 +1751,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.keyboard-hint::v-deep {
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
 // .form-button {
 //   border: 1px #f0f0f0 solid;
 // }
