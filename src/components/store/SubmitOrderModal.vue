@@ -206,13 +206,13 @@ export default {
       let toEmails = [];
       filteredArray.forEach(el => {
         let obj = {};
-        obj["garmentId"] = el.id;
-        obj["garmentName"] = el.garmentTypeName;
-        obj["priority"] = el.priority;
-        obj["needBy"] = filters.twoformatyear(el.needBy);
-        obj["garmentNumber"] = el.garmentNumber;
-        obj["fabricSource"] = el.fabric_source;
-        obj["fabricNumber"] = el.fabric_number;
+        obj["garmentId"] = el.id ? el.id : "--";
+        obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
+        obj["priority"] = el.priority ? el.priority : "--";
+        obj["needBy"] = el.needBy ? filters.twoformatyear(el.needBy) : "--";
+        obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
+        obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
+        obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
         garments.push(obj);
         const getEmail = this.manufMails.filter(
           ele => ele.manu.id === el.manufacturer.id
@@ -231,7 +231,7 @@ export default {
       const payload = {
         location: window.location.origin,
         to: toEmails,
-        adminEmail: this.companyMails ? this.companyMails.email : "",
+        adminEmail: this.companyMails ? this.companyMails.email : "--",
         storeId: this.storeId,
         storeName: this.storeName,
         customerName: customerName,
