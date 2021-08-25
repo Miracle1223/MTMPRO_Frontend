@@ -36,6 +36,9 @@ export default {
       companyMail: ""
     };
   },
+  mounted() {
+    this.getEmails();
+  },
   computed: {
     ...mapGetters(["storeId"])
   },
@@ -54,8 +57,22 @@ export default {
               color: "success"
             };
             this.$root.openSnackbar(obj);
-            this.companyMail = "";
           }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } else {
+        try {
+          const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
+          const obj = {
+            message: `${resp.data}`,
+            color: "success"
+          };
+          this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -68,7 +85,7 @@ export default {
     async getEmails() {
       try {
         const resp = await this.$http.get(`/stores/email/${this.storeId}`);
-        if (resp.data[0].email) {
+        if (resp.data[0] && resp.data[0].email) {
           this.companyMail = resp.data[0].email;
         }
       } catch (error) {
