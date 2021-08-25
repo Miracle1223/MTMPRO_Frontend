@@ -198,6 +198,16 @@
             Bookmark
           </v-tooltip>
           -->
+          <v-btn
+            v-on="on"
+            v-bind="attrs"
+            icon
+            class="mr-1"
+            plain
+            @click.prevent="viewForm(garment)"
+          >
+            <v-icon size="23">mdi-file-document-outline</v-icon>
+          </v-btn>
           <v-menu left offset-x transition="slide-y-reverse-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
