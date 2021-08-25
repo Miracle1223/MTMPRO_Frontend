@@ -8,14 +8,17 @@
         This email address will receive responses and confirmations from your
         manufacturers, for orders submitted through MTMPRO.
       </div>
-
-      <v-text-field
-        v-model="companyMail"
-        style="max-width: 300px !important;"
-        outlined
-        name="name"
-        label="Email Address for Responses"
-      ></v-text-field>
+      <form autocomplete="off">
+        <v-text-field
+          v-model="companyMail"
+          style="max-width: 300px !important;"
+          outlined
+          name="name"
+          label="Email Address for Responses"
+          :rules="[rules.email]"
+          clearable
+        ></v-text-field>
+      </form>
       <v-btn color="primary" @click="saveCompanyMail">
         Save
       </v-btn>
@@ -30,10 +33,12 @@
 
 <script>
 import { mapGetters } from "vuex";
+import { formInputRules } from "@/utils/utils";
 export default {
   data() {
     return {
-      companyMail: ""
+      companyMail: "",
+      rules: formInputRules
     };
   },
   computed: {
