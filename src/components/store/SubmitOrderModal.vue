@@ -247,6 +247,7 @@ export default {
         payload,
         { headers: headers }
       );
+      this.updateGarmentStatus(garments);
       this.$refs.orderConfirmation.open();
       this.cancel();
     },
@@ -290,6 +291,28 @@ export default {
             this.availableManufMails.push(el.manu.name);
           }
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async updateGarmentStatus(param) {
+      let idArray = [];
+      param.forEach(el => {
+        idArray.push(el.garmentId);
+      });
+      try {
+        const payload = {
+          productionStatus: "Submitted",
+          submittedUser: this.$auth.user.sub,
+          submittedDate: new Date(),
+          ids: idArray
+        };
+        await this.$http.post("/garment/prodStatus", payload);
+        this.$emit("updateCard");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

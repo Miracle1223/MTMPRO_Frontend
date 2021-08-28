@@ -186,6 +186,7 @@
     <SubmitOrderModal
       :submitOrderData="submitOrderData"
       :customer="customer"
+      @updateCard="updateCard"
       ref="submitOrderModal"
     />
     <AddGarmentModal
