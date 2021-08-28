@@ -314,16 +314,7 @@
         </v-card-text>
 
         <!-- <v-divider class="mt-0"></v-divider> -->
-        <v-chip
-          label
-          small
-          outlined
-          color="blue"
-          class="ml-6"
-          v-if="garment.productionStatus === 'Production'"
-          >In Production</v-chip
-        >
-        <v-chip label small outlined color="blue" class="ml-6" v-else>{{
+        <v-chip label small outlined color="blue" class="ml-6">{{
           garment.productionStatus
         }}</v-chip>
         <v-card-text class="px-0">
