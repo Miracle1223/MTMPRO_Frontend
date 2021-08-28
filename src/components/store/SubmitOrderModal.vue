@@ -201,6 +201,7 @@ export default {
       }
     },
     async continueSending() {
+      this.$refs.orderConfirmation.open();
       const filteredArray = this.submitOrderData.filter(el => el.action);
       let garments = [];
       let toEmails = [];
@@ -242,13 +243,20 @@ export default {
         "Content-Type": "application/json",
         Authorization: "Bearer " + this.$auth.accessToken
       };
-      await this.$http.post(
-        `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-        payload,
-        { headers: headers }
-      );
+      try {
+        this.$http.post(
+          `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+          payload,
+          { headers: headers }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
       this.updateGarmentStatus(garments);
-      this.$refs.orderConfirmation.open();
       this.cancel();
     },
     checkHeaderBox(param) {
