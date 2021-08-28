@@ -201,6 +201,7 @@ export default {
       }
     },
     async continueSending() {
+      this.$refs.orderConfirmation.open();
       const filteredArray = this.submitOrderData.filter(el => el.action);
       let garments = [];
       let toEmails = [];
@@ -242,12 +243,20 @@ export default {
         "Content-Type": "application/json",
         Authorization: "Bearer " + this.$auth.accessToken
       };
-      await this.$http.post(
-        `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-        payload,
-        { headers: headers }
-      );
-      this.$refs.orderConfirmation.open();
+      try {
+        this.$http.post(
+          `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+          payload,
+          { headers: headers }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+      this.updateGarmentStatus(garments);
       this.cancel();
     },
     checkHeaderBox(param) {
@@ -290,6 +299,28 @@ export default {
             this.availableManufMails.push(el.manu.name);
           }
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async updateGarmentStatus(param) {
+      let idArray = [];
+      param.forEach(el => {
+        idArray.push(el.garmentId);
+      });
+      try {
+        const payload = {
+          productionStatus: "Submitted",
+          submittedUser: this.$auth.user.sub,
+          submittedDate: new Date(),
+          ids: idArray
+        };
+        await this.$http.post("/garment/prodStatus", payload);
+        this.$emit("updateCard");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
