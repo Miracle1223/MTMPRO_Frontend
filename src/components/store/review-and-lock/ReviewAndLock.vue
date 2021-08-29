@@ -2,16 +2,16 @@
   <v-dialog
     v-model="dialog"
     :activator="activator"
-    fullscreen
-    hide-overlay
+    max-width="1240"
     transition="dialog-bottom-transition"
     persistent
+    scrollable
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card color="background" class="rounded-0">
+    <v-card class="background">
       <!-- TOOLBAR -->
       <v-toolbar
-        class="elevation-2"
-        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :height="$vuetify.breakpoint.smAndUp ? 58 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title class="ml-3 d-none d-sm-flex">
@@ -72,7 +72,7 @@
           </v-list>
         </v-menu> -->
 
-        <div class="d-none d-sm-none d-md-flex">
+        <!-- <div class="d-none d-sm-none d-md-flex">
           <v-btn depressed @click="print" class="mr-3 primary--text">
             <v-icon class="mr-3">mdi-download</v-icon>Download PDF
           </v-btn>
@@ -84,369 +84,380 @@
           >
             <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
           </v-btn>
-        </div>
-        <v-btn color="primary" @click="close(), $emit('modalhide')">
+        </div> -->
+        <v-btn depressed color="primary" @click="close(), $emit('modalhide')">
           Close
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
+      <v-card-text class="scrollable custom-scroll pa-0">
+        <v-container outlined class="pt-9">
+          <!--TOP CARDS-->
+          <v-row>
+            <v-col class="col-md-6 col-sm-12 col-xs-12">
+              <!-- ORDER INFO CARD -->
+              <v-card outlined class="pb-3 mb-9 rounded-lg">
+                <v-card-title class="headline pt-5 pb-7">
+                  Order Info
+                </v-card-title>
+                <v-card-text>
+                  <v-row>
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <v-list class="py-0">
+                        <!-- Hardcode List Items -->
+                        <v-list-item>
+                          <v-list-item-content class="field-name">
+                            Account</v-list-item-content
+                          >
+                          <v-list-item-content class="field-value">
+                            {{ storeName }}
+                          </v-list-item-content>
+                          <!-- <v-list-item-action></v-list-item-action> -->
+                        </v-list-item>
 
-      <!--CONTAINER -->
-      <v-container>
-        <!-- ORDER INFO CARD -->
-        <v-card outlined class="pa-3">
-          <v-row no-gutters>
-            <!-- GARMENT TITLE -->
-            <v-col class="col-12 col-md-6 col-sm-6 py-0">
-              <v-card-title class="form-heading">
-                <span v-if="garment.form && garment.form.garmentType">
-                  {{ garment.form.garmentType.name }}
-                </span>
-                <span
-                  v-else-if="garment.form && garment.form.compositeGarmentType"
-                >
-                  {{ garment.form.compositeGarmentType.name }}
-                </span>
-                <span v-else>
-                  {{ garment.garmentTypeName }}
-                </span>
-              </v-card-title>
-              <v-card-subtitle
-                class="mt-n2 text-h5 grey--text"
-                v-if="garment.form && garment.form.manufacturer"
-                >{{
-                  garment.form.manufacturer.showName
-                    ? garment.form.manufacturer.showName
-                    : garment.form.manufacturer.name
-                }}
-              </v-card-subtitle>
-              <v-card-subtitle
-                class="mt-n2 text-h5 grey--text"
-                v-if="garment.lockedData && !garment.form"
-                >{{
-                  garment.lockedData.manufacturerDisplayName
-                    ? garment.lockedData.manufacturerDisplayName
-                    : garment.lockedData.manufacturerName
-                }}
-              </v-card-subtitle>
-            </v-col>
+                        <v-list-item>
+                          <v-list-item-content class="field-name">
+                            Sales Rep
+                          </v-list-item-content>
+                          <v-list-item-content class="field-value">
+                            {{ order.storeUserFirstName }}
+                            <!-- {{ order.storeUserLastName }} -->
+                          </v-list-item-content>
+                          <!-- <v-list-item-action></v-list-item-action> -->
+                        </v-list-item>
 
-            <!-- ORDER INFO -->
-            <v-col class="col-12 col-md-6 col-sm-6 py-0">
-              <v-card-text>
-                <!-- Hardcode List Items -->
-                <v-list class="py-0">
-                  <v-list-item class="d-block">
-                    <div class="d-flex">
-                      <v-list-item-content>
-                        <v-list-item-title class="field-name"
-                          >Store</v-list-item-title
-                        >
-                      </v-list-item-content>
-                      <v-list-item-content>
-                        <v-list-item-title class="field-value">
-                          {{ storeName }}
-                        </v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-action></v-list-item-action>
-                    </div>
-                  </v-list-item>
-                  <v-list-item class="d-block">
-                    <div class="d-flex">
-                      <v-list-item-content class="field-name">
-                        <v-list-item-title>Sales Rep</v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-content class="field-value">
-                        <v-list-item-title>
-                          {{ order.storeUserFirstName }}
-                          {{ order.storeUserLastName }}
-                        </v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-action></v-list-item-action>
-                    </div>
-                  </v-list-item>
-                  <v-list-item class="d-block">
-                    <div class="d-flex">
-                      <v-list-item-content class="field-name">
-                        <v-list-item-title>Customer</v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-content class="form-value">
-                        <v-list-item-title v-if="ongoingCustomer">
-                          {{ ongoingCustomer.firstName }}
-                          {{ ongoingCustomer.lastName }}
-                        </v-list-item-title>
-                      </v-list-item-content>
-                      <v-list-item-action></v-list-item-action>
-                    </div>
-                  </v-list-item>
-
-                  <!-- Dynamic List Items -->
-                  <custom-list-item
-                    style="margin-top: -8px"
-                    :items="designBookendGarmentInfoAndGeneralInfo"
-                    v-if="showCLI"
-                    @update="shakeCLI"
-                    :edit="edit"
-                  />
-                </v-list>
-              </v-card-text>
-            </v-col>
-          </v-row>
-        </v-card>
-
-        <!-- DESIGN DETAILS CARD -->
-        <v-card outlined class="mt-3 pa-4">
-          <v-row no-gutters>
-            <v-col class="col-12 col-md-6 col-sm-6">
-              <v-card-title class="form-heading">Design Details</v-card-title>
-
-              <!-- FABRIC INFO -->
-              <v-card-title class="form-subheading"> Fabric </v-card-title>
-              <v-card-text>
-                <custom-list-item
-                  :items="fabricAndButton.childField"
-                  v-if="showCLI"
-                  @update="shakeCLI"
-                  :edit="edit"
-                />
-              </v-card-text>
-            </v-col>
-
-            <!-- FABRIC PHOTO -->
-            <v-col class="col-sm-6 col-md-6">
-              <v-card-text>
-                <div
-                  class="d-none"
-                  v-if="
-                    fabricAndButton.img &&
-                      fabricAndButton.img.length &&
-                      fabricAndButton.img[0].selectedItem
-                  "
-                >
-                  {{ fitFabricImage(fabricAndButton.img[0].selectedItem) }}
-                  {{ fabricRotate }}
-                </div>
-                <div
-                  v-if="
-                    fabricAndButton.img &&
-                      fabricAndButton.img.length &&
-                      fabricAndButton.img[0].selectedItem
-                  "
-                  class="photo-container elevation-3"
-                >
-                  <img
-                    :class="{ rotate: fabricRotate }"
-                    :src="imgSrc(fabricAndButton.img[0].selectedItem)"
-                    class="photo"
-                  />
-                </div>
-                <div v-else class="mt-4">
-                  No fabric photo selected.
-                </div>
-              </v-card-text>
-            </v-col>
+                        <v-list-item>
+                          <v-list-item-content class="field-name">
+                            Customer
+                          </v-list-item-content>
+                          <v-list-item-content class="field-value">
+                            {{ ongoingCustomer.firstName }}
+                            {{ ongoingCustomer.lastName }}
+                          </v-list-item-content>
+                          <!-- <v-list-item-action></v-list-item-action> -->
+                        </v-list-item>
+                        <v-list-item>
+                          <v-list-item-content class="field-name">
+                            Garment
+                          </v-list-item-content>
+                          <v-list-item-content class="field-value">
+                            <span
+                              v-if="garment.form && garment.form.garmentType"
+                            >
+                              {{ garment.form.garmentType.name }}
+                            </span>
+                            <span
+                              v-else-if="
+                                garment.form &&
+                                  garment.form.compositeGarmentType
+                              "
+                            >
+                              {{ garment.form.compositeGarmentType.name }}
+                            </span>
+                            <span v-else>
+                              {{ garment.garmentTypeName }}
+                            </span>
+                          </v-list-item-content>
+                          <!-- <v-list-item-action></v-list-item-action> -->
+                        </v-list-item>
+                      </v-list>
+                    </v-col>
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <v-list class="py-0">
+                        <!-- Dynamic List Items -->
+                        <custom-list-item
+                          :items="designBookendGarmentInfoAndGeneralInfo"
+                          v-if="showCLI"
+                          @update="shakeCLI"
+                          :edit="edit"
+                        />
+                      </v-list>
+                    </v-col>
+                  </v-row>
+                </v-card-text> </v-card
+            ></v-col>
+            <v-col class="col-md-6 col-sm-12 col-xs-12"
+              ><!-- FABRIC CARD -->
+              <v-card outlined class="pb-3 mb-9 rounded-lg">
+                <v-card-title class="headline pt-5 pb-7">
+                  Fabric
+                </v-card-title>
+                <v-card-text>
+                  <v-row>
+                    <!-- FABRIC INFO -->
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <v-list class="py-0">
+                        <custom-list-item
+                          :items="fabricAndButton.childField"
+                          v-if="showCLI"
+                          @update="shakeCLI"
+                          :edit="edit"
+                        />
+                      </v-list>
+                    </v-col>
+                    <!-- FABRIC PHOTO -->
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <div
+                        v-if="
+                          fabricAndButton.img &&
+                            fabricAndButton.img.length &&
+                            fabricAndButton.img[0].selectedItem
+                        "
+                        class="photo-container fabric"
+                      >
+                        <img
+                          :class="{ rotate: fabricRotate }"
+                          :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                          class="photo"
+                        />
+                      </div>
+                      <div v-else>
+                        No fabric image available
+                      </div>
+                    </v-col>
+                  </v-row>
+                </v-card-text>
+              </v-card></v-col
+            >
           </v-row>
 
           <!-- GARMENT DETAILS FIELDS -->
-
-          <!-- Single Garment -->
-          <template v-if="showCLI && garment.form && garment.form.garmentType">
-            <user-generated-form-fields
-              :childField="userGeneratedFormFieldsDesign"
-              :garmentType="garment.form.garmentType.name"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
-
-          <!-- Composite Garment -->
-          <template v-if="showCLI && garment.form && !garment.form.garmentType">
-            <user-generated-form-fields
-              v-for="(n, i) in userGeneratedFormFieldsDesign"
-              :key="i"
-              :childField="n.form"
-              :garmentType="n.gType"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
-
-          <!-- Form Delete Garment -->
-          <!-- Single Garment -->
-          <template
-            v-if="showCLI && !garment.form && garment.garmentType === 'single'"
-          >
-            <user-generated-form-fields
-              :childField="userGeneratedFormFieldsDesign"
-              :garmentType="garment.garmentTypeName"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
-
-          <!-- Composite Garment -->
-          <template
-            v-if="
-              showCLI && !garment.form && garment.garmentType === 'composite'
-            "
-          >
-            <user-generated-form-fields
-              v-for="(n, i) in userGeneratedFormFieldsDesign"
-              :key="i"
-              :childField="n.form"
-              :garmentType="n.gType"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
-
-          <!-- DESIGN PHOTOS -->
-          <template
-            v-if="backBookendDesign.length && backBookendDesign[0].selectedItem"
-          >
-            <!-- PAGE BREAK -->
-            <div style="page-break-after: always"></div>
-
-            <v-card-title class="form-subheading"> Design Photos </v-card-title>
-            <v-card-text class="pt-2">
-              <v-row>
-                <v-col
-                  class="col-12 col-md-6 col-sm-6"
-                  v-for="(n, index) in backBookendDesign"
-                  :key="index"
-                >
-                  <div
-                    class="photo-container elevation-3"
-                    v-if="n.selectedItem"
-                    @click="expandDesignImg(index)"
-                    :class="{
-                      expand: activeDesignImageIndex.includes(index)
-                    }"
-                  >
-                    <img
-                      :class="{ rotate: n.isRotate }"
-                      :src="imgSrc(n.selectedItem)"
-                      class="photo"
-                    />
-                  </div>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </template>
-        </v-card>
-
-        <!-- PAGEBREAK -->
-        <div style="page-break-after: always"></div>
-
-        <!--MEASUREMENTS-->
-        <v-card outlined class="mt-3 mb-8 pa-3">
-          <v-card-title class="form-heading">Measurements</v-card-title>
-          <v-card-title class="form-subheading">Basic Info</v-card-title>
-          <v-row no-gutters>
-            <v-col cols="col-12 col-md-6 col-sm-6">
-              <v-card-text class="pt-0">
-                <custom-list-item
-                  :items="measurementsBookendBasicInfo"
-                  v-if="showCLI"
+          <v-card outlined class="rounded-lg pb-3 mb-7">
+            <v-card-title class="headline pt-5 pb-7"
+              >Design Options</v-card-title
+            >
+            <v-card-text class="px-7">
+              <!-- Single Garment -->
+              <template
+                v-if="showCLI && garment.form && garment.form.garmentType"
+              >
+                <user-generated-form-fields
+                  :childField="userGeneratedFormFieldsDesign"
+                  :garmentType="garment.form.garmentType.name"
                   @update="shakeCLI"
                   :edit="edit"
                 />
-              </v-card-text>
-            </v-col>
-          </v-row>
+              </template>
 
-          <!-- MEASUREMENT FIELDS -->
-          <!-- Single Garment -->
-          <template v-if="showCLI && garment.form && garment.form.garmentType">
-            <user-generated-form-fields
-              :childField="userGeneratedFormFieldsMeasurement"
-              :garmentType="garment.form.garmentType.name"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
+              <!-- Composite Garment -->
+              <template
+                v-if="showCLI && garment.form && !garment.form.garmentType"
+              >
+                <user-generated-form-fields
+                  v-for="(n, i) in userGeneratedFormFieldsDesign"
+                  :key="i"
+                  :childField="n.form"
+                  :garmentType="n.gType"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
 
-          <!-- Composite Garment -->
-          <template v-if="showCLI && garment.form && !garment.form.garmentType">
-            <user-generated-form-fields
-              v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-              :key="i"
-              :childField="n.form"
-              :garmentType="n.gType"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
+              <!-- Form Delete Garment -->
+              <!-- Single Garment -->
+              <template
+                v-if="
+                  showCLI && !garment.form && garment.garmentType === 'single'
+                "
+              >
+                <user-generated-form-fields
+                  :childField="userGeneratedFormFieldsDesign"
+                  :garmentType="garment.garmentTypeName"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
 
-          <!-- Form Delete Garment -->
-          <!-- Single Garment -->
-          <template
-            v-if="showCLI && !garment.form && garment.garmentType === 'single'"
-          >
-            <user-generated-form-fields
-              :childField="userGeneratedFormFieldsMeasurement"
-              :garmentType="garment.garmentTypeName"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
+              <!-- Composite Garment -->
+              <template
+                v-if="
+                  showCLI &&
+                    !garment.form &&
+                    garment.garmentType === 'composite'
+                "
+              >
+                <user-generated-form-fields
+                  v-for="(n, i) in userGeneratedFormFieldsDesign"
+                  :key="i"
+                  :childField="n.form"
+                  :garmentType="n.gType"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
 
-          <!-- Composite Garment -->
-          <template
-            v-if="
-              showCLI && !garment.form && garment.garmentType === 'composite'
-            "
-          >
-            <user-generated-form-fields
-              v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-              :key="i"
-              :childField="n.form"
-              :garmentType="n.gType"
-              @update="shakeCLI"
-              :edit="edit"
-            />
-          </template>
+              <!-- DESIGN PHOTOS -->
+              <template
+                v-if="
+                  backBookendDesign.length && backBookendDesign[0].selectedItem
+                "
+              >
+                <!-- PAGE BREAK -->
+                <div style="page-break-after: always"></div>
 
-          <!-- MEASUREMENT PHOTOS -->
-          <template
-            v-if="
-              backBookendMeasurements.length &&
-                backBookendMeasurements[0].selectedItem
-            "
-          >
-            <!-- PAGE BREAK -->
-            <div style="page-break-before: always"></div>
-
-            <v-card-title class="form-subheading">
-              Measurement Photos
-            </v-card-title>
-            <v-card-text class="pt-2">
-              <v-row>
-                <v-col
-                  class="col-12 col-md-6 col-sm-6"
-                  v-for="(n, index) in backBookendMeasurements"
-                  :key="index"
-                >
-                  <div
-                    v-if="n.selectedItem"
-                    @click="expandMeasurementImg(index)"
-                    :class="{
-                      expand: activeMeasurementImageIndex.includes(index)
-                    }"
-                    class="photo-container elevation-3"
+                <v-card-title class="px-0 pb-10">
+                  Design Photos
+                  <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
+                </v-card-title>
+                <v-row>
+                  <v-col
+                    class="col-12 col-md-6 col-sm-6"
+                    v-for="(n, index) in backBookendDesign"
+                    :key="index"
                   >
-                    <img
-                      :src="imgSrc(n.selectedItem)"
-                      :class="{ rotate: n.isRotate }"
-                      class="photo"
+                    <div
+                      class="photo-container d-flex align-center justify-center"
+                      v-if="n.selectedItem"
+                    >
+                      <!-- :class="{
+													expand: activeDesignImageIndex.includes(index),
+												}" -->
+                      <!-- @click="expandDesignImg(index)" -->
+                      <img
+                        :class="{ rotate: n.isRotate }"
+                        :src="imgSrc(n.selectedItem)"
+                        class="photo d-flex"
+                      />
+                    </div>
+                  </v-col>
+                </v-row>
+              </template>
+            </v-card-text>
+          </v-card>
+
+          <!-- PAGEBREAK -->
+          <div style="page-break-after: always"></div>
+
+          <!--MEASUREMENTS-->
+          <v-card outlined class="rounded-lg pb-3 mb-7">
+            <v-card-title class="headline pt-5 pb-7">
+              <!-- <v-icon class="pr-3" size="30" color="grey darken-1"
+								>mdi-human-male-height</v-icon
+							> -->
+              Measurements
+            </v-card-title>
+            <!-- <v-card-title class="px-7">
+							Basic Info<v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider
+						></v-card-title> -->
+            <v-card-text class="px-7">
+              <v-row>
+                <v-col cols="col-12 col-md-4 col-sm-4 col-xs-12">
+                  <v-list>
+                    <custom-list-item
+                      :items="measurementsBookendBasicInfo"
+                      v-if="showCLI"
+                      @update="shakeCLI"
+                      :edit="edit"
                     />
-                  </div>
+                  </v-list>
                 </v-col>
               </v-row>
             </v-card-text>
-          </template>
-        </v-card>
-      </v-container>
+
+            <!-- MEASUREMENT FIELDS -->
+            <!-- Single Garment -->
+            <v-card-text class="px-7">
+              <template
+                v-if="showCLI && garment.form && garment.form.garmentType"
+              >
+                <user-generated-form-fields
+                  :childField="userGeneratedFormFieldsMeasurement"
+                  :garmentType="garment.form.garmentType.name"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
+
+              <!-- Composite Garment -->
+              <template
+                v-if="showCLI && garment.form && !garment.form.garmentType"
+              >
+                <user-generated-form-fields
+                  v-for="(n, i) in userGeneratedFormFieldsMeasurement"
+                  :key="i"
+                  :childField="n.form"
+                  :garmentType="n.gType"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
+
+              <!-- Form Delete Garment -->
+              <!-- Single Garment -->
+              <template
+                v-if="
+                  showCLI && !garment.form && garment.garmentType === 'single'
+                "
+              >
+                <user-generated-form-fields
+                  :childField="userGeneratedFormFieldsMeasurement"
+                  :garmentType="garment.garmentTypeName"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
+
+              <!-- Composite Garment -->
+              <template
+                v-if="
+                  showCLI &&
+                    !garment.form &&
+                    garment.garmentType === 'composite'
+                "
+              >
+                <user-generated-form-fields
+                  v-for="(n, i) in userGeneratedFormFieldsMeasurement"
+                  :key="i"
+                  :childField="n.form"
+                  :garmentType="n.gType"
+                  @update="shakeCLI"
+                  :edit="edit"
+                />
+              </template>
+
+              <!-- MEASUREMENT PHOTOS -->
+              <template
+                v-if="
+                  backBookendMeasurements.length &&
+                    backBookendMeasurements[0].selectedItem
+                "
+              >
+                <!-- PAGE BREAK -->
+                <div style="page-break-before: always"></div>
+
+                <v-card-title class="px-0 pb-10">
+                  Measurement Photos
+                  <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
+                </v-card-title>
+
+                <v-row>
+                  <v-col
+                    class="col-12 col-md-6 col-sm-6"
+                    v-for="(n, index) in backBookendMeasurements"
+                    :key="index"
+                  >
+                    <div
+                      v-if="n.selectedItem"
+                      class="photo-container d-flex align-center justify-center"
+                    >
+                      <!-- @click="expandMeasurementImg(index)"
+											:class="{
+												expand: activeMeasurementImageIndex.includes(index),
+											}" -->
+                      <img
+                        :src="imgSrc(n.selectedItem)"
+                        :class="{ rotate: n.isRotate }"
+                        class="photo d-flex"
+                      />
+                    </div>
+                  </v-col>
+                </v-row>
+              </template>
+            </v-card-text>
+          </v-card>
+        </v-container>
+      </v-card-text>
+
       <!-- <v-overlay :value="!showCLI || loading" color="primary" opacity="1"> //REVISE
         <v-progress-circular indeterminate size="64"></v-progress-circular>
       </v-overlay> -->
@@ -523,6 +534,14 @@ export default {
     };
   },
   computed: {
+    columns() {
+      let columns = [];
+      let mid = Math.ceil(this.childField.length / this.cols);
+      for (let col = 0; col < this.cols; col++) {
+        columns.push(this.childField.slice(col * mid, col * mid + mid));
+      }
+      return columns;
+    },
     ...mapGetters({
       storeId: "storeId",
       ongoingCustomer: "ongoingCustomer"
@@ -778,7 +797,7 @@ export default {
     },
     close() {
       this.dialog = false;
-      this.edit = true;
+      // this.edit = true;
     },
     shakeCLI(val) {
       this.showCLI = false;
@@ -1524,3 +1543,4 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formreview.scss"></style>
+<style lang="scss" scoped></style>
