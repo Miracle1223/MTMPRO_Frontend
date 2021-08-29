@@ -217,15 +217,6 @@
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
-              <v-list-item
-                class="pl-4 pr-10"
-                @click.prevent="viewForm(garment)"
-              >
-                <v-list-item-icon class="mr-3">
-                  <v-icon size="22">mdi-clipboard-check-outline</v-icon>
-                </v-list-item-icon>
-                <v-list-item-title>Review</v-list-item-title>
-              </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
                   <v-icon size="23">mdi-cloud-download-outline</v-icon>
@@ -293,7 +284,7 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-text class="pb-4">
+        <v-card-text class="pb-2">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -314,9 +305,18 @@
         </v-card-text>
 
         <!-- <v-divider class="mt-0"></v-divider> -->
-        <v-chip label small outlined color="blue" class="ml-6">{{
-          garment.productionStatus
-        }}</v-chip>
+        <v-chip
+          small
+          outlined
+          color="blue"
+          class="ml-6"
+          :style="
+            garment.productionStatus === 'Submitted'
+              ? 'visibility: visible'
+              : 'visibility: hidden'
+          "
+          >{{ garment.productionStatus }}
+        </v-chip>
         <v-card-text class="px-0">
           <v-hover v-slot:default="{ hover }">
             <v-btn
