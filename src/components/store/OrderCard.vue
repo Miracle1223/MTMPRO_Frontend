@@ -67,17 +67,20 @@
             nudge-top="110"
             flat
           >
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-on="on"
-                v-bind="attrs"
-                icon
-                @click="getGarmentIds"
-                class="mr-1"
-                plain
+            <template v-slot:activator="{ on: onMenu }">
+              <v-tooltip bottom nudge-top="10">
+                <template v-slot:activator="{ on: onTooltip }">
+                  <v-btn
+                    v-on="{ ...onMenu, ...onTooltip }"
+                    icon
+                    @click="getGarmentIds"
+                    class="mr-1"
+                    plain
+                  >
+                    <v-icon size="23">mdi-square-edit-outline</v-icon>
+                  </v-btn> </template
+                >Garment Info</v-tooltip
               >
-                <v-icon size="23">mdi-square-edit-outline</v-icon>
-              </v-btn>
             </template>
             <v-card>
               <v-card-title class="pb-0">Garment Info</v-card-title>
@@ -198,9 +201,20 @@
             Bookmark
           </v-tooltip>
           -->
-          <v-btn icon class="mr-1" plain @click.prevent="viewForm(garment)">
-            <v-icon size="23">mdi-file-outline</v-icon>
-          </v-btn>
+          <v-tooltip bottom nudge-top="10">
+            <template v-slot:activator="{ on: onTooltip }">
+              <v-btn
+                icon
+                class="mr-1"
+                plain
+                @click.prevent="viewForm(garment)"
+                v-on="{ ...onTooltip }"
+              >
+                <v-icon size="23">mdi-file-outline</v-icon>
+              </v-btn>
+            </template>
+            View Order
+          </v-tooltip>
           <v-menu left offset-x transition="slide-y-reverse-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>

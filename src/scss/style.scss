@@ -102,10 +102,6 @@ html {
 		display: none !important;
 	}
 }
-//tooltip
-.v-tooltip__content.menuable__content__active {
-	opacity: 0.9 !important;
-}
 // custom scrollbar
 .custom-scroll,
 .custom-scroll > .v-navigation-drawer__content {
@@ -433,10 +429,16 @@ nav.v-navigation-drawer {
 	.v-label {
 		color: rgba(0, 0, 0, 0.6) !important;
 
-		&.v-label--active {
-			max-width: 133% !important;
-			transform: translateY(-18px) scale(0.9) !important;
-		}
+		// &.v-label--active {
+		// 	max-width: 133% !important;
+		// 	transform: translateY(-18px) scale(0.9) !important;
+		// }
+	}
+}
+.v-input:not(.v-text-field--outlined) {
+	.v-label--active {
+		max-width: 133% !important;
+		transform: translateY(-24px) scale(0.9) !important;
 	}
 }
 .v-input__icon--clear .v-icon {
