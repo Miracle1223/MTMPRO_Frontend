@@ -4,7 +4,6 @@
     :activator="activator"
     max-width="1240"
     transition="dialog-bottom-transition"
-    persistent
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
@@ -71,26 +70,29 @@
             </v-list-item>
           </v-list>
         </v-menu> -->
-
-        <!-- <div class="d-none d-sm-none d-md-flex">
-          <v-btn depressed @click="print" class="mr-3 primary--text">
-            <v-icon class="mr-3">mdi-download</v-icon>Download PDF
-          </v-btn>
-          <v-btn
+        <v-btn depressed @click="print" class="mr-3" color="primary--text">
+          <v-icon left size="19">mdi-cloud-download-outline</v-icon>
+          Download PDF
+        </v-btn>
+        <!-- <v-btn
             depressed
             class="mr-3 primary--text"
             @click="$refs.lockPromptModal.open()"
             :disabled="disableLock || garment.garmentStatus === 'locked'"
           >
             <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
-          </v-btn>
-        </div> -->
+          </v-btn> -->
         <v-btn depressed color="primary" @click="close(), $emit('modalhide')">
           Close
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
-      <v-card-text class="scrollable custom-scroll pa-0">
+      <v-card-text
+        ref="scrolldiv"
+        class="scrollable custom-scroll pa-0"
+        tabindex="-1"
+        style="outline:none !important"
+      >
         <v-container outlined class="pt-9">
           <!--TOP CARDS-->
           <v-row>
@@ -211,7 +213,7 @@
                           class="photo"
                         />
                       </div>
-                      <div v-else>
+                      <div v-else style="font-size:.9rem" class="grey--text">
                         No fabric image available
                       </div>
                     </v-col>
@@ -533,6 +535,9 @@ export default {
       disableLock: false
     };
   },
+  mounted() {
+    this.focusScroll();
+  },
   computed: {
     columns() {
       let columns = [];
@@ -647,6 +652,9 @@ export default {
         this.setFabricAndButton();
       }
       this.dialog = true;
+      setTimeout(() => {
+        this.$refs.scrolldiv.focus();
+      }, 200);
     },
     async showReport() {
       this.designBookendGarmentInfoAndGeneralInfo = [];
