@@ -8,7 +8,6 @@
   >
     <v-card ref="options">
       <v-card-title class="title">{{ manufacturer.name }}</v-card-title>
-      <v-divider></v-divider>
       <div class="scrollable">
         <v-card-title class="pb-2">Custom Display Name</v-card-title>
         <v-card-text class="pt-0">
@@ -26,37 +25,37 @@
         <v-card-title class="pt-0 pb-2">Email Address for Orders</v-card-title>
         <v-card-text class="pt-0 pb-2">
           <div class="pb-7">
-            Enter the email recipient(s) for this manufacturer that will receive
-            orders from your company. Recipients will not see each others email
-            addresses.
+            Enter the email address that MTMPRO will send your orders to for
+            this manufacaturer. Multiple recipients will not see each others'
+            email addresses.
           </div>
           <form autocomplete="off">
             <v-text-field
+              outlined
               v-model="fixedMail"
               class="recipient-email"
               label="Email Address"
-              outlined
               prepend-inner-icon="mdi-email"
               v-on:keydown.enter.prevent
               :rules="[rules.email]"
             ></v-text-field>
             <transition-group name="slide-x-transition" tag="div">
               <v-text-field
+                outlined
                 v-for="(email, index) in emailArray"
                 v-on:keydown.enter.prevent
                 :key="email"
                 v-model="email.email"
                 class="recipient-email"
                 label="Email Address"
-                outlined
                 prepend-inner-icon="mdi-email"
-                append-outer-icon="mdi-delete"
+                append-outer-icon="mdi-trash-can-outline"
                 @click:append-outer="deleteEmailField(email, index)"
-                :v-click-outside="[rules.email]"
+                :rules="[rules.email]"
               ></v-text-field>
             </transition-group>
           </form>
-          <v-btn text color="primary" @click="addEmailField" class="mb-10">
+          <v-btn text color="primary" @click="addEmailField" class="mb-4 mt-n2">
             <v-icon size="20" left>mdi-plus</v-icon>
             Add Recipient
           </v-btn>
@@ -64,20 +63,10 @@
       </div>
 
       <v-card-actions class="pb-5">
-        <v-btn
-          large
-          color="primary"
-          @click="saveDisplayName"
-          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
-        >
+        <v-btn color="primary" @click="saveDisplayName">
           Save
         </v-btn>
-        <v-btn
-          text
-          large
-          @click="close()"
-          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
-        >
+        <v-btn text @click="close()">
           Cancel
         </v-btn>
       </v-card-actions>
