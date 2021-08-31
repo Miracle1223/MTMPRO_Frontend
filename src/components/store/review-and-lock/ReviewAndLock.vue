@@ -132,7 +132,10 @@
                           <v-list-item-content class="field-name">
                             Customer
                           </v-list-item-content>
-                          <v-list-item-content class="field-value">
+                          <v-list-item-content
+                            class="field-value"
+                            v-if="ongoingCustomer"
+                          >
                             {{ ongoingCustomer.firstName }}
                             {{ ongoingCustomer.lastName }}
                           </v-list-item-content>
@@ -534,9 +537,6 @@ export default {
       fabricRotate: null,
       disableLock: false
     };
-  },
-  mounted() {
-    this.focusScroll();
   },
   computed: {
     columns() {
