@@ -36,7 +36,7 @@
           <v-card-text class="pt-0 grey--text"
             >What would you like to do today?</v-card-text
           >
-          <v-card-text style="line-height:2.1rem; min-height: 315px">
+          <v-card-text style="line-height:2rem; min-height: 315px">
             <ul class="hover-link">
               <li>
                 <a href="https://my.mtmpro.com/support-site#/37" target="_blank"
