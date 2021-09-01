@@ -189,22 +189,16 @@
       <v-sheet class="w-100 py-2 px-7">
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-            text
-            large
-            @click="closeModal()"
-            :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
-          >
+          <v-btn text large @click="closeModal()">
             Cancel
           </v-btn>
           <v-btn
-            large
-            depressed
             color="primary"
             @click="addToOrder"
             :loading="isLoading"
-            :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
             :disabled="disableAddButton"
+            class="px-4"
+            large
           >
             Add to Order<span class="item-count">{{ selectedItems }}</span>
           </v-btn>

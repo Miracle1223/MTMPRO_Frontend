@@ -1,12 +1,12 @@
 @import './utils.scss';
 
 //GLOBALS
-$border-radius-root: 3px;
+$border-radius-root: 4px; //3px
 $body-font-family: 'Lato', sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
 $hover-row-background-color: rgba(0,0,0,.015);
-$highlight-background-color: rgba(129,169,216,.2);
+$highlight-background-color: rgba(146,177,213,.12);
 
 
 //TOOLBAR
@@ -16,6 +16,7 @@ $toolbar-elevation: 3 !default; //4 default
 $navigation-drawer-border-width: 0px !default;
 
 //BUTTONS
+$btn-border-radius: 5px;
 $btn-font-weight: 400;
 $btn-letter-spacing: .015rem;
 $btn-text-transform: none !default;
@@ -36,6 +37,7 @@ $tooltip-padding: 4px 8px !default;
 
 //CARDS
 //card titles
+$card-border-radius: 6px;
 $card-title-font-size: 1.14rem; //title size
 $card-title-font-weight: 600; //title weight
 $card-title-letter-spacing: normal;

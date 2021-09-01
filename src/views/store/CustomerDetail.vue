@@ -66,40 +66,55 @@
               </div>
             </div>
           </v-col>
-          <!-- <v-col cols="12" xs="12" sm="12" md="6" v-if="!$auth.isStoreUser">
-						<v-card-text
-							class="pt-1 px-2 d-flex align-center"
-							:class="$vuetify.breakpoint.mdAndUp ? 'justify-end' : ''"
-						>
-							Assigned to:
+          <v-col cols="12" xs="12" sm="12" md="6" v-if="!$auth.isStoreUser">
+            <v-card-text
+              class="pt-1 px-2 d-flex align-center"
+              :class="$vuetify.breakpoint.mdAndUp ? 'justify-end' : ''"
+            >
+              Assigned to:
 
-							<v-menu offset-y>
-								<template v-slot:activator="{ on, attrs }">
-									<v-btn depressed class="ml-2" v-bind="attrs" v-on="on">
-										Jamie Reynolds
-										<v-icon right size="20">mdi-menu-down</v-icon>
-									</v-btn>
-								</template>
-								<v-card>
-									<v-list dense>
-										<v-list-item @click="assignCustomer()">
-                      <v-list-item-icon class="mr-2"><v-icon v-if="salesRep" color="primary">mdi-check</v-icon></v-list-item-icon>
-											<v-list-item-content>
-												Unassigned
-											</v-list-item-content>
-										</v-list-item>
+              <v-menu offset-y>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn depressed class="ml-2" v-bind="attrs" v-on="on">
+                    Jamie Reynolds
+                    <v-icon right size="20">mdi-menu-down</v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-list dense>
+                    <v-list-item @click="assignCustomer()">
+                      <v-list-item-icon class="mr-2"
+                        ><v-icon v-if="salesRep" color="primary"
+                          >mdi-check</v-icon
+                        ></v-list-item-icon
+                      >
+                      <v-list-item-content>
+                        Unassigned
+                      </v-list-item-content>
+                    </v-list-item>
                     <v-divider></v-divider>
-										<v-list-item @click="assignCustomer()" v-for="salesRep in salesReps" :key="salesRep.name">
-                      <v-list-item-icon class="mr-2"><v-icon v-if="salesRep.isSelected">mdi-check</v-icon></v-list-item-icon>
-											<v-list-item-content>
-												{{salesRep.name}}
-											</v-list-item-content>
-										</v-list-item>
-									</v-list>
-								</v-card>
-							</v-menu>
-						</v-card-text>
-					</v-col> -->
+                    <v-list-item
+                      @click="assignCustomer()"
+                      v-for="salesRep in salesReps"
+                      :key="salesRep.name"
+                    >
+                      <v-list-item-icon class="mr-2"
+                        ><v-icon
+                          v-if="salesRep.isSelected"
+                          color="primary"
+                          size="22"
+                          >mdi-check</v-icon
+                        ></v-list-item-icon
+                      >
+                      <v-list-item-content>
+                        {{ salesRep.name }}
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-card>
+              </v-menu>
+            </v-card-text>
+          </v-col>
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -110,9 +125,9 @@
         :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
       >
         <v-tab href="#orders">
-          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+          <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-folder-open</v-icon
-          >
+          > -->
           Orders
           <div class="order-count d-flex justify-center align-center">
             <span style="top: -2px; position: relative">{{
@@ -121,21 +136,21 @@
           </div>
         </v-tab>
         <v-tab href="#measurements">
-          <v-icon left v-if="$vuetify.breakpoint.smAndUp" class="pr-1" size="23"
+          <!-- <v-icon left v-if="$vuetify.breakpoint.smAndUp" class="pr-1" size="23"
             >mdi-human-male-height</v-icon
-          >
+          > -->
           Measurements
         </v-tab>
         <v-tab href="#wardrobe">
-          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+          <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
-          >
+          > -->
           Wardrobe
         </v-tab>
         <v-tab href="#details">
-          <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
+          <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-phone</v-icon
-          >
+          > -->
           Contact Details
         </v-tab>
         <div style="height: 30px" class="d-block"></div>
@@ -398,12 +413,12 @@ export default {
   },
   data() {
     return {
-      // salesReps: [
-      //   { name: "Jamie Reynolds", isSelected: true },
-      //   { name: "Joanathan Smith" },
-      //   { name: "Jared Wilmer" },
-      //   { name: "Gennaro Budesheim" },
-      // ],
+      salesReps: [
+        { name: "Jamie Reynolds", isSelected: true },
+        { name: "Joanathan Smith" },
+        { name: "Jared Wilmer" },
+        { name: "Gennaro Budesheim" }
+      ],
       loading: false,
       headerText: "Delete customer",
       bodyText:
@@ -411,104 +426,7 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
-      customerWardobe: [],
-      tourOptions: {
-        labels: {
-          buttonSkip: "End Tour",
-          buttonPrevious: "Previous",
-          buttonNext: "Next",
-          buttonStop: "Finish"
-        }
-      },
-      steps: [
-        {
-          target: '[data-tour-step="1"]',
-          content: `
-          <div class="tour-inst">You can navigate this tour using right and left arrow keys <i class="v-icon mdi mdi-arrow-left-bold-box-outline ml-1" style="font-size: 20px;"></i><i class="v-icon mdi mdi-arrow-right-bold-box-outline" style="font-size: 20px;"></i></div>
-          Welcome to the form builder! This is where you can customize order forms for each garment.</br></br>
-          Keep in mind, this is not where you enter measurements or design details for a specific order.`
-        },
-        {
-          target: '[data-tour-step="1"]',
-          content: `This is the name of the form you are currently editing.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.</br></br>
-          <i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          header: {
-            title: "Measurements"
-          },
-          content: `The Measurements tab is where you can manage the specific measurements for this garment. Measurement can be managed in the list below.`
-        },
-        {
-          target: '[data-tour-step="3"]',
-          header: {
-            title: "Design Details"
-          },
-          content: `The Design Details tab is where you can manage design details for this garment. For example, on a jacket this may include options for lapels, lining, and pocketing.`
-        },
-        {
-          target: '[data-tour-step="4"]',
-          content: `Some fields cannot be edited because they must be included on every form.`
-        },
-        {
-          target: '[data-tour-step="5"]',
-          params: {
-            placement: "top"
-          },
-          // header: {
-          //   title: "Photos"
-          // },
-          content: `...this includes a place for photos at the bottom of each form.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          // header: {
-          //   title: "Custom Field"
-          // },
-          content: `Hover your cursor over any field to show the Edit and Delete buttons.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          content: `The 'Edit' action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
-        },
-        {
-          params: {
-            placement: "bottom"
-          },
-          target: '[data-tour-step="7"]',
-          // header: {
-          //   title: "Sort"
-          // },
-          content: `Click-and-drag the handle next to any field to move it up or down in your form.`
-        },
-        {
-          target: '[data-tour-step="8"]',
-          header: {
-            title: "Add New Field"
-          },
-          content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
-        },
-        {
-          target: '[data-tour-step="9"]',
-          header: {
-            title: "Preview Form"
-          },
-          content: `This action will display an interactive preview of your finished form.</br></br>
-          Previews are different for Measurements and Design Details.`
-        },
-        {
-          target: '[data-tour-step="10"]',
-          // header: {
-          //   title: "Save"
-          // },
-          content: `Click 'Done' when you are finished editing your form.`
-        }
-      ]
+      customerWardobe: []
     };
   },
   mounted() {

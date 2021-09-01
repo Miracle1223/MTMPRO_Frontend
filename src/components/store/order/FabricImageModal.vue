@@ -34,16 +34,15 @@
           <v-scroll-y-reverse-transition leave-absolute>
             <v-row class="pt-2" v-if="!url && !showWebcam">
               <!-- 'Use Camera' if camera is working -->
-              <v-col v-if="hasCameraWorking" class="col-md-6 col-sm-12 pb-0">
+              <v-col v-if="hasCameraWorking" class="col-md-12 col-sm-12 pb-0">
                 <v-btn
                   block
-                  large
-                  depressed
                   color="primary"
-                  outlined
+                  large
                   @click="(showWebcam = true), takePhotoToggle()"
+                  class="elevation-4"
                 >
-                  <v-icon left size="22">mdi-camera</v-icon>Use Camera
+                  <v-icon left>mdi-camera</v-icon>Use Camera
                 </v-btn>
               </v-col>
               <!-- 'Use Camera' if mobile -->
@@ -53,10 +52,7 @@
               >
                 <v-btn
                   block
-                  large
-                  depressed
                   color="primary"
-                  outlined
                   @click="$refs.CaptureUploadImg.click()"
                 >
                   <input
@@ -82,14 +78,14 @@
               <!-- 'Choose File' -->
               <v-col
                 class="col-sm-12"
-                :class="hasCameraWorking ? 'col-md-6' : 'col-md-12'"
+                :class="hasCameraWorking ? 'col-md-12' : 'col-md-12'"
               >
                 <v-btn
                   block
-                  large
-                  depressed
+                  text
                   class="primary--text"
                   @click="$refs.uploadImg.click()"
+                  large
                 >
                   <input
                     type="file"
@@ -167,14 +163,11 @@
       <!-- <v-divider></v-divider> -->
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text large @click="cancel()" class="px-12">
+        <v-btn text @click="cancel()">
           Cancel
         </v-btn>
         <v-btn
-          large
-          depressed
           color="primary"
-          class="px-12"
           @click="saveFabricImage"
           :loading="loading"
           :disabled="!url"

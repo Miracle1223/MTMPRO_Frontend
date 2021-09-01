@@ -38,7 +38,7 @@
             v-if="!previewMode && !templateMode"
           >
             <span class="mr-2">Autosave</span>
-            <v-icon size="24" v-if="linearLoading > 0">
+            <v-icon size="24" color="grey" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
             <v-icon size="24" v-else>
@@ -51,8 +51,6 @@
         </v-toolbar-items>
         <v-btn
           v-if="!previewMode && !templateMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="handleDoneLoading"
@@ -81,7 +79,7 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-md-5 container-left design custom-scroll">
+        <v-col class="col-md-5 container-left design">
           <div class="scrollbox custom-scroll">
             <!-- Search Bar -->
             <div class="search-wrapper">
@@ -120,7 +118,7 @@
               :key="index"
             >
               <!--sticky header-->
-              <v-card-title class="stickyHeader title pl-7 pt-10">
+              <v-card-title class="stickyHeader pl-7 pt-10">
                 {{ cf.header }}
                 <v-spacer></v-spacer>
 
@@ -186,7 +184,7 @@
                     </v-list>
                   </v-sheet>
                   <v-sheet v-else class="template-menu py-1">
-                    <v-card-text class="notice"
+                    <v-card-text
                       ><div>
                         There are no templates available for this garment.
                       </div>
@@ -248,7 +246,7 @@
 
         <!--right container-->
         <v-col
-          class="container-right col-md-7"
+          class="container-right col-md-7 custom-scroll"
           :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
         >
           <div v-if="selectedChildElement">
