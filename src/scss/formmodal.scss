@@ -42,7 +42,7 @@ $divider :#f1f1f1;
 // 	}
 // }
 // CONTAINER LEFT
-$search-offset: 28px; //45
+$search-offset: 22px; //45
 // appearance
 .container-left.design::v-deep,
 .container-left.measurements::v-deep .scrollbox {
@@ -130,7 +130,7 @@ $search-offset: 28px; //45
 		//fix scroll offset
 		.scroll-target {
 		position: absolute;
-		top: calc(-55px - #{$search-offset});
+		top: calc(-83px - #{$search-offset}); //-55
 		overflow:auto;
 		}
 		
