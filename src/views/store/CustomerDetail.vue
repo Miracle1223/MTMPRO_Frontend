@@ -66,7 +66,7 @@
               </div>
             </div>
           </v-col>
-          <v-col cols="12" xs="12" sm="12" md="6" v-if="!$auth.isStoreUser">
+          <!-- <v-col cols="12" xs="12" sm="12" md="6" v-if="!$auth.isStoreUser">
             <v-card-text
               class="pt-1 px-2 d-flex align-center"
               :class="$vuetify.breakpoint.mdAndUp ? 'justify-end' : ''"
@@ -114,7 +114,7 @@
                 </v-card>
               </v-menu>
             </v-card-text>
-          </v-col>
+          </v-col> -->
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -413,12 +413,12 @@ export default {
   },
   data() {
     return {
-      salesReps: [
-        { name: "Jamie Reynolds", isSelected: true },
-        { name: "Joanathan Smith" },
-        { name: "Jared Wilmer" },
-        { name: "Gennaro Budesheim" }
-      ],
+      // salesReps: [
+      //   { name: "Jamie Reynolds", isSelected: true },
+      //   { name: "Joanathan Smith" },
+      //   { name: "Jared Wilmer" },
+      //   { name: "Gennaro Budesheim" }
+      // ],
       loading: false,
       headerText: "Delete customer",
       bodyText:
