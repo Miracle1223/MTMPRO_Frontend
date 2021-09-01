@@ -1473,14 +1473,10 @@ export default {
         garmentId: garmentId,
         storeId: storeId
       };
-      const headers = {
-        Authorization: "Bearer " + this.$auth.accessToken,
-        responseType: "blob"
-      };
       const resp = await this.$http.post(
         `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
         payload,
-        { headers: headers }
+        { responseType: "blob" }
       );
       const a = document.createElement("a");
       a.style.display = "none";
