@@ -1,15 +1,16 @@
 <template>
   <!--CONTAINER -->
   <v-container
+    style="width:100% !important; max-width: none !important;"
     class="pdfgen"
     v-if="!loading"
     :id="finishedRendering ? 'pdf-gen-container' : null"
   >
     <!--TOP CARDS-->
     <v-row>
-      <v-col class="col-md-6 col-sm-12 col-xs-12">
+      <v-col class="col-md-6 col-sm-6 col-xs-12">
         <!-- ORDER INFO CARD -->
-        <v-card outlined class="pb-3 mb-9 rounded-lg">
+        <v-card outlined class="pb-3 mb-0 rounded-lg">
           <v-card-title class="headline pt-5 pb-7">
             Order Info
           </v-card-title>
@@ -80,9 +81,9 @@
         </v-card>
       </v-col>
 
-      <v-col class="col-md-6 col-sm-12 col-xs-12"
+      <v-col class="col-md-6 col-sm-6 col-xs-12"
         ><!-- FABRIC CARD -->
-        <v-card outlined class="pb-3 mb-9 rounded-lg">
+        <v-card outlined class="pb-3 mb-6 rounded-lg">
           <v-card-title class="headline pt-5 pb-7">
             Fabric
           </v-card-title>
@@ -148,7 +149,7 @@
           </v-card-title>
           <v-row class="pb-10">
             <v-col
-              class="col-12 col-sm-12 col-md-4"
+              class="col-12 col-sm-4 col-md-4"
               v-for="(cf, key) in designColumns"
               :key="key"
             >
@@ -195,7 +196,7 @@
             </v-card-title>
             <v-row class="pb-10">
               <v-col
-                class="col-12 col-sm-12 col-md-4"
+                class="col-12 col-sm-4 col-md-4"
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
@@ -224,6 +225,7 @@
                 </v-list>
               </v-col>
             </v-row>
+            <div style="page-break-after: always"></div>
           </div>
         </template>
 
@@ -259,7 +261,7 @@
     </v-card>
 
     <!-- PAGEBREAK -->
-    <div style="page-break-after: always"></div>
+    <!-- <div style="page-break-after: always"></div> -->
 
     <!--MEASUREMENTS-->
     <v-card outlined class="rounded-lg pb-3 mb-7">
@@ -268,7 +270,7 @@
       </v-card-title>
       <v-card-text class="px-7">
         <v-row>
-          <v-col cols="col-12 col-md-4 col-sm-4 col-xs-12">
+          <v-col cols="col-12 col-md-4 col-sm-4 col-xs-4">
             <v-list>
               <v-list-item
                 v-for="(i, index) in bookend_measurement_top"
@@ -290,65 +292,23 @@
       </v-card-text>
 
       <!-- MEASUREMENT FIELDS -->
-      <!-- Single Garment -->
-      <template
-        v-if="
-          !loading &&
-            ((garment.form && garment.form.garmentType) ||
-              garment.garmentType === 'single')
-        "
-      >
-        <v-card-title class="px-0 pb-10">
-          {{ garmentName }}
-          <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
-        </v-card-title>
-        <v-row class="pb-10">
-          <v-col
-            class="col-12 col-sm-12 col-md-4"
-            v-for="(cf, key) in measurementColumns"
-            :key="key"
-          >
-            <v-list class="py-0">
-              <v-list-item v-for="(item, index) in cf" :key="index">
-                <!--Field Name-->
-                <v-list-item-content class="field-name align-self-start">
-                  {{ item.name }}
-                </v-list-item-content>
-                <!--Field Value-->
-                <v-list-item-content
-                  class="field-value"
-                  v-if="item.inputType !== 'MULTI_SELECT'"
-                >
-                  {{ item | isSelectedBeforeLock }}
-                </v-list-item-content>
-                <v-list-item-content class="field-value" v-else>
-                  <li v-for="(val, index1) in item.selectedItem" :key="index1">
-                    {{ val }}
-                  </li>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </v-col>
-        </v-row>
-      </template>
-
-      <!-- Composite Garment -->
-      <template
-        v-if="
-          !loading &&
-            ((garment.form && garment.form.compositeGarmentType) ||
-              garment.garmentType === 'composite')
-        "
-      >
-        <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
+      <v-card-text class="px-7">
+        <!-- Single Garment -->
+        <template
+          v-if="
+            !loading &&
+              ((garment.form && garment.form.garmentType) ||
+                garment.garmentType === 'single')
+          "
+        >
           <v-card-title class="px-0 pb-10">
-            {{ garmentType.gType }}
+            {{ garmentName }}
             <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
           </v-card-title>
           <v-row class="pb-10">
             <v-col
-              class="col-12 col-sm-12 col-md-4"
-              v-for="(cf, key) in garmentType.childField"
+              class="col-12 col-sm-4 col-md-4"
+              v-for="(cf, key) in measurementColumns"
               :key="key"
             >
               <v-list class="py-0">
@@ -376,38 +336,86 @@
               </v-list>
             </v-col>
           </v-row>
-        </div>
-      </template>
+        </template>
 
-      <!-- MEASUREMENT PHOTOS -->
-      <template v-if="!loading && bookend_measurement_bottom.length">
-        <!-- PAGE BREAK -->
-        <div style="page-break-before: always"></div>
+        <!-- Composite Garment -->
+        <template
+          v-if="
+            !loading &&
+              ((garment.form && garment.form.compositeGarmentType) ||
+                garment.garmentType === 'composite')
+          "
+        >
+          <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
+            <v-card-title class="px-0 pb-10">
+              {{ garmentType.gType }}
+              <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
+            </v-card-title>
+            <v-row class="pb-10">
+              <v-col
+                class="col-12 col-sm-4 col-md-4"
+                v-for="(cf, key) in garmentType.childField"
+                :key="key"
+              >
+                <v-list class="py-0">
+                  <v-list-item v-for="(item, index) in cf" :key="index">
+                    <!--Field Name-->
+                    <v-list-item-content class="field-name align-self-start">
+                      {{ item.name }}
+                    </v-list-item-content>
+                    <!--Field Value-->
+                    <v-list-item-content
+                      class="field-value"
+                      v-if="item.inputType !== 'MULTI_SELECT'"
+                    >
+                      {{ item | isSelectedBeforeLock }}
+                    </v-list-item-content>
+                    <v-list-item-content class="field-value" v-else>
+                      <li
+                        v-for="(val, index1) in item.selectedItem"
+                        :key="index1"
+                      >
+                        {{ val }}
+                      </li>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list>
+              </v-col>
+            </v-row>
+            <div style="page-break-after: always"></div>
+          </div>
+        </template>
 
-        <v-card-title class="px-0 pb-10">
-          Measurement Photos
-          <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
-        </v-card-title>
+        <!-- MEASUREMENT PHOTOS -->
+        <template v-if="!loading && bookend_measurement_bottom.length">
+          <!-- PAGE BREAK -->
+          <div style="page-break-before: always"></div>
 
-        <v-row>
-          <v-col
-            class="col-12 col-md-6 col-sm-6"
-            v-for="(n, index) in bookend_measurement_bottom"
-            :key="index"
-          >
-            <div
-              v-if="n.value"
-              class="photo-container d-flex align-center justify-center"
+          <v-card-title class="px-0 pb-10">
+            Measurement Photos
+            <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
+          </v-card-title>
+
+          <v-row>
+            <v-col
+              class="col-12 col-md-6 col-sm-6"
+              v-for="(n, index) in bookend_measurement_bottom"
+              :key="index"
             >
-              <img
-                :src="n.value"
-                :class="{ rotate: n.isRotate }"
-                class="photo d-flex"
-              />
-            </div>
-          </v-col>
-        </v-row>
-      </template>
+              <div
+                v-if="n.value"
+                class="photo-container d-flex align-center justify-center"
+              >
+                <img
+                  :src="n.value"
+                  :class="{ rotate: n.isRotate }"
+                  class="photo d-flex"
+                />
+              </div>
+            </v-col>
+          </v-row>
+        </template>
+      </v-card-text>
     </v-card>
   </v-container>
 </template>
@@ -425,7 +433,7 @@ export default {
       lockedData: [],
       loading: true,
       finishedRendering: false,
-      cols: 2,
+      cols: 3,
       fabricRotate: null
     };
   },
