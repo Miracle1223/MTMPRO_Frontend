@@ -61,10 +61,6 @@
                 <v-list class="py-0">
                   <!-- Dynamic List Items -->
                   <v-list-item
-                    :class="{
-                      highlighter:
-                        !item.selectedItem && item.name !== 'priority'
-                    }"
                     v-for="(bdt, index) in bookend_design_top"
                     :key="index"
                   >
@@ -96,7 +92,6 @@
               <v-col class="col-md-6 col-sm-6 col-xs-12">
                 <v-list class="py-0">
                   <v-list-item
-                    :class="{ highlighter: !item.selectedItem }"
                     v-for="(f, index) in bookend_design_top_garment_details"
                     :key="index"
                   >
@@ -158,11 +153,7 @@
               :key="key"
             >
               <v-list class="py-0">
-                <v-list-item
-                  v-for="(item, index) in cf"
-                  :key="index"
-                  :class="{ highlighter: !item.selectedItem }"
-                >
+                <v-list-item v-for="(item, index) in cf" :key="index">
                   <!--Field Name-->
                   <v-list-item-content class="field-name align-self-start">
                     {{ item.name }}
@@ -209,11 +200,7 @@
                 :key="key"
               >
                 <v-list class="py-0">
-                  <v-list-item
-                    v-for="(item, index) in cf"
-                    :key="index"
-                    :class="{ highlighter: !item.selectedItem }"
-                  >
+                  <v-list-item v-for="(item, index) in cf" :key="index">
                     <!--Field Name-->
                     <v-list-item-content class="field-name align-self-start">
                       {{ item.name }}
@@ -286,7 +273,6 @@
               <v-list-item
                 v-for="(i, index) in bookend_measurement_top"
                 :key="index"
-                :class="{ highlighter: !item.selectedItem }"
               >
                 <!--Field Name-->
                 <v-list-item-content class="field-name">
@@ -323,11 +309,7 @@
             :key="key"
           >
             <v-list class="py-0">
-              <v-list-item
-                :class="{ highlighter: !item.selectedItem }"
-                v-for="(item, index) in cf"
-                :key="index"
-              >
+              <v-list-item v-for="(item, index) in cf" :key="index">
                 <!--Field Name-->
                 <v-list-item-content class="field-name align-self-start">
                   {{ item.name }}
@@ -370,11 +352,7 @@
               :key="key"
             >
               <v-list class="py-0">
-                <v-list-item
-                  :class="{ highlighter: !item.selectedItem }"
-                  v-for="(item, index) in cf"
-                  :key="index"
-                >
+                <v-list-item v-for="(item, index) in cf" :key="index">
                   <!--Field Name-->
                   <v-list-item-content class="field-name align-self-start">
                     {{ item.name }}
