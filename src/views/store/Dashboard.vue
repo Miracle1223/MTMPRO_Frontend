@@ -39,25 +39,50 @@
           <v-card-text style="line-height:2.1rem; min-height: 315px">
             <ul class="hover-link">
               <li>
+                <a href="https://my.mtmpro.com/support-site#/37" target="_blank"
+                  >Download the Android or iOS app</a
+                >
+              </li>
+              <li>
                 <a
-                  href="http://localhost:8080/support-site#/107"
+                  href="https://my.mtmpro.com/support-site#/107"
                   target="_blank"
                   >Customize your order forms</a
                 >
               </li>
               <li>
                 <a
-                  href="http://localhost:8080/support-site#/109"
+                  href="https://my.mtmpro.com/support-site#/109"
                   target="_blank"
                   >Save time with templates</a
                 >
               </li>
-              <li><a href="#">Duplicate garments</a></li>
               <li>
-                <a href="#">Capture measurements with bluetooth keypad</a>
+                <a
+                  href="https://my.mtmpro.com/support-site#/130"
+                  target="_blank"
+                  >Duplicate garments</a
+                >
               </li>
-              <li><a href="#">Send orders with one-click-send</a></li>
-              <li><a href="#">Lock a garment</a></li>
+              <li>
+                <a
+                  href="https://my.mtmpro.com/support-site#/132"
+                  target="_blank"
+                  >Capture measurements with bluetooth keypad</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://my.mtmpro.com/support-site#/127"
+                  target="_blank"
+                  >Send orders with one-click-send</a
+                >
+              </li>
+              <li>
+                <a href="https://my.mtmpro.com/support-site#/54" target="_blank"
+                  >Lock a garment</a
+                >
+              </li>
               <!-- 
               <li>Save time with templates</li>
               <li>Manage client access for your employees</li>
