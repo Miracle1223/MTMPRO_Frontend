@@ -132,7 +132,10 @@
                           <v-list-item-content class="field-name">
                             Customer
                           </v-list-item-content>
-                          <v-list-item-content class="field-value">
+                          <v-list-item-content
+                            class="field-value"
+                            v-if="ongoingCustomer"
+                          >
                             {{ ongoingCustomer.firstName }}
                             {{ ongoingCustomer.lastName }}
                           </v-list-item-content>
@@ -534,9 +537,6 @@ export default {
       fabricRotate: null,
       disableLock: false
     };
-  },
-  mounted() {
-    this.focusScroll();
   },
   computed: {
     columns() {
@@ -1474,13 +1474,13 @@ export default {
         storeId: storeId
       };
       const headers = {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + this.$auth.accessToken
+        Authorization: "Bearer " + this.$auth.accessToken,
+        responseType: "blob"
       };
       const resp = await this.$http.post(
         `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
         payload,
-        { responseType: "blob", headers: headers }
+        { headers: headers }
       );
       const a = document.createElement("a");
       a.style.display = "none";
