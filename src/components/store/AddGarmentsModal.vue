@@ -163,9 +163,7 @@
       </template>
 
       <template v-else>
-        <v-card-title>
-          Garment Form Required
-        </v-card-title>
+        <v-card-title> Garment Form Required </v-card-title>
         <v-card-text class="pt-0 pb-8">
           You must first
           <router-link :to="'/admin-settings#forms'"
@@ -183,9 +181,7 @@
           >
             Add A Form
           </v-btn>
-          <v-btn text large @click="closeModal()" class="px-12">
-            Cancel
-          </v-btn>
+          <v-btn text large @click="closeModal()" class="px-12"> Cancel </v-btn>
         </v-card-actions>
       </template>
     </v-card>
@@ -193,22 +189,16 @@
       <v-sheet class="w-100 py-2 px-7">
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-            text
-            large
-            @click="closeModal()"
-            :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
-          >
+          <v-btn text large @click="closeModal()">
             Cancel
           </v-btn>
           <v-btn
-            large
-            depressed
             color="primary"
             @click="addToOrder"
             :loading="isLoading"
-            :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
             :disabled="disableAddButton"
+            class="px-4"
+            large
           >
             Add to Order<span class="item-count">{{ selectedItems }}</span>
           </v-btn>
@@ -614,18 +604,6 @@ nav::v-deep {
   .v-expansion-panel-header {
   border-bottom-left-radius: 0px;
   border-bottom-right-radius: 0px;
-}
-.item-count {
-  display: flex;
-  justify-content: center;
-  padding-top: 2px;
-  margin-left: 10px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  height: 22px;
-  width: 22px;
-  margin-top: 0px;
-  font-size: 0.9rem;
 }
 
 //:not(.v-item--active)

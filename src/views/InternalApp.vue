@@ -157,7 +157,7 @@
                     :disabled="storeId === null"
                     size="21"
                     class="mr-2"
-                    style="opacity: .5;"
+                    style="opacity: 0.5"
                     >{{ link.icon }}</v-icon
                   >
                   {{ link.title }}
@@ -222,7 +222,7 @@
             <v-list>
               <v-list-item to="/profile" class="pl-4 pr-10">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="22">mdi-account-circle</v-icon>
+                  <v-icon size="22">mdi-account-box-outline</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>My Profile</v-list-item-title>
               </v-list-item>
@@ -245,7 +245,7 @@
         </v-app-bar>
 
         <!--Content-->
-        <v-main class="background pb-5">
+        <v-main class="background mb-5">
           <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
           <router-view v-show="!$store.getters.isLoading"></router-view>
           <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">

@@ -18,7 +18,7 @@
         <v-toolbar-items class="mr-3 d-none d-sm-flex">
           <div class="autosave d-flex align-center" v-if="!previewMode">
             <span class="mr-2">Autosave</span>
-            <v-icon size="24" v-if="linearLoading > 0">
+            <v-icon size="24" color="grey" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
             <v-icon size="24" v-else>
@@ -33,7 +33,6 @@
           :outlined="isZoomed"
           :color="isZoomed ? 'primary' : ''"
           :depressed="!isZoomed"
-          :large="$vuetify.breakpoint.smAndUp"
           @click="clickZoom"
           class="mr-3 d-none d-sm-flex"
         >
@@ -43,8 +42,6 @@
         </v-btn>
         <v-btn
           v-if="!previewMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="loading"
@@ -63,7 +60,10 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--left container-->
-        <v-col class="container-left col-md-5 measurements custom-scroll">
+        <v-col
+          class="container-left col-md-5 measurements
+        "
+        >
           <div :class="{ zoomed: isZoomed }" class="scrollbox custom-scroll">
             <!-- Search Bar -->
             <div class="search-wrapper">
@@ -125,6 +125,7 @@
                       @click="selectedItem(cfsubitem)"
                       :key="i"
                       :ripple="{ class: `primary--text` }"
+                      @keydown.enter="nextItem()"
                     >
                       <div
                         class="scroll-target"
@@ -163,7 +164,7 @@
 
         <!-- right container -->
         <v-col
-          class="container-right col-md-7"
+          class="container-right col-md-7 custom-scroll"
           :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
         >
           <div
@@ -320,8 +321,11 @@ export default {
           }
         });
         this.setComponent();
-
-        if (index < this.tcounter - 1) {
+        if (
+          index < this.tcounter - 1 &&
+          this.$refs[`scroll-to-${index}`] &&
+          this.$refs[`scroll-to-${index}`].length
+        ) {
           this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
             container: ".scrollbox",
             easing: "easeOutQuad"

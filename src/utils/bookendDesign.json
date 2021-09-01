@@ -33,8 +33,8 @@
         "type": "BOOKEND_DESIGN_TOP"
     },
     {
-        "inputType": "IMAGE",
-        "name": "fabric image",
+        "inputType": "ALPHA_NUM",
+        "name": "source",
         "options": [],
         "header": "fabric",
         "sortOrder": 4,
@@ -57,18 +57,10 @@
         "type": "BOOKEND_DESIGN_TOP"
     },
     {
-        "inputType": "ALPHA_NUM",
-        "name": "source",
+        "inputType": "IMAGE",
+        "name": "fabric image",
         "options": [],
         "sortOrder": 7,
-        "header": "fabric",
-        "type": "BOOKEND_DESIGN_TOP"
-    },
-    {
-        "inputType": "ALPHA_NUM",
-        "name": "collection",
-        "options": [],
-        "sortOrder": 8,
         "header": "fabric",
         "type": "BOOKEND_DESIGN_TOP"
     },

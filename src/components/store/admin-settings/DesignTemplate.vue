@@ -1,19 +1,26 @@
 <template>
   <div>
     <v-card flat>
+      <v-card-text class="pb-8">
+        <v-icon size="20" color="grey">mdi-information-outline</v-icon>
+        Templates can be loaded when designing garments to quickly pre-fill
+        design options.
+        <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
+          >Learn more</a
+        >
+        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      </v-card-text>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
           color="primary"
-          depressed
           @click="$refs.addTemplateModal.open()"
           id="add-measurements-button"
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
-          <v-icon size="22" dark class="mr-2">mdi-shape-rectangle-plus</v-icon
-          >Add Template
+          <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add Template
         </v-btn>
         <v-text-field
           placeholder="Search Forms"
@@ -30,7 +37,7 @@
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are currently no templates. Click 'Add Template' to get started."
           :search="search"
           :items-per-page="-1"
           hide-default-footer

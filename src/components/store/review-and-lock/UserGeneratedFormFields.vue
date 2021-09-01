@@ -1,85 +1,72 @@
 <template>
   <div>
-    <v-card-title class="form-subheading">
+    <v-card-title class="px-0 pb-10">
+      <!-- <v-icon size="28" color="grey" class="pr-2">mdi-chevron-triple-right</v-icon> -->
       {{ garmentType }}
+      <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
     </v-card-title>
-    <v-list>
-      <v-row no-gutters>
-        <v-col
-          class="col-12 col-md-6 col-sm-6"
-          v-for="(cf, key) in columns"
-          :key="key"
-        >
-          <v-card-text class="pt-0">
-            <div v-for="(item, index) in cf" :key="index">
-              <v-list-item
-                v-on="
+    <v-row class="pb-10">
+      <v-col
+        class="col-12 col-sm-12 col-md-4"
+        v-for="(cf, key) in columns"
+        :key="key"
+      >
+        <v-list class="py-0">
+          <v-list-item
+            :class="{ highlighter: !item.selectedItem }"
+            v-for="(item, index) in cf"
+            :key="index"
+          >
+            <!-- v-on="
                   item.selectedItem
                     ? { click: () => copyVal(item.selectedItem) }
                     : {}
-                "
-                class="d-block"
-                :class="{ highlighter: !item.selectedItem }"
-              >
-                <!-- @click.prevent="copyVal(item.selectedItem)" -->
-                <!--Fields-->
-                <div class="d-flex">
-                  <!--Field Name-->
-                  <v-list-item-content class="field-name">
-                    <v-list-item-title>{{ item.name }}</v-list-item-title>
-                  </v-list-item-content>
+                " -->
+            <!-- @click.prevent="copyVal(item.selectedItem)" -->
+            <!--Fields-->
+            <!--Field Name-->
+            <v-list-item-content class="field-name align-self-start">
+              {{ item.name }}
+            </v-list-item-content>
+            <!--Field Value-->
+            <v-list-item-content
+              class="field-value"
+              v-if="item.inputType !== 'MULTI_SELECT'"
+            >
+              {{ item.selectedItem }}
+            </v-list-item-content>
+            <v-list-item-content class="field-value" v-else>
+              <li v-for="(val, index1) in item.selectedItem" :key="index1">
+                {{ val }}
+              </li>
+            </v-list-item-content>
 
-                  <!--Field Value-->
-                  <v-list-item-content
-                    class="field-value"
-                    v-if="item.inputType !== 'MULTI_SELECT'"
-                  >
-                    <v-list-item-title
-                      v-html="item.selectedItem"
-                    ></v-list-item-title>
-                  </v-list-item-content>
-
-                  <v-list-item-content class="field-value" v-else>
-                    <v-list-item-title>
-                      <li
-                        v-for="(val, index1) in item.selectedItem"
-                        :key="index1"
-                      >
-                        {{ val }}
-                      </li>
-                    </v-list-item-title>
-                  </v-list-item-content>
-
-                  <!--Icon-->
-                  <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
+            <!--Icon-->
+            <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
                     <v-icon class="edit">mdi-pencil</v-icon>
                   </v-list-item-action> -->
-                  <v-list-item-action v-if="item.selectedItem">
+            <!-- <v-list-item-action v-if="item.selectedItem">
                     <v-icon class="copy-ico grey--text" :ripple="false"
                       >mdi-content-copy</v-icon
                     >
-                  </v-list-item-action>
-                </div>
+                  </v-list-item-action> -->
 
-                <!--              <v-divider></v-divider>-->
-              </v-list-item>
-            </div>
-          </v-card-text>
-        </v-col>
-      </v-row>
-    </v-list>
-
-    <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" />
+            <!--              <v-divider></v-divider>-->
+          </v-list-item>
+        </v-list>
+      </v-col>
+    </v-row>
+    <!-- <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" /> -->
   </div>
 </template>
 
 <script>
-import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
+// import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
 import { filters } from "@/utils/utils";
 export default {
   data: function() {
     return {
-      cols: 2
+      cols: 3
     };
   },
   name: "",
@@ -97,9 +84,9 @@ export default {
       default: true
     }
   },
-  components: {
-    EditPopupReviewLock
-  },
+  // components: {
+  // 	EditPopupReviewLock,
+  // },
   computed: {
     columns() {
       let columns = [];

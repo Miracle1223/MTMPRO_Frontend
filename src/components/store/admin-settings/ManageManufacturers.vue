@@ -28,6 +28,7 @@
     </v-card-text>
     <ManufModal
       activator="#manage-manufacturer-displayName"
+      :emails="emails"
       @updateData="updateData"
       ref="manageManfModal"
     ></ManufModal>
@@ -51,14 +52,16 @@ export default {
       ],
       search: "",
       editedIndex: -1,
-      editingManu: null
+      editingManu: null,
+      emails: null
     };
   },
   mounted() {
     this.getManufacturers();
   },
   methods: {
-    ManageManf(data) {
+    async ManageManf(data) {
+      await this.getEmails(data.id);
       this.$refs.manageManfModal.open(data);
     },
     newManufacturerCreated(manu) {
@@ -72,6 +75,20 @@ export default {
     updateData() {
       this.manufacturers = null;
       this.getManufacturers();
+    },
+    async getEmails(param) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/email/${this.storeId}/${param}`
+        );
+        this.emails = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async getManufacturers() {
       const vm = this;
