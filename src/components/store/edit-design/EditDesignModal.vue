@@ -38,7 +38,7 @@
             v-if="!previewMode && !templateMode"
           >
             <span class="mr-2">Autosave</span>
-            <v-icon size="24" v-if="linearLoading > 0">
+            <v-icon size="24" color="grey" v-if="linearLoading > 0">
               mdi-cloud-sync
             </v-icon>
             <v-icon size="24" v-else>
@@ -51,8 +51,6 @@
         </v-toolbar-items>
         <v-btn
           v-if="!previewMode && !templateMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="handleDoneLoading"
@@ -81,166 +79,174 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-md-5 container-left design custom-scroll">
-          <!-- Search Bar -->
-          <div class="search-wrapper">
-            <form autocomplete="off">
-              <v-text-field
-                clearable
-                ref="searchFields"
-                prepend-inner-icon="mdi-magnify"
-                @keydown.ctrl.70="focusSearch"
-                class="search"
-                hide-details
-                placeholder="Search"
-                v-model="searchFields"
-                v-on:keydown.enter.prevent
-                @focus="displaySearchHint = false"
-                @blur="displaySearchHint = true"
-              ></v-text-field>
-            </form>
-            <v-chip
-              v-if="
-                displaySearchHint &&
-                  !searchFields &&
-                  $vuetify.breakpoint.mdAndUp
-              "
-              class="keyboard-hint grey--text"
-              color="grey lighten-4"
-              small
-              label
-              >Ctrl + F
-            </v-chip>
-          </div>
-          <v-list
-            class="py-0"
-            flat
-            v-for="(cf, index) in childFields"
-            :key="index"
-          >
-            <!--sticky header-->
-            <v-card-title class="stickyHeader title pl-7 pt-10">
-              {{ cf.header }}
-              <v-spacer></v-spacer>
-
-              <!-- template menu -->
-              <v-menu
-                left
-                offset-y
-                transition="slide-y-transition"
+        <v-col class="col-md-5 container-left design">
+          <div class="scrollbox custom-scroll">
+            <!-- Search Bar -->
+            <div class="search-wrapper">
+              <form autocomplete="off">
+                <v-text-field
+                  clearable
+                  ref="searchFields"
+                  prepend-inner-icon="mdi-magnify"
+                  @keydown.ctrl.70="focusSearch"
+                  class="search"
+                  hide-details
+                  placeholder="Search"
+                  v-model="searchFields"
+                  v-on:keydown.enter.prevent
+                  @focus="displaySearchHint = false"
+                  @blur="displaySearchHint = true"
+                ></v-text-field>
+              </form>
+              <v-chip
                 v-if="
-                  cf.header !== 'garment Info' &&
-                    cf.header !== 'fabric' &&
-                    cf.header !== 'design photos' &&
-                    !templateMode &&
-                    !previewMode &&
-                    !searchFields
+                  displaySearchHint &&
+                    !searchFields &&
+                    $vuetify.breakpoint.mdAndUp
                 "
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                    v-bind="attrs"
-                    v-on="on"
-                    small
-                    color="primary"
-                    outlined
-                  >
-                    <!-- class="grey--text text--darken-1" -->
-                    <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
-                    Templates
-                  </v-btn>
-                </template>
-                <v-sheet
-                  v-if="templates && templates.length"
-                  class="template-menu"
-                >
-                  <div class="py-1">
-                    <form autocomplete="off">
-                      <v-text-field
-                        v-model="searchTemplates"
-                        autofocus
-                        dense
-                        clearable
-                        hide-details
-                        solo
-                        flat
-                        prepend-inner-icon="mdi-magnify"
-                        placeholder="Search Templates"
-                      ></v-text-field>
-                    </form>
-                  </div>
-                  <v-divider></v-divider>
-                  <v-list>
-                    <v-list-item
-                      class="pl-4 pr-10"
-                      v-for="(template, index) in sortedTemplates"
-                      v-show="template.garmentType.name === cf.header"
-                      :key="index"
-                      @click="selectedTemplate(template)"
-                    >
-                      <v-list-item-title>{{ template.name }}</v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-sheet>
-                <v-sheet v-else class="template-menu py-1">
-                  <v-card-text class="notice"
-                    ><div>
-                      There are no templates available for this garment.
-                    </div>
-                    <div class="mt-2">
-                      <router-link
-                        :to="'/admin-settings?tab=template#template'"
-                        target="_blank"
-                        >Click here to create a template</router-link
-                      >
-                      <v-icon size="16" color="grey" class="ml-1"
-                        >mdi-open-in-new</v-icon
-                      >
-                    </div>
-                  </v-card-text>
-                </v-sheet>
-              </v-menu>
-            </v-card-title>
-
-            <!--list item-->
-            <v-list-item
-              class="px-7 d-block"
-              :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
-              @click="selectedItem(cfsubitem)"
-              v-for="(cfsubitem, i) in cf.form"
-              :key="i"
-              v-ripple="{ class: `primary--text` }"
+                class="keyboard-hint grey--text"
+                color="grey lighten-4"
+                small
+                label
+                >Ctrl + F
+              </v-chip>
+            </div>
+            <v-list
+              class="py-0"
+              flat
+              v-for="(cf, index) in childFields"
+              :key="index"
             >
-              <div
-                class="scroll-target"
-                :ref="'scroll-to-' + cfsubitem.tid"
-              ></div>
+              <!--sticky header-->
+              <v-card-title class="stickyHeader pl-7 pt-10">
+                {{ cf.header }}
+                <v-spacer></v-spacer>
 
-              <!-- field content -->
-              <div class="d-flex">
-                <v-list-item-content class="align-self-start">
-                  <span class="text-capitalize label">{{
-                    cfsubitem.name
-                  }}</span>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <span
-                    v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected"
+                <!-- template menu -->
+                <v-menu
+                  left
+                  offset-y
+                  transition="slide-y-transition"
+                  v-if="
+                    cf.header !== 'garment Info' &&
+                      cf.header !== 'fabric' &&
+                      cf.header !== 'design photos' &&
+                      !templateMode &&
+                      !previewMode &&
+                      !searchFields
+                  "
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      v-bind="attrs"
+                      v-on="on"
+                      small
+                      color="primary"
+                      outlined
+                    >
+                      <!-- class="grey--text text--darken-1" -->
+                      <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
+                      Templates
+                    </v-btn>
+                  </template>
+                  <v-sheet
+                    v-if="templates && templates.length"
+                    class="template-menu"
                   >
-                    <v-icon size="20">mdi-checkbox-marked-outline</v-icon></span
-                  >
-                  <span class="form-value" v-else>{{
-                    cfsubitem | isSelected
-                  }}</span>
-                </v-list-item-content>
-              </div>
-            </v-list-item>
-          </v-list>
+                    <div class="py-1">
+                      <form autocomplete="off">
+                        <v-text-field
+                          v-model="searchTemplates"
+                          autofocus
+                          dense
+                          clearable
+                          hide-details
+                          solo
+                          flat
+                          prepend-inner-icon="mdi-magnify"
+                          placeholder="Search Templates"
+                        ></v-text-field>
+                      </form>
+                    </div>
+                    <v-divider></v-divider>
+                    <v-list>
+                      <v-list-item
+                        class="pl-4 pr-10"
+                        v-for="(template, index) in sortedTemplates"
+                        v-show="template.garmentType.name === cf.header"
+                        :key="index"
+                        @click="selectedTemplate(template)"
+                      >
+                        <v-list-item-title>{{
+                          template.name
+                        }}</v-list-item-title>
+                      </v-list-item>
+                    </v-list>
+                  </v-sheet>
+                  <v-sheet v-else class="template-menu py-1">
+                    <v-card-text
+                      ><div>
+                        There are no templates available for this garment.
+                      </div>
+                      <div class="mt-2">
+                        <router-link
+                          :to="'/admin-settings?tab=template#template'"
+                          target="_blank"
+                          >Click here to create a template</router-link
+                        >
+                        <v-icon size="16" color="grey" class="ml-1"
+                          >mdi-open-in-new</v-icon
+                        >
+                      </div>
+                    </v-card-text>
+                  </v-sheet>
+                </v-menu>
+              </v-card-title>
+
+              <!--list item-->
+              <v-list-item
+                class="px-7 d-block"
+                :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
+                @click="selectedItem(cfsubitem)"
+                v-for="(cfsubitem, i) in cf.form"
+                :key="i"
+                v-ripple="{ class: `primary--text` }"
+              >
+                <div
+                  class="scroll-target"
+                  :ref="'scroll-to-' + cfsubitem.tid"
+                ></div>
+
+                <!-- field content -->
+                <div class="d-flex">
+                  <v-list-item-content class="align-self-start">
+                    <span class="text-capitalize label">{{
+                      cfsubitem.name
+                    }}</span>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    <span
+                      v-if="
+                        cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
+                      "
+                    >
+                      <v-icon size="20"
+                        >mdi-checkbox-marked-outline</v-icon
+                      ></span
+                    >
+                    <span class="form-value" v-else>{{
+                      cfsubitem | isSelected
+                    }}</span>
+                  </v-list-item-content>
+                </div>
+              </v-list-item>
+            </v-list>
+          </div>
         </v-col>
 
         <!--right container-->
         <v-col
-          class="container-right col-md-7"
+          class="container-right col-md-7 custom-scroll"
           :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
         >
           <div v-if="selectedChildElement">
@@ -406,7 +412,7 @@ export default {
         this.$refs[`scroll-to-${index}`].length
       ) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          container: ".container-left",
+          container: ".scrollbox",
           easing: "easeOutQuad"
         });
       }

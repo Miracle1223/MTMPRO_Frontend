@@ -29,6 +29,50 @@
     <v-row>
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
+          <v-card-title class="pb-0">
+            Good {{ timeOfDay }},
+            {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}
+          </v-card-title>
+          <v-card-text class="pt-0 grey--text"
+            >What would you like to do today?</v-card-text
+          >
+          <v-card-text style="line-height:2.1rem; min-height: 315px">
+            <ul class="hover-link">
+              <li>
+                <a
+                  href="http://localhost:8080/support-site#/107"
+                  target="_blank"
+                  >Customize your order forms</a
+                >
+              </li>
+              <li>
+                <a
+                  href="http://localhost:8080/support-site#/109"
+                  target="_blank"
+                  >Save time with templates</a
+                >
+              </li>
+              <li><a href="#">Duplicate garments</a></li>
+              <li>
+                <a href="#">Capture measurements with bluetooth keypad</a>
+              </li>
+              <li><a href="#">Send orders with one-click-send</a></li>
+              <li><a href="#">Lock a garment</a></li>
+              <!-- 
+              <li>Save time with templates</li>
+              <li>Manage client access for your employees</li>
+              <li>Create an order</li>
+              <li>Duplicating garments</li>
+              <li>Capture measurements with bluetooth keypad</li>
+              <li>Send orders with one-click-send</li>
+              <li>Locking Garments</li>
+              -->
+            </ul>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <v-col class="col-sm-12 col-md-6">
+        <v-card outlined>
           <v-card-title class="pb-7">
             <v-icon size="30" class="dash-header-icons"
               >mdi-folder-open
@@ -107,6 +151,7 @@
             </v-col>
             <v-col md="4" sm="4">
               <v-select
+                hide-details
                 solo
                 flat
                 v-model="expectedArrivalsDays"
@@ -226,6 +271,7 @@ export default {
   },
   data() {
     return {
+      timeOfDay: null,
       expectedData: null,
       orders: null,
       defaultdays: [
@@ -263,6 +309,9 @@ export default {
       birthdaysCustDays: "next"
     };
   },
+  mounted() {
+    this.calcTimeOfDay();
+  },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     daysLeft() {
@@ -272,6 +321,12 @@ export default {
         this.expectedData.storeData &&
         this.expectedData.storeData.expirationDate !== "not available"
       ) {
+        const UserDate = this.expectedData.storeData.expirationDate;
+        const ToDate = new Date();
+
+        if (new Date(UserDate).getTime() <= ToDate.getTime()) {
+          return diffDays;
+        }
         const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
         const CurrentDate = new Date();
         const expirationDate = new Date(
@@ -349,6 +404,16 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
     }),
+    calcTimeOfDay() {
+      const time = new Date().getHours();
+      if (time < 12) {
+        this.timeOfDay = "Morning";
+      } else if (time > 12 && time < 12) {
+        this.timeOfDay = "Afternoon";
+      } else {
+        this.timeOfDay = "Evening";
+      }
+    },
     async routeToOrderPage(param) {
       if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
         this.$router.push(`/orders/${param.orderId}`);
@@ -379,6 +444,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.hover-link a {
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
 .v-alert::v-deep {
   border: thin solid rgba(0, 0, 0, 0.12) !important;
   background-color: #fff !important;

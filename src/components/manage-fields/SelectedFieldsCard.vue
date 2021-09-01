@@ -77,7 +77,7 @@
         >
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
-            <div v-for="field in fields" :key="field.id" data-tour-step="6">
+            <div v-for="field in fields" :key="field.id">
               <v-list-item @mouseover="hideFieldHint = true">
                 <v-list-item-icon data-tour-step="7">
                   <v-icon class="handle move" size="24"
@@ -222,6 +222,10 @@ export default {
     newFieldObject: {
       type: Object,
       default: () => {}
+    },
+    hideFieldHint: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -231,8 +235,7 @@ export default {
       fieldToBeRemoved: null,
       fieldModalOpened: false,
       hoverAddField: false,
-      addFieldAfter: null,
-      hideFieldHint: false
+      addFieldAfter: null
     };
   },
   methods: {

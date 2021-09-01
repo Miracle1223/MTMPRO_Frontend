@@ -1,47 +1,42 @@
 <template>
   <div>
-    <v-list class="w-100">
-      <!--Highlight Red-->
-      <v-list-item
-        class="d-block"
-        v-for="(item, index) in items"
-        :key="index"
-        :class="{ highlighter: !item.selectedItem }"
-        v-on="
+    <!--Highlight Red-->
+    <v-list-item
+      v-for="(item, index) in items"
+      :key="index"
+      :class="{ highlighter: !item.selectedItem && item.name !== 'priority' }"
+    >
+      <!-- v-on="
           item.selectedItem ? { click: () => copyVal(item.selectedItem) } : {}
-        "
-      >
-        <div class="d-flex">
-          <!--Field Name-->
-          <v-list-item-content class="field-name">
-            <v-list-item-title>{{ item.name | updateName }}</v-list-item-title>
-          </v-list-item-content>
+        " -->
+      <!--Field Name-->
+      <v-list-item-content class="field-name">
+        {{ item.name | updateName }}
+      </v-list-item-content>
 
-          <!--Field Value-->
-          <v-list-item-content class="field-value">
-            <v-list-item-title>
-              <span v-if="item && item.inputType === 'DATE'">
-                {{ item.selectedItem | twoformatyear }}
-              </span>
-              <span v-else> {{ item | emptify }} </span>
-            </v-list-item-title>
-          </v-list-item-content>
-          <v-list-item-action v-if="item.selectedItem">
+      <!--Field Value-->
+      <v-list-item-content class="field-value">
+        <span v-if="item && item.inputType === 'DATE'">
+          {{ item.selectedItem | twoformatyear }}
+        </span>
+        <span v-else> {{ item | emptify }} </span>
+      </v-list-item-content>
+      <!-- <v-list-item-action
+            v-if="item.selectedItem || item.name === 'priority'"
+          >
             <v-icon class="copy-ico grey--text">mdi-content-copy</v-icon>
-            <!-- @click.prevent="copyVal(item.selectedItem)" -->
-          </v-list-item-action>
-          <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
+            @click.prevent="copyVal(item.selectedItem)"
+          </v-list-item-action> -->
+      <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
             <v-icon class="edit">mdi-pencil</v-icon>
           </v-list-item-action> -->
-        </div>
-      </v-list-item>
-    </v-list>
-    <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" />
+    </v-list-item>
+    <!-- <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" /> -->
   </div>
 </template>
 
 <script>
-import EditPopupReviewLock from "./EditPopupReviewLock";
+// import EditPopupReviewLock from "./EditPopupReviewLock";
 import { filters } from "@/utils/utils";
 export default {
   name: "",
@@ -56,7 +51,7 @@ export default {
     }
   },
   components: {
-    EditPopupReviewLock
+    // EditPopupReviewLock
   },
   filters,
   methods: {
@@ -93,13 +88,13 @@ export default {
         this.$root.openSnackbar(obj);
       }
       document.body.removeChild(tempInput);
-    },
-    editItem(item) {
-      this.$refs.editPopupReviewLock.open(item);
-    },
-    handleUpdate() {
-      this.$emit("update");
     }
+    // editItem(item) {
+    //   this.$refs.editPopupReviewLock.open(item);
+    // },
+    // handleUpdate() {
+    //   this.$emit("update");
+    // }
   }
 };
 </script>

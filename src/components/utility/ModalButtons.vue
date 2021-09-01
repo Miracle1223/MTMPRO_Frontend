@@ -11,7 +11,6 @@
     </v-btn>
     <v-btn
       large
-      depressed
       :color="btnColor"
       @click="$emit('save')"
       :loading="loading"

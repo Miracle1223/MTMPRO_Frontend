@@ -5,148 +5,400 @@
     :activator="activator"
     max-width="600"
     scrollable
-    :fullscreen="$vuetify.breakpoint.xs"
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
-      <v-card-title class="title">Add Measurements</v-card-title>
-      <v-card-text class="scrollable pt-0">
+      <v-card-title class="title pb-2"
+        >Select Garments for Production</v-card-title
+      >
+      <v-card-text class="scrollable pt-0 custom-scroll">
         <v-data-table
+          :mobile-breakpoint="200"
           class="action-icon"
           :headers="headers"
-          :items="desserts"
-          :sort-by="['manufacturer.showName', 'name']"
+          :items="submitOrderData"
           :sort-desc="[false, false]"
+          :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on your order."
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
           @click:row="item => selectItem(item, 'Table')"
         >
+          <template v-slot:[`group.header`]="{ group, items }">
+            <td colspan="6">
+              <div class="d-flex align-center justify-space-between">
+                <span
+                  class="pl-3 font-weight-bold"
+                  v-if="items[0].manufacturer.showDisplayName"
+                  >{{ group }} ({{
+                    items[0].manufacturer.showDisplayName
+                  }})</span
+                >
+                <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
+                <v-checkbox
+                  v-model="headerCheckbox"
+                  class="float-right"
+                  color="primary"
+                  :value="group"
+                  hide-details
+                  :ripple="false"
+                  :on-icon="'mdi-checkbox-multiple-marked'"
+                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                  :disabled="
+                    !companyMails || !availableManufMails.includes(group)
+                  "
+                ></v-checkbox>
+              </div>
+            </td>
+          </template>
+
+          <template v-slot:[`item.fabricImage`]="{ item }">
+            <td>
+              <v-avatar tile size="60" color="grey" class="pr-1"
+                ><img :src="Image(item.garmentImage)" style="height: 300%"
+              /></v-avatar>
+            </td>
+          </template>
+
+          <template v-slot:[`item.fabricDetails`]="{ item }">
+            <span> {{ item.fabric_source }}</span>
+            <span class="ml-6"> {{ item.fabric_number }}</span>
+          </template>
+
           <template v-slot:[`item.action`]="{ item }">
             <v-simple-checkbox
               v-model="item.action"
+              class="float-right"
               color="primary"
-              @click="selectItem(item, 'Checkbox')"
               value
               hide-details
               :ripple="false"
+              @click="selectItem(item, 'Checkbox')"
+              :disabled="
+                !companyMails ||
+                  !availableManufMails.includes(item.manufacturer.name)
+              "
             ></v-simple-checkbox>
           </template>
         </v-data-table>
       </v-card-text>
-      <ModalButtons
-        @cancel="cancel"
-        @save="continueAddOrder"
-        saveText="Continue"
-        :goodLoading="isLoading"
-        :disableBtn="disableBtn"
-      />
+      <!-- <v-divider></v-divider> -->
+      <v-sheet class="px-7 pt-3">
+        <v-switch
+          :disabled="!selectedCount"
+          v-model="toggleBtn"
+          color="success"
+          label="Selected garments are ready to be sent for production"
+        ></v-switch>
+      </v-sheet>
+      <v-card-actions class="pt-0 pb-6">
+        <v-spacer></v-spacer>
+        <v-btn text @click="cancel" class="mr-1">Cancel</v-btn>
+        <v-btn
+          color="success"
+          class="px-3"
+          @click="continueSending()"
+          :loading="isLoading"
+          :disabled="disableBtn"
+        >
+          <v-icon left>mdi-send</v-icon>
+          Send to Production
+          <span class="item-count">{{ selectedCount }}</span>
+        </v-btn>
+      </v-card-actions>
     </v-card>
+    <order-confirmation-modal ref="orderConfirmation" />
   </v-dialog>
 </template>
 
-<script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
+<script>
+import OrderConfirmationModal from "./order/OrderConfirmationModal.vue";
+import { mapGetters } from "vuex";
+import { filters } from "@/utils/utils";
+
 export default {
-  components: {
-    ModalButtons
-  },
+  components: { OrderConfirmationModal },
   props: {
     activator: String,
-    itemsForMeasurements: {
+    submitOrderData: {
       type: Array,
       default: () => []
     },
-    preselect: {
-      type: Boolean,
-      default: false
+    customer: {
+      type: Object,
+      default: () => {}
     }
   },
   data() {
     return {
       isOpen: false,
-      isLoading: true,
-      disableBtn: false,
+      isLoading: false,
+      disableBtn: true,
       headers: [
-        { text: "Calories", value: "garmentType" },
-        { text: "Fat (g)", value: "fat" },
-        { text: "Carbs (g)", value: "carbs" },
-        { text: "Protein (g)", value: "protein" },
-        { text: "Iron (%)", value: "iron" },
-        { text: "", value: "data-table-expand" }
-      ],
-      desserts: [
+        { text: "", value: "fabricImage", sortable: false },
+        { text: "Garment", value: "garmentTypeName", sortable: false },
+        { text: "", value: "garmentNumber", sortable: false },
         {
-          manfDisplayName: "Adriano Bespoke",
-          garmentType: "2-Piece Suit",
-          orderNo: 225 - 9,
-          fat: 6.0,
-          carbs: 24,
-          protein: 4.0,
-          iron: "1%"
-        }
-      ]
+          text: "Fabric",
+          value: "fabric_source",
+          sortable: false,
+          align: " d-none d-sm-table-cell"
+        },
+        {
+          text: "",
+          value: "fabric_number",
+          sortable: false,
+          align: " d-none d-sm-table-cell"
+        },
+        { text: "", value: "action", sortable: false }
+      ],
+      headerCheckbox: [],
+      toggleBtn: false,
+      booleanForHeaderWatch: true,
+      companyMails: null,
+      manufMails: null,
+      storeName: localStorage.getItem("storeName") || "",
+      availableManufMails: []
     };
   },
-  watch: {
-    allowSpaces(val) {
-      if (val && val.length) {
-        this.disableBtn = false;
-      } else {
-        this.disableBtn = true;
-      }
-    }
-  },
   methods: {
-    open() {
+    async open() {
+      await this.getEmails();
       this.isOpen = true;
-      this.disableBtn = true;
+      this.headerCheckbox = [];
+      this.booleanForHeaderWatch = true;
+      this.toggleBtn = false;
     },
     cancel() {
       this.isOpen = false;
     },
-    continueAddOrder() {
-      const vm = this;
-      const items = vm.allowSpaces;
-      vm.$emit("continue", items);
-      vm.cancel();
+    Image(val) {
+      let img = require("../../assets/imgs/dummy.jpg");
+      if (val) {
+        img = val;
+      }
+      return img;
     },
-    selectItem(val, call) {
-      if (call === "Table") {
-        this.itemsForMeasurements.forEach(el => {
-          if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
-            el.action = !el.action;
+    selectItem(param, call) {
+      if (
+        this.companyMails &&
+        this.availableManufMails.includes(param.manufacturer.name)
+      ) {
+        if (call === "Table") {
+          this.submitOrderData.forEach(el => {
+            if (el.id === param.id) {
+              el.action = !param.action;
+              this.checkHeaderBox(el);
+            }
+          });
+        } else {
+          this.checkHeaderBox(param);
+        }
+      }
+    },
+    async continueSending() {
+      this.$refs.orderConfirmation.open();
+      const filteredArray = this.submitOrderData.filter(el => el.action);
+      let garments = [];
+      let toEmails = [];
+      filteredArray.forEach(el => {
+        let obj = {};
+        obj["garmentId"] = el.id ? el.id : "--";
+        obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
+        obj["priority"] = el.priority ? el.priority : "--";
+        obj["needBy"] = el.needBy ? filters.twoformatyear(el.needBy) : "--";
+        obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
+        obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
+        obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
+        garments.push(obj);
+        const getEmail = this.manufMails.filter(
+          ele => ele.manu.id === el.manufacturer.id
+        );
+        if (getEmail && getEmail.length) {
+          getEmail.forEach(mail => {
+            if (!toEmails.includes(mail.email)) {
+              toEmails.push(mail.email);
+            }
+          });
+        }
+      });
+      const customerName =
+        this.customer.firstName + " " + this.customer.lastName;
+      const currentDate = new Date().toISOString().substr(0, 10);
+      const payload = {
+        location: window.location.origin,
+        to: toEmails,
+        adminEmail: this.companyMails ? this.companyMails.email : "--",
+        storeId: this.storeId,
+        storeName: this.storeName,
+        customerName: customerName,
+        date: filters.filteredDate(currentDate),
+        garments: garments
+      };
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + this.$auth.accessToken
+      };
+      try {
+        this.$http.post(
+          `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+          payload,
+          { headers: headers }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+      this.updateGarmentStatus(garments);
+      this.cancel();
+    },
+    checkHeaderBox(param) {
+      this.booleanForHeaderWatch = false;
+      if (param.action) {
+        const filteredArray = this.submitOrderData.filter(
+          el => param.manufacturer.id === el.manufacturer.id && !el.action
+        );
+        if (!filteredArray.length) {
+          this.headerCheckbox.push(param.manufacturer.name);
+        }
+      } else {
+        const filteredArray = this.headerCheckbox.filter(
+          el => param.manufacturer.name === el
+        );
+        if (filteredArray.length) {
+          const resultArray = this.headerCheckbox.filter(
+            el => param.manufacturer.name !== el
+          );
+          this.headerCheckbox = resultArray;
+        }
+      }
+      setTimeout(() => {
+        this.booleanForHeaderWatch = true;
+      }, 1000);
+    },
+    async getEmails() {
+      try {
+        const resp = await this.$http.get(`/stores/email/${this.storeId}`);
+        const respo = await this.$http.get(
+          `/manufacturers/email/${this.storeId}`
+        );
+        this.companyMails = resp.data.length ? resp.data[0] : null;
+        this.manufMails = respo.data.emails;
+        if (!this.storeName) {
+          this.storeName = respo.data.storeData[0].name;
+        }
+        this.manufMails.forEach(el => {
+          if (!this.availableManufMails.includes(el.manu.name)) {
+            this.availableManufMails.push(el.manu.name);
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async updateGarmentStatus(param) {
+      let idArray = [];
+      param.forEach(el => {
+        idArray.push(el.garmentId);
+      });
+      try {
+        const payload = {
+          productionStatus: "Submitted",
+          submittedUser: this.$auth.user.sub,
+          submittedDate: new Date(),
+          ids: idArray
+        };
+        await this.$http.post("/garment/prodStatus", payload);
+        this.$emit("updateCard");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    }
+  },
+  watch: {
+    toggleBtn(val) {
+      this.disableBtn = !val;
+    },
+    headerCheckbox(newVal, oldVal) {
+      if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
+        const removedManuf = oldVal.filter(i => !newVal.includes(i));
+        this.submitOrderData.forEach(el => {
+          if (el.manufacturer.name === removedManuf[0]) {
+            el.action = false;
+          }
+        });
+      } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
+        const addedManuf = newVal.filter(i => !oldVal.includes(i));
+        this.submitOrderData.forEach(el => {
+          if (el.manufacturer.name === addedManuf[0]) {
+            el.action = true;
           }
         });
       }
-      if (val.action) {
-        this.allowSpaces.push(val);
-      } else {
-        this.allowSpaces = this.allowSpaces.filter(
-          el =>
-            el.id !== val.id ||
-            (el.id === val.id && el.manufacturer.id !== val.manufacturer.id)
-        );
-      }
     }
-  }
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+
+    selectedCount() {
+      const vm = this;
+      let filteredArray = [];
+      if (this.submitOrderData && this.submitOrderData.length) {
+        filteredArray = this.submitOrderData.filter(el => el.action);
+      }
+      if (!filteredArray.length) {
+        vm.toggleBtn = false;
+      }
+      return filteredArray.length;
+    }
+  },
+  filters
 };
 </script>
 
 <style scoped lang="scss">
 .v-data-table::v-deep {
+  table {
+    // table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
   .v-data-table-header__sort-badge {
     display: none;
   }
-  tr {
+  tbody tr:not(.v-row-group__header) {
     cursor: pointer;
-    i {
-      font-size: 22px;
-    }
+  }
+  td,
+  th,
+  tr {
+    padding: 0px !important;
+  }
+  td:first-of-type {
+    width: 76px !important;
+  }
+  td {
+    // width: 25%;
   }
 }
-// }
+.v-input::v-deep {
+  margin-top: 0px;
+  padding-top: 0px;
+}
 </style>

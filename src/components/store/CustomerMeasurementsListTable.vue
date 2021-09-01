@@ -26,7 +26,7 @@
           :sort-by="['manufacturer.showName', 'name']"
           :sort-desc="[false, false]"
           :loading="false"
-          no-data-text="No Data"
+          no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
           :items-per-page="-1"
           hide-default-footer
         >
