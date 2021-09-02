@@ -82,7 +82,7 @@
           >
             <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
           </v-btn> -->
-        <v-btn depressed color="primary" @click="close(), $emit('modalhide')">
+        <v-btn color="primary" @click="close(), $emit('modalhide')">
           Close
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
