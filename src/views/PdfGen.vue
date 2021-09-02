@@ -163,8 +163,8 @@
                   <v-list-item-content
                     class="field-value"
                     v-if="item.inputType !== 'MULTI_SELECT'"
+                    v-html="item.value"
                   >
-                    {{ item.value }}
                   </v-list-item-content>
 
                   <v-list-item-content class="field-value" v-else>
@@ -210,8 +210,8 @@
                     <v-list-item-content
                       class="field-value"
                       v-if="item.inputType !== 'MULTI_SELECT'"
+                      v-html="item.value"
                     >
-                      {{ item.value }}
                     </v-list-item-content>
                     <v-list-item-content class="field-value" v-else>
                       <li

@@ -52,7 +52,7 @@
               <div class="ml-4 hover-link">
                 Send orders directly to your manufacturers through MTMPRO.
                 <a
-                  href="https://my.mtmpro.com/support-site#/"
+                  href="https://my.mtmpro.com/support-site#/127"
                   target="_blank"
                   class="ml-1"
                   >Learn more</a
