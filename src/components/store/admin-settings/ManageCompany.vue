@@ -17,6 +17,7 @@
           label="Email Address for Responses"
           :rules="[rules.email]"
           clearable
+          v-on:keydown.enter.prevent
         ></v-text-field>
       </form>
       <v-btn color="primary" @click="saveCompanyMail">
