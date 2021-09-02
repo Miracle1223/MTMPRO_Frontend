@@ -98,6 +98,7 @@
                       clearable
                       hide-details
                       tabindex="1"
+                      :autofocus="!garmentNumber"
                     ></v-text-field>
                     <v-text-field
                       clearable
@@ -215,7 +216,7 @@
             </template>
             View Order
           </v-tooltip>
-          <v-menu left offset-x transition="slide-y-reverse-transition">
+          <v-menu left offset-x transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
                 <v-icon size="23">mdi-menu</v-icon></v-btn

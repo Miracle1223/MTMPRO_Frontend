@@ -169,7 +169,8 @@ export default {
         if (addedMail.length) {
           const payload2 = {
             manuId: this.manufacturer.id,
-            email: addedMail
+            email: addedMail,
+            storeId: this.storeId
           };
           await this.$http.put("/manufacturers/email", payload2);
         }
