@@ -33,11 +33,33 @@
             Good {{ timeOfDay }},
             {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}
           </v-card-title>
-          <v-card-text class="pt-0 grey--text"
+          <v-card-text class="pt-0 pb-2 grey--text"
             >What would you like to do today?</v-card-text
           >
-          <v-card-text style="line-height:2rem; min-height: 315px">
-            <ul class="hover-link">
+          <v-card-text style="min-height: 323px">
+            <div
+              class="py-4 px-6 mb-5 rounded-lg d-flex"
+              style="background: rgba(60, 174, 127, .05);"
+            >
+              <v-chip
+                small
+                label
+                color="success"
+                class="white--text pr-4"
+                style="margin-top:6px"
+                >New</v-chip
+              >
+              <div class="ml-4 hover-link">
+                Send orders directly to your manufacturers through MTMPRO.
+                <a
+                  href="https://my.mtmpro.com/support-site#/"
+                  target="_blank"
+                  class="ml-1"
+                  >Learn more</a
+                >
+              </div>
+            </div>
+            <ul class="hover-link" style="line-height:1.9rem;">
               <li>
                 <a href="https://my.mtmpro.com/support-site#/37" target="_blank"
                   >Download the Android or iOS app</a
@@ -64,20 +86,20 @@
                   >Duplicate garments</a
                 >
               </li>
-              <li>
+              <!-- <li>
                 <a
                   href="https://my.mtmpro.com/support-site#/132"
                   target="_blank"
                   >Capture measurements with bluetooth keypad</a
                 >
-              </li>
-              <li>
+              </li> -->
+              <!-- <li>
                 <a
                   href="https://my.mtmpro.com/support-site#/127"
                   target="_blank"
                   >Send orders with one-click-send</a
                 >
-              </li>
+              </li> -->
               <li>
                 <a href="https://my.mtmpro.com/support-site#/54" target="_blank"
                   >Lock a garment</a
@@ -475,7 +497,14 @@ export default {
     text-decoration: underline;
   }
 }
-.v-alert::v-deep {
+.v-alert.new::v-deep {
+  .v-alert__icon.v-icon {
+    font-size: 28px;
+    margin-left: 4px;
+    top: 8px;
+  }
+}
+.v-alert:not(.new)::v-deep {
   border: thin solid rgba(0, 0, 0, 0.12) !important;
   background-color: #fff !important;
 
