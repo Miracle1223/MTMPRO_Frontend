@@ -61,105 +61,106 @@
       <v-row no-gutters>
         <!--left container-->
         <v-col
-          class="container-left col-md-5 measurements
+          class="container-left col-md-5 measurements custom-scroll
         "
-          ref="scrollbox"
         >
-          <div :class="{ zoomed: isZoomed }" class="custom-scroll">
-            <!-- Search Bar -->
-            <div class="search-wrapper">
-              <form autocomplete="off">
-                <v-text-field
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                  @focus="displaySearchHint = false"
-                  @blur="displaySearchHint = true"
-                ></v-text-field>
-              </form>
-              <v-chip
-                v-if="
-                  displaySearchHint &&
-                    !searchFields &&
-                    $vuetify.breakpoint.mdAndUp
-                "
-                class="keyboard-hint grey--text"
-                color="grey lighten-4"
-                small
-                label
-                >Ctrl + F
-              </v-chip>
-            </div>
-            <v-list
-              class="py-0"
-              flat
-              v-for="(cf, index) in childFields"
-              :key="index"
-            >
-              <!-- property added in childFields to determine if section contains any fields that match search condition -->
-              <template v-if="cf.sectionContainsSearchedFields">
-                <!--sticky header-->
-                <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
-                  {{ cf.name }}
-                  <span
-                    class="grey--text text--darken-1 align-end d-flex"
-                    v-if="cf.manufacturer"
-                    >{{ cf.manufacturer.showName }}</span
-                  >
-                </v-card-title>
-
-                <!-- list item -->
-                <template v-for="(cfsubitem, i) in cf.form">
-                  <!-- property added in childFields to determine if field matches search condition -->
-                  <template v-if="cfsubitem.isPresentInSearch">
-                    <v-list-item
-                      class="px-7 d-block"
-                      :class="[
-                        cfsubitem.tid === item ? 'active-form-item' : ''
-                      ]"
-                      @click="selectedItem(cfsubitem)"
-                      :key="i"
-                      :ripple="{ class: `primary--text` }"
-                      @keydown.enter="nextItem()"
+          <div class="scrollbox">
+            <div :class="{ zoomed: isZoomed }">
+              <!-- Search Bar -->
+              <div class="search-wrapper">
+                <form autocomplete="off">
+                  <v-text-field
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @focus="displaySearchHint = false"
+                    @blur="displaySearchHint = true"
+                  ></v-text-field>
+                </form>
+                <v-chip
+                  v-if="
+                    displaySearchHint &&
+                      !searchFields &&
+                      $vuetify.breakpoint.mdAndUp
+                  "
+                  class="keyboard-hint grey--text"
+                  color="grey lighten-4"
+                  small
+                  label
+                  >Ctrl + F
+                </v-chip>
+              </div>
+              <v-list
+                class="py-0"
+                flat
+                v-for="(cf, index) in childFields"
+                :key="index"
+              >
+                <!-- property added in childFields to determine if section contains any fields that match search condition -->
+                <template v-if="cf.sectionContainsSearchedFields">
+                  <!--sticky header-->
+                  <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
+                    {{ cf.name }}
+                    <span
+                      class="grey--text text--darken-1 align-end d-flex"
+                      v-if="cf.manufacturer"
+                      >{{ cf.manufacturer.showName }}</span
                     >
-                      <div
-                        class="scroll-target"
-                        :ref="'scroll-to-' + cfsubitem.tid"
-                      ></div>
+                  </v-card-title>
 
-                      <!-- field content -->
-                      <div class="d-flex">
-                        <v-list-item-content class="align-self-start">
-                          <span class="text-capitalize label">{{
-                            cfsubitem.name
-                          }}</span>
-                        </v-list-item-content>
-                        <v-list-item-content>
-                          <span
-                            v-if="
-                              cfsubitem.inputType === 'IMAGE' &&
-                                cfsubitem.selected
-                            "
-                            ><v-icon size="20"
-                              >mdi-checkbox-marked-outline</v-icon
-                            ></span
-                          >
-                          <span class="form-value" v-else>{{
-                            cfsubitem | isSelected
-                          }}</span>
-                        </v-list-item-content>
-                      </div>
-                    </v-list-item>
+                  <!-- list item -->
+                  <template v-for="(cfsubitem, i) in cf.form">
+                    <!-- property added in childFields to determine if field matches search condition -->
+                    <template v-if="cfsubitem.isPresentInSearch">
+                      <v-list-item
+                        class="px-7 d-block"
+                        :class="[
+                          cfsubitem.tid === item ? 'active-form-item' : ''
+                        ]"
+                        @click="selectedItem(cfsubitem)"
+                        :key="i"
+                        :ripple="{ class: `primary--text` }"
+                        @keydown.enter="nextItem()"
+                      >
+                        <div
+                          class="scroll-target"
+                          :ref="'scroll-to-' + cfsubitem.tid"
+                        ></div>
+
+                        <!-- field content -->
+                        <div class="d-flex">
+                          <v-list-item-content class="align-self-start">
+                            <span class="text-capitalize label">{{
+                              cfsubitem.name
+                            }}</span>
+                          </v-list-item-content>
+                          <v-list-item-content>
+                            <span
+                              v-if="
+                                cfsubitem.inputType === 'IMAGE' &&
+                                  cfsubitem.selected
+                              "
+                              ><v-icon size="20"
+                                >mdi-checkbox-marked-outline</v-icon
+                              ></span
+                            >
+                            <span class="form-value" v-else>{{
+                              cfsubitem | isSelected
+                            }}</span>
+                          </v-list-item-content>
+                        </div>
+                      </v-list-item>
+                    </template>
                   </template>
                 </template>
-              </template>
-            </v-list>
+              </v-list>
+            </div>
           </div>
         </v-col>
 
@@ -323,19 +324,19 @@ export default {
         });
         this.setComponent();
         if (index < this.tcounter - 1) {
-          // this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          //   container: ".scrollbox",
-          //   easing: "easeOutQuad"
-          // });
-          this.$refs.scrollbox.scrollTop = 57.5 * index;
+          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+            container: ".scrollbox",
+            easing: "easeOutQuad"
+          });
+          // this.$refs.scrollbox.scrollTop = 57.5 * index;
         }
       } else {
         if (index < this.tcounter - 1) {
-          // this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          //   container: ".scrollbox",
-          //   easing: "easeOutQuad"
-          // });
-          this.$refs.scrollbox.scrollTop = 57.5 * index;
+          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+            container: ".scrollbox",
+            easing: "easeOutQuad"
+          });
+          //     this.$refs.scrollbox.scrollTop = 57.5 * index;
         }
         this.clickedSelected = false;
       }

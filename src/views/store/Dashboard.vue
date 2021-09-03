@@ -41,20 +41,22 @@
               class="py-4 px-6 mb-5 rounded-lg d-flex"
               style="background: rgba(60, 174, 127, .05);"
             >
-              <v-chip
-                small
-                label
-                color="success"
-                class="white--text pr-4"
-                style="margin-top:6px"
-                >New</v-chip
-              >
+              <div>
+                <v-chip
+                  small
+                  label
+                  color="success"
+                  class="white--text"
+                  style="margin-top:6px"
+                  >New</v-chip
+                >
+              </div>
+
               <div class="ml-4 hover-link">
-                Send orders directly to manufacturers through MTMPRO.
+                Send orders directly to manufacturers through MTMPRO.&nbsp;
                 <a
                   href="https://my.mtmpro.com/support-site#/127"
                   target="_blank"
-                  class="ml-1"
                   >Learn more</a
                 >
               </div>
@@ -455,7 +457,7 @@ export default {
       const time = new Date().getHours();
       if (time < 12) {
         this.timeOfDay = "Morning";
-      } else if (time > 12 && time < 12) {
+      } else if (time >= 12 && time < 16) {
         this.timeOfDay = "Afternoon";
       } else {
         this.timeOfDay = "Evening";
