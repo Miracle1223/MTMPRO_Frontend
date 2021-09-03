@@ -50,7 +50,7 @@
                 >New</v-chip
               >
               <div class="ml-4 hover-link">
-                Send orders directly to your manufacturers through MTMPRO.
+                Send orders directly to manufacturers through MTMPRO.
                 <a
                   href="https://my.mtmpro.com/support-site#/127"
                   target="_blank"
