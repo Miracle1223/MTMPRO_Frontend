@@ -63,8 +63,9 @@
         <v-col
           class="container-left col-md-5 measurements
         "
+          ref="scrollbox"
         >
-          <div :class="{ zoomed: isZoomed }" class="scrollbox custom-scroll">
+          <div :class="{ zoomed: isZoomed }" class="custom-scroll">
             <!-- Search Bar -->
             <div class="search-wrapper">
               <form autocomplete="off">
@@ -321,15 +322,12 @@ export default {
           }
         });
         this.setComponent();
-        if (
-          index < this.tcounter - 1 &&
-          this.$refs[`scroll-to-${index}`] &&
-          this.$refs[`scroll-to-${index}`].length
-        ) {
-          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-            container: ".scrollbox",
-            easing: "easeOutQuad"
-          });
+        if (index < this.tcounter - 1) {
+          // this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+          //   container: ".scrollbox",
+          //   easing: "easeOutQuad"
+          // });
+          this.$refs.scrollbox.scrollTop = 57.5 * index;
         }
       } else {
         this.clickedSelected = false;
