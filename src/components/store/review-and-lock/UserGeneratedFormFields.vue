@@ -32,8 +32,8 @@
             <v-list-item-content
               class="field-value"
               v-if="item.inputType !== 'MULTI_SELECT'"
+              v-html="item.selectedItem"
             >
-              {{ item.selectedItem }}
             </v-list-item-content>
             <v-list-item-content class="field-value" v-else>
               <li v-for="(val, index1) in item.selectedItem" :key="index1">
