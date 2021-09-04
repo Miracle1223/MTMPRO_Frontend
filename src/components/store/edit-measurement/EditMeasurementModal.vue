@@ -61,10 +61,10 @@
       <v-row no-gutters>
         <!--left container-->
         <v-col
-          class="container-left col-md-5 measurements custom-scroll
+          class="container-left col-md-5 measurements
         "
         >
-          <div class="scrollbox">
+          <div class="scrollbox custom-scroll">
             <div :class="{ zoomed: isZoomed }">
               <!-- Search Bar -->
               <div class="search-wrapper">
