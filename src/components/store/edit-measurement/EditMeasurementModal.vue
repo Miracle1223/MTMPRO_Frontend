@@ -61,10 +61,10 @@
       <v-row no-gutters>
         <!--left container-->
         <v-col
-          class="container-left col-md-5 measurements custom-scroll
+          class="container-left col-md-5 measurements
         "
         >
-          <div class="scrollbox">
+          <div class="scrollbox custom-scroll">
             <div :class="{ zoomed: isZoomed }">
               <!-- Search Bar -->
               <div class="search-wrapper">
@@ -105,7 +105,7 @@
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
                 <template v-if="cf.sectionContainsSearchedFields">
                   <!--sticky header-->
-                  <v-card-title class="stickyHeader pl-7 title pl-7 pt-10">
+                  <v-card-title class="stickyHeader pl-7 pt-10">
                     {{ cf.name }}
                     <span
                       class="grey--text text--darken-1 align-end d-flex"
@@ -172,7 +172,7 @@
           <div
             v-if="selectedChildElement"
             :class="{ zoomed: isZoomed }"
-            class="scrollbox-right"
+            class="scrollbox-right custom-scroll"
           >
             <!--field card-->
             <v-card
