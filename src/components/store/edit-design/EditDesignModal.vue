@@ -406,15 +406,12 @@ export default {
         }
       });
       this.setComponent();
-      if (
-        index < this.tcounter - 1 &&
-        this.$refs[`scroll-to-${index}`] &&
-        this.$refs[`scroll-to-${index}`].length
-      ) {
+      if (index < this.tcounter - 1) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           container: ".scrollbox",
           easing: "easeOutQuad"
         });
+        // this.$refs.scrollbox.scrollTop = 57.5 * index;
       }
     },
     isOpen(isOpened) {
