@@ -29,6 +29,9 @@
         <v-tab href="#company">
           My Company
         </v-tab>
+        <v-tab href="#users">
+          Users
+        </v-tab>
         <v-tabs-items :value="tab">
           <v-tab-item
             value="forms"
@@ -62,6 +65,14 @@
           >
             <ManageCompany ref="companyMail"></ManageCompany>
           </v-tab-item>
+          <v-tab-item
+            value="users"
+            class="mb-10"
+            transition="fade-up"
+            reverse-transition="fade-up"
+          >
+            <Users ref="users"></Users>
+          </v-tab-item>
         </v-tabs-items>
       </v-tabs>
     </v-card>
@@ -73,6 +84,7 @@ import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 import DesignTemplate from "@/components/store/admin-settings/DesignTemplate";
 import ManageCompany from "@/components/store/admin-settings/ManageCompany";
+import Users from "@/components/store/admin-settings/ManageUsers";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -81,7 +93,8 @@ export default {
     Forms,
     Manufacturers,
     DesignTemplate,
-    ManageCompany
+    ManageCompany,
+    Users
   },
   data() {
     return {

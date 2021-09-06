@@ -66,30 +66,34 @@
               </div>
             </div>
           </v-col>
-          <v-col cols="12" xs="12" sm="6" md="3" v-if="!$auth.isStoreUser">
+          <v-col cols="12" xs="12" sm="6" md="4" v-if="!$auth.isStoreUser">
             <v-card-text class="pt-1 px-2">
               <div>
                 <v-select
                   v-model="value"
-                  class="salesReps"
+                  class="users"
                   label="Assigned to"
-                  :items="salesReps"
+                  :items="users"
                   :menu-props="{ offsetY: true }"
                   item-text="name"
                   item-value="name"
                   multiple
                   hide-details
-                  aria-required="true"
                 >
                   <template v-slot:selection="{ item, index }">
-                    <v-chip v-if="index === 0" outlined class="ml-n1 mr-2">
+                    <v-chip
+                      v-if="index === 0"
+                      outlined
+                      class="ml-n1 mr-2"
+                      style="cursor:pointer"
+                    >
                       <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
             </v-avatar> -->
                       {{ item.name }}</v-chip
                     >
                     <span v-if="index === 1" class="grey--text text-caption">
-                      (+{{ value.length - 1 }} others)
+                      (+{{ index.length - 1 }} others)
                     </span>
                   </template></v-select
                 >
@@ -433,7 +437,7 @@ export default {
   },
   data() {
     return {
-      salesReps: [
+      users: [
         { name: "Jamie Reynolds", isSelected: true },
         { name: "Joanathan Smith" },
         { name: "Jared Wilmer" },
