@@ -11,6 +11,23 @@
       <v-card-title class="title pb-2"
         >Select Garments for Production</v-card-title
       >
+      <v-card-text style="min-height: 116px" v-if="!companyMails">
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3 mt-1">mdi-information</v-icon>
+          </div>
+          <div>
+            To enable this feature, an administrator must enter a return email
+            address for submitted orders.&nbsp;<a
+              target="_blank"
+              href="https://my.mtmpro.com/support-site#/127"
+              >Learn More</a
+            ><v-icon size="16" color="grey" class="ml-1"
+              >mdi-open-in-new</v-icon
+            >
+          </div>
+        </div>
+      </v-card-text>
       <v-card-text class="scrollable pt-0 custom-scroll">
         <v-data-table
           :mobile-breakpoint="200"
@@ -154,7 +171,7 @@ export default {
           sortable: false,
           align: " d-none d-sm-table-cell"
         },
-        { text: "", value: "action", sortable: false }
+        { text: "Send", value: "action", sortable: false, align: "right" }
       ],
       headerCheckbox: [],
       toggleBtn: false,
