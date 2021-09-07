@@ -1,21 +1,21 @@
 $sub-font-size: 1.4rem;
 $sub-font-color: #777777;
-$divider :#f1f1f1;
+$divider: #f1f1f1;
 
 // TOOLBAR
 .v-toolbar {
 	// position: relative;
 	z-index: 3;
-	
+
 	// autosave
 	.autosave {
-		background:rgba(245, 245, 245, 0.1);
-		padding:0px 25px;
+		background: rgba(245, 245, 245, 0.1);
+		padding: 0px 25px;
 		height: -webkit-fill-available;
 		font-weight: 400;
-		letter-spacing:.04rem;
-		font-size:.95rem;
-		cursor:default;
+		letter-spacing: 0.04rem;
+		font-size: 0.95rem;
+		cursor: default;
 	}
 }
 
@@ -26,21 +26,21 @@ $search-offset: 22px; //45
 .container-left.measurements::v-deep {
 	padding-top: $search-offset;
 }
-.container-left{ 
-		height: calc(90vh - 70px);
-		background: #fff;
-		border-right: thin solid rgba(0, 0, 0, 0.12);
-		overflow-y: auto;
-		display: flex;
-		flex-direction: column;
-		-webkit-text-size-adjust: none;
-	
+.container-left {
+	height: calc(90vh - 70px);
+	background: #fff;
+	border-right: thin solid rgba(0, 0, 0, 0.12);
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	-webkit-text-size-adjust: none;
+
 	// SEARCH BAR
 	.search-wrapper {
-		background: white; 
-		position: absolute; 
+		background: white;
+		position: absolute;
 		width: calc(41.6666666667% - 22px);
-		z-index:2; 
+		z-index: 2;
 		margin-top: -$search-offset;
 
 		//input
@@ -61,27 +61,27 @@ $search-offset: 22px; //45
 				padding: 8px 10px 6px 26px !important;
 
 				&:before {
-				border-color: $divider;
+					border-color: $divider;
 				}
 			}
 		}
 		.keyboard-hint {
-			position: absolute ;
+			position: absolute;
 			left: 110px;
 			top: 12px;
 			// font-size: 13px;
-    		// height: 26px;
-			letter-spacing: .03rem;
+			// height: 26px;
+			letter-spacing: 0.03rem;
 		}
 	}
 	.scrollbox {
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
-	}	
+	}
 	// sticky header
 	.stickyHeader {
-		background: rgba(255,255,255,1);
+		background: rgba(255, 255, 255, 1);
 		border-bottom: 1px solid $divider;
 		position: -webkit-sticky;
 		position: sticky;
@@ -93,9 +93,9 @@ $search-offset: 22px; //45
 			font-size: 0.8em;
 			margin-left: 25px;
 			margin-bottom: -3px;
-		  }
+		}
 	}
-	
+
 	// list items
 	.v-list-item {
 		border-bottom: 1px #f1f1f1 solid;
@@ -107,25 +107,25 @@ $search-offset: 22px; //45
 
 		//fix scroll offset
 		.scroll-target {
-		position: absolute;
-		top: -83px; //-55
-		overflow:auto;
+			position: absolute;
+			top: -83px; //-55
+			overflow: auto;
 		}
-		
+
 		// active list item color
-	    &.active-form-item {
+		&.active-form-item {
 			// border-left: 6px var(--v-primary-base) solid;
 			// padding-left: 22px !important;
 			// background: $highlight-background-color;
-			background: rgba(129,169,216,.12);
+			background: rgba(129, 169, 216, 0.12);
 			span {
 				// color:
 			}
 		}
 		// font
 		span {
-			font-size: .97rem;
-			letter-spacing: .02rem;
+			font-size: 0.97rem;
+			letter-spacing: 0.02rem;
 			line-height: 1.4rem;
 			margin-bottom: 1px;
 			position: relative;
@@ -145,7 +145,6 @@ $search-offset: 22px; //45
 			text-overflow: ellipsis;
 			overflow: hidden !important;
 		}
-		
 	}
 }
 // CONTAINER RIGHT
@@ -174,7 +173,7 @@ $search-offset: 22px; //45
 		}
 	}
 	.input-border {
-		border-bottom: 1px solid #eee
+		border-bottom: 1px solid #eee;
 	}
 	.v-input::v-deep {
 		&.theme--light input {
@@ -205,7 +204,7 @@ $search-offset: 22px; //45
 	.v-input--checkbox::v-deep {
 		.mdi-checkbox-marked::before,
 		.mdi-checkbox-blank-outline::before {
-		font-size: 25px;
+			font-size: 25px;
 		}
 	}
 }
@@ -216,7 +215,8 @@ $search-offset: 22px; //45
 	position: absolute;
 	left: calc(41.6666666667% + 50px);
 
-	&.v-btn:before, .v-btn--active:before {
+	&.v-btn:before,
+	.v-btn--active:before {
 		opacity: 0 !important;
 	}
 	// fix sticky active issue
@@ -267,19 +267,19 @@ $search-offset: 22px; //45
 		margin-top: 0px;
 		max-height: calc(60vh - 48px);
 		min-width: 100% !important;
-		padding-top: 0 ;
+		padding-top: 0;
 
 		.search-wrapper {
 			width: calc(100%) !important;
 			position: relative;
 			margin-top: 0px;
 		}
-	
+
 		.stickyHeader {
 			padding-top: 16px !important;
 			padding-bottom: 16px !important;
-			font-size: .95rem;
-		}	
+			font-size: 0.95rem;
+		}
 		.image-check {
 			top: -2px;
 			position: absolute !important;
@@ -296,24 +296,24 @@ $search-offset: 22px; //45
 				padding: 15px 0;
 			}
 			.v-list-item span {
-				font-size: .95rem;
-				letter-spacing: .02rem;
+				font-size: 0.95rem;
+				letter-spacing: 0.02rem;
 				line-height: 1.2rem;
 				margin-bottom: 1px;
 				position: relative;
-			}	
+			}
 		}
 	}
-	
+
 	.container-right {
 		height: 40vh;
 		z-index: 2;
 		overflow-y: auto;
 		position: fixed;
 		bottom: 0;
-		-webkit-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
-		-moz-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.5);
-		box-shadow: 0px 0px 12px 0px rgba(0,0,0,0.75);
+		-webkit-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
+		-moz-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
+		box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.75);
 
 		.right-child {
 			display: none;
@@ -336,4 +336,4 @@ $search-offset: 22px; //45
 			margin-left: 25px !important;
 		}
 	}
-	}
+}
