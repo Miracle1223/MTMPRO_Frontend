@@ -508,7 +508,6 @@ export default {
       searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
       searchTermsSuit: [
         "Button",
-        "Bottom",
         "Lapel",
         "Lining",
         "Loops",
