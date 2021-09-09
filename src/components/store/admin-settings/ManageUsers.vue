@@ -1,0 +1,82 @@
+<template>
+  <v-card flat>
+    <v-card-text class="pt-3">
+      <v-data-table
+        :headers="headers"
+        :items="users"
+        :items-per-page="-1"
+        sort-by="name"
+        no-data-text="No users found"
+        :mobile-breakpoint="200"
+        hide-default-footer
+      >
+        <template v-slot:[`item.avatar`]="{ item }">
+          <v-avatar size="30px">
+            <img alt="Avatar" :src="item.avatar" class="img-optimize" />
+          </v-avatar>
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <v-btn small depressed @click="$refs.userModal.open(item)">
+            <v-icon size="18" class="mr-2">mdi-cog</v-icon>
+            Manage
+          </v-btn>
+        </template>
+      </v-data-table>
+    </v-card-text>
+    <UserModal ref="userModal"></UserModal>
+  </v-card>
+</template>
+
+<script>
+import UserModal from "@/components/store/admin-settings/UserModal.vue";
+import { mapGetters } from "vuex";
+export default {
+  components: {
+    UserModal
+  },
+  data() {
+    return {
+      headers: [
+        { text: "Name", value: "name" },
+        { value: "avatar", align: "left", sortable: false },
+        { text: "Account Type", value: "type" },
+        { value: "action", align: "right", sortable: false }
+      ],
+      users: []
+    };
+  },
+  mounted() {
+    this.getStoreUsers();
+  },
+  methods: {
+    async getStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
+        let filteredData = [];
+        resp.data.forEach(el => {
+          let obj = {};
+          obj["name"] =
+            el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["id"] = el.user_id;
+          obj["avatar"] = el.picture;
+          obj["type"] = "admin";
+          filteredData.push(obj);
+        });
+        this.users = filteredData;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    }
+  },
+  computed: {
+    ...mapGetters({ storeId: "storeId" })
+  }
+};
+</script>
+
+<style scoped lang="scss"></style>
