@@ -80,7 +80,7 @@
       <v-row no-gutters>
         <!--Left Container-->
         <v-col class="col-md-5 container-left design">
-          <div class="scrollbox custom-scroll">
+          <div class="scrollbox custom-scroll" ref="scrollbox">
             <!-- Search Bar -->
             <div class="search-wrapper">
               <form autocomplete="off">
@@ -399,6 +399,7 @@ export default {
   },
   watch: {
     item(index) {
+      const vm = this;
       this.childFields.forEach(element => {
         let founditem = element.form.find(el => el.tid === index);
         if (founditem) {
@@ -408,7 +409,8 @@ export default {
       this.setComponent();
       if (index < this.tcounter - 1) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          container: ".scrollbox",
+          // container: ".scrollbox",
+          container: vm.$refs.scrollbox,
           easing: "easeOutQuad"
         });
         // this.$refs.scrollbox.scrollTop = 57.5 * index;

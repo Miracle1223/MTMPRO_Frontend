@@ -52,7 +52,7 @@
                 >
               </div>
 
-              <div class="ml-4 hover-link">
+              <div class="ml-4 hover-links">
                 Send orders directly to manufacturers through MTMPRO.&nbsp;
                 <a
                   href="https://my.mtmpro.com/support-site#/127"
@@ -61,7 +61,7 @@
                 >
               </div>
             </div>
-            <ul class="hover-link" style="line-height:1.9rem;">
+            <ul class="hover-links" style="line-height:1.9rem;">
               <li>
                 <a href="https://my.mtmpro.com/support-site#/37" target="_blank"
                   >Download the Android or iOS app</a
@@ -493,12 +493,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.hover-link a {
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
-  }
-}
 .v-alert.new::v-deep {
   .v-alert__icon.v-icon {
     font-size: 28px;
