@@ -9,7 +9,7 @@
     <v-card>
       <v-toolbar
         class="elevation-2"
-        :height="$vuetify.breakpoint.smAndUp ? 70 : ''"
+        :height="$vuetify.breakpoint.smAndUp ? 60 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title class="ml-3" v-if="!templateMode"
@@ -84,19 +84,120 @@
             <!-- Search Bar -->
             <div class="search-wrapper">
               <form autocomplete="off">
-                <v-text-field
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                  @focus="displaySearchHint = false"
-                  @blur="displaySearchHint = true"
-                ></v-text-field>
+                <div
+                  v-if="
+                    garment.form.garmentType &&
+                      (garment.form.garmentType.name == 'Jacket' ||
+                        'Pants' ||
+                        'Vest' ||
+                        'Shirt' ||
+                        'Shirt Jacket' ||
+                        'Womens Shirt' ||
+                        'Blouse')
+                  "
+                >
+                  <v-combobox
+                    :items="
+                      garment.form.garmentType.name == 'Jacket'
+                        ? searchTermsJacket
+                        : garment.form.garmentType.name == 'Pants'
+                        ? searchTermsPants
+                        : garment.form.garmentType.name == 'Vest'
+                        ? searchTermsVest
+                        : garment.form.garmentType.name == 'Shirt' ||
+                          'Shirt Jacket' ||
+                          'Womens Shirt' ||
+                          'Blouse'
+                        ? searchTermsShirt
+                        : ''
+                    "
+                    :menu-props="{
+                      nudgeBottom: 2,
+                      nudgeRight: 20,
+                      maxWidth: 200,
+                      maxHeight: 1000,
+                      transition: 'slide-y-transition',
+                      disableKeys: true,
+                      disabled:
+                        searchFields == '' || searchFields == null
+                          ? false
+                          : true
+                    }"
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @input.native="searchFields = $event.srcElement.value"
+                    @focus="displaySearchHint = false"
+                    @blur="displaySearchHint = true"
+                    append-icon=""
+                  ></v-combobox>
+                </div>
+                <div
+                  v-else-if="
+                    garment.form.compositeGarmentType &&
+                      (garment.form.compositeGarmentType.name ==
+                        '2 Piece Suit' ||
+                        '3 Piece Suit')
+                  "
+                >
+                  <v-combobox
+                    allow-overflow
+                    :items="
+                      (garment.form.compositeGarmentType &&
+                        garment.form.compositeGarmentType.name ==
+                          '2 Piece Suit') ||
+                      '3 Piece Suit'
+                        ? searchTermsSuit
+                        : ''
+                    "
+                    :menu-props="{
+                      nudgeBottom: 2,
+                      nudgeRight: 20,
+                      maxWidth: 200,
+                      maxHeight: 1000,
+                      transition: 'slide-y-transition',
+                      disableKeys: true,
+                      disabled:
+                        searchFields == '' || searchFields == null
+                          ? false
+                          : true
+                    }"
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @input.native="searchFields = $event.srcElement.value"
+                    @focus="displaySearchHint = false"
+                    @blur="displaySearchHint = true"
+                    append-icon=""
+                  ></v-combobox>
+                </div>
+                <div v-else>
+                  <v-text-field
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @focus="displaySearchHint = false"
+                    @blur="displaySearchHint = true"
+                  ></v-text-field>
+                </div>
               </form>
               <v-chip
                 v-if="
@@ -393,7 +494,28 @@ export default {
       searchFields: "",
       searchTemplates: "",
       useTemplate: false,
-      displaySearchHint: true
+      displaySearchHint: true,
+      searchTermsJacket: [
+        "Button",
+        "Lapel",
+        "Lining",
+        "Pocket",
+        "Sleeve",
+        "Vent"
+      ],
+      searchTermsPants: ["Bottom", "Loops", "Pleat", "Pocket"],
+      searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
+      searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
+      searchTermsSuit: [
+        "Button",
+        "Bottom",
+        "Lapel",
+        "Lining",
+        "Loops",
+        "Pleat",
+        "Pocket",
+        "Vent"
+      ]
       // checkFields: false,
     };
   },
@@ -715,6 +837,7 @@ export default {
       const inputText = this.$refs.searchFields.$el.querySelector("input");
       if (!(e.keyCode === 70 && e.ctrlKey)) return;
       e.preventDefault();
+      this.$refs.searchFields.isMenuActive = true;
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
