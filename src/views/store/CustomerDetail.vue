@@ -70,31 +70,30 @@
             <v-card-text class="pt-1 px-2">
               <div>
                 <v-select
-                  v-model="value"
-                  class="users"
-                  label="Assigned to"
+                  v-model="selectedAssignee"
+                  :label="assignLabel"
                   :items="users"
-                  :menu-props="{ offsetY: true }"
                   item-text="name"
-                  item-value="name"
+                  :menu-props="{ offsetY: true }"
                   multiple
-                  hide-details
                 >
                   <template v-slot:selection="{ item, index }">
-                    <v-chip
-                      v-if="index === 0"
-                      outlined
-                      class="ml-n1 mr-2"
-                      style="cursor:pointer"
-                    >
-                      <!-- <v-avatar left>
+                    <div>
+                      <v-chip
+                        v-if="index === 0"
+                        outlined
+                        class="ml-n1 mr-2"
+                        style="cursor:pointer"
+                      >
+                        <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
             </v-avatar> -->
-                      {{ item.name }}</v-chip
-                    >
-                    <span v-if="index === 1" class="grey--text text-caption">
-                      (+{{ index.length - 1 }} others)
-                    </span>
+                        {{ item.name }}</v-chip
+                      >
+                      <span v-if="index === 1" class="grey--text text-caption">
+                        (+{{ selectedAssignee.length - 1 }} others)
+                      </span>
+                    </div>
                   </template></v-select
                 >
               </div>
@@ -420,7 +419,6 @@ import CustomerMeasurementsListTable from "@/components/store/CustomerMeasuremen
 import CustomerWardrobe from "@/components/store/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
-import Vue from "vue";
 
 export default {
   name: "CustomerDetails",
@@ -437,12 +435,7 @@ export default {
   },
   data() {
     return {
-      users: [
-        { name: "Jamie Reynolds", isSelected: true },
-        { name: "Joanathan Smith" },
-        { name: "Jared Wilmer" },
-        { name: "Gennaro Budesheim" }
-      ],
+      users: [],
       loading: false,
       headerText: "Delete customer",
       bodyText:
@@ -450,10 +443,112 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
-      customerWardobe: []
+      customerWardobe: [],
+      selectedAssignee: [],
+      assignLabel: "Unassigned",
+      steps: [
+        {
+          target: '[data-tour-step="1"]',
+          content: `
+          <div class="tour-inst">You can navigate this tour using right and left arrow keys <i class="v-icon mdi mdi-arrow-left-bold-box-outline ml-1" style="font-size: 20px;"></i><i class="v-icon mdi mdi-arrow-right-bold-box-outline" style="font-size: 20px;"></i></div>
+          Welcome to the form builder! This is where you can customize order forms for each garment.</br></br>
+          Keep in mind, this is not where you enter measurements or design details for a specific order.`
+        },
+        {
+          target: '[data-tour-step="1"]',
+          content: `This is the name of the form you are currently editing.`
+        },
+        {
+          target: '[data-tour-step="2"]',
+          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.</br></br>
+          <i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
+        },
+        {
+          target: '[data-tour-step="2"]',
+          header: {
+            title: "Measurements"
+          },
+          content: `The Measurements tab is where you can manage the specific measurements for this garment. Measurement can be managed in the list below.`
+        },
+        {
+          target: '[data-tour-step="3"]',
+          header: {
+            title: "Design Details"
+          },
+          content: `The Design Details tab is where you can manage design details for this garment. For example, on a jacket this may include options for lapels, lining, and pocketing.`
+        },
+        {
+          target: '[data-tour-step="4"]',
+          content: `Some fields cannot be edited because they must be included on every form.`
+        },
+        {
+          target: '[data-tour-step="5"]',
+          params: {
+            placement: "top"
+          },
+          // header: {
+          //   title: "Photos"
+          // },
+          content: `...this includes a place for photos at the bottom of each form.`
+        },
+        {
+          target: '[data-tour-step="6"]',
+          // header: {
+          //   title: "Custom Field"
+          // },
+          content: `Hover your cursor over any field to show the Edit and Delete buttons.`
+        },
+        {
+          target: '[data-tour-step="6"]',
+          content: `The 'Edit' action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
+        },
+        {
+          params: {
+            placement: "bottom"
+          },
+          target: '[data-tour-step="7"]',
+          // header: {
+          //   title: "Sort"
+          // },
+          content: `Click-and-drag the handle next to any field to move it up or down in your form.`
+        },
+        {
+          target: '[data-tour-step="8"]',
+          header: {
+            title: "Add New Field"
+          },
+          content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
+        },
+        {
+          target: '[data-tour-step="9"]',
+          header: {
+            title: "Preview Form"
+          },
+          content: `This action will display an interactive preview of your finished form.</br></br>
+          Previews are different for Measurements and Design Details.`
+        },
+        {
+          target: '[data-tour-step="10"]',
+          // header: {
+          //   title: "Save"
+          // },
+          content: `Click 'Done' when you are finished editing your form.`
+        }
+      ],
+      tourOptions: {
+        labels: {
+          buttonSkip: "End Tour",
+          buttonPrevious: "Previous",
+          buttonNext: "Next",
+          buttonStop: "Finish"
+        }
+      }
     };
   },
   mounted() {
+    if (!this.$auth.isStoreUser) {
+      this.getStoreUsers();
+    }
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 800);
@@ -678,6 +773,76 @@ export default {
         return 0;
       });
       vm.customerWardobe = output;
+    },
+    async getStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/users/${this.storeId}/${this.id}`
+        );
+        let filteredData = [];
+        resp.data.forEach(el => {
+          let obj = {};
+          obj["name"] =
+            el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["id"] = el.user_id;
+          filteredData.push(obj);
+          if (el.checked) {
+            this.selectedAssignee.push(obj.name);
+          }
+        });
+        this.users = filteredData;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async putAssignee(param) {
+      try {
+        await this.$http.post(
+          `customers/user/${this.ongoingCustomer.id}/${param}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async deleteAsignee(param) {
+      try {
+        await this.$http.delete(
+          `customers/user/${this.ongoingCustomer.id}/${param}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    }
+  },
+  watch: {
+    selectedAssignee(newVal, oldVal) {
+      if (newVal && newVal.length) {
+        this.assignLabel = "Assign to";
+      } else {
+        this.assignLabel = "Unassigned";
+      }
+      if (newVal.length < oldVal.length) {
+        const removedAssignee = oldVal.filter(i => !newVal.includes(i));
+        const getID = this.users.filter(i => i.name === removedAssignee[0]);
+        this.deleteAsignee(getID[0].id);
+      } else if (newVal.length > oldVal.length) {
+        const addedAssignee = newVal.filter(i => !oldVal.includes(i));
+        const getID = this.users.filter(i => i.name === addedAssignee[0]);
+        this.putAssignee(getID[0].id);
+      }
     }
   },
   filters
