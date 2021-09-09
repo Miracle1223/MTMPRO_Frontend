@@ -66,39 +66,38 @@
               </div>
             </div>
           </v-col>
-          <v-col cols="12" xs="12" sm="6" md="4" v-if="!$auth.isStoreUser">
+          <!-- <v-col cols="12" xs="12" sm="6" md="4" v-if="!$auth.isStoreUser">
             <v-card-text class="pt-1 px-2">
               <div>
                 <v-select
-                  v-model="value"
-                  class="users"
-                  label="Assigned to"
+                  v-model="selectedAssignee"
+                  :label="assignLabel"
                   :items="users"
-                  :menu-props="{ offsetY: true }"
                   item-text="name"
-                  item-value="name"
+                  :menu-props="{ offsetY: true }"
                   multiple
-                  hide-details
                 >
                   <template v-slot:selection="{ item, index }">
-                    <v-chip
-                      v-if="index === 0"
-                      outlined
-                      class="ml-n1 mr-2"
-                      style="cursor:pointer"
-                    >
-                      <!-- <v-avatar left>
+                    <div>
+                      <v-chip
+                        v-if="index === 0"
+                        outlined
+                        class="ml-n1 mr-2"
+                        style="cursor:pointer"
+                      > -->
+          <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
             </v-avatar> -->
-                      {{ item.name }}</v-chip
-                    >
-                    <span v-if="index === 1" class="grey--text text-caption">
-                      (+{{ index.length - 1 }} others)
-                    </span>
+          <!-- {{ item.name }}</v-chip
+                      >
+                      <span v-if="index === 1" class="grey--text text-caption">
+                        (+{{ selectedAssignee.length - 1 }} others)
+                      </span>
+                    </div>
                   </template></v-select
                 >
-              </div>
-              <!-- <v-menu offset-y>
+              </div> -->
+          <!-- <v-menu offset-y>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn depressed class="ml-2" v-bind="attrs" v-on="on">
                     Jamie Reynolds
@@ -137,8 +136,8 @@
                   </v-list>
                 </v-card>
               </v-menu> -->
-            </v-card-text>
-          </v-col>
+          <!-- </v-card-text>
+          </v-col> -->
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -420,7 +419,6 @@ import CustomerMeasurementsListTable from "@/components/store/CustomerMeasuremen
 import CustomerWardrobe from "@/components/store/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
-import Vue from "vue";
 
 export default {
   name: "CustomerDetails",
@@ -437,12 +435,7 @@ export default {
   },
   data() {
     return {
-      users: [
-        { name: "Jamie Reynolds", isSelected: true },
-        { name: "Joanathan Smith" },
-        { name: "Jared Wilmer" },
-        { name: "Gennaro Budesheim" }
-      ],
+      // users: [],
       loading: false,
       headerText: "Delete customer",
       bodyText:
@@ -450,10 +443,15 @@ export default {
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
-      customerWardobe: []
+      customerWardobe: [],
+      selectedAssignee: [],
+      assignLabel: "Unassigned"
     };
   },
   mounted() {
+    if (!this.$auth.isStoreUser) {
+      this.getStoreUsers();
+    }
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 800);
@@ -513,7 +511,7 @@ export default {
         message: `CustomerName is now assigned to SelectedUserName`,
         color: "success"
       };
-      this.$root.openSnackbar(obj);
+      // this.$root.openSnackbar(obj);
     },
     startTour() {
       this.$tours["customerTour"].start();
@@ -678,6 +676,76 @@ export default {
         return 0;
       });
       vm.customerWardobe = output;
+    },
+    async getStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/users/${this.storeId}/${this.id}`
+        );
+        let filteredData = [];
+        resp.data.forEach(el => {
+          let obj = {};
+          obj["name"] =
+            el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["id"] = el.user_id;
+          filteredData.push(obj);
+          if (el.checked) {
+            this.selectedAssignee.push(obj.name);
+          }
+        });
+        this.users = filteredData;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        // vm.$root.openSnackbar(obj);
+      }
+    },
+    async putAssignee(param) {
+      try {
+        await this.$http.post(
+          `customers/user/${this.ongoingCustomer.id}/${param}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        // this.$root.openSnackbar(obj);
+      }
+    },
+    async deleteAsignee(param) {
+      try {
+        await this.$http.delete(
+          `customers/user/${this.ongoingCustomer.id}/${param}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        // this.$root.openSnackbar(obj);
+      }
+    }
+  },
+  watch: {
+    selectedAssignee(newVal, oldVal) {
+      if (newVal && newVal.length) {
+        this.assignLabel = "Assign to";
+      } else {
+        this.assignLabel = "Unassigned";
+      }
+      if (newVal.length < oldVal.length) {
+        const removedAssignee = oldVal.filter(i => !newVal.includes(i));
+        const getID = this.users.filter(i => i.name === removedAssignee[0]);
+        this.deleteAsignee(getID[0].id);
+      } else if (newVal.length > oldVal.length) {
+        const addedAssignee = newVal.filter(i => !oldVal.includes(i));
+        const getID = this.users.filter(i => i.name === addedAssignee[0]);
+        this.putAssignee(getID[0].id);
+      }
     }
   },
   filters

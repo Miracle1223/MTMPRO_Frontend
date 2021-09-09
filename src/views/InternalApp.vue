@@ -224,7 +224,7 @@
 
             <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-help-circle</v-icon>
+                <v-icon size="22">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Help and Support</v-list-item-title>
             </v-list-item>
