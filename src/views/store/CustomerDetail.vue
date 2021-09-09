@@ -419,7 +419,6 @@ import CustomerMeasurementsListTable from "@/components/store/CustomerMeasuremen
 import CustomerWardrobe from "@/components/store/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
-import Vue from "vue";
 
 export default {
   name: "CustomerDetails",
@@ -547,7 +546,9 @@ export default {
     };
   },
   mounted() {
-    this.getStoreUsers();
+    if (!this.$auth.isStoreUser) {
+      this.getStoreUsers();
+    }
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 800);
@@ -776,7 +777,9 @@ export default {
     async getStoreUsers() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
+        const resp = await vm.$http.get(
+          `/stores/users/${this.storeId}/${this.id}`
+        );
         let filteredData = [];
         resp.data.forEach(el => {
           let obj = {};
@@ -784,6 +787,9 @@ export default {
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
           obj["id"] = el.user_id;
           filteredData.push(obj);
+          if (el.checked) {
+            this.selectedAssignee.push(obj.name);
+          }
         });
         this.users = filteredData;
       } catch (error) {
@@ -793,14 +799,49 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async putAssignee(param) {
+      try {
+        await this.$http.post(
+          `customers/user/${this.ongoingCustomer.id}/${param}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async deleteAsignee(param) {
+      try {
+        await this.$http.delete(
+          `customers/user/${this.ongoingCustomer.id}/${param}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     }
   },
   watch: {
-    selectedAssignee(val) {
-      if (val && val.length) {
+    selectedAssignee(newVal, oldVal) {
+      if (newVal && newVal.length) {
         this.assignLabel = "Assign to";
       } else {
         this.assignLabel = "Unassigned";
+      }
+      if (newVal.length < oldVal.length) {
+        const removedAssignee = oldVal.filter(i => !newVal.includes(i));
+        const getID = this.users.filter(i => i.name === removedAssignee[0]);
+        this.deleteAsignee(getID[0].id);
+      } else if (newVal.length > oldVal.length) {
+        const addedAssignee = newVal.filter(i => !oldVal.includes(i));
+        const getID = this.users.filter(i => i.name === addedAssignee[0]);
+        this.putAssignee(getID[0].id);
       }
     }
   },
