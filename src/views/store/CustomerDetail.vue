@@ -511,7 +511,7 @@ export default {
         message: `CustomerName is now assigned to SelectedUserName`,
         color: "success"
       };
-      this.$root.openSnackbar(obj);
+      // this.$root.openSnackbar(obj);
     },
     startTour() {
       this.$tours["customerTour"].start();
@@ -700,7 +700,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        vm.$root.openSnackbar(obj);
+        // vm.$root.openSnackbar(obj);
       }
     },
     async putAssignee(param) {
@@ -713,7 +713,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        this.$root.openSnackbar(obj);
+        // this.$root.openSnackbar(obj);
       }
     },
     async deleteAsignee(param) {
@@ -726,7 +726,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        this.$root.openSnackbar(obj);
+        // this.$root.openSnackbar(obj);
       }
     }
   },
