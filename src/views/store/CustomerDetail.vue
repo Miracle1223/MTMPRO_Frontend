@@ -66,7 +66,7 @@
               </div>
             </div>
           </v-col>
-          <!-- <v-col cols="12" xs="12" sm="6" md="4" v-if="!$auth.isStoreUser">
+          <v-col cols="12" xs="12" sm="6" md="4" v-if="!$auth.isStoreUser">
             <v-card-text class="pt-1 px-2">
               <div>
                 <v-select
@@ -84,11 +84,11 @@
                         outlined
                         class="ml-n1 mr-2"
                         style="cursor:pointer"
-                      > -->
-          <!-- <v-avatar left>
+                      >
+                        <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
             </v-avatar> -->
-          <!-- {{ item.name }}</v-chip
+                        {{ item.name }}</v-chip
                       >
                       <span v-if="index === 1" class="grey--text text-caption">
                         (+{{ selectedAssignee.length - 1 }} others)
@@ -96,8 +96,8 @@
                     </div>
                   </template></v-select
                 >
-              </div> -->
-          <!-- <v-menu offset-y>
+              </div>
+              <!-- <v-menu offset-y>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn depressed class="ml-2" v-bind="attrs" v-on="on">
                     Jamie Reynolds
@@ -136,8 +136,8 @@
                   </v-list>
                 </v-card>
               </v-menu> -->
-          <!-- </v-card-text>
-          </v-col> -->
+            </v-card-text>
+          </v-col>
         </v-row>
       </v-card-title>
       <!-- Tabs -->
@@ -435,7 +435,7 @@ export default {
   },
   data() {
     return {
-      // users: [],
+      users: [],
       loading: false,
       headerText: "Delete customer",
       bodyText:
@@ -511,7 +511,7 @@ export default {
         message: `CustomerName is now assigned to SelectedUserName`,
         color: "success"
       };
-      // this.$root.openSnackbar(obj);
+      this.$root.openSnackbar(obj);
     },
     startTour() {
       this.$tours["customerTour"].start();
@@ -700,7 +700,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        // vm.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
     },
     async putAssignee(param) {
@@ -713,7 +713,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        // this.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     },
     async deleteAsignee(param) {
@@ -726,7 +726,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error"
         };
-        // this.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     }
   },
