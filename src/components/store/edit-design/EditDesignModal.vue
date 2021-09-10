@@ -86,7 +86,8 @@
               <form autocomplete="off">
                 <div
                   v-if="
-                    garment.form.garmentType &&
+                    garment.form &&
+                      garment.form.garmentType &&
                       (garment.form.garmentType.name == 'Jacket' ||
                         'Pants' ||
                         'Vest' ||
@@ -140,7 +141,8 @@
                 </div>
                 <div
                   v-else-if="
-                    garment.form.compositeGarmentType &&
+                    garment.form &&
+                      garment.form.compositeGarmentType &&
                       (garment.form.compositeGarmentType.name ==
                         '2 Piece Suit' ||
                         '3 Piece Suit')
