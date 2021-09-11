@@ -11,11 +11,16 @@
           <v-switch
             v-model="value"
             label="Allow access to assigned customers only"
+            :disabled="disableBtns"
           ></v-switch>
         </v-card-text>
       </div>
       <v-card-actions class="pb-5">
-        <v-btn color="primary">
+        <v-btn
+          color="primary"
+          :disabled="disableBtns"
+          @click="togglePermission"
+        >
           Save
         </v-btn>
         <v-btn text @click="close()">
@@ -32,17 +37,52 @@ export default {
     return {
       isOpen: false,
       data: null,
-      value: false
+      value: false,
+      disableBtns: true
     };
   },
   methods: {
     open(param) {
       this.isOpen = true;
       this.data = param;
+      if (param.type === "Non-Admin") {
+        this.disableBtns = false;
+      } else {
+        this.disableBtns = true;
+      }
+      if (param.isActive) {
+        this.value = true;
+      } else {
+        this.value = false;
+      }
     },
     close() {
       this.data = null;
       this.isOpen = false;
+    },
+    async togglePermission() {
+      const payload = {
+        status: this.value
+      };
+      try {
+        const resp = await this.$http.post(
+          `/customers/user/${this.data.id}`,
+          payload
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+      this.close();
+      this.$emit("updateData");
     }
   }
 };

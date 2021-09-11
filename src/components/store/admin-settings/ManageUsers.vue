@@ -23,7 +23,7 @@
         </template>
       </v-data-table>
     </v-card-text>
-    <UserModal ref="userModal"></UserModal>
+    <UserModal ref="userModal" @updateData="updateData"></UserModal>
   </v-card>
 </template>
 
@@ -60,7 +60,22 @@ export default {
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
           obj["id"] = el.user_id;
           obj["avatar"] = el.picture;
-          obj["type"] = "admin";
+          obj["type"] = "";
+          if (
+            el.app_metadata.roles &&
+            (el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
+              el.app_metadata.roles[0] === "mtmproGlobalAdmin")
+          ) {
+            obj.type = "Admin";
+          } else if (
+            el.app_metadata.roles &&
+            el.app_metadata.roles[0] === "mtmproStoreUser"
+          ) {
+            obj.type = "Non-Admin";
+          } else {
+            obj.type = "No Role";
+          }
+          obj["isActive"] = el.isActive ? true : false;
           filteredData.push(obj);
         });
         this.users = filteredData;
@@ -71,6 +86,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    updateData() {
+      this.getStoreUsers();
     }
   },
   computed: {

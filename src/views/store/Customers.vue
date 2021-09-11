@@ -154,8 +154,16 @@ export default {
       this.$refs.mt.open(gt);
     },
     addNewCustomer(cust) {
-      this.customers.push(cust);
-      this.$router.push("/customers/" + cust.id + "?tab=orders");
+      if (!cust.isUserDeActive) {
+        this.customers.push(cust);
+        this.$router.push("/customers/" + cust.id + "?tab=orders");
+      } else {
+        const obj = {
+          message: "Please contact your storeAdmin to see your customers",
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     }
   },
   filters
