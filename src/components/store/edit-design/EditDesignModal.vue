@@ -230,6 +230,7 @@
                   left
                   offset-y
                   transition="slide-y-transition"
+                  max-width="300px"
                   v-if="
                     cf.header !== 'garment Info' &&
                       cf.header !== 'fabric' &&
@@ -252,10 +253,7 @@
                       Templates
                     </v-btn>
                   </template>
-                  <v-sheet
-                    v-if="templates && templates.length"
-                    class="template-menu"
-                  >
+                  <v-sheet v-if="templates && templates.length">
                     <div class="py-1">
                       <form autocomplete="off">
                         <v-text-field
@@ -286,11 +284,9 @@
                       </v-list-item>
                     </v-list>
                   </v-sheet>
-                  <v-sheet v-else class="template-menu py-1">
-                    <v-card-text
-                      ><div>
-                        There are no templates available for this garment.
-                      </div>
+                  <v-sheet v-else class="py-1">
+                    <v-card-text>
+                      There are no templates available for this garment.
                       <div class="mt-2">
                         <router-link
                           :to="'/admin-settings?tab=template#template'"
@@ -1569,8 +1565,4 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped>
-.template-menu {
-  max-width: 300px;
-}
-</style>
+<style lang="scss" scoped></style>
