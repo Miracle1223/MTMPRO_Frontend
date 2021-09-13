@@ -75,7 +75,11 @@ export default {
           } else {
             obj.type = "No Role";
           }
-          obj["isActive"] = el.isActive ? true : false;
+          obj["isActive"] = el.isActive
+            ? true
+            : el.isActive === undefined
+            ? "Undefined"
+            : false;
           filteredData.push(obj);
         });
         this.users = filteredData;
