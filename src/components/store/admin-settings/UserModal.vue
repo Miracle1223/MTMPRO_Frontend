@@ -50,7 +50,7 @@ export default {
       } else {
         this.disableBtns = true;
       }
-      if (param.isActive) {
+      if (param.isActive && param.isActive !== "Undefined") {
         this.value = true;
       } else {
         this.value = false;
