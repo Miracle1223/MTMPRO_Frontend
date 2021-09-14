@@ -45,12 +45,12 @@ export default {
     open(param) {
       this.isOpen = true;
       this.data = param;
-      if (param.type === "Non-Admin" && param.isActive !== "Undefined") {
+      if (param.type === "Non-Admin") {
         this.disableBtns = false;
       } else {
         this.disableBtns = true;
       }
-      if (param.isActive && param.isActive !== "Undefined") {
+      if (param.isActive) {
         this.value = true;
       } else {
         this.value = false;
