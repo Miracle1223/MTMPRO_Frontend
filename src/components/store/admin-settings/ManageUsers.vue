@@ -5,7 +5,8 @@
         :headers="headers"
         :items="users"
         :items-per-page="-1"
-        sort-by="name"
+        :sort-by="['type', 'name']"
+        :sort-desc="[false, false]"
         no-data-text="No users found"
         :mobile-breakpoint="200"
         hide-default-footer

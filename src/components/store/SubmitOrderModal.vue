@@ -14,7 +14,7 @@
       <v-card-text style="min-height: 116px" v-if="!companyMails">
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
-            <v-icon size="24" class="mr-3 mt-1">mdi-information</v-icon>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
           </div>
           <div>
             To enable this feature, an administrator must enter a return email
