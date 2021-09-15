@@ -25,29 +25,24 @@
 
     <!-- SELECT OPTIONS -->
     <v-scroll-y-reverse-transition leave-absolute>
-      <v-row class="mt-3" v-if="!showWebcam">
+      <v-row class="pt-1" v-if="!showWebcam">
         <!-- 'Use Camera' if camera is working -->
-        <v-col v-if="hasCameraWorking" class="col-md-6 col-sm-12">
+        <v-col v-if="hasCameraWorking" class="col-12">
           <v-btn
             block
             large
-            depressed
             dark
             color="primary"
             @click="(showWebcam = true), takePhotoToggle()"
           >
-            <v-icon left size="22">mdi-camera</v-icon>Use Camera
+            <v-icon left>mdi-camera</v-icon>Use Camera
           </v-btn>
         </v-col>
         <!-- 'Use Camera' if mobile -->
-        <v-col
-          v-if="!hasCameraWorking"
-          class="mobile-cam col-md-6 col-sm-12 pb-0"
-        >
+        <v-col v-if="!hasCameraWorking" class="mobile-cam col-12 pb-0">
           <v-btn
             block
             large
-            depressed
             color="primary"
             @click="$refs.CaptureUploadImg.click()"
           >
@@ -59,28 +54,24 @@
               capture="environment"
               @change="onFilePicked"
             />
-            <v-icon left size="22">mdi-camera</v-icon>Use Camera
+            <v-icon left>mdi-camera</v-icon>Use Camera
           </v-btn>
         </v-col>
         <!-- alert if camera is not working -->
         <v-col
           v-if="!hasCameraWorking"
-          class="alert col-sm-12 col-md-6 pt-5 pb-0 mb-n3 mt-n3"
+          class="alert col-12 pt-5 pb-0 mb-n3 mt-n3"
         >
           <v-alert outlined type="error" dense>
             This device does not have a camera enabled
           </v-alert>
         </v-col>
         <!-- 'Choose File' -->
-        <v-col
-          class="col-sm-12"
-          :class="hasCameraWorking ? 'col-md-6' : 'col-md-6'"
-        >
+        <v-col class="col-12 pt-0">
           <v-btn
             block
             large
-            depressed
-            :outlined="hasCameraWorking"
+            text
             class="primary--text"
             @click="$refs.uploadImg.click()"
           >
@@ -101,7 +92,7 @@
     <v-scroll-y-reverse-transition leave-absolute hide-on-leave>
       <v-row v-if="showWebcam" class="pt-3">
         <!-- select device input -->
-        <v-col class="col-md-12 pb-0">
+        <v-col class="col-12 pb-0">
           <v-select
             :items="devices"
             item-text="label"
@@ -115,21 +106,14 @@
         </v-col>
 
         <!-- capture photo button -->
-        <v-col class="col-md-6 col-sm-12 pt-0">
-          <v-btn
-            block
-            depressed
-            large
-            dark
-            class="photo-btn"
-            @click="capturePhoto()"
-          >
+        <v-col class="col-12 pt-0">
+          <v-btn block large dark class="photo-btn" @click="capturePhoto()">
             <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
             >Capture
           </v-btn>
         </v-col>
         <!--Cancel Capture-->
-        <v-col class="col-md-6 col-sm-12 pt-0">
+        <v-col class="col-12 pt-0">
           <v-btn
             large
             depressed
