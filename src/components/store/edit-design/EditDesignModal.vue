@@ -145,7 +145,6 @@
                   "
                 >
                   <v-combobox
-                    allow-overflow
                     :items="
                       (garment.form.compositeGarmentType &&
                         garment.form.compositeGarmentType.name ==
