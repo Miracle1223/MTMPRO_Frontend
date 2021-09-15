@@ -15,7 +15,7 @@
             <div>
               Administrator accounts have access to all customers.&nbsp;<a
                 target="_blank"
-                href="https://my.mtmpro.com/support-site#/127"
+                href="https://my.mtmpro.com/support-site#/187"
                 >Learn More</a
               ><v-icon size="16" color="grey" class="ml-1"
                 >mdi-open-in-new</v-icon

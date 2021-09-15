@@ -472,7 +472,7 @@
         @toggleLock="toggleLock"
         @lock-confirm="lockGarment()"
       />
-      <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 5000" />
+      <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
     </v-card>
   </v-dialog>
 </template>

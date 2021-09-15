@@ -26,7 +26,7 @@
 export default {
   props: {
     timeout: {
-      default: 10 * 5000 //10 seconds
+      default: 10 * 7000 //7 seconds
     }
   },
   data() {
