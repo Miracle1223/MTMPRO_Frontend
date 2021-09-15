@@ -18,6 +18,9 @@ html {
 		padding-top: 48px;
 	}
 }
+.v-menu__content {
+	will-change: auto;
+}
 //container overwrites vuetify.css 25684
 @media (min-width: 1904px) {
 	.container {
@@ -60,6 +63,9 @@ html {
 	line-height: 1.75rem;
 	font-size: 1rem;
 }
+.v-card__text {
+	color: rgba(0, 0, 0, 0.7);
+}
 //card element padding
 .v-card__subtitle,
 .v-card__text,
@@ -93,6 +99,7 @@ html {
 	background-color: #f1f5fa;
 	i {
 		color: #4b6e9e !important;
+		margin-top: 3px;
 	}
 }
 .notice-alert {

@@ -4,11 +4,11 @@
       <v-row>
         <v-col class="col-12 col-md-2 text-center">
           <v-card-text>
-            <v-hover v-slot:default="{ hover }">
-              <v-avatar size="120" class="elevation-8 mt-1">
-                <img v-if="!uploadedImg" :src="$auth.user.picture" />
-                <img v-else :src="uploadedImg" />
-                <v-expand-transition>
+            <!-- <v-hover v-slot:default="{ hover }"> -->
+            <v-avatar size="120" class="elevation-8 mt-1">
+              <img v-if="!uploadedImg" :src="$auth.user.picture" />
+              <img v-else :src="uploadedImg" />
+              <!-- <v-expand-transition>
                   <div
                     v-ripple
                     @click="$refs.file.click()"
@@ -17,32 +17,33 @@
                   >
                     <div class="pt-3">
                       <v-icon size="22" dark>mdi-pencil</v-icon>
-                    </div>
-                    <input
-                      type="file"
-                      ref="file"
-                      name="profileImage"
-                      @change="
-                        onFileChange($event.target.name, $event.target.files)
-                      "
-                      accept="image/x-png,image/jpeg"
-                      style="display:none"
-                    />
-                  </div>
-                </v-expand-transition>
-              </v-avatar>
-            </v-hover>
-          </v-card-text>
-          <v-slide-x-transition>
-            <div class="mt-5" v-if="uploadedImg && saved == false">
+                    </div> -->
+              <!-- </div> -->
+              <!-- </v-expand-transition> -->
+            </v-avatar>
+            <!-- </v-hover> -->
+            <div v-if="uploadedImg && saved == false" class="mt-2">
               <v-btn
                 class="primary"
                 :loading="loadingSaveImg"
                 @click="updUserDetails('save-img')"
-                >Save Image</v-btn
+                >Save Photo</v-btn
               >
             </div>
-          </v-slide-x-transition>
+            <div v-else class="mt-2">
+              <v-btn @click="$refs.file.click()" text class="primary--text"
+                ><v-icon left size="16">mdi-pencil</v-icon>Edit Photo<input
+                  type="file"
+                  ref="file"
+                  name="profileImage"
+                  @change="
+                    onFileChange($event.target.name, $event.target.files)
+                  "
+                  accept="image/x-png,image/jpeg"
+                  style="display:none"
+              /></v-btn>
+            </div>
+          </v-card-text>
         </v-col>
         <v-col class="col-12 col-md-10">
           <v-card-title class="headline pb-7">

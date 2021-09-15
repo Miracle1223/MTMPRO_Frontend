@@ -57,19 +57,11 @@
         >
           Done
         </v-btn>
-        <v-btn
-          v-if="previewMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
-          color="primary"
-          @click="closeModalPreview"
-        >
+        <v-btn v-if="previewMode" color="primary" @click="closeModalPreview">
           Exit Preview
         </v-btn>
         <v-btn
           v-if="templateMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
           color="primary"
           @click="closeModalTemplate({ loading: true })"
           :loading="handleDoneLoading"
@@ -86,7 +78,11 @@
               <form autocomplete="off">
                 <div
                   v-if="
-                    garment.form.garmentType &&
+                    !previewMode &&
+                      !templateMode &&
+                      garment &&
+                      garment.form &&
+                      garment.form.garmentType &&
                       (garment.form.garmentType.name == 'Jacket' ||
                         'Pants' ||
                         'Vest' ||
@@ -140,14 +136,17 @@
                 </div>
                 <div
                   v-else-if="
-                    garment.form.compositeGarmentType &&
+                    !previewMode &&
+                      !templateMode &&
+                      garment &&
+                      garment.form &&
+                      garment.form.compositeGarmentType &&
                       (garment.form.compositeGarmentType.name ==
                         '2 Piece Suit' ||
                         '3 Piece Suit')
                   "
                 >
                   <v-combobox
-                    allow-overflow
                     :items="
                       (garment.form.compositeGarmentType &&
                         garment.form.compositeGarmentType.name ==
@@ -228,6 +227,7 @@
                   left
                   offset-y
                   transition="slide-y-transition"
+                  max-width="300px"
                   v-if="
                     cf.header !== 'garment Info' &&
                       cf.header !== 'fabric' &&
@@ -250,10 +250,7 @@
                       Templates
                     </v-btn>
                   </template>
-                  <v-sheet
-                    v-if="templates && templates.length"
-                    class="template-menu"
-                  >
+                  <v-sheet v-if="templates && templates.length">
                     <div class="py-1">
                       <form autocomplete="off">
                         <v-text-field
@@ -284,11 +281,9 @@
                       </v-list-item>
                     </v-list>
                   </v-sheet>
-                  <v-sheet v-else class="template-menu py-1">
-                    <v-card-text
-                      ><div>
-                        There are no templates available for this garment.
-                      </div>
+                  <v-sheet v-else class="py-1">
+                    <v-card-text>
+                      There are no templates available for this garment.
                       <div class="mt-2">
                         <router-link
                           :to="'/admin-settings?tab=template#template'"
@@ -1567,8 +1562,4 @@ export default {
 };
 </script>
 <style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped>
-.template-menu {
-  max-width: 300px;
-}
-</style>
+<style lang="scss" scoped></style>

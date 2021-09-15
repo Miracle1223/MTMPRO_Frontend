@@ -544,7 +544,7 @@
         />
 
         <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
-        <DownloadPdfSnack ref="downloadPdfSnack" :timeout="150 * 1000" />
+        <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
       </v-card>
     </template>
   </v-hover>
