@@ -10,7 +10,7 @@ export async function openSupportSite(
   const token = resp.data;
   const url = path + "?token=" + token;
   if (newTab) {
-    window.open(url, "_blank");
+    window.open(url, "_system");
   } else {
     window.location.assign(url);
   }
