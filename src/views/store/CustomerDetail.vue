@@ -32,9 +32,12 @@
     </v-row>
     <v-card outlined>
       <!--Heading-->
-      <v-card-title class="pt-6 pb-10">
+      <v-card-title
+        class="pt-6"
+        :class="$vuetify.breakpoint.smAndDown ? 'pb-2' : 'pb-6'"
+      >
         <v-row>
-          <v-col cols="12" xs="12" sm="6" md="8">
+          <v-col cols="12" xs="12" sm="8" md="8">
             <v-icon
               size="62"
               class="ml-n1 mr-4 d-inline-block"
@@ -66,76 +69,80 @@
               </div>
             </div>
           </v-col>
-          <v-col cols="12" xs="12" sm="6" md="4" v-if="!$auth.isStoreUser">
-            <v-card-text class="pt-1 px-2">
-              <div>
-                <v-select
-                  v-model="selectedAssignee"
-                  :label="assignLabel"
-                  :items="users"
-                  item-text="name"
-                  :menu-props="{ offsetY: true }"
-                  multiple
-                >
-                  <template v-slot:selection="{ item, index }">
-                    <div>
-                      <v-chip
-                        v-if="index === 0"
-                        outlined
-                        class="ml-n1 mr-2"
-                        style="cursor:pointer"
-                      >
-                        <!-- <v-avatar left>
+
+          <!-- Assign User -->
+          <v-col
+            cols="12"
+            xs="12"
+            sm="4"
+            md="4"
+            v-if="!$auth.isStoreUser"
+            class="pl-1"
+          >
+            <v-card-text
+              class="pt-1 px-0 d-flex"
+              :class="{ 'justify-end': $vuetify.breakpoint.smAndUp }"
+            >
+              <div class="d-flex">
+                <div>
+                  <div
+                    class="ml-4 grey--text"
+                    style="font-size: .875rem; width: 270px"
+                  >
+                    Assigned to
+                  </div>
+                  <div style="max-width: 280px">
+                    <v-select
+                      v-model="selectedAssignee"
+                      :label="assignLabel"
+                      :items="users"
+                      item-text="name"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2
+                      }"
+                      multiple
+                      class="assign-input px-0"
+                      solo
+                      flat
+                      :append-icon="
+                        $vuetify.breakpoint.smAndDown ? '' : 'mdi-menu-down'
+                      "
+                    >
+                      <!-- append-icon="" -->
+                      <template v-slot:selection="{ item, index }">
+                        <div>
+                          <v-chip
+                            v-if="index === 0"
+                            color="grey lighten-4"
+                            class="ml-n1 mr-2"
+                            style="cursor:pointer"
+                          >
+                            <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
             </v-avatar> -->
-                        {{ item.name }}</v-chip
-                      >
-                      <span v-if="index === 1" class="grey--text text-caption">
-                        (+{{ selectedAssignee.length - 1 }} others)
-                      </span>
-                    </div>
-                  </template></v-select
-                >
-              </div>
-              <!-- <v-menu offset-y>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn depressed class="ml-2" v-bind="attrs" v-on="on">
-                    Jamie Reynolds
-                    <v-icon right size="20">mdi-menu-down</v-icon>
-                  </v-btn>
-                  
-                </template>
-                <v-card>
-                  <v-list dense>
-                    <v-list-item @click="assignCustomer()">
-                      <v-list-item-icon class="mr-2"
-                        ></v-list-item-icon
-                      >
-                      <v-list-item-content>
-                        Unassigned
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-divider></v-divider>
-                    <v-list-item
-                      @click="assignCustomer()"
-                      v-for="salesRep in salesReps"
-                      :key="salesRep.name"
+                            {{ item.name }}</v-chip
+                          >
+                          <v-chip
+                            v-if="index === 1"
+                            color="grey lighten-4"
+                            class="ml-n1 mr-2"
+                            style="cursor:pointer"
+                          >
+                            <span>
+                              +{{ selectedAssignee.length - 1 }}
+                              <span v-if="selectedAssignee.length === 2"
+                                >other</span
+                              ><span v-else>others</span>
+                            </span>
+                          </v-chip>
+                        </div>
+                      </template></v-select
                     >
-                      <v-list-item-icon class="mr-2"
-                        ><v-icon
-                          v-if="salesRep.isSelected"
-                          color="primary"
-                          size="22"
-                          >mdi-check</v-icon
-                        ></v-list-item-icon
-                      >
-                      <v-list-item-content>
-                        {{ salesRep.name }}
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-card>
-              </v-menu> -->
+                  </div>
+                </div>
+              </div>
             </v-card-text>
           </v-col>
         </v-row>
@@ -850,10 +857,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.salesReps::v-deep .v-input__slot:before,
-.salesReps::v-deep .v-input__slot:after {
-  display: none !important;
-}
+// .assign-input::v-deep .v-input__slot:before,
+// .assign-input::v-deep .v-input__slot:after {
+//   display: none !important;
+// }
 .top-sep {
   border-color: rgba(0, 0, 0, 0.06);
 }
