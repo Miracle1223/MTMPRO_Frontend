@@ -38,6 +38,7 @@
           >
           <v-card-text style="min-height: 323px">
             <div
+              v-if="!$auth.isStoreUser"
               class="py-4 px-6 mb-5 rounded-lg d-flex"
               style="background: rgba(60, 174, 127, .05);"
             >
@@ -47,15 +48,15 @@
                   label
                   color="success"
                   class="white--text"
-                  style="margin-top:6px"
+                  style="margin-top:5px"
                   >New</v-chip
                 >
               </div>
 
               <div class="ml-4 hover-links">
-                Send orders directly to manufacturers through MTMPRO.&nbsp;
+                Manage customer access for employees&nbsp;<br />
                 <a
-                  href="https://my.mtmpro.com/support-site#/127"
+                  href="https://my.mtmpro.com/support-site#/187"
                   target="_blank"
                   >Learn more</a
                 >
@@ -71,7 +72,7 @@
                 <a
                   href="https://my.mtmpro.com/support-site#/107"
                   target="_blank"
-                  >Customize your order forms</a
+                  >Customize order forms</a
                 >
               </li>
               <li>
@@ -86,6 +87,13 @@
                   href="https://my.mtmpro.com/support-site#/130"
                   target="_blank"
                   >Duplicate garments</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://my.mtmpro.com/support-site#/127"
+                  target="_blank"
+                  >Send orders directly to manufacturers</a
                 >
               </li>
               <!-- <li>
