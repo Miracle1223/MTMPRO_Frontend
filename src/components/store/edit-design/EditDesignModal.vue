@@ -76,105 +76,112 @@
             <!-- Search Bar -->
             <div class="search-wrapper">
               <form autocomplete="off">
-                <!-- <div
-									v-if="
-										!previewMode &&
-											!templateMode &&
-											garment.form &&
-											garment.form.garmentType &&
-											(garment.form.garmentType.name == 'Jacket' ||
-												'Pants' ||
-												'Vest' ||
-												'Shirt' ||
-												'Shirt Jacket' ||
-												'Womens Shirt' ||
-												'Blouse')
-									"
-								>
-									<v-combobox
-										:items="
-											garment.form.garmentType.name == 'Jacket'
-												? searchTermsJacket
-												: garment.form.garmentType.name == 'Pants'
-												? searchTermsPants
-												: garment.form.garmentType.name == 'Vest'
-												? searchTermsVest
-												: garment.form.garmentType.name == 'Shirt' ||
-												  'Shirt Jacket' ||
-												  'Womens Shirt' ||
-												  'Blouse'
-												? searchTermsShirt
-												: ''
-										"
-										:menu-props="{
-											nudgeBottom: 2,
-											nudgeRight: 20,
-											maxWidth: 200,
-											maxHeight: 1000,
-											transition: 'slide-y-transition',
-											disableKeys: true,
-											disabled: searchFields == '' || searchFields == null ? false : true,
-										}"
-										clearable
-										ref="searchFields"
-										prepend-inner-icon="mdi-magnify"
-										@keydown.ctrl.70="focusSearch"
-										class="search"
-										hide-details
-										placeholder="Search"
-										v-model="searchFields"
-										v-on:keydown.enter.prevent
-										@input.native="searchFields = $event.srcElement.value"
-										@focus="displaySearchHint = false"
-										@blur="displaySearchHint = true"
-										append-icon=""
-									></v-combobox>
-								</div>
-								<div
-									v-else-if="
-										!previewMode &&
-											!templateMode &&
-											garment.form &&
-											garment.form.compositeGarmentType &&
-											(garment.form.compositeGarmentType.name == '2 Piece Suit' ||
-												'3 Piece Suit')
-									"
-								>
-									<v-combobox
-										allow-overflow
-										:items="
-											(garment.form.compositeGarmentType &&
-												garment.form.compositeGarmentType.name == '2 Piece Suit') ||
-											'3 Piece Suit'
-												? searchTermsSuit
-												: ''
-										"
-										:menu-props="{
-											nudgeBottom: 2,
-											nudgeRight: 20,
-											maxWidth: 200,
-											maxHeight: 1000,
-											transition: 'slide-y-transition',
-											disableKeys: true,
-											disabled: searchFields == '' || searchFields == null ? false : true,
-										}"
-										clearable
-										ref="searchFields"
-										prepend-inner-icon="mdi-magnify"
-										@keydown.ctrl.70="focusSearch"
-										class="search"
-										hide-details
-										placeholder="Search"
-										v-model="searchFields"
-										v-on:keydown.enter.prevent
-										@input.native="searchFields = $event.srcElement.value"
-										@focus="displaySearchHint = false"
-										@blur="displaySearchHint = true"
-										append-icon=""
-									></v-combobox>
-								</div> -->
-                <!-- <div v-else> -->
-                <div>
+                <div
+                  v-if="
+                    !previewMode &&
+                      !templateMode &&
+                      garment.form &&
+                      garment.form.garmentType &&
+                      (garment.form.garmentType.name == 'Jacket' ||
+                        'Pants' ||
+                        'Vest' ||
+                        'Shirt' ||
+                        'Shirt Jacket' ||
+                        'Womens Shirt' ||
+                        'Blouse')
+                  "
+                >
+                  <v-combobox
+                    :items="
+                      garment.form.garmentType.name == 'Jacket'
+                        ? searchTermsJacket
+                        : garment.form.garmentType.name == 'Pants'
+                        ? searchTermsPants
+                        : garment.form.garmentType.name == 'Vest'
+                        ? searchTermsVest
+                        : garment.form.garmentType.name == 'Shirt' ||
+                          'Shirt Jacket' ||
+                          'Womens Shirt' ||
+                          'Blouse'
+                        ? searchTermsShirt
+                        : ''
+                    "
+                    :menu-props="{
+                      nudgeBottom: 2,
+                      nudgeRight: 20,
+                      maxWidth: 200,
+                      maxHeight: 1000,
+                      transition: 'slide-y-transition',
+                      disableKeys: true,
+                      disabled:
+                        searchFields == '' || searchFields == null
+                          ? false
+                          : true
+                    }"
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @input.native="searchFields = $event.srcElement.value"
+                    @focus="displaySearchHint = false"
+                    @blur="displaySearchHint = true"
+                    append-icon=""
+                  ></v-combobox>
+                </div>
+                <div
+                  v-else-if="
+                    !previewMode &&
+                      !templateMode &&
+                      garment.form &&
+                      garment.form.compositeGarmentType &&
+                      (garment.form.compositeGarmentType.name ==
+                        '2 Piece Suit' ||
+                        '3 Piece Suit')
+                  "
+                >
+                  <v-combobox
+                    allow-overflow
+                    :items="
+                      (garment.form.compositeGarmentType &&
+                        garment.form.compositeGarmentType.name ==
+                          '2 Piece Suit') ||
+                      '3 Piece Suit'
+                        ? searchTermsSuit
+                        : ''
+                    "
+                    :menu-props="{
+                      nudgeBottom: 2,
+                      nudgeRight: 20,
+                      maxWidth: 200,
+                      maxHeight: 1000,
+                      transition: 'slide-y-transition',
+                      disableKeys: true,
+                      disabled:
+                        searchFields == '' || searchFields == null
+                          ? false
+                          : true
+                    }"
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @input.native="searchFields = $event.srcElement.value"
+                    @focus="displaySearchHint = false"
+                    @blur="displaySearchHint = true"
+                    append-icon=""
+                  ></v-combobox>
+                </div>
+                <div v-else>
                   <v-text-field
                     clearable
                     ref="searchFields"
