@@ -2,9 +2,9 @@
   <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto">
     <div
       style="height: 100%; width: 50%; left: 0; position: absolute"
-      @mouseup="hideFieldHint = false"
-      @mouseover="hideFieldHint = false"
-      @mouseout="hideFieldHint = true"
+      @mouseup="hint.hideFieldHint = false"
+      @mouseover="hint.hideFieldHint = false"
+      @mouseout="hint.hideFieldHint = true"
     ></div>
     <!-- <v-card-title class="secondary white--text">
         My Form
@@ -78,7 +78,7 @@
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
             <div v-for="field in fields" :key="field.id">
-              <v-list-item @mouseover="hideFieldHint = true">
+              <v-list-item @mouseover="hint.hideFieldHint = true">
                 <v-list-item-icon data-tour-step="7">
                   <v-icon class="handle move" size="24"
                     >mdi-drag-horizontal-variant</v-icon
@@ -142,16 +142,16 @@
                 class="add-field-target"
                 @click="
                   addFieldInbetween(field);
-                  hideFieldHint = true;
+                  hint.hideFieldHint = true;
                 "
                 @mouseover="
                   hoverAddField = field.id;
-                  hideFieldHint = false;
+                  hint.hideFieldHint = false;
                 "
                 @mouseleave="hoverAddField = false"
               ></div>
 
-              <div class="add-field-show" v-if="!hideFieldHint">
+              <div class="add-field-show" v-if="!hint.hideFieldHint">
                 <v-icon
                   v-if="hoverAddField === field.id"
                   size="24"
@@ -160,7 +160,7 @@
                   >mdi-plus-circle</v-icon
                 >
                 <v-icon
-                  v-if="!hideFieldHint && hoverAddField !== field.id"
+                  v-if="!hint.hideFieldHint && hoverAddField !== field.id"
                   color="grey lighten-2"
                   size="24"
                   >mdi-plus-circle</v-icon
@@ -223,9 +223,9 @@ export default {
       type: Object,
       default: () => {}
     },
-    hideFieldHint: {
-      type: Boolean,
-      default: true
+    hint: {
+      type: Object,
+      default: () => {}
     }
   },
   data() {

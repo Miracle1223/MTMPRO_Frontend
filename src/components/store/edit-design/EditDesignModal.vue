@@ -80,6 +80,7 @@
                   v-if="
                     !previewMode &&
                       !templateMode &&
+                      garment &&
                       garment.form &&
                       garment.form.garmentType &&
                       (garment.form.garmentType.name == 'Jacket' ||
@@ -137,6 +138,7 @@
                   v-else-if="
                     !previewMode &&
                       !templateMode &&
+                      garment &&
                       garment.form &&
                       garment.form.compositeGarmentType &&
                       (garment.form.compositeGarmentType.name ==
