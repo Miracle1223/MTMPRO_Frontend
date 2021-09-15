@@ -183,13 +183,7 @@
         </v-tooltip>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              icon
-              :to="'/admin-settings'"
-              class="mr-3"
-              v-bind="attrs"
-              v-on="on"
-            >
+            <v-btn icon :to="'/admin-settings'" v-bind="attrs" v-on="on">
               <v-icon size="21">mdi-cog</v-icon>
             </v-btn>
           </template>
@@ -209,7 +203,7 @@
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
-              class="elevation-3"
+              class="elevation-3 ml-3"
               ><img :src="$auth.user.picture" class="img-optimize"
             /></v-avatar>
           </template>

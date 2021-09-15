@@ -57,19 +57,11 @@
         >
           Done
         </v-btn>
-        <v-btn
-          v-if="previewMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
-          color="primary"
-          @click="closeModalPreview"
-        >
+        <v-btn v-if="previewMode" color="primary" @click="closeModalPreview">
           Exit Preview
         </v-btn>
         <v-btn
           v-if="templateMode"
-          :large="$vuetify.breakpoint.smAndUp"
-          depressed
           color="primary"
           @click="closeModalTemplate({ loading: true })"
           :loading="handleDoneLoading"
@@ -86,7 +78,9 @@
               <form autocomplete="off">
                 <div
                   v-if="
-                    garment.form &&
+                    !previewMode &&
+                      !templateMode &&
+                      garment.form &&
                       garment.form.garmentType &&
                       (garment.form.garmentType.name == 'Jacket' ||
                         'Pants' ||
@@ -141,7 +135,9 @@
                 </div>
                 <div
                   v-else-if="
-                    garment.form &&
+                    !previewMode &&
+                      !templateMode &&
+                      garment.form &&
                       garment.form.compositeGarmentType &&
                       (garment.form.compositeGarmentType.name ==
                         '2 Piece Suit' ||
@@ -149,7 +145,6 @@
                   "
                 >
                   <v-combobox
-                    allow-overflow
                     :items="
                       (garment.form.compositeGarmentType &&
                         garment.form.compositeGarmentType.name ==

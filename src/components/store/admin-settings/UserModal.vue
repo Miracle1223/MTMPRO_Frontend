@@ -3,22 +3,44 @@
     <v-card v-if="data">
       <v-card-title class="title">{{ data.name }}</v-card-title>
       <div class="scrollable">
-        <v-card-title class="pb-2">Permissions</v-card-title>
+        <v-card-title class="pb-2">Customer Access</v-card-title>
         <v-card-text class="pt-0">
-          <div class="pb-7">
-            Here is a description
+          <div
+            v-if="userTypeAdmin"
+            class="rounded mb-7 py-5 px-5 d-flex notice-info"
+          >
+            <div>
+              <v-icon size="24" class="mr-3">mdi-information</v-icon>
+            </div>
+            <div>
+              Administrator accounts have access to all customers.&nbsp;<a
+                target="_blank"
+                href="https://my.mtmpro.com/support-site#/127"
+                >Learn More</a
+              ><v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              >
+            </div>
           </div>
-          <v-switch
-            v-model="value"
-            label="Allow access to assigned customers only"
-            :disabled="disableBtns"
-          ></v-switch>
+          <div v-else>
+            <div class="pb-1">
+              This user can view all customers unless the toggle below is on.
+              When the toggle is on, this user will only be able to view
+              customers that are assigned to them, including new customers this
+              user creates.
+            </div>
+            <v-switch
+              v-model="value"
+              label="Restrict access to assigned customers only"
+              :disabled="userTypeAdmin"
+            ></v-switch>
+          </div>
         </v-card-text>
       </div>
       <v-card-actions class="pb-5">
         <v-btn
           color="primary"
-          :disabled="disableBtns"
+          :disabled="userTypeAdmin"
           @click="togglePermission"
         >
           Save
@@ -38,7 +60,7 @@ export default {
       isOpen: false,
       data: null,
       value: false,
-      disableBtns: true
+      userTypeAdmin: true
     };
   },
   methods: {
@@ -46,9 +68,9 @@ export default {
       this.isOpen = true;
       this.data = param;
       if (param.type === "Non-Admin") {
-        this.disableBtns = false;
+        this.userTypeAdmin = false;
       } else {
-        this.disableBtns = true;
+        this.userTypeAdmin = true;
       }
       if (param.isActive) {
         this.value = true;
