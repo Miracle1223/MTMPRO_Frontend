@@ -145,7 +145,7 @@
                   <!-- Selected Field Card -->
                   <selected-fields-card
                     ref="mfcMeasurement"
-                    :hideFieldHint="hideFieldHint"
+                    :hint="{ hideFieldHint: hideFieldHint }"
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
@@ -166,7 +166,7 @@
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
-                    @hideFieldHint="hideFieldHint"
+                    :hint="{ hideFieldHint: hideFieldHint }"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
