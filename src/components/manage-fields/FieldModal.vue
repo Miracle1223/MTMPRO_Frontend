@@ -10,7 +10,7 @@
   >
     <v-card flat height="100%" v-if="field" class="pa-0">
       <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 76px )">
-        <v-card-title class="title pb-6">{{
+        <v-card-title class="headline pb-6">{{
           editing ? "Edit Field" : "Add New Field"
         }}</v-card-title>
         <v-card-text>
@@ -27,9 +27,13 @@
             item-text="name"
             item-value="type"
             label="Field Type"
+            hide-details
           ></v-select>
+          <v-switch label="Required" class="mt-7"></v-switch>
 
-          <div style="position:relative; height:146px;">
+          <!-- <v-divider class="ml-n9 w-100"></v-divider> -->
+
+          <div class="mt-5" style="position:relative; height:210px;">
             <transition name="fade-up1" mode="in-out">
               <div
                 v-if="
@@ -38,10 +42,14 @@
                 "
                 style="position: absolute; width:100%;"
               >
+                <v-card-title class="pl-0 pr-0 pt-0 pb-6"
+                  >Manage Options</v-card-title
+                >
                 <div @keydown.enter="addOption">
                   <v-text-field
                     label="Add Option"
                     v-model="option"
+                    autofocus
                   ></v-text-field>
                   <v-btn
                     primary
@@ -155,7 +163,6 @@
             class="px-12"
             color="primary"
             large
-            depressed
             @click="save"
             :loading="loading"
             :disabled="!isValid || loading"

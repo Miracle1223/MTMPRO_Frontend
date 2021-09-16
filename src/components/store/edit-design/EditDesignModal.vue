@@ -316,11 +316,23 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-                    <span class="text-capitalize label">{{
-                      cfsubitem.name
-                    }}</span>
+                    <span class="text-capitalize label"
+                      >{{ cfsubitem.name }}
+                      <!-- asterisk -->
+                      <span
+                        v-if="isRequired"
+                        class="grey--text"
+                        style="margin-left: -1px"
+                        >*</span
+                      >
+                    </span>
                   </v-list-item-content>
-                  <v-list-item-content>
+                  <v-list-item-icon style="margin-left: 20px"
+                    ><v-icon size="20" color="error"
+                      >mdi-alert-circle</v-icon
+                    ></v-list-item-icon
+                  >
+                  <v-list-item-content class="align-self-start">
                     <span
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
@@ -475,6 +487,7 @@ export default {
   },
   data() {
     return {
+      isRequired: true,
       isOpen: false,
       item: 0,
       selectedChildElement: null,
