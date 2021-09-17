@@ -793,7 +793,12 @@ export default {
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
           obj["id"] = el.user_id;
-          filteredData.push(obj);
+          if (
+            !el.app_metadata.roles ||
+            el.app_metadata.roles[0] === "mtmproStoreUser"
+          ) {
+            filteredData.push(obj);
+          }
           if (el.checked) {
             this.selectedAssignee.push(obj.name);
           }
