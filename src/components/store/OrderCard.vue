@@ -187,21 +187,6 @@
               </div>
             </v-card>
           </v-menu>
-          <!-- <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                v-bind="attrs"
-                v-on="on"
-                icon
-                plain
-                class="mr-2"
-                  >
-                    <v-icon size="23">mdi-bookmark-outline</v-icon>
-              </v-btn>
-            </template>
-            Bookmark
-          </v-tooltip>
-          -->
           <v-tooltip bottom nudge-top="10">
             <template v-slot:activator="{ on: onTooltip }">
               <v-btn
@@ -355,6 +340,16 @@
                 >mdi-checkbox-blank-circle-outline
               </v-icon>
 
+              <v-icon
+                class="pr-2"
+                size="24"
+                v-else-if="
+                  garment.statusDesign === 'REQUIRED' &&
+                    garment.garmentStatus !== 'locked'
+                "
+                color="error"
+                >mdi-alert-circle</v-icon
+              >
               <!-- details available -->
               <v-icon size="23" v-else color="success" class="pr-2"
                 >mdi-check-circle
@@ -390,16 +385,6 @@
                 mdi-checkbox-blank-circle-outline
               </v-icon>
 
-              <!-- measurements modified -->
-              <!-- <v-chip
-              key="3"
-              v-elsFe-if="garment.statusMeasurement === 'MODIFIED'"
-              small
-              pill
-              id="status-modified"
-              >Modified
-            </v-chip> -->
-
               <!-- measurements available -->
               <v-icon size="23" v-else color="success" class="pr-2"
                 >mdi-check-circle
@@ -417,88 +402,6 @@
               </v-fade-transition>
             </v-btn>
           </v-hover>
-
-          <!-- <v-list ripple class="pt-0 pb-2">
-            <v-list-item
-              @click="openEditDesignModal(garment)"
-              class="rounded-lg px-5 mb-2 form-button"
-              :disabled="garment.garmentStatus === 'locked'"
-            > -->
-          <!-- <v-list-item-icon class="mr-2">
-                <v-icon
-                  size="22"
-                  disabled
-                  v-if="garment.garmentStatus === 'locked'"
-                  >mdi-lock
-                </v-icon>
-                <v-icon v-else size="19" style="margin-top: -3px"
-                  >mdi-pencil</v-icon
-                >
-              </v-list-item-icon> -->
-          <!-- <v-list-item-content>Design Details</v-list-item-content>
-              <v-list-item-action> -->
-          <!-- details none -->
-          <!-- <v-icon
-                  size="23"
-                  color="grey lighten-1"
-                  v-if="
-                    (garment.statusDesign === 'NEW' ||
-                      garment.statusDesign === 'NONE') &&
-                      garment.garmentStatus !== 'locked'
-                  "
-                  >mdi-checkbox-blank-circle-outline
-                </v-icon> -->
-
-          <!-- details available -->
-          <!-- <v-icon size="23" v-else color="success"
-                  >mdi-check-circle
-                </v-icon>
-              </v-list-item-action>
-            </v-list-item>
-            <v-list-item
-              @click="openEMModal(garment, 'master-set')"
-              class="rounded-lg px-5 form-button"
-              :disabled="garment.garmentStatus === 'locked'"
-            > -->
-          <!-- <v-list-item-icon class="mr-2">
-                <v-icon
-                  size="22"
-                  disabled
-                  v-if="garment.garmentStatus === 'locked'"
-                  >mdi-lock
-                </v-icon>
-                <v-icon v-else size="19" style="margin-top: -3px"
-                  >mdi-pencil</v-icon
-                >
-              </v-list-item-icon> -->
-          <!-- <v-list-item-content>Measurements</v-list-item-content>
-              <v-list-item-action> -->
-          <!-- measurements none -->
-          <!-- <v-icon
-                  size="23"
-                  v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
-                  color="grey lighten-1"
-                >
-                  mdi-checkbox-blank-circle-outline
-                </v-icon> -->
-
-          <!-- measurements modified -->
-          <!-- <v-chip
-                  key="3"
-                  v-else-if="garment.statusMeasurement === 'MODIFIED'"
-                  small
-                  pill
-                  id="status-modified"
-                  >Modified
-                </v-chip> -->
-
-          <!-- measurements available -->
-          <!-- <v-icon size="23" v-else color="success"
-                  >mdi-check-circle
-                </v-icon>
-              </v-list-item-action>
-            </v-list-item>
-          </v-list> -->
         </v-card-text>
         <!-- fabric image modal -->
         <FabricImageModal :garment="garment" ref="fabricImageModal" />
@@ -1283,6 +1186,7 @@ export default {
             obj["fieldId"] = formEl.id;
             obj["value"] = "";
           }
+
           if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
@@ -1292,6 +1196,7 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
+
           if (
             typeOF == "object" &&
             formEl.selected &&
@@ -1311,6 +1216,7 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
+
           if (
             typeOF == "number" &&
             formEl.selected >= 0 &&

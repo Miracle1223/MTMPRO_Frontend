@@ -28,6 +28,14 @@
             item-value="type"
             label="Field Type"
           ></v-select>
+          <div class="d-flex">
+            <v-switch
+              class="ma-0"
+              color="primary"
+              v-model="field.required"
+              label="Required"
+            ></v-switch>
+          </div>
 
           <div style="position:relative; height:146px;">
             <transition name="fade-up1" mode="in-out">
