@@ -327,7 +327,9 @@
                       >
                     </span>
                   </v-list-item-content>
-                  <v-list-item-icon style="margin-left: 20px"
+                  <v-list-item-icon
+                    v-if="requiredEmpty"
+                    style="margin-left: 20px"
                     ><v-icon size="20" color="error"
                       >mdi-alert-circle</v-icon
                     ></v-list-item-icon
@@ -488,6 +490,7 @@ export default {
   data() {
     return {
       isRequired: true,
+      requiredEmpty: true,
       isOpen: false,
       item: 0,
       selectedChildElement: null,
