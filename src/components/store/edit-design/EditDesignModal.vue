@@ -316,14 +316,23 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
+
                     <div class="text-capitalize label">
                       {{ cfsubitem.name }}
                       <span v-if="cfsubitem.required">
                         *
                       </span>
                     </div>
+
                   </v-list-item-content>
-                  <v-list-item-content>
+                  <v-list-item-icon
+                    v-if="requiredEmpty"
+                    style="margin-left: 20px"
+                    ><v-icon size="20" color="error"
+                      >mdi-alert-circle</v-icon
+                    ></v-list-item-icon
+                  >
+                  <v-list-item-content class="align-self-start">
                     <span
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
@@ -489,6 +498,8 @@ export default {
   },
   data() {
     return {
+      isRequired: true,
+      requiredEmpty: true,
       isOpen: false,
       item: 0,
       selectedChildElement: null,
