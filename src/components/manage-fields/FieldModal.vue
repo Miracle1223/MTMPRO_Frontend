@@ -29,7 +29,15 @@
             label="Field Type"
             hide-details
           ></v-select>
-          <v-switch label="Required" class="mt-7"></v-switch>
+
+          <div class="d-flex">
+            <v-switch
+              class="ma-0"
+              color="primary"
+              v-model="field.required"
+              label="Required"
+            ></v-switch>
+          </div>
 
           <!-- <v-divider class="ml-n9 w-100"></v-divider> -->
 

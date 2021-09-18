@@ -316,16 +316,14 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-                    <span class="text-capitalize label"
-                      >{{ cfsubitem.name }}
-                      <!-- asterisk -->
-                      <span
-                        v-if="isRequired"
-                        class="grey--text"
-                        style="margin-left: -1px"
-                        >*</span
-                      >
-                    </span>
+
+                    <div class="text-capitalize label">
+                      {{ cfsubitem.name }}
+                      <span v-if="cfsubitem.required">
+                        *
+                      </span>
+                    </div>
+
                   </v-list-item-content>
                   <v-list-item-icon
                     v-if="requiredEmpty"
@@ -342,6 +340,17 @@
                     >
                       <v-icon size="20"
                         >mdi-checkbox-marked-outline</v-icon
+                      ></span
+                    >
+                    <span
+                      v-else-if="
+                        !cfsubitem.selected &&
+                          cfsubitem.required &&
+                          cfsubitem.selected !== 0
+                      "
+                    >
+                      <v-icon size="20" color="error"
+                        >mdi-alert-circle</v-icon
                       ></span
                     >
                     <span class="form-value" v-else>{{
@@ -1045,8 +1054,21 @@ export default {
         }
       }
     },
-
+    checkRequiredEmpty() {
+      for (const element of this.childFields) {
+        if (element.header !== "fabric" && element.header !== "design photos") {
+          if (
+            element.form.some(
+              el => el.required && !el.selected && el.selected !== 0
+            )
+          ) {
+            return true;
+          }
+        }
+      }
+    },
     async handleDone(status) {
+      const anyRequiredEmpty = await this.checkRequiredEmpty();
       const { loading } = status;
       const vm = this;
       if (loading) {
@@ -1429,7 +1451,9 @@ export default {
           create: [],
           update: []
         };
-        if (
+        if (anyRequiredEmpty) {
+          data.gstatus = "REQUIRED";
+        } else if (
           (this.garment.garmentImage && isValAvailable.length === 1) ||
           !isValAvailable.length
         ) {
