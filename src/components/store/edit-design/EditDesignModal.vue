@@ -316,22 +316,17 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-
                     <div class="text-capitalize label">
                       {{ cfsubitem.name }}
-                      <span v-if="cfsubitem.required">
+                      <span
+                        v-if="cfsubitem.required"
+                        class="grey--text"
+                        style="margin-left:-1px;"
+                      >
                         *
                       </span>
                     </div>
-
                   </v-list-item-content>
-                  <v-list-item-icon
-                    v-if="requiredEmpty"
-                    style="margin-left: 20px"
-                    ><v-icon size="20" color="error"
-                      >mdi-alert-circle</v-icon
-                    ></v-list-item-icon
-                  >
                   <v-list-item-content class="align-self-start">
                     <span
                       v-if="
@@ -342,20 +337,24 @@
                         >mdi-checkbox-marked-outline</v-icon
                       ></span
                     >
+                    <span class="form-value" v-else>{{
+                      cfsubitem | isSelected
+                    }}</span>
+                    <!-- <v-scale-transition origin="center center"> -->
                     <span
-                      v-else-if="
+                      v-if="
                         !cfsubitem.selected &&
                           cfsubitem.required &&
                           cfsubitem.selected !== 0
                       "
+                      :class="{ 'required-shake': requiredShake }"
+                      style="position:absolute; top: 15px;"
                     >
-                      <v-icon size="20" color="error"
+                      <v-icon size="18" color="error"
                         >mdi-alert-circle</v-icon
                       ></span
                     >
-                    <span class="form-value" v-else>{{
-                      cfsubitem | isSelected
-                    }}</span>
+                    <!-- </v-scale-transition> -->
                   </v-list-item-content>
                 </div>
               </v-list-item>
@@ -498,8 +497,7 @@ export default {
   },
   data() {
     return {
-      isRequired: true,
-      requiredEmpty: true,
+      requiredShake: false,
       isOpen: false,
       item: 0,
       selectedChildElement: null,
@@ -853,6 +851,13 @@ export default {
   },
 
   methods: {
+    requiredShakeIcon(item) {
+      //cfsubitem
+      item.requiredShake = true;
+      setTimeout(() => {
+        item.requiredShake = false;
+      }, 1000);
+    },
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");

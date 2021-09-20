@@ -87,6 +87,9 @@
                 <v-list-item-content>
                   <v-list-item-title>
                     {{ field.name }}
+                    <span v-if="manfCodeField"
+                      >(Manufacturer Code for Field)</span
+                    >
                     <span class="caption d-block">{{
                       field.inputType | inputType
                     }}</span>
@@ -94,7 +97,6 @@
                 </v-list-item-content>
 
                 <v-list-item-icon
-                  style="padding-top: 5px"
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
                 >
@@ -160,7 +162,7 @@
                   >mdi-plus-circle</v-icon
                 >
                 <v-icon
-                  v-if="!hint.hideFieldHint && hoverAddField !== field.id"
+                  v-else-if="!hint.hideFieldHint && hoverAddField !== field.id"
                   color="grey lighten-2"
                   size="24"
                   >mdi-plus-circle</v-icon
@@ -230,6 +232,7 @@ export default {
   },
   data() {
     return {
+      manfCodeField: true,
       hoverMenu: false,
       loadingRemove: false,
       fieldToBeRemoved: null,
