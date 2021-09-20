@@ -14,12 +14,29 @@
           editing ? "Edit Field" : "Add New Field"
         }}</v-card-title>
         <v-card-text>
-          <v-text-field
-            autofocus
-            v-model="field.name"
-            label="Field Name"
-            color="primary"
-          ></v-text-field>
+          <v-row>
+            <v-col class="cols-12 cols-md-6"
+              ><form autocomplete="off">
+                <v-text-field
+                  autofocus
+                  v-model="field.name"
+                  label="Field Name"
+                  color="primary"
+                  hide-details
+                  class="mb-7"
+                ></v-text-field></form
+            ></v-col>
+
+            <v-col class="cols-12 cols-md-6"
+              ><form autocomplete="off">
+                <v-text-field
+                  label="Manufacturer Code"
+                  color="primary"
+                  append-icon="mdi-information-outline"
+                  hide-details
+                  class="mb-7"
+                ></v-text-field></form></v-col
+          ></v-row>
           <v-select
             @change="resetDefaultOption(field.inputType)"
             v-model="field.inputType"
@@ -30,7 +47,7 @@
             hide-details
           ></v-select>
 
-          <div class="d-flex">
+          <div class="d-flex mt-6" style="max-width: min-content">
             <v-switch
               class="ma-0"
               color="primary"
@@ -54,11 +71,21 @@
                   >Manage Options</v-card-title
                 >
                 <div @keydown.enter="addOption">
-                  <v-text-field
-                    label="Add Option"
-                    v-model="option"
-                    autofocus
-                  ></v-text-field>
+                  <v-row>
+                    <v-col class="cols-12 cols-md-6"
+                      ><form autocomplete="off">
+                        <v-text-field
+                          label="Add Option"
+                          v-model="option"
+                        ></v-text-field></form
+                    ></v-col>
+                    <v-col class="cols-12 cols-md-6"
+                      ><form autocomplete="off">
+                        <v-text-field
+                          label="Manufacturer Code"
+                        ></v-text-field></form
+                    ></v-col>
+                  </v-row>
                   <v-btn
                     primary
                     color="primary"
@@ -127,32 +154,48 @@
                             >
                           </v-list-item-icon>
                           <v-list-item-content>
-                            <v-list-item-title
-                              v-text="opt.value"
-                            ></v-list-item-title>
+                            <v-list-item-title style="margin-top:1px;">
+                              <div>{{ opt.value }}</div>
+                              <div
+                                v-if="manfCodeOption"
+                                class="text-caption grey--text"
+                                style="margin-top:2px"
+                              >
+                                Manufacturer Code
+                              </div>
+                            </v-list-item-title>
                           </v-list-item-content>
-                          <v-list-item-action class="mr-4">
-                            <v-chip
-                              @click="setDefaultOption(opt, field.inputType)"
-                              label
-                              outlined
-                              :color="opt.defaultStatus ? 'success' : null"
-                              >default
-                            </v-chip>
-                          </v-list-item-action>
-                          <v-list-item-icon>
-                            <v-btn
-                              icon
-                              id="edit-option-button"
-                              class="mr-2"
-                              @click="editOption(opt)"
-                              ><v-icon size="22">mdi-pencil</v-icon>
-                            </v-btn>
-                            <v-btn icon @click="removeOption(i)">
-                              <v-icon size="22">
-                                mdi-delete
-                              </v-icon></v-btn
-                            >
+                          <!-- <v-list-item-action class="mr-4">
+														<v-chip
+															@click="setDefaultOption(opt, field.inputType)"
+															label
+															outlined
+															:color="opt.defaultStatus ? 'success' : null"
+															>default
+														</v-chip>
+													</v-list-item-action> -->
+                          <v-list-item-icon
+                            class="field-buttons"
+                            v-if="$vuetify.breakpoint.smAndUp"
+                          >
+                            <div class="d-flex align-self-center">
+                              <v-btn
+                                class="mr-4"
+                                @click="editOption(opt)"
+                                small
+                                depressed
+                              >
+                                <v-icon left size="18">mdi-pencil</v-icon>
+                                Edit
+                              </v-btn>
+                              <v-icon
+                                size="20"
+                                color="error"
+                                @click="removeOption(i)"
+                              >
+                                mdi-trash-can-outline
+                              </v-icon>
+                            </div>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
@@ -202,6 +245,7 @@ export default {
   },
   data() {
     return {
+      manfCodeOption: true,
       isOpen: false,
       field: null,
       inputTypes: [
