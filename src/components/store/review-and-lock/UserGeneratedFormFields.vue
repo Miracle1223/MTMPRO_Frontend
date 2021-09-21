@@ -30,7 +30,6 @@
               <span v-if="item.mfCode" class="text-caption grey--text">{{
                 item.mfCode
               }}</span>
-              {{ item.inputType }}
             </v-list-item-content>
             <!--Field Value-->
             <v-list-item-content
