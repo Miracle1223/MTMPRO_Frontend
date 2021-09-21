@@ -157,7 +157,8 @@
                 <v-list-item v-for="(item, index) in cf" :key="index">
                   <!--Field Name-->
                   <v-list-item-content class="field-name align-self-start">
-                    {{ item.name }}
+                    <div>{{ item.name }}</div>
+                    <div>{{ item.mfCode }}</div>
                   </v-list-item-content>
                   <!--Field Value-->
                   <v-list-item-content
@@ -315,7 +316,8 @@
                 <v-list-item v-for="(item, index) in cf" :key="index">
                   <!--Field Name-->
                   <v-list-item-content class="field-name align-self-start">
-                    {{ item.name }}
+                    <div>{{ item.name }}</div>
+                    <div>{{ item.mfCode }}</div>
                   </v-list-item-content>
                   <!--Field Value-->
                   <v-list-item-content

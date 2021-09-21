@@ -87,9 +87,7 @@
                 <v-list-item-content>
                   <v-list-item-title>
                     {{ field.name }}
-                    <span v-if="manfCodeField"
-                      >(Manufacturer Code for Field)</span
-                    >
+                    <span v-if="field.mfCode">({{ field.mfCode }}) </span>
                     <span class="caption d-block">{{
                       field.inputType | inputType
                     }}</span>
@@ -152,7 +150,6 @@
                 "
                 @mouseleave="hoverAddField = false"
               ></div>
-
               <div class="add-field-show" v-if="!hint.hideFieldHint">
                 <v-icon
                   v-if="hoverAddField === field.id"
@@ -192,6 +189,7 @@
         ref="fieldModal"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
+        @resetHideField="resetHideField"
       >
       </field-modal>
 
@@ -232,7 +230,6 @@ export default {
   },
   data() {
     return {
-      manfCodeField: true,
       hoverMenu: false,
       loadingRemove: false,
       fieldToBeRemoved: null,
@@ -299,6 +296,9 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
+    },
+    resetHideField() {
+      this.hint.hideFieldHint = false;
     }
   },
   filters: {

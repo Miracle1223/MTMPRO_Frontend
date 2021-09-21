@@ -231,7 +231,7 @@ export default {
   },
   data() {
     return {
-      hideFieldHint: true,
+      hideFieldHint: false,
       garmentTypeId: null,
       garmentTypeTemplateId: null,
       newMsmntFieldObject: null,
