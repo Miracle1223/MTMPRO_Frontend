@@ -842,7 +842,7 @@ export default {
   watch: {
     selectedAssignee(newVal, oldVal) {
       if (newVal && newVal.length) {
-        this.assignLabel = "Assign to";
+        this.assignLabel = "Unassigned"; //Assign To
       } else {
         this.assignLabel = "Unassigned";
       }
