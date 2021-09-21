@@ -27,9 +27,10 @@
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
               {{ item.name }}
-              <span v-if="manfCodeField" class="text-caption grey--text"
-                >Code Field</span
-              >
+              <span v-if="item.mfCode" class="text-caption grey--text">{{
+                item.mfCode
+              }}</span>
+              {{ item.inputType }}
             </v-list-item-content>
             <!--Field Value-->
             <v-list-item-content
@@ -52,11 +53,8 @@
             <v-list-item-content
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
-              v-html="item.selectedItem"
             >
-              <span v-if="manfCodeOption" class="text-caption grey--text"
-                >(Value Code Option)</span
-              >
+              <span class="text-caption white--text">(Value Code Option)</span>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
@@ -96,8 +94,6 @@ import { filters } from "@/utils/utils";
 export default {
   data: function() {
     return {
-      manfCodeField: true,
-      manfCodeOption: true,
       cols: 3
     };
   },
