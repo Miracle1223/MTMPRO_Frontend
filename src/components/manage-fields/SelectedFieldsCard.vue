@@ -118,12 +118,12 @@
                   <v-btn
                     icon
                     small
-                    class="ml-3"
+                    class="ml-2"
                     @click="
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon size="20" color="error">
+                    <v-icon size="19" color="error">
                       mdi-trash-can-outline
                     </v-icon>
                   </v-btn>

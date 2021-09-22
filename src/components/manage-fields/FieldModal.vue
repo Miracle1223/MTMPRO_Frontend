@@ -26,8 +26,8 @@
                   class="mb-7"
                 ></v-text-field></form
             ></v-col>
-
-            <!-- <v-col class="cols-12 cols-md-6"
+            <!-- manufacturer code for field -->
+            <v-col class="cols-12 cols-md-6"
               ><form autocomplete="off">
                 <v-text-field
                   label="Manufacturer Code"
@@ -36,8 +36,8 @@
                   append-icon="mdi-information-outline"
                   hide-details
                   class="mb-7"
-                ></v-text-field></form></v-col
-          > -->
+                ></v-text-field></form
+            ></v-col>
           </v-row>
           <v-select
             @change="resetDefaultOption(field.inputType)"
@@ -83,13 +83,14 @@
                         ></v-text-field>
                       </form>
                     </v-col>
-                    <!-- <v-col class="cols-12 cols-md-6"
+                    <!-- manufacturer code for option -->
+                    <v-col class="cols-12 cols-md-6"
                       ><form autocomplete="off">
                         <v-text-field
                           label="Manufacturer Code"
                           v-model="option.mfCode"
                         ></v-text-field></form
-                    ></v-col> -->
+                    ></v-col>
                   </v-row>
                   <v-btn
                     primary
@@ -194,15 +195,11 @@
                             <!-- <v-btn icon id="edit-option-button" class="mr-2"
 															><v-icon size="22">mdi-pencil</v-icon>
 														</v-btn> -->
-
-                            <v-icon
-                              size="20"
-                              color="error"
-                              @click="removeOption(i)"
-                              class="ml-3"
-                            >
-                              mdi-trash-can-outline
-                            </v-icon>
+                            <btn small icon @click="removeOption(i)">
+                              <v-icon size="19" color="error" class="ml-3">
+                                mdi-trash-can-outline
+                              </v-icon>
+                            </btn>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
