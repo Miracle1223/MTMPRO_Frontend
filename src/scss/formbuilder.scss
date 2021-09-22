@@ -23,9 +23,12 @@
 			opacity: 1;
 		}
 	}
+	.v-list-item__icon:first-child {
+		margin-right: 22px;
+	}
 }
 .handle.move {
-	margin: 8px 22px 6px 0px;
+	// margin: 0;
 	cursor: ns-resize;
 	-moz-cursor: ns-resize;
 	-webkit-cursor: ns-resize;
@@ -39,9 +42,9 @@
 //     cursor: -webkit-grabbing;
 // }
 
-.v-list-item__icon {
-	margin: 10px 0 !important;
-}
+// .v-list-item__icon {
+// 	margin: 10px 0 !important;
+// }
 .caption {
 	opacity: .5;
 	margin-top: 2px;

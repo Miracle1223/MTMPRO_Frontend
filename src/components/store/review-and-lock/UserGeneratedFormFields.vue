@@ -27,19 +27,46 @@
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
               {{ item.name }}
+              <span v-if="item.mfCode" class="text-caption grey--text">{{
+                item.mfCode
+              }}</span>
             </v-list-item-content>
             <!--Field Value-->
             <v-list-item-content
               class="field-value"
-              v-if="item.inputType !== 'MULTI_SELECT'"
+              v-if="item.inputType === 'ALPHA_NUM' || 'NUMERIC'"
               v-html="item.selectedItem"
             >
             </v-list-item-content>
-            <v-list-item-content class="field-value" v-else>
+            <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'MULTI_SELECT'"
+            >
               <li v-for="(val, index1) in item.selectedItem" :key="index1">
                 {{ val }}
+                <span v-if="manfCodeOption" class="text-caption grey--text"
+                  >(Value Code Option)</span
+                >
               </li>
             </v-list-item-content>
+            <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'SINGLE_SELECT'"
+            >
+              <span class="text-caption white--text">(Value Code Option)</span>
+            </v-list-item-content>
+            <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'TEXT'"
+              v-html="item.selectedItem"
+            >
+            </v-list-item-content>
+            <!-- <v-list-item-content v-else class="field-value"
+							><span v-html="item.selectedItem"></span
+							><span v-if="manfCodeOption" class="text-caption grey--text"
+								>Code Option</span
+							>
+						</v-list-item-content> -->
 
             <!--Icon-->
             <!-- <v-list-item-action v-if="edit" @click="editItem(item)">

@@ -1,19 +1,21 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title>Edit Option</v-card-title>
+      <v-card-title class="pb-7">Edit Option</v-card-title>
       <v-card-text class="pt-0">
         <v-row>
           <v-col cols="12" class="py-0">
             <form autocomplete="off">
               <v-text-field
-                v-on:keydown.enter.prevent
+                @keydown.enter.prevent
                 @keyup.enter="saveOption()"
                 onfocus="this.value = this.value;"
                 autofocus
                 v-model="option.value"
                 required
+                label="Option Name"
               ></v-text-field>
+              <!-- <v-text-field label="Manufacturer Code"></v-text-field> -->
             </form>
           </v-col>
         </v-row>
