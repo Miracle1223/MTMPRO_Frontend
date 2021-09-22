@@ -97,6 +97,7 @@
                       :label="assignLabel"
                       :items="users"
                       item-text="name"
+                      :item-disabled="disableItem"
                       :menu-props="{
                         offsetY: true,
                         transition: 'slide-y-transition',
@@ -790,17 +791,25 @@ export default {
         let filteredData = [];
         resp.data.forEach(el => {
           let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["id"] = el.user_id;
           if (
-            !el.app_metadata.roles ||
-            el.app_metadata.roles[0] === "mtmproStoreUser"
+            el.app_metadata &&
+            el.app_metadata.roles &&
+            el.app_metadata.roles.length
           ) {
+            if (
+              el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
+              el.app_metadata.roles[0] === "mtmproGlobalAdmin"
+            ) {
+              el.checked = true;
+            }
+            obj["name"] =
+              el.user_metadata.firstName + " " + el.user_metadata.lastName;
+            obj["id"] = el.user_id;
+            obj["role"] = el.app_metadata.roles[0];
             filteredData.push(obj);
-          }
-          if (el.checked) {
-            this.selectedAssignee.push(obj.name);
+            if (el.checked) {
+              this.selectedAssignee.push(obj.name);
+            }
           }
         });
         this.users = filteredData;
@@ -837,6 +846,11 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    disableItem(item) {
+      return (
+        item.role === "mtmproStoreAdmin" || item.role === "mtmproGlobalAdmin"
+      );
     }
   },
   watch: {
