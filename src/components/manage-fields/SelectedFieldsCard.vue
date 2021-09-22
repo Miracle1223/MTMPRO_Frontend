@@ -1,11 +1,11 @@
 <template>
   <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto">
-    <div
+    <!-- <div
       style="height: 100%; width: 50%; left: 0; position: absolute"
       @mouseup="hint.hideFieldHint = false"
       @mouseover="hint.hideFieldHint = false"
       @mouseout="hint.hideFieldHint = true"
-    ></div>
+    ></div> -->
     <!-- <v-card-title class="secondary white--text">
         My Form
       </v-card-title> -->
@@ -69,8 +69,14 @@
           :list="fields"
           animation="200"
           :options="{ animation: 200, scroll: true }"
-          @start="drag = true"
-          @end="drag = false"
+          @start="
+            drag = true;
+            hideFieldHint = true;
+          "
+          @end="
+            drag = false;
+            hideFieldHint = false;
+          "
           handle=".handle"
           force-fallback="true"
           @change="updateDragSortOrder"
@@ -78,8 +84,15 @@
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
             <div v-for="field in fields" :key="field.id">
-              <v-list-item @mouseover="hint.hideFieldHint = true">
-                <v-list-item-icon data-tour-step="7">
+              <v-list-item>
+                <!-- @mouseover="hideFieldHint = true"
+								@mouseout="hideFieldHint = false" -->
+                <v-list-item-icon
+                  data-tour-step="7"
+                  @mousedown="dragItem = true"
+                  @mouseup="dragItem = false"
+                  @mouseleave="dragItem = false"
+                >
                   <v-icon class="handle move" size="24"
                     >mdi-drag-horizontal-variant</v-icon
                   >
@@ -103,14 +116,16 @@
                     Edit
                   </v-btn>
                   <v-btn
+                    icon
                     small
-                    depressed
+                    class="ml-3"
                     @click="
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon left size="18">mdi-delete</v-icon>
-                    Delete
+                    <v-icon size="20" color="error">
+                      mdi-trash-can-outline
+                    </v-icon>
                   </v-btn>
                 </v-list-item-icon>
                 <!-- mobile buttons -->
@@ -140,28 +155,22 @@
               <!-- Add Field Between -->
               <div
                 class="add-field-target"
-                @click="
-                  addFieldInbetween(field);
-                  hint.hideFieldHint = true;
-                "
-                @mouseover="
-                  hoverAddField = field.id;
-                  hint.hideFieldHint = false;
-                "
+                @click="addFieldInbetween(field)"
+                @mouseover="hoverAddField = field.id"
                 @mouseleave="hoverAddField = false"
               ></div>
-              <div class="add-field-show" v-if="!hint.hideFieldHint">
+              <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
                 <v-icon
                   v-if="hoverAddField === field.id"
-                  size="24"
+                  size="22"
                   color="primary"
                   @click="addFieldInbetween(field)"
                   >mdi-plus-circle</v-icon
                 >
                 <v-icon
-                  v-else-if="!hint.hideFieldHint && hoverAddField !== field.id"
+                  v-else-if="!hideFieldHint"
                   color="grey lighten-2"
-                  size="24"
+                  size="22"
                   >mdi-plus-circle</v-icon
                 >
                 <div class="divider" v-if="hoverAddField === field.id"></div>
@@ -230,12 +239,14 @@ export default {
   },
   data() {
     return {
+      dragItem: false,
       hoverMenu: false,
       loadingRemove: false,
       fieldToBeRemoved: null,
       fieldModalOpened: false,
       hoverAddField: false,
-      addFieldAfter: null
+      addFieldAfter: null,
+      hideFieldHint: false
     };
   },
   methods: {
@@ -296,10 +307,10 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
-    },
-    resetHideField() {
-      this.hint.hideFieldHint = false;
     }
+    // resetHideField() {
+    //   this.hint.hideFieldHint = false;
+    // }
   },
   filters: {
     inputType(v) {
@@ -341,7 +352,7 @@ export default {
   margin-top: -6px;
 
   .v-icon {
-    margin-left: -3px;
+    // margin-left: -3px;
     margin-top: -18px;
   }
   .divider {

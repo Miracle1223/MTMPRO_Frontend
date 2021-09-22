@@ -7,7 +7,7 @@
           <v-col cols="12" class="py-0">
             <form autocomplete="off">
               <v-text-field
-                v-on:keydown.enter.prevent
+                @keydown.enter.prevent
                 @keyup.enter="saveOption()"
                 onfocus="this.value = this.value;"
                 autofocus
@@ -15,7 +15,7 @@
                 required
                 label="Option Name"
               ></v-text-field>
-              <v-text-field label="Manufacturer Code"></v-text-field>
+              <!-- <v-text-field label="Manufacturer Code"></v-text-field> -->
             </form>
           </v-col>
         </v-row>
