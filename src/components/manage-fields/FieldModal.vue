@@ -27,7 +27,7 @@
                 ></v-text-field></form
             ></v-col>
 
-            <v-col class="cols-12 cols-md-6"
+            <!-- <v-col class="cols-12 cols-md-6"
               ><form autocomplete="off">
                 <v-text-field
                   label="Manufacturer Code"
@@ -37,7 +37,8 @@
                   hide-details
                   class="mb-7"
                 ></v-text-field></form></v-col
-          ></v-row>
+          > -->
+          </v-row>
           <v-select
             @change="resetDefaultOption(field.inputType)"
             v-model="field.inputType"
@@ -48,7 +49,7 @@
             hide-details
           ></v-select>
 
-          <div class="d-flex mt-6" style="max-width: min-content">
+          <div class="d-flex mt-7" style="max-width: min-content">
             <v-switch
               class="ma-0"
               color="primary"
@@ -73,33 +74,35 @@
                 >
                 <div @keydown.enter="addOption">
                   <v-row>
-                    <v-col class="cols-12 cols-md-6"
-                      ><form autocomplete="off">
+                    <v-col class="cols-12 cols-md-6">
+                      <form autocomplete="off">
                         <v-text-field
+                          @keydown.enter.prevent
                           label="Add Option"
                           v-model="option.name"
-                        ></v-text-field></form
-                    ></v-col>
-                    <v-col class="cols-12 cols-md-6"
+                        ></v-text-field>
+                      </form>
+                    </v-col>
+                    <!-- <v-col class="cols-12 cols-md-6"
                       ><form autocomplete="off">
                         <v-text-field
                           label="Manufacturer Code"
                           v-model="option.mfCode"
                         ></v-text-field></form
-                    ></v-col>
+                    ></v-col> -->
                   </v-row>
                   <v-btn
                     primary
                     color="primary"
                     class="py-5"
-                    :disabled="!option.name || !option.mfCode"
+                    :disabled="!option.name"
                     @click="addOption"
                     >Add Option
                     <v-chip
                       v-if="$vuetify.breakpoint.mdAndUp"
                       class="keyboard-hint ml-3 white text"
                       :class="
-                        !option.name || !option.mfCode
+                        !option.name
                           ? 'grey--text text--lighten-1'
                           : 'white--text'
                       "
@@ -167,25 +170,39 @@
                             </v-list-item-title>
                           </v-list-item-content>
                           <v-list-item-action class="mr-4">
-                            <v-chip
+                            <!-- <v-chip
                               @click="setDefaultOption(opt, field.inputType)"
                               label
                               outlined
                               :color="opt.defaultStatus ? 'success' : null"
                               >default
-                            </v-chip>
+                            </v-chip> -->
                           </v-list-item-action>
-                          <v-list-item-icon>
+                          <v-list-item-icon
+                            class="field-buttons"
+                            v-if="$vuetify.breakpoint.smAndUp"
+                          >
                             <v-btn
-                              icon
-                              id="edit-option-button"
                               class="mr-2"
                               @click="editOption(opt)"
-                              ><v-icon size="22">mdi-pencil</v-icon>
-                            </v-btn>
-                            <v-btn icon @click="removeOption(i)">
-                              <v-icon size="22"> mdi-delete </v-icon></v-btn
+                              small
+                              depressed
                             >
+                              <v-icon left size="18">mdi-pencil</v-icon>
+                              Edit
+                            </v-btn>
+                            <!-- <v-btn icon id="edit-option-button" class="mr-2"
+															><v-icon size="22">mdi-pencil</v-icon>
+														</v-btn> -->
+
+                            <v-icon
+                              size="20"
+                              color="error"
+                              @click="removeOption(i)"
+                              class="ml-3"
+                            >
+                              mdi-trash-can-outline
+                            </v-icon>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
@@ -201,7 +218,6 @@
       <v-sheet style="position: fixed; bottom: 0" class="w-100 py-2 px-7">
         <v-card-actions>
           <v-btn
-            class="px-12"
             color="primary"
             large
             @click="save"
@@ -209,7 +225,7 @@
             :disabled="!isValid || loading"
             >Save</v-btn
           >
-          <v-btn class="px-12" text large @click="cancel">Cancel</v-btn>
+          <v-btn text large @click="cancel" class="ml-3">Cancel</v-btn>
         </v-card-actions>
       </v-sheet>
     </v-card>
@@ -287,7 +303,7 @@ export default {
       this.isOpen = true;
     },
     addOption() {
-      if (this.option.name === "" || this.option.mfCode === "") {
+      if (this.option.name === "") {
         return;
       }
       this.field.options.push({
