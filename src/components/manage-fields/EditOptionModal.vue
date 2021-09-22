@@ -15,7 +15,7 @@
                 required
                 label="Option Name"
               ></v-text-field>
-              <!-- <v-text-field label="Manufacturer Code"></v-text-field> -->
+              <v-text-field label="Manufacturer Code"></v-text-field>
             </form>
           </v-col>
         </v-row>
