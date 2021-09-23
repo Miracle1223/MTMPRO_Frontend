@@ -195,11 +195,16 @@
                             <!-- <v-btn icon id="edit-option-button" class="mr-2"
 															><v-icon size="22">mdi-pencil</v-icon>
 														</v-btn> -->
-                            <btn small icon @click="removeOption(i)">
-                              <v-icon size="19" color="error" class="ml-3">
+                            <v-btn
+                              small
+                              icon
+                              @click="removeOption(i)"
+                              class="ml-2"
+                            >
+                              <v-icon size="19" color="error">
                                 mdi-trash-can-outline
                               </v-icon>
-                            </btn>
+                            </v-btn>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
