@@ -81,14 +81,14 @@
               Done
             </v-btn> -->
           </v-card-title>
-          <v-tabs fixed-tabs ref="tabs" v-model="tab" icons-and-text>
-            <v-tab href="#measurements" data-tour-step="2">
-              Measurements
-              <v-icon size="30">mdi-human-male-height</v-icon>
-            </v-tab>
-            <v-tab href="#design" data-tour-step="3">
+          <v-tabs fixed-tabs ref="tabs" v-model="tab">
+            <v-tab href="#design">
               Design Details
-              <v-icon size="30">mdi-palette-swatch</v-icon>
+              <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
+            </v-tab>
+            <v-tab href="#measurements">
+              Measurements
+              <!-- <v-icon size="22">mdi-human-male-height</v-icon> -->
             </v-tab>
 
             <v-tabs-items :value="tab">
@@ -127,13 +127,32 @@
                       data-tour-step="9"
                       @click="activePreviewMode"
                     >
-                      <v-icon left v-if="$vuetify.breakpoint.smAndUp"
-                        >mdi-eye-outline</v-icon
+                      <v-icon size="22" left v-if="$vuetify.breakpoint.smAndUp"
+                        >mdi-file-eye-outline</v-icon
                       >Preview Form</v-btn
                     >
                   </v-sheet>
                 </v-col>
               </v-row>
+              <v-tab-item
+                :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
+                value="design"
+                style="padding-top: 100px"
+                transition="fade-left"
+                reverse-trasition="fade-left"
+              >
+                <v-row v-if="isReady" no-gutters>
+                  <selected-fields-card
+                    ref="mfcDesign"
+                    @deletefield="dfDesign"
+                    @updateSortOrder="updateDesignOrder"
+                    :hint="{ hideFieldHint: hideFieldHint }"
+                    :currentStep="currentTab"
+                    :newFieldObject="newDesignFieldObject"
+                    :fields="designOptionFields"
+                  ></selected-fields-card>
+                </v-row>
+              </v-tab-item>
               <v-tab-item
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="measurements"
@@ -151,25 +170,6 @@
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     :fields="measurementFields"
-                  ></selected-fields-card>
-                </v-row>
-              </v-tab-item>
-              <v-tab-item
-                :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
-                value="design"
-                style="padding-top: 100px"
-                transition="fade-left"
-                reverse-trasition="fade-left"
-              >
-                <v-row v-if="isReady" no-gutters>
-                  <selected-fields-card
-                    ref="mfcDesign"
-                    @deletefield="dfDesign"
-                    @updateSortOrder="updateDesignOrder"
-                    :hint="{ hideFieldHint: hideFieldHint }"
-                    :currentStep="currentTab"
-                    :newFieldObject="newDesignFieldObject"
-                    :fields="designOptionFields"
                   ></selected-fields-card>
                 </v-row>
               </v-tab-item>
@@ -242,106 +242,9 @@ export default {
       tab: null,
       dialog: false,
       savingData: false,
-      tourOptions: {
-        labels: {
-          buttonSkip: "End Tour",
-          buttonPrevious: "Previous",
-          buttonNext: "Next",
-          buttonStop: "Finish"
-        }
-      },
       previewMode: false,
       fields: null,
-      garment: null,
-      steps: [
-        {
-          target: '[data-tour-step="1"]',
-          content: `
-          <div class="tour-inst">You can navigate this tour using right and left arrow keys <i class="v-icon mdi mdi-arrow-left-bold-box-outline ml-1" style="font-size: 20px;"></i><i class="v-icon mdi mdi-arrow-right-bold-box-outline" style="font-size: 20px;"></i></div>
-          Welcome to the form builder! This is where you can customize order forms for each garment.</br></br>
-          Keep in mind, this is not where you enter measurements or design details for a specific order.`
-        },
-        {
-          target: '[data-tour-step="1"]',
-          content: `This is the name of the form you are currently editing.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.</br></br>
-          <i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          header: {
-            title: "Measurements"
-          },
-          content: `The Measurements tab is where you can manage the specific measurements for this garment. Measurement can be managed in the list below.`
-        },
-        {
-          target: '[data-tour-step="3"]',
-          header: {
-            title: "Design Details"
-          },
-          content: `The Design Details tab is where you can manage design details for this garment. For example, on a jacket this may include options for lapels, lining, and pocketing.`
-        },
-        {
-          target: '[data-tour-step="4"]',
-          content: `Some fields cannot be edited because they must be included on every form.`
-        },
-        {
-          target: '[data-tour-step="5"]',
-          params: {
-            placement: "top"
-          },
-          // header: {
-          //   title: "Photos"
-          // },
-          content: `...this includes a place for photos at the bottom of each form.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          // header: {
-          //   title: "Custom Field"
-          // },
-          content: `Hover your cursor over any field to show the Edit and Delete buttons.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          content: `The 'Edit' action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
-        },
-        {
-          params: {
-            placement: "bottom"
-          },
-          target: '[data-tour-step="7"]',
-          // header: {
-          //   title: "Sort"
-          // },
-          content: `Click-and-drag the handle next to any field to move it up or down in your form.`
-        },
-        {
-          target: '[data-tour-step="8"]',
-          header: {
-            title: "Add New Field"
-          },
-          content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
-        },
-        {
-          target: '[data-tour-step="9"]',
-          header: {
-            title: "Preview Form"
-          },
-          content: `This action will display an interactive preview of your finished form.</br></br>
-          Previews are different for Measurements and Design Details.`
-        },
-        {
-          target: '[data-tour-step="10"]',
-          // header: {
-          //   title: "Save"
-          // },
-          content: `Click 'Done' when you are finished editing your form.`
-        }
-      ]
+      garment: null
     };
   },
   computed: {
@@ -360,7 +263,7 @@ export default {
       );
     },
     currentTab() {
-      if (this.tab === "measurements") {
+      if (this.tab === "design") {
         return 0;
       } else {
         return 1;
@@ -376,6 +279,9 @@ export default {
       setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
     }),
     close() {
+      setTimeout(() => {
+        this.tab == 0;
+      }, 100);
       this.dialog = false;
     },
     async open(gt, item = null) {
