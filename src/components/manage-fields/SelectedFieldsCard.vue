@@ -1,11 +1,5 @@
 <template>
   <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto">
-    <!-- <div
-      style="height: 100%; width: 50%; left: 0; position: absolute"
-      @mouseup="hint.hideFieldHint = false"
-      @mouseover="hint.hideFieldHint = false"
-      @mouseout="hint.hideFieldHint = true"
-    ></div> -->
     <!-- <v-card-title class="secondary white--text">
         My Form
       </v-card-title> -->
@@ -23,38 +17,43 @@
     <v-card outlined class="mb-12">
       <v-list class="py-0">
         <!-- Top Design Bookened -->
-        <template v-if="currentStep === 1 && fields.length !== 0">
-          <v-list-item disabled data-tour-step="4">
-            <v-list-item-icon>
-              <v-icon disabled class="handle move" size="24"
-                >mdi-drag-horizontal-variant</v-icon
-              >
-            </v-list-item-icon>
-            <v-list-item-content>
-              <v-list-item-title
-                >Fabric Info (Fabric Image, Supplier, Collection, Fabric Number,
-                Length)</v-list-item-title
-              >
-            </v-list-item-content>
-          </v-list-item>
-        </template>
-
-        <!-- Top Bookened -->
-        <template v-else-if="fields.length !== 0">
-          <v-list-item disabled data-tour-step="4">
-            <v-list-item-icon>
-              <v-icon disabled class="handle move" size="24"
-                >mdi-drag-horizontal-variant</v-icon
-              >
-            </v-list-item-icon>
-            <v-list-item-content>
-              <v-list-item-title
-                >Basic Customer Dimentions (Height, Weight, Shoe
-                Size)</v-list-item-title
-              >
-            </v-list-item-content>
-          </v-list-item>
-        </template>
+        <v-list-item disabled data-tour-step="4" v-if="fields.length !== 0">
+          <v-list-item-icon>
+            <v-icon disabled class="handle move" size="24"
+              >mdi-drag-horizontal-variant</v-icon
+            >
+          </v-list-item-icon>
+          <v-list-item-content>
+            <v-list-item-title v-if="currentStep === 1"
+              >Fabric Info (Fabric Image, Supplier, Collection, Fabric Number,
+              Length)</v-list-item-title
+            >
+            <v-list-item-title v-else
+              >Basic Customer Dimentions (Height, Weight, Shoe
+              Size)</v-list-item-title
+            >
+          </v-list-item-content>
+          <!-- Add Field Between -->
+          <div
+            class="add-field-target"
+            @click="addFieldInbetween(field)"
+            @mouseover="hoverAddField = field.id"
+            @mouseleave="hoverAddField = false"
+          ></div>
+          <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
+            <v-icon
+              v-if="hoverAddField === field.id"
+              size="22"
+              color="primary"
+              @click="addFieldInbetween(field)"
+              >mdi-plus-circle</v-icon
+            >
+            <v-icon v-else-if="!hideFieldHint" color="grey lighten-2" size="22"
+              >mdi-plus-circle</v-icon
+            >
+            <div class="divider" v-if="hoverAddField === field.id"></div>
+          </div>
+        </v-list-item>
 
         <!-- Empty State -->
         <v-list-item v-if="fields.length === 0" id="list">
@@ -85,8 +84,6 @@
             <!-- Form Fields -->
             <div v-for="field in fields" :key="field.id">
               <v-list-item>
-                <!-- @mouseover="hideFieldHint = true"
-								@mouseout="hideFieldHint = false" -->
                 <v-list-item-icon
                   data-tour-step="7"
                   @mousedown="dragItem = true"
@@ -188,7 +185,7 @@
           </v-list-item-icon>
           <v-list-item-content>
             <v-list-item-title
-              >{{ currentStep === 1 ? "Design Photos" : "Customer Photos" }}
+              >{{ currentStep === 0 ? "Design Photos" : "Customer Photos" }}
             </v-list-item-title>
           </v-list-item-content>
         </v-list-item>
