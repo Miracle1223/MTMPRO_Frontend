@@ -250,8 +250,14 @@ export default {
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
-
       for (const data of toEmails) {
+        let filteredGarments = [];
+        garments.forEach(garment => {
+          if (garment.manufacturerID === data.manufId) {
+            delete garment.manufacturerID;
+            filteredGarments.push(garment);
+          }
+        });
         const payload = {
           location: window.location.origin,
           to: data.email,
@@ -260,7 +266,7 @@ export default {
           storeName: this.storeName,
           customerName: customerName,
           date: filters.filteredDate(currentDate),
-          garments: garments.filter(el => el.manufacturerID === data.manufId)
+          garments: filteredGarments
         };
         const headers = {
           "Content-Type": "application/json",

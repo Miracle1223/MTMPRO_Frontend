@@ -15,7 +15,10 @@
                 required
                 label="Option Name"
               ></v-text-field>
-              <v-text-field label="Manufacturer Code"></v-text-field>
+              <v-text-field
+                v-model="option.mfCode"
+                label="Manufacturer Code"
+              ></v-text-field>
             </form>
           </v-col>
         </v-row>
@@ -59,6 +62,8 @@ export default {
     },
     saveOption() {
       if (this.option && this.option.value) {
+        console.log(this.option, "444444444444");
+
         this.$emit("optionUpdated", this.option);
         const obj = {
           message: "Option updated",
