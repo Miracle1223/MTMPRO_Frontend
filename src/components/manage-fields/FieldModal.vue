@@ -419,7 +419,6 @@ export default {
       this.option = {};
       this.isOpen = false;
       this.editing = false;
-      this.$emit("resetHideField");
     },
     setDefaultOption(val, fieldtype) {
       this.field.options.forEach(opt => {

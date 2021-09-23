@@ -198,7 +198,6 @@
         ref="fieldModal"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
-        @resetHideField="resetHideField"
       >
       </field-modal>
 
@@ -308,9 +307,6 @@ export default {
         el.sortOrder = index + 1;
       });
     }
-    // resetHideField() {
-    //   this.hint.hideFieldHint = false;
-    // }
   },
   filters: {
     inputType(v) {

@@ -27,14 +27,23 @@
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
               {{ item.name }}
-              <span v-if="item.mfCode" class="text-caption grey--text">{{
-                item.mfCode
-              }}</span>
+              <div
+                v-if="
+                  item.inputType === 'SINGLE_SELECT' ||
+                    item.inputType === 'MULTI_SELECT'
+                "
+              >
+                <span class="text-caption grey--text">
+                  {{ item.mfCode }}
+                </span>
+              </div>
             </v-list-item-content>
             <!--Field Value-->
             <v-list-item-content
               class="field-value"
-              v-if="item.inputType === 'ALPHA_NUM' || 'NUMERIC'"
+              v-if="
+                item.inputType === 'ALPHA_NUM' || item.inputType === 'NUMERIC'
+              "
               v-html="item.selectedItem"
             >
             </v-list-item-content>
@@ -42,18 +51,19 @@
               class="field-value"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
-              <li v-for="(val, index1) in item.selectedItem" :key="index1">
+              <div v-for="(val, index1) in item.selectedItem" :key="index1">
                 {{ val }}
                 <span v-if="manfCodeOption" class="text-caption grey--text"
                   >(Value Code Option)</span
                 >
-              </li>
+              </div>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              <span class="text-caption white--text">(Value Code Option)</span>
+              {{ item.selectedItem }}
+              <span class="text-caption grey--text"></span>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
