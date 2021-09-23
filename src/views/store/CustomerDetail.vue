@@ -97,7 +97,6 @@
                       :label="assignLabel"
                       :items="users"
                       item-text="name"
-                      :item-disabled="disableItem"
                       :menu-props="{
                         offsetY: true,
                         transition: 'slide-y-transition',
@@ -796,12 +795,6 @@ export default {
             el.app_metadata.roles &&
             el.app_metadata.roles.length
           ) {
-            if (
-              el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
-              el.app_metadata.roles[0] === "mtmproGlobalAdmin"
-            ) {
-              el.checked = true;
-            }
             obj["name"] =
               el.user_metadata.firstName + " " + el.user_metadata.lastName;
             obj["id"] = el.user_id;
@@ -846,17 +839,12 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
-    },
-    disableItem(item) {
-      return (
-        item.role === "mtmproStoreAdmin" || item.role === "mtmproGlobalAdmin"
-      );
     }
   },
   watch: {
     selectedAssignee(newVal, oldVal) {
       if (newVal && newVal.length) {
-        this.assignLabel = "Unassigned"; //Assign To
+        this.assignLabel = "Assign to";
       } else {
         this.assignLabel = "Unassigned";
       }
