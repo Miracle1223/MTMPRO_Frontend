@@ -1084,6 +1084,7 @@ export default {
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
         for (const element of vm.fields.garmentType.childFields) {
           const typeOF = typeof element.selected;
+          let value;
           if (
             typeOF !== "number" &&
             // element.selected &&
@@ -1111,7 +1112,12 @@ export default {
               let selectedItem = [];
               if (element.selected) {
                 for (let i of element.selected) {
-                  selectedItem.push(element.options[i].value);
+                  if (element.options[i].mfCode) {
+                    value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                  } else {
+                    value = element.options[i].value;
+                  }
+                  selectedItem.push(value);
                 }
                 obj["value"] = selectedItem.toString();
               } else {
@@ -1119,9 +1125,15 @@ export default {
               }
             } else if (element.inputType === "SINGLE_SELECT") {
               if (element.selected >= 0) {
-                obj["value"] = element.options[element.selected]
-                  ? element.options[element.selected].value.toString()
-                  : "";
+                obj["value"] =
+                  element.options[element.selected].value &&
+                  element.options[element.selected].mfCode
+                    ? `${element.options[element.selected].value}-${
+                        element.options[element.selected].mfCode
+                      }`
+                    : element.options[element.selected].value
+                    ? `${element.options[element.selected].value}`
+                    : "";
               } else {
                 obj["value"] = "";
               }
@@ -1159,7 +1171,12 @@ export default {
               let selectedItem = [];
               if (element.selected >= 0) {
                 for (let i of element.selected) {
-                  selectedItem.push(element.options[i].value);
+                  if (element.options[i].mfCode) {
+                    value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                  } else {
+                    value = element.options[i].value;
+                  }
+                  selectedItem.push(value);
                 }
                 obj["value"] = selectedItem.toString();
               } else {
@@ -1167,9 +1184,15 @@ export default {
               }
             } else if (element.inputType === "SINGLE_SELECT") {
               if (element.selected >= 0) {
-                obj["value"] = element.options[element.selected]
-                  ? element.options[element.selected].value.toString()
-                  : "";
+                obj["value"] =
+                  element.options[element.selected].value &&
+                  element.options[element.selected].mfCode
+                    ? `${element.options[element.selected].value}-${
+                        element.options[element.selected].mfCode
+                      }`
+                    : element.options[element.selected].value
+                    ? `${element.options[element.selected].value}`
+                    : "";
               } else {
                 obj["value"] = "";
               }
@@ -1188,6 +1211,7 @@ export default {
               element.type === "BOOKEND_DESIGN_BOTTOM")
           ) {
             let obj = {};
+            let value;
             obj["fieldId"] = element.id;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
@@ -1206,7 +1230,12 @@ export default {
               let selectedItem = [];
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
-                  selectedItem.push(element.options[i].value);
+                  if (element.options[i].mfCode) {
+                    value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                  } else {
+                    value = element.options[i].value;
+                  }
+                  selectedItem.push(value);
                 }
                 obj["value"] = selectedItem.toString();
               } else {
@@ -1247,6 +1276,7 @@ export default {
                 element.type === "BOOKEND_DESIGN_BOTTOM")
             ) {
               let obj = {};
+              let value;
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
               obj["garment"] = iterator.name;
@@ -1271,6 +1301,15 @@ export default {
                 let selectedItem = [];
                 if (element.selected) {
                   for (let i of element.selected) {
+                    console.log(
+                      element.selected,
+                      "element.selectedelement.selected"
+                    );
+                    if (element.options[i].mfCode) {
+                      value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                    } else {
+                      value = element.options[i].value;
+                    }
                     selectedItem.push(element.options[i].value);
                   }
                   obj["value"] = selectedItem.toString();

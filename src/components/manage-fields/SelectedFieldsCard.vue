@@ -270,6 +270,8 @@ export default {
           el.name = field.name;
           el.inputType = field.inputType;
           el.options = field.options;
+          el.mfCode = field.mfCode;
+          el.required = field.required;
         }
       });
     },
