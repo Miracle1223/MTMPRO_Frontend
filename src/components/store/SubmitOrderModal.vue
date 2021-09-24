@@ -260,7 +260,7 @@ export default {
         });
         const payload = {
           location: window.location.origin,
-          to: data.email,
+          to: [`${data.email}`],
           adminEmail: this.companyMails ? this.companyMails.email : "--",
           storeId: this.storeId,
           storeName: this.storeName,

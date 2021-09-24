@@ -127,6 +127,7 @@ export default {
   computed: {
     columns() {
       let columns = [];
+      console.log(this.cols, this.childField.length, "2222222222222");
       let mid = Math.ceil(this.childField.length / this.cols);
       for (let col = 0; col < this.cols; col++) {
         columns.push(this.childField.slice(col * mid, col * mid + mid));
