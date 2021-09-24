@@ -18,6 +18,7 @@
             <v-col class="cols-12 cols-md-6"
               ><form autocomplete="off">
                 <v-text-field
+                  @keydown.enter.prevent
                   :autofocus="!field.name"
                   v-model="field.name"
                   label="Field Name"
@@ -30,6 +31,7 @@
             <v-col class="cols-12 cols-md-6"
               ><form autocomplete="off">
                 <v-text-field
+                  @keydown.enter.prevent
                   label="Manufacturer Code"
                   v-model="field.mfCode"
                   color="primary"
@@ -87,6 +89,7 @@
                     <v-col class="cols-12 cols-md-6"
                       ><form autocomplete="off">
                         <v-text-field
+                          @keydown.enter.prevent
                           label="Manufacturer Code"
                           v-model="option.mfCode"
                         ></v-text-field></form
