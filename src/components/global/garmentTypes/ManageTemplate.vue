@@ -7,46 +7,12 @@
   >
     <v-card class="background rounded-0">
       <v-container class="with-help-bar">
-        <!-- <v-row no-gutters>
-          <v-col>
-            <router-link :to="'/admin-settings?tab=forms'" class="router-btn">
-              <v-btn plain :ripple="false">
-                <v-icon left size="18">
-                  mdi-arrow-left
-                </v-icon>
-                Back to Manage Forms
-              </v-btn>
-            </router-link> </v-col
-          ><v-spacer></v-spacer>
-          <v-col class="text-right">
-            <v-btn plain :ripple="false" @click="startTour()">
-              <v-icon left size="18">
-                mdi-map-marker-outline
-              </v-icon>
-              Quick Tour
-            </v-btn>
-            <v-btn
-              plain
-              :ripple="false"
-              @click="
-                openSupportSite('https://support.mtmpro.com/customer-profile/')
-              "
-            >
-              <v-icon left size="18">
-                mdi-play-circle-outline
-              </v-icon>
-              Watch Demo
-            </v-btn>
-          </v-col>
-        </v-row> -->
         <v-card outlined>
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
           <v-card-title
             class=""
             :class="$vuetify.breakpoint.xs ? 'pb-8' : 'headline pb-10'"
-            ><span
-              data-tour-step="1"
-              :class="$vuetify.breakpoint.xs ? 'pb-3' : ''"
+            ><span :class="$vuetify.breakpoint.xs ? 'pb-3' : ''"
               ><span v-if="$vuetify.breakpoint.smAndUp">Edit Form: </span
               >{{ manufacturer ? manufacturer.name : null }}
               {{ garmentType }}</span
@@ -56,7 +22,6 @@
               @click="save"
               color="primary"
               class="mr-2 mt-2"
-              data-tour-step="10"
               :block="$vuetify.breakpoint.xs"
             >
               Save
@@ -65,7 +30,6 @@
               @click="saveAndExit"
               color="primary"
               class="mr-2 mt-2"
-              data-tour-step="10"
               :block="$vuetify.breakpoint.xs"
             >
               Save and Exit
@@ -106,25 +70,24 @@
                 >
                   <v-sheet class="mt-12">
                     <v-btn
+                      v-if="$vuetify.breakpoint.smAndDown"
                       depressed
                       class="primary--text"
                       id="newFieldDialog"
                       @click="createNewField"
                       @mouseover="hideFieldHint = false"
                       @mouseout="hideFieldHint = true"
-                      data-tour-step="8"
                     >
                       <v-icon left color="primary">mdi-plus</v-icon>Add New
                       Field</v-btn
                     >
-
+                    <v-spacer></v-spacer>
                     <v-btn
                       text
                       color="primary"
                       :class="
                         $vuetify.breakpoint.xs ? 'float-right mr-6' : 'ml-4'
                       "
-                      data-tour-step="9"
                       @click="activePreviewMode"
                     >
                       <v-icon size="22" left v-if="$vuetify.breakpoint.smAndUp"
@@ -139,14 +102,13 @@
                 value="design"
                 style="padding-top: 100px"
                 transition="fade-left"
-                reverse-trasition="fade-left"
+                reverse-transition="fade-right"
               >
                 <v-row v-if="isReady" no-gutters>
                   <selected-fields-card
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
-                    :hint="{ hideFieldHint: hideFieldHint }"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
@@ -158,13 +120,12 @@
                 value="measurements"
                 style="padding-top: 100px"
                 transition="fade-left"
-                reverse-transition="fade-left"
+                reverse-transition="fade-right"
               >
                 <v-row v-if="isReady" no-gutters>
                   <!-- Selected Field Card -->
                   <selected-fields-card
                     ref="mfcMeasurement"
-                    :hint="{ hideFieldHint: hideFieldHint }"
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
@@ -178,7 +139,6 @@
         </v-card>
       </v-container>
     </v-card>
-    <v-tour name="formsTour" :steps="steps" :options="tourOptions"></v-tour>
 
     <!-- full screen dialog for editing Design -->
     <edit-design-modal
@@ -208,10 +168,6 @@ import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
 import { openSupportSite } from "@/utils/supportSite";
-import Vue from "vue";
-import VueTour from "vue-tour";
-import "@/scss/tour.scss";
-Vue.use(VueTour);
 
 export default {
   components: {
@@ -231,7 +187,6 @@ export default {
   },
   data() {
     return {
-      hideFieldHint: false,
       garmentTypeId: null,
       garmentTypeTemplateId: null,
       newMsmntFieldObject: null,
@@ -239,7 +194,7 @@ export default {
       measurementFields: null,
       designOptionFields: null,
       isLoading: false,
-      tab: null,
+      tab: 0,
       dialog: false,
       savingData: false,
       previewMode: false,
@@ -272,16 +227,10 @@ export default {
   },
   methods: {
     openSupportSite,
-    startTour() {
-      this.$tours["formsTour"].start();
-    },
     ...mapActions({
       setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
     }),
     close() {
-      setTimeout(() => {
-        this.tab == 0;
-      }, 100);
       this.dialog = false;
     },
     async open(gt, item = null) {
@@ -414,6 +363,9 @@ export default {
     },
     saveAndExit() {
       this.save();
+      setTimeout(() => {
+        this.tab = 0;
+      }, 300);
       this.dialog = false;
     },
     async dfMeasurement(field) {

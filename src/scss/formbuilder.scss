@@ -82,7 +82,7 @@
 
 //transitions
 .field-enter-active {
-  transition: all .8s;
+  transition: all 1s;
   transition-delay: .1s;
 }
 .field-leave-active {
@@ -90,7 +90,8 @@
 }
 .field-enter {
   opacity: 1;
-  background-color: $highlight-background-color;
+//   background-color: $highlight-background-color;
+  background-color: var(--v-primary-base);
 }
 .field-enter-to {
 	opacity: 1;

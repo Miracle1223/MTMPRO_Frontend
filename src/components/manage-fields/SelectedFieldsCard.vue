@@ -1,59 +1,69 @@
 <template>
   <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto">
-    <!-- <v-card-title class="secondary white--text">
-        My Form
-      </v-card-title> -->
-    <!-- <v-sheet class="mt-12 mb-4">
-      <v-btn
-        text
-        color="primary"
-        style=""
-        id="newFieldDialog"
-        @click="createNewField"
-      >
-        <v-icon class="mr-3">mdi-plus</v-icon>Add New Field</v-btn
-      >
-    </v-sheet> -->
+    <div
+      style="height: 100%; width: 50%; left: 0; position: absolute"
+      @mouseenter="highlightHint = true"
+      @mouseleave="highlightHint = false"
+    ></div>
     <v-card outlined class="mb-12">
-      <v-list class="py-0">
-        <!-- Top Design Bookened -->
-        <v-list-item disabled data-tour-step="4" v-if="fields.length !== 0">
-          <v-list-item-icon>
-            <v-icon disabled class="handle move" size="24"
-              >mdi-drag-horizontal-variant</v-icon
-            >
-          </v-list-item-icon>
-          <v-list-item-content>
-            <v-list-item-title v-if="currentStep === 1"
-              >Fabric Info (Fabric Image, Supplier, Collection, Fabric Number,
-              Length)</v-list-item-title
-            >
-            <v-list-item-title v-else
-              >Basic Customer Dimentions (Height, Weight, Shoe
-              Size)</v-list-item-title
-            >
-          </v-list-item-content>
+      <v-list class="py-0" @mouseenter="highlightHint = false">
+        <!-- Top Bookened -->
+        <template v-if="fields.length !== 0">
+          <v-list-item disabled data-tour-step="4">
+            <v-list-item-icon>
+              <v-icon color="grey lighten-1" size="24"
+                >mdi-drag-horizontal-variant</v-icon
+              >
+            </v-list-item-icon>
+            <v-list-item-content>
+              <transition name="fade-left">
+                <v-list-item-title v-if="currentStep === 0"
+                  >Fabric Info
+                  <v-tooltip>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon v-bind="attrs" v-on="on"
+                        >mdi-information-outline</v-icon
+                      ></template
+                    >
+                    Something here</v-tooltip
+                  >
+                </v-list-item-title>
+                <v-list-item-title v-else
+                  >Basic Customer Dimentions
+                </v-list-item-title></transition
+              >
+            </v-list-item-content>
+          </v-list-item>
           <!-- Add Field Between -->
           <div
+            v-if="fields.length !== 0"
             class="add-field-target"
-            @click="addFieldInbetween(field)"
-            @mouseover="hoverAddField = field.id"
-            @mouseleave="hoverAddField = false"
+            @mouseenter="
+              hoverTopField = true;
+              highlightHint = true;
+            "
+            @mouseleave="
+              hoverTopField = false;
+              highlightHint = false;
+            "
+            @click="createNewField"
           ></div>
-          <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
+          <div
+            class="add-field-show"
+            v-if="!hideFieldHint && !dragItem && fields.length !== 0"
+          >
+            <v-icon v-if="hoverTopField" size="23" color="primary"
+              >mdi-plus-box</v-icon
+            >
             <v-icon
-              v-if="hoverAddField === field.id"
-              size="22"
-              color="primary"
-              @click="addFieldInbetween(field)"
-              >mdi-plus-circle</v-icon
+              v-else-if="!hideFieldHint"
+              :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
+              size="23"
+              >mdi-plus-box</v-icon
             >
-            <v-icon v-else-if="!hideFieldHint" color="grey lighten-2" size="22"
-              >mdi-plus-circle</v-icon
-            >
-            <div class="divider" v-if="hoverAddField === field.id"></div>
+            <div class="divider" v-if="hoverTopField"></div>
           </div>
-        </v-list-item>
+        </template>
 
         <!-- Empty State -->
         <v-list-item v-if="fields.length === 0" id="list">
@@ -153,22 +163,28 @@
               <div
                 class="add-field-target"
                 @click="addFieldInbetween(field)"
-                @mouseover="hoverAddField = field.id"
-                @mouseleave="hoverAddField = false"
+                @mouseover="
+                  hoverAddField = field.id;
+                  highlightHint = true;
+                "
+                @mouseleave="
+                  hoverAddField = false;
+                  highlightHint = false;
+                "
               ></div>
               <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
                 <v-icon
                   v-if="hoverAddField === field.id"
-                  size="22"
+                  size="23"
                   color="primary"
                   @click="addFieldInbetween(field)"
-                  >mdi-plus-circle</v-icon
+                  >mdi-plus-box</v-icon
                 >
                 <v-icon
                   v-else-if="!hideFieldHint"
-                  color="grey lighten-2"
-                  size="22"
-                  >mdi-plus-circle</v-icon
+                  :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
+                  size="23"
+                  >mdi-plus-box</v-icon
                 >
                 <div class="divider" v-if="hoverAddField === field.id"></div>
               </div>
@@ -185,7 +201,7 @@
           </v-list-item-icon>
           <v-list-item-content>
             <v-list-item-title
-              >{{ currentStep === 0 ? "Design Photos" : "Customer Photos" }}
+              >{{ currentStep === 1 ? "Design Photos" : "Customer Photos" }}
             </v-list-item-title>
           </v-list-item-content>
         </v-list-item>
@@ -227,14 +243,11 @@ export default {
     newFieldObject: {
       type: Object,
       default: () => {}
-    },
-    hint: {
-      type: Object,
-      default: () => {}
     }
   },
   data() {
     return {
+      highlightHint: false,
       dragItem: false,
       hoverMenu: false,
       loadingRemove: false,
@@ -242,7 +255,8 @@ export default {
       fieldModalOpened: false,
       hoverAddField: false,
       addFieldAfter: null,
-      hideFieldHint: false
+      hideFieldHint: false,
+      hoverTopField: false
     };
   },
   methods: {
@@ -304,6 +318,9 @@ export default {
         el.sortOrder = index + 1;
       });
     }
+    // resetHideField() {
+    //   this.hint.hideFieldHint = false;
+    // }
   },
   filters: {
     inputType(v) {

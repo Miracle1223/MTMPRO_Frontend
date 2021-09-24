@@ -18,7 +18,7 @@
             <v-col class="cols-12 cols-md-6"
               ><form autocomplete="off">
                 <v-text-field
-                  autofocus
+                  :autofocus="!field.name"
                   v-model="field.name"
                   label="Field Name"
                   color="primary"
