@@ -244,7 +244,6 @@ export default {
             }
           });
         }
-        this.$root.openSnackbar(obj);
       });
 
       const customerName =
@@ -283,6 +282,7 @@ export default {
             message: `${error.response.statusText}`,
             color: "error"
           };
+          this.$root.openSnackbar(obj);
         }
       }
       this.updateGarmentStatus(garments);

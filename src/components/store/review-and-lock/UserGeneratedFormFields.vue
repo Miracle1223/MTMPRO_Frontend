@@ -52,18 +52,18 @@
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
               <div v-for="(val, index1) in item.selectedItem" :key="index1">
-                {{ val }}
-                <span v-if="manfCodeOption" class="text-caption grey--text"
-                  >(Value Code Option)</span
-                >
+                {{ val.value }}
+                <div class="text-caption grey--text">{{ val.mfCode }}</div>
               </div>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              {{ item.selectedItem }}
-              <span class="text-caption grey--text"></span>
+              {{ item.selectedItem.value }}
+              <span class="text-caption grey--text">{{
+                item.selectedItem.mfCode
+              }}</span>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
@@ -127,8 +127,31 @@ export default {
   computed: {
     columns() {
       let columns = [];
-      console.log(this.cols, this.childField.length, "2222222222222");
       let mid = Math.ceil(this.childField.length / this.cols);
+      this.childField.forEach(field => {
+        const selectedArray = [];
+        if (
+          field.selectedItem &&
+          Array.isArray(field.selectedItem) &&
+          field.selectedItem.length
+        ) {
+          field.selectedItem.forEach(element => {
+            const selectedVal = element.split("-");
+            selectedArray.push({
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            });
+          });
+          field.selectedItem = selectedArray;
+        }
+        if (field.inputType === "SINGLE_SELECT") {
+          const selectedVal = field.selectedItem.split("-");
+          field.selectedItem = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : ""
+          };
+        }
+      });
       for (let col = 0; col < this.cols; col++) {
         columns.push(this.childField.slice(col * mid, col * mid + mid));
       }

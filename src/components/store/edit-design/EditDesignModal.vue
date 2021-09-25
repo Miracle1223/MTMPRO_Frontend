@@ -1301,16 +1301,12 @@ export default {
                 let selectedItem = [];
                 if (element.selected) {
                   for (let i of element.selected) {
-                    console.log(
-                      element.selected,
-                      "element.selectedelement.selected"
-                    );
                     if (element.options[i].mfCode) {
                       value = `${element.options[i].value}-${element.options[i].mfCode}`;
                     } else {
                       value = element.options[i].value;
                     }
-                    selectedItem.push(element.options[i].value);
+                    selectedItem.push(value);
                   }
                   obj["value"] = selectedItem.toString();
                 } else {
@@ -1372,9 +1368,15 @@ export default {
                 }
               } else if (element.inputType === "SINGLE_SELECT") {
                 if (element.selected >= 0) {
-                  obj["value"] = element.options[element.selected]
-                    ? element.options[element.selected].value.toString()
-                    : "";
+                  obj["value"] =
+                    element.options[element.selected].value &&
+                    element.options[element.selected].mfCode
+                      ? `${element.options[element.selected].value}-${
+                          element.options[element.selected].mfCode
+                        }`
+                      : element.options[element.selected].value
+                      ? `${element.options[element.selected].value}`
+                      : "";
                 } else {
                   obj["value"] = "";
                 }
