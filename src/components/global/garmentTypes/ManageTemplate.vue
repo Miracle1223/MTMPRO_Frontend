@@ -11,12 +11,24 @@
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
           <v-card-title
             class=""
-            :class="$vuetify.breakpoint.xs ? 'pb-8' : 'headline pb-10'"
+            :class="$vuetify.breakpoint.xs ? 'pb-8' : 'headline pb-8'"
             ><span :class="$vuetify.breakpoint.xs ? 'pb-3' : ''"
               ><span v-if="$vuetify.breakpoint.smAndUp">Edit Form: </span
               >{{ manufacturer ? manufacturer.name : null }}
               {{ garmentType }}</span
             ><v-spacer></v-spacer>
+            <!-- <v-btn
+                      depressed
+                      class="primary--text mr-8 mt-2"
+                      :class="
+                        $vuetify.breakpoint.xs ? 'mr-6' : 'ml-4'
+                      "
+                      @click="activePreviewMode"
+                    >
+                      <v-icon size="18" left v-if="$vuetify.breakpoint.smAndUp"
+                        >mdi-eye-outline</v-icon
+                      >Preview Form</v-btn
+                    > -->
             <v-btn
               outlined
               @click="save"
@@ -65,10 +77,10 @@
               >
                 <v-col
                   col="12"
-                  class="col-sm-12 col-md-6"
+                  class="col-sm-12 col-md-7"
                   style="margin: 0 auto"
                 >
-                  <v-sheet class="mt-12">
+                  <div class="mt-7">
                     <v-btn
                       v-if="$vuetify.breakpoint.smAndDown"
                       depressed
@@ -81,26 +93,23 @@
                       <v-icon left color="primary">mdi-plus</v-icon>Add New
                       Field</v-btn
                     >
-                    <v-spacer></v-spacer>
                     <v-btn
-                      text
+                      outlined
                       color="primary"
-                      :class="
-                        $vuetify.breakpoint.xs ? 'float-right mr-6' : 'ml-4'
-                      "
+                      class="float-right"
+                      :class="$vuetify.breakpoint.xs ? 'mr-6' : 'ml-4'"
                       @click="activePreviewMode"
                     >
-                      <v-icon size="22" left v-if="$vuetify.breakpoint.smAndUp"
-                        >mdi-file-eye-outline</v-icon
+                      <v-icon size="18" left v-if="$vuetify.breakpoint.smAndUp"
+                        >mdi-eye-outline</v-icon
                       >Preview Form</v-btn
                     >
-                  </v-sheet>
+                  </div>
                 </v-col>
               </v-row>
               <v-tab-item
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="design"
-                style="padding-top: 100px"
                 transition="fade-left"
                 reverse-transition="fade-right"
               >
@@ -118,7 +127,6 @@
               <v-tab-item
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="measurements"
-                style="padding-top: 100px"
                 transition="fade-left"
                 reverse-transition="fade-right"
               >
