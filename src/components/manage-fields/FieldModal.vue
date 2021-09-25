@@ -246,6 +246,7 @@
 import EditOptionModal from "@/components/manage-fields/EditOptionModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
+import { log } from "logrocket";
 export default {
   components: {
     draggable,

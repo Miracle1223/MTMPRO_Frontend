@@ -1301,10 +1301,6 @@ export default {
                 let selectedItem = [];
                 if (element.selected) {
                   for (let i of element.selected) {
-                    console.log(
-                      element.selected,
-                      "element.selectedelement.selected"
-                    );
                     if (element.options[i].mfCode) {
                       value = `${element.options[i].value}-${element.options[i].mfCode}`;
                     } else {

@@ -842,7 +842,6 @@ export default {
                   mapel["selected"] = gtfsel.value;
                 }
                 mapel["gtfsId"] = gtfsel.id;
-                console.log(mapel.name, "elmapel[0]", mapel.selected);
                 return mapel;
               }
             });

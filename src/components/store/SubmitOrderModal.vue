@@ -337,6 +337,7 @@ export default {
       }
     },
     async updateGarmentStatus(param) {
+      console.log("33333333333");
       let idArray = [];
       param.forEach(el => {
         idArray.push(el.garmentId);

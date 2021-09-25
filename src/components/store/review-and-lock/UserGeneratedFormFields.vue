@@ -26,7 +26,7 @@
             <!--Fields-->
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
-              {{ item.name }}
+              {{ item.name }} {{ item.inputType }}
               <div
                 v-if="
                   item.inputType === 'SINGLE_SELECT' ||
@@ -52,10 +52,8 @@
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
               <div v-for="(val, index1) in item.selectedItem" :key="index1">
-                {{ val }}
-                <span v-if="manfCodeOption" class="text-caption grey--text"
-                  >(Value Code Option)</span
-                >
+                {{ val.value }}
+                <div class="text-caption grey--text">{{ val.mfCode }}</div>
               </div>
             </v-list-item-content>
             <v-list-item-content
@@ -127,8 +125,24 @@ export default {
   computed: {
     columns() {
       let columns = [];
-      console.log(this.cols, this.childField.length, "2222222222222");
       let mid = Math.ceil(this.childField.length / this.cols);
+      this.childField.forEach(field => {
+        const selectedArray = [];
+        if (
+          field.selectedItem &&
+          Array.isArray(field.selectedItem) &&
+          field.selectedItem.length
+        ) {
+          field.selectedItem.forEach(element => {
+            const selectedVal = element.split("-");
+            selectedArray.push({
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            });
+          });
+          field.selectedItem = selectedArray;
+        }
+      });
       for (let col = 0; col < this.cols; col++) {
         columns.push(this.childField.slice(col * mid, col * mid + mid));
       }
