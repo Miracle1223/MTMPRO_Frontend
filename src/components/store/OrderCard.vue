@@ -857,10 +857,15 @@ export default {
               gtfs.forEach(gtfsel => {
                 if (gtfsel.fieldId === mapel.id) {
                   if (mapel.inputType === "MULTI_SELECT") {
+                    const filteredArr = [];
                     const gtfselArray = gtfsel.value.split(",");
+                    gtfselArray.forEach(element => {
+                      const getVal = element.split("-");
+                      filteredArr.push(getVal[0]);
+                    });
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
-                      const valFound = gtfselArray.find(
+                      const valFound = filteredArr.find(
                         str => str === optionsel.value
                       );
                       if (valFound) {
@@ -876,7 +881,7 @@ export default {
                     }
                     mapel["selected"] = selectedArray;
                   } else if (mapel.inputType === "SINGLE_SELECT") {
-                    const gtfselArray = gtfsel.value.split();
+                    const gtfselArray = gtfsel.value.split("-");
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = gtfselArray.find(

@@ -26,7 +26,7 @@
             <!--Fields-->
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
-              {{ item.name }} {{ item.inputType }}
+              {{ item.name }}
               <div
                 v-if="
                   item.inputType === 'SINGLE_SELECT' ||
@@ -60,8 +60,10 @@
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              {{ item.selectedItem }}
-              <span class="text-caption grey--text"></span>
+              {{ item.selectedItem.value }}
+              <span class="text-caption grey--text">{{
+                item.selectedItem.mfCode
+              }}</span>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
@@ -141,6 +143,13 @@ export default {
             });
           });
           field.selectedItem = selectedArray;
+        }
+        if (field.inputType === "SINGLE_SELECT") {
+          const selectedVal = field.selectedItem.split("-");
+          field.selectedItem = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : ""
+          };
         }
       });
       for (let col = 0; col < this.cols; col++) {
