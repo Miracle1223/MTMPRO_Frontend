@@ -1,79 +1,83 @@
 <template>
-  <v-col col="12" class="col-sm-12 col-md-6" style="margin: 0 auto">
+  <v-col col="12" class="col-xs-11 col-md-7 col-sm-10" style="margin: 0 auto">
     <div
-      style="height: 100%; width: 50%; left: 0; position: absolute"
+      style="height: 100%; width: 30%; left: 0; position: absolute"
       @mouseenter="highlightHint = true"
       @mouseleave="highlightHint = false"
     ></div>
-    <v-card outlined class="mb-12">
-      <v-list class="py-0" @mouseenter="highlightHint = false">
-        <!-- Top Bookened -->
-        <template v-if="fields.length !== 0">
-          <v-list-item disabled data-tour-step="4">
-            <v-list-item-icon>
-              <v-icon color="grey lighten-1" size="24"
-                >mdi-drag-horizontal-variant</v-icon
-              >
-            </v-list-item-icon>
-            <v-list-item-content>
-              <transition name="fade-left">
-                <v-list-item-title v-if="currentStep === 0"
-                  >Fabric Info
-                  <v-tooltip>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-icon v-bind="attrs" v-on="on"
-                        >mdi-information-outline</v-icon
-                      ></template
-                    >
-                    Something here</v-tooltip
-                  >
-                </v-list-item-title>
-                <v-list-item-title v-else
-                  >Basic Customer Dimentions
-                </v-list-item-title></transition
-              >
-            </v-list-item-content>
-          </v-list-item>
-          <!-- Add Field Between -->
-          <div
-            v-if="fields.length !== 0"
-            class="add-field-target"
-            @mouseenter="
-              hoverTopField = true;
-              highlightHint = true;
-            "
-            @mouseleave="
-              hoverTopField = false;
-              highlightHint = false;
-            "
-            @click="createNewField"
-          ></div>
-          <div
-            class="add-field-show"
-            v-if="!hideFieldHint && !dragItem && fields.length !== 0"
-          >
-            <v-icon v-if="hoverTopField" size="23" color="primary"
-              >mdi-plus-box</v-icon
-            >
-            <v-icon
-              v-else-if="!hideFieldHint"
-              :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
-              size="23"
-              >mdi-plus-box</v-icon
-            >
-            <div class="divider" v-if="hoverTopField"></div>
-          </div>
-        </template>
 
-        <!-- Empty State -->
-        <v-list-item v-if="fields.length === 0" id="list">
-          <v-list-item-content>
-            <v-list-item-title
-              >This form is blank. Click 'Add New Field' to begin building your
-              form.</v-list-item-title
+    <v-card outlined class="mb-12" style="margin-top: 78px">
+      <!-- Empty State -->
+      <v-card flat v-if="fields.length === 0">
+        <v-card-text>
+          <div class="mb-3">
+            This form has not been created yet. Add a new field to get started.
+          </div>
+
+          <v-btn color="primary" @click="createNewField">Add New Field</v-btn>
+        </v-card-text>
+      </v-card>
+      <v-list
+        class="py-0"
+        @mouseenter="highlightHint = false"
+        v-if="fields.length !== 0"
+      >
+        <!-- Top Bookened -->
+
+        <v-list-item disabled>
+          <v-list-item-icon>
+            <v-icon color="grey lighten-1" size="24"
+              >mdi-drag-horizontal-variant</v-icon
             >
+          </v-list-item-icon>
+          <v-list-item-content>
+            <div v-if="currentStep === 0">
+              <v-list-item-title
+                >Fabric Info
+                <v-tooltip right>
+                  <template v-slot:activator="{ on }">
+                    <v-icon color="grey darken-1" v-on="on" v-bind="attrs"
+                      >mdi-information-outline</v-icon
+                    ></template
+                  >
+                  <span>Hello!</span>
+                </v-tooltip>
+              </v-list-item-title>
+            </div>
+            <div v-else>
+              <v-list-item-title>Basic Customer Dimentions </v-list-item-title>
+            </div>
           </v-list-item-content>
         </v-list-item>
+        <!-- Add Field Between (top) -->
+        <div
+          v-if="fields.length !== 0"
+          class="add-field-target"
+          @mouseenter="
+            hoverTopField = true;
+            highlightHint = true;
+          "
+          @mouseleave="
+            hoverTopField = false;
+            highlightHint = false;
+          "
+          @click="createNewField"
+        ></div>
+        <div
+          class="add-field-show"
+          v-if="!hideFieldHint && !dragItem && fields.length !== 0"
+        >
+          <v-icon v-if="hoverTopField" size="23" color="primary"
+            >mdi-plus-box</v-icon
+          >
+          <v-icon
+            v-else-if="!hideFieldHint"
+            :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
+            size="23"
+            >mdi-plus-box</v-icon
+          >
+          <div class="divider" v-if="hoverTopField"></div>
+        </div>
         <draggable
           :list="fields"
           animation="200"
@@ -95,7 +99,6 @@
             <div v-for="field in fields" :key="field.id">
               <v-list-item>
                 <v-list-item-icon
-                  data-tour-step="7"
                   @mousedown="dragItem = true"
                   @mouseup="dragItem = false"
                   @mouseleave="dragItem = false"
@@ -104,15 +107,32 @@
                     >mdi-drag-horizontal-variant</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-content>
+                <v-list-item-content style="min-width: 190px;">
                   <v-list-item-title>
-                    {{ field.name }}
-                    <span v-if="field.mfCode">({{ field.mfCode }}) </span>
-                    <span class="caption d-block">{{
-                      field.inputType | inputType
-                    }}</span>
+                    {{ field.name
+                    }}<span
+                      v-if="field.required"
+                      style="margin-left:1px"
+                      class="grey--text text--darken-1"
+                      >*</span
+                    >
+                    <span class="caption d-block" v-if="field.mfCode"
+                      >{{ field.mfCode }}
+                    </span>
                   </v-list-item-title>
                 </v-list-item-content>
+                <!-- field type chip -->
+                <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
+                  ><v-list-item-title>
+                    <v-chip
+                      small
+                      label
+                      style="background-color:rgba(0,0,0,.05)"
+                      class="grey--text text--darken-1"
+                      >{{ field.inputType | inputType }}</v-chip
+                    ></v-list-item-title
+                  ></v-list-item-content
+                >
 
                 <v-list-item-icon
                   class="field-buttons"
@@ -136,25 +156,25 @@
                   </v-btn>
                 </v-list-item-icon>
                 <!-- mobile buttons -->
-                <v-list-item-icon
-                  style="padding-top: 5px"
-                  class="field-buttons"
-                  v-else
-                >
+                <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
                   <v-btn
                     icon
+                    small
                     id="edit-option-button"
-                    class="mr-2"
+                    class="mr-4"
                     @click="editField(field)"
-                    ><v-icon size="22">mdi-pencil</v-icon>
+                    ><v-icon size="20">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn
                     icon
+                    small
                     @click="
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon size="22"> mdi-delete </v-icon></v-btn
+                    <v-icon size="20" color="error">
+                      mdi-trash-can-outline
+                    </v-icon></v-btn
                   >
                 </v-list-item-icon>
               </v-list-item>
@@ -193,7 +213,7 @@
         </draggable>
 
         <!--Bookend Footer-->
-        <v-list-item disabled class="last-field" data-tour-step="5">
+        <v-list-item disabled class="last-field">
           <v-list-item-icon>
             <v-icon disabled class="handle move" size="24"
               >mdi-drag-horizontal-variant</v-icon
