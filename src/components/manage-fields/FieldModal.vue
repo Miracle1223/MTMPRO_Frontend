@@ -30,16 +30,29 @@
             <!-- manufacturer code for field -->
             <v-col class="cols-12 cols-md-6"
               ><form autocomplete="off">
-                <v-text-field
-                  @keydown.enter.prevent
-                  label="Manufacturer Code"
-                  v-model="field.mfCode"
-                  color="primary"
-                  append-icon="mdi-information-outline"
-                  hide-details
-                  class="mb-7"
-                ></v-text-field></form
-            ></v-col>
+                <v-tooltip slot="append" bottom max-width="250">
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      @keydown.enter.prevent
+                      label="Manufacturer Code"
+                      v-model="field.mfCode"
+                      color="primary"
+                      hide-details
+                      class="mb-7"
+                    >
+                      <v-icon v-on="on" slot="append" color="grey"
+                        >mdi-information-outline</v-icon
+                      >
+                    </v-text-field>
+                  </template>
+                  <span
+                    >This is optional information that will be displayed under
+                    the Field Name when reviewing, printing, or sending
+                    orders.</span
+                  >
+                </v-tooltip>
+              </form></v-col
+            >
           </v-row>
           <v-select
             @change="resetDefaultOption(field.inputType)"
@@ -88,12 +101,27 @@
                     <!-- manufacturer code for option -->
                     <v-col class="cols-12 cols-md-6"
                       ><form autocomplete="off">
-                        <v-text-field
-                          @keydown.enter.prevent
-                          label="Manufacturer Code"
-                          v-model="option.mfCode"
-                        ></v-text-field></form
-                    ></v-col>
+                        <v-tooltip slot="append" bottom max-width="250">
+                          <template v-slot:activator="{ on }">
+                            <v-text-field
+                              @keydown.enter.prevent
+                              label="Manufacturer Code"
+                              v-model="option.mfCode"
+                              hide-details
+                            >
+                              <v-icon v-on="on" slot="append" color="grey"
+                                >mdi-information-outline</v-icon
+                              >
+                            </v-text-field>
+                          </template>
+                          <span
+                            >This is optional information that will be displayed
+                            under the selected option(s) when reviewing,
+                            printing, or sending orders.</span
+                          >
+                        </v-tooltip>
+                      </form></v-col
+                    >
                   </v-row>
                   <v-btn
                     primary
@@ -191,8 +219,10 @@
                               @click="editOption(opt)"
                               small
                               depressed
+                              dark
+                              color="primary"
                             >
-                              <v-icon left size="18">mdi-pencil</v-icon>
+                              <v-icon left size="16">mdi-pencil</v-icon>
                               Edit
                             </v-btn>
                             <!-- <v-btn icon id="edit-option-button" class="mr-2"
