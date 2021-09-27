@@ -236,16 +236,20 @@ export default {
         const getEmail = this.manufMails.filter(
           ele => ele.manu.id === el.manufacturer.id
         );
-
         if (getEmail && getEmail.length) {
           getEmail.forEach(mail => {
-            if (!toEmails.find(element => element.email === mail.email)) {
+            if (
+              !toEmails.find(
+                element =>
+                  element.manufId === mail.manu.id &&
+                  element.email === mail.email
+              )
+            ) {
               toEmails.push({ email: mail.email, manufId: mail.manu.id });
             }
           });
         }
       });
-
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
@@ -253,7 +257,6 @@ export default {
         let filteredGarments = [];
         garments.forEach(garment => {
           if (garment.manufacturerID === data.manufId) {
-            delete garment.manufacturerID;
             filteredGarments.push(garment);
           }
         });
