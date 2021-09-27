@@ -1492,6 +1492,7 @@ export default {
       // const a = document.createElement("a");
       // a.style.display = "none";
       // const url = window.URL.createObjectURL(blob);
+
       a.href = url;
       const lastname = this.ongoingCustomer.lastName;
       const firstname = this.ongoingCustomer.firstName;

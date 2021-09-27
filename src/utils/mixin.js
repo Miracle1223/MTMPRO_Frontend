@@ -10,6 +10,7 @@ export default {
     },
     setValueMultiselect(item) {
       const { value } = item.gtfs;
+      console.log(value);
       const splitedValue = value.split(",").map(el => parseInt(el));
       return splitedValue;
     },

@@ -13,7 +13,14 @@
       >
         <v-list class="py-0">
           <v-list-item
-            :class="{ highlighter: !item.selectedItem }"
+            :class="{
+              highlighter:
+                !item.selectedItem ||
+                (typeof item.selectedItem === 'object' &&
+                  !Array.isArray(item.selectedItem) &&
+                  !item.selectedItem.value) ||
+                (Array.isArray(item.selectedItem) && !item.selectedItem.length)
+            }"
             v-for="(item, index) in cf"
             :key="index"
           >
