@@ -111,7 +111,6 @@
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="design"
                 transition="fade-left"
-                reverse-transition="fade-right"
               >
                 <v-row v-if="isReady" no-gutters>
                   <selected-fields-card
@@ -127,8 +126,7 @@
               <v-tab-item
                 :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
                 value="measurements"
-                transition="fade-left"
-                reverse-transition="fade-right"
+                transition="fade-right"
               >
                 <v-row v-if="isReady" no-gutters>
                   <!-- Selected Field Card -->
