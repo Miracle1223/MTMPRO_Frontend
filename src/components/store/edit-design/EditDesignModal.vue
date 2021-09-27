@@ -1003,18 +1003,30 @@ export default {
       if (!vm.previewMode && !vm.templateMode) {
         vm.linearLoading++;
         let obj = {};
+        let value;
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
           if (val.selected >= 0) {
-            obj["value"] = val.options[val.selected]
-              ? val.options[val.selected].value.toString()
-              : "";
+            obj["value"] =
+              element.options[element.selected].value &&
+              element.options[element.selected].mfCode
+                ? `${element.options[element.selected].value}-${
+                    element.options[element.selected].mfCode
+                  }`
+                : element.options[element.selected].value
+                ? `${element.options[element.selected].value}`
+                : "";
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
           if (val.selected) {
             for (let i of val.selected) {
-              selectedItem.push(val.options[i].value);
+              if (val.options[i].mfCode) {
+                value = `${val.options[i].value}-${val.options[i].mfCode}`;
+              } else {
+                value = val.options[i].value;
+              }
+              selectedItem.push(value);
             }
             obj["value"] = selectedItem.toString();
           }

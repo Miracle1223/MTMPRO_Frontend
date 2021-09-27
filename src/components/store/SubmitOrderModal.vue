@@ -239,7 +239,7 @@ export default {
 
         if (getEmail && getEmail.length) {
           getEmail.forEach(mail => {
-            if (!toEmails.find(element => element.email === mail.email)) {
+            if (!toEmails.find(element => element.manufId === mail.manu.id)) {
               toEmails.push({ email: mail.email, manufId: mail.manu.id });
             }
           });
