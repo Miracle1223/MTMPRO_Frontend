@@ -257,7 +257,6 @@ export default {
         let filteredGarments = [];
         garments.forEach(garment => {
           if (garment.manufacturerID === data.manufId) {
-            delete garment.manufacturerID;
             filteredGarments.push(garment);
           }
         });
