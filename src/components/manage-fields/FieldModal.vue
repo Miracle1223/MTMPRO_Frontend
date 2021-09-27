@@ -326,7 +326,6 @@ export default {
       },
 
       editing: false,
-
       loading: false
     };
   },

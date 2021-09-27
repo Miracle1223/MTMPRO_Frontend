@@ -575,13 +575,14 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .fade-right-leave-active {
 	position: absolute;
 	width: 100%;
-	transition: all 0.5s ease;
+	transition: all 0.4s ease-out;
 }
 .fade-up-enter-active,
-.fade-down-enter-active
-// .fade-left-enter-active 
+.fade-down-enter-active,
+.fade-left-enter-active,
+.fade-right-enter-active 
  {
-	transition-delay: 0.2s;
+	transition-delay: 0.14s;
 }
 .fade-up-enter {
 	opacity: 0;
@@ -598,17 +599,29 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 
 .fade-left-enter {
 	opacity: 0;
+	left: -100px;
+}
+.fade-right-enter {
+	opacity: 0;
 	left: 200px;
 }
-.fade-left-enter-to {
+.fade-left-enter-to,
+.fade-right-enter-to, {
 	opacity: 1;
 	left: 0;
+	right: 0;
 }
-.fade-left-leave {
+.fade-left-leave,
+.fade-right-leave, {
 	opacity: 1;
 	left: 0;
+	right: 0;
 }
 .fade-left-leave-to {
 	opacity: 0;
-	left: -200px;
+	left: -100px;
+}
+.fade-right-leave-to {
+	opacity: 0;
+	left: 200px;
 }

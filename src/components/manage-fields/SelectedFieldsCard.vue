@@ -30,54 +30,56 @@
               >mdi-drag-horizontal-variant</v-icon
             >
           </v-list-item-icon>
-          <v-list-item-content v-if="currentStep === 0">
-            <v-list-item-title class="grey--text text--lighten-1"
-              >Fabric Info Section
-              <div class="d-inline">
-                <v-tooltip right max-width="300">
-                  <template v-slot:activator="{ on }">
-                    <v-icon color="grey" size="20" v-on="on">
-                      mdi-information-outline
-                    </v-icon>
-                  </template>
-                  <span
-                    >This is an automated set of fields that will appear at the
-                    top of the Design Details form. Fields include:
-                    <ul>
-                      <li>Fabric Source</li>
-                      <li>Number</li>
-                      <li>Description</li>
-                      <li>Image</li>
-                      <li>Length</li>
-                    </ul>
-                  </span>
-                </v-tooltip>
-              </div></v-list-item-title
+          <v-fade-transition leave-absolute mode="in" hide-on-leave="true">
+            <v-list-item-content v-if="currentStep === 0">
+              <v-list-item-title class="grey--text text--lighten-1"
+                >Fabric Info Section
+                <div class="d-inline ml-1">
+                  <v-tooltip right max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon color="grey" size="20" v-on="on">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span
+                      >This is an automated set of fields that will appear at
+                      the top of the Design Details form. Fields include:
+                      <ul>
+                        <li>Fabric Source</li>
+                        <li>Number</li>
+                        <li>Description</li>
+                        <li>Image</li>
+                        <li>Length</li>
+                      </ul>
+                    </span>
+                  </v-tooltip>
+                </div></v-list-item-title
+              >
+            </v-list-item-content>
+            <v-list-item-content v-else
+              ><v-list-item-title class="grey--text text--lighten-1"
+                >Basic Info Section
+                <div class="d-inline ml-1">
+                  <v-tooltip right max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon color="grey" size="20" v-on="on">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span
+                      >This is an automated set of fields that will appear at
+                      the top of the Measurements form. Fields include:
+                      <ul>
+                        <li>Height</li>
+                        <li>Wieght</li>
+                        <li>Shoe Size</li>
+                      </ul>
+                    </span>
+                  </v-tooltip>
+                </div></v-list-item-title
+              ></v-list-item-content
             >
-          </v-list-item-content>
-          <v-list-item-content v-else
-            ><v-list-item-title class="grey--text text--lighten-1"
-              >Basic Info Section
-              <div class="d-inline">
-                <v-tooltip right max-width="300">
-                  <template v-slot:activator="{ on }">
-                    <v-icon color="grey" size="20" v-on="on">
-                      mdi-information-outline
-                    </v-icon>
-                  </template>
-                  <span
-                    >This is an automated set of fields that will appear at the
-                    top of the Measurements form. Fields include:
-                    <ul>
-                      <li>Height</li>
-                      <li>Wieght</li>
-                      <li>Shoe Size</li>
-                    </ul>
-                  </span>
-                </v-tooltip>
-              </div></v-list-item-title
-            ></v-list-item-content
-          >
+          </v-fade-transition>
         </v-list-item>
 
         <!-- Add Field Between (top) -->
@@ -250,17 +252,52 @@
         </draggable>
 
         <!--Bookend Footer-->
-        <v-list-item disabled class="last-field">
+        <v-list-item class="last-field">
           <v-list-item-icon>
-            <v-icon disabled class="handle move" size="24"
+            <v-icon color="grey lighten-1" size="24" style="margin-top: 1px"
               >mdi-drag-horizontal-variant</v-icon
             >
           </v-list-item-icon>
-          <v-list-item-content>
-            <v-list-item-title
-              >{{ currentStep === 1 ? "Design Photos" : "Customer Photos" }}
-            </v-list-item-title>
-          </v-list-item-content>
+          <v-fade-transition>
+            <v-list-item-content v-if="currentStep === 0">
+              <v-list-item-title class="grey--text text--lighten-1"
+                >Design Photos (4)
+                <div class="d-inline ml-1">
+                  <v-tooltip right max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon color="grey" size="20" v-on="on">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span
+                      >This is an automated set of fields that will appear at
+                      the bottom of the Design Details form. This section
+                      includes spaces for up to 4 photographs.</span
+                    >
+                  </v-tooltip>
+                </div></v-list-item-title
+              >
+            </v-list-item-content>
+            <v-list-item-content v-else
+              ><v-list-item-title class="grey--text text--lighten-1"
+                >Customer Photos (4)
+                <div class="d-inline ml-1">
+                  <v-tooltip right max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon color="grey" size="20" v-on="on">
+                        mdi-information-outline
+                      </v-icon>
+                    </template>
+                    <span
+                      >This is an automated set of fields that will appear at
+                      the bottom of the Measurements form. This section includes
+                      spaces for up to 4 photographs.</span
+                    >
+                  </v-tooltip>
+                </div></v-list-item-title
+              ></v-list-item-content
+            >
+          </v-fade-transition>
         </v-list-item>
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
