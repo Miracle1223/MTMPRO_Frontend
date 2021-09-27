@@ -15,7 +15,7 @@
         }}</v-card-title>
         <v-card-text>
           <v-row>
-            <v-col class="cols-12 cols-md-6"
+            <v-col class="col-12 col-md-7"
               ><form autocomplete="off">
                 <v-text-field
                   @keydown.enter.prevent
@@ -28,9 +28,9 @@
                 ></v-text-field></form
             ></v-col>
             <!-- manufacturer code for field -->
-            <v-col class="cols-12 cols-md-6"
+            <v-col class="cols-12 cols-md-5"
               ><form autocomplete="off">
-                <v-tooltip slot="append" bottom max-width="250">
+                <v-tooltip slot="append" bottom max-width="250" nudge-left="26">
                   <template v-slot:activator="{ on }">
                     <v-text-field
                       @keydown.enter.prevent
@@ -89,7 +89,7 @@
                 >
                 <div @keydown.enter="addOption">
                   <v-row>
-                    <v-col class="cols-12 cols-md-6">
+                    <v-col class="col-12 col-md-7">
                       <form autocomplete="off">
                         <v-text-field
                           @keydown.enter.prevent
@@ -99,9 +99,14 @@
                       </form>
                     </v-col>
                     <!-- manufacturer code for option -->
-                    <v-col class="cols-12 cols-md-6"
+                    <v-col class="col-12 col-md-5"
                       ><form autocomplete="off">
-                        <v-tooltip slot="append" bottom max-width="250">
+                        <v-tooltip
+                          slot="append"
+                          bottom
+                          max-width="250"
+                          nudge-left="26"
+                        >
                           <template v-slot:activator="{ on }">
                             <v-text-field
                               @keydown.enter.prevent
@@ -213,31 +218,30 @@
                           <v-list-item-icon
                             class="field-buttons"
                             v-if="$vuetify.breakpoint.smAndUp"
-                          >
-                            <v-btn
-                              class="mr-2"
-                              @click="editOption(opt)"
-                              small
-                              depressed
-                              dark
-                              color="primary"
-                            >
-                              <v-icon left size="16">mdi-pencil</v-icon>
-                              Edit
-                            </v-btn>
-                            <!-- <v-btn icon id="edit-option-button" class="mr-2"
-															><v-icon size="22">mdi-pencil</v-icon>
-														</v-btn> -->
-                            <v-btn
-                              small
-                              icon
-                              @click="removeOption(i)"
-                              class="ml-2"
-                            >
-                              <v-icon size="19" color="error">
-                                mdi-trash-can-outline
-                              </v-icon>
-                            </v-btn>
+                            style="min-width:114px;"
+                            ><div v-if="!drag">
+                              <v-btn
+                                class="mr-2"
+                                @click="editOption(opt)"
+                                small
+                                depressed
+                                dark
+                                color="primary"
+                              >
+                                <v-icon left size="16">mdi-pencil</v-icon>
+                                Edit
+                              </v-btn>
+                              <v-btn
+                                small
+                                icon
+                                @click="removeOption(i)"
+                                class="ml-2"
+                              >
+                                <v-icon size="19" color="error">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                              </v-btn>
+                            </div>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
@@ -287,6 +291,7 @@ export default {
   },
   data() {
     return {
+      drag: false,
       isOpen: false,
       field: null,
       inputTypes: [

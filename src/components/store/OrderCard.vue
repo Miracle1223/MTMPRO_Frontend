@@ -1089,6 +1089,31 @@ export default {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
       }
+      if (
+        formEl.inputType === "SINGLE_SELECT" &&
+        (formEl.selected || formEl.selected === 0)
+      ) {
+        obj["value"] = formEl.options[formEl.selected].mfCode
+          ? `${formEl.selected}-${formEl.options[formEl.selected].mfCode}`
+          : formEl.selected.toString();
+      } else if (
+        formEl.inputType === "MULTI_SELECT" &&
+        formEl.selected &&
+        formEl.selected.length
+      ) {
+        let value;
+        let selectedItem = [];
+        for (let i of formEl.selected) {
+          if (formEl.options[i].mfCode) {
+            value = `${formEl.options[i].value}-${formEl.options[i].mfCode}`;
+          } else {
+            value = formEl.options[i].value;
+          }
+          selectedItem.push(value);
+        }
+        obj["value"] = selectedItem.toString();
+      }
+
       if (Object.keys(obj).length) {
         const pair = {
           customerId: customerId,
@@ -1240,6 +1265,30 @@ export default {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
+          }
+          if (
+            formEl.inputType === "SINGLE_SELECT" &&
+            (formEl.selected || formEl.selected === 0)
+          ) {
+            obj["value"] = formEl.options[formEl.selected].mfCode
+              ? `${formEl.selected}-${formEl.options[formEl.selected].mfCode}`
+              : formEl.selected.toString();
+          } else if (
+            formEl.inputType === "MULTI_SELECT" &&
+            formEl.selected &&
+            formEl.selected.length
+          ) {
+            let value;
+            let selectedItem = [];
+            for (let i of formEl.selected) {
+              if (formEl.options[i].mfCode) {
+                value = `${formEl.options[i].value}-${formEl.options[i].mfCode}`;
+              } else {
+                value = formEl.options[i].value;
+              }
+              selectedItem.push(value);
+            }
+            obj["value"] = selectedItem.toString();
           }
           if (Object.keys(obj).length) {
             const pair = {
