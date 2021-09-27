@@ -7,8 +7,8 @@
         <v-card-title>You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
           You currently have unlocked garments that use this form. You must
-          delete or lock all garments that use this form before you are able to
-          delete it.
+          delete or lock all garments that use this form before it can be
+          deleted.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -23,9 +23,8 @@
       <template v-if="!deleteForm && activeData === 'Active Templates'">
         <v-card-title>You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
-          You currently have templates that use fields in this form! You must
-          delete all templates that use this form before you are able to delete
-          it.
+          You currently have templates that use fields in this form. You must
+          delete all templates that use this form before it can be deleted.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
