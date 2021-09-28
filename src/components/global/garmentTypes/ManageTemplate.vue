@@ -205,7 +205,8 @@ export default {
       savingData: false,
       previewMode: false,
       fields: null,
-      garment: null
+      garment: null,
+      hideFieldHint: false
     };
   },
   computed: {

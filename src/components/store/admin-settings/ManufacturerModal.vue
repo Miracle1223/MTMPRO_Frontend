@@ -44,7 +44,7 @@
                 outlined
                 v-for="(email, index) in emailArray"
                 v-on:keydown.enter.prevent
-                :key="email"
+                :key="index"
                 v-model="email.email"
                 class="recipient-email"
                 label="Email Address"
@@ -149,10 +149,12 @@ export default {
         let addedMail = [];
         if (
           this.fixedMail &&
-          (!this.emails[0] ||
-            (this.emails[0] && this.fixedMail !== this.emails[0].email))
+          this.emails[0] &&
+          this.fixedMail !== this.emails[0].email
         ) {
-          addedMail.push(this.fixedMail);
+          addedMail.push({ id: this.emails[0].id, email: this.fixedMail });
+        } else if (this.fixedMail && !this.emails[0]) {
+          addedMail.push({ id: null, email: this.fixedMail });
         } else if (!this.fixedMail && this.emails[0] && this.emails[0].email) {
           await this.$http.delete(
             `/manufacturers/email/${this.storeId}/${this.emails[0].id}`
@@ -162,7 +164,7 @@ export default {
           this.emailArray.forEach(el => {
             const foundMail = this.emails.filter(ele => ele.email === el.email);
             if (!foundMail.length && el.email) {
-              addedMail.push(el.email);
+              addedMail.push(el);
             }
           });
         }
@@ -190,7 +192,7 @@ export default {
       this.close();
     },
     addEmailField() {
-      this.emailArray.push({ email: "" });
+      this.emailArray.push({ id: null, email: "" });
     },
     async deleteEmailField(data, index) {
       this.emailArray.splice(index, 1);

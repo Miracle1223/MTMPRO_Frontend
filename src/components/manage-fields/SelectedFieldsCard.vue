@@ -30,7 +30,7 @@
               >mdi-drag-horizontal-variant</v-icon
             >
           </v-list-item-icon>
-          <v-fade-transition leave-absolute mode="in" hide-on-leave="true">
+          <v-fade-transition leave-absolute mode="in-out" :hide-on-leave="true">
             <v-list-item-content v-if="currentStep === 0">
               <v-list-item-title class="grey--text text--lighten-1"
                 >Fabric Info Section

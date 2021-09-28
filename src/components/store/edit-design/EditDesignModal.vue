@@ -1008,13 +1008,13 @@ export default {
         if (val.inputType === "SINGLE_SELECT") {
           if (val.selected >= 0) {
             obj["value"] =
-              element.options[element.selected].value &&
-              element.options[element.selected].mfCode
-                ? `${element.options[element.selected].value}-${
-                    element.options[element.selected].mfCode
+              val.options[val.selected].value &&
+              val.options[val.selected].mfCode
+                ? `${val.options[val.selected].value}->${
+                    val.options[val.selected].mfCode
                   }`
-                : element.options[element.selected].value
-                ? `${element.options[element.selected].value}`
+                : val.options[val.selected].value
+                ? `${val.options[val.selected].value}`
                 : "";
           }
         } else if (val.inputType === "MULTI_SELECT") {
@@ -1022,7 +1022,7 @@ export default {
           if (val.selected) {
             for (let i of val.selected) {
               if (val.options[i].mfCode) {
-                value = `${val.options[i].value}-${val.options[i].mfCode}`;
+                value = `${val.options[i].value}->${val.options[i].mfCode}`;
               } else {
                 value = val.options[i].value;
               }
@@ -1076,7 +1076,10 @@ export default {
         if (element.header !== "fabric" && element.header !== "design photos") {
           if (
             element.form.some(
-              el => el.required && !el.selected && el.selected !== 0
+              el =>
+                el.required &&
+                (!el.selected || (el.selected && !el.selected.length)) &&
+                el.selected !== 0
             )
           ) {
             return true;
@@ -1125,7 +1128,7 @@ export default {
               if (element.selected) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
-                    value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                    value = `${element.options[i].value}->${element.options[i].mfCode}`;
                   } else {
                     value = element.options[i].value;
                   }
@@ -1140,7 +1143,7 @@ export default {
                 obj["value"] =
                   element.options[element.selected].value &&
                   element.options[element.selected].mfCode
-                    ? `${element.options[element.selected].value}-${
+                    ? `${element.options[element.selected].value}->${
                         element.options[element.selected].mfCode
                       }`
                     : element.options[element.selected].value
@@ -1184,7 +1187,7 @@ export default {
               if (element.selected >= 0) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
-                    value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                    value = `${element.options[i].value}->${element.options[i].mfCode}`;
                   } else {
                     value = element.options[i].value;
                   }
@@ -1199,7 +1202,7 @@ export default {
                 obj["value"] =
                   element.options[element.selected].value &&
                   element.options[element.selected].mfCode
-                    ? `${element.options[element.selected].value}-${
+                    ? `${element.options[element.selected].value}->${
                         element.options[element.selected].mfCode
                       }`
                     : element.options[element.selected].value
@@ -1243,7 +1246,7 @@ export default {
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
-                    value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                    value = `${element.options[i].value}->${element.options[i].mfCode}`;
                   } else {
                     value = element.options[i].value;
                   }
@@ -1314,7 +1317,7 @@ export default {
                 if (element.selected) {
                   for (let i of element.selected) {
                     if (element.options[i].mfCode) {
-                      value = `${element.options[i].value}-${element.options[i].mfCode}`;
+                      value = `${element.options[i].value}->${element.options[i].mfCode}`;
                     } else {
                       value = element.options[i].value;
                     }
@@ -1383,7 +1386,7 @@ export default {
                   obj["value"] =
                     element.options[element.selected].value &&
                     element.options[element.selected].mfCode
-                      ? `${element.options[element.selected].value}-${
+                      ? `${element.options[element.selected].value}->${
                           element.options[element.selected].mfCode
                         }`
                       : element.options[element.selected].value

@@ -67,7 +67,7 @@
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              {{ item.selectedItem.value }}
+              {{ item.selectedItem ? item.selectedItem.value : "" }}
               <span class="text-caption grey--text">{{
                 item.selectedItem.mfCode
               }}</span>
@@ -126,6 +126,10 @@ export default {
     edit: {
       type: Boolean,
       default: true
+    },
+    status: {
+      type: String,
+      default: ""
     }
   },
   // components: {
@@ -140,10 +144,11 @@ export default {
         if (
           field.selectedItem &&
           Array.isArray(field.selectedItem) &&
-          field.selectedItem.length
+          field.selectedItem.length &&
+          this.status !== "locked"
         ) {
           field.selectedItem.forEach(element => {
-            const selectedVal = element.split("-");
+            const selectedVal = element.split("->");
             selectedArray.push({
               value: selectedVal[0],
               mfCode: selectedVal[1] ? selectedVal[1] : ""
@@ -151,12 +156,24 @@ export default {
           });
           field.selectedItem = selectedArray;
         }
-        if (field.inputType === "SINGLE_SELECT") {
-          const selectedVal = field.selectedItem.split("-");
-          field.selectedItem = {
-            value: selectedVal[0],
-            mfCode: selectedVal[1] ? selectedVal[1] : ""
-          };
+        if (
+          field.inputType === "SINGLE_SELECT" &&
+          field.selectedItem &&
+          this.status !== "locked"
+        ) {
+          const selectedVal = field.selectedItem.split("->");
+          const letterNumber = /^[0-9]+$/;
+          if (selectedVal[0].match(letterNumber)) {
+            field.selectedItem = {
+              value: field.options[selectedVal[0]].value,
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+          } else {
+            field.selectedItem = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+          }
         }
       });
       for (let col = 0; col < this.cols; col++) {
