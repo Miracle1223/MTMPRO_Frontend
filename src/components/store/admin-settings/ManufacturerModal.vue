@@ -26,7 +26,7 @@
         <v-card-text class="pt-0 pb-2">
           <div class="pb-7">
             Enter the email address that MTMPRO will send your orders to for
-            this manufacaturer. Multiple recipients will not see each others'
+            this manufacturer. Multiple recipients will not see each others'
             email addresses.
           </div>
           <form autocomplete="off">
