@@ -158,7 +158,7 @@
                   <!--Field Name-->
                   <v-list-item-content class="align-self-start">
                     <div class="field-name">{{ item.name }}</div>
-                    <div>{{ item.mfCode }}</div>
+                    <div class="grey lighten-2">{{ item.mfCode }}</div>
                   </v-list-item-content>
                   <!--Field Value-->
                   <v-list-item-content

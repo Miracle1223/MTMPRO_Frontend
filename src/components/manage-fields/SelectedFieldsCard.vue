@@ -143,7 +143,9 @@
                 <v-list-item-content style="min-width: 190px;">
                   <v-list-item-title>
                     {{ field.name
-                    }}<span v-if="field.required" style="margin-left:1px;"
+                    }}<span
+                      v-if="field.required && pageType !== 'inMeasurement'"
+                      style="margin-left:1px;"
                       >*</span
                     >
                     <span class="caption d-block" v-if="field.mfCode"
