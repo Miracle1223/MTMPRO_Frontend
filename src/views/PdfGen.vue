@@ -42,8 +42,8 @@
                       Customer
                     </v-list-item-content>
                     <v-list-item-content class="field-value">
-                      {{ garment.order.storeUserFirstName }}
-                      {{ garment.order.storeUserLastName }}
+                      {{ garment.customer.firstName }}
+                      {{ garment.customer.lastName }}
                     </v-list-item-content>
                   </v-list-item>
 
