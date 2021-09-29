@@ -42,8 +42,8 @@
                       Customer
                     </v-list-item-content>
                     <v-list-item-content class="field-value">
-                      {{ garment.customer.firstName }}
-                      {{ garment.customer.lastName }}
+                      {{ customer.firstName }}
+                      {{ customer.lastName }}
                     </v-list-item-content>
                   </v-list-item>
 
@@ -418,7 +418,7 @@
         >
           <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
             <v-card-title class="px-0 pb-10">
-              {{ garmentType.gType }}
+              {{ garmentType.gType }} {{}}
               <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
             </v-card-title>
             <v-row class="pb-10">
@@ -443,7 +443,7 @@
                     </v-list-item-content>
                     <v-list-item-content
                       class="field-value"
-                      v-if="item.inputType !== 'MULTI_SELECT'"
+                      v-else-if="item.inputType !== 'MULTI_SELECT'"
                     >
                       {{ item | isSelectedBeforeLock }}
                     </v-list-item-content>

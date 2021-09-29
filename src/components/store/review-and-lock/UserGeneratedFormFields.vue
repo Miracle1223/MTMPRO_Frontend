@@ -69,7 +69,7 @@
             >
               {{ item.selectedItem ? item.selectedItem.value : "" }}
               <span class="text-caption grey--text">{{
-                item.selectedItem.mfCode
+                item.selectedItem ? item.selectedItem.mfCode : ""
               }}</span>
             </v-list-item-content>
             <v-list-item-content
