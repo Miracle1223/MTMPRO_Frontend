@@ -236,31 +236,39 @@ export default {
         const getEmail = this.manufMails.filter(
           ele => ele.manu.id === el.manufacturer.id
         );
-
         if (getEmail && getEmail.length) {
           getEmail.forEach(mail => {
-            if (!toEmails.find(element => element.email === mail.email)) {
+            if (
+              !toEmails.find(
+                element =>
+                  element.manufId === mail.manu.id &&
+                  element.email === mail.email
+              )
+            ) {
               toEmails.push({ email: mail.email, manufId: mail.manu.id });
             }
           });
         }
-        this.$root.openSnackbar(obj);
       });
-
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
-
       for (const data of toEmails) {
+        let filteredGarments = [];
+        garments.forEach(garment => {
+          if (garment.manufacturerID === data.manufId) {
+            filteredGarments.push(garment);
+          }
+        });
         const payload = {
           location: window.location.origin,
-          to: data.email,
+          to: [`${data.email}`],
           adminEmail: this.companyMails ? this.companyMails.email : "--",
           storeId: this.storeId,
           storeName: this.storeName,
           customerName: customerName,
           date: filters.filteredDate(currentDate),
-          garments: garments.filter(el => el.manufacturerID === data.manufId)
+          garments: filteredGarments
         };
         const headers = {
           "Content-Type": "application/json",
@@ -277,6 +285,7 @@ export default {
             message: `${error.response.statusText}`,
             color: "error"
           };
+          this.$root.openSnackbar(obj);
         }
       }
       this.updateGarmentStatus(garments);

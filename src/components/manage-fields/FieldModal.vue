@@ -15,10 +15,11 @@
         }}</v-card-title>
         <v-card-text>
           <v-row>
-            <v-col class="cols-12 cols-md-6"
+            <v-col class="col-12 col-md-7"
               ><form autocomplete="off">
                 <v-text-field
-                  autofocus
+                  @keydown.enter.prevent
+                  :autofocus="!field.name"
                   v-model="field.name"
                   label="Field Name"
                   color="primary"
@@ -26,18 +27,32 @@
                   class="mb-7"
                 ></v-text-field></form
             ></v-col>
-
-            <!-- <v-col class="cols-12 cols-md-6"
+            <!-- manufacturer code for field -->
+            <v-col class="cols-12 cols-md-5"
               ><form autocomplete="off">
-                <v-text-field
-                  label="Manufacturer Code"
-                  v-model="field.mfCode"
-                  color="primary"
-                  append-icon="mdi-information-outline"
-                  hide-details
-                  class="mb-7"
-                ></v-text-field></form></v-col
-          > -->
+                <v-tooltip slot="append" bottom max-width="250" nudge-left="26">
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      @keydown.enter.prevent
+                      label="Manufacturer Code"
+                      v-model="field.mfCode"
+                      color="primary"
+                      hide-details
+                      class="mb-7"
+                    >
+                      <v-icon v-on="on" slot="append" color="grey"
+                        >mdi-information-outline</v-icon
+                      >
+                    </v-text-field>
+                  </template>
+                  <span
+                    >This is optional information that will be displayed under
+                    the Field Name when reviewing, printing, or sending
+                    orders.</span
+                  >
+                </v-tooltip>
+              </form></v-col
+            >
           </v-row>
           <v-select
             @change="resetDefaultOption(field.inputType)"
@@ -51,8 +66,10 @@
 
           <div class="d-flex mt-7" style="max-width: min-content">
             <v-switch
+              v-if="isMeasurement !== 'inMeasurement'"
               class="ma-0"
               color="primary"
+              :disabled="isMeasurement == 'inMeasurement'"
               v-model="field.required"
               label="Required"
             ></v-switch>
@@ -74,7 +91,7 @@
                 >
                 <div @keydown.enter="addOption">
                   <v-row>
-                    <v-col class="cols-12 cols-md-6">
+                    <v-col class="col-12 col-md-7">
                       <form autocomplete="off">
                         <v-text-field
                           @keydown.enter.prevent
@@ -83,13 +100,35 @@
                         ></v-text-field>
                       </form>
                     </v-col>
-                    <!-- <v-col class="cols-12 cols-md-6"
+                    <!-- manufacturer code for option -->
+                    <v-col class="col-12 col-md-5"
                       ><form autocomplete="off">
-                        <v-text-field
-                          label="Manufacturer Code"
-                          v-model="option.mfCode"
-                        ></v-text-field></form
-                    ></v-col> -->
+                        <v-tooltip
+                          slot="append"
+                          bottom
+                          max-width="250"
+                          nudge-left="26"
+                        >
+                          <template v-slot:activator="{ on }">
+                            <v-text-field
+                              @keydown.enter.prevent
+                              label="Manufacturer Code"
+                              v-model="option.mfCode"
+                              hide-details
+                            >
+                              <v-icon v-on="on" slot="append" color="grey"
+                                >mdi-information-outline</v-icon
+                              >
+                            </v-text-field>
+                          </template>
+                          <span
+                            >This is optional information that will be displayed
+                            under the selected option(s) when reviewing,
+                            printing, or sending orders.</span
+                          >
+                        </v-tooltip>
+                      </form></v-col
+                    >
                   </v-row>
                   <v-btn
                     primary
@@ -181,28 +220,30 @@
                           <v-list-item-icon
                             class="field-buttons"
                             v-if="$vuetify.breakpoint.smAndUp"
-                          >
-                            <v-btn
-                              class="mr-2"
-                              @click="editOption(opt)"
-                              small
-                              depressed
-                            >
-                              <v-icon left size="18">mdi-pencil</v-icon>
-                              Edit
-                            </v-btn>
-                            <!-- <v-btn icon id="edit-option-button" class="mr-2"
-															><v-icon size="22">mdi-pencil</v-icon>
-														</v-btn> -->
-
-                            <v-icon
-                              size="20"
-                              color="error"
-                              @click="removeOption(i)"
-                              class="ml-3"
-                            >
-                              mdi-trash-can-outline
-                            </v-icon>
+                            style="min-width:114px;"
+                            ><div v-if="!drag">
+                              <v-btn
+                                class="mr-2"
+                                @click="editOption(opt)"
+                                small
+                                depressed
+                                dark
+                                color="primary"
+                              >
+                                <v-icon left size="16">mdi-pencil</v-icon>
+                                Edit
+                              </v-btn>
+                              <v-btn
+                                small
+                                icon
+                                @click="removeOption(i)"
+                                class="ml-2"
+                              >
+                                <v-icon size="19" color="error">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                              </v-btn>
+                            </div>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
@@ -241,16 +282,19 @@
 import EditOptionModal from "@/components/manage-fields/EditOptionModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
+import { log } from "logrocket";
 export default {
   components: {
     draggable,
     EditOptionModal
   },
   props: {
-    editField: Object
+    editField: Object,
+    isMeasurement: String
   },
   data() {
     return {
+      drag: false,
       isOpen: false,
       field: null,
       inputTypes: [
@@ -285,7 +329,6 @@ export default {
       },
 
       editing: false,
-
       loading: false
     };
   },
@@ -417,7 +460,6 @@ export default {
       this.option = {};
       this.isOpen = false;
       this.editing = false;
-      this.$emit("resetHideField");
     },
     setDefaultOption(val, fieldtype) {
       this.field.options.forEach(opt => {
