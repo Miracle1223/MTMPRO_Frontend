@@ -305,6 +305,7 @@
         ref="fieldModal"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
+        :isMeasurement="pageType"
       >
       </field-modal>
 
@@ -337,7 +338,8 @@ export default {
     newFieldObject: {
       type: Object,
       default: () => {}
-    }
+    },
+    pageType: String
   },
   data() {
     return {

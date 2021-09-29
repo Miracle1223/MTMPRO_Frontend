@@ -372,8 +372,8 @@
                     class="field-value"
                     v-if="item.inputType == 'SINGLE_SELECT'"
                   >
-                    {{ item.value.value }}
-                    {{ item.value.mfCode }}
+                    <div>{{ item.value.value }}</div>
+                    <div>({{ item.value.mfCode }})</div>
                   </v-list-item-content>
                   <v-list-item-content
                     class="field-value"
@@ -418,7 +418,7 @@
         >
           <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
             <v-card-title class="px-0 pb-10">
-              {{ garmentType.gType }} {{}}
+              {{ garmentType.gType }}
               <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
             </v-card-title>
             <v-row class="pb-10">
@@ -438,8 +438,8 @@
                       class="field-value"
                       v-if="item.inputType == 'SINGLE_SELECT'"
                     >
-                      {{ item.value.value }}
-                      {{ item.value.mfCode }}
+                      <div>{{ item.value.value }}</div>
+                      <div>({{ item.value.mfCode }})</div>
                     </v-list-item-content>
                     <v-list-item-content
                       class="field-value"

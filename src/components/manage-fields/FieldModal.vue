@@ -68,6 +68,7 @@
             <v-switch
               class="ma-0"
               color="primary"
+              :disabled="isMeasurement == 'inMeasurement'"
               v-model="field.required"
               label="Required"
             ></v-switch>
@@ -287,7 +288,8 @@ export default {
     EditOptionModal
   },
   props: {
-    editField: Object
+    editField: Object,
+    isMeasurement: String
   },
   data() {
     return {
