@@ -49,7 +49,9 @@
             <v-list-item-content
               class="field-value"
               v-if="
-                item.inputType === 'ALPHA_NUM' || item.inputType === 'NUMERIC'
+                item.inputType === 'ALPHA_NUM' ||
+                  item.inputType === 'NUMERIC' ||
+                  item.inputType === 'BOOLEAN'
               "
               v-html="item.selectedItem"
             >
@@ -67,9 +69,9 @@
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              {{ item.selectedItem.value }}
+              {{ item.selectedItem ? item.selectedItem.value : "" }}
               <span class="text-caption grey--text">{{
-                item.selectedItem.mfCode
+                item.selectedItem ? item.selectedItem.mfCode : ""
               }}</span>
             </v-list-item-content>
             <v-list-item-content
@@ -126,6 +128,10 @@ export default {
     edit: {
       type: Boolean,
       default: true
+    },
+    status: {
+      type: String,
+      default: ""
     }
   },
   // components: {
@@ -136,14 +142,15 @@ export default {
       let columns = [];
       let mid = Math.ceil(this.childField.length / this.cols);
       this.childField.forEach(field => {
-        const selectedArray = [];
+        let selectedArray = [];
         if (
           field.selectedItem &&
           Array.isArray(field.selectedItem) &&
           field.selectedItem.length
         ) {
+          selectedArray = [];
           field.selectedItem.forEach(element => {
-            const selectedVal = element.split("-");
+            const selectedVal = element.split("->");
             selectedArray.push({
               value: selectedVal[0],
               mfCode: selectedVal[1] ? selectedVal[1] : ""
@@ -151,12 +158,35 @@ export default {
           });
           field.selectedItem = selectedArray;
         }
-        if (field.inputType === "SINGLE_SELECT") {
-          const selectedVal = field.selectedItem.split("-");
-          field.selectedItem = {
+        if (
+          field.inputType === "SINGLE_SELECT" &&
+          field.selectedItem &&
+          this.status !== "locked"
+        ) {
+          const selectedVal = field.selectedItem.split("->");
+          const letterNumber = /^[0-9]+$/;
+          if (selectedVal[0].match(letterNumber)) {
+            field.selectedItem = {
+              value: field.options[selectedVal[0]].value,
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+          } else {
+            field.selectedItem = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+          }
+        } else if (
+          field.inputType === "SINGLE_SELECT" &&
+          field.selectedItem &&
+          this.status === "locked"
+        ) {
+          const selectedVal = field.selectedItem.split("->");
+          let obj = {
             value: selectedVal[0],
             mfCode: selectedVal[1] ? selectedVal[1] : ""
           };
+          field.selectedItem = obj;
         }
       });
       for (let col = 0; col < this.cols; col++) {

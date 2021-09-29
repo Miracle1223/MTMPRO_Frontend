@@ -10,8 +10,17 @@ export default {
     },
     setValueMultiselect(item) {
       const { value } = item.gtfs;
-      console.log(value);
-      const splitedValue = value.split(",").map(el => parseInt(el));
+      let splitedValue = [];
+      if (value) {
+        const splitedValueByComma = value.split(",");
+        splitedValueByComma.forEach(element => {
+          let val = element.split("->");
+          const FindItem = item.field.options.filter(el => val[0] === el.value);
+          splitedValue.push(FindItem[0].displayOrder);
+        });
+      } else {
+        splitedValue = value.split(",").map(el => parseInt(el));
+      }
       return splitedValue;
     },
     setValueSingleselect(item) {

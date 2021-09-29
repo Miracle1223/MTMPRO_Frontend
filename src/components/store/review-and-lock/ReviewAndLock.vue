@@ -241,6 +241,7 @@
                   :garmentType="garment.form.garmentType.name"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -255,6 +256,7 @@
                   :garmentType="n.gType"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -270,6 +272,7 @@
                   :garmentType="garment.garmentTypeName"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -287,6 +290,7 @@
                   :childField="n.form"
                   :garmentType="n.gType"
                   @update="shakeCLI"
+                  :status="garment.garmentStatus"
                   :edit="edit"
                 />
               </template>
@@ -370,6 +374,7 @@
                   :garmentType="garment.form.garmentType.name"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -384,6 +389,7 @@
                   :garmentType="n.gType"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -399,6 +405,7 @@
                   :garmentType="garment.garmentTypeName"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -417,6 +424,7 @@
                   :garmentType="n.gType"
                   @update="shakeCLI"
                   :edit="edit"
+                  :status="garment.garmentStatus"
                 />
               </template>
 
@@ -695,9 +703,10 @@ export default {
               el["form"] = [el];
             }
             if (el.inputType === "MULTI_SELECT" && el.value) {
-              const arrayValue = el.value.split(",");
-              el.value = arrayValue;
-              el.selectedItem = arrayValue;
+              el.selectedItem = JSON.parse(el.value);
+            }
+            if (el.inputType === "SINGLE_SELECT") {
+              el.selectedItem = JSON.parse(el.selectedItem);
             }
             this.userGeneratedFormFieldsMeasurement.push(el);
           }
@@ -727,9 +736,14 @@ export default {
             el["form"] = [el];
           }
           if (el.inputType === "MULTI_SELECT" && el.value) {
-            const arrayValue = el.value.split(",");
-            el.value = arrayValue;
-            el.selectedItem = arrayValue;
+            if (el.value) {
+              el.selectedItem = JSON.parse(el.value);
+            }
+          }
+          if (el.inputType === "SINGLE_SELECT") {
+            if (el.selectedItem) {
+              el.selectedItem = JSON.parse(el.selectedItem);
+            }
           }
           this.userGeneratedFormFieldsDesign.push(el);
         }
@@ -1023,8 +1037,10 @@ export default {
             const result = foundM.field.options
               .filter((p, index) => selected.includes(index.toString()))
               .map(el => el.value);
-            found["value"] = result.toString();
-            el["selected"] = unmuted.split(", ").map(el => parseInt(el));
+            found["value"] = foundM.gtfs.value
+              ? foundM.gtfs.value
+              : result.toString();
+            el["selected"] = unmuted.split(", ");
           } else {
             el["selected"] = foundM ? foundM.gtfs.value : null;
             found["value"] = foundM ? foundM.gtfs.value : null;
@@ -1293,7 +1309,15 @@ export default {
           if (!foundId) {
             foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
           }
-          obj["value"] = el.selectedItem ? el.selectedItem : "";
+          obj["value"] = "";
+          if (
+            el.inputType === "SINGLE_SELECT" ||
+            el.inputType === "MULTI_SELECT"
+          ) {
+            obj.value = el.selectedItem ? JSON.stringify(el.selectedItem) : "";
+          } else {
+            obj.value = el.selectedItem ? el.selectedItem : "";
+          }
           obj["fieldId"] = foundId
             ? foundId.field.id
             : foundId2
@@ -1326,7 +1350,17 @@ export default {
             obj["parentGarmentType"] = el.parentGarmentType;
             obj["parentManufacturer"] = el.parentManufacturer;
             obj["name"] = el.name ? el.name : null;
-            obj["value"] = el.selectedItem ? el.selectedItem : "";
+            obj["value"] = "";
+            if (
+              el.inputType === "SINGLE_SELECT" ||
+              el.inputType === "MULTI_SELECT"
+            ) {
+              obj.value = el.selectedItem
+                ? JSON.stringify(el.selectedItem)
+                : "";
+            } else {
+              obj.value = el.selectedItem ? el.selectedItem : "";
+            }
             obj["fieldId"] = foundId
               ? foundId.field.id
               : foundId2
