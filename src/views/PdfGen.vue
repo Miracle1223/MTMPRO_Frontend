@@ -168,7 +168,10 @@
                     <div>
                       {{ item.value.value }}
                     </div>
-                    <div v-if="item.value && item.value.mfCode">
+                    <div
+                      v-if="item.value && item.value.mfCode"
+                      class="text-caption grey--text"
+                    >
                       ({{ item.value.mfCode }})
                     </div>
                   </v-list-item-content>
@@ -178,12 +181,14 @@
                     v-html="item.value"
                   >
                   </v-list-item-content>
-
                   <v-list-item-content class="field-value" v-else>
                     <div v-if="garment.garmentStatus === 'locked'">
                       <div v-for="(item, index1) in item.value" :key="index1">
                         <div>{{ item.value }}</div>
-                        <div v-if="item && item.mfCode">
+                        <div
+                          v-if="item && item.mfCode"
+                          class="text-caption grey--text"
+                        >
                           ({{ item.mfCode }})
                         </div>
                       </div>
@@ -194,7 +199,10 @@
                         :key="index1"
                       >
                         <div>{{ item.value }}</div>
-                        <div v-if="item && item.mfCode">
+                        <div
+                          v-if="item && item.mfCode"
+                          class="text-caption grey--text"
+                        >
                           ({{ item.mfCode }})
                         </div>
                       </div>
@@ -244,7 +252,10 @@
                       <div>
                         {{ item.value.value }}
                       </div>
-                      <div v-if="item.value && item.value.mfCode">
+                      <div
+                        v-if="item.value && item.value.mfCode"
+                        class="text-caption grey--text"
+                      >
                         ({{ item.value.mfCode }})
                       </div>
                     </v-list-item-content>
@@ -258,7 +269,10 @@
                       <div v-if="garment.garmentStatus === 'locked'">
                         <div v-for="(item, index1) in item.value" :key="index1">
                           <div>{{ item.value }}</div>
-                          <div v-if="item && item.mfCode">
+                          <div
+                            v-if="item && item.mfCode"
+                            class="text-caption grey--text"
+                          >
                             ({{ item.mfCode }})
                           </div>
                         </div>
@@ -269,7 +283,10 @@
                           :key="index1"
                         >
                           <div>{{ item.value }}</div>
-                          <div v-if="item && item.mfCode">
+                          <div
+                            v-if="item && item.mfCode"
+                            class="text-caption grey--text"
+                          >
                             ({{ item.mfCode }})
                           </div>
                         </div>
@@ -382,7 +399,10 @@
                     v-if="item.inputType == 'SINGLE_SELECT'"
                   >
                     <div>{{ item.value.value }}</div>
-                    <div v-if="item.value && item.value.mfCode">
+                    <div
+                      v-if="item.value && item.value.mfCode"
+                      class="text-caption grey--text"
+                    >
                       ({{ item.value.mfCode }})
                     </div>
                   </v-list-item-content>
@@ -396,7 +416,10 @@
                     <div v-if="garment.garmentStatus === 'locked'">
                       <div v-for="(item, index1) in item.value" :key="index1">
                         <div>{{ item.value }}</div>
-                        <div v-if="item && item.mfCode">
+                        <div
+                          v-if="item && item.mfCode"
+                          class="text-caption grey--text"
+                        >
                           ({{ item.mfCode }})
                         </div>
                       </div>
@@ -407,7 +430,10 @@
                         :key="index1"
                       >
                         <div>{{ item.value }}</div>
-                        <div v-if="item && item.mfCode">
+                        <div
+                          v-if="item && item.mfCode"
+                          class="text-caption grey--text"
+                        >
                           ({{ item.mfCode }})
                         </div>
                       </div>
@@ -455,7 +481,10 @@
                       v-if="item.inputType == 'SINGLE_SELECT'"
                     >
                       <div>{{ item.value.value }}</div>
-                      <div v-if="item.value && item.value.mfCode">
+                      <div
+                        v-if="item.value && item.value.mfCode"
+                        class="text-caption grey--text"
+                      >
                         ({{ item.value.mfCode }})
                       </div>
                     </v-list-item-content>
@@ -469,7 +498,10 @@
                       <div v-if="garment.garmentStatus === 'locked'">
                         <div v-for="(item, index1) in item.value" :key="index1">
                           <div>{{ item.value }}</div>
-                          <div v-if="item && item.mfCode">
+                          <div
+                            v-if="item && item.mfCode"
+                            class="text-caption grey--text"
+                          >
                             ({{ item.mfCode }})
                           </div>
                         </div>
@@ -480,7 +512,10 @@
                           :key="index1"
                         >
                           <div>{{ item.value }}</div>
-                          <div v-if="item && item.mfCode">
+                          <div
+                            v-if="item && item.mfCode"
+                            class="text-caption grey--text"
+                          >
                             ({{ item.mfCode }})
                           </div>
                         </div>
