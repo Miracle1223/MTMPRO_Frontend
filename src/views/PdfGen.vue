@@ -229,7 +229,12 @@
                   <v-list-item v-for="(item, index) in cf" :key="index">
                     <!--Field Name-->
                     <v-list-item-content class="field-name align-self-start">
-                      {{ item.name }}
+                      <div>{{ item.name }}</div>
+                      <div>
+                        <span class="text-caption grey--text">
+                          {{ item.mfCode }}
+                        </span>
+                      </div>
                     </v-list-item-content>
                     <!--Field Value-->
                     <v-list-item-content
@@ -365,7 +370,11 @@
                   <!--Field Name-->
                   <v-list-item-content class="field-name align-self-start">
                     <div>{{ item.name }}</div>
-                    <div>{{ item.mfCode }}</div>
+                    <div>
+                      <span class="text-caption grey--text">
+                        {{ item.mfCode }}
+                      </span>
+                    </div>
                   </v-list-item-content>
                   <!--Field Value-->
                   <v-list-item-content
@@ -373,7 +382,9 @@
                     v-if="item.inputType == 'SINGLE_SELECT'"
                   >
                     <div>{{ item.value.value }}</div>
-                    <div>({{ item.value.mfCode }})</div>
+                    <div v-if="item.value && item.value.mfCode">
+                      ({{ item.value.mfCode }})
+                    </div>
                   </v-list-item-content>
                   <v-list-item-content
                     class="field-value"
@@ -431,7 +442,12 @@
                   <v-list-item v-for="(item, index) in cf" :key="index">
                     <!--Field Name-->
                     <v-list-item-content class="field-name align-self-start">
-                      {{ item.name }}
+                      <div>{{ item.name }}</div>
+                      <div>
+                        <span class="text-caption grey--text">
+                          {{ item.mfCode }}
+                        </span>
+                      </div>
                     </v-list-item-content>
                     <!--Field Value-->
                     <v-list-item-content
@@ -439,7 +455,9 @@
                       v-if="item.inputType == 'SINGLE_SELECT'"
                     >
                       <div>{{ item.value.value }}</div>
-                      <div>({{ item.value.mfCode }})</div>
+                      <div v-if="item.value && item.value.mfCode">
+                        ({{ item.value.mfCode }})
+                      </div>
                     </v-list-item-content>
                     <v-list-item-content
                       class="field-value"
@@ -659,6 +677,15 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedArray = [];
+            el.value.forEach(element => {
+              const selectedVal = element.split("->");
+              selectedArray.push({
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              });
+            });
+            el.value = selectedArray;
           }
           if (
             el.inputType === "SINGLE_SELECT" &&
@@ -675,6 +702,12 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedVal = el.value.split("->");
+            let obj = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+            el.value = obj;
           }
         });
         let columns = [];
@@ -721,6 +754,15 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedArray = [];
+            el.value.forEach(element => {
+              const selectedVal = element.split("->");
+              selectedArray.push({
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              });
+            });
+            el.value = selectedArray;
           }
           if (
             el.inputType === "SINGLE_SELECT" &&
@@ -737,6 +779,12 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedVal = el.value.split("->");
+            let obj = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+            el.value = obj;
           }
         });
         let garmentType = [];
@@ -828,6 +876,15 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedArray = [];
+            el.value.forEach(element => {
+              const selectedVal = element.split("->");
+              selectedArray.push({
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              });
+            });
+            el.value = selectedArray;
           }
           if (
             el.inputType === "SINGLE_SELECT" &&
@@ -835,7 +892,10 @@ export default {
           ) {
             const selectedVal = el.value.split("->");
             el.value = {
-              value: el.options[selectedVal[0]].value,
+              value:
+                selectedVal[0] || selectedVal[0] === 0
+                  ? el.options[selectedVal[0]].value
+                  : "",
               mfCode: selectedVal[1] ? selectedVal[1] : ""
             };
           } else if (
@@ -844,6 +904,12 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedVal = el.value.split("->");
+            let obj = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+            el.value = obj;
           }
         });
         let columns = [];
@@ -895,6 +961,15 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedArray = [];
+            el.value.forEach(element => {
+              const selectedVal = element.split("->");
+              selectedArray.push({
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              });
+            });
+            el.value = selectedArray;
           }
           if (
             el.inputType === "SINGLE_SELECT" &&
@@ -902,7 +977,10 @@ export default {
           ) {
             const selectedVal = el.value.split("->");
             el.value = {
-              value: selectedVal[0],
+              value:
+                selectedVal[0] || selectedVal[0] === 0
+                  ? el.options[selectedVal[0]].value
+                  : "",
               mfCode: selectedVal[1] ? selectedVal[1] : ""
             };
           } else if (
@@ -911,6 +989,12 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
+            const selectedVal = el.value.split("->");
+            let obj = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+            el.value = obj;
           }
         });
         let garmentType = [];

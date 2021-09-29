@@ -49,7 +49,9 @@
             <v-list-item-content
               class="field-value"
               v-if="
-                item.inputType === 'ALPHA_NUM' || item.inputType === 'NUMERIC'
+                item.inputType === 'ALPHA_NUM' ||
+                  item.inputType === 'NUMERIC' ||
+                  item.inputType === 'BOOLEAN'
               "
               v-html="item.selectedItem"
             >
@@ -140,13 +142,13 @@ export default {
       let columns = [];
       let mid = Math.ceil(this.childField.length / this.cols);
       this.childField.forEach(field => {
-        const selectedArray = [];
+        let selectedArray = [];
         if (
           field.selectedItem &&
           Array.isArray(field.selectedItem) &&
-          field.selectedItem.length &&
-          this.status !== "locked"
+          field.selectedItem.length
         ) {
+          selectedArray = [];
           field.selectedItem.forEach(element => {
             const selectedVal = element.split("->");
             selectedArray.push({
@@ -174,6 +176,17 @@ export default {
               mfCode: selectedVal[1] ? selectedVal[1] : ""
             };
           }
+        } else if (
+          field.inputType === "SINGLE_SELECT" &&
+          field.selectedItem &&
+          this.status === "locked"
+        ) {
+          const selectedVal = field.selectedItem.split("->");
+          let obj = {
+            value: selectedVal[0],
+            mfCode: selectedVal[1] ? selectedVal[1] : ""
+          };
+          field.selectedItem = obj;
         }
       });
       for (let col = 0; col < this.cols; col++) {

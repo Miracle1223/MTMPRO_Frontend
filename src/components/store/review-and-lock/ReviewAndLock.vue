@@ -736,10 +736,14 @@ export default {
             el["form"] = [el];
           }
           if (el.inputType === "MULTI_SELECT" && el.value) {
-            el.selectedItem = JSON.parse(el.value);
+            if (el.value) {
+              el.selectedItem = JSON.parse(el.value);
+            }
           }
           if (el.inputType === "SINGLE_SELECT") {
-            el.selectedItem = JSON.parse(el.selectedItem);
+            if (el.selectedItem) {
+              el.selectedItem = JSON.parse(el.selectedItem);
+            }
           }
           this.userGeneratedFormFieldsDesign.push(el);
         }
@@ -1498,30 +1502,30 @@ export default {
       const storeId = this.storeId;
       const location = window.location.origin;
       // new method
-      const payload = {
-        location: location,
-        garmentId: garmentId,
-        storeId: storeId
-      };
-      const resp = await this.$http.post(
-        `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
-        payload,
-        { responseType: "blob" }
-      );
-      const a = document.createElement("a");
-      a.style.display = "none";
-      const url = window.URL.createObjectURL(resp.data);
-
-      // old method
+      // const payload = {
+      //   location: location,
+      //   garmentId: garmentId,
+      //   storeId: storeId
+      // };
       // const resp = await this.$http.post(
-      //   `/garment/download-garment-pdf/${garmentId}/${storeId}`,
-      //   { location: location }
+      //   `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
+      //   payload,
+      //   { responseType: "blob" }
       // );
-      // const arr = new Uint8Array(resp.data.data);
-      // const blob = new Blob([arr], { type: "application/pdf" });
       // const a = document.createElement("a");
       // a.style.display = "none";
-      // const url = window.URL.createObjectURL(blob);
+      // const url = window.URL.createObjectURL(resp.data);
+
+      // old method
+      const resp = await this.$http.post(
+        `/garment/download-garment-pdf/${garmentId}/${storeId}`,
+        { location: location }
+      );
+      const arr = new Uint8Array(resp.data.data);
+      const blob = new Blob([arr], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.style.display = "none";
+      const url = window.URL.createObjectURL(blob);
 
       a.href = url;
       const lastname = this.ongoingCustomer.lastName;

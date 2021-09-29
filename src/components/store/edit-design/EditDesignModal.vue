@@ -1078,7 +1078,7 @@ export default {
             element.form.some(
               el =>
                 el.required &&
-                (!el.selected || (el.selected && !el.selected.length)) &&
+                (!el.selected || (!el.selected && !el.selected.length)) &&
                 el.selected !== 0
             )
           ) {
