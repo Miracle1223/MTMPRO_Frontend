@@ -231,14 +231,21 @@ export default {
         obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
         obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
         obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
+        obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
         garments.push(obj);
         const getEmail = this.manufMails.filter(
           ele => ele.manu.id === el.manufacturer.id
         );
         if (getEmail && getEmail.length) {
           getEmail.forEach(mail => {
-            if (!toEmails.includes(mail.email)) {
-              toEmails.push(mail.email);
+            if (
+              !toEmails.find(
+                element =>
+                  element.manufId === mail.manu.id &&
+                  element.email === mail.email
+              )
+            ) {
+              toEmails.push({ email: mail.email, manufId: mail.manu.id });
             }
           });
         }
@@ -246,32 +253,40 @@ export default {
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
-      const payload = {
-        location: window.location.origin,
-        to: toEmails,
-        adminEmail: this.companyMails ? this.companyMails.email : "--",
-        storeId: this.storeId,
-        storeName: this.storeName,
-        customerName: customerName,
-        date: filters.filteredDate(currentDate),
-        garments: garments
-      };
-      const headers = {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + this.$auth.accessToken
-      };
-      try {
-        this.$http.post(
-          `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-          payload,
-          { headers: headers }
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
+      for (const data of toEmails) {
+        let filteredGarments = [];
+        garments.forEach(garment => {
+          if (garment.manufacturerID === data.manufId) {
+            filteredGarments.push(garment);
+          }
+        });
+        const payload = {
+          location: window.location.origin,
+          to: [`${data.email}`],
+          adminEmail: this.companyMails ? this.companyMails.email : "--",
+          storeId: this.storeId,
+          storeName: this.storeName,
+          customerName: customerName,
+          date: filters.filteredDate(currentDate),
+          garments: filteredGarments
         };
-        this.$root.openSnackbar(obj);
+        const headers = {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + this.$auth.accessToken
+        };
+        try {
+          this.$http.post(
+            `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+            payload,
+            { headers: headers }
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        }
       }
       this.updateGarmentStatus(garments);
       this.cancel();

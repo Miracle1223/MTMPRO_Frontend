@@ -142,11 +142,41 @@ $search-offset: 22px; //45
 		//notes and list value overflow
 		.form-value {
 			max-width: 360px;
-			text-overflow: ellipsis;
-			overflow: hidden !important;
+			// text-overflow: ellipsis;
+			// overflow: hidden !important;
 		}
 	}
 }
+//Shake animation
+.required-shake {
+	animation: shake 0.8s cubic-bezier(.36,.07,.19,.97) both;
+	transform: translate3d(0, 0, 0);
+	backface-visibility: hidden;
+	perspective: 1000px;
+  }
+  
+  @keyframes shake {
+	 0% {
+	  transform: translate3d(-1px, 0, 0);
+	}
+	
+	40% {
+	  transform: translate3d(2px, 0, 0);
+	}
+  
+	10%, 30% {
+	  transform: translate3d(-3px, 0, 0);
+	}
+  
+	20% {
+	  transform: translate3d(3px, 0, 0);
+	}
+  }
+
+
+
+
+
 // CONTAINER RIGHT
 .container-right {
 	height: calc(90vh - 70px);

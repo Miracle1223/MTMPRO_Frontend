@@ -318,12 +318,16 @@
                   <v-list-item-content class="align-self-start">
                     <div class="text-capitalize label">
                       {{ cfsubitem.name }}
-                      <span v-if="cfsubitem.required">
+                      <span
+                        v-if="cfsubitem.required"
+                        class="grey--text"
+                        style="margin-left:-1px;"
+                      >
                         *
                       </span>
                     </div>
                   </v-list-item-content>
-                  <v-list-item-content>
+                  <v-list-item-content class="align-self-start">
                     <span
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
@@ -333,20 +337,24 @@
                         >mdi-checkbox-marked-outline</v-icon
                       ></span
                     >
+                    <span class="form-value" v-else>{{
+                      cfsubitem | isSelected
+                    }}</span>
+                    <!-- <v-scale-transition origin="center center"> -->
                     <span
-                      v-else-if="
+                      v-if="
                         !cfsubitem.selected &&
                           cfsubitem.required &&
                           cfsubitem.selected !== 0
                       "
+                      :class="{ 'required-shake': requiredShake }"
+                      style="position:absolute; top: 15px;"
                     >
-                      <v-icon size="20" color="error"
+                      <v-icon size="18" color="error"
                         >mdi-alert-circle</v-icon
                       ></span
                     >
-                    <span class="form-value" v-else>{{
-                      cfsubitem | isSelected
-                    }}</span>
+                    <!-- </v-scale-transition> -->
                   </v-list-item-content>
                 </div>
               </v-list-item>
@@ -489,6 +497,7 @@ export default {
   },
   data() {
     return {
+      requiredShake: false,
       isOpen: false,
       item: 0,
       selectedChildElement: null,
@@ -842,6 +851,13 @@ export default {
   },
 
   methods: {
+    requiredShakeIcon(item) {
+      //cfsubitem
+      item.requiredShake = true;
+      setTimeout(() => {
+        item.requiredShake = false;
+      }, 1000);
+    },
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
@@ -987,18 +1003,30 @@ export default {
       if (!vm.previewMode && !vm.templateMode) {
         vm.linearLoading++;
         let obj = {};
+        let value;
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
           if (val.selected >= 0) {
-            obj["value"] = val.options[val.selected]
-              ? val.options[val.selected].value.toString()
-              : "";
+            obj["value"] =
+              val.options[val.selected].value &&
+              val.options[val.selected].mfCode
+                ? `${val.options[val.selected].value}->${
+                    val.options[val.selected].mfCode
+                  }`
+                : val.options[val.selected].value
+                ? `${val.options[val.selected].value}`
+                : "";
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
           if (val.selected) {
             for (let i of val.selected) {
-              selectedItem.push(val.options[i].value);
+              if (val.options[i].mfCode) {
+                value = `${val.options[i].value}->${val.options[i].mfCode}`;
+              } else {
+                value = val.options[i].value;
+              }
+              selectedItem.push(value);
             }
             obj["value"] = selectedItem.toString();
           }
@@ -1048,7 +1076,10 @@ export default {
         if (element.header !== "fabric" && element.header !== "design photos") {
           if (
             element.form.some(
-              el => el.required && !el.selected && el.selected !== 0
+              el =>
+                el.required &&
+                (!el.selected || (!el.selected && !el.selected.length)) &&
+                el.selected !== 0
             )
           ) {
             return true;
@@ -1068,6 +1099,7 @@ export default {
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
         for (const element of vm.fields.garmentType.childFields) {
           const typeOF = typeof element.selected;
+          let value;
           if (
             typeOF !== "number" &&
             // element.selected &&
@@ -1095,7 +1127,12 @@ export default {
               let selectedItem = [];
               if (element.selected) {
                 for (let i of element.selected) {
-                  selectedItem.push(element.options[i].value);
+                  if (element.options[i].mfCode) {
+                    value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                  } else {
+                    value = element.options[i].value;
+                  }
+                  selectedItem.push(value);
                 }
                 obj["value"] = selectedItem.toString();
               } else {
@@ -1103,9 +1140,15 @@ export default {
               }
             } else if (element.inputType === "SINGLE_SELECT") {
               if (element.selected >= 0) {
-                obj["value"] = element.options[element.selected]
-                  ? element.options[element.selected].value.toString()
-                  : "";
+                obj["value"] =
+                  element.options[element.selected].value &&
+                  element.options[element.selected].mfCode
+                    ? `${element.options[element.selected].value}->${
+                        element.options[element.selected].mfCode
+                      }`
+                    : element.options[element.selected].value
+                    ? `${element.options[element.selected].value}`
+                    : "";
               } else {
                 obj["value"] = "";
               }
@@ -1143,7 +1186,12 @@ export default {
               let selectedItem = [];
               if (element.selected >= 0) {
                 for (let i of element.selected) {
-                  selectedItem.push(element.options[i].value);
+                  if (element.options[i].mfCode) {
+                    value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                  } else {
+                    value = element.options[i].value;
+                  }
+                  selectedItem.push(value);
                 }
                 obj["value"] = selectedItem.toString();
               } else {
@@ -1151,9 +1199,15 @@ export default {
               }
             } else if (element.inputType === "SINGLE_SELECT") {
               if (element.selected >= 0) {
-                obj["value"] = element.options[element.selected]
-                  ? element.options[element.selected].value.toString()
-                  : "";
+                obj["value"] =
+                  element.options[element.selected].value &&
+                  element.options[element.selected].mfCode
+                    ? `${element.options[element.selected].value}->${
+                        element.options[element.selected].mfCode
+                      }`
+                    : element.options[element.selected].value
+                    ? `${element.options[element.selected].value}`
+                    : "";
               } else {
                 obj["value"] = "";
               }
@@ -1172,6 +1226,7 @@ export default {
               element.type === "BOOKEND_DESIGN_BOTTOM")
           ) {
             let obj = {};
+            let value;
             obj["fieldId"] = element.id;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
@@ -1190,7 +1245,12 @@ export default {
               let selectedItem = [];
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
-                  selectedItem.push(element.options[i].value);
+                  if (element.options[i].mfCode) {
+                    value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                  } else {
+                    value = element.options[i].value;
+                  }
+                  selectedItem.push(value);
                 }
                 obj["value"] = selectedItem.toString();
               } else {
@@ -1231,6 +1291,7 @@ export default {
                 element.type === "BOOKEND_DESIGN_BOTTOM")
             ) {
               let obj = {};
+              let value;
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
               obj["garment"] = iterator.name;
@@ -1255,7 +1316,12 @@ export default {
                 let selectedItem = [];
                 if (element.selected) {
                   for (let i of element.selected) {
-                    selectedItem.push(element.options[i].value);
+                    if (element.options[i].mfCode) {
+                      value = `${element.options[i].value}->${element.options[i].mfCode}`;
+                    } else {
+                      value = element.options[i].value;
+                    }
+                    selectedItem.push(value);
                   }
                   obj["value"] = selectedItem.toString();
                 } else {
@@ -1317,9 +1383,15 @@ export default {
                 }
               } else if (element.inputType === "SINGLE_SELECT") {
                 if (element.selected >= 0) {
-                  obj["value"] = element.options[element.selected]
-                    ? element.options[element.selected].value.toString()
-                    : "";
+                  obj["value"] =
+                    element.options[element.selected].value &&
+                    element.options[element.selected].mfCode
+                      ? `${element.options[element.selected].value}->${
+                          element.options[element.selected].mfCode
+                        }`
+                      : element.options[element.selected].value
+                      ? `${element.options[element.selected].value}`
+                      : "";
                 } else {
                   obj["value"] = "";
                 }

@@ -795,10 +795,16 @@ export default {
             gtfs.forEach(gtfsel => {
               if (gtfsel.fieldId === mapel.id) {
                 if (mapel.inputType === "MULTI_SELECT") {
+                  const filteredArr = [];
                   const gtfselArray = gtfsel.value.split(",");
+
+                  gtfselArray.forEach(element => {
+                    const getVal = element.split("->");
+                    filteredArr.push(getVal[0]);
+                  });
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
-                    const valFound = gtfselArray.find(
+                    const valFound = filteredArr.find(
                       str => str === optionsel.value
                     );
                     if (valFound) {
@@ -814,7 +820,7 @@ export default {
                   }
                   mapel["selected"] = selectedArray;
                 } else if (mapel.inputType === "SINGLE_SELECT") {
-                  const gtfselArray = gtfsel.value.split();
+                  const gtfselArray = gtfsel.value.split("->");
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = gtfselArray.find(
@@ -851,10 +857,15 @@ export default {
               gtfs.forEach(gtfsel => {
                 if (gtfsel.fieldId === mapel.id) {
                   if (mapel.inputType === "MULTI_SELECT") {
+                    const filteredArr = [];
                     const gtfselArray = gtfsel.value.split(",");
+                    gtfselArray.forEach(element => {
+                      const getVal = element.split("->");
+                      filteredArr.push(getVal[0]);
+                    });
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
-                      const valFound = gtfselArray.find(
+                      const valFound = filteredArr.find(
                         str => str === optionsel.value
                       );
                       if (valFound) {
@@ -870,7 +881,7 @@ export default {
                     }
                     mapel["selected"] = selectedArray;
                   } else if (mapel.inputType === "SINGLE_SELECT") {
-                    const gtfselArray = gtfsel.value.split();
+                    const gtfselArray = gtfsel.value.split("->");
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = gtfselArray.find(
@@ -1078,6 +1089,31 @@ export default {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
       }
+      if (
+        formEl.inputType === "SINGLE_SELECT" &&
+        (formEl.selected || formEl.selected === 0)
+      ) {
+        obj["value"] = formEl.options[formEl.selected].mfCode
+          ? `${formEl.selected}->${formEl.options[formEl.selected].mfCode}`
+          : formEl.selected.toString();
+      } else if (
+        formEl.inputType === "MULTI_SELECT" &&
+        formEl.selected &&
+        formEl.selected.length
+      ) {
+        let value;
+        let selectedItem = [];
+        for (let i of formEl.selected) {
+          if (formEl.options[i].mfCode) {
+            value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+          } else {
+            value = formEl.options[i].value;
+          }
+          selectedItem.push(value);
+        }
+        obj["value"] = selectedItem.toString();
+      }
+
       if (Object.keys(obj).length) {
         const pair = {
           customerId: customerId,
@@ -1230,6 +1266,30 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
+          if (
+            formEl.inputType === "SINGLE_SELECT" &&
+            (formEl.selected || formEl.selected === 0)
+          ) {
+            obj["value"] = formEl.options[formEl.selected].mfCode
+              ? `${formEl.selected}->${formEl.options[formEl.selected].mfCode}`
+              : formEl.selected.toString();
+          } else if (
+            formEl.inputType === "MULTI_SELECT" &&
+            formEl.selected &&
+            formEl.selected.length
+          ) {
+            let value;
+            let selectedItem = [];
+            for (let i of formEl.selected) {
+              if (formEl.options[i] && formEl.options[i].mfCode) {
+                value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+              } else {
+                value = formEl.options[i].value;
+              }
+              selectedItem.push(value);
+            }
+            obj["value"] = selectedItem.toString();
+          }
           if (Object.keys(obj).length) {
             const pair = {
               customerId: customerId,
@@ -1357,7 +1417,7 @@ export default {
                 if (inputType === "MULTI_SELECT") {
                   ele.selected = vm.setValueMultiselect(item);
                   const checkSelectedExist = isNaN(ele.selected[0]);
-                  if (checkSelectedExist) {
+                  if (checkSelectedExist && !ele.selected[0]) {
                     ele.selected = [];
                     item.field.options.forEach(el => {
                       if (el.defaultStatus) {
@@ -1492,7 +1552,7 @@ export default {
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
                     const checkSelectedExist = isNaN(ele.selected[0]);
-                    if (checkSelectedExist) {
+                    if (checkSelectedExist && !ele.selected[0]) {
                       ele.selected = [];
                       item.field.options.forEach(el => {
                         if (el.defaultStatus) {

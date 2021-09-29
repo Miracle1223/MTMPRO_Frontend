@@ -9,17 +9,51 @@
     app
   >
     <v-card flat height="100%" v-if="field" class="pa-0">
-      <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 76px )">
-        <v-card-title class="title pb-6">{{
+      <v-card flat class="pa-3 scrollable" style="height: calc(100vh - 76px)">
+        <v-card-title class="headline pb-6">{{
           editing ? "Edit Field" : "Add New Field"
         }}</v-card-title>
         <v-card-text>
-          <v-text-field
-            autofocus
-            v-model="field.name"
-            label="Field Name"
-            color="primary"
-          ></v-text-field>
+          <v-row>
+            <v-col class="col-12 col-md-7"
+              ><form autocomplete="off">
+                <v-text-field
+                  @keydown.enter.prevent
+                  :autofocus="!field.name"
+                  v-model="field.name"
+                  label="Field Name"
+                  color="primary"
+                  hide-details
+                  class="mb-7"
+                ></v-text-field></form
+            ></v-col>
+            <!-- manufacturer code for field -->
+            <v-col class="cols-12 cols-md-5"
+              ><form autocomplete="off">
+                <v-tooltip slot="append" bottom max-width="250" nudge-left="26">
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      @keydown.enter.prevent
+                      label="Manufacturer Code"
+                      v-model="field.mfCode"
+                      color="primary"
+                      hide-details
+                      class="mb-7"
+                    >
+                      <v-icon v-on="on" slot="append" color="grey"
+                        >mdi-information-outline</v-icon
+                      >
+                    </v-text-field>
+                  </template>
+                  <span
+                    >This is optional information that will be displayed under
+                    the Field Name when reviewing, printing, or sending
+                    orders.</span
+                  >
+                </v-tooltip>
+              </form></v-col
+            >
+          </v-row>
           <v-select
             @change="resetDefaultOption(field.inputType)"
             v-model="field.inputType"
@@ -27,42 +61,87 @@
             item-text="name"
             item-value="type"
             label="Field Type"
+            hide-details
           ></v-select>
-          <div class="d-flex">
+
+          <div class="d-flex mt-7" style="max-width: min-content">
             <v-switch
+              v-if="isMeasurement !== 'inMeasurement'"
               class="ma-0"
               color="primary"
+              :disabled="isMeasurement == 'inMeasurement'"
               v-model="field.required"
               label="Required"
             ></v-switch>
           </div>
 
-          <div style="position:relative; height:146px;">
+          <!-- <v-divider class="ml-n9 w-100"></v-divider> -->
+
+          <div class="mt-5" style="position: relative; height: 210px">
             <transition name="fade-up1" mode="in-out">
               <div
                 v-if="
                   field.inputType === 'SINGLE_SELECT' ||
                     field.inputType === 'MULTI_SELECT'
                 "
-                style="position: absolute; width:100%;"
+                style="position: absolute; width: 100%"
               >
+                <v-card-title class="pl-0 pr-0 pt-0 pb-6"
+                  >Manage Options</v-card-title
+                >
                 <div @keydown.enter="addOption">
-                  <v-text-field
-                    label="Add Option"
-                    v-model="option"
-                  ></v-text-field>
+                  <v-row>
+                    <v-col class="col-12 col-md-7">
+                      <form autocomplete="off">
+                        <v-text-field
+                          @keydown.enter.prevent
+                          label="Add Option"
+                          v-model="option.name"
+                        ></v-text-field>
+                      </form>
+                    </v-col>
+                    <!-- manufacturer code for option -->
+                    <v-col class="col-12 col-md-5"
+                      ><form autocomplete="off">
+                        <v-tooltip
+                          slot="append"
+                          bottom
+                          max-width="250"
+                          nudge-left="26"
+                        >
+                          <template v-slot:activator="{ on }">
+                            <v-text-field
+                              @keydown.enter.prevent
+                              label="Manufacturer Code"
+                              v-model="option.mfCode"
+                              hide-details
+                            >
+                              <v-icon v-on="on" slot="append" color="grey"
+                                >mdi-information-outline</v-icon
+                              >
+                            </v-text-field>
+                          </template>
+                          <span
+                            >This is optional information that will be displayed
+                            under the selected option(s) when reviewing,
+                            printing, or sending orders.</span
+                          >
+                        </v-tooltip>
+                      </form></v-col
+                    >
+                  </v-row>
                   <v-btn
                     primary
                     color="primary"
                     class="py-5"
-                    :disabled="option.length === 0"
+                    :disabled="!option.name"
                     @click="addOption"
                     >Add Option
                     <v-chip
                       v-if="$vuetify.breakpoint.mdAndUp"
                       class="keyboard-hint ml-3 white text"
                       :class="
-                        option.length === 0
+                        !option.name
                           ? 'grey--text text--lighten-1'
                           : 'white--text'
                       "
@@ -86,13 +165,13 @@
               <v-card outlined flat>
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
-                  style="overflow:visible"
+                  style="overflow: visible"
                 >
                   <v-list-item
                     v-if="field.options.length === 0"
                     disabled
                     class="option"
-                    style="border-bottom: none;"
+                    style="border-bottom: none"
                   >
                     <v-list-item-content>
                       <v-list-item-title
@@ -119,32 +198,52 @@
                             >
                           </v-list-item-icon>
                           <v-list-item-content>
-                            <v-list-item-title
-                              v-text="opt.value"
-                            ></v-list-item-title>
+                            <v-list-item-title style="margin-top: 1px">
+                              <div>{{ opt.value }}</div>
+                              <div
+                                class="text-caption grey--text"
+                                style="margin-top: 2px"
+                              >
+                                {{ opt.mfCode }}
+                              </div>
+                            </v-list-item-title>
                           </v-list-item-content>
                           <v-list-item-action class="mr-4">
-                            <v-chip
+                            <!-- <v-chip
                               @click="setDefaultOption(opt, field.inputType)"
                               label
                               outlined
                               :color="opt.defaultStatus ? 'success' : null"
                               >default
-                            </v-chip>
+                            </v-chip> -->
                           </v-list-item-action>
-                          <v-list-item-icon>
-                            <v-btn
-                              icon
-                              id="edit-option-button"
-                              class="mr-2"
-                              @click="editOption(opt)"
-                              ><v-icon size="22">mdi-pencil</v-icon>
-                            </v-btn>
-                            <v-btn icon @click="removeOption(i)">
-                              <v-icon size="22">
-                                mdi-delete
-                              </v-icon></v-btn
-                            >
+                          <v-list-item-icon
+                            class="field-buttons"
+                            v-if="$vuetify.breakpoint.smAndUp"
+                            style="min-width:114px;"
+                            ><div v-if="!drag">
+                              <v-btn
+                                class="mr-2"
+                                @click="editOption(opt)"
+                                small
+                                depressed
+                                dark
+                                color="primary"
+                              >
+                                <v-icon left size="16">mdi-pencil</v-icon>
+                                Edit
+                              </v-btn>
+                              <v-btn
+                                small
+                                icon
+                                @click="removeOption(i)"
+                                class="ml-2"
+                              >
+                                <v-icon size="19" color="error">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                              </v-btn>
+                            </div>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
@@ -157,19 +256,17 @@
           </transition>
         </v-card-text>
       </v-card>
-      <v-sheet style="position:fixed; bottom:0;" class="w-100 py-2 px-7">
+      <v-sheet style="position: fixed; bottom: 0" class="w-100 py-2 px-7">
         <v-card-actions>
           <v-btn
-            class="px-12"
             color="primary"
             large
-            depressed
             @click="save"
             :loading="loading"
             :disabled="!isValid || loading"
             >Save</v-btn
           >
-          <v-btn class="px-12" text large @click="cancel">Cancel</v-btn>
+          <v-btn text large @click="cancel" class="ml-3">Cancel</v-btn>
         </v-card-actions>
       </v-sheet>
     </v-card>
@@ -185,16 +282,19 @@
 import EditOptionModal from "@/components/manage-fields/EditOptionModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
+import { log } from "logrocket";
 export default {
   components: {
     draggable,
     EditOptionModal
   },
   props: {
-    editField: Object
+    editField: Object,
+    isMeasurement: String
   },
   data() {
     return {
+      drag: false,
       isOpen: false,
       field: null,
       inputTypes: [
@@ -223,10 +323,12 @@ export default {
           type: "TEXT"
         }
       ],
-      option: "",
+      option: {
+        name: "",
+        mfCode: ""
+      },
 
       editing: false,
-
       loading: false
     };
   },
@@ -244,14 +346,18 @@ export default {
       this.isOpen = true;
     },
     addOption() {
-      if (this.option === "") {
+      if (this.option.name === "") {
         return;
       }
       this.field.options.push({
-        value: this.option,
-        defaultStatus: false
+        value: this.option.name,
+        defaultStatus: false,
+        mfCode: this.option.mfCode
       });
-      this.option = "";
+      this.option = {
+        name: "",
+        mfCode: ""
+      };
     },
     editOption(param) {
       this.$refs.optionModal.open(param);
@@ -351,9 +457,8 @@ export default {
       this.field = null;
     },
     resetModal() {
-      this.option = "";
+      this.option = {};
       this.isOpen = false;
-
       this.editing = false;
     },
     setDefaultOption(val, fieldtype) {
