@@ -66,6 +66,7 @@
 
           <div class="d-flex mt-7" style="max-width: min-content">
             <v-switch
+              v-if="isMeasurement !== 'inMeasurement'"
               class="ma-0"
               color="primary"
               :disabled="isMeasurement == 'inMeasurement'"
