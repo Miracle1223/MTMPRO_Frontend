@@ -343,7 +343,9 @@
                     <!-- <v-scale-transition origin="center center"> -->
                     <span
                       v-if="
-                        !cfsubitem.selected &&
+                        (!cfsubitem.selected ||
+                          (Array.isArray(cfsubitem.selected) &&
+                            !cfsubitem.selected.length)) &&
                           cfsubitem.required &&
                           cfsubitem.selected !== 0
                       "
@@ -1006,7 +1008,7 @@ export default {
         let value;
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
-          if (val.selected >= 0) {
+          if (val.selected || val.selected === 0) {
             obj["value"] =
               val.options[val.selected].value &&
               val.options[val.selected].mfCode
@@ -1078,7 +1080,8 @@ export default {
             element.form.some(
               el =>
                 el.required &&
-                (!el.selected || (!el.selected && !el.selected.length)) &&
+                (!el.selected ||
+                  (Array.isArray(el.selected) && !el.selected.length)) &&
                 el.selected !== 0
             )
           ) {
