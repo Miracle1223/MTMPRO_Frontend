@@ -683,7 +683,8 @@ export default {
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -705,7 +706,8 @@ export default {
         vm.$refs.removeModal.cancel();
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -758,7 +760,8 @@ export default {
         return resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -774,7 +777,8 @@ export default {
         return resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -1002,7 +1006,8 @@ export default {
         vm.loadingRLModal = false;
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -1146,7 +1151,8 @@ export default {
           const resp = await vm.$http.post("measurement/master/solo", param);
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            // message: `${error.response.statusText}`,
+            message: "Error",
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -1329,7 +1335,8 @@ export default {
           vm.loadingEMModal = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            // message: `${error.response.statusText}`,
+            message: "Error",
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -1354,7 +1361,8 @@ export default {
         return resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         this.$root.openSnackbar(obj);
@@ -1374,7 +1382,8 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -1656,7 +1665,8 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
@@ -1708,7 +1718,8 @@ export default {
           vm.garmentInfoData = resp.data;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            // message: `${error.response.statusText}`,
+            message: "Error",
             color: "error"
           };
           vm.$root.openSnackbar(obj);
@@ -1741,7 +1752,8 @@ export default {
         }
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: "Error",
           color: "error"
         };
         vm.$root.openSnackbar(obj);
