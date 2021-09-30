@@ -683,7 +683,8 @@ export default {
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          // message: `${error.response.statusText}`,
+          message: `Error`,
           color: "error"
         };
         vm.$root.openSnackbar(obj);
