@@ -1,6 +1,22 @@
 <template>
   <v-container>
     <v-row>
+      <v-col cols="12">
+        <!-- Rahul please create table here -->
+        <v-data-table
+          headers="headers"
+          items="items"
+          loading="true"
+          items-per-page="-1"
+        >
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn small depressed class="float-right primary--text">
+              Manage Default Form
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-col>
+
       <template v-if="garmentTypes">
         <v-col
           cols="12"
@@ -82,6 +98,10 @@ export default {
   },
   data() {
     return {
+      headers: [
+        { text: "Garment Type", value: "XXX" },
+        { value: "action", sortable: false }
+      ],
       garmentTypes: null,
       manufacturer: null,
       garmentType: null
