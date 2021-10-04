@@ -120,7 +120,6 @@
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
-                    :pageType="'inDesignDetails'"
                   ></selected-fields-card>
                 </v-row>
               </v-tab-item>
@@ -138,7 +137,6 @@
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     :fields="measurementFields"
-                    :pageType="'inMeasurement'"
                   ></selected-fields-card>
                 </v-row>
               </v-tab-item>
