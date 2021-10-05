@@ -1,89 +1,80 @@
 <template>
   <v-container>
-    <v-row>
-      <v-col cols="12">
-        <!-- Rahul please create table here -->
-        <v-data-table
-          headers="headers"
-          items="items"
-          loading="true"
-          items-per-page="-1"
-        >
-          <template v-slot:[`item.action`]="{ item }">
-            <v-btn small depressed class="float-right primary--text">
-              Manage Default Form
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-col>
-
-      <template v-if="garmentTypes">
-        <v-col
-          cols="12"
-          md="3"
-          v-for="(gt, i) in garmentTypes"
-          :key="gt.id + gt.name"
-        >
-          <v-card>
-            <v-img
-              v-if="gt.imgUrl"
-              contain
-              :src="gt.imgUrl"
-              :height="gt.garmentTypeData ? '200' : '168'"
-            ></v-img>
-            <v-img
-              v-else
-              :height="gt.garmentTypeData ? '200' : '168'"
-              src="@/assets/imgs/dummy.jpg"
-            ></v-img>
-            <v-card-title v-if="gt.garmentTypeData" class="py-0"
-              >Composite garment</v-card-title
-            >
-            <v-card-title>{{ gt.name }}</v-card-title>
-            <v-divider class="mx-4"></v-divider>
-
-            <v-card-text>
-              <v-btn
-                v-if="!gt.garmentTypeData"
-                class="w-100"
-                :id="'manage-def-' + i"
-                @click.stop="manageDefaultTemplate(gt)"
-                >Manage Default Form</v-btn
-              >
-              <div v-else class="d-flex justify-center mt-1">
-                <v-chip
-                  class="mx-1"
-                  v-for="(c, cindex) in gt.garmentTypeData"
-                  :key="cindex"
-                  >{{ c.name }}</v-chip
-                >
-              </div>
-            </v-card-text>
-          </v-card>
+    <v-card>
+      <div class="d-flex">
+        <v-col>
+          <div class="title">
+            Manage Garment Types
+          </div>
         </v-col>
-      </template>
-      <v-col cols="12" md="3">
-        <icon-card
-          id="new-garment-type"
-          class="new-gt-card"
-          icon="mdi-plus-circle"
-          title="New Garment Type"
-        >
-        </icon-card>
-        <create-garment-type-modal
-          activator="#new-garment-type"
-          @gtCreated="addNewGT"
-          :garmentTypes="garmentTypes"
-        ></create-garment-type-modal>
-      </v-col>
-    </v-row>
+        <v-spacer></v-spacer>
+        <v-col class="text-end">
+          <v-btn id="new-garment-type" color="primary">New Garment Type</v-btn>
+        </v-col>
+      </div>
 
+      <v-data-table
+        :headers="headers"
+        :items="garmentTypes ? garmentTypes : []"
+        :items-per-page="6"
+        item-key="name"
+        class="elevation-1"
+        :loading="garmentTypes === null"
+        no-data-text="No Garment Types exist"
+        :search="search"
+      >
+        <template v-slot:top>
+          <v-toolbar flat color="white">
+            <v-col class="pa-0">
+              <v-text-field
+                v-model="search"
+                label="Search"
+                hide-details
+                outlined
+                single-line
+                dense
+              ></v-text-field>
+            </v-col>
+          </v-toolbar>
+        </template>
+        <template v-slot:[`item.name`]="{ item }">
+          <span v-if="!item.garmentTypeData"> {{ item.name }}</span>
+          <span v-else>
+            {{ item.name }}
+            <span
+              >(<span v-for="(gar, index) in item.garmentTypeData" :key="index"
+                >{{ gar.name
+                }}<span v-if="index !== item.garmentTypeData.length - 1"
+                  >,&nbsp;</span
+                > </span
+              >)</span
+            >
+          </span>
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <v-btn
+            v-if="!item.garmentTypeData"
+            icon
+            @click.stop="manageDefaultTemplate(item)"
+          >
+            <v-icon small color="grey">
+              mdi-open-in-new
+            </v-icon>
+          </v-btn>
+        </template>
+      </v-data-table>
+
+      <create-garment-type-modal
+        activator="#new-garment-type"
+        @gtCreated="addNewGT"
+        :garmentTypes="garmentTypes"
+      ></create-garment-type-modal>
+    </v-card>
     <manage-template ref="mt"> </manage-template>
   </v-container>
 </template>
 
 <script>
-import IconCard from "@/components/utility/IconCard.vue";
 import CreateGarmentTypeModal from "@/components/global/garmentTypes/CreateGarmentTypeModal";
 import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
 import { mapActions } from "vuex";
@@ -92,16 +83,17 @@ export default {
     to: String
   },
   components: {
-    IconCard,
     CreateGarmentTypeModal,
     ManageTemplate
   },
   data() {
     return {
       headers: [
-        { text: "Garment Type", value: "XXX" },
-        { value: "action", sortable: false }
+        { text: "S No", value: "sNo" },
+        { text: "Garment Type", value: "name" },
+        { text: "", value: "action" }
       ],
+      search: "",
       garmentTypes: null,
       manufacturer: null,
       garmentType: null
@@ -112,6 +104,9 @@ export default {
     try {
       const resp = await this.$http.get("/garment-types");
       this.garmentTypes = resp.data;
+      this.garmentTypes.forEach((element, index) => {
+        element["sNo"] = ++index;
+      });
       this.setLoading(false);
     } catch (error) {
       const obj = {
