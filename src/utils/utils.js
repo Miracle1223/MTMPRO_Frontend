@@ -18,7 +18,9 @@ const isSelectedMS = function(v) {
 };
 const isSelectedSS = function(v) {
   const { options, selected } = v;
-  return selected || selected === 0 ? options[selected].value : "";
+  if (selected || selected === 0) {
+    return options[selected] ? options[selected].value : "";
+  }
 };
 const isSelectedMSPDF = function(v) {
   const { options, value } = v;
@@ -164,7 +166,6 @@ const filters = {
         case "NUMERIC":
           returnVal = value.selected;
           break;
-
         default:
           returnVal = "";
           break;
