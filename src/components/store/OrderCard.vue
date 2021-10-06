@@ -1185,7 +1185,8 @@ export default {
               obj["gtfsId"] = formEl.gtfsId;
             }
             obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.selected.toString();
+            obj["value"] =
+              formEl.selected[3] != "<" ? formEl.selected.toString() : "";
           } else if (typeOF !== "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
@@ -1318,7 +1319,7 @@ export default {
           break;
         }
       }
-      if (payload && payload.length && !EmptyFlag) {
+      if (payload && payload.length) {
         const param = {
           customerId: payload[0].customerId,
           update: [],
@@ -1330,10 +1331,18 @@ export default {
         param.update = payload.filter(el => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
-          const obj = {
-            message: "Measurements updated",
-            color: "info"
-          };
+          let obj;
+          if (EmptyFlag) {
+            obj = {
+              message: "Form is empty",
+              color: "info"
+            };
+          } else {
+            obj = {
+              message: "Measurements updated",
+              color: "info"
+            };
+          }
           vm.$root.openSnackbar(obj);
           vm.$emit("updateOngoingCustomer");
           vm.$refs.addMeasurementsModal.close();
