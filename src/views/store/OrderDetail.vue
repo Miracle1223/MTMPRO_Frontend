@@ -991,6 +991,13 @@ export default {
             obj["fieldId"] = formEl.id;
           }
           if (
+            formEl.inputType === "SINGLE_SELECT" &&
+            (formEl.selected || formEl.selected === 0)
+          ) {
+            obj.value = formEl.options[formEl.selected].mfCode
+              ? `${formEl.selected}->${formEl.options[formEl.selected].mfCode}`
+              : formEl.selected.toString();
+          } else if (
             formEl.inputType === "MULTI_SELECT" &&
             formEl.selected &&
             formEl.selected.length
