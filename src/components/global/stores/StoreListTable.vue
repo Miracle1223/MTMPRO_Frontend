@@ -1,62 +1,69 @@
 <template>
-  <v-card>
-    <div class="d-flex">
-      <v-col>
-        <div class="title">
+  <v-card outlined>
+    <v-card-title class="headline">
+      <v-row>
+        <v-col>
           Stores
-        </div>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col class="text-end">
-        <v-btn id="create-store-button" color="primary">Create Store</v-btn>
-      </v-col>
-    </div>
+        </v-col>
+        <v-col class="text-end">
+          <v-btn id="create-store-button" color="primary">
+            <v-icon left>mdi-plus</v-icon>New Store</v-btn
+          >
+        </v-col></v-row
+      >
+    </v-card-title>
+    <v-card-text>
+      <v-data-table
+        :headers="headers"
+        :items="stores ? stores : []"
+        :items-per-page="-1"
+        sort-by="id"
+        sort-desc="true"
+        :loading="stores === null"
+        no-data-text="No stores exist"
+        :search="search"
+      >
+        <template v-slot:top>
+          <v-text-field
+            autofocus
+            v-model="search"
+            prepend-inner-icon="mdi-magnify"
+            style="max-width: 400px"
+            outlined
+            dense
+          ></v-text-field>
+        </template>
 
-    <v-data-table
-      :headers="headers"
-      :items="stores ? stores : []"
-      :items-per-page="6"
-      sort-by="id"
-      class="elevation-1"
-      :loading="stores === null"
-      no-data-text="No stores exist"
-      :search="search"
-    >
-      <template v-slot:top>
-        <v-toolbar flat color="white">
-          <v-col class="pa-0">
-            <v-text-field
-              v-model="search"
-              label="Search"
-              hide-details
-              outlined
-              single-line
-              dense
-            ></v-text-field>
-          </v-col>
-        </v-toolbar>
-      </template>
-      <template v-slot:[`item.edit`]="{ item }">
-        <v-icon small color="grey" @click="editManu(item)"
-          >> mdi-pencil
-        </v-icon>
-      </template>
-      <template v-slot:[`item.action`]="{ item }">
-        <v-btn icon @click="navToStore(item)">
-          <v-icon small color="grey">
-            mdi-open-in-new
-          </v-icon>
-        </v-btn>
-      </template>
-    </v-data-table>
+        <template v-slot:[`item.action`]="{ item }">
+          <div class="float-right">
+            <v-btn small depressed @click="editManu(item)" class="mr-3">
+              <v-icon left small> mdi-pencil </v-icon>
+              Edit
+            </v-btn>
+            <v-btn
+              small
+              depressed
+              color="primary"
+              dark
+              @click="navToStore(item)"
+            >
+              <v-icon small left dark>
+                mdi-open-in-new
+              </v-icon>
+              Manage
+            </v-btn>
+          </div>
+        </template>
+      </v-data-table>
 
-    <create-store-modal
-      activator="#create-store-button"
-      :editingManu="editingManu"
-      @storeCreated="addStore"
-      @storeUpdated="storeUpdated"
-      ref="modal"
-    ></create-store-modal>
+      <create-store-modal
+        activator="#create-store-button"
+        :editingManu="editingManu"
+        @storeCreated="addStore"
+        @storeUpdated="storeUpdated"
+        ref="modal"
+      ></create-store-modal>
+    </v-card-text>
   </v-card>
 </template>
 
@@ -75,11 +82,11 @@ export default {
       stores: null,
       headers: [
         { text: "ID", value: "id" },
-        { text: "Name", value: "name" },
-        { text: "City", value: "city" },
-        { text: "State", value: "state" },
-        { text: "Edit", value: "edit" },
-        { text: "", value: "action" }
+        { text: "Store Name", value: "name" },
+        // { text: "City", value: "city" },
+        // { text: "State", value: "state" },
+        { value: "edit", sortable: false },
+        { value: "action", sortable: false }
       ],
       search: "",
       editedIndex: -1,

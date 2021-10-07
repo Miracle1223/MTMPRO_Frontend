@@ -343,10 +343,7 @@
               <v-icon
                 class="pr-2"
                 size="24"
-                v-else-if="
-                  garment.statusDesign === 'REQUIRED' &&
-                    garment.garmentStatus !== 'locked'
-                "
+                v-else-if="garment.statusDesign === 'REQUIRED'"
                 color="error"
                 >mdi-alert-circle</v-icon
               >
@@ -384,6 +381,16 @@
               >
                 mdi-checkbox-blank-circle-outline
               </v-icon>
+              <!--measurements error-->
+              <v-icon
+                class="pr-2"
+                size="24"
+                v-else-if="
+                  isMasterMeasurementAvailable.toLowerCase() === 'required'
+                "
+                color="error"
+                >mdi-alert-circle</v-icon
+              >
 
               <!-- measurements available -->
               <v-icon size="23" v-else color="success" class="pr-2"
@@ -565,6 +572,8 @@ export default {
       ) {
         if (this.garment.statusMeasurement === "NONE") {
           status = "None";
+        } else if (this.garment.statusMeasurement === "REQUIRED") {
+          status = "Required";
         } else {
           status = "Available";
         }
@@ -586,6 +595,8 @@ export default {
         } else {
           if (this.garment.statusMeasurement === "NONE") {
             status = "None";
+          } else if (this.garment.statusMeasurement === "REQUIRED") {
+            status = "Required";
           } else {
             status = "Available";
           }
@@ -1174,7 +1185,8 @@ export default {
               obj["gtfsId"] = formEl.gtfsId;
             }
             obj["fieldId"] = formEl.id;
-            obj["value"] = formEl.selected.toString();
+            obj["value"] =
+              formEl.selected[3] != "<" ? formEl.selected.toString() : "";
           } else if (typeOF !== "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
@@ -1307,7 +1319,7 @@ export default {
           break;
         }
       }
-      if (payload && payload.length && !EmptyFlag) {
+      if (payload && payload.length) {
         const param = {
           customerId: payload[0].customerId,
           update: [],
@@ -1319,10 +1331,18 @@ export default {
         param.update = payload.filter(el => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
-          const obj = {
-            message: "Measurements updated",
-            color: "info"
-          };
+          let obj;
+          if (EmptyFlag) {
+            obj = {
+              message: "Form is empty",
+              color: "info"
+            };
+          } else {
+            obj = {
+              message: "Measurements updated",
+              color: "info"
+            };
+          }
           vm.$root.openSnackbar(obj);
           vm.$emit("updateOngoingCustomer");
           vm.$refs.addMeasurementsModal.close();
@@ -1398,20 +1418,11 @@ export default {
             .filter(el => el.type === "MEASUREMENT")
             .map(ele => {
               let item = null;
-              if (vm.garment.statusMeasurement !== "MODIFIED") {
-                item = mastermeasurement.find(
-                  elem =>
-                    elem.gtfs.fieldId === ele.id &&
-                    elem.manufacturer.name === manufacturer.name
-                );
-              } else {
-                item = gtfs.find(
-                  elem =>
-                    elem.fieldId === ele.id &&
-                    vm.garment.form.manufacturer.name === manufacturer.name
-                );
-                item.gtfs = { ...item };
-              }
+              item = mastermeasurement.find(
+                elem =>
+                  elem.gtfs.fieldId === ele.id &&
+                  elem.manufacturer.name === manufacturer.name
+              );
               if (item) {
                 const { inputType } = item.field;
                 if (inputType === "MULTI_SELECT") {
