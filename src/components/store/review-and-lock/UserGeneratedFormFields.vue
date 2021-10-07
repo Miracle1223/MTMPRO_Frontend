@@ -150,11 +150,15 @@ export default {
         ) {
           selectedArray = [];
           field.selectedItem.forEach(element => {
-            const selectedVal = element.split("->");
-            selectedArray.push({
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
-            });
+            if (!element.value) {
+              const selectedVal = element.split("->");
+              selectedArray.push({
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              });
+            } else {
+              selectedArray.push(element);
+            }
           });
           field.selectedItem = selectedArray;
         }
@@ -181,12 +185,14 @@ export default {
           field.selectedItem &&
           this.status === "locked"
         ) {
-          const selectedVal = field.selectedItem.split("->");
-          let obj = {
-            value: selectedVal[0],
-            mfCode: selectedVal[1] ? selectedVal[1] : ""
-          };
-          field.selectedItem = obj;
+          if (!field.selectedItem.value) {
+            const selectedVal = field.selectedItem.split("->");
+            let obj = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : ""
+            };
+            field.selectedItem = obj;
+          }
         }
       });
       for (let col = 0; col < this.cols; col++) {

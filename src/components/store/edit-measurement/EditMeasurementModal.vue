@@ -101,10 +101,11 @@
                   <!--sticky header-->
                   <v-card-title class="stickyHeader pl-7 pt-10">
                     {{ cf.name }}
-                    <span
-                      class="grey--text text--darken-1 align-end d-flex"
+                    <v-card-text
+                      class="pa-0 grey--text ml-5"
+                      style="width: fit-content; margin-bottom: -3px"
                       v-if="cf.manufacturer"
-                      >{{ cf.manufacturer.showName }}</span
+                      >{{ cf.manufacturer.showName }}</v-card-text
                     >
                   </v-card-title>
 
@@ -130,9 +131,16 @@
                         <!-- field content -->
                         <div class="d-flex">
                           <v-list-item-content class="align-self-start">
-                            <span class="text-capitalize label">{{
-                              cfsubitem.name
-                            }}</span>
+                            <div class="text-capitalize label">
+                              {{ cfsubitem.name }}
+                              <span
+                                v-if="cfsubitem.required"
+                                class="grey--text"
+                                style="margin-left:-1px;"
+                              >
+                                *
+                              </span>
+                            </div>
                           </v-list-item-content>
                           <v-list-item-content>
                             <span
@@ -147,6 +155,21 @@
                             <span class="form-value" v-else>{{
                               cfsubitem | isSelected
                             }}</span>
+                            <span
+                              v-if="
+                                (!cfsubitem.selected ||
+                                  (Array.isArray(cfsubitem.selected) &&
+                                    !cfsubitem.selected.length)) &&
+                                  cfsubitem.required &&
+                                  cfsubitem.selected !== 0
+                              "
+                              :class="{ 'required-shake': requiredShake }"
+                              style="position:absolute; top: 15px;"
+                            >
+                              <v-icon size="18" color="error"
+                                >mdi-alert-circle</v-icon
+                              ></span
+                            >
                           </v-list-item-content>
                         </div>
                       </v-list-item>
@@ -277,6 +300,7 @@ export default {
   },
   data() {
     return {
+      requiredShake: false,
       isOpen: false,
       item: 0,
       selectedChildElement: null,
@@ -431,6 +455,13 @@ export default {
     }
   },
   methods: {
+    requiredShakeIcon(item) {
+      //cfsubitem
+      item.requiredShake = true;
+      setTimeout(() => {
+        item.requiredShake = false;
+      }, 1000);
+    },
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");

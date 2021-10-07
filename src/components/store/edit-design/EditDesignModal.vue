@@ -1142,7 +1142,7 @@ export default {
                 obj["value"] = "";
               }
             } else if (element.inputType === "SINGLE_SELECT") {
-              if (element.selected >= 0) {
+              if (element.selected && element.selected >= 0) {
                 obj["value"] =
                   element.options[element.selected].value &&
                   element.options[element.selected].mfCode
