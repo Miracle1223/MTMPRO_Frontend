@@ -101,10 +101,11 @@
                   <!--sticky header-->
                   <v-card-title class="stickyHeader pl-7 pt-10">
                     {{ cf.name }}
-                    <span
-                      class="grey--text text--darken-1 align-end d-flex"
+                    <v-card-text
+                      class="pa-0 grey--text ml-5"
+                      style="width: fit-content; margin-bottom: -3px"
                       v-if="cf.manufacturer"
-                      >{{ cf.manufacturer.showName }}</span
+                      >{{ cf.manufacturer.showName }}</v-card-text
                     >
                   </v-card-title>
 

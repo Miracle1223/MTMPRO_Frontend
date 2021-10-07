@@ -40,20 +40,45 @@
 
     <v-card outlined flat class="mb-8 py-1">
       <v-card-text>
-        <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline">Order</v-card-title>
-        <v-card-subtitle class="px-0 pt-0 pb-4" v-if="customer"
-          ><router-link
-            class="subtitle-1 customer-name"
-            :to="'../customers/' + customer.id + '?tab=orders'"
-            >{{ customer | name }}</router-link
-          ></v-card-subtitle
-        >
+        <v-row>
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline"
+              >Order</v-card-title
+            >
+            <v-card-subtitle class="px-0 pt-0 pb-4" v-if="customer"
+              ><router-link
+                class="subtitle-1 customer-name"
+                :to="'../customers/' + customer.id + '?tab=orders'"
+                >{{ customer | name }}</router-link
+              ></v-card-subtitle
+            ></v-col
+          >
+          <v-col
+            class="col-12 col-md-6 col-sm-6 col-xs-4"
+            :style="
+              $vuetify.breakpoint.xs ? 'position: absolute; right: 12px' : ''
+            "
+          >
+            <!--Delete Button-->
+            <v-btn
+              v-if="!garmentCards.length"
+              text
+              :small="$vuetify.breakpoint.xs"
+              class="responsive-button error--text float-right"
+              @click="removeItem()"
+            >
+              <v-icon left color="error">mdi-trash-can-outline</v-icon>
+              <span v-if="$vuetify.breakpoint.smAndUp">Delete Empty Order</span
+              ><span v-else>Delete</span>
+            </v-btn>
+          </v-col>
+        </v-row>
+
         <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
           <div :class="$vuetify.breakpoint.xs ? 'd-block pb-7' : ''">
             <v-avatar
               size="46"
-              class="mr-3 mt-n6"
-              style="border:2px #ddd"
+              class="mr-3 mt-n6 elevation-3"
               :class="{ primary: !order.storeUserNickName }"
               ><img
                 v-if="order.storeUserPicture"
@@ -86,7 +111,7 @@
               Add Garments
             </v-btn>
             <v-btn
-              :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : 'mr-3'"
+              :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : ''"
               color="primary"
               @click="$refs.addOrderMeasurements.open()"
               :disabled="!garForMeasurement.length"
@@ -95,27 +120,16 @@
               Add Measurements
             </v-btn>
 
-            <!-- <v-spacer></v-spacer> -->
-
-            <!--Delete Button-->
-            <v-btn
-              v-if="!garmentCards.length"
-              :block="$vuetify.breakpoint.xs"
-              depressed
-              class="responsive-button d-flex error--text"
-              @click="removeItem()"
-            >
-              <v-icon left color="error">mdi-delete</v-icon>
-              Delete Order
-            </v-btn>
             <!-- Send to Production -->
             <v-btn
+              v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin"
+              :disabled="!garmentCards.length"
               :loading="loadingsubmitOrderModal"
-              v-else
               depressed
               class="responsive-button primary--text"
               @click="openSOModal"
               :block="$vuetify.breakpoint.xs"
+              :class="$vuetify.breakpoint.smAndUp ? 'ml-3' : ''"
             >
               <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
               Select for Production
