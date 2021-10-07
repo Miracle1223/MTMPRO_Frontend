@@ -11,7 +11,7 @@ export default {
     setValueMultiselect(item) {
       const { value } = item.gtfs;
       let splitedValue = [];
-      if (isNaN(value[0])) {
+      if (value && isNaN(value[0])) {
         const splitedValueByComma = value.split(",");
         splitedValueByComma.forEach(element => {
           let val = element.split("->");
