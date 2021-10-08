@@ -471,63 +471,9 @@ export default {
           }
         });
       }
-      if (vm.tab === "measurements") {
-        vm.garment[1].form.map(mapel => {
-          if (mapel.inputType === "MULTI_SELECT") {
-            let selectedArray = [];
-            if (selectedArray && selectedArray.length === 0) {
-              for (let index = 0; index < mapel.options.length; index++) {
-                if (mapel.options[index].defaultStatus) {
-                  selectedArray.push(index);
-                }
-              }
-            }
-            mapel["selected"] = selectedArray;
-          } else if (mapel.inputType === "SINGLE_SELECT") {
-            let selectedArray = [];
-            if (selectedArray && selectedArray.length === 0) {
-              for (let index = 0; index < mapel.options.length; index++) {
-                if (mapel.options[index].defaultStatus) {
-                  selectedArray.push(index);
-                }
-              }
-            }
-            mapel["selected"] = selectedArray[0];
-          }
-          return mapel;
-        });
-        setTimeout(() => {
-          vm.$refs.addMeasurementsModal.open();
-        }, 0);
-      } else {
-        vm.fields.garmentType.childFields.map(mapel => {
-          if (mapel.inputType === "MULTI_SELECT") {
-            let selectedArray = [];
-            if (selectedArray && selectedArray.length === 0) {
-              for (let index = 0; index < mapel.options.length; index++) {
-                if (mapel.options[index].defaultStatus) {
-                  selectedArray.push(index);
-                }
-              }
-            }
-            mapel["selected"] = selectedArray;
-          } else if (mapel.inputType === "SINGLE_SELECT") {
-            let selectedArray = [];
-            if (selectedArray && selectedArray.length === 0) {
-              for (let index = 0; index < mapel.options.length; index++) {
-                if (mapel.options[index].defaultStatus) {
-                  selectedArray.push(index);
-                }
-              }
-            }
-            mapel["selected"] = selectedArray[0];
-          }
-          return mapel;
-        });
-        setTimeout(() => {
-          vm.$refs.editDesign.open();
-        }, 0);
-      }
+      setTimeout(() => {
+        vm.$refs.editDesign.open();
+      }, 0);
     },
     closePreviewMode() {
       this.previewMode = false;
