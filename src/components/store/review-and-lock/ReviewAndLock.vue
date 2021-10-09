@@ -304,7 +304,7 @@
                 <!-- PAGE BREAK -->
                 <div style="page-break-after: always"></div>
 
-                <v-card-title class="px-0 pb-10">
+                <v-card-title class="px-0 pb-8">
                   Design Photos
                   <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
                 </v-card-title>
@@ -438,7 +438,7 @@
                 <!-- PAGE BREAK -->
                 <div style="page-break-before: always"></div>
 
-                <v-card-title class="px-0 pb-10">
+                <v-card-title class="px-0 pb-8">
                   Measurement Photos
                   <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
                 </v-card-title>
