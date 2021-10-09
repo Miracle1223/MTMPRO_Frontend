@@ -706,7 +706,7 @@ export default {
               el.selectedItem = JSON.parse(el.value);
             }
             if (el.inputType === "SINGLE_SELECT") {
-              el.selectedItem = JSON.parse(el.selectedItem);
+              el.selectedItem = el.selectedItem ? el.selectedItem : "";
             }
             this.userGeneratedFormFieldsMeasurement.push(el);
           }
@@ -741,9 +741,7 @@ export default {
             }
           }
           if (el.inputType === "SINGLE_SELECT") {
-            if (el.selectedItem) {
-              el.selectedItem = JSON.parse(el.selectedItem);
-            }
+            el.selectedItem = el.selectedItem ? el.selectedItem : "";
           }
           this.userGeneratedFormFieldsDesign.push(el);
         }
@@ -1022,8 +1020,7 @@ export default {
             const isInteger = !isNaN(foundM.gtfs.value);
             const unmuted = foundM.gtfs.value;
             if (isInteger && foundM.gtfs.value !== "") {
-              found["value"] =
-                foundM.field.options[parseInt(foundM.gtfs.value)].value;
+              found["value"] = foundM.gtfs.value;
               el["selected"] = parseInt(unmuted);
             } else {
               el["selected"] = foundM.field.options.findIndex(
@@ -1310,11 +1307,23 @@ export default {
             foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
           }
           obj["value"] = "";
-          if (
-            el.inputType === "SINGLE_SELECT" ||
-            el.inputType === "MULTI_SELECT"
-          ) {
+          if (el.inputType === "MULTI_SELECT") {
             obj.value = el.selectedItem ? JSON.stringify(el.selectedItem) : "";
+          } else if (
+            el.inputType === "SINGLE_SELECT" &&
+            el.type === "MEASUREMENT"
+          ) {
+            const getValue = el.selectedItem ? el.selectedItem.split("->") : "";
+            const letterNumber = /^[0-9]+$/;
+            if (getValue[0] && getValue[0].match(letterNumber)) {
+              obj.value = el.options[getValue[0]].mfCode
+                ? `${el.options[getValue[0]].value}->${
+                    el.options[getValue[0]].mfCode
+                  }`
+                : el.options[getValue[0]].value.toString();
+            } else {
+              obj.value = el.selectedItem ? el.selectedItem : "";
+            }
           } else {
             obj.value = el.selectedItem ? el.selectedItem : "";
           }
@@ -1351,13 +1360,27 @@ export default {
             obj["parentManufacturer"] = el.parentManufacturer;
             obj["name"] = el.name ? el.name : null;
             obj["value"] = "";
-            if (
-              el.inputType === "SINGLE_SELECT" ||
-              el.inputType === "MULTI_SELECT"
-            ) {
+            if (el.inputType === "MULTI_SELECT") {
               obj.value = el.selectedItem
                 ? JSON.stringify(el.selectedItem)
                 : "";
+            } else if (
+              el.inputType === "SINGLE_SELECT" &&
+              el.type === "MEASUREMENT"
+            ) {
+              const getValue = el.selectedItem
+                ? el.selectedItem.split("->")
+                : "";
+              const letterNumber = /^[0-9]+$/;
+              if (getValue[0] && getValue[0].match(letterNumber)) {
+                obj.value = el.options[getValue[0]].mfCode
+                  ? `${el.options[getValue[0]].value}->${
+                      el.options[getValue[0]].mfCode
+                    }`
+                  : el.options[getValue[0]].value.toString();
+              } else {
+                obj.value = el.selectedItem ? el.selectedItem : "";
+              }
             } else {
               obj.value = el.selectedItem ? el.selectedItem : "";
             }
@@ -1502,30 +1525,30 @@ export default {
       const storeId = this.storeId;
       const location = window.location.origin;
       // new method
-      const payload = {
-        location: location,
-        garmentId: garmentId,
-        storeId: storeId
-      };
-      const resp = await this.$http.post(
-        `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
-        payload,
-        { responseType: "blob" }
-      );
-      const a = document.createElement("a");
-      a.style.display = "none";
-      const url = window.URL.createObjectURL(resp.data);
-
-      // old method
+      // const payload = {
+      //   location: location,
+      //   garmentId: garmentId,
+      //   storeId: storeId
+      // };
       // const resp = await this.$http.post(
-      //   `/garment/download-garment-pdf/${garmentId}/${storeId}`,
-      //   { location: location }
+      //   `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
+      //   payload,
+      //   { responseType: "blob" }
       // );
-      // const arr = new Uint8Array(resp.data.data);
-      // const blob = new Blob([arr], { type: "application/pdf" });
       // const a = document.createElement("a");
       // a.style.display = "none";
-      // const url = window.URL.createObjectURL(blob);
+      // const url = window.URL.createObjectURL(resp.data);
+
+      // old method
+      const resp = await this.$http.post(
+        `/garment/download-garment-pdf/${garmentId}/${storeId}`,
+        { location: location }
+      );
+      const arr = new Uint8Array(resp.data.data);
+      const blob = new Blob([arr], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.style.display = "none";
+      const url = window.URL.createObjectURL(blob);
 
       a.href = url;
       const lastname = this.ongoingCustomer.lastName;

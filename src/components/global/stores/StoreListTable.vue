@@ -18,7 +18,7 @@
         :items="stores ? stores : []"
         :items-per-page="-1"
         sort-by="id"
-        sort-desc="true"
+        :sort-desc="true"
         :loading="stores === null"
         no-data-text="No stores exist"
         :search="search"
