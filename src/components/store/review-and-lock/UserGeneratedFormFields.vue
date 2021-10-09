@@ -167,13 +167,25 @@ export default {
           field.selectedItem &&
           this.status !== "locked"
         ) {
-          const selectedVal = field.selectedItem.split("->");
-          const letterNumber = /^[0-9]+$/;
-          if (selectedVal[0].match(letterNumber)) {
-            field.selectedItem = {
-              value: field.options[selectedVal[0]].value,
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
-            };
+          const selectedVal = field.selectedItem
+            ? field.selectedItem.split("->")
+            : "";
+          if (field.type == "MEASUREMENT") {
+            const letterNumber = /^[0-9]+$/;
+            if (selectedVal[0].match(letterNumber)) {
+              field.selectedItem = {
+                value:
+                  selectedVal[0] || selectedVal[0] === 0
+                    ? field.options[selectedVal[0]].value
+                    : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              };
+            } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              };
+            }
           } else {
             field.selectedItem = {
               value: selectedVal[0],
