@@ -2,6 +2,7 @@ import Dashboard from "../views/store/Dashboard.vue";
 import Customers from "../views/store/Customers.vue";
 import CustomerDetail from "../views/store/CustomerDetail.vue";
 import Orders from "../views/store/Orders.vue";
+import Garments from "../views/store/Garments.vue";
 import OrderDetail from "../views/store/OrderDetail.vue";
 // import Forms from "../views/store/Forms.vue";
 import AdminSettings from "../views/store/AdminSettings.vue";
@@ -33,6 +34,12 @@ export const storeRoutes = [
     path: "/orders",
     name: "orders",
     component: Orders,
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+  },
+  {
+    path: "/garments",
+    name: "garments",
+    component: Garments,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
   {

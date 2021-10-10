@@ -40,7 +40,7 @@ Vue.use(Auth0Plugin, {
       else if ($auth.isAuthenticated) {
         if ($auth.isGlobalAdmin) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
-            return router.push({ name: "global-dashboard" });
+            return router.push({ name: "manage-stores" });
           }
         } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {

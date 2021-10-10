@@ -10,7 +10,7 @@ export const nullStoreGuard = (to, from, next) => {
     ) {
       return next();
     } else {
-      return next({ name: "global-dashboard" });
+      return next({ name: "manage-stores" });
     }
   };
   // if not authenticated, redirect to unauthorized

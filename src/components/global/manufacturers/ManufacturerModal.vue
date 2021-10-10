@@ -6,86 +6,71 @@
       >
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-row>
-            <v-col cols="12" class="py-0">
-              <v-text-field
-                label="Name"
-                :rules="[rules.required]"
-                v-model="form.name"
-                required
-              ></v-text-field>
-            </v-col>
+          <v-text-field
+            label="Manufacturer Name"
+            :rules="[rules.required]"
+            v-model="form.name"
+            required
+          ></v-text-field>
+          <v-text-field
+            label="Email Address for Orders"
+            class="mb-5"
+          ></v-text-field>
 
-            <!-- <v-col cols='4' v-if='editing'>
+          <!-- <v-col cols='4' v-if='editing'>
               <v-img :src='form.imgUrl' contain></v-img>
             </v-col> -->
 
-            <v-col cols="12" class="py-0">
+          <!-- 
               <template v-if="editing">
                 <a :href="form.imgUrl" target="_blank">Current Photo</a>
-              </template>
-              <!--<v-file-input
+              </template> -->
+          <!--<v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 :rules="[rules.imgRequired]"
                 v-model="form.image"
               ></v-file-input>-->
-              <v-file-input
+          <!-- <v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 v-model="form.image"
-              ></v-file-input>
-            </v-col>
+              ></v-file-input> -->
 
-            <v-col class="d-flex pb-0" cols="12">
-              <div class="subtitle-1 mr-5">Global:</div>
-              <v-switch
-                class="ma-0"
-                color="primary"
-                inset
-                v-model="form.isGlobal"
-                @change="isGlobalSwitched"
-                :true-value="true"
-                :false-value="false"
-              ></v-switch>
-            </v-col>
+          <v-switch
+            class="mt-5"
+            color="primary"
+            v-model="form.isGlobal"
+            @change="isGlobalSwitched"
+            :true-value="true"
+            :false-value="false"
+            label="Gobal"
+          ></v-switch>
 
-            <v-col v-show="!form.isGlobal" class="py-0">
-              <v-autocomplete
-                label="Store"
-                :items="stores"
-                :rules="[rules.conditionallyRequired]"
-                item-text="name"
-                item-value="id"
-                v-model="form.storeId"
-              ></v-autocomplete>
-            </v-col>
-          </v-row>
+          <div v-show="!form.isGlobal" class="py-0">
+            <v-autocomplete
+              label="Store"
+              :items="stores"
+              :rules="[rules.conditionallyRequired]"
+              item-text="name"
+              item-value="id"
+              v-model="form.storeId"
+            ></v-autocomplete>
+          </div>
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-            color="error"
-            @click="resetForm"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
-            }"
-          >
+          <v-btn depressed @click="resetForm">
             Cancel
           </v-btn>
           <v-btn
-            color="success"
+            color="primary"
             @click="editing ? saveManufacturer() : createManufacturer()"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
-            }"
             :loading="savingManufacturer"
           >
-            Submit
+            Save
           </v-btn>
         </v-card-actions>
       </v-card-text>

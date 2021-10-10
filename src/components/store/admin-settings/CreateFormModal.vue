@@ -37,6 +37,21 @@
               </v-list-item>
             </template>
           </v-autocomplete>
+          <!-- <div class="mb-5">
+            <v-row><v-col class="col-md-4">
+            <v-card link elevation="2" ><div class="d-flex pa-3">
+            <v-avatar
+              size="40"
+              color="blue"
+              class="mr-3"
+            >
+              <img src="https://www.kadencewp.com/wp-content/uploads/2020/10/alogo-2.png" alt="alt">
+            </v-avatar><div><div class="caption font-weight-bold">Canvas Apparel Group</div>      
+            <div class="caption hover-links"><a href="http://www.canvasapparelgroup.com" target="_blank">canvasapparelgroup.com</a></div></div>         
+            </div>
+
+          </v-card>
+          </v-col></v-row></div> -->
           <div class="mb-8 d-flex align-end">
             <v-btn
               color="primary"
@@ -176,7 +191,7 @@ export default {
             word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
-      return searchResult.slice(0, 5).sort(compare);
+      return searchResult.slice(0, 3).sort(compare);
     }
   },
   methods: {
