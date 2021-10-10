@@ -302,7 +302,7 @@
         <!-- DESIGN PHOTOS -->
         <template v-if="!loading && backBookendDesign.length">
           <!-- PAGE BREAK -->
-          <!-- <div style="page-break-after: always"></div> -->
+          <div style="page-break-after: always"></div>
 
           <v-card-title class="px-0 pb-10">
             Design Photos
@@ -531,7 +531,7 @@
         <!-- MEASUREMENT PHOTOS -->
         <template v-if="!loading && bookend_measurement_bottom.length">
           <!-- PAGE BREAK -->
-          <!-- <div style="page-break-before: always"></div> -->
+          <div style="page-break-before: always"></div>
 
           <v-card-title class="px-0 pb-10">
             Measurement Photos
