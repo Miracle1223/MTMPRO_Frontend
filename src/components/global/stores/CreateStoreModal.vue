@@ -29,27 +29,17 @@
               ></v-text-field>
             </v-col>
             <v-col cols="12" md="8" class="py-0">
-              <v-text-field
-                label="City"
-                v-model="form.city"
-                :disabled="editing"
-              ></v-text-field>
+              <v-text-field label="City" v-model="form.city"></v-text-field>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
               <v-select
                 :items="states"
                 label="State"
                 v-model="form.state"
-                :disabled="editing"
               ></v-select>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
-              <v-text-field
-                label="Zip"
-                :rules="[rules.required]"
-                v-model="form.zip"
-                :disabled="editing"
-              ></v-text-field>
+              <v-text-field label="Zip" v-model="form.zip"></v-text-field>
             </v-col>
             <v-col cols="12" md="12" sm="12" class="py-0">
               <v-menu
