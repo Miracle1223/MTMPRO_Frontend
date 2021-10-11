@@ -11,7 +11,7 @@
         v-for="(cf, key) in columns"
         :key="key"
       >
-        <v-list class="py-0">
+        <v-list class="py-0" v-for="(item, index) in cf" :key="index">
           <v-list-item
             :class="{
               highlighter:
@@ -21,8 +21,7 @@
                   !item.selectedItem.value) ||
                 (Array.isArray(item.selectedItem) && !item.selectedItem.length)
             }"
-            v-for="(item, index) in cf"
-            :key="index"
+            v-if="item.inputType !== 'TEXT'"
           >
             <!-- v-on="
                   item.selectedItem
@@ -31,6 +30,7 @@
                 " -->
             <!-- @click.prevent="copyVal(item.selectedItem)" -->
             <!--Fields-->
+
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
               {{ item.name }}
@@ -45,6 +45,7 @@
                 </span>
               </div>
             </v-list-item-content>
+
             <!--Field Value-->
             <v-list-item-content
               class="field-value"
@@ -57,13 +58,15 @@
             >
             </v-list-item-content>
             <v-list-item-content
-              class="field-value"
+              class="field-value multi-select-content"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
-              <div v-for="(val, index1) in item.selectedItem" :key="index1">
-                {{ val.value }}
-                <div class="text-caption grey--text">{{ val.mfCode }}</div>
-              </div>
+              <ul>
+                <li v-for="(val, index1) in item.selectedItem" :key="index1">
+                  {{ val.value }}
+                  <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                </li>
+              </ul>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
@@ -74,31 +77,44 @@
                 item.selectedItem ? item.selectedItem.mfCode : ""
               }}</span>
             </v-list-item-content>
+          </v-list-item>
+
+          <v-list-item
+            v-else-if="item.inputType === 'TEXT'"
+            class="flex-column text-area-item"
+          >
+            <v-list-item-content class="field-name align-self-start">
+              {{ item.name }}
+              <div>
+                <span class="text-caption grey--text">
+                  {{ item.mfCode }}
+                </span>
+              </div>
+            </v-list-item-content>
             <v-list-item-content
-              class="field-value"
-              v-else-if="item.inputType === 'TEXT'"
+              class="field-value align-self-start pt-0 text-area-content"
               v-html="item.selectedItem"
             >
             </v-list-item-content>
-            <!-- <v-list-item-content v-else class="field-value"
+          </v-list-item>
+          <!-- <v-list-item-content v-else class="field-value"
 							><span v-html="item.selectedItem"></span
 							><span v-if="manfCodeOption" class="text-caption grey--text"
 								>Code Option</span
 							>
 						</v-list-item-content> -->
 
-            <!--Icon-->
-            <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
+          <!--Icon-->
+          <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
                     <v-icon class="edit">mdi-pencil</v-icon>
                   </v-list-item-action> -->
-            <!-- <v-list-item-action v-if="item.selectedItem">
+          <!-- <v-list-item-action v-if="item.selectedItem">
                     <v-icon class="copy-ico grey--text" :ripple="false"
                       >mdi-content-copy</v-icon
                     >
                   </v-list-item-action> -->
 
-            <!--              <v-divider></v-divider>-->
-          </v-list-item>
+          <!--<v-divider></v-divider>-->
         </v-list>
       </v-col>
     </v-row>
@@ -167,13 +183,25 @@ export default {
           field.selectedItem &&
           this.status !== "locked"
         ) {
-          const selectedVal = field.selectedItem.split("->");
-          const letterNumber = /^[0-9]+$/;
-          if (selectedVal[0].match(letterNumber)) {
-            field.selectedItem = {
-              value: field.options[selectedVal[0]].value,
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
-            };
+          const selectedVal = field.selectedItem
+            ? field.selectedItem.split("->")
+            : "";
+          if (field.type == "MEASUREMENT") {
+            const letterNumber = /^[0-9]+$/;
+            if (selectedVal[0].match(letterNumber)) {
+              field.selectedItem = {
+                value:
+                  selectedVal[0] || selectedVal[0] === 0
+                    ? field.options[selectedVal[0]].value
+                    : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              };
+            } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : ""
+              };
+            }
           } else {
             field.selectedItem = {
               value: selectedVal[0],

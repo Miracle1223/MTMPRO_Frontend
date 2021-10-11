@@ -55,7 +55,6 @@
             >
           </v-row>
           <v-select
-            @change="resetDefaultOption(field.inputType)"
             v-model="field.inputType"
             :items="inputTypes"
             item-text="name"
@@ -207,13 +206,6 @@
                             </v-list-item-title>
                           </v-list-item-content>
                           <v-list-item-action class="mr-4">
-                            <!-- <v-chip
-                              @click="setDefaultOption(opt, field.inputType)"
-                              label
-                              outlined
-                              :color="opt.defaultStatus ? 'success' : null"
-                              >default
-                            </v-chip> -->
                           </v-list-item-action>
                           <v-list-item-icon
                             class="field-buttons"
@@ -348,7 +340,6 @@ export default {
       }
       this.field.options.push({
         value: this.option.name,
-        defaultStatus: false,
         mfCode: this.option.mfCode
       });
       this.option = {
@@ -457,26 +448,6 @@ export default {
       this.option = {};
       this.isOpen = false;
       this.editing = false;
-    },
-    setDefaultOption(val, fieldtype) {
-      this.field.options.forEach(opt => {
-        if (opt.id && val.id && opt.id === val.id) {
-          opt.defaultStatus = !val.defaultStatus;
-        } else if (opt.value === val.value) {
-          opt.defaultStatus = !val.defaultStatus;
-        } else if (fieldtype === "SINGLE_SELECT") {
-          opt.defaultStatus = false;
-        }
-      });
-    },
-    resetDefaultOption(fieldType) {
-      if (fieldType === "SINGLE_SELECT" || fieldType === "MULTI_SELECT") {
-        if (this.field.options && this.field.options.length) {
-          this.field.options.forEach(opt => {
-            opt.defaultStatus = false;
-          });
-        }
-      }
     }
   },
   computed: {
