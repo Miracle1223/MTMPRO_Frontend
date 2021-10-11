@@ -1033,7 +1033,7 @@ export default {
             obj["value"] = selectedItem.toString();
           }
         } else {
-          obj["value"] = val.selected.toString();
+          obj["value"] = val.selected ? val.selected.toString() : "";
         }
         if (obj) {
           if (val.gtfsId) {

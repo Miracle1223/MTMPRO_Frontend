@@ -1,12 +1,9 @@
-li::marker {
-	font-size: 13px;
-}
 // .v-list	> div:nth-child(odd) { background: #fefefe }
 
-.v-list-item {
+.v-list-item::v-deep {
 	// height: 42px;
 	min-height: 42px;
-	border-bottom: 1px rgba(0, 0, 0, 0.05) solid;
+	border-bottom: 1px rgba(0, 0, 0, 0.07) solid;
 	padding-left: 12px;
 	padding-right: 12px;
 	// &:last-of-type {
@@ -15,14 +12,42 @@ li::marker {
 
 	// padding: 0;
 
+	&.text-area-item {
+					&::after {
+			content: none;
+			}
+			&:last-of-type {
+				border: none;	
+			}
+	}
+
 	.v-list-item__content {
 		padding: 10px 0;
 		min-height: 42px;
+		
+		//notes content formatting
+		&.multi-select-content ul {
+		padding-left: 18px;
+		font-size: 13px;
+		 li {
+			 margin: 2px 0;
+		 }
+		}
+		&.text-area-content {
+			ul { margin: 8px 0; }
+			p, li, ol {
+			margin-bottom: 4px;
+			&::marker {
+				font-size: 13px;
+			}
+			}
+			
+		}
 	}
 }
 .field-name,
 .field-value {
-	font-size: 0.875rem;
+	font-size: 0.85rem;
 	white-space: normal;
 	overflow: visible;
 	align-self: flex-start; //aligns top
