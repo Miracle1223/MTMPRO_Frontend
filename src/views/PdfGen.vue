@@ -792,7 +792,7 @@ export default {
             el.value.forEach(element => {
               const selectedVal = element.split("->");
               selectedArray.push({
-                value: selectedVal[0],
+                value: selectedVal ? selectedVal[0] : "",
                 mfCode: selectedVal[1] ? selectedVal[1] : ""
               });
             });
@@ -812,10 +812,10 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
+            // el.value = JSON.parse(el.value);
             const selectedVal = el.value.split("->");
             let obj = {
-              value: selectedVal[0],
+              value: selectedVal ? selectedVal[0] : "",
               mfCode: selectedVal[1] ? selectedVal[1] : ""
             };
             el.value = obj;
