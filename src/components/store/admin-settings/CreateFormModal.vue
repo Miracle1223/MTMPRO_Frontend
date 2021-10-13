@@ -153,8 +153,7 @@ export default {
   props: {
     activator: String,
     existingforms: {
-      type: Array,
-      default: () => []
+      type: Array
     }
   },
   data() {
@@ -171,7 +170,8 @@ export default {
       rules: formInputRules,
       loading: false,
       selected: true,
-      searchInput: ""
+      searchInput: "",
+      isGlobalAdmin: false
     };
   },
   computed: {
@@ -218,8 +218,12 @@ export default {
           "Content-Type": "multipart/form-data"
         }
       };
+      if (this.$auth.isGlobalAdmin) {
+        this.isGlobalAdmin = true;
+      }
       const data = {
-        storeId: vm.storeId,
+        fromGlobalAdmin: this.isGlobalAdmin,
+        // storeId: vm.storeId,
         manufacturerId: vm.manufacturerId,
         garmentTypeId: vm.garmentTypeId
       };
@@ -277,9 +281,14 @@ export default {
         if (open) {
           vm.loading = true;
           const gtReq = vm.$http.get(`/garment-types`);
-          const manuReq = vm.$http.get(
-            `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
-          );
+          let manuReq;
+          if (this.$auth.isGlobalAdmin) {
+            manuReq = vm.$http.get(`/manufacturers`);
+          } else {
+            manuReq = vm.$http.get(
+              `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
+            );
+          }
           Axios.all([gtReq, manuReq])
             .then(
               Axios.spread((gtResp, manuResp) => {
