@@ -221,7 +221,7 @@
                 <v-list-item-icon class="mr-3">
                   <v-icon size="23">mdi-cloud-download-outline</v-icon>
                 </v-list-item-icon>
-                <v-list-item-title>Download PDF</v-list-item-title>
+                <v-list-item-title>Download test PDF</v-list-item-title>
               </v-list-item>
               <v-list-item
                 @click="$refs.lockPromptModal.open()"

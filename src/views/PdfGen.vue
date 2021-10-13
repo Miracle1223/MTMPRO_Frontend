@@ -787,6 +787,7 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
+            alert(el.inputType);
             // el.value = JSON.parse(el.value);
             const selectedArray = [];
             el.value.forEach(element => {
@@ -812,6 +813,7 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
+            alert(el.inputType);
             // el.value = JSON.parse(el.value);
             const selectedVal = el.value.split("->");
             let obj = {
