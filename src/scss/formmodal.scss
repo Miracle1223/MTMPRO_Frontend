@@ -283,7 +283,7 @@ $search-offset: 22px; //45
 @media only screen and (max-width: 960px) {
 	.container-left,
 	.container-right {
-		height: calc(100vh - 70px);
+		height: calc(100vh - 60px);
 	}
 	.container-left .search-wrapper {
 		width: calc(50% - 22px) !important;
