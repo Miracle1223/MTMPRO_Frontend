@@ -20,7 +20,7 @@
         <v-btn text @click="cancel" class="mr-1">
           Cancel
         </v-btn>
-        <v-btn color="primary" @click="continueAddTemplateValues">
+        <v-btn color="primary" @click="continueAddTemplateValues" class="px-4">
           Apply Template
         </v-btn>
       </v-card-actions>
