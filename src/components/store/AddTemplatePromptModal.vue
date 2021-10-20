@@ -3,7 +3,7 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="500"
+    max-width="460"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
