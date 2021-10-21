@@ -64,6 +64,7 @@
                   <v-list-item
                     v-for="(bdt, index) in bookend_design_top"
                     :key="index"
+                    :class="{ highlighter: !bdt.value }"
                   >
                     <!--Field Name-->
                     <v-list-item-content class="field-name">
@@ -95,6 +96,7 @@
                   <v-list-item
                     v-for="(f, index) in bookend_design_top_garment_details"
                     :key="index"
+                    :class="{ highlighter: !f.value }"
                   >
                     <!--Field Name-->
                     <v-list-item-content class="field-name">
@@ -424,6 +426,7 @@
               <v-list-item
                 v-for="(i, index) in bookend_measurement_top"
                 :key="index"
+                :class="{ highlighter: !i.value }"
               >
                 <!--Field Name-->
                 <v-list-item-content class="field-name">
