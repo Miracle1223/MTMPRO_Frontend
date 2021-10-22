@@ -1,7 +1,7 @@
 <template>
   <!--CONTAINER -->
   <v-container
-    style="width:100% !important; max-width: none !important;"
+    style="width:100% !important; max-width: none !important; padding: 0px !important"
     class="pdfgen"
     v-if="!loading"
     :id="finishedRendering ? 'pdf-gen-container' : null"
@@ -64,6 +64,7 @@
                   <v-list-item
                     v-for="(bdt, index) in bookend_design_top"
                     :key="index"
+                    :class="{ highlighter: !bdt.value }"
                   >
                     <!--Field Name-->
                     <v-list-item-content class="field-name">
@@ -95,6 +96,7 @@
                   <v-list-item
                     v-for="(f, index) in bookend_design_top_garment_details"
                     :key="index"
+                    :class="{ highlighter: !f.value }"
                   >
                     <!--Field Name-->
                     <v-list-item-content class="field-name">
@@ -121,8 +123,8 @@
                     class="photo"
                   />
                 </div>
-                <div v-else>
-                  No fabric image available
+                <div v-else style="font-size: .96rem; margin-top: 10px">
+                  No fabric image available.
                 </div>
               </v-col>
             </v-row>
@@ -143,72 +145,114 @@
                 garment.garmentType === 'single')
           "
         >
-          <v-card-title class="px-0 pb-10">
+          <v-card-title class="px-0 pb-8">
             {{ garmentName }}
             <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
           </v-card-title>
-          <v-row class="pb-10">
+          <v-row class="pb-8">
             <v-col
               class="col-12 col-sm-4 col-md-4"
               v-for="(cf, key) in designColumns"
               :key="key"
             >
               <v-list class="py-0">
-                <v-list-item v-for="(item, index) in cf" :key="index">
-                  <!--Field Name-->
-                  <v-list-item-content class="align-self-start">
-                    <div class="field-name">{{ item.name }}</div>
-                    <div class="text-caption grey--text">{{ item.mfCode }}</div>
-                  </v-list-item-content>
-                  <!--Field Value-->
-                  <v-list-item-content
-                    class="field-value"
-                    v-if="item.inputType == 'SINGLE_SELECT'"
+                <!-- Design Details List Single-Garment -->
+                <div v-for="(item, index) in cf" :key="index">
+                  <!-- Non-Text-Item -->
+                  <v-list-item
+                    v-if="item.inputType !== 'TEXT'"
+                    :class="{ highlighter: !item.value }"
                   >
-                    <div>
-                      {{ item.value.value }}
-                    </div>
-                    <div
-                      v-if="item.value && item.value.mfCode"
-                      class="text-caption grey--text"
+                    <!--Field Name-->
+                    <v-list-item-content class="align-self-start">
+                      <div class="field-name">{{ item.name }}</div>
+                      <div class="text-caption">{{ item.mfCode }}</div>
+                    </v-list-item-content>
+
+                    <!--Field Value-->
+                    <!-- single select -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-if="item.inputType === 'SINGLE_SELECT'"
                     >
-                      ({{ item.value.mfCode }})
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content
-                    class="field-value"
-                    v-else-if="item.inputType !== 'MULTI_SELECT'"
-                    v-html="item.value"
-                  >
-                  </v-list-item-content>
-                  <v-list-item-content class="field-value" v-else>
-                    <div v-if="garment.garmentStatus === 'locked'">
-                      <div v-for="(item, index1) in item.value" :key="index1">
-                        <div>{{ item.value }}</div>
-                        <div
-                          v-if="item && item.mfCode"
-                          class="text-caption grey--text"
-                        >
-                          ({{ item.mfCode }})
-                        </div>
+                      <div>
+                        {{ item.value.value }}
                       </div>
-                    </div>
-                    <div v-else>
                       <div
-                        v-for="(item, index1) in item.selectedItem"
-                        :key="index1"
+                        v-if="item.value && item.value.mfCode"
+                        class="text-caption"
                       >
-                        <div>{{ item.value }}</div>
-                        <div
-                          v-if="item && item.mfCode"
-                          class="text-caption grey--text"
-                        >
-                          ({{ item.mfCode }})
-                        </div>
+                        ({{ item.value.mfCode }})
                       </div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
+                    </v-list-item-content>
+
+                    <!-- multi-select -->
+                    <v-list-item-content
+                      v-else-if="item.inputType === 'MULTI_SELECT'"
+                      class="field-value multi-select-content"
+                    >
+                      <div v-if="garment.garmentStatus === 'locked'">
+                        <ul>
+                          <li
+                            v-for="(item, index1) in item.value"
+                            :key="index1"
+                          >
+                            {{ item.value }}
+                            <div
+                              v-if="item && item.mfCode"
+                              class="text-caption"
+                            >
+                              ({{ item.mfCode }})
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <div v-else>
+                        <ul>
+                          <li
+                            v-for="(item, index1) in item.selectedItem"
+                            :key="index1"
+                          >
+                            {{ item.value }}
+                            <div
+                              v-if="item && item.mfCode"
+                              class="text-caption"
+                            >
+                              ({{ item.mfCode }})
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+                    </v-list-item-content>
+
+                    <!-- all other fields -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else
+                      v-html="item.value"
+                    >
+                    </v-list-item-content>
+                  </v-list-item>
+
+                  <!-- Text Item -->
+                  <v-list-item
+                    v-else-if="item.inputType == 'TEXT'"
+                    class="flex-column text-area-item"
+                    :class="{ highlighter: !item.value }"
+                  >
+                    <v-list-item-content class="align-self-start">
+                      <div class="field-name">{{ item.name }}</div>
+                      <div class="text-caption">{{ item.mfCode }}</div>
+                    </v-list-item-content>
+                    <v-list-item-content
+                      class="field-value align-self-start pt-0 text-area-content"
+                      v-html="item.value"
+                      v-if="item.value"
+                    >
+                    </v-list-item-content>
+                  </v-list-item>
+                </div>
               </v-list>
             </v-col>
           </v-row>
@@ -223,76 +267,113 @@
           "
         >
           <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
-            <v-card-title class="px-0 pb-10">
+            <v-card-title class="px-0 pb-8">
               {{ garmentType.gType }}
               <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
             </v-card-title>
-            <v-row class="pb-10">
+            <v-row class="pb-8">
               <v-col
                 class="col-12 col-sm-4 col-md-4"
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
                 <v-list class="py-0">
-                  <v-list-item v-for="(item, index) in cf" :key="index">
-                    <!--Field Name-->
-                    <v-list-item-content class="field-name align-self-start">
-                      <div>{{ item.name }}</div>
-                      <div>
-                        <span class="text-caption grey--text">
-                          {{ item.mfCode }}
-                        </span>
-                      </div>
-                    </v-list-item-content>
-                    <!--Field Value-->
-                    <v-list-item-content
-                      class="field-value"
-                      v-if="item.inputType == 'SINGLE_SELECT'"
+                  <div v-for="(item, index) in cf" :key="index">
+                    <!-- Non-Text Item -->
+                    <v-list-item
+                      v-if="item.inputType !== 'TEXT'"
+                      :class="{ highlighter: !item.value }"
                     >
-                      <div>
-                        {{ item.value.value }}
-                      </div>
-                      <div
-                        v-if="item.value && item.value.mfCode"
-                        class="text-caption grey--text"
+                      <!--Field Name-->
+                      <v-list-item-content class="field-name align-self-start">
+                        <div>{{ item.name }}</div>
+                        <div>
+                          <span class="text-caption">
+                            {{ item.mfCode }}
+                          </span>
+                        </div>
+                      </v-list-item-content>
+                      <!--Field Value-->
+                      <!-- single select -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.inputType === 'SINGLE_SELECT'"
                       >
-                        ({{ item.value.mfCode }})
-                      </div>
-                    </v-list-item-content>
-                    <v-list-item-content
-                      class="field-value"
-                      v-else-if="item.inputType !== 'MULTI_SELECT'"
-                      v-html="item.value"
-                    >
-                    </v-list-item-content>
-                    <v-list-item-content class="field-value" v-else>
-                      <div v-if="garment.garmentStatus === 'locked'">
-                        <div v-for="(item, index1) in item.value" :key="index1">
-                          <div>{{ item.value }}</div>
-                          <div
-                            v-if="item && item.mfCode"
-                            class="text-caption grey--text"
-                          >
-                            ({{ item.mfCode }})
-                          </div>
+                        <div>
+                          {{ item.value.value }}
                         </div>
-                      </div>
-                      <div v-else>
                         <div
-                          v-for="(item, index1) in item.selectedItem"
-                          :key="index1"
+                          v-if="item.value && item.value.mfCode"
+                          class="text-caption"
                         >
-                          <div>{{ item.value }}</div>
-                          <div
-                            v-if="item && item.mfCode"
-                            class="text-caption grey--text"
-                          >
-                            ({{ item.mfCode }})
-                          </div>
+                          ({{ item.value.mfCode }})
                         </div>
-                      </div>
-                    </v-list-item-content>
-                  </v-list-item>
+                      </v-list-item-content>
+                      <!-- multi select -->
+                      <v-list-item-content
+                        class="field-value multi-select-content"
+                        v-else-if="item.inputType === 'MULTI_SELECT'"
+                      >
+                        <div v-if="garment.garmentStatus === 'locked'">
+                          <ul>
+                            <li
+                              v-for="(item, index1) in item.value"
+                              :key="index1"
+                            >
+                              {{ item.value }}
+                              <div
+                                v-if="item && item.mfCode"
+                                class="text-caption"
+                              >
+                                ({{ item.mfCode }})
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                        <div v-else>
+                          <ul>
+                            <li
+                              v-for="(item, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              {{ item.value }}
+                              <div
+                                v-if="item && item.mfCode"
+                                class="text-caption"
+                              >
+                                ({{ item.mfCode }})
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                      </v-list-item-content>
+                      <!-- all else -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else
+                        v-html="item.value"
+                      >
+                      </v-list-item-content>
+                    </v-list-item>
+
+                    <!-- Text Item -->
+                    <v-list-item
+                      v-else-if="item.inputType === 'TEXT'"
+                      class="flex-column text-area-item"
+                      :class="{ highlighter: !item.value }"
+                    >
+                      <v-list-item-content class="align-self-start">
+                        <div class="field-name">{{ item.name }}</div>
+                        <div class="text-caption">{{ item.mfCode }}</div>
+                      </v-list-item-content>
+                      <v-list-item-content
+                        class="field-value align-self-start pt-0 text-area-content"
+                        v-html="item.value"
+                        v-if="item.value"
+                      >
+                      </v-list-item-content>
+                    </v-list-item>
+                  </div>
                 </v-list>
               </v-col>
             </v-row>
@@ -304,7 +385,7 @@
           <!-- PAGE BREAK -->
           <div style="page-break-after: always"></div>
 
-          <v-card-title class="px-0 pb-10">
+          <v-card-title class="px-0 pb-8">
             Design Photos
             <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
           </v-card-title>
@@ -345,6 +426,7 @@
               <v-list-item
                 v-for="(i, index) in bookend_measurement_top"
                 :key="index"
+                :class="{ highlighter: !i.value }"
               >
                 <!--Field Name-->
                 <v-list-item-content class="field-name">
@@ -371,74 +453,108 @@
                 garment.garmentType === 'single')
           "
         >
-          <v-card-title class="px-0 pb-10">
+          <v-card-title class="px-0 pb-8">
             {{ garmentName }}
             <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
           </v-card-title>
-          <v-row class="pb-10">
+          <v-row class="pb-8">
             <v-col
               class="col-12 col-sm-4 col-md-4"
               v-for="(cf, key) in measurementColumns"
               :key="key"
             >
               <v-list class="py-0">
-                <v-list-item v-for="(item, index) in cf" :key="index">
-                  <!--Field Name-->
-                  <v-list-item-content class="field-name align-self-start">
-                    <div>{{ item.name }}</div>
-                    <div>
-                      <span class="text-caption grey--text">
-                        {{ item.mfCode }}
-                      </span>
-                    </div>
-                  </v-list-item-content>
-                  <!--Field Value-->
-                  <v-list-item-content
-                    class="field-value"
-                    v-if="item.inputType == 'SINGLE_SELECT'"
+                <!-- Measurement List Single-Garment -->
+                <div v-for="(item, index) in cf" :key="index">
+                  <!-- Non-Text Item -->
+                  <v-list-item
+                    v-if="item.inputType !== 'TEXT'"
+                    :class="{ highlighter: !item.value }"
                   >
-                    <div>{{ item.value.value }}</div>
-                    <div
-                      v-if="item.value && item.value.mfCode"
-                      class="text-caption grey--text"
+                    <!--Field Name-->
+                    <v-list-item-content class="align-self-start">
+                      <div class="field-name">{{ item.name }}</div>
+                      <div class="text-caption">{{ item.mfCode }}</div>
+                    </v-list-item-content>
+                    <!--Field Value-->
+                    <!-- single select -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-if="item.inputType == 'SINGLE_SELECT'"
                     >
-                      ({{ item.value.mfCode }})
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content
-                    class="field-value"
-                    v-else-if="item.inputType !== 'MULTI_SELECT'"
-                  >
-                    {{ item | isSelectedBeforeLock }}
-                  </v-list-item-content>
-                  <v-list-item-content class="field-value" v-else>
-                    <div v-if="garment.garmentStatus === 'locked'">
-                      <div v-for="(item, index1) in item.value" :key="index1">
-                        <div>{{ item.value }}</div>
-                        <div
-                          v-if="item && item.mfCode"
-                          class="text-caption grey--text"
-                        >
-                          ({{ item.mfCode }})
-                        </div>
-                      </div>
-                    </div>
-                    <div v-else>
+                      <div>{{ item.value.value }}</div>
                       <div
-                        v-for="(item, index1) in item.selectedItem"
-                        :key="index1"
+                        v-if="item.value && item.value.mfCode"
+                        class="text-caption"
                       >
-                        <div>{{ item.value }}</div>
-                        <div
-                          v-if="item && item.mfCode"
-                          class="text-caption grey--text"
-                        >
-                          ({{ item.mfCode }})
-                        </div>
+                        ({{ item.value.mfCode }})
                       </div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
+                    </v-list-item-content>
+                    <!-- multi-select -->
+                    <v-list-item-content
+                      class="field-value multi-select-content"
+                      v-else-if="item.inputType === 'MULTI_SELECT'"
+                    >
+                      <div v-if="garment.garmentStatus === 'locked'">
+                        <ul>
+                          <li
+                            v-for="(item, index1) in item.value"
+                            :key="index1"
+                          >
+                            {{ item.value }}
+                            <div
+                              v-if="item && item.mfCode"
+                              class="text-caption"
+                            >
+                              ({{ item.mfCode }})
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+                      <div v-else>
+                        <ul>
+                          <li
+                            v-for="(item, index1) in item.selectedItem"
+                            :key="index1"
+                          >
+                            {{ item.value }}
+                            <div
+                              v-if="item && item.mfCode"
+                              class="text-caption"
+                            >
+                              ({{ item.mfCode }})
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+                    </v-list-item-content>
+                    <!-- all other field types -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else
+                      v-html="item.value"
+                    >
+                    </v-list-item-content>
+                  </v-list-item>
+
+                  <!-- Text Item -->
+                  <v-list-item
+                    v-else-if="item.inputType === 'TEXT'"
+                    class="flex-column text-area-item"
+                    :class="{ highlighter: !item.value }"
+                  >
+                    <v-list-item-content class="align-self-start">
+                      <div class="field-name">{{ item.name }}</div>
+                      <div class="text-caption">{{ item.mfCode }}</div>
+                    </v-list-item-content>
+                    <v-list-item-content
+                      class="field-value align-self-start pt-0 text-area-content"
+                      v-html="item.value"
+                      v-if="item.value"
+                    >
+                    </v-list-item-content>
+                  </v-list-item>
+                </div>
               </v-list>
             </v-col>
           </v-row>
@@ -453,74 +569,113 @@
           "
         >
           <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
-            <v-card-title class="px-0 pb-10">
+            <v-card-title class="px-0 pb-8">
               {{ garmentType.gType }}
               <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
             </v-card-title>
-            <v-row class="pb-10">
+            <v-row class="pb-8">
               <v-col
                 class="col-12 col-sm-4 col-md-4"
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
                 <v-list class="py-0">
-                  <v-list-item v-for="(item, index) in cf" :key="index">
-                    <!--Field Name-->
-                    <v-list-item-content class="field-name align-self-start">
-                      <div>{{ item.name }}</div>
-                      <div>
-                        <span class="text-caption grey--text">
-                          {{ item.mfCode }}
-                        </span>
-                      </div>
-                    </v-list-item-content>
-                    <!--Field Value-->
-                    <v-list-item-content
-                      class="field-value"
-                      v-if="item.inputType == 'SINGLE_SELECT'"
+                  <!-- Measurements List Composite-Garment -->
+
+                  <div v-for="(item, index) in cf" :key="index">
+                    <!-- Non-Text Item -->
+                    <v-list-item
+                      v-if="item.inputType !== 'TEXT'"
+                      :class="{ highlighter: !item.value }"
                     >
-                      <div>{{ item.value.value }}</div>
-                      <div
-                        v-if="item.value && item.value.mfCode"
-                        class="text-caption grey--text"
+                      <!--Field Name-->
+                      <v-list-item-content class="field-name align-self-start">
+                        <div>{{ item.name }}</div>
+                        <div>
+                          <span class="text-caption">
+                            {{ item.mfCode }}
+                          </span>
+                        </div>
+                      </v-list-item-content>
+                      <!--Field Value-->
+                      <!-- single select -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.inputType === 'SINGLE_SELECT'"
                       >
-                        ({{ item.value.mfCode }})
-                      </div>
-                    </v-list-item-content>
-                    <v-list-item-content
-                      class="field-value"
-                      v-else-if="item.inputType !== 'MULTI_SELECT'"
-                    >
-                      {{ item | isSelectedBeforeLock }}
-                    </v-list-item-content>
-                    <v-list-item-content class="field-value" v-else>
-                      <div v-if="garment.garmentStatus === 'locked'">
-                        <div v-for="(item, index1) in item.value" :key="index1">
-                          <div>{{ item.value }}</div>
-                          <div
-                            v-if="item && item.mfCode"
-                            class="text-caption grey--text"
-                          >
-                            ({{ item.mfCode }})
-                          </div>
-                        </div>
-                      </div>
-                      <div v-else>
+                        <div>{{ item.value.value }}</div>
                         <div
-                          v-for="(item, index1) in item.selectedItem"
-                          :key="index1"
+                          v-if="item.value && item.value.mfCode"
+                          class="text-caption"
                         >
-                          <div>{{ item.value }}</div>
-                          <div
-                            v-if="item && item.mfCode"
-                            class="text-caption grey--text"
-                          >
-                            ({{ item.mfCode }})
-                          </div>
+                          ({{ item.value.mfCode }})
                         </div>
-                      </div>
-                    </v-list-item-content>
-                  </v-list-item>
+                      </v-list-item-content>
+
+                      <!-- multi-select -->
+                      <v-list-item-content
+                        class="field-value multi-select-content"
+                        v-else-if="item.inputType === 'MULTI_SELECT'"
+                      >
+                        <div v-if="garment.garmentStatus === 'locked'">
+                          <ul>
+                            <li
+                              v-for="(item, index1) in item.value"
+                              :key="index1"
+                            >
+                              {{ item.value }}
+                              <div
+                                v-if="item && item.mfCode"
+                                class="text-caption"
+                              >
+                                ({{ item.mfCode }})
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                        <div v-else>
+                          <ul>
+                            <li
+                              v-for="(item, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              {{ item.value }}
+                              <div
+                                v-if="item && item.mfCode"
+                                class="text-caption"
+                              >
+                                ({{ item.mfCode }})
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                      </v-list-item-content>
+
+                      <!-- all other fields -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else
+                        v-html="item.value"
+                      >
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Text Item -->
+                    <v-list-item
+                      v-else-if="item.inputType === 'TEXT'"
+                      class="flex-column text-area-item"
+                    >
+                      <v-list-item-content class="align-self-start">
+                        <div class="field-name">{{ item.name }}</div>
+                        <div class="text-caption">{{ item.mfCode }}</div>
+                      </v-list-item-content>
+                      <v-list-item-content
+                        class="field-value align-self-start pt-0 text-area-content"
+                        v-html="item.value"
+                        v-if="item.value"
+                      >
+                      </v-list-item-content>
+                    </v-list-item>
+                  </div>
                 </v-list>
               </v-col>
             </v-row>
@@ -533,7 +688,7 @@
           <!-- PAGE BREAK -->
           <div style="page-break-before: always"></div>
 
-          <v-card-title class="px-0 pb-10">
+          <v-card-title class="px-0 pb-8">
             Measurement Photos
             <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
           </v-card-title>
@@ -715,7 +870,7 @@ export default {
             el.value.forEach(element => {
               const selectedVal = element.split("->");
               selectedArray.push({
-                value: selectedVal[0],
+                value: selectedVal ? selectedVal[0] : "",
                 mfCode: selectedVal[1] ? selectedVal[1] : ""
               });
             });
@@ -735,10 +890,10 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
-            const selectedVal = el.value.split("->");
+            // el.value = JSON.parse(el.value);
+            const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
-              value: selectedVal[0],
+              value: selectedVal ? selectedVal[0] : "",
               mfCode: selectedVal[1] ? selectedVal[1] : ""
             };
             el.value = obj;
@@ -792,7 +947,7 @@ export default {
             el.value.forEach(element => {
               const selectedVal = element.split("->");
               selectedArray.push({
-                value: selectedVal[0],
+                value: selectedVal ? selectedVal[0] : "",
                 mfCode: selectedVal[1] ? selectedVal[1] : ""
               });
             });
@@ -812,10 +967,10 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
+            // el.value = JSON.parse(el.value);
             const selectedVal = el.value.split("->");
             let obj = {
-              value: selectedVal[0],
+              value: selectedVal ? selectedVal[0] : "",
               mfCode: selectedVal[1] ? selectedVal[1] : ""
             };
             el.value = obj;
@@ -914,7 +1069,7 @@ export default {
             el.value.forEach(element => {
               const selectedVal = element.split("->");
               selectedArray.push({
-                value: selectedVal[0],
+                value: selectedVal ? selectedVal[0] : "",
                 mfCode: selectedVal[1] ? selectedVal[1] : ""
               });
             });
@@ -937,8 +1092,8 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
-            const selectedVal = el.value.split("->");
+            // el.value = JSON.parse(el.value);
+            const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal[0],
               mfCode: selectedVal[1] ? selectedVal[1] : ""
@@ -1022,8 +1177,8 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
-            const selectedVal = el.value.split("->");
+            // el.value = JSON.parse(el.value);
+            const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal[0],
               mfCode: selectedVal[1] ? selectedVal[1] : ""
