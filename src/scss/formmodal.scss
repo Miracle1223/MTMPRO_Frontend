@@ -283,7 +283,7 @@ $search-offset: 22px; //45
 @media only screen and (max-width: 960px) {
 	.container-left,
 	.container-right {
-		height: calc(100vh - 70px);
+		height: calc(100vh - 60px);
 	}
 	.container-left .search-wrapper {
 		width: calc(50% - 22px) !important;
@@ -294,6 +294,8 @@ $search-offset: 22px; //45
 	.floating-btn {
 		left: calc(50% + 25px);
 	}
+	.container-left::v-deep .v-list-item .scroll-target {
+    top: -87px !important;
 }
 @media only screen and (max-width: 600px) {
 	// TOOLBAR
@@ -327,7 +329,6 @@ $search-offset: 22px; //45
 
 			// scroll offset mobile
 			.scroll-target {
-				position: absolute;
 				top: -58px !important;
 			}
 			.v-list-item__content {
@@ -397,4 +398,5 @@ $search-offset: 22px; //45
 			margin-left: 25px !important;
 		}
 	}
+}
 }

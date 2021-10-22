@@ -14,9 +14,13 @@ export default {
       if (value && isNaN(value[0])) {
         const splitedValueByComma = value.split(",");
         splitedValueByComma.forEach(element => {
-          let val = element.split("->");
-          const FindItem = item.field.options.filter(el => val[0] === el.value);
-          splitedValue.push(FindItem[0].displayOrder);
+          if (element) {
+            let val = element.split("->");
+            const FindItem = item.field.options.filter(
+              el => val[0] === el.value
+            );
+            splitedValue.push(FindItem[0].displayOrder);
+          }
         });
       } else if (value || value == 0) {
         splitedValue = value.split(",").map(el => parseInt(el));
