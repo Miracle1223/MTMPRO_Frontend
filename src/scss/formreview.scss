@@ -112,11 +112,15 @@
 }
 
 .pdfgen {
+	.photo-container {
+		height: 424px;
+	}
 	.photo:not(.rotate) {
 		width: 510px;
 	}
 	.photo.rotate {
-		max-height: 510px;
+		border-radius: 5px;
+		max-height: fit-content;
 	}
 }
 

@@ -116,11 +116,14 @@
                   {{ fitFabricImage(fabricImage) }}
                   {{ fabricRotate }}
                 </div>
-                <div v-if="fabricImage" class="photo-container fabric">
+                <div
+                  v-if="fabricImage"
+                  class="photo-container fabric d-flex justify-center align-center"
+                >
                   <img
                     :class="{ rotate: fabricRotate }"
                     :src="fabricImage"
-                    class="photo"
+                    class="photo img-optimize"
                   />
                 </div>
                 <div v-else style="font-size: .96rem; margin-top: 10px">
@@ -807,9 +810,9 @@ export default {
     fabricImage() {
       if (this.lockedData && this.lockedData.length) {
         const BDT = this.lockedData.filter(el => el.name === "fabric image");
-        if (BDT[0].value) {
-          BDT[0].value = this.UpdateURL(BDT[0].value);
-        }
+        // if (BDT[0].value) {
+        //   BDT[0].value = this.UpdateFabricURL(BDT[0].value);
+        // }
         return BDT[0].value;
       } else {
         return "";
@@ -1357,7 +1360,17 @@ export default {
       }
     },
     UpdateURL(url) {
-      const dynamicWidth = "w_400,f_auto/";
+      const dynamicWidth = "w_500,q_70,f_auto,e_auto_color,e_sharpen/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
+    UpdateFabricURL(url) {
+      const dynamicWidth = "w_500,f_auto,q_auto:eco,e_sharpen,e_auto_color/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
