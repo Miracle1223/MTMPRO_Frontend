@@ -516,6 +516,17 @@ export default {
 
   methods: {
     openSupportSite,
+    UpdateAvatarURL(url) {
+      const dynamicWidth =
+        "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,

@@ -13,7 +13,7 @@
           class="btn-xs-100 elevation-4"
         >
           <v-icon size="19" dark left>mdi-plus</v-icon>
-          Add New Order
+          New Order
         </v-btn>
       </v-card-text>
       <v-card-text>
