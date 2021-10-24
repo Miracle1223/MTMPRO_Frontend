@@ -227,12 +227,13 @@ nav.v-navigation-drawer {
 		}
 	}
 	&.horizontal {
+		.v-slide-group__content {margin-left: 25px;}
 		.v-tabs-bar {
 			border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 			margin-bottom: 30px;
 		}
 		.v-tab {
-			padding: 0 25px;
+			padding: 0 26px;
 		}
 		.v-slide-group__prev.v-slide-group__prev--disabled {
 			display: none !important;
@@ -575,7 +576,7 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .fade-right-leave-active {
 	position: absolute;
 	width: 100%;
-	transition: all 0.4s ease-out;
+	transition: all 0.3s ease-out;
 }
 .fade-up-enter-active,
 .fade-down-enter-active,
