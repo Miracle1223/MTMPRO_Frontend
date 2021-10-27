@@ -3,7 +3,7 @@
     <v-row no-gutters>
       <v-col>
         <router-link :to="'/customers'" class="router-btn">
-          <v-btn depressed :ripple="false" class="nav-link">
+          <v-btn depressed :ripple="false" plain>
             <v-icon left size="18"> mdi-arrow-left </v-icon>
             <span>Back to Customers</span>
           </v-btn>
