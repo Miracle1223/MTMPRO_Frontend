@@ -11,15 +11,13 @@
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"
-          data-tour-step="4"
         >
           <v-icon size="19" dark left>mdi-plus</v-icon>
-          Add New Order
+          New Order
         </v-btn>
       </v-card-text>
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
-          data-tour-step="5"
           class="action-icon"
           :loading="loadingCOLT"
           :headers="headers"
@@ -32,7 +30,11 @@
         >
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-avatar size="30px">
-              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
+              <img
+                alt="Avatar"
+                :src="cropAvatar(item.createdBy)"
+                class="img-optimize"
+              />
             </v-avatar>
             <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
           </template>
@@ -111,6 +113,16 @@ export default {
     }
   },
   methods: {
+    cropAvatar(url) {
+      const dynamicWidth = "c_fill,h_70,w_70/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     async createOrder() {
       const date = new Date().toISOString().substr(0, 10);
       const createdDate = this.formatDate(date);

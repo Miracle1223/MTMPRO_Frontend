@@ -6,7 +6,7 @@
           <v-card-text>
             <!-- <v-hover v-slot:default="{ hover }"> -->
             <v-avatar size="120" class="elevation-8 mt-1">
-              <img v-if="!uploadedImg" :src="$auth.user.picture" />
+              <img v-if="!uploadedImg" :src="cropAvatar($auth.user.picture)" />
               <img v-else :src="uploadedImg" />
               <!-- <v-expand-transition>
                   <div
@@ -88,7 +88,6 @@
               <v-row>
                 <v-col class="col-12 col-md-8">
                   <v-btn
-                    depressed
                     :loading="loadingSave"
                     @click="updUserDetails('save-profile')"
                     tabindex="4"
@@ -155,7 +154,6 @@
               <v-row
                 ><v-col class="col-md-6">
                   <v-btn
-                    depressed
                     @click="updPwd"
                     :loading="loadingUpdPwd"
                     tabindex="8"
@@ -219,6 +217,16 @@ export default {
       setLoading: "setLoading",
       handleImgUpload: "measurement/handleImgUpload"
     }),
+    cropAvatar(url) {
+      const dynamicWidth = "c_fill,g_face,h_150,w_150/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     setDefault() {
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"] || null;
       const lname = this.$auth.user["https://api.mtmpro.com/lastName"] || null;

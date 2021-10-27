@@ -16,6 +16,7 @@
           <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
         </v-btn>
         <v-text-field
+          autofocus
           placeholder="Search Customers"
           v-model="search"
           outlined

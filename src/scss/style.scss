@@ -139,7 +139,7 @@ html {
 .custom-scroll,
 .custom-scroll > .v-navigation-drawer__content {
 	&::-webkit-scrollbar {
-		width: 24px;
+		width: 22px;
 	}
 	&::-webkit-scrollbar-track {
 		background-color: transparent;
@@ -227,12 +227,13 @@ nav.v-navigation-drawer {
 		}
 	}
 	&.horizontal {
+		.v-slide-group__content {margin-left: 25px;}
 		.v-tabs-bar {
 			border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-			margin-bottom: 30px;
+			margin-bottom: 22px;
 		}
 		.v-tab {
-			padding: 0 25px;
+			padding: 0 26px;
 		}
 		.v-slide-group__prev.v-slide-group__prev--disabled {
 			display: none !important;
@@ -260,9 +261,9 @@ nav.v-navigation-drawer {
 }
 
 // Avatar
-.v-avatar > img {
-	width: auto;
-}
+// .v-avatar > img {
+// 	width: auto;
+// }
 // Tiptap
 .tiptap-vuetify-editor__toolbar > header.v-sheet.v-toolbar {
 	border-top-left-radius: 5px;
@@ -468,12 +469,12 @@ nav.v-navigation-drawer {
 		// }
 	}
 }
-.v-input:not(.v-text-field--outlined) {
-	.v-label--active {
-		max-width: 133% !important;
-		transform: translateY(-24px) scale(0.9) !important;
-	}
-}
+// .v-input:not(.v-text-field--outlined) {
+// 	.v-label--active {
+// 		max-width: 133% !important;
+// 		transform: translateY(-24px) scale(0.9) !important;
+// 	}
+// }
 .v-input__icon--clear .v-icon {
 	font-size: 16px;
 }
@@ -501,6 +502,12 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .v-btn {
 	font-family: $body-font-family;
 }
+// .nav-link {
+// 	color: var(--v-primary-base) !important;
+// 	background: none !important;
+// 	&:before {background: transparent;}
+// 	&:hover .v-btn__content span { text-decoration: underline;}
+// }
 // icon colors
 .theme--light.v-icon,
 .theme--light.v-btn.v-btn--icon {
@@ -575,7 +582,7 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .fade-right-leave-active {
 	position: absolute;
 	width: 100%;
-	transition: all 0.4s ease-out;
+	transition: all 0.3s ease-out;
 }
 .fade-up-enter-active,
 .fade-down-enter-active,

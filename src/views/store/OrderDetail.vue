@@ -6,11 +6,11 @@
           :to="'../customers/' + customer.id + '?tab=orders'"
           class="router-btn"
         >
-          <v-btn plain :ripple="false">
+          <v-btn depressed :ripple="false" plain>
             <v-icon left size="18">
               mdi-arrow-left
             </v-icon>
-            Back to {{ customer | name }}
+            <span> Back to {{ customer | name }}</span>
           </v-btn>
         </router-link> </v-col
       ><v-spacer></v-spacer
@@ -82,7 +82,7 @@
               :class="{ primary: !order.storeUserNickName }"
               ><img
                 v-if="order.storeUserPicture"
-                :src="order.storeUserPicture"
+                :src="cropAvatar(order.storeUserPicture)"
                 class="img-optimize"
               />
               <v-icon dark v-else>mdi mdi-account</v-icon>
@@ -1111,6 +1111,16 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    cropAvatar(url) {
+      const dynamicWidth = "c_fill,h_70,w_70/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
     }
   },
   filters
