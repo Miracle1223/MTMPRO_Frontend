@@ -482,7 +482,7 @@ export default Vue.extend({
   components: { Snackbar, Prompt, DownloadPopup }
 });
 </script>
-
+<style lang="scss" src="../scss/style.scss"></style>
 <style lang="scss" scoped>
 //@import "../scss/typography.css";
 .store-name {
