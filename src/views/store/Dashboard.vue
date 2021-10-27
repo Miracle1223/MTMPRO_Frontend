@@ -26,6 +26,28 @@
         </v-col>
       </v-row>
     </template>
+    <template v-if="!$auth.user.picture">
+      <!-- template if expiration date is present -->
+      <v-row>
+        <v-col>
+          <v-alert
+            outlined
+            border="left"
+            colored-border
+            type="warning"
+            class="pt-5 pb-5 text-subtitle-1 mb-2"
+            icon="mdi-account-alert"
+            elevation="0"
+          >
+            Add your profile picture or company logo for a more personalized
+            experience
+            <v-btn small depressed color="primary" class="mx-3" to="/profile"
+              >Add Profile Image</v-btn
+            >
+          </v-alert>
+        </v-col>
+      </v-row>
+    </template>
     <v-row>
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
@@ -147,7 +169,7 @@
           >
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-avatar size="30px">
-                <img alt="Avatar" :src="item.createdBy" />
+                <img alt="Avatar" :src="cropAvatar(item.createdBy)" />
               </v-avatar>
             </template>
 
@@ -461,6 +483,16 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
     }),
+    cropAvatar(url) {
+      const dynamicWidth = "c_fill,e_sharpen,h_70,w_70/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     calcTimeOfDay() {
       const time = new Date().getHours();
       if (time < 12) {

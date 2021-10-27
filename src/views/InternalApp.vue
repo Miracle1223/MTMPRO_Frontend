@@ -204,7 +204,7 @@
               v-on="on"
               style="border: 0px white solid"
               class="elevation-3 ml-3"
-              ><img :src="$auth.user.picture" class="img-optimize"
+              ><img :src="cropAvatar($auth.user.picture)" class="img-optimize"
             /></v-avatar>
           </template>
 
@@ -389,6 +389,16 @@ export default Vue.extend({
   },
   methods: {
     openSupportSite,
+    cropAvatar(url) {
+      const dynamicWidth = "c_fill,h_70,w_70/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     login() {
       this.$auth.loginWithRedirect();
     },

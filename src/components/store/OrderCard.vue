@@ -807,8 +807,12 @@ export default {
               if (gtfsel.fieldId === mapel.id) {
                 if (mapel.inputType === "MULTI_SELECT") {
                   const filteredArr = [];
-                  const gtfselArray = gtfsel.value.split(",");
-
+                  let gtfselArray;
+                  if (gtfsel.value.charAt(0) === "[") {
+                    gtfselArray = JSON.parse(gtfsel.value);
+                  } else {
+                    gtfselArray = gtfsel.value.split(",");
+                  }
                   gtfselArray.forEach(element => {
                     const getVal = element.split("->");
                     filteredArr.push(getVal[0]);

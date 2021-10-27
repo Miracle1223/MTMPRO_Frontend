@@ -208,12 +208,13 @@
                             fabricAndButton.img.length &&
                             fabricAndButton.img[0].selectedItem
                         "
-                        class="photo-container fabric"
+                        class="photo-container fabric d-flex justify-center align-center"
+                        @click="imgSrc(fabricAndButton.img[0].selectedItem)"
                       >
                         <img
                           :class="{ rotate: fabricRotate }"
                           :src="imgSrc(fabricAndButton.img[0].selectedItem)"
-                          class="photo"
+                          class="photo img-optimize"
                         />
                       </div>
                       <div v-else style="font-size:.9rem" class="grey--text">
@@ -301,9 +302,6 @@
                   backBookendDesign.length && backBookendDesign[0].selectedItem
                 "
               >
-                <!-- PAGE BREAK -->
-                <div style="page-break-after: always"></div>
-
                 <v-card-title class="px-0 pb-8">
                   Design Photos
                   <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
@@ -333,9 +331,6 @@
               </template>
             </v-card-text>
           </v-card>
-
-          <!-- PAGEBREAK -->
-          <div style="page-break-after: always"></div>
 
           <!--MEASUREMENTS-->
           <v-card outlined class="rounded-lg pb-3 mb-7">
@@ -435,9 +430,6 @@
                     backBookendMeasurements[0].selectedItem
                 "
               >
-                <!-- PAGE BREAK -->
-                <div style="page-break-before: always"></div>
-
                 <v-card-title class="px-0 pb-8">
                   Measurement Photos
                   <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
@@ -808,11 +800,11 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
-        if (this.fabricAndButton.img[0].selectedItem) {
-          this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
-            this.fabricAndButton.img[0].selectedItem
-          );
-        }
+        // if (this.fabricAndButton.img[0].selectedItem) {
+        //   this.fabricAndButton.img[0].selectedItem = await this.updateFabricURL(
+        //     this.fabricAndButton.img[0].selectedItem
+        //   );
+        // }
       }
     },
     close() {
@@ -1286,11 +1278,11 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
-        if (this.fabricAndButton.img[0].selectedItem) {
-          this.fabricAndButton.img[0].selectedItem = await this.UpdateURL(
-            this.fabricAndButton.img[0].selectedItem
-          );
-        }
+        // if (this.fabricAndButton.img[0].selectedItem) {
+        //   this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
+        //     this.fabricAndButton.img[0].selectedItem
+        //   );
+        // }
       }
     },
     async lockGarment(param = null) {
@@ -1596,7 +1588,17 @@ export default {
       this.disableLock = !this.disableLock;
     },
     UpdateURL(url) {
-      const dynamicWidth = "w_400,f_auto/";
+      const dynamicWidth = "w_500,f_auto,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
+    UpdateFabricURL(url) {
+      const dynamicWidth = "w_500,f_auto,e_auto_color/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
