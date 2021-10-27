@@ -1394,4 +1394,10 @@ export default {
 .pdfgen * {
   font-family: "Lato", sans-serif !important;
 }
+@media print {
+  .v-list-item,
+  .photo-container {
+    break-inside: avoid;
+  }
+}
 </style>

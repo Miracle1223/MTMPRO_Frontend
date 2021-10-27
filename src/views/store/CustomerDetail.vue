@@ -3,9 +3,9 @@
     <v-row no-gutters>
       <v-col>
         <router-link :to="'/customers'" class="router-btn">
-          <v-btn plain :ripple="false">
+          <v-btn depressed :ripple="false" class="nav-link">
             <v-icon left size="18"> mdi-arrow-left </v-icon>
-            Back to Customers
+            <span>Back to Customers</span>
           </v-btn>
         </router-link> </v-col
       ><v-spacer></v-spacer>
@@ -38,22 +38,23 @@
       >
         <v-row>
           <v-col cols="12" xs="12" sm="8" md="8">
-            <v-avatar size="64" class="mr-5 ml-1 mt-n7 elevation-3">
+            <!-- <v-avatar size="64" class="mr-5 ml-1 mt-n7 elevation-3">
+              
               <img
                 :src="
                   'https://res.cloudinary.com/mtmpro/image/upload/c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/' +
                     'v1634673204/8275a15f-bcb9-41a0-af1e-b2762acf8452.jpg'
                 "
               />
-            </v-avatar>
-            <!-- <v-icon
-              size="62"
+            </v-avatar> -->
+            <v-icon
+              size="64"
               class="ml-n1 mr-4 d-inline-block"
               color="grey lighten-2"
               style="vertical-align: top"
             >
               mdi-account-circle
-            </v-icon> -->
+            </v-icon>
             <div class="d-inline-block">
               <v-card-title class="headline pa-0">
                 {{ customer | name }}
@@ -207,8 +208,7 @@
                       @click="$refs.customerModal.open(customer)"
                       color="primary"
                     >
-                      <v-icon left size="16">mdi-pencil</v-icon>Edit Contact
-                      Details
+                      <v-icon left size="16">mdi-pencil</v-icon>Edit
                     </v-btn>
                   </v-col>
                 </v-row>
@@ -516,6 +516,17 @@ export default {
 
   methods: {
     openSupportSite,
+    // UpdateAvatarURL(url) {
+    //   const dynamicWidth =
+    //     "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
+    //   const position = url.indexOf("upload/") + 7;
+    //   const output = [
+    //     url.slice(0, position),
+    //     dynamicWidth,
+    //     url.slice(position)
+    //   ].join("");
+    //   return output;
+    // },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,
