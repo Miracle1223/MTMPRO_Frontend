@@ -185,8 +185,6 @@ nav.v-navigation-drawer {
 }
 // Tabs
 .v-tabs {
-}
-.v-tabs {
 	&:not(.v-tabs--vertical) .v-tabs-slider-wrapper {
 		height: 4px !important;
 	}
@@ -613,13 +611,13 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 	left: 200px;
 }
 .fade-left-enter-to,
-.fade-right-enter-to, {
+.fade-right-enter-to {
 	opacity: 1;
 	left: 0;
 	right: 0;
 }
 .fade-left-leave,
-.fade-right-leave, {
+.fade-right-leave {
 	opacity: 1;
 	left: 0;
 	right: 0;
