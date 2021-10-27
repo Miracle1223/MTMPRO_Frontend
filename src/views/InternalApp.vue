@@ -347,12 +347,12 @@ export default Vue.extend({
         title: "Manufacturers",
         path: "/manufacturers",
         icon: "mdi-office-building"
+      },
+      {
+        title: "Garment Types",
+        path: "/garment-types",
+        icon: "mdi-tshirt-crew"
       }
-      // {
-      //   title: "Garment Types",
-      //   path: "/garment-types",
-      //   icon: "mdi-tshirt-crew"
-      // }
     ],
     storeLinks: [
       {
@@ -369,12 +369,12 @@ export default Vue.extend({
         title: "Orders",
         path: "/orders",
         icon: "mdi-folder-open"
-      },
-      {
-        title: "Garments",
-        path: "/garments",
-        icon: "mdi-hanger"
       }
+      // {
+      //   title: "Garments",
+      //   path: "/garments",
+      //   icon: "mdi-hanger"
+      // }
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || ""
