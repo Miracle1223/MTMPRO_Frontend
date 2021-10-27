@@ -6,7 +6,7 @@
           :to="'../customers/' + customer.id + '?tab=orders'"
           class="router-btn"
         >
-          <v-btn depressed :ripple="false" class="nav-link">
+          <v-btn depressed :ripple="false" plain>
             <v-icon left size="18">
               mdi-arrow-left
             </v-icon>
@@ -1113,7 +1113,7 @@ export default {
       }
     },
     cropAvatar(url) {
-      const dynamicWidth = "c_fill,e_sharpen,h_70,w_70/";
+      const dynamicWidth = "c_fill,h_70,w_70/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),

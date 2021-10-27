@@ -484,7 +484,7 @@ export default {
       fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
     }),
     cropAvatar(url) {
-      const dynamicWidth = "c_fill,e_sharpen,h_70,w_70/";
+      const dynamicWidth = "c_fill,h_70,w_70/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
