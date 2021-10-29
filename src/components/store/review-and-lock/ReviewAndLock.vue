@@ -800,11 +800,11 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
-        // if (this.fabricAndButton.img[0].selectedItem) {
-        //   this.fabricAndButton.img[0].selectedItem = await this.updateFabricURL(
-        //     this.fabricAndButton.img[0].selectedItem
-        //   );
-        // }
+        if (this.fabricAndButton.img[0].selectedItem) {
+          this.fabricAndButton.img[0].selectedItem = await this.updateFabricURL(
+            this.fabricAndButton.img[0].selectedItem
+          );
+        }
       }
     },
     close() {
@@ -1278,11 +1278,11 @@ export default {
         this.fabricAndButton["img"] = childFields_FAB.filter(
           el => el.inputType === "IMAGE"
         );
-        // if (this.fabricAndButton.img[0].selectedItem) {
-        //   this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
-        //     this.fabricAndButton.img[0].selectedItem
-        //   );
-        // }
+        if (this.fabricAndButton.img[0].selectedItem) {
+          this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
+            this.fabricAndButton.img[0].selectedItem
+          );
+        }
       }
     },
     async lockGarment(param = null) {

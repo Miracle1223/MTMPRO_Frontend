@@ -102,7 +102,9 @@
                           size="86"
                           color="grey"
                           class="swatch"
-                          ><img :src="manu.garmentImage" class="img-optimize"
+                          ><img
+                            :src="UpdateFabricURL(manu.garmentImage)"
+                            class="img-optimize"
                         /></v-avatar>
                         <v-avatar
                           v-else
@@ -259,6 +261,16 @@ export default {
       this.selectedItems = 0;
       this.panel = [];
       this.isOpen = false;
+    },
+    UpdateFabricURL(url) {
+      const dynamicWidth = "w_200,f_auto/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
     },
     async getGarments() {
       const vm = this;
@@ -550,9 +562,6 @@ export default {
   .v-expansion-panel-content__wrap {
     padding: 0;
   }
-}
-.v-avatar.swatch::v-deep > img {
-  height: 190%;
 }
 nav::v-deep {
   .v-navigation-drawer__append {
