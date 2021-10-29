@@ -186,6 +186,7 @@
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-1"
+              :class="{ 'v-btn--active': fullscreen }"
             >
               <v-icon v-if="!fullscreen" dark color="background" size="28"
                 >mdi-fullscreen</v-icon
