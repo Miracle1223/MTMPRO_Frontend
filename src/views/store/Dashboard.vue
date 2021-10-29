@@ -145,7 +145,7 @@
       </v-col>
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
-          <v-row no-gutters class="pb-3">
+          <v-row no-gutters>
             <v-col md="8" sm="8">
               <v-card-title> Upcoming Birthdays</v-card-title>
             </v-col>
@@ -157,7 +157,7 @@
                 item-text="text"
                 item-value="value"
                 :items="defaultdays"
-                class="pt-2 pr-3 pl-6"
+                class="pt-0 pr-3 pl-6"
               ></v-select>
             </v-col>
           </v-row>
