@@ -30,12 +30,7 @@
         >
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-avatar size="30px">
-              <img
-                v-if="image.createdBy"
-                alt="Avatar"
-                :src="cropAvatar(item.createdBy)"
-                class="img-optimize"
-              />
+              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
             <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
           </template>
@@ -142,16 +137,6 @@ export default {
         await this.fetchCustomer({ customerId: customer.id });
         this.$router.push(`/orders/${id}`);
       }
-    },
-    cropAvatar(url) {
-      const dynamicWidth = "c_fill,h_70,w_70/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position)
-      ].join("");
-      return output;
     }
   }
 };
