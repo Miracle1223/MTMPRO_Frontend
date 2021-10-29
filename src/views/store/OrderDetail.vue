@@ -82,7 +82,7 @@
               :class="{ primary: !order.storeUserNickName }"
               ><img
                 v-if="order.storeUserPicture"
-                :src="cropAvatar(order.storeUserPicture)"
+                :src="order.storeUserPicture"
                 class="img-optimize"
               />
               <v-icon dark v-else>mdi mdi-account</v-icon>
@@ -1111,16 +1111,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-    },
-    cropAvatar(url) {
-      const dynamicWidth = "c_fill,h_70,w_70/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position)
-      ].join("");
-      return output;
     }
   },
   filters

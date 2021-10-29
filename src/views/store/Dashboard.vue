@@ -26,130 +26,12 @@
         </v-col>
       </v-row>
     </template>
-    <template v-if="!$auth.user.picture">
-      <!-- template if expiration date is present -->
-      <v-row>
-        <v-col>
-          <v-alert
-            outlined
-            border="left"
-            colored-border
-            type="warning"
-            class="pt-5 pb-5 text-subtitle-1 mb-2"
-            icon="mdi-account-alert"
-            elevation="0"
-          >
-            Add your profile picture or company logo for a more personalized
-            experience
-            <v-btn small depressed color="primary" class="mx-3" to="/profile"
-              >Add Profile Image</v-btn
-            >
-          </v-alert>
-        </v-col>
-      </v-row>
-    </template>
-    <v-row>
-      <v-col class="col-sm-12 col-md-6">
-        <v-card outlined>
-          <v-card-title class="pb-0">
-            Good {{ timeOfDay }},
-            {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}
-          </v-card-title>
-          <v-card-text class="pt-0 pb-2 grey--text"
-            >What would you like to do today?</v-card-text
-          >
-          <v-card-text style="min-height: 323px">
-            <div
-              v-if="!$auth.isStoreUser"
-              class="py-4 px-6 mb-5 rounded-lg d-flex"
-              style="background: rgba(60, 174, 127, .05);"
-            >
-              <div>
-                <v-chip
-                  small
-                  label
-                  color="success"
-                  class="white--text"
-                  style="margin-top:5px"
-                  >New</v-chip
-                >
-              </div>
 
-              <div class="ml-4 hover-links">
-                Manage customer access for employees&nbsp;<br />
-                <a
-                  href="https://my.mtmpro.com/support-site#/187"
-                  target="_blank"
-                  >Learn more</a
-                >
-              </div>
-            </div>
-            <ul class="hover-links" style="line-height:1.9rem;">
-              <li>
-                <a href="https://my.mtmpro.com/support-site#/37" target="_blank"
-                  >Download the Android or iOS app</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://my.mtmpro.com/support-site#/107"
-                  target="_blank"
-                  >Customize order forms</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://my.mtmpro.com/support-site#/109"
-                  target="_blank"
-                  >Save time with templates</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://my.mtmpro.com/support-site#/130"
-                  target="_blank"
-                  >Duplicate garments</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://my.mtmpro.com/support-site#/127"
-                  target="_blank"
-                  >Send orders directly to manufacturers</a
-                >
-              </li>
-              <!-- <li>
-                <a
-                  href="https://my.mtmpro.com/support-site#/132"
-                  target="_blank"
-                  >Capture measurements with bluetooth keypad</a
-                >
-              </li> -->
-              <!-- <li>
-                <a
-                  href="https://my.mtmpro.com/support-site#/127"
-                  target="_blank"
-                  >Send orders with one-click-send</a
-                >
-              </li> -->
-              <li>
-                <a href="https://my.mtmpro.com/support-site#/54" target="_blank"
-                  >Lock a garment</a
-                >
-              </li>
-              <!-- 
-              <li>Save time with templates</li>
-              <li>Manage client access for your employees</li>
-              <li>Create an order</li>
-              <li>Duplicating garments</li>
-              <li>Capture measurements with bluetooth keypad</li>
-              <li>Send orders with one-click-send</li>
-              <li>Locking Garments</li>
-              -->
-            </ul>
-          </v-card-text>
-        </v-card>
-      </v-col>
+    <v-row>
+      <!-- <v-col class="col-sm-12 col-md-12">
+       Good {{ timeOfDay }},
+            {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}
+      </v-col> -->
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
           <v-card-title class="pb-7">
@@ -169,7 +51,7 @@
           >
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-avatar size="30px">
-                <img alt="Avatar" :src="cropAvatar(item.createdBy)" />
+                <img alt="Avatar" :src="item.createdBy" />
               </v-avatar>
             </template>
 
@@ -483,16 +365,6 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
     }),
-    cropAvatar(url) {
-      const dynamicWidth = "c_fill,h_70,w_70/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position)
-      ].join("");
-      return output;
-    },
     calcTimeOfDay() {
       const time = new Date().getHours();
       if (time < 12) {

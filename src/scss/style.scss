@@ -259,9 +259,16 @@ nav.v-navigation-drawer {
 }
 
 // Avatar
-// .v-avatar > img {
-// 	width: auto;
-// }
+.v-avatar.swatch > img {
+  height: 170%;
+  width: auto;
+}
+
+.v-avatar > img {
+	width: auto;
+}
+
+
 // Tiptap
 .tiptap-vuetify-editor__toolbar > header.v-sheet.v-toolbar {
 	border-top-left-radius: 5px;
