@@ -110,7 +110,7 @@
         <v-card-text class="hover-links">
           <ul>
             <li>
-              <a href="https://my.mtmpro.com/support-site#/54" target="_blank"
+              <a href="https://my.mtmpro.com/support-site#/83" target="_blank"
                 >View release notes</a
               >
             </li>
