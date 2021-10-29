@@ -26,7 +26,6 @@
         </v-col>
       </v-row>
     </template>
-
     <v-row>
       <!-- <v-col class="col-sm-12 col-md-12">
        Good {{ timeOfDay }},
@@ -35,9 +34,6 @@
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
           <v-card-title class="pb-7">
-            <v-icon size="30" class="dash-header-icons"
-              >mdi-folder-open
-            </v-icon>
             Recent Orders
           </v-card-title>
           <v-data-table
@@ -177,19 +173,6 @@
         </v-card>
       </v-col>
     </v-row>
-    <!--<v-row>
-      <v-col class="col-md-6">
-        <v-card outlined class="mb-3">
-          <v-card-title class="header title mb-5">
-            <v-icon size="32" class="dash-header-icons">mdi-school </v-icon
-            >Tutorials</v-card-title
-          >
-          <v-card-text>
-            Hi!
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>-->
   </v-container>
 </template>
 
@@ -443,10 +426,5 @@ export default {
 }
 .v-input::v-deep .v-select__selection--comma {
   overflow: visible;
-}
-.dash-header-icons {
-  color: #d1d1d1 !important;
-  margin-right: 15px;
-  display: none !important;
 }
 </style>
