@@ -505,8 +505,6 @@ export default Vue.extend({
   components: { Snackbar, Prompt, DownloadPopup, HelpDrawer }
 });
 </script>
-<style lang="scss" src="../scss/style.scss"></style>
-
 <style lang="scss" scoped>
 .toolbar-btn::v-deep {
   i {
