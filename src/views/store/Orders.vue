@@ -31,6 +31,7 @@
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-avatar size="30px">
               <img
+                v-if="image.createdBy"
                 alt="Avatar"
                 :src="cropAvatar(item.createdBy)"
                 class="img-optimize"
