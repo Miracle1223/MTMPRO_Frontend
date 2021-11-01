@@ -4,7 +4,7 @@
     <v-btn
       text
       @click="$emit('cancel')"
-      :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+      :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
     >
       Cancel
     </v-btn>
@@ -12,7 +12,7 @@
       :color="btnColor"
       @click="$emit('save')"
       :loading="loading"
-      :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-12'"
+      :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
       :disabled="disableBtn"
     >
       {{ saveText }}

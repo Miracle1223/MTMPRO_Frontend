@@ -178,15 +178,33 @@
           </v-toolbar-items>
         </template>
         <v-spacer></v-spacer>
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              icon
+              @click="toggleHelp()"
+              v-bind="attrs"
+              v-on="on"
+              class="toolbar-btn mr-1"
+              :class="{ 'v-btn--active': helpDrawer }"
+            >
+              <v-icon dark color="white" size="22"
+                >mdi-help-circle-outline</v-icon
+              >
+            </v-btn>
+          </template>
+          <span>Help</span>
+        </v-tooltip>
         <v-tooltip bottom v-if="$vuetify.breakpoint.mdAndUp">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               v-if="!$auth.isGlobalAdmin"
               icon
               @click="toggleFullscreen"
-              class="full-ico"
               v-bind="attrs"
               v-on="on"
+              class="toolbar-btn mr-1"
+              :class="{ 'v-btn--active': fullscreen }"
             >
               <v-icon v-if="!fullscreen" dark color="background" size="28"
                 >mdi-fullscreen</v-icon
@@ -319,6 +337,7 @@
     </v-snackbar>
     <Snackbar transition="slide-y-reverse-transition"></Snackbar>
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
+    <HelpDrawer ref="helpDrawer" @toggle="this.toggleHelp" />
     <!-- </v-app> -->
     <div id="printable"></div>
   </div>
@@ -328,13 +347,13 @@
 
 <script lang="ts">
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
-
 import Vue from "vue";
 import { mapGetters } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
+import HelpDrawer from "@/components/store/HelpDrawer.vue";
 import LogRocket from "logrocket";
 LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
@@ -342,7 +361,6 @@ Vue.use(fullscreen);
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID
 // });
-
 import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
@@ -356,6 +374,7 @@ export default Vue.extend({
     promptTitle: null,
     snackbarCloseButton: false,
     fullscreen: false,
+    helpDrawer: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -454,6 +473,14 @@ export default Vue.extend({
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     },
+    toggleHelp() {
+      this.helpDrawer = !this.helpDrawer;
+      if (this.helpDrawer == true) {
+        this.$refs.helpDrawer.open();
+      } else {
+        this.$refs.helpDrawer.close();
+      }
+    },
     toggleFullscreen() {
       if (!document.fullscreenElement) {
         this.fullscreen = fullscreen;
@@ -498,12 +525,21 @@ export default Vue.extend({
       return "";
     }
   },
-  components: { Snackbar, Prompt, DownloadPopup }
+  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer }
 });
 </script>
-
 <style lang="scss" scoped>
-//@import "../scss/typography.css";
+.toolbar-btn::v-deep {
+  i {
+    opacity: 0.7;
+  }
+  &:hover i {
+    opacity: 1;
+  }
+  &.v-btn--active i {
+    opacity: 1;
+  }
+}
 .store-name {
   font-family: "Montserrat";
   text-transform: uppercase;
@@ -567,9 +603,6 @@ export default Vue.extend({
   }
   .app-bar-hamburger-store-admin {
     display: block;
-  }
-  .full-ico {
-    display: none;
   }
   .store-name::v-deep {
     font-size: 1rem;

@@ -2,207 +2,213 @@
   <v-navigation-drawer
     v-model="isOpen"
     width="600"
-    class="elevation-10 custom-scroll"
+    class="elevation-10 custom-scroll rounded-0"
     app
     temporary
     stateless
     left
   >
-    <v-card
-      flat
-      class="scrollable"
-      :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
-    >
-      <v-card-title class="headline pt-0">
-        {{ editing ? "Edit" : "Add" }} Customer
-      </v-card-title>
-      <v-card-text class="scrollable">
-        <v-form autocomplete="off" ref="form" v-model="valid">
-          <v-row class="py-6">
-            <!--Name-->
-            <v-col class="py-0" cols="12" sm="6" md="6">
-              <v-text-field
-                hide-details
-                autocomplete="new-password"
-                dense
-                :autofocus="!editing"
-                v-model="form.firstName"
-                label="First Name*"
-                :rules="[rules.required]"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" sm="6" md="6">
-              <v-text-field
-                autocomplete="new-password"
-                dense
-                data-private
-                v-model="form.middleName"
-                label="Middle Name or Initial"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" sm="12" md="12">
-              <v-text-field
-                hide-details
-                class="pb-5"
-                dense
-                autocomplete="new-password"
-                v-model="form.lastName"
-                label="Last Name*"
-                :rules="[rules.required]"
-              ></v-text-field>
-            </v-col>
-            <!--Company-->
-            <v-col class="py-0" cols="12" md="6">
-              <v-text-field
-                dense
-                autocomplete="new-password"
-                data-private
-                label="Title"
-                v-model="form.title"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6">
-              <v-text-field
-                dense
-                autocomplete="new-password"
-                data-private
-                label="Company"
-                v-model="form.company"
-              ></v-text-field>
-            </v-col>
-            <!--DOB-->
-            <v-col class="py-0 col-12 col-md-6">
-              <v-menu
-                clearable
-                ref="dobmenu"
-                v-model="dobmenu"
-                :close-on-content-click="false"
-                :return-value.sync="form.dob"
-                transition="scale-transition"
-                offset-y
-                min-width="290px"
-              >
-                <template v-slot:activator="{ on }">
-                  <v-text-field
-                    dense
-                    autocomplete="new-password"
-                    data-private
-                    v-model="form.dob"
-                    label="Date of Birth"
-                    prepend-icon="mdi-calendar-star"
-                    readonly
-                    v-on="on"
-                    clearable
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  ref="picker"
-                  v-model="defaultFormatDate"
-                  color="accent"
-                  no-title
-                  scrollable
+    <div ref="scrolldiv" tabindex="-1" style="outline:none !important">
+      <v-card
+        flat
+        class="scrollable"
+        :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
+        tile
+      >
+        <v-card-title class="headline pt-0">
+          {{ editing ? "Edit" : "Add" }} Customer
+        </v-card-title>
+        <v-card-text>
+          <v-form autocomplete="off" ref="form" v-model="valid">
+            <v-row class="py-6">
+              <!--Name-->
+              <v-col class="py-0" cols="12" sm="6" md="6">
+                <v-text-field
+                  hide-details
+                  autocomplete="new-password"
+                  dense
+                  :autofocus="!editing"
+                  v-model="form.firstName"
+                  label="First Name*"
+                  :rules="[rules.required]"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" sm="6" md="6">
+                <v-text-field
+                  autocomplete="new-password"
+                  dense
+                  data-private
+                  v-model="form.middleName"
+                  label="Middle Name or Initial"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" sm="12" md="12">
+                <v-text-field
+                  hide-details
+                  class="pb-5"
+                  dense
+                  autocomplete="new-password"
+                  v-model="form.lastName"
+                  label="Last Name*"
+                  :rules="[rules.required]"
+                ></v-text-field>
+              </v-col>
+              <!--Company-->
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  dense
+                  autocomplete="new-password"
+                  data-private
+                  label="Title"
+                  v-model="form.title"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  dense
+                  autocomplete="new-password"
+                  data-private
+                  label="Company"
+                  v-model="form.company"
+                ></v-text-field>
+              </v-col>
+              <!--DOB-->
+              <v-col class="py-0 col-12 col-md-6">
+                <v-menu
+                  clearable
+                  ref="dobmenu"
+                  v-model="dobmenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="form.dob"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="290px"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="dobmenu = false"
-                    >Cancel</v-btn
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      dense
+                      autocomplete="new-password"
+                      data-private
+                      v-model="form.dob"
+                      label="Date of Birth"
+                      prepend-icon="mdi-calendar-star"
+                      readonly
+                      v-on="on"
+                      clearable
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                    ref="picker"
+                    v-model="defaultFormatDate"
+                    color="accent"
+                    no-title
+                    scrollable
                   >
-                  <v-btn
-                    depressed
-                    color="primary"
-                    @click="$refs.dobmenu.save(form.dob)"
-                    >OK</v-btn
-                  >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="dobmenu = false"
+                      >Cancel</v-btn
+                    >
+                    <v-btn
+                      depressed
+                      color="primary"
+                      @click="$refs.dobmenu.save(form.dob)"
+                      >OK</v-btn
+                    >
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
 
-            <!-- Contact Info -->
-            <v-col cols="12">
-              <v-card-title class="pl-0 pb-0">Contact Info</v-card-title>
-            </v-col>
+              <!-- Contact Info -->
+              <v-col cols="12">
+                <v-card-title class="pl-0 pb-0">Contact Info</v-card-title>
+              </v-col>
 
-            <!--Primary No.-->
-            <v-col class="py-0" cols="12" md="6">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                prepend-icon="phone"
-                label="Primary Phone"
-                v-model="form.phonePrimary"
-                @change="updatePhoneType(form.phonePrimary, 'phonePrimaryType')"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6">
-              <v-select
-                dense
-                clearable
-                :items="phoneType"
-                label="Type"
-                v-model="form.phonePrimaryType"
-              ></v-select>
-            </v-col>
-            <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
+              <!--Primary No.-->
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  prepend-icon="phone"
+                  label="Primary Phone"
+                  v-model="form.phonePrimary"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-select
+                  dense
+                  clearable
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phonePrimaryType"
+                ></v-select>
+              </v-col>
+              <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
-            <!--Secondary No.-->
-            <v-col class="py-0" cols="12" md="6">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                prepend-icon="phone"
-                label="Secondary Phone"
-                v-model="form.phoneSecondary"
-                @change="updatePhoneType(form.phonePrimary, 'phonePrimaryType')"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6">
-              <v-select
-                dense
-                clearable
-                :items="phoneType"
-                label="Type"
-                v-model="form.phoneSecondaryType"
-              ></v-select>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
+              <!--Secondary No.-->
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  prepend-icon="phone"
+                  label="Secondary Phone"
+                  v-model="form.phoneSecondary"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-select
+                  dense
+                  clearable
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phoneSecondaryType"
+                ></v-select>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
 
-            <!--Email-->
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                prepend-icon="email"
-                label="Email"
-                v-model="form.email"
-                :rules="[rules.email]"
-              ></v-text-field>
-            </v-col>
+              <!--Email-->
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  prepend-icon="email"
+                  label="Email"
+                  v-model="form.email"
+                  :rules="[rules.email]"
+                ></v-text-field>
+              </v-col>
 
-            <!--Web presence-->
-            <v-col class="py-0" cols="12" md="12">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                prepend-icon="mdi-earth"
-                label="Website"
-                v-model="form.websiteUrl"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="12">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                prepend-icon="mdi-linkedin"
-                label="LinkedIn"
-                v-model="form.linkedinUrl"
-              ></v-text-field>
-            </v-col>
-            <!--Address-->
-            <!-- Third address line not needed
+              <!--Web presence-->
+              <v-col class="py-0" cols="12" md="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  prepend-icon="mdi-earth"
+                  label="Website"
+                  v-model="form.websiteUrl"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  prepend-icon="mdi-linkedin"
+                  label="LinkedIn"
+                  v-model="form.linkedinUrl"
+                ></v-text-field>
+              </v-col>
+              <!--Address-->
+              <!-- Third address line not needed
                 <v-col class="py-0" cols="12">
                   <v-text-field
                     
@@ -211,73 +217,73 @@
                   ></v-text-field>
                 </v-col>-->
 
-            <v-col cols="12">
-              <v-card-title class="pl-0 pb-0">Address</v-card-title>
-            </v-col>
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                label="Address Line 1"
-                v-model="form.streetl1"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                label="Address Line 2"
-                v-model="form.streetl2"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                label="City"
-                v-model="form.city"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="6" sm="6" md="3">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                label="State"
-                v-model="form.state"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="6" sm="6" md="3">
-              <v-text-field
-                dense
-                data-private
-                autocomplete="new-password"
-                label="ZIP"
-                v-model="form.zip"
-                :rules="[rules.zip]"
-              ></v-text-field>
-            </v-col>
+              <v-col cols="12">
+                <v-card-title class="pl-0 pb-0">Address</v-card-title>
+              </v-col>
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  label="Address Line 1"
+                  v-model="form.streetl1"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  label="Address Line 2"
+                  v-model="form.streetl2"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  label="City"
+                  v-model="form.city"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" sm="6" md="3">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  label="State"
+                  v-model="form.state"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" sm="6" md="3">
+                <v-text-field
+                  dense
+                  data-private
+                  autocomplete="new-password"
+                  label="ZIP"
+                  v-model="form.zip"
+                  :rules="[rules.zip]"
+                ></v-text-field>
+              </v-col>
 
-            <v-col cols="12">
-              <v-card-title class="pl-0">Notes</v-card-title>
-              <tiptap-vuetify
-                data-private
-                placeholder="Add notes..."
-                v-model="form.notes"
-                @focus="isFocused = true"
-                @blur="isFocused = false"
-                :extensions="extensions"
-                :class="{ 'tiptap-focus': isFocused }"
-              />
-            </v-col>
-          </v-row>
+              <v-col cols="12">
+                <v-card-title class="pl-0">Notes</v-card-title>
+                <tiptap-vuetify
+                  data-private
+                  placeholder="Add notes..."
+                  v-model="form.notes"
+                  @focus="isFocused = true"
+                  @blur="isFocused = false"
+                  :extensions="extensions"
+                  :class="{ 'tiptap-focus': isFocused }"
+                />
+              </v-col>
+            </v-row>
 
-          <small class="py-2">*indicates required field</small>
-        </v-form>
-        <!-- <v-btn
+            <small class="py-2">*indicates required field</small>
+          </v-form>
+          <!-- <v-btn
           v-if="!$auth.isStoreUser"
           color="error"
           text
@@ -287,31 +293,30 @@
           <v-icon left>mdi-delete</v-icon>
           Delete Customer (Admin)
         </v-btn> -->
-      </v-card-text>
-    </v-card>
+        </v-card-text>
+      </v-card>
+    </div>
     <template v-slot:append>
       <v-sheet
         class="w-100 py-2"
-        style="z-index:1"
-        :class="$vuetify.breakpoint.xs ? 'px-6' : 'px-7'"
+        style="z-index:1; background: #f7f7f7"
+        :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
       >
         <v-card-actions
           :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-8'"
         >
           <v-btn
             text
-            large
             @click="editing ? (isOpen = false) : resetForm()"
-            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'px-12'"
+            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'mr-3'"
           >
             Cancel
           </v-btn>
           <v-btn
-            large
             color="primary"
             @click="saveCustomer"
             :loading="saving"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-12'"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
           >
             Save
           </v-btn>
@@ -457,6 +462,9 @@ export default {
         vm.form = cust;
       }
       this.isOpen = true;
+      setTimeout(() => {
+        this.$refs.scrolldiv.focus();
+      }, 200);
     },
     resetForm() {
       this.isOpen = false;

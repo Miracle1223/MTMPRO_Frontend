@@ -6,11 +6,11 @@
           :to="'../customers/' + customer.id + '?tab=orders'"
           class="router-btn"
         >
-          <v-btn plain :ripple="false">
+          <v-btn depressed :ripple="false" plain>
             <v-icon left size="18">
               mdi-arrow-left
             </v-icon>
-            Back to {{ customer | name }}
+            <span> Back to {{ customer | name }}</span>
           </v-btn>
         </router-link> </v-col
       ><v-spacer></v-spacer

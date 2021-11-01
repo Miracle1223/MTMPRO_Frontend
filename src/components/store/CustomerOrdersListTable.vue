@@ -11,15 +11,13 @@
           id="add-orders-button"
           @click="createOrder()"
           class="btn-xs-100"
-          data-tour-step="4"
         >
           <v-icon size="19" dark left>mdi-plus</v-icon>
-          Add New Order
+          New Order
         </v-btn>
       </v-card-text>
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
-          data-tour-step="5"
           class="action-icon"
           :loading="loadingCOLT"
           :headers="headers"

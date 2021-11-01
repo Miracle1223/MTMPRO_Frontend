@@ -3,9 +3,9 @@
     <v-row no-gutters>
       <v-col>
         <router-link :to="'/customers'" class="router-btn">
-          <v-btn plain :ripple="false">
+          <v-btn depressed :ripple="false" plain>
             <v-icon left size="18"> mdi-arrow-left </v-icon>
-            Back to Customers
+            <span>Back to Customers</span>
           </v-btn>
         </router-link> </v-col
       ><v-spacer></v-spacer>
@@ -34,12 +34,21 @@
       <!--Heading-->
       <v-card-title
         class="pt-6"
-        :class="$vuetify.breakpoint.smAndDown ? 'pb-2' : 'pb-6'"
+        :class="$vuetify.breakpoint.smAndDown ? 'pb-2' : 'pb-4'"
       >
         <v-row>
           <v-col cols="12" xs="12" sm="8" md="8">
+            <!-- <v-avatar size="64" class="mr-5 ml-1 mt-n7 elevation-3">
+              
+              <img
+                :src="
+                  'https://res.cloudinary.com/mtmpro/image/upload/c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/' +
+                    'v1634673204/8275a15f-bcb9-41a0-af1e-b2762acf8452.jpg'
+                "
+              />
+            </v-avatar> -->
             <v-icon
-              size="62"
+              size="64"
               class="ml-n1 mr-4 d-inline-block"
               color="grey lighten-2"
               style="vertical-align: top"
@@ -55,7 +64,7 @@
                   plain
                   class="ml-1"
                   @click="$refs.customerModal.open(customer)"
-                  ><v-icon size="19">mdi-pencil</v-icon></v-btn
+                  ><v-icon size="18">mdi-pencil</v-icon></v-btn
                 >
               </v-card-title>
               <div
@@ -80,7 +89,7 @@
             class="pl-1"
           >
             <v-card-text
-              class="pt-1 px-0 d-flex"
+              class="pt-0 px-0 d-flex"
               :class="{ 'justify-end': $vuetify.breakpoint.smAndUp }"
             >
               <div class="d-flex">
@@ -107,8 +116,9 @@
                       solo
                       flat
                       :append-icon="
-                        $vuetify.breakpoint.smAndDown ? '' : 'mdi-menu-down'
+                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
                       "
+                      hide-details
                     >
                       <!-- append-icon="" -->
                       <template v-slot:selection="{ item, index }">
@@ -148,22 +158,19 @@
         </v-row>
       </v-card-title>
       <!-- Tabs -->
-      <v-tabs
-        ref="tabs"
-        v-model="tab"
-        :vertical="$vuetify.breakpoint.mdAndUp"
-        :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
-      >
+      <v-tabs ref="tabs" v-model="tab" class="horizontal">
+        <!--  :vertical="$vuetify.breakpoint.mdAndUp"
+        :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'" -->
         <v-tab href="#orders">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-folder-open</v-icon
           > -->
           Orders
-          <div class="order-count d-flex justify-center align-center">
+          <!-- <div class="order-count d-flex justify-center align-center">
             <span style="top: -2px; position: relative">{{
               customer.orderCount
             }}</span>
-          </div>
+          </div> -->
         </v-tab>
         <v-tab href="#measurements">
           <!-- <v-icon left v-if="$vuetify.breakpoint.smAndUp" class="pr-1" size="23"
@@ -183,8 +190,6 @@
           > -->
           Contact Details
         </v-tab>
-        <div style="height: 30px" class="d-block"></div>
-
         <v-tabs-items :value="tab">
           <v-tab-item
             value="details"
@@ -203,8 +208,7 @@
                       @click="$refs.customerModal.open(customer)"
                       color="primary"
                     >
-                      <v-icon left size="16">mdi-pencil</v-icon>Edit Contact
-                      Details
+                      <v-icon left size="16">mdi-pencil</v-icon>Edit
                     </v-btn>
                   </v-col>
                 </v-row>
@@ -414,7 +418,6 @@
       </v-tabs>
       <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
     </v-card>
-    <v-tour name="customerTour" :steps="steps" :options="tourOptions"></v-tour>
   </v-container>
 </template>
 
@@ -452,104 +455,7 @@ export default {
       customerOrder: {},
       customerWardobe: [],
       selectedAssignee: [],
-      assignLabel: "Unassigned",
-      steps: [
-        {
-          target: '[data-tour-step="1"]',
-          content: `
-          <div class="tour-inst">You can navigate this tour using right and left arrow keys <i class="v-icon mdi mdi-arrow-left-bold-box-outline ml-1" style="font-size: 20px;"></i><i class="v-icon mdi mdi-arrow-right-bold-box-outline" style="font-size: 20px;"></i></div>
-          Welcome to the form builder! This is where you can customize order forms for each garment.</br></br>
-          Keep in mind, this is not where you enter measurements or design details for a specific order.`
-        },
-        {
-          target: '[data-tour-step="1"]',
-          content: `This is the name of the form you are currently editing.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          content: `Every form has two parts, Measurements and Design Details. You can click the tabs along the top to switch between the two parts of the form.</br></br>
-          <i class="v-icon mdi mdi-cursor-default-click mr-2" style="font-size: 25px;"></i>Click <b>Measurements</b>, then click Next.`
-        },
-        {
-          target: '[data-tour-step="2"]',
-          header: {
-            title: "Measurements"
-          },
-          content: `The Measurements tab is where you can manage the specific measurements for this garment. Measurement can be managed in the list below.`
-        },
-        {
-          target: '[data-tour-step="3"]',
-          header: {
-            title: "Design Details"
-          },
-          content: `The Design Details tab is where you can manage design details for this garment. For example, on a jacket this may include options for lapels, lining, and pocketing.`
-        },
-        {
-          target: '[data-tour-step="4"]',
-          content: `Some fields cannot be edited because they must be included on every form.`
-        },
-        {
-          target: '[data-tour-step="5"]',
-          params: {
-            placement: "top"
-          },
-          // header: {
-          //   title: "Photos"
-          // },
-          content: `...this includes a place for photos at the bottom of each form.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          // header: {
-          //   title: "Custom Field"
-          // },
-          content: `Hover your cursor over any field to show the Edit and Delete buttons.`
-        },
-        {
-          target: '[data-tour-step="6"]',
-          content: `The 'Edit' action allows you to change the name and type of the field. <a href="https://my.mtmpro.com/support-site#/68" target="_blank">Click here</a><i class="v-icon mdi mdi-open-in-new mx-1 grey--text" style="font-size: 16px;"></i> to learn more about field types.`
-        },
-        {
-          params: {
-            placement: "bottom"
-          },
-          target: '[data-tour-step="7"]',
-          // header: {
-          //   title: "Sort"
-          // },
-          content: `Click-and-drag the handle next to any field to move it up or down in your form.`
-        },
-        {
-          target: '[data-tour-step="8"]',
-          header: {
-            title: "Add New Field"
-          },
-          content: `This action allows you to add a new field to your form. New fields will be added at the top of the list below, where they can be edited or moved.`
-        },
-        {
-          target: '[data-tour-step="9"]',
-          header: {
-            title: "Preview Form"
-          },
-          content: `This action will display an interactive preview of your finished form.</br></br>
-          Previews are different for Measurements and Design Details.`
-        },
-        {
-          target: '[data-tour-step="10"]',
-          // header: {
-          //   title: "Save"
-          // },
-          content: `Click 'Done' when you are finished editing your form.`
-        }
-      ],
-      tourOptions: {
-        labels: {
-          buttonSkip: "End Tour",
-          buttonPrevious: "Previous",
-          buttonNext: "Next",
-          buttonStop: "Finish"
-        }
-      }
+      assignLabel: "Unassigned"
     };
   },
   mounted() {
@@ -610,15 +516,23 @@ export default {
 
   methods: {
     openSupportSite,
+    // UpdateAvatarURL(url) {
+    //   const dynamicWidth =
+    //     "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
+    //   const position = url.indexOf("upload/") + 7;
+    //   const output = [
+    //     url.slice(0, position),
+    //     dynamicWidth,
+    //     url.slice(position)
+    //   ].join("");
+    //   return output;
+    // },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,
         color: "success"
       };
       this.$root.openSnackbar(obj);
-    },
-    startTour() {
-      this.$tours["customerTour"].start();
     },
     ...mapActions({
       setLoading: "setLoading",

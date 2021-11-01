@@ -88,7 +88,6 @@
               <v-row>
                 <v-col class="col-12 col-md-8">
                   <v-btn
-                    depressed
                     :loading="loadingSave"
                     @click="updUserDetails('save-profile')"
                     tabindex="4"
@@ -155,7 +154,6 @@
               <v-row
                 ><v-col class="col-md-6">
                   <v-btn
-                    depressed
                     @click="updPwd"
                     :loading="loadingUpdPwd"
                     tabindex="8"

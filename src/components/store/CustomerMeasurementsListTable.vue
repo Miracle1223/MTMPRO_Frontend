@@ -16,7 +16,7 @@
           Add Measurements
         </v-btn>
       </v-card-text>
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
           data-tour-step="8"
           class="action-icon"
@@ -35,9 +35,9 @@
               small
               depressed
               @click="openEMModal([item])"
-              class="float-right"
+              class="float-right primary--text"
             >
-              <v-icon size="18" left>mdi-pencil</v-icon>
+              <!-- <v-icon size="18" left>mdi-pencil</v-icon> -->
               Edit Measurements
             </v-btn>
           </template>
@@ -575,7 +575,7 @@ export default {
               if (formEl.options[i] && formEl.options[i].mfCode) {
                 value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
               } else {
-                value = formEl.options[i].value;
+                value = formEl.options[i] ? formEl.options[i].value : "";
               }
               selectedItem.push(value);
             }
@@ -604,7 +604,7 @@ export default {
         try {
           const resp = await vm.$http.post("measurement/master", param);
           const obj = {
-            message: "Measurements added",
+            message: "Measurements updated",
             color: "success"
           };
           vm.$root.openSnackbar(obj);

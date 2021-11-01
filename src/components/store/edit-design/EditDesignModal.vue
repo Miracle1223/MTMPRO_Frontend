@@ -1584,6 +1584,7 @@ export default {
         vm.templateData = resp.data;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
+        vm.handleDone({ loading: false });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

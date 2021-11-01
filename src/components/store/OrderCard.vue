@@ -807,8 +807,12 @@ export default {
               if (gtfsel.fieldId === mapel.id) {
                 if (mapel.inputType === "MULTI_SELECT") {
                   const filteredArr = [];
-                  const gtfselArray = gtfsel.value.split(",");
-
+                  let gtfselArray;
+                  if (gtfsel.value.charAt(0) === "[") {
+                    gtfselArray = JSON.parse(gtfsel.value);
+                  } else {
+                    gtfselArray = gtfsel.value.split(",");
+                  }
                   gtfselArray.forEach(element => {
                     const getVal = element.split("->");
                     filteredArr.push(getVal[0]);
@@ -1028,9 +1032,9 @@ export default {
         let value;
         let selectedItem = [];
         for (let i of formEl.selected) {
-          if (formEl.options[i].mfCode) {
+          if (formEl.options[i] && formEl.options[i].mfCode) {
             value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
-          } else {
+          } else if (formEl.options[i] && formEl.options[i].value) {
             value = formEl.options[i].value;
           }
           selectedItem.push(value);
@@ -1208,7 +1212,7 @@ export default {
             for (let i of formEl.selected) {
               if (formEl.options[i] && formEl.options[i].mfCode) {
                 value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
-              } else {
+              } else if (formEl.options[i] && formEl.options[i].value) {
                 value = formEl.options[i].value;
               }
               selectedItem.push(value);
