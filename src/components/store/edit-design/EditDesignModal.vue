@@ -1488,16 +1488,7 @@ export default {
               flag = false;
             }
           }
-          let denominator = 0;
-          for (let k = 0; k < duplicateData.length; k++) {
-            if (duplicateData[k].name === "garment number") {
-              denominator++;
-            }
-          }
           payload = arrayData;
-          for (let i = 0; i < duplicateData.length / denominator; i++) {
-            payload.push(duplicateData[i]);
-          }
         }
         payload.map(mapel => {
           vm.gtfsData.forEach(gtfsel => {

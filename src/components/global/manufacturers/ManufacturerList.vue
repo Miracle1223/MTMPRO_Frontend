@@ -62,6 +62,7 @@
       <manufacturer-modal
         activator="#create-manufacturer-button"
         :editingManu="editingManu"
+        :emails="emails"
         @newManufacturerCreated="newManufacturerCreated"
         @manufacturerUpdated="manufacturerUpdated"
         ref="modal"
@@ -86,23 +87,28 @@ export default {
       ],
       search: "",
       editedIndex: -1,
-      editingManu: null
+      editingManu: null,
+      emails: null
     };
   },
   async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get("/manufacturers");
-      this.manufacturers = resp.data;
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.getData();
   },
   methods: {
+    async getData() {
+      this.manufacturers = null;
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/manufacturers");
+        this.manufacturers = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     newManufacturerCreated(manu) {
       this.manufacturers.push(manu);
     },
@@ -116,11 +122,28 @@ export default {
         storeId: manu.store ? manu.store.id : null
       };
       Object.assign(this.manufacturers[this.editedIndex], manuObj);
+      this.getData();
     },
-    editManu(manu) {
+    async editManu(manu) {
+      const storeId = manu.store ? manu.store.id : null;
       this.editedIndex = this.manufacturers.indexOf(manu);
       const editingManu = Object.assign({}, manu);
+      await this.getEmails(storeId, manu.id);
       this.$refs.modal.open(editingManu);
+    },
+    async getEmails(storeId, param) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/email/${storeId}/${param}`
+        );
+        this.emails = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     }
   }
 };

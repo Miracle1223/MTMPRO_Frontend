@@ -15,7 +15,7 @@
         <v-btn
           color="primary"
           id="new-form"
-          @click="$refs.createModal.open()"
+          @click="$refs.addManagedFormsModal.open()"
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
@@ -119,11 +119,11 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <create-form-modal
+    <add-managed-forms-modal
       @newForm="addNewForm"
-      ref="createModal"
+      ref="addManagedFormsModal"
       :existingforms="forms"
-    ></create-form-modal>
+    ></add-managed-forms-modal>
 
     <delete-form-modal
       activator="#delete-form"
@@ -142,12 +142,12 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/admin-settings/CreateFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
 import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
+import AddManagedFormsModal from "@/components/global/managed-forms/AddManagedFormsModal.vue";
 export default {
   components: {
-    CreateFormModal,
+    AddManagedFormsModal,
     ManageTemplate,
     DeleteFormModal
   },

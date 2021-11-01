@@ -36,6 +36,22 @@
                 </v-list-item-title>
               </v-list-item>
             </template>
+            <template v-slot:item="data">
+              <template>
+                <v-list-item-content>
+                  <v-list-item-title
+                    >{{ data.item.showName }}
+                    <v-chip
+                      label
+                      color="success"
+                      v-if="data.item.hasManagedForms"
+                    >
+                      Verified Partner
+                    </v-chip></v-list-item-title
+                  >
+                </v-list-item-content>
+              </template>
+            </template>
           </v-autocomplete>
           <!-- <div class="mb-5">
             <v-row><v-col class="col-md-4">
@@ -91,7 +107,7 @@
           <span v-else>Select garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
-          <v-row class="garmentlist d-block">
+          <v-row class="garmentlist d-block" v-if="!isVerified">
             <v-col
               col="12"
               v-for="(gt, index) in garmentTypes"
@@ -116,11 +132,19 @@
               </v-list-item>
             </v-col>
           </v-row>
-          <v-card-subtitle class="pt-8 pb-10">
+          <v-card-subtitle class="pt-8 pb-10" v-if="!isVerified">
             <v-row
               ><v-col>
                 *Two- and three-piece suit forms are automatically generated
                 based on Coat, Pant, and Vest forms.</v-col
+              ></v-row
+            ></v-card-subtitle
+          >
+          <v-card-subtitle class="pt-2 pb-10" v-if="isVerified">
+            <v-row
+              ><v-col>
+                MTMPRO will automatically load all of the necessary forms for
+                this manufacturer. Click "Add Forms" to continue.</v-col
               ></v-row
             ></v-card-subtitle
           >
@@ -130,7 +154,9 @@
               @click="createForm"
               :loading="creating"
               class="mr-3"
-              :disabled="!manufacturerId || !garmentTypeId.length"
+              :disabled="
+                !manufacturerId || (!isVerified && !garmentTypeId.length)
+              "
             >
               Add Forms
             </v-btn>
@@ -171,7 +197,8 @@ export default {
       loading: false,
       selected: true,
       searchInput: "",
-      isGlobalAdmin: false
+      isGlobalAdmin: false,
+      isVerified: false
     };
   },
   computed: {
@@ -185,10 +212,25 @@ export default {
       let searchResult = [];
       // const hasSpace = /\s/g.test(this.searchInput);
       // if (this.searchInput && !hasSpace) {
+      this.manufacturers.forEach(el => {
+        el["showName"] = "";
+        if (el.displayName && el.displayName.length) {
+          el.displayName.forEach(ele => {
+            el.showName = ele.displayName;
+          });
+        } else {
+          el.showName = el.name;
+        }
+        if (!el.showName) {
+          el.showName = el.name;
+        }
+      });
       if (this.searchInput) {
         searchResult = this.manufacturers.filter(
           word =>
-            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
+            word.showName
+              .toLowerCase()
+              .indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
       return searchResult.slice(0, 3).sort(compare);
@@ -202,6 +244,7 @@ export default {
     resetManf() {
       this.manufacturerId = null;
       this.manufacturerName = null;
+      this.isVerified = false;
     },
     reset() {
       this.manufacturers = [];
@@ -210,6 +253,7 @@ export default {
       this.manufacturerId = null;
       this.garmentTypeId = [];
       this.manufacturerName = null;
+      this.isVerified = false;
     },
     async createForm() {
       const vm = this;
@@ -218,15 +262,25 @@ export default {
           "Content-Type": "multipart/form-data"
         }
       };
+      let data;
       if (this.$auth.isGlobalAdmin) {
         this.isGlobalAdmin = true;
       }
-      const data = {
-        fromGlobalAdmin: this.isGlobalAdmin,
-        // storeId: vm.storeId,
-        manufacturerId: vm.manufacturerId,
-        garmentTypeId: vm.garmentTypeId
-      };
+
+      if (this.isVerified) {
+        data = {
+          hasManagedForms: this.isVerified,
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId
+        };
+      } else {
+        data = {
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId
+        };
+      }
+
       // const resp = await vm.$http.post("/forms", data, options);
       vm.creating = true;
       try {
@@ -271,8 +325,10 @@ export default {
       if (value) {
         const manufacturer = this.manufacturers.filter(el => el.id === value);
         this.manufacturerName = manufacturer[0].name;
+        this.isVerified = manufacturer[0].hasManagedForms;
       } else {
         this.manufacturerName = null;
+        this.isVerified = false;
       }
     },
     dialog: {
