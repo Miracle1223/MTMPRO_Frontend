@@ -1317,7 +1317,9 @@ export default {
               obj.value = el.selectedItem ? el.selectedItem : "";
             }
           } else {
-            obj.value = el.selectedItem ? el.selectedItem : "";
+            obj.value = el.selectedItem.mfCode
+              ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+              : "";
           }
           obj["fieldId"] = foundId
             ? foundId.field.id

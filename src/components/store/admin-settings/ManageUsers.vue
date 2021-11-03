@@ -12,8 +12,11 @@
         hide-default-footer
       >
         <template v-slot:[`item.avatar`]="{ item }">
-          <v-avatar size="30px">
+          <v-avatar size="30px" v-if="item.avatar">
             <img alt="Avatar" :src="item.avatar" class="img-optimize" />
+          </v-avatar>
+          <v-avatar color="purple lighten-5" size="30" v-else>
+            {{ item.noAvatar }}
           </v-avatar>
         </template>
         <template v-slot:[`item.action`]="{ item }">
@@ -61,6 +64,9 @@ export default {
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
           obj["id"] = el.user_id;
           obj["avatar"] = el.picture;
+          obj["noAvatar"] = el.user_metadata.firstName
+            .substring(0, 2)
+            .toUpperCase();
           obj["type"] = "";
           if (
             el.app_metadata.roles &&
@@ -79,6 +85,7 @@ export default {
           obj["isActive"] = el.isActive ? true : false;
           filteredData.push(obj);
         });
+
         this.users = filteredData;
       } catch (error) {
         const obj = {

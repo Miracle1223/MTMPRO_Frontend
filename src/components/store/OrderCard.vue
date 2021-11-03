@@ -813,10 +813,17 @@ export default {
                   } else {
                     gtfselArray = gtfsel.value.split(",");
                   }
-                  gtfselArray.forEach(element => {
-                    const getVal = element.split("->");
-                    filteredArr.push(getVal[0]);
-                  });
+                  if (gtfselArray[0].value) {
+                    gtfselArray.forEach(element => {
+                      filteredArr.push(element.value);
+                    });
+                  } else {
+                    gtfselArray.forEach(element => {
+                      const getVal = element.split("->");
+                      filteredArr.push(getVal[0]);
+                    });
+                  }
+
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = filteredArr.find(
