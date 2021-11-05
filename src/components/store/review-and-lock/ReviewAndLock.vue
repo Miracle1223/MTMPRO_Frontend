@@ -1087,7 +1087,12 @@ export default {
       });
       this.userGeneratedFormFieldsDesign.forEach(el => {
         if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
-          const arrayValue = el.selectedItem.split(",");
+          let arrayValue;
+          if (el.selectedItem.charAt(0) === "[") {
+            arrayValue = JSON.parse(el.selectedItem);
+          } else {
+            arrayValue = el.selectedItem.split(",");
+          }
           el.value = arrayValue;
           el.selectedItem = arrayValue;
         }
@@ -1317,8 +1322,10 @@ export default {
               obj.value = el.selectedItem ? el.selectedItem : "";
             }
           } else {
-            obj.value = el.selectedItem.mfCode
-              ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+            obj.value = el.selectedItem
+              ? el.selectedItem.mfCode
+                ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+                : el.selectedItem
               : "";
           }
           obj["fieldId"] = foundId
