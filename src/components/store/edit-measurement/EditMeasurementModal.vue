@@ -478,11 +478,12 @@ export default {
       this.isOpen = false;
       setTimeout(() => {
         this.item = 0;
+        this.$refs.scrollbox.scrollTop = 0;
+        this.searchFields = "";
+        this.isZoomed = false;
       }, 100);
       this.$emit("close");
       this.isComponent = null;
-      this.isZoomed = false;
-      this.searchFields = "";
     },
     selectedItem(val) {
       this.item = val.tid;
