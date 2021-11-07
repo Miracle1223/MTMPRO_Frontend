@@ -251,7 +251,7 @@ $search-offset: 22px; //45
 	bottom: 40px;
 	z-index: 3;
 	position: absolute;
-	left: calc(41.6666666667% + 50px);
+	left: calc(41.6666666667% - 188px);
 
 	&.v-btn:before,
 	.v-btn--active:before {
@@ -277,7 +277,7 @@ $search-offset: 22px; //45
 		height: calc(100vh - 60px);
 	}
 	.floating-btn {
-		left: calc(41% + 54px);
+		left: calc(41% - 188px);
 	}
 }
 @media only screen and (max-width: 960px) {
@@ -292,7 +292,7 @@ $search-offset: 22px; //45
 		top: -14px;
 	}
 	.floating-btn {
-		left: calc(50% + 25px);
+		left: calc(50% - 188px);
 	}
 	.container-left::v-deep .v-list-item .scroll-target {
     top: -89px !important;
