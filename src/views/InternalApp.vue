@@ -101,6 +101,7 @@
         class="mb-4"
         scroll-threshold="100"
         hide-on-scroll
+        height="54"
       >
         <!-- :hide-on-scroll="$vuetify.breakpoint.mdAndDown" -->
         <v-btn
@@ -219,6 +220,8 @@
           offset-y
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
+          open-on-hover
+          open-delay="500"
         >
           <!-- open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
@@ -262,18 +265,18 @@
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
-          <div class="load-ico">
-            <v-img
-              src="../assets/imgs/load_ico.png"
-              max-height="25px"
-              max-width="28px"
-            ></v-img>
-          </div>
           <v-progress-circular
             indeterminate
-            color="#d8d8d8"
-            size="70"
+            color="#f0f0f0"
+            size="68"
             width="2"
+            class="d-flex align-center justify-center"
+            ><v-img
+              style="margin-top:-2px; margin-left: 1px"
+              src="../assets/imgs/load_ico.png"
+              max-height="20px"
+              max-width="25px"
+            ></v-img
           ></v-progress-circular>
         </v-overlay>
       </v-main>
@@ -285,14 +288,14 @@
         <div class="load-ico">
           <v-img
             src="../assets/imgs/load_ico.png"
-            max-height="25px"
-            max-width="28px"
+            max-height="22px"
+            max-width="26px"
           ></v-img>
         </div>
         <v-progress-circular
           indeterminate
-          color="#d8d8d8"
-          size="70"
+          color="#e0e0e0"
+          size="68"
           width="2"
         ></v-progress-circular>
       </v-overlay>
