@@ -48,6 +48,7 @@ $search-offset: 22px; //45
 			margin-top: 0;
 			padding-top: 0;
 			width: 100%;
+			touch-action: manipulation;
 			// margin-right: 50px;
 			// max-width: 400px;
 			.v-icon {
@@ -100,13 +101,15 @@ $search-offset: 22px; //45
 	.v-list-item::v-deep {
 		border-bottom: 1px #f1f1f1 solid;
 		min-height: 50px;
+		touch-action: manipulation;
 		
 		.label {
-			font-size: .92rem;
+			font-size: .96rem;
 			font-weight: 600;
+			color: rgba(0,0,0,.78);
 		}
 		.form-value {
-			font-size: .92rem;
+			font-size: .96rem;
 		}
 		
 		&:hover {
@@ -180,6 +183,8 @@ $search-offset: 22px; //45
 		margin-bottom: 140px;
 	}
 	.v-list-item {
+		touch-action: manipulation;
+		
 		&:hover {
 			background: $hover-row-background-color;
 		}
@@ -247,6 +252,7 @@ $search-offset: 22px; //45
 	z-index: 3;
 	position: absolute;
 	left: calc(41.6666666667% - 188px);
+	touch-action: manipulation; //disables zoom on double-tap
 
 	&.v-btn:before,
 	.v-btn--active:before {
@@ -280,7 +286,8 @@ $search-offset: 22px; //45
 	.container-right {
 		height: calc(100vh - 60px);
 	}
-	.container-left {
+	.container-left.measurements::v-deep,
+	.container-left.design::v-deep {
 		.search-wrapper {
 			width: calc(50% - 22px) !important;
 		}
@@ -312,17 +319,17 @@ $search-offset: 22px; //45
 	.v-toolbar {
 		position: sticky;
 	}
-	.container-left.design::v-deep,
-	.container-left.measurements::v-deep {
+	.container-left.measurements::v-deep,
+	.container-left.design::v-deep {
 		margin-top: 0px;
+		padding-top: 0px;
 		max-height: calc(65vh - 42px);
 		min-width: 100% !important;
-		padding-top: 0;
 
 		.search-wrapper {
 			width: calc(100% - 22px) !important;
 			// position: relative;
-			margin-top: 0px;
+			margin-top: 0px !important;
 		}
 
 		.stickyHeader {
@@ -340,6 +347,13 @@ $search-offset: 22px; //45
 			// scroll offset mobile
 			.scroll-target {
 				top: -100px !important;
+			}
+			.label {
+				font-size: .9rem !important;
+				font-weight: 600;
+			}
+			.form-value {
+				font-size: .9rem !important;
 			}
 			.v-list-item__content {
 				padding: 15px 0;
@@ -392,7 +406,7 @@ $search-offset: 22px; //45
 		z-index: 3;
 		bottom: 20px;
 		left: auto;
-		right: 40px !important;
+		right: 20px !important;
 		.v-btn--fab.v-size--large {
 			height: 60px;
 			width: 60px;

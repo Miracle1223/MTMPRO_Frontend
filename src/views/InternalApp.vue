@@ -267,7 +267,7 @@
         <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
           <v-progress-circular
             indeterminate
-            color="#f0f0f0"
+            color="#ebebeb"
             size="68"
             width="2"
             class="d-flex align-center justify-center"
@@ -294,7 +294,7 @@
         </div>
         <v-progress-circular
           indeterminate
-          color="#e0e0e0"
+          color="#ebebeb"
           size="68"
           width="2"
         ></v-progress-circular>
