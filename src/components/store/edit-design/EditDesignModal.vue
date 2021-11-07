@@ -1593,7 +1593,7 @@ export default {
         vm.templateData = resp.data;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
-        vm.handleDone({ loading: false });
+        // vm.handleDone({ loading: false }); caused 500 error on Done
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
