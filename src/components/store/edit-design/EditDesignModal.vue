@@ -879,6 +879,8 @@ export default {
       this.isOpen = false;
       setTimeout(() => {
         this.item = 0;
+        this.$refs.scrollbox.scrollTop = 0;
+        this.searchFields = "";
       }, 100);
       this.$emit("close");
       this.isComponent = null;
