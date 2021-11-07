@@ -45,7 +45,10 @@
             <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline"
               >Order</v-card-title
             >
-            <v-card-subtitle class="px-0 pt-0 pb-4" v-if="customer"
+            <v-card-subtitle
+              class="px-0 pt-0 pb-0"
+              :class="$vuetify.breakpoint.xs ? 'pb-0' : 'pb-7'"
+              v-if="customer"
               ><router-link
                 class="subtitle-1 customer-name"
                 :to="'../customers/' + customer.id + '?tab=orders'"
@@ -53,53 +56,40 @@
               ></v-card-subtitle
             ></v-col
           >
-          <v-col
-            class="col-12 col-md-6 col-sm-6 col-xs-4"
-            :style="
-              $vuetify.breakpoint.xs ? 'position: absolute; right: 12px' : ''
-            "
-          >
-            <!--Delete Button-->
-            <v-btn
-              v-if="!garmentCards.length"
-              text
-              :small="$vuetify.breakpoint.xs"
-              class="responsive-button error--text float-right"
-              @click="removeItem()"
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <div
+              :class="$vuetify.breakpoint.xs ? 'd-block pb-7' : 'float-right'"
             >
-              <v-icon left color="error">mdi-trash-can-outline</v-icon>
-              <span v-if="$vuetify.breakpoint.smAndUp">Delete Empty Order</span
-              ><span v-else>Delete</span>
-            </v-btn>
+              <v-avatar
+                size="40"
+                class="mr-3 mt-n6"
+                :class="{ primary: !order.storeUserNickName }"
+                ><img
+                  v-if="order.storeUserPicture"
+                  :src="order.storeUserPicture"
+                  class="img-optimize"
+                />
+                <v-icon dark v-else>mdi mdi-account</v-icon>
+              </v-avatar>
+              <div class="d-inline-block">
+                <div>
+                  by {{ order.storeUserFirstName }}
+                  {{ order.storeUserLastName }}
+                </div>
+                <div v-if="order && order.createdDate">
+                  {{ order.createdDate | filteredDate }}
+                </div>
+              </div>
+            </div>
           </v-col>
         </v-row>
 
         <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
-          <div :class="$vuetify.breakpoint.xs ? 'd-block pb-7' : ''">
-            <v-avatar
-              size="46"
-              class="mr-3 mt-n6 elevation-3"
-              :class="{ primary: !order.storeUserNickName }"
-              ><img
-                v-if="order.storeUserPicture"
-                :src="order.storeUserPicture"
-                class="img-optimize"
-              />
-              <v-icon dark v-else>mdi mdi-account</v-icon>
-            </v-avatar>
-            <div class="d-inline-block">
-              by {{ order.storeUserFirstName }} {{ order.storeUserLastName }}
-              <br />
-              <span v-if="order && order.createdDate">
-                {{ order.createdDate | filteredDate }}
-              </span>
-            </div>
-          </div>
           <div
             :class="
               $vuetify.breakpoint.xs
                 ? 'd-block'
-                : 'd-flex align-self-end ml-auto'
+                : 'd-flex align-self-end mr-auto'
             "
           >
             <v-btn
@@ -134,6 +124,19 @@
               <v-icon left size="23" color="primary">mdi-progress-check</v-icon>
               Select for Production
             </v-btn>
+            <!--Delete Button-->
+            <v-btn
+              v-if="!garmentCards.length"
+              text
+              :small="$vuetify.breakpoint.xs"
+              class="responsive-button error--text"
+              :class="$vuetify.breakpoint.smAndUp ? 'ml-3' : ''"
+              @click="removeItem()"
+            >
+              <v-icon left color="error">mdi-trash-can-outline</v-icon>
+              <span v-if="$vuetify.breakpoint.smAndUp">Delete Empty Order</span
+              ><span v-else>Delete</span>
+            </v-btn>
           </div>
         </div>
       </v-card-text>
@@ -162,6 +165,7 @@
         <draggable
           v-model="garmentCards"
           class="row wrap"
+          style="margin: -16px"
           @change="changedOrder"
           animation="200"
           @start="drag = true"
@@ -171,6 +175,7 @@
         >
           <v-col
             class="col-md-4 col-sm-6 col-xs-12"
+            style="padding: 18px"
             v-for="(garment, index) in garmentCards"
             :key="index"
           >

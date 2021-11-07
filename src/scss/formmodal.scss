@@ -27,7 +27,7 @@ $search-offset: 22px; //45
 	padding-top: $search-offset;
 }
 .container-left {
-	height: calc(90vh - 70px);
+	height: calc(90vh - 60px);
 	background: #fff;
 	border-right: thin solid rgba(0, 0, 0, 0.12);
 	overflow-y: auto;
@@ -108,7 +108,7 @@ $search-offset: 22px; //45
 		//fix scroll offset
 		.scroll-target {
 			position: absolute;
-			top: -78px; //-55
+			top: -89px; //-55
 			overflow: auto;
 		}
 
@@ -274,7 +274,7 @@ $search-offset: 22px; //45
 	}
 	.container-left,
 	.container-right {
-		height: calc(100vh - 70px);
+		height: calc(100vh - 60px);
 	}
 	.floating-btn {
 		left: calc(41% + 54px);
@@ -295,7 +295,7 @@ $search-offset: 22px; //45
 		left: calc(50% + 25px);
 	}
 	.container-left::v-deep .v-list-item .scroll-target {
-    top: -87px !important;
+    top: -89px !important;
 }
 @media only screen and (max-width: 600px) {
 	// TOOLBAR
@@ -305,18 +305,18 @@ $search-offset: 22px; //45
 	.container-left.design::v-deep,
 	.container-left.measurements::v-deep {
 		margin-top: 0px;
-		max-height: calc(65vh - 48px);
+		max-height: calc(65vh - 42px);
 		min-width: 100% !important;
 		padding-top: 0;
 
 		.search-wrapper {
-			width: calc(100%) !important;
-			position: relative;
+			width: calc(100% - 22px) !important;
+			// position: relative;
 			margin-top: 0px;
 		}
 
 		.stickyHeader {
-			padding-top: 16px !important;
+			padding-top: 60px !important;
 			padding-bottom: 16px !important;
 			font-size: 1.1rem;
 		}
@@ -329,7 +329,7 @@ $search-offset: 22px; //45
 
 			// scroll offset mobile
 			.scroll-target {
-				top: -58px !important;
+				top: -104px !important;
 			}
 			.v-list-item__content {
 				padding: 15px 0;
