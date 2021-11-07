@@ -97,45 +97,40 @@ $search-offset: 22px; //45
 	}
 
 	// list items
-	.v-list-item {
+	.v-list-item::v-deep {
 		border-bottom: 1px #f1f1f1 solid;
-		min-height: 54px;
-
+		min-height: 50px;
+		
+		.label {
+			font-size: .92rem;
+			font-weight: 600;
+		}
+		.form-value {
+			font-size: .92rem;
+		}
+		
 		&:hover {
 			background: $hover-row-background-color;
 		}
-
 		//fix scroll offset
 		.scroll-target {
 			position: absolute;
-			top: -89px; //-55
+			top: -85px;
 			overflow: auto;
 		}
-
 		// active list item color
 		&.active-form-item {
-			// border-left: 6px var(--v-primary-base) solid;
-			// padding-left: 22px !important;
-			// background: $highlight-background-color;
+
 			background: rgba(129, 169, 216, 0.12);
 			span {
 				// color:
 			}
 		}
-		// font
-		// span {
-		// 	font-size: 0.97rem;
-		// 	letter-spacing: 0.02rem;
-		// 	line-height: 1.4rem;
-		// 	margin-bottom: 1px;
-		// 	position: relative;
-		// 	font-weight: 600;
-		// }
 		.v-list-item__title {
 			overflow: visible;
 		}
 		.v-list-item__content {
-			padding: 17px 0;
+			padding: 15px 0;
 
 			// .label { font-weight: 600;}
 		}
@@ -285,18 +280,33 @@ $search-offset: 22px; //45
 	.container-right {
 		height: calc(100vh - 60px);
 	}
-	.container-left .search-wrapper {
-		width: calc(50% - 22px) !important;
-	}
+	.container-left {
+		.search-wrapper {
+			width: calc(50% - 22px) !important;
+		}
+		.v-list-item::v-deep {
+
+			// scroll offset mobile
+			.scroll-target {
+				top: -85px !important;
+			}
+			.label {
+				font-size: .9rem;
+				font-weight: 600;
+			}
+			.form-value {
+				font-size: .9rem;
+			}
+		}
 	.image-check {
 		top: -14px;
 	}
 	.floating-btn {
 		left: calc(50% - 188px);
 	}
-	.container-left::v-deep .v-list-item .scroll-target {
-    top: -89px !important;
+	}
 }
+
 @media only screen and (max-width: 600px) {
 	// TOOLBAR
 	.v-toolbar {
@@ -325,11 +335,11 @@ $search-offset: 22px; //45
 			position: absolute !important;
 		}
 		.v-list-item {
-			min-height: 50px;
+			min-height: 46px;
 
 			// scroll offset mobile
 			.scroll-target {
-				top: -104px !important;
+				top: -100px !important;
 			}
 			.v-list-item__content {
 				padding: 15px 0;
@@ -337,11 +347,6 @@ $search-offset: 22px; //45
 			.form-value {
 				text-align: right;
 				overflow: visible !important;
-				// font-size: 0.95rem;
-				// letter-spacing: 0.02rem;
-				// line-height: 1.2rem;
-				// margin-bottom: 1px;
-				// position: relative;
 			}
 		}
 	}
@@ -381,14 +386,13 @@ $search-offset: 22px; //45
 			}
 		}
 	}
-
 	// floating buttons
 	.floating-btn {
 		position: absolute;
 		z-index: 3;
 		bottom: 20px;
 		left: auto;
-		right: 20px !important;
+		right: 40px !important;
 		.v-btn--fab.v-size--large {
 			height: 60px;
 			width: 60px;
@@ -398,5 +402,4 @@ $search-offset: 22px; //45
 			margin-left: 25px !important;
 		}
 	}
-}
 }
