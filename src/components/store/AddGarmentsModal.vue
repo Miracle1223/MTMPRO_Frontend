@@ -188,10 +188,20 @@
       </template>
     </v-card>
     <template v-slot:append>
-      <v-sheet class="w-100 py-2 px-7">
-        <v-card-actions>
+      <v-sheet
+        class="w-100 py-2"
+        style="z-index:1; background: #f7f7f7"
+        :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
+      >
+        <v-card-actions
+          :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-8'"
+        >
           <v-spacer></v-spacer>
-          <v-btn text large @click="closeModal()">
+          <v-btn
+            text
+            @click="closeModal()"
+            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'mr-3'"
+          >
             Cancel
           </v-btn>
           <v-btn
@@ -199,8 +209,7 @@
             @click="addToOrder"
             :loading="isLoading"
             :disabled="disableAddButton"
-            class="px-4"
-            large
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
           >
             Add to Order<span class="item-count">{{ selectedItems }}</span>
           </v-btn>

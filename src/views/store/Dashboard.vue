@@ -1,5 +1,5 @@
 <template>
-  <v-container class="mt-n3">
+  <v-container>
     <template v-if="daysLeft">
       <!-- template if expiration date is present -->
       <v-row>
