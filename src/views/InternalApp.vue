@@ -569,6 +569,11 @@ export default Vue.extend({
   }
 }
 @media only screen and (max-width: 600px) {
+  .toolbar-btn::v-deep {
+    i {
+      opacity: 1;
+    }
+  }
   .app-bar-store-menu {
     display: none;
   }
