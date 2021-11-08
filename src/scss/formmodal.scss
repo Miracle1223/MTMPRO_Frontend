@@ -22,8 +22,12 @@ $divider: #f1f1f1;
 // CONTAINER LEFT
 
 // appearance
+.container-left,
+.container-right {
+	height: calc(90vh - 54px);
+}
+
 .container-left {
-	height: calc(90vh - 60px);
 	background: #fff;
 	border-right: thin solid rgba(0, 0, 0, 0.12);
 	overflow-y: auto;
@@ -131,7 +135,7 @@ $divider: #f1f1f1;
 			overflow: visible;
 		}
 		.v-list-item__content {
-			padding: 15px 0;
+			padding: 16px 0;
 
 			// .label { font-weight: 600;}
 		}
@@ -169,13 +173,8 @@ $divider: #f1f1f1;
 	}
   }
 
-
-
-
-
 // CONTAINER RIGHT
 .container-right {
-	height: calc(90vh - 70px);
 	overflow: auto;
 
 	.pad-bottom {
@@ -264,6 +263,10 @@ $divider: #f1f1f1;
 // }
 
 @media only screen and (max-width: 1536px) {
+	.container-left,
+	.container-right {
+		height: calc(100vh - 54px);
+	}
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
 		min-width: 100% !important;
@@ -272,10 +275,6 @@ $divider: #f1f1f1;
 	.v-toolbar {
 		border-radius: 0px !important;
 	}
-	.container-left,
-	.container-right {
-		height: calc(100vh - 60px);
-	}
 	.floating-btn {
 		left: calc(41% - 188px);
 	}
@@ -283,7 +282,7 @@ $divider: #f1f1f1;
 @media only screen and (max-width: 960px) {
 	.container-left,
 	.container-right {
-		height: calc(100vh - 60px);
+		height: calc(100vh - 54px);
 	}
 	.container-left {
 		.search-wrapper {
