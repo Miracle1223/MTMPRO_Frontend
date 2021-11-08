@@ -464,10 +464,6 @@ export default {
       type: Object,
       default: () => {}
     },
-    gtfsData: {
-      type: Array,
-      default: () => []
-    },
     previewMode: {
       type: Boolean,
       default: false
@@ -1502,6 +1498,7 @@ export default {
             payload.push(duplicateData[i]);
           }
         }
+        vm.gtfsData = await vm.getGTFS();
         payload.map(mapel => {
           vm.gtfsData.forEach(gtfsel => {
             if (gtfsel.fieldId === mapel.fieldId) {
@@ -1596,7 +1593,7 @@ export default {
         vm.templateData = resp.data;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
-        // vm.handleDone({ loading: false }); caused 500 error on Done
+        vm.handleDone({ loading: false });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

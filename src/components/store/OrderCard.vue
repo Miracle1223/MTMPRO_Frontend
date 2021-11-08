@@ -437,7 +437,6 @@
         <edit-design-modal
           :garment="editGarment"
           :fields="fields"
-          :gtfsData="gtfsData"
           :templates="templates"
           @close="close"
           ref="editDesign"

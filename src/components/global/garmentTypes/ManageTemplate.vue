@@ -454,6 +454,9 @@ export default {
           this.garment[1].form = this.measurementFields;
           this.garment[1].name = vm.garmentType;
         }
+        setTimeout(() => {
+          vm.$refs.addMeasurementsModal.open();
+        }, 0);
       } else if (vm.tab === "design") {
         vm.fields = {
           compositeGarmentType: null,
@@ -470,10 +473,10 @@ export default {
             vm.fields.garmentType.childFields.push(userfield);
           }
         });
+        setTimeout(() => {
+          vm.$refs.editDesign.open();
+        }, 0);
       }
-      setTimeout(() => {
-        vm.$refs.editDesign.open();
-      }, 0);
     },
     closePreviewMode() {
       this.previewMode = false;
