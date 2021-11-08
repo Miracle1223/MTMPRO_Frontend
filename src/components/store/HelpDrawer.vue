@@ -6,6 +6,7 @@
     :activator="activator"
     app
     right
+    disable-resize-watcher
   >
     <template v-slot:prepend>
       <v-card flat>

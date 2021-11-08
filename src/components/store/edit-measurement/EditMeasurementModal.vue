@@ -9,7 +9,7 @@
     <v-card>
       <v-toolbar
         class="elevation-2"
-        :height="$vuetify.breakpoint.smAndUp ? 60 : ''"
+        :height="$vuetify.breakpoint.smAndUp ? 54 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title class="ml-3">Edit Measurements </v-toolbar-title>
@@ -58,38 +58,38 @@
           class="container-left col-md-5 measurements
         "
         >
+          <!-- Search Bar -->
+          <div class="search-wrapper">
+            <form autocomplete="off">
+              <v-text-field
+                clearable
+                ref="searchFields"
+                prepend-inner-icon="mdi-magnify"
+                @keydown.ctrl.70="focusSearch"
+                class="search"
+                hide-details
+                placeholder="Search"
+                v-model="searchFields"
+                v-on:keydown.enter.prevent
+                @focus="displaySearchHint = false"
+                @blur="displaySearchHint = true"
+              ></v-text-field>
+            </form>
+            <v-chip
+              v-if="
+                displaySearchHint &&
+                  !searchFields &&
+                  $vuetify.breakpoint.mdAndUp
+              "
+              class="keyboard-hint grey--text"
+              color="grey lighten-4"
+              small
+              label
+              >Ctrl + F
+            </v-chip>
+          </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div :class="{ zoomed: isZoomed }">
-              <!-- Search Bar -->
-              <div class="search-wrapper">
-                <form autocomplete="off">
-                  <v-text-field
-                    clearable
-                    ref="searchFields"
-                    prepend-inner-icon="mdi-magnify"
-                    @keydown.ctrl.70="focusSearch"
-                    class="search"
-                    hide-details
-                    placeholder="Search"
-                    v-model="searchFields"
-                    v-on:keydown.enter.prevent
-                    @focus="displaySearchHint = false"
-                    @blur="displaySearchHint = true"
-                  ></v-text-field>
-                </form>
-                <v-chip
-                  v-if="
-                    displaySearchHint &&
-                      !searchFields &&
-                      $vuetify.breakpoint.mdAndUp
-                  "
-                  class="keyboard-hint grey--text"
-                  color="grey lighten-4"
-                  small
-                  label
-                  >Ctrl + F
-                </v-chip>
-              </div>
               <v-list
                 class="py-0"
                 flat
@@ -99,7 +99,7 @@
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
                 <template v-if="cf.sectionContainsSearchedFields">
                   <!--sticky header-->
-                  <v-card-title class="stickyHeader pl-7 pt-10">
+                  <v-card-title class="stickyHeader pl-7">
                     {{ cf.name }}
                     <v-card-text
                       class="pa-0 grey--text ml-5"
@@ -478,11 +478,12 @@ export default {
       this.isOpen = false;
       setTimeout(() => {
         this.item = 0;
+        this.$refs.scrollbox.scrollTop = 0;
+        this.searchFields = "";
+        this.isZoomed = false;
       }, 100);
       this.$emit("close");
       this.isComponent = null;
-      this.isZoomed = false;
-      this.searchFields = "";
     },
     selectedItem(val) {
       this.item = val.tid;

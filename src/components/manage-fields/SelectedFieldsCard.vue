@@ -140,7 +140,9 @@
                     >mdi-drag-horizontal-variant</v-icon
                   >
                 </v-list-item-icon>
-                <v-list-item-content style="min-width: 190px;">
+                <v-list-item-content
+                  :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
+                >
                   <v-list-item-title>
                     {{ field.name
                     }}<span v-if="field.required" style="margin-left:1px;"

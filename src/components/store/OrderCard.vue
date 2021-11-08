@@ -3,7 +3,7 @@
     <template v-slot="{ hover }">
       <v-card
         class="mx-auto transition-swing mb-3 mx-2"
-        :elevation="hover ? 5 : 2"
+        :elevation="hover ? 6 : 1"
       >
         <v-img
           height="90px"
@@ -29,8 +29,12 @@
           </div>
           <!-- Rush Status -->
           <v-slide-x-transition>
-            <span v-if="garment.priority === 'rush'" class="rush-tag"
-              >RUSH {{ garment.expected_by | twoformatyear }}</span
+            <v-chip
+              v-if="garment.priority === 'rush'"
+              class="rush-tag"
+              color="error"
+              label
+              >RUSH {{ garment.expected_by | twoformatyear }}</v-chip
             ></v-slide-x-transition
           >
           <!-- Drag Handle -->
@@ -201,7 +205,14 @@
             </template>
             View Order
           </v-tooltip>
-          <v-menu left offset-x transition="slide-y-transition">
+          <v-menu
+            left
+            offset-x
+            transition="slide-y-transition"
+            :open-on-hover="$vuetify.breakpoint.mdAndUp"
+            :close-delay="$vuetify.breakpoint.mdAndUp ? 300 : ''"
+            :open-delay="$vuetify.breakpoint.mdAndUp ? 400 : ''"
+          >
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
                 <v-icon size="23">mdi-menu</v-icon></v-btn
@@ -271,7 +282,7 @@
         </div>
 
         <!--Garment Type-->
-        <v-card-title class="headline pb-0">
+        <v-card-title class="pb-0">
           <span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -308,6 +319,7 @@
         <v-chip
           small
           outlined
+          label
           color="blue"
           class="ml-6"
           :style="
@@ -317,38 +329,37 @@
           "
           >{{ garment.productionStatus }}
         </v-chip>
-        <v-card-text class="px-0">
+        <v-card-text class="px-0 pt-4">
           <v-hover v-slot:default="{ hover }">
             <v-btn
               @click="openEditDesignModal(garment)"
               tile
-              large
               text
+              large
               class="pl-6 d-block w-100 edit-btn"
               :disabled="garment.garmentStatus === 'locked'"
             >
               <!-- details none -->
               <v-icon
                 class="pr-2"
-                size="24"
+                size="23"
                 color="grey lighten-1"
                 v-if="
-                  (garment.statusDesign === 'NEW' ||
-                    garment.statusDesign === 'NONE') &&
-                    garment.garmentStatus !== 'locked'
+                  garment.statusDesign === 'NEW' ||
+                    garment.statusDesign === 'NONE'
                 "
                 >mdi-checkbox-blank-circle-outline
               </v-icon>
-
+              <!-- required field missing -->
               <v-icon
                 class="pr-2"
-                size="24"
+                size="22"
                 v-else-if="garment.statusDesign === 'REQUIRED'"
                 color="error"
                 >mdi-alert-circle</v-icon
               >
               <!-- details available -->
-              <v-icon size="23" v-else color="success" class="pr-2"
+              <v-icon size="22" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Design Details
@@ -367,24 +378,25 @@
           <v-hover v-slot:default="{ hover }">
             <v-btn
               @click="openEMModal(garment, 'master-set')"
-              large
+              tile
               text
+              large
               class="pl-6 d-block w-100 edit-btn"
               :disabled="garment.garmentStatus === 'locked'"
             >
               <!-- measurements none -->
               <v-icon
                 class="pr-2"
-                size="24"
+                size="23"
                 v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
                 color="grey lighten-1"
               >
                 mdi-checkbox-blank-circle-outline
               </v-icon>
-              <!--measurements error-->
+              <!-- measurements required field missing -->
               <v-icon
                 class="pr-2"
-                size="24"
+                size="22"
                 v-else-if="
                   isMasterMeasurementAvailable.toLowerCase() === 'required'
                 "
@@ -393,7 +405,7 @@
               >
 
               <!-- measurements available -->
-              <v-icon size="23" v-else color="success" class="pr-2"
+              <v-icon size="22" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Measurements
@@ -813,10 +825,17 @@ export default {
                   } else {
                     gtfselArray = gtfsel.value.split(",");
                   }
-                  gtfselArray.forEach(element => {
-                    const getVal = element.split("->");
-                    filteredArr.push(getVal[0]);
-                  });
+                  if (gtfselArray[0].value) {
+                    gtfselArray.forEach(element => {
+                      filteredArr.push(element.value);
+                    });
+                  } else {
+                    gtfselArray.forEach(element => {
+                      const getVal = element.split("->");
+                      filteredArr.push(getVal[0]);
+                    });
+                  }
+
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = filteredArr.find(
@@ -862,11 +881,23 @@ export default {
                 if (gtfsel.fieldId === mapel.id) {
                   if (mapel.inputType === "MULTI_SELECT") {
                     const filteredArr = [];
-                    const gtfselArray = gtfsel.value.split(",");
-                    gtfselArray.forEach(element => {
-                      const getVal = element.split("->");
-                      filteredArr.push(getVal[0]);
-                    });
+                    let gtfselArray;
+                    if (gtfsel.value.charAt(0) === "[") {
+                      gtfselArray = JSON.parse(gtfsel.value);
+                    } else {
+                      gtfselArray = gtfsel.value.split(",");
+                    }
+                    if (gtfselArray[0].value) {
+                      gtfselArray.forEach(element => {
+                        filteredArr.push(element.value);
+                      });
+                    } else {
+                      gtfselArray.forEach(element => {
+                        const getVal = element.split("->");
+                        filteredArr.push(getVal[0]);
+                      });
+                    }
+
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = filteredArr.find(
@@ -1628,16 +1659,14 @@ export default {
   background-position: center;
 }
 .rush-tag {
-  background-color: rgba(135, 25, 25, 0.85);
+  // background-color: rgba(135, 25, 25, 0.85);
   color: white;
   font-weight: 400;
-  top: 8px;
-  right: 10px;
+  top: 12px;
+  right: 16px;
   position: absolute;
   font-size: 0.78rem;
   letter-spacing: 0.12rem;
-  padding: 8px 15px;
-  border-radius: 4px;
 }
 .photo-container {
   height: 100%;
@@ -1656,20 +1685,20 @@ export default {
     margin-right: auto;
     z-index: 0;
     opacity: 1; //0 for hover
-    height: 70px;
-    width: 70px;
+    height: 60px;
+    width: 60px;
     border-radius: 50%;
     transition: all 0.2s;
-    background: rgba(0, 0, 0, 0.13);
+    background: rgba(0, 0, 0, 0.09);
     cursor: pointer;
     transition: all 0.3s ease;
     &:hover {
-      background: rgba(0, 0, 0, 0.18);
+      background: rgba(0, 0, 0, 0.12);
     }
     > i {
       // position:absolute;
-      left: 20px;
-      top: 20px;
+      left: 15px;
+      top: 16px;
       z-index: 999;
     }
   }
