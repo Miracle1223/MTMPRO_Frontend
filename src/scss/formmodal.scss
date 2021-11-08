@@ -20,12 +20,8 @@ $divider: #f1f1f1;
 }
 
 // CONTAINER LEFT
-$search-offset: 22px; //45
+
 // appearance
-.container-left.design::v-deep,
-.container-left.measurements::v-deep {
-	padding-top: $search-offset;
-}
 .container-left {
 	height: calc(90vh - 60px);
 	background: #fff;
@@ -38,10 +34,9 @@ $search-offset: 22px; //45
 	// SEARCH BAR
 	.search-wrapper {
 		background: white;
-		position: absolute;
-		width: calc(41.6666666667% - 22px);
+		// position: absolute;
+		width: calc(100% - 22px);
 		z-index: 2;
-		margin-top: -$search-offset;
 
 		//input
 		.v-input.search::v-deep {
@@ -79,6 +74,7 @@ $search-offset: 22px; //45
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
+		margin-top: -38px;
 	}
 	// sticky header
 	.stickyHeader {
@@ -87,6 +83,7 @@ $search-offset: 22px; //45
 		position: -webkit-sticky;
 		position: sticky;
 		z-index: 1;
+		padding-top: 56px;
 		top: 0;
 		text-transform: capitalize;
 		// letter-spacing: 0.02rem !important;
@@ -98,15 +95,22 @@ $search-offset: 22px; //45
 	}
 
 	// list items
-	.v-list-item::v-deep {
+	.v-list-item {
 		border-bottom: 1px #f1f1f1 solid;
 		min-height: 50px;
 		touch-action: manipulation;
+
+		//fix scroll offset
+		.scroll-target {
+			position: absolute;
+			top: -101px;
+			overflow: auto;
+		}
 		
 		.label {
 			font-size: .96rem;
 			font-weight: 600;
-			color: rgba(0,0,0,.78);
+			color: rgba(0,0,0,.76);
 		}
 		.form-value {
 			font-size: .96rem;
@@ -114,12 +118,6 @@ $search-offset: 22px; //45
 		
 		&:hover {
 			background: $hover-row-background-color;
-		}
-		//fix scroll offset
-		.scroll-target {
-			position: absolute;
-			top: -85px;
-			overflow: auto;
 		}
 		// active list item color
 		&.active-form-item {
@@ -179,6 +177,7 @@ $search-offset: 22px; //45
 .container-right {
 	height: calc(90vh - 70px);
 	overflow: auto;
+
 	.pad-bottom {
 		margin-bottom: 140px;
 	}
@@ -213,7 +212,7 @@ $search-offset: 22px; //45
 	.input-border {
 		border-bottom: 1px solid #eee;
 	}
-	.v-input::v-deep {
+	.v-input.help::v-deep {
 		&.theme--light input {
 			color: $sub-font-color;
 		}
@@ -260,9 +259,9 @@ $search-offset: 22px; //45
 	}
 	// fix sticky active issue
 }
-@media (hover: hover) {
-	// .floating-btn {display: none;}
-}
+// @media (hover: hover) {
+// 	// .floating-btn {display: none;}
+// }
 
 @media only screen and (max-width: 1536px) {
 	.v-dialog__content::v-deep .v-dialog {
@@ -286,17 +285,15 @@ $search-offset: 22px; //45
 	.container-right {
 		height: calc(100vh - 60px);
 	}
-	.container-left.measurements::v-deep,
-	.container-left.design::v-deep {
+	.container-left {
 		.search-wrapper {
-			width: calc(50% - 22px) !important;
+			width: calc(50% - 22px);
 		}
-		.v-list-item::v-deep {
-
+		.v-list-item {
 			// scroll offset mobile
-			.scroll-target {
-				top: -85px !important;
-			}
+			// .scroll-target {
+			// 	top: -85px;
+			// }
 			.label {
 				font-size: .9rem;
 				font-weight: 600;
@@ -319,22 +316,21 @@ $search-offset: 22px; //45
 	.v-toolbar {
 		position: sticky;
 	}
-	.container-left.measurements::v-deep,
-	.container-left.design::v-deep {
+	.container-left {
 		margin-top: 0px;
 		padding-top: 0px;
 		max-height: calc(65vh - 42px);
 		min-width: 100% !important;
 
 		.search-wrapper {
-			width: calc(100% - 22px) !important;
-			// position: relative;
-			margin-top: 0px !important;
+			width: 100%;
+			// margin-top: 0;
+			// padding-top: 0;
 		}
 
 		.stickyHeader {
-			padding-top: 60px !important;
-			padding-bottom: 16px !important;
+			padding-top: 50px !important;
+			padding-bottom: 10px !important;
 			font-size: 1.1rem;
 		}
 		.image-check {
@@ -346,7 +342,7 @@ $search-offset: 22px; //45
 
 			// scroll offset mobile
 			.scroll-target {
-				top: -100px !important;
+				top: -85px;
 			}
 			.label {
 				font-size: .9rem !important;
