@@ -54,6 +54,7 @@
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="handleDoneLoading"
+          depressed
         >
           Done
         </v-btn>
@@ -328,7 +329,9 @@
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
                       "
                     >
-                      <v-icon size="20"
+                      <v-icon
+                        size="20"
+                        :class="{ 'float-right': $vuetify.breakpoint.xs }"
                         >mdi-checkbox-marked-outline</v-icon
                       ></span
                     >
@@ -346,6 +349,7 @@
                       "
                       :class="{ 'required-shake': requiredShake }"
                       style="position:absolute; top: 15px;"
+                      :style="$vuetify.breakpoint.xs ? 'right: 27px' : ''"
                     >
                       <v-icon size="18" color="error"
                         >mdi-alert-circle</v-icon
@@ -397,10 +401,10 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating nav -->
+        <!-- floating naFv -->
         <div class="floating-btn">
           <v-btn
-            class="primary--text"
+            class="primary--text elevation-10"
             fab
             large
             color="white"
@@ -411,7 +415,7 @@
             Prev
           </v-btn>
           <v-btn
-            class="ml-6 primary--text"
+            class="ml-6 primary--text elevation-10"
             fab
             large
             color="white"
@@ -874,8 +878,10 @@ export default {
       this.isOpen = false;
       setTimeout(() => {
         this.item = 0;
-        this.$refs.scrollbox.scrollTop = 0;
         this.searchFields = "";
+        if (this.$refs.scrollbox) {
+          this.$refs.scrollbox.scrollTop = 0;
+        }
       }, 100);
       this.$emit("close");
       this.isComponent = null;
