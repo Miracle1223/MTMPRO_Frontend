@@ -9,7 +9,7 @@
     <v-card>
       <v-toolbar
         class="elevation-2"
-        :height="$vuetify.breakpoint.smAndUp ? 60 : ''"
+        :height="$vuetify.breakpoint.smAndUp ? 54 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title class="ml-3" v-if="!templateMode"
