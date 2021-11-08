@@ -210,7 +210,7 @@
             offset-x
             transition="slide-y-transition"
             open-on-hover
-            open-delay="500"
+            :open-delay="{ '500': $vuetify.breakpoint.mdAndUp }"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
