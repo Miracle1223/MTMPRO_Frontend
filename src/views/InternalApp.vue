@@ -221,7 +221,7 @@
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
           open-on-hover
-          open-delay="500"
+          :open-delay="$vuetify.breakpoint.mdAndUp ? 300 : ''"
         >
           <!-- open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
