@@ -45,6 +45,7 @@
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="loading"
+          depressed
         >
           Done
         </v-btn>
@@ -226,7 +227,7 @@
         <!-- floating button -->
         <div class="floating-btn">
           <v-btn
-            class="primary--text"
+            class="primary--text elevation-10"
             fab
             large
             color="white"
@@ -237,7 +238,7 @@
             Prev
           </v-btn>
           <v-btn
-            class="ml-6 primary--text"
+            class="ml-6 primary--text elevation-10"
             fab
             large
             color="white"

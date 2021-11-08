@@ -54,6 +54,7 @@
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="handleDoneLoading"
+          depressed
         >
           Done
         </v-btn>
@@ -328,7 +329,9 @@
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
                       "
                     >
-                      <v-icon size="20"
+                      <v-icon
+                        size="20"
+                        :class="{ 'float-right': $vuetify.breakpoint.xs }"
                         >mdi-checkbox-marked-outline</v-icon
                       ></span
                     >
@@ -397,10 +400,10 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating nav -->
+        <!-- floating naFv -->
         <div class="floating-btn">
           <v-btn
-            class="primary--text"
+            class="primary--text elevation-10"
             fab
             large
             color="white"
@@ -411,7 +414,7 @@
             Prev
           </v-btn>
           <v-btn
-            class="ml-6 primary--text"
+            class="ml-6 primary--text elevation-10"
             fab
             large
             color="white"
