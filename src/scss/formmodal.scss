@@ -210,6 +210,7 @@ $divider: #f1f1f1;
 	}
 	.input-border {
 		border-bottom: 1px solid #eee;
+		font-size: 1.3rem !important;
 	}
 	.v-input.help::v-deep {
 		&.theme--light input {
@@ -286,13 +287,9 @@ $divider: #f1f1f1;
 	}
 	.container-left {
 		.search-wrapper {
-			width: calc(50% - 22px);
+			width: calc(100% - 22px);
 		}
 		.v-list-item {
-			// scroll offset mobile
-			// .scroll-target {
-			// 	top: -85px;
-			// }
 			.label {
 				font-size: .9rem;
 				font-weight: 600;
