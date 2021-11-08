@@ -5,7 +5,6 @@
     :activator="activator"
     max-width="460"
     scrollable
-    :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card v-if="choosedTemplate && choosedTemplate.garmentType">
       <v-card-title class="title"

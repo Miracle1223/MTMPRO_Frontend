@@ -31,6 +31,7 @@
                   v-model="form.firstName"
                   label="First Name*"
                   :rules="[rules.required]"
+                  class="pb-5"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" sm="6" md="6">
@@ -40,6 +41,8 @@
                   data-private
                   v-model="form.middleName"
                   label="Middle Name or Initial"
+                  hide-details
+                  class="pb-5"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" sm="12" md="12">
@@ -303,7 +306,11 @@
         :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
       >
         <v-card-actions
-          :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-8'"
+          :class="
+            $vuetify.breakpoint.xs
+              ? 'd-flex justify-end'
+              : 'd-flex justify-end pr-8'
+          "
         >
           <v-btn
             text

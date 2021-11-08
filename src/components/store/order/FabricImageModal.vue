@@ -92,7 +92,6 @@
                     class="d-none"
                     ref="uploadImg"
                     accept="image/*"
-                    capture="environment"
                     @change="onFilePicked"
                   />
                   <v-icon left>mdi-image</v-icon>Choose File
