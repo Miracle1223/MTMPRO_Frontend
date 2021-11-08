@@ -63,7 +63,7 @@
                         </v-btn>
 
                         <input
-                          class="custom-text-field ml-3 text-center"
+                          class="custom-text-field ml-3 text-center grey--text text--darken-4"
                           v-model="manu.quantity"
                           disabled="true"
                           type="text"
