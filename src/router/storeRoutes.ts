@@ -3,6 +3,7 @@ import Customers from "../views/store/Customers.vue";
 import CustomerDetail from "../views/store/CustomerDetail.vue";
 import Orders from "../views/store/Orders.vue";
 import OrderDetail from "../views/store/OrderDetail.vue";
+import Garments from "../views/store/Garments.vue";
 // import Forms from "../views/store/Forms.vue";
 import AdminSettings from "../views/store/AdminSettings.vue";
 import { storeAdminGuard } from "../auth/storeAdminGuard.js";
@@ -39,6 +40,12 @@ export const storeRoutes = [
     path: "/orders/:id",
     name: "orders-details",
     component: OrderDetail,
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+  },
+  {
+    path: "/garments",
+    name: "garments",
+    component: Garments,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   },
   // {
