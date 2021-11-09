@@ -398,12 +398,12 @@ export default Vue.extend({
         title: "Orders",
         path: "/orders",
         icon: "mdi-folder-open"
+      },
+      {
+        title: "Garments",
+        path: "/garments",
+        icon: "mdi-hanger"
       }
-      // {
-      //   title: "Garments",
-      //   path: "/garments",
-      //   icon: "mdi-hanger"
-      // }
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || ""
