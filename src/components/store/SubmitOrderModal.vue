@@ -222,6 +222,7 @@ export default {
       const filteredArray = this.submitOrderData.filter(el => el.action);
       let garments = [];
       let toEmails = [];
+      let lockGarments = [];
       filteredArray.forEach(el => {
         let obj = {};
         obj["garmentId"] = el.id ? el.id : "--";
@@ -232,6 +233,7 @@ export default {
         obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
         obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
         obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
+        lockGarments.push(obj.garmentId);
         garments.push(obj);
         const getEmail = this.manufMails.filter(
           ele => ele.manu.id === el.manufacturer.id
@@ -275,11 +277,12 @@ export default {
           Authorization: "Bearer " + this.$auth.accessToken
         };
         try {
-          this.$http.post(
+          await this.$http.post(
             `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
             payload,
             { headers: headers }
           );
+          this.$http.post("/garment/lock-multiple", { garments: lockGarments });
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

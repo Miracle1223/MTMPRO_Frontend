@@ -7,28 +7,25 @@
         v-model="drawer"
         app
         clipped
+        :expand-on-hover="$auth.isGlobalAdmin"
+        permanent
         v-if="
           $auth.isAuthenticated &&
             ($auth.isGlobalAdmin ||
               (($auth.isStoreAdmin || $auth.isStoreUser) &&
                 $vuetify.breakpoint.width <= 800))
         "
+        class="elevation-3"
       >
         <v-list>
           <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
-              <v-list-item :ripple="false" disabled>
-                <v-list-item-content>
-                  <v-list-item-title class="text-uppercase"
-                    >Global
-                  </v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-divider></v-divider>
               <template v-for="link in globalLinks">
                 <v-list-item :key="'global-' + link.title" :to="link.path" link>
-                  <v-list-item-icon>
-                    <v-icon>{{ link.icon }}</v-icon>
+                  <v-list-item-icon class="mr-4">
+                    <v-icon size="22" color="grey darken-2">{{
+                      link.icon
+                    }}</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-content>
@@ -57,7 +54,6 @@
                     >
                   </v-list-item-content>
                 </v-list-item>
-                <v-divider></v-divider>
               </template>
               <template>
                 <v-list-item
@@ -89,6 +85,16 @@
             </template>
           </v-list-item-group>
         </v-list>
+        <template v-slot:append v-if="$auth.isGlobalAdmin">
+          <v-list-item class="primary" dark link @click="logout">
+            <v-list-item-icon class="mr-4">
+              <v-icon size="22" color="white">mdi-logout</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title>Logout</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </template>
       </v-navigation-drawer>
       <!-- for store admin -->
 
@@ -119,7 +125,18 @@
         </v-btn>
 
         <!-- Store Name -->
-        <div class="store-name" v-if="$vuetify.breakpoint.mdAndUp">
+        <v-chip
+          v-if="$auth.isGlobalAdmin && storeId !== null"
+          color="orange"
+          class="mr-3"
+          label
+          small
+          >Managing</v-chip
+        >
+        <div
+          class="store-name"
+          v-if="$vuetify.breakpoint.mdAndUp && storeId !== null"
+        >
           {{ storeName }}
         </div>
 
@@ -182,6 +199,7 @@
         <v-tooltip bottom v-if="$vuetify.breakpoint.mdAndUp">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
+              v-if="!$auth.isGlobalAdmin"
               icon
               @click="toggleFullscreen"
               v-bind="attrs"
@@ -207,7 +225,7 @@
               :to="'/admin-settings'"
               v-bind="attrs"
               v-on="on"
-              class="toolbar-btn"
+              :disabled="storeId === null"
             >
               <v-icon size="21">mdi-cog</v-icon>
             </v-btn>
@@ -362,25 +380,30 @@ export default Vue.extend({
     fullscreen: false,
     helpDrawer: false,
     globalLinks: [
-      {
-        title: "Dashboard",
-        path: "/global-dashboard",
-        icon: "mdi-view-dashboard"
-      },
+      // {
+      //   title: "Dashboard",
+      //   path: "/global-dashboard",
+      //   icon: "mdi-view-dashboard"
+      // },
       {
         title: "Stores",
         path: "/stores",
-        icon: "mdi-store-outline"
+        icon: "mdi-store"
       },
       {
         title: "Manufacturers",
         path: "/manufacturers",
-        icon: "mdi-office-building"
+        icon: "mdi-factory"
       },
       {
-        title: "Garment Types",
+        title: "Garments",
         path: "/garment-types",
-        icon: "mdi-tshirt-crew"
+        icon: "mdi-tshirt-v"
+      },
+      {
+        title: "Managed Forms",
+        path: "/managed-forms",
+        icon: "mdi-form-dropdown"
       }
     ],
     storeLinks: [

@@ -6,86 +6,72 @@
       >
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-row>
-            <v-col cols="12" class="py-0">
-              <v-text-field
-                label="Name"
-                :rules="[rules.required]"
-                v-model="form.name"
-                required
-              ></v-text-field>
-            </v-col>
+          <v-text-field
+            label="Manufacturer Name"
+            :rules="[rules.required]"
+            v-model="form.name"
+            required
+          ></v-text-field>
+          <v-text-field
+            label="Email Address for Orders"
+            class="mb-5"
+            v-model="fixedMail"
+          ></v-text-field>
 
-            <!-- <v-col cols='4' v-if='editing'>
+          <!-- <v-col cols='4' v-if='editing'>
               <v-img :src='form.imgUrl' contain></v-img>
             </v-col> -->
 
-            <v-col cols="12" class="py-0">
+          <!-- 
               <template v-if="editing">
                 <a :href="form.imgUrl" target="_blank">Current Photo</a>
-              </template>
-              <!--<v-file-input
+              </template> -->
+          <!--<v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 :rules="[rules.imgRequired]"
                 v-model="form.image"
               ></v-file-input>-->
-              <v-file-input
+          <!-- <v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 v-model="form.image"
-              ></v-file-input>
-            </v-col>
+              ></v-file-input> -->
 
-            <v-col class="d-flex pb-0" cols="12">
-              <div class="subtitle-1 mr-5">Global:</div>
-              <v-switch
-                class="ma-0"
-                color="primary"
-                inset
-                v-model="form.isGlobal"
-                @change="isGlobalSwitched"
-                :true-value="true"
-                :false-value="false"
-              ></v-switch>
-            </v-col>
+          <v-switch
+            class="mt-5"
+            color="primary"
+            v-model="form.isGlobal"
+            @change="isGlobalSwitched"
+            :true-value="true"
+            :false-value="false"
+            label="Gobal"
+          ></v-switch>
 
-            <v-col v-show="!form.isGlobal" class="py-0">
-              <v-autocomplete
-                label="Store"
-                :items="stores"
-                :rules="[rules.conditionallyRequired]"
-                item-text="name"
-                item-value="id"
-                v-model="form.storeId"
-              ></v-autocomplete>
-            </v-col>
-          </v-row>
+          <div v-show="!form.isGlobal" class="py-0">
+            <v-autocomplete
+              label="Store"
+              :items="stores"
+              :rules="[rules.conditionallyRequired]"
+              item-text="name"
+              item-value="id"
+              v-model="form.storeId"
+            ></v-autocomplete>
+          </div>
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-            color="error"
-            @click="resetForm"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
-            }"
-          >
+          <v-btn depressed @click="resetForm">
             Cancel
           </v-btn>
           <v-btn
-            color="success"
+            color="primary"
             @click="editing ? saveManufacturer() : createManufacturer()"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
-            }"
             :loading="savingManufacturer"
           >
-            Submit
+            Save
           </v-btn>
         </v-card-actions>
       </v-card-text>
@@ -103,7 +89,11 @@ const defaultForm = Object.freeze({
 });
 export default {
   props: {
-    activator: String
+    activator: String,
+    emails: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
@@ -112,7 +102,9 @@ export default {
       form: Object.assign({}, defaultForm),
       stores: null,
       editing: false,
-      savingManufacturer: false
+      savingManufacturer: false,
+      emailArray: [],
+      fixedMail: ""
     };
   },
   async created() {
@@ -134,6 +126,9 @@ export default {
     open(edittingManu) {
       this.editing = true;
       this.dialog = true;
+      if (this.emails && this.emails.length) {
+        this.fixedMail = this.emails[0].email;
+      }
       this.form = edittingManu;
     },
     isGlobalSwitched(val: boolean) {
@@ -142,7 +137,10 @@ export default {
       }
     },
     resetForm() {
+      this.savingManufacturer = false;
+      this.editing = false;
       this.dialog = false;
+      this.fixedMail = "";
       this.$refs.form.reset();
     },
     async createManufacturer() {
@@ -186,23 +184,17 @@ export default {
       const vm = this;
       if (vm.$refs.form.validate()) {
         vm.savingManufacturer = true;
-        const options = {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        };
         try {
-          const formData = new FormData();
-          formData.append("id", vm.form.id);
-          formData.append("image", vm.form.image);
-          formData.append("name", vm.form.name);
-          formData.append("isGlobal", vm.form.isGlobal);
-          formData.append("storeId", vm.form.storeId);
-          const resp = await vm.$http.patch(
-            `/manufacturers`,
-            formData,
-            options
-          );
+          vm.form.storeId = null;
+          if (this.fixedMail) {
+            this.emailArray[0] = this.fixedMail;
+          }
+          const formData = {
+            manuId: vm.form.id,
+            storeId: vm.form.storeId,
+            email: this.emailArray
+          };
+          const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();
           vm.form = Object.assign({}, defaultForm);

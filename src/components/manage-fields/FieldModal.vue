@@ -413,6 +413,7 @@ export default {
         });
         const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
         vm.field.globalStatus = true;
+        vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
         if (vm.$route.name === "admin-settings") {
           vm.field.storeId = vm.storeId;
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;

@@ -105,6 +105,7 @@
               <v-btn
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
+                :disabled="item.manufacturer.hasManagedForms ? true : false"
                 v-if="item.garmentType"
                 @click.stop="manageDefaultTemplate(item.garmentType, item)"
                 id="delete-form"

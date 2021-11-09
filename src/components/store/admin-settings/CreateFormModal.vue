@@ -36,7 +36,38 @@
                 </v-list-item-title>
               </v-list-item>
             </template>
+            <template v-slot:item="data">
+              <template>
+                <v-list-item-content>
+                  <v-list-item-title
+                    >{{ data.item.showName }}
+                    <v-chip
+                      label
+                      color="success"
+                      v-if="data.item.hasManagedForms"
+                    >
+                      Verified Partner
+                    </v-chip></v-list-item-title
+                  >
+                </v-list-item-content>
+              </template>
+            </template>
           </v-autocomplete>
+          <!-- <div class="mb-5">
+            <v-row><v-col class="col-md-4">
+            <v-card link elevation="2" ><div class="d-flex pa-3">
+            <v-avatar
+              size="40"
+              color="blue"
+              class="mr-3"
+            >
+              <img src="https://www.kadencewp.com/wp-content/uploads/2020/10/alogo-2.png" alt="alt">
+            </v-avatar><div><div class="caption font-weight-bold">Canvas Apparel Group</div>      
+            <div class="caption hover-links"><a href="http://www.canvasapparelgroup.com" target="_blank">canvasapparelgroup.com</a></div></div>         
+            </div>
+
+          </v-card>
+          </v-col></v-row></div> -->
           <div class="mb-8 d-flex align-end">
             <v-btn
               color="primary"
@@ -76,7 +107,7 @@
           <span v-else>Select garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
-          <v-row class="garmentlist d-block">
+          <v-row class="garmentlist d-block" v-if="!isVerified">
             <v-col
               col="12"
               v-for="(gt, index) in garmentTypes"
@@ -101,11 +132,19 @@
               </v-list-item>
             </v-col>
           </v-row>
-          <v-card-subtitle class="pt-8 pb-10">
+          <v-card-subtitle class="pt-8 pb-10" v-if="!isVerified">
             <v-row
               ><v-col>
                 *Two- and three-piece suit forms are automatically generated
                 based on Coat, Pant, and Vest forms.</v-col
+              ></v-row
+            ></v-card-subtitle
+          >
+          <v-card-subtitle class="pt-2 pb-10" v-if="isVerified">
+            <v-row
+              ><v-col>
+                MTMPRO will automatically load all of the necessary forms for
+                this manufacturer. Click "Add Forms" to continue.</v-col
               ></v-row
             ></v-card-subtitle
           >
@@ -115,7 +154,9 @@
               @click="createForm"
               :loading="creating"
               class="mr-3"
-              :disabled="!manufacturerId || !garmentTypeId.length"
+              :disabled="
+                !manufacturerId || (!isVerified && !garmentTypeId.length)
+              "
             >
               Add Forms
             </v-btn>
@@ -138,8 +179,7 @@ export default {
   props: {
     activator: String,
     existingforms: {
-      type: Array,
-      default: () => []
+      type: Array
     }
   },
   data() {
@@ -156,7 +196,9 @@ export default {
       rules: formInputRules,
       loading: false,
       selected: true,
-      searchInput: ""
+      searchInput: "",
+      isGlobalAdmin: false,
+      isVerified: false
     };
   },
   computed: {
@@ -170,13 +212,28 @@ export default {
       let searchResult = [];
       // const hasSpace = /\s/g.test(this.searchInput);
       // if (this.searchInput && !hasSpace) {
+      this.manufacturers.forEach(el => {
+        el["showName"] = "";
+        if (el.displayName && el.displayName.length) {
+          el.displayName.forEach(ele => {
+            el.showName = ele.displayName;
+          });
+        } else {
+          el.showName = el.name;
+        }
+        if (!el.showName) {
+          el.showName = el.name;
+        }
+      });
       if (this.searchInput) {
         searchResult = this.manufacturers.filter(
           word =>
-            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
+            word.showName
+              .toLowerCase()
+              .indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
-      return searchResult.slice(0, 5).sort(compare);
+      return searchResult.slice(0, 3).sort(compare);
     }
   },
   methods: {
@@ -187,6 +244,7 @@ export default {
     resetManf() {
       this.manufacturerId = null;
       this.manufacturerName = null;
+      this.isVerified = false;
     },
     reset() {
       this.manufacturers = [];
@@ -195,6 +253,7 @@ export default {
       this.manufacturerId = null;
       this.garmentTypeId = [];
       this.manufacturerName = null;
+      this.isVerified = false;
     },
     async createForm() {
       const vm = this;
@@ -203,11 +262,25 @@ export default {
           "Content-Type": "multipart/form-data"
         }
       };
-      const data = {
-        storeId: vm.storeId,
-        manufacturerId: vm.manufacturerId,
-        garmentTypeId: vm.garmentTypeId
-      };
+      let data;
+      if (this.$auth.isGlobalAdmin) {
+        this.isGlobalAdmin = true;
+      }
+
+      if (this.isVerified) {
+        data = {
+          hasManagedForms: this.isVerified,
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId
+        };
+      } else {
+        data = {
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId
+        };
+      }
+
       // const resp = await vm.$http.post("/forms", data, options);
       vm.creating = true;
       try {
@@ -252,8 +325,10 @@ export default {
       if (value) {
         const manufacturer = this.manufacturers.filter(el => el.id === value);
         this.manufacturerName = manufacturer[0].name;
+        this.isVerified = manufacturer[0].hasManagedForms;
       } else {
         this.manufacturerName = null;
+        this.isVerified = false;
       }
     },
     dialog: {
@@ -262,9 +337,14 @@ export default {
         if (open) {
           vm.loading = true;
           const gtReq = vm.$http.get(`/garment-types`);
-          const manuReq = vm.$http.get(
-            `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
-          );
+          let manuReq;
+          if (this.$auth.isGlobalAdmin) {
+            manuReq = vm.$http.get(`/manufacturers`);
+          } else {
+            manuReq = vm.$http.get(
+              `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
+            );
+          }
           Axios.all([gtReq, manuReq])
             .then(
               Axios.spread((gtResp, manuResp) => {
