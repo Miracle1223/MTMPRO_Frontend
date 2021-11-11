@@ -66,6 +66,7 @@
           color="primary"
           @click="closeModalTemplate({ loading: true })"
           :loading="handleDoneLoading"
+          depressed
         >
           Save Template
         </v-btn>
