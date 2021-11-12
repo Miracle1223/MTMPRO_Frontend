@@ -93,6 +93,11 @@
               <v-btn
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
+                :disabled="
+                  item.manufacturer.hasManagedForms && !$auth.isGlobalAdmin
+                    ? true
+                    : false
+                "
                 v-if="item.garmentType"
                 @click="checkDelete(item)"
                 id="delete-form"
@@ -106,7 +111,7 @@
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
                 :disabled="
-                  item.manufacturer.hasManagedForms && $auth.isStoreAdmin
+                  item.manufacturer.hasManagedForms && !$auth.isGlobalAdmin
                     ? true
                     : false
                 "

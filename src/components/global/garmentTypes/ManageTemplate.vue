@@ -268,12 +268,16 @@ export default {
         parentGarmentTypeId: this.garmentTypeId
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
-      let apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      let apiUrl = "";
       let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
       if (vm.$route.name === "admin-settings") {
         apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
         gttfbody["parentManufacturerId"] = item.manufacturer.id;
         gttfbody["storeId"] = vm.storeId;
+      } else if (vm.$route.name === "garment-types") {
+        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      } else {
+        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}`;
       }
       try {
         const gtReq = await vm.$http.get(apiUrl);

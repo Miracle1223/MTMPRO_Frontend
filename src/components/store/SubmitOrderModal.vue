@@ -282,7 +282,10 @@ export default {
             payload,
             { headers: headers }
           );
-          this.$http.post("/garment/lock-multiple", { garments: lockGarments });
+          await this.$http.post("/garment/lock-multiple", {
+            garments: lockGarments
+          });
+          this.updateGarmentStatus(garments);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -291,7 +294,6 @@ export default {
           this.$root.openSnackbar(obj);
         }
       }
-      this.updateGarmentStatus(garments);
       this.cancel();
     },
     checkHeaderBox(param) {
