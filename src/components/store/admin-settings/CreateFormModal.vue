@@ -55,12 +55,6 @@
               </template>
             </template>
           </v-autocomplete>
-          <template>
-            <v-card-text
-              ><v-icon>mdi-alert</v-icon> This manufacturer's forms are already
-              loaded.</v-card-text
-            >
-          </template>
           <!-- <div class="mb-5">
             <v-row><v-col class="col-md-4">
             <v-card link elevation="2" ><div class="d-flex pa-3">
@@ -76,10 +70,18 @@
 
           </v-card>
           </v-col></v-row></div> -->
+          <v-card-text v-if="manfAlreadyExist"
+            ><v-icon>mdi-alert</v-icon> This manufacturer's forms are already
+            loaded.</v-card-text
+          >
           <div class="mb-8 d-flex align-end">
             <v-btn
               color="primary"
-              :disabled="manufacturerId !== null || manufacturerId == ''"
+              :disabled="
+                manufacturerId == null ||
+                  manufacturerId == '' ||
+                  manfAlreadyExist
+              "
               @click="formStep = 2"
               class="mr-3"
             >
@@ -206,7 +208,9 @@ export default {
       selected: true,
       searchInput: "",
       isGlobalAdmin: false,
-      isVerified: false
+      isVerified: false,
+      existingVerifiedManufacturer: [],
+      manfAlreadyExist: false
     };
   },
   computed: {
@@ -248,6 +252,14 @@ export default {
     openSupportSite,
     open() {
       this.dialog = true;
+      this.existingforms.forEach(element => {
+        if (
+          element.manufacturer.hasManagedForms &&
+          !this.existingVerifiedManufacturer.includes(element.manufacturer.name)
+        ) {
+          this.existingVerifiedManufacturer.push(element.manufacturer.name);
+        }
+      });
     },
     resetManf() {
       this.manufacturerId = null;
@@ -334,6 +346,9 @@ export default {
         const manufacturer = this.manufacturers.filter(el => el.id === value);
         this.manufacturerName = manufacturer[0].name;
         this.isVerified = manufacturer[0].hasManagedForms;
+        this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
+          this.manufacturerName
+        );
       } else {
         this.manufacturerName = null;
         this.isVerified = false;
