@@ -12,101 +12,114 @@
           Select a manufacturer
         </v-stepper-step>
         <v-stepper-content step="1">
-          <!-- rahul displayName needs fix -->
-          <v-autocomplete
-            class="pb-2"
-            prepend-inner-icon="mdi-magnify"
-            clearable
-            @click:clear="resetManf()"
-            :items="sortedArray"
-            item-text="name"
-            item-value="id"
-            label="Type a manufacturer name"
-            v-model="manufacturerId"
-            @change="garmentTypeId = []"
-            :search-input.sync="searchInput"
-          >
-            <template v-slot:no-data>
-              <v-list-item>
-                <v-list-item-title v-if="manufacturers && manufacturers.length">
-                  Type a manufacturer name
-                </v-list-item-title>
-                <v-list-item-title v-else>
-                  No Data Available
-                </v-list-item-title>
-              </v-list-item>
-            </template>
-            <template v-slot:item="data">
-              <template>
-                <v-list-item-content>
-                  <v-list-item-title
-                    >{{ data.item.showName }}
-                    <v-chip
-                      small
-                      label
-                      color="success"
-                      class="ml-3"
-                      v-if="data.item.hasManagedForms"
-                    >
-                      Verified Partner
-                    </v-chip></v-list-item-title
-                  >
-                </v-list-item-content>
+          <div class="pa-3">
+            <v-autocomplete
+              @blur.self.prevent
+              style="max-width: 600px"
+              outlined
+              class="pb-2"
+              prepend-inner-icon="mdi-magnify"
+              clearable
+              :items="sortedArray"
+              item-text="name"
+              item-value="id"
+              label="Type to find any manufacturer"
+              v-model="manufacturerId"
+              @change="garmentTypeId = []"
+              :search-input.sync="searchInput"
+              append-icon=""
+              :hide-no-data="!searchInput || searchInput === manufacturerName"
+              :rules="[
+                () =>
+                  !(manfAlreadyExist && manufacturerId) ||
+                  'This manufacturer already has all forms loaded'
+              ]"
+            >
+              <template v-slot:no-data>
+                <v-list-item>
+                  <v-list-item-content>
+                    <v-list-item-title>
+                      Manufacturer not found
+                      <span class="float-right">
+                        <a
+                          href="#"
+                          @click="
+                            openSupportSite('https://support.mtmpro.com/26')
+                          "
+                          >Request to add a manufacturer</a
+                        >
+                        <v-icon size="16" color="grey" class="ml-1"
+                          >mdi-open-in-new</v-icon
+                        >
+                      </span>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
               </template>
-            </template>
-          </v-autocomplete>
-          <!-- <div class="mb-5">
+              <template v-slot:item="data">
+                <template>
+                  <v-list-item-content>
+                    <v-list-item-title
+                      >{{ data.item.showName }}
+                      <v-chip
+                        small
+                        label
+                        color="success"
+                        class="ml-3"
+                        v-if="data.item.hasManagedForms"
+                      >
+                        Verified Partner
+                      </v-chip></v-list-item-title
+                    >
+                  </v-list-item-content>
+                </template>
+              </template>
+            </v-autocomplete>
+            <!-- 
+<div class="mb-5">
             <v-row><v-col class="col-md-4">
-            <v-card link elevation="2" ><div class="d-flex pa-3">
+            <v-card elevation="2" ><div class="d-flex px-3 pb-3 pt-2">
             <v-avatar
-              size="40"
+              size="50"
               color="blue"
-              class="mr-3"
+              class="mr-3 mt-1"
             >
               <img src="https://www.kadencewp.com/wp-content/uploads/2020/10/alogo-2.png" alt="alt">
             </v-avatar><div><div class="caption font-weight-bold">Canvas Apparel Group</div>      
-            <div class="caption hover-links"><a href="http://www.canvasapparelgroup.com" target="_blank">canvasapparelgroup.com</a></div></div>         
+            <div class="caption hover-links"><a href="http://www.canvasapparelgroup.com" target="_blank">canvasapparelgroup.com</a>              <v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              ></div>
+            <div><v-btn color="primary" outlined small class="mt-3">Load Forms</v-btn></div>  </div>  
+
             </div>
 
           </v-card>
           </v-col></v-row></div> -->
-          <v-card-text v-if="manfAlreadyExist"
-            ><v-icon>mdi-alert</v-icon> This manufacturer's forms are already
-            loaded.</v-card-text
-          >
-          <div class="mb-8 d-flex align-end">
-            <v-btn
-              color="primary"
-              :disabled="
-                manufacturerId == null ||
-                  manufacturerId == '' ||
-                  manfAlreadyExist
-              "
-              @click="formStep = 2"
-              class="mr-3"
-            >
-              <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
-              Continue
-            </v-btn>
-            <v-btn
-              text
-              class="mr-2"
-              @click="
-                reset();
-                resetManf();
-              "
-            >
-              Cancel
-            </v-btn>
-            <div class="ml-auto">
-              <a
-                href="#"
-                @click="openSupportSite('https://support.mtmpro.com/26')"
-                >My manufacturer is not listed</a
+
+            <div class="mb-8 d-flex align-end">
+              <v-btn
+                color="primary"
+                :disabled="
+                  manufacturerId == null ||
+                    manufacturerId == '' ||
+                    manfAlreadyExist
+                "
+                @click="formStep = 2"
+                class="mr-3"
               >
-              <v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
+                <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+                Continue
+              </v-btn>
+              <v-btn
+                text
+                class="mr-2"
+                @click="
+                  reset();
+                  resetManf();
+                "
               >
+                Cancel
+              </v-btn>
             </div>
           </div>
         </v-stepper-content>
@@ -245,7 +258,7 @@ export default {
               .indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
-      return searchResult.slice(0, 3).sort(compare);
+      return searchResult.slice(0, 4).sort(compare);
     }
   },
   methods: {
