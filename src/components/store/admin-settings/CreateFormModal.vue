@@ -42,8 +42,10 @@
                   <v-list-item-title
                     >{{ data.item.showName }}
                     <v-chip
+                      small
                       label
                       color="success"
+                      class="ml-3"
                       v-if="data.item.hasManagedForms"
                     >
                       Verified Partner
@@ -53,6 +55,12 @@
               </template>
             </template>
           </v-autocomplete>
+          <template>
+            <v-card-text
+              ><v-icon>mdi-alert</v-icon> This manufacturer's forms are already
+              loaded.</v-card-text
+            >
+          </template>
           <!-- <div class="mb-5">
             <v-row><v-col class="col-md-4">
             <v-card link elevation="2" ><div class="d-flex pa-3">
@@ -71,7 +79,7 @@
           <div class="mb-8 d-flex align-end">
             <v-btn
               color="primary"
-              :disabled="manufacturerId == null || manufacturerId == ''"
+              :disabled="manufacturerId !== null || manufacturerId == ''"
               @click="formStep = 2"
               class="mr-3"
             >
