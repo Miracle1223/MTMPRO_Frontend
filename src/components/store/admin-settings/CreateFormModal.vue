@@ -14,10 +14,9 @@
         <v-stepper-content step="1">
           <div class="pa-3">
             <v-autocomplete
-              @blur.self.prevent
+              @blur.prevent
               style="max-width: 600px"
               outlined
-              class="pb-2"
               prepend-inner-icon="mdi-magnify"
               clearable
               :items="sortedArray"
