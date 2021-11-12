@@ -49,7 +49,7 @@
         >
           Done
         </v-btn>
-        <v-btn v-else color="primary" @click="closeModalPreview">
+        <v-btn v-else depressed color="primary" @click="closeModalPreview">
           Exit Preview
         </v-btn>
       </v-toolbar>

@@ -42,8 +42,10 @@
                   <v-list-item-title
                     >{{ data.item.showName }}
                     <v-chip
+                      small
                       label
                       color="success"
+                      class="ml-3"
                       v-if="data.item.hasManagedForms"
                     >
                       Verified Partner
@@ -68,13 +70,9 @@
 
           </v-card>
           </v-col></v-row></div> -->
-          <v-card-subtitle class="pt-0 pb-4" v-if="manfAlreadyExist">
-            <v-row
-              ><v-col>
-                <v-icon size="24" color="primary">mdi-alert</v-icon> This
-                manufacturer's forms are already loaded.</v-col
-              ></v-row
-            ></v-card-subtitle
+          <v-card-text v-if="manfAlreadyExist"
+            ><v-icon>mdi-alert</v-icon> This manufacturer's forms are already
+            loaded.</v-card-text
           >
           <div class="mb-8 d-flex align-end">
             <v-btn
