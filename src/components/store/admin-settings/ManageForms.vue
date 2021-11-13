@@ -94,7 +94,7 @@
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
                 :disabled="
-                  item.manufacturer.hasManagedForms && !$auth.isGlobalAdmin
+                  item.manufacturer.hasManagedForms && $auth.isStoreAdmin
                     ? true
                     : false
                 "
@@ -111,7 +111,7 @@
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
                 :disabled="
-                  item.manufacturer.hasManagedForms && !$auth.isGlobalAdmin
+                  item.manufacturer.hasManagedForms && $auth.isStoreAdmin
                     ? true
                     : false
                 "
