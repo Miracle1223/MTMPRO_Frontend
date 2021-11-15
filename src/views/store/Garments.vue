@@ -138,7 +138,9 @@ export default {
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
-      search: ""
+      search: "",
+      dateRangeText: "",
+      value: ""
     };
   },
   computed: {
@@ -179,7 +181,7 @@ export default {
       vm.setLoading(true);
       try {
         const resp = await vm.$http.get(
-          "/orders/store/" + parseInt(vm.storeId)
+          "/garment/store/" + parseInt(vm.storeId)
         );
         vm.orders = resp.data;
       } catch (error) {

@@ -869,14 +869,27 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
+            let gtfselArray;
+            if (el.value.charAt(0) === "[") {
+              gtfselArray = JSON.parse(el.value);
+            } else {
+              gtfselArray = el.value.split(",");
+            }
             const selectedArray = [];
-            el.value.forEach(element => {
-              const selectedVal = element.split("->");
-              selectedArray.push({
-                value: selectedVal ? selectedVal[0] : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
-              });
+            gtfselArray.forEach(element => {
+              let selectedVal;
+              if (element.includes(">")) {
+                selectedVal = element.split("->");
+                selectedArray.push({
+                  value: selectedVal[0] ? selectedVal[0] : "",
+                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                });
+              } else {
+                selectedArray.push({
+                  value: element ? element : "",
+                  mfCode: ""
+                });
+              }
             });
             el.value = selectedArray;
           }
@@ -946,14 +959,27 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
+            let gtfselArray;
+            if (el.value.charAt(0) === "[") {
+              gtfselArray = JSON.parse(el.value);
+            } else {
+              gtfselArray = el.value.split(",");
+            }
             const selectedArray = [];
-            el.value.forEach(element => {
-              const selectedVal = element.split("->");
-              selectedArray.push({
-                value: selectedVal ? selectedVal[0] : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
-              });
+            gtfselArray.forEach(element => {
+              let selectedVal;
+              if (element.includes(">")) {
+                selectedVal = element.split("->");
+                selectedArray.push({
+                  value: selectedVal[0] ? selectedVal[0] : "",
+                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                });
+              } else {
+                selectedArray.push({
+                  value: element ? element : "",
+                  mfCode: ""
+                });
+              }
             });
             el.value = selectedArray;
           }
