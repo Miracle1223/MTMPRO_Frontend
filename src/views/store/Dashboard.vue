@@ -26,6 +26,28 @@
         </v-col>
       </v-row>
     </template>
+    <template v-if="showInstallMessage">
+      <!-- template if iOS and no mobile app-->
+      <v-row>
+        <v-col>
+          <v-alert
+            outlined
+            border="bottom"
+            colored-border
+            type="warning"
+            class="py-7 text-subtitle-1 mb-2"
+            icon="mdi-tablet-cellphone"
+            elevation="0"
+          >
+            Install MTMPRO on this iPhone or iPad: Open MTMPRO in Safari. Tap
+            <v-icon color="blue" size="24" class="mt-n1"
+              >mdi-export-variant</v-icon
+            >
+            and then 'Add to homescreen'
+          </v-alert>
+        </v-col>
+      </v-row>
+    </template>
     <v-row>
       <!-- <v-col class="col-sm-12 col-md-12">
        Good {{ timeOfDay }},
@@ -215,6 +237,7 @@ export default {
   },
   data() {
     return {
+      showInstallMessage: null,
       timeOfDay: null,
       expectedData: null,
       orders: null,
@@ -255,6 +278,7 @@ export default {
   },
   mounted() {
     this.calcTimeOfDay();
+    this.checkIos();
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -348,6 +372,21 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
     }),
+    checkIos() {
+      //Detects if device is on iOS
+      const isIos = () => {
+        const userAgent = window.navigator.userAgent.toLowerCase();
+        return /iphone|ipad|ipod/.test(userAgent);
+      };
+      // Detects if device is in standalone mode
+      const isInStandaloneMode = () =>
+        "standalone" in window.navigator && window.navigator.standalone;
+
+      // Checks if should display install popup notification:
+      if (isIos() && !isInStandaloneMode()) {
+        this.showInstallMessage = true;
+      }
+    },
     calcTimeOfDay() {
       const time = new Date().getHours();
       if (time < 12) {
