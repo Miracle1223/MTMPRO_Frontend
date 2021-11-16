@@ -7,8 +7,8 @@
         v-model="drawer"
         app
         clipped
-        :expand-on-hover="$auth.isGlobalAdmin"
-        permanent
+        :expand-on-hover="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
+        :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
           $auth.isAuthenticated &&
             ($auth.isGlobalAdmin ||
