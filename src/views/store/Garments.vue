@@ -15,6 +15,7 @@
                   hide-details
                   prepend-inner-icon="mdi-magnify"
                   dense
+                  clearable
                 ></v-text-field>
               </v-col>
               <v-col class="col-md-2">
@@ -54,6 +55,7 @@
                   outlined
                   hide-details
                   dense
+                  clearable
                 ></v-select> </v-col
             ></v-row>
           </v-card-text>
@@ -67,6 +69,7 @@
               :sort-desc="true"
               class="elevation-0"
               no-data-text="No Data"
+              show-select
             >
               <template v-slot:expanded-item="{ headers, item }">
                 <td :colspan="headers.length">
@@ -103,21 +106,25 @@
                 <!-- <v-btn icon>
                   <v-icon size="22">mdi-dots-vertical</v-icon>
                 </v-btn> -->
-                <v-btn @click="navToOrderDetail(item.id, item.customer)" icon>
+                <v-btn
+                  @click="navToOrderDetail(item.id, item.customer)"
+                  icon
+                  class="float-right"
+                >
                   <v-icon size="22">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
-              <!-- <template v-slot:[`item.status`]="{ item }">
+              <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
                   label
-                  color="error"
+                  color="blue"
                   @click="$refs.garmentStatusTimeline.open()"
                 >
-                  Submitted
+                  Status Label
                 </v-chip>
-              </template> -->
+              </template>
             </v-data-table>
           </v-card-text>
         </v-card>
@@ -150,6 +157,7 @@ export default {
         { text: "Garment", value: "garmentType" },
         { text: "Fabric", value: "fabric" },
         { text: "Order #", value: "garmentNumber" },
+        { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],

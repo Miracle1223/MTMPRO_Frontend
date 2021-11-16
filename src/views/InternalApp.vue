@@ -425,7 +425,7 @@ export default Vue.extend({
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-hanger"
+        icon: "mdi-layers"
       }
     ],
     drawer: false,
