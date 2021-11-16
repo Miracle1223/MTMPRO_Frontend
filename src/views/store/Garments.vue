@@ -15,8 +15,9 @@
                   hide-details
                   prepend-inner-icon="mdi-magnify"
                   dense
-                ></v-text-field> </v-col
-              ><v-col class="col-md-2">
+                ></v-text-field>
+              </v-col>
+              <v-col class="col-md-2">
                 <v-text-field
                   class="mr-3"
                   clearable
@@ -29,6 +30,7 @@
                   hide-details
                 ></v-text-field>
               </v-col>
+
               <!-- <v-col class="col-md-2">
                 <v-select
                   class="mr-3"
@@ -41,10 +43,12 @@
                   dense
                 ></v-select></v-col
               > -->
-              <v-col class="col-md-2">
+              <v-col class="col-md-2" v-if="!$auth.isStoreUser">
                 <v-select
-                  :items="items"
-                  v-model="value"
+                  :items="users"
+                  item-text="name"
+                  item-value="id"
+                  v-model="selectedUserId"
                   autocomplete
                   placeholder="User"
                   outlined
@@ -75,14 +79,23 @@
                     <v-avatar
                       tile
                       size="54"
+                      class="swatch"
+                      v-if="item.fabric.fabricImage"
+                    >
+                      <img :src="item.fabric.fabricImage" />
+                    </v-avatar>
+                    <v-avatar
+                      tile
+                      size="54"
                       color="grey darken-2"
                       class="swatch"
+                      v-else
                       ><img class="img-optimize"
                     /></v-avatar>
                   </div>
                   <div>
-                    <div>FabricName</div>
-                    <div>#224-44</div>
+                    <div>{{ item.fabricName }}</div>
+                    <div>{{ item.fabricNumber }}</div>
                   </div>
                 </div>
               </template>
@@ -125,46 +138,57 @@ export default {
   // },
   created() {
     this.fetchAllOrders();
+    this.getStoreUsers();
   },
   data() {
     return {
       headers: [
+        { text: "SKU", value: "fabricName", align: " d-none" },
+        { text: "SKw", value: "fabricNumber", align: " d-none" },
         { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
-        { text: "Garment", value: "'garmentType'" },
+        { text: "Garment", value: "garmentType" },
         { text: "Fabric", value: "fabric" },
-        { text: "Order #", value: "garments" },
-        // { text: "Status", value: "status" },
+        { text: "Order #", value: "garmentNumber" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
+      users: [],
       search: "",
       dateRangeText: "",
-      value: ""
+      value: "",
+      selectedUserId: ""
     };
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters(["storeId"]),
     items() {
       let items = [];
       if (this.orders.length) {
         this.orders.forEach(item => {
           let obj = {};
-          (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate)),
-            (obj.normalcreated = filters.normalDate(obj.created)),
-            (obj.reference = item.reference ? item.reference : "N/A"),
-            (obj.garments = item.garments ? item.garments.length : 0);
-          obj.garmentType = item.garmentType;
-          obj.user = filters.name(item.customer);
-          obj.phonePrimary = item.customer.phonePrimary;
-          obj.address = item.customer.address;
-          obj.city = item.customer.city;
-          obj.customer = item.customer;
-          obj.createdBy =
-            item.storeUserFirstName + " " + item.storeUserLastName;
+          (obj.id = item.id), (obj.created = item.order.orderDate);
+          obj.fabricName = item.fabric_source;
+          obj.fabricNumber = item.fabric_number;
+          obj.fabric = { fabricImage: item.garmentImage };
+          obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+          obj.garmentType = item.form.garmentType
+            ? item.form.garmentType.name
+            : item.form.compositeGarmentType.name;
+          obj.user =
+            item.order.customer.firstName + " " + item.order.customer.lastName;
+          obj.storeUserId = item.order.storeUserId;
           items.push(obj);
         });
+        if (this.selectedUserId) {
+          let filteredItem = [];
+          items.forEach(element => {
+            if (element.storeUserId === this.selectedUserId) {
+              filteredItem.push(element);
+            }
+          });
+          items = filteredItem;
+        }
         return items;
       } else {
         return items;
@@ -173,8 +197,7 @@ export default {
   },
   methods: {
     ...mapActions({
-      setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
+      setLoading: "setLoading"
     }),
     async fetchAllOrders() {
       const vm = this;
@@ -194,35 +217,28 @@ export default {
         vm.setLoading(false);
       }
     },
-    async navToOrderDetail(id, customer) {
-      if (
-        this.ongoingCustomer &&
-        Object.keys(this.ongoingCustomer).length &&
-        this.ongoingCustomer.id === customer.id
-      ) {
-        this.$router.push(`/orders/${id}`);
-      } else {
-        await this.fetchCustomer({ customerId: customer.id });
-        this.$router.push(`/orders/${id}`);
+    async getStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
+        let filteredData = [];
+        resp.data.forEach(el => {
+          let obj = {};
+          obj["name"] =
+            el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["id"] = el.user_id;
+          filteredData.push(obj);
+        });
+
+        vm.users = filteredData;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
       }
     }
-  },
-  Image(val) {
-    let img = require("../../assets/imgs/dummy.jpg");
-    if (val) {
-      img = this.UpdateURL(val);
-    }
-    return img;
-  },
-  UpdateURL(url) {
-    const dynamicWidth = "w_400,f_auto/";
-    const position = url.indexOf("upload/") + 7;
-    const output = [
-      url.slice(0, position),
-      dynamicWidth,
-      url.slice(position)
-    ].join("");
-    return output;
   }
 };
 </script>
