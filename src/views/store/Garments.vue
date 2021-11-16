@@ -1,23 +1,24 @@
 <template>
   <v-container>
     <v-row>
-      <v-col class="col-md-12">
+      <v-col class="col-md-12 col-sm-12">
         <v-card outlined flat>
-          <v-card-title class="headline">Garments </v-card-title>
+          <v-card-title class="headline">Garments</v-card-title>
           <v-card-text class="d-flex">
             <v-row no-gutters>
-              <v-col class="col-md-3">
+              <v-col class="col-md-3 col-sm-12">
                 <v-text-field
                   class="mr-3"
-                  placeholder="Search"
+                  placeholder="Search Garments"
                   v-model="search"
                   outlined
                   hide-details
                   prepend-inner-icon="mdi-magnify"
                   dense
+                  clearable
                 ></v-text-field>
               </v-col>
-              <v-col class="col-md-2">
+              <v-col class="col-md-2 col-sm-12">
                 <v-text-field
                   class="mr-3"
                   clearable
@@ -43,7 +44,7 @@
                   dense
                 ></v-select></v-col
               > -->
-              <v-col class="col-md-2" v-if="!$auth.isStoreUser">
+              <v-col class="col-md-2 col-sm-12" v-if="!$auth.isStoreUser">
                 <v-select
                   :items="users"
                   item-text="name"
@@ -54,6 +55,7 @@
                   outlined
                   hide-details
                   dense
+                  clearable
                 ></v-select> </v-col
             ></v-row>
           </v-card-text>
@@ -103,21 +105,26 @@
                 <!-- <v-btn icon>
                   <v-icon size="22">mdi-dots-vertical</v-icon>
                 </v-btn> -->
-                <v-btn @click="navToOrderDetail(item.id, item.customer)" icon>
+                <v-btn
+                  @click="navToOrderDetail(item.id, item.customer)"
+                  icon
+                  class="float-right"
+                >
                   <v-icon size="22">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
-              <!-- <template v-slot:[`item.status`]="{ item }">
+
+              <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
                   label
-                  color="error"
+                  color="blue"
                   @click="$refs.garmentStatusTimeline.open()"
                 >
-                  Submitted
+                  Status Label
                 </v-chip>
-              </template> -->
+              </template>
             </v-data-table>
           </v-card-text>
         </v-card>
@@ -150,6 +157,7 @@ export default {
         { text: "Garment", value: "garmentType" },
         { text: "Fabric", value: "fabric" },
         { text: "Order #", value: "garmentNumber" },
+        // { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],

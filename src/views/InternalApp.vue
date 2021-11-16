@@ -7,8 +7,8 @@
         v-model="drawer"
         app
         clipped
-        :expand-on-hover="$auth.isGlobalAdmin"
-        permanent
+        :expand-on-hover="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
+        :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
           $auth.isAuthenticated &&
             ($auth.isGlobalAdmin ||
@@ -226,6 +226,7 @@
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"
+              class="toolbar-btn"
             >
               <v-icon size="21">mdi-cog</v-icon>
             </v-btn>
@@ -425,7 +426,7 @@ export default Vue.extend({
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-hanger"
+        icon: "mdi-layers"
       }
     ],
     drawer: false,
@@ -581,10 +582,6 @@ export default Vue.extend({
 .theme--dark.v-btn:focus:before {
   opacity: 0.4 !important;
   background-color: black !important;
-}
-
-.v-navigation-drawer {
-  will-change: initial;
 }
 
 @media only screen and (max-width: 1263px) {
