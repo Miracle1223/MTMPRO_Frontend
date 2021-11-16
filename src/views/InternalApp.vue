@@ -226,6 +226,7 @@
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"
+              class="toolbar-btn"
             >
               <v-icon size="21">mdi-cog</v-icon>
             </v-btn>
@@ -581,10 +582,6 @@ export default Vue.extend({
 .theme--dark.v-btn:focus:before {
   opacity: 0.4 !important;
   background-color: black !important;
-}
-
-.v-navigation-drawer {
-  will-change: initial;
 }
 
 @media only screen and (max-width: 1263px) {
