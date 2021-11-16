@@ -178,6 +178,7 @@ html {
 //clear fonts on nav drawers
 nav.v-navigation-drawer {
 	will-change: auto;
+	height: 100% !important;
 }
 //router button to preserve vuetify formatting
 .router-btn {
