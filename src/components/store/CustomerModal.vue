@@ -551,7 +551,6 @@ export default {
       return `${month}/${day}/${year}`;
     },
     checkValue(str, max) {
-      console.log(str.charAt(0), "dk");
       if (str.charAt(0) !== "0" || str == "00") {
         var num = parseInt(str);
         if (isNaN(num) || num <= 0 || num > max) num = 1;
