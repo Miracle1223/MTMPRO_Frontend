@@ -198,23 +198,26 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
       let items = [];
       if (this.orders.length) {
         this.orders.forEach(item => {
           let obj = {};
-          (obj.id = item.id), (obj.created = item.order.orderDate);
+          (obj.id = item.order.id), (obj.created = item.order.orderDate);
+          obj.customer = item.order.customer;
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };
           obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-          obj.garmentType = item.form.garmentType
-            ? item.form.garmentType.name
-            : item.form.compositeGarmentType.name;
+          obj.garmentType = item.form
+            ? item.form.garmentType
+              ? item.form.garmentType.name
+              : item.form.compositeGarmentType.name
+            : item.garmentTypeName;
           obj.user =
             item.order.customer.firstName + " " + item.order.customer.lastName;
-          obj.storeUserId = item.order.storeUserId;
+          obj.storeUserId = item.order ? item.order.storeUserId : "";
           items.push(obj);
         });
         if (this.selectedUserId) {
@@ -234,7 +237,8 @@ export default {
   },
   methods: {
     ...mapActions({
-      setLoading: "setLoading"
+      setLoading: "setLoading",
+      fetchCustomer: "customer/fetchCustomer"
     }),
     async fetchAllOrders() {
       const vm = this;
@@ -274,6 +278,18 @@ export default {
           color: "error"
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async navToOrderDetail(id, customer) {
+      if (
+        this.ongoingCustomer &&
+        Object.keys(this.ongoingCustomer).length &&
+        this.ongoingCustomer.id === customer.id
+      ) {
+        this.$router.push(`/orders/${id}`);
+      } else {
+        await this.fetchCustomer({ customerId: customer.id });
+        this.$router.push(`/orders/${id}`);
       }
     }
   }
