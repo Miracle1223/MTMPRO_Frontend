@@ -508,12 +508,9 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .v-btn {
 	font-family: $body-font-family;
 }
-// .nav-link {
-// 	color: var(--v-primary-base) !important;
-// 	background: none !important;
-// 	&:before {background: transparent;}
-// 	&:hover .v-btn__content span { text-decoration: underline;}
-// }
+.v-btn:not(.v-btn--round).v-size--default {
+	height: 34px;
+}
 // icon colors
 .theme--light.v-icon,
 .theme--light.v-btn.v-btn--icon {

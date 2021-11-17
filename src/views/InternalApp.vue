@@ -237,6 +237,9 @@
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
           :open-on-hover="$vuetify.breakpoint.mdAndUp"
+          close-delay="200"
+          close-on-click
+          close-on-content-click
         >
           <!-- open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
@@ -411,7 +414,7 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
-        icon: "mdi-account-multiple"
+        icon: "mdi-account-circle"
       },
       {
         title: "Orders",

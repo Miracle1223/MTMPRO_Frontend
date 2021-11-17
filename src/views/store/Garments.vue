@@ -19,17 +19,45 @@
                 ></v-text-field>
               </v-col>
               <v-col class="col-md-2 col-sm-12">
-                <v-text-field
-                  class="mr-3"
-                  clearable
-                  outlined
-                  dense
-                  v-model="dateRangeText"
-                  placeholder="Date Range"
-                  prepend-inner-icon="mdi-calendar"
-                  readonly
-                  hide-details
-                ></v-text-field>
+                <v-menu
+                  ref="expectedBymenu"
+                  v-model="expectedBymenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="expectedBy"
+                  transition="scale-transition"
+                  offset-y
+                >
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      class="mr-3"
+                      clearable
+                      outlined
+                      dense
+                      v-model="dateRangeText"
+                      placeholder="Date Range"
+                      prepend-inner-icon="mdi-calendar"
+                      readonly
+                      hide-details
+                      v-on="on"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker range color="accent" no-title>
+                    <!-- <v-card-actions>
+                        <v-btn
+                          depressed
+                          color="primary"
+                          @click="$refs.expectedBymenu.save(expectedBy)"
+                          >OK</v-btn
+                        >
+                        <v-btn
+                          text
+                          color="primary"
+                          @click="expectedBymenu = false"
+                          >Cancel</v-btn
+                        >
+                      </v-card-actions> -->
+                  </v-date-picker>
+                </v-menu>
               </v-col>
 
               <!-- <v-col class="col-md-2">
@@ -56,6 +84,7 @@
                   hide-details
                   dense
                   clearable
+                  menu-props="{ offsetY: true }"
                 ></v-select> </v-col
             ></v-row>
           </v-card-text>

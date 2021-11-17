@@ -83,7 +83,8 @@
                   @input="checkDateValue($event)"
                   @blur="splitDateValues($event)"
                   dense
-                  label="DoB (MM/DD/YYYY)"
+                  label="DOB"
+                  hint="MM/DD/YYYY"
                 ></v-text-field>
                 <!-- <v-menu
                   clearable
@@ -477,9 +478,6 @@ export default {
         vm.form = cust;
       }
       this.isOpen = true;
-      setTimeout(() => {
-        this.$refs.scrolldiv.focus();
-      }, 200);
     },
     resetForm() {
       this.isOpen = false;
