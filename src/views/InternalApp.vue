@@ -161,18 +161,14 @@
                 v-for="link in storeLinks"
                 text
                 depressed
-                class="primary-menu px-5"
+                class="primary-menu px-6"
                 :key="'store-' + link.title"
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon
-                  :disabled="storeId === null"
-                  size="21"
-                  class="mr-2"
-                  style="opacity: 0.5"
-                  >{{ link.icon }}</v-icon
-                >
+                <v-icon :disabled="storeId === null" size="21" class="mr-2">{{
+                  link.icon
+                }}</v-icon>
                 {{ link.title }}
               </v-btn>
             </template>
@@ -182,6 +178,7 @@
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
+              v-if="!$auth.isGlobalAdmin"
               icon
               @click="toggleHelp()"
               v-bind="attrs"
@@ -189,7 +186,7 @@
               class="toolbar-btn mr-1"
               :class="{ 'v-btn--active': helpDrawer }"
             >
-              <v-icon dark color="white" size="22"
+              <v-icon dark color="white" size="21"
                 >mdi-help-circle-outline</v-icon
               >
             </v-btn>
@@ -207,10 +204,10 @@
               class="toolbar-btn mr-1"
               :class="{ 'v-btn--active': fullscreen }"
             >
-              <v-icon v-if="!fullscreen" dark color="background" size="28"
+              <v-icon v-if="!fullscreen" dark color="background" size="26"
                 >mdi-fullscreen</v-icon
               >
-              <v-icon v-else dark color="background" size="28"
+              <v-icon v-else dark color="background" size="26"
                 >mdi-fullscreen-exit</v-icon
               >
             </v-btn>
@@ -228,7 +225,7 @@
               :disabled="storeId === null"
               class="toolbar-btn"
             >
-              <v-icon size="21">mdi-cog</v-icon>
+              <v-icon size="20">mdi-cog</v-icon>
             </v-btn>
           </template>
           Admin Settings
@@ -240,8 +237,6 @@
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
           :open-on-hover="$vuetify.breakpoint.mdAndUp"
-          :close-delay="$vuetify.breakpoint.mdAndUp ? 300 : ''"
-          :open-delay="$vuetify.breakpoint.mdAndUp ? 400 : ''"
         >
           <!-- open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
@@ -416,7 +411,7 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
-        icon: "mdi-account-circle"
+        icon: "mdi-account-multiple"
       },
       {
         title: "Orders",
@@ -534,6 +529,17 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
+.primary-menu::v-deep {
+  i {
+    opacity: 0.45;
+  }
+  &:hover i {
+    opacity: 1;
+  }
+  &.v-btn--active i {
+    opacity: 1;
+  }
+}
 .toolbar-btn::v-deep {
   i {
     opacity: 0.7;
