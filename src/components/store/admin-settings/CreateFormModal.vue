@@ -64,7 +64,7 @@
                         small
                         label
                         color="success"
-                        class="ml-3"
+                        class="float-right"
                         v-if="data.item.hasManagedForms"
                       >
                         Verified Partner
