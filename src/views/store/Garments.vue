@@ -72,7 +72,7 @@
                 ></v-select></v-col
               > -->
               <v-col
-                class="col-12 col-md-2 col-sm-3 col-xs-12"
+                class="col-12 col-md-3 col-sm-3 col-xs-12"
                 v-if="!$auth.isStoreUser"
               >
                 <v-select
@@ -87,7 +87,7 @@
                   dense
                   clearable
                   :menu-props="{ offsetY: true }"
-                  prepend-inner-icon="mdi-account-outline"
+                  prepend-inner-icon="mdi-account"
                 ></v-select> </v-col
             ></v-row>
           </v-card-text>
@@ -182,8 +182,8 @@ export default {
   data() {
     return {
       header: [
-        { text: "SKU", value: "fabricName", align: " d-none d-sm-none" },
-        { text: "SKw", value: "fabricNumber", align: " d-none d-sm-none" },
+        { text: "SKU", value: "fabricName", align: " d-none" },
+        { text: "SKw", value: "fabricNumber", align: " d-none" },
         { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
         { text: "Garment", value: "garmentType" },

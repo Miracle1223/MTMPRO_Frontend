@@ -108,8 +108,9 @@
         scroll-threshold="100"
         hide-on-scroll
         height="54"
+        elevation="0"
       >
-        <!-- :hide-on-scroll="$vuetify.breakpoint.mdAndDown" -->
+        <!--  -->
         <v-btn
           v-if="$route.path !== '/'"
           @click.stop="drawer = !drawer"
