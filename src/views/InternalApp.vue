@@ -318,16 +318,20 @@
         ></v-progress-circular>
       </v-overlay>
     </template>
-
-    <v-snackbar
+    <v-snackbars
+      :messages.sync="messages"
+      :color="snackbarColor"
+      :timeout="timeout"
+    ></v-snackbars>
+    <!-- <v-snackbar
       v-model="snackbarVisible"
       :timeout="timeout"
       :color="snackbarColor"
       transition="slide-y-reverse-transition"
       dark
     >
-      {{ snackbarMessage }}
-      <!--
+      {{ snackbarMessage }} -->
+    <!--
         <v-btn
           v-if="snackbarCloseButton"
           color="white"
@@ -337,7 +341,7 @@
           Close
         </v-btn>
   -->
-    </v-snackbar>
+    <!-- </v-snackbar> -->
     <Snackbar transition="slide-y-reverse-transition"></Snackbar>
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
     <HelpDrawer ref="helpDrawer" @toggle="this.toggleHelp" />
@@ -349,6 +353,7 @@
 </template>
 
 <script lang="ts">
+import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
 import { mapGetters } from "vuex";
@@ -428,7 +433,8 @@ export default Vue.extend({
       }
     ],
     drawer: false,
-    storeName: localStorage.getItem("storeName") || ""
+    storeName: localStorage.getItem("storeName") || "",
+    messages: []
   }),
   created() {
     this.resetSnackbar();
@@ -458,7 +464,9 @@ export default Vue.extend({
       if (obj.timeout) {
         vm.timeout = obj.timeout;
       }
-      vm.snackbarVisible = true;
+      // vm.snackbarVisible = true;
+      console.log(vm.snackbarColor, "obj");
+      this.messages.push(obj.message);
       setTimeout(() => {
         vm.resetSnackbar();
       }, vm.timeout);
@@ -528,7 +536,7 @@ export default Vue.extend({
       return "";
     }
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer }
+  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars }
 });
 </script>
 <style lang="scss" scoped>
