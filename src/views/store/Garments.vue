@@ -43,8 +43,14 @@
                       v-on="on"
                     ></v-text-field>
                   </template>
-                  <v-date-picker range color="accent" v-model="dates" no-title>
-                    <v-card-actions>
+                  <v-date-picker
+                    range
+                    color="accent"
+                    v-model="dates"
+                    no-title
+                    @input="getDateRange(dates)"
+                  >
+                    <!-- <v-card-actions>
                       <v-btn
                         depressed
                         color="primary"
@@ -54,7 +60,7 @@
                       <v-btn text color="primary" @click="cancleDateRange()"
                         >Cancel</v-btn
                       >
-                    </v-card-actions>
+                    </v-card-actions> -->
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -292,8 +298,15 @@ export default {
     },
     getDateRange(dateValues) {
       const vm = this;
-      vm.$refs.expectedBymenu.save(dateValues);
-      vm.dateRangeText = dateValues.join(" ~ ");
+      if (dateValues.length > 1) {
+        vm.$refs.expectedBymenu.save(dateValues);
+      }
+      const newValues = dateValues.map(date => {
+        const [year, month, day] = date.split("-");
+        const formattedYear = year.substr(-2);
+        return `${month}/${day}/${formattedYear}`;
+      });
+      vm.dateRangeText = newValues.join(" - ");
     },
     cancleDateRange() {
       const vm = this;
