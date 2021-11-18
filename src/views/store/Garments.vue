@@ -23,11 +23,11 @@
                   ref="expectedBymenu"
                   v-model="expectedBymenu"
                   :close-on-content-click="false"
-                  :return-value.sync="expectedBy"
+                  :return-value.sync="dates"
                   transition="scale-transition"
                   offset-y
                 >
-                  <template v-slot:activator="{ on }">
+                  <template v-slot:activator="{ on, attrs }">
                     <v-text-field
                       class="mr-3"
                       clearable
@@ -38,24 +38,23 @@
                       prepend-inner-icon="mdi-calendar"
                       readonly
                       hide-details
+                      @click:clear="clearInput()"
+                      v-bind="attrs"
                       v-on="on"
                     ></v-text-field>
                   </template>
-                  <v-date-picker range color="accent" no-title>
-                    <!-- <v-card-actions>
-                        <v-btn
-                          depressed
-                          color="primary"
-                          @click="$refs.expectedBymenu.save(expectedBy)"
-                          >OK</v-btn
-                        >
-                        <v-btn
-                          text
-                          color="primary"
-                          @click="expectedBymenu = false"
-                          >Cancel</v-btn
-                        >
-                      </v-card-actions> -->
+                  <v-date-picker range color="accent" v-model="dates" no-title>
+                    <v-card-actions>
+                      <v-btn
+                        depressed
+                        color="primary"
+                        @click="getDateRange(dates)"
+                        >OK</v-btn
+                      >
+                      <v-btn text color="primary" @click="cancleDateRange()"
+                        >Cancel</v-btn
+                      >
+                    </v-card-actions>
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -90,8 +89,8 @@
           </v-card-text>
           <v-card-text class="pt-3">
             <v-data-table
-              :headers="headers"
-              :items="items"
+              :headers="header"
+              :items="itemss"
               :items-per-page="10"
               :search="search"
               sort-by="created"
@@ -135,7 +134,7 @@
                   <v-icon size="22">mdi-dots-vertical</v-icon>
                 </v-btn> -->
                 <v-btn
-                  @click="navToOrderDetail(item.id, item.customer)"
+                  @click="navToOrderDetail(item.order.id, item.customer)"
                   icon
                   class="float-right"
                 >
@@ -143,7 +142,7 @@
                 </v-btn>
               </template>
 
-              <template v-slot:[`item.status`]="{ item }">
+              <!-- <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
@@ -153,7 +152,7 @@
                 >
                   Status Label
                 </v-chip>
-              </template>
+              </template> -->
             </v-data-table>
           </v-card-text>
         </v-card>
@@ -165,10 +164,10 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+// import { filters } from "@/utils/utils";
 // import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 export default {
-  name: "Orders",
+  name: "Garments",
   // components: {
   //   GarmentStatusTimeline
   // },
@@ -178,7 +177,7 @@ export default {
   },
   data() {
     return {
-      headers: [
+      header: [
         { text: "SKU", value: "fabricName", align: " d-none" },
         { text: "SKw", value: "fabricNumber", align: " d-none" },
         { text: "Date", value: "created" },
@@ -192,19 +191,24 @@ export default {
       orders: [],
       users: [],
       search: "",
+      dates: [],
       dateRangeText: "",
       value: "",
-      selectedUserId: ""
+      selectedUserId: "",
+      expectedBymenu: false
     };
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
-    items() {
+    // dateRangeText() {
+    //     return this.dates.join(' ~ ')
+    //   },
+    itemss() {
       let items = [];
       if (this.orders.length) {
         this.orders.forEach(item => {
           let obj = {};
-          (obj.id = item.order.id), (obj.created = item.order.orderDate);
+          (obj.order = item.order), (obj.created = item.order.orderDate);
           obj.customer = item.order.customer;
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
@@ -229,6 +233,43 @@ export default {
           });
           items = filteredItem;
         }
+
+        if (this.dates && this.dates.length) {
+          if (this.dates.length == 1) {
+            let d1 = new Date(this.dates[0]);
+
+            let filterArray = [];
+            items.forEach(element => {
+              const fDate = this.normalDate(element.created);
+              const orderDate = new Date(fDate);
+              if (orderDate.getTime() == d1.getTime()) {
+                filterArray.push(element);
+              }
+            });
+            items = filterArray;
+          } else if (this.dates.length == 2) {
+            let d1 = new Date(this.dates[0]);
+            let d2 = new Date(this.dates[1]);
+            if (d1.getTime() > d2.getTime()) {
+              const temp = d1;
+              d1 = d2;
+              d2 = temp;
+            }
+            let filterArray = [];
+            items.forEach(element => {
+              const fDate = this.normalDate(element.created);
+              const orderDate = new Date(fDate);
+              if (
+                orderDate.getTime() >= d1.getTime() &&
+                orderDate.getTime() <= d2.getTime()
+              ) {
+                filterArray.push(element);
+              }
+            });
+            items = filterArray;
+          }
+        }
+
         return items;
       } else {
         return items;
@@ -240,6 +281,25 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer"
     }),
+    normalDate(date) {
+      if (!date) return null;
+      const [month, day, year] = date.split("/");
+      return `${year}-${month}-${day}`;
+    },
+    getDateRange(dateValues) {
+      const vm = this;
+      vm.$refs.expectedBymenu.save(dateValues);
+      vm.dateRangeText = dateValues.join(" ~ ");
+    },
+    cancleDateRange() {
+      const vm = this;
+      vm.expectedBymenu = false;
+    },
+    clearInput() {
+      const vm = this;
+      vm.dateRangeText = "";
+      vm.dates = [];
+    },
     async fetchAllOrders() {
       const vm = this;
       vm.setLoading(true);
