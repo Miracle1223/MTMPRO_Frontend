@@ -1,14 +1,14 @@
 <template>
   <v-container>
     <v-row>
-      <v-col class="col-md-12 col-sm-12">
+      <v-col class="col-12 col-md-12 col-xs-12">
         <v-card outlined flat>
           <v-card-title class="headline">Garments</v-card-title>
           <v-card-text class="d-flex">
             <v-row no-gutters>
-              <v-col class="col-md-3 col-sm-12">
+              <v-col class="col-md-3 col-sm-3 col-xs-12">
                 <v-text-field
-                  class="mr-3"
+                  :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                   placeholder="Search Garments"
                   v-model="search"
                   outlined
@@ -18,7 +18,7 @@
                   clearable
                 ></v-text-field>
               </v-col>
-              <v-col class="col-md-2 col-sm-12">
+              <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-menu
                   ref="expectedBymenu"
                   v-model="expectedBymenu"
@@ -29,7 +29,7 @@
                 >
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
-                      class="mr-3"
+                      :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                       clearable
                       outlined
                       dense
@@ -71,7 +71,10 @@
                   dense
                 ></v-select></v-col
               > -->
-              <v-col class="col-md-2 col-sm-12" v-if="!$auth.isStoreUser">
+              <v-col
+                class="col-12 col-md-2 col-sm-3 col-xs-12"
+                v-if="!$auth.isStoreUser"
+              >
                 <v-select
                   :items="users"
                   item-text="name"
@@ -83,7 +86,8 @@
                   hide-details
                   dense
                   clearable
-                  menu-props="{ offsetY: true }"
+                  :menu-props="{ offsetY: true }"
+                  prepend-inner-icon="mdi-account-outline"
                 ></v-select> </v-col
             ></v-row>
           </v-card-text>
@@ -164,7 +168,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-// import { filters } from "@/utils/utils";
+import { filters } from "@/utils/utils";
 // import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 export default {
   name: "Garments",
@@ -178,8 +182,8 @@ export default {
   data() {
     return {
       header: [
-        { text: "SKU", value: "fabricName", align: " d-none" },
-        { text: "SKw", value: "fabricNumber", align: " d-none" },
+        { text: "SKU", value: "fabricName", align: " d-none d-sm-none" },
+        { text: "SKw", value: "fabricNumber", align: " d-none d-sm-none" },
         { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
         { text: "Garment", value: "garmentType" },
@@ -363,10 +367,10 @@ export default {
 .v-data-table::v-deep {
   td,
   th {
-    padding: 0 !important;
+    // padding: 0 !important;
   }
-  tr {
-    cursor: pointer;
-  }
+  // tr {
+  //   cursor: pointer;
+  // }
 }
 </style>
