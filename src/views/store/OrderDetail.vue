@@ -415,7 +415,7 @@ export default {
       if (shouldConitnue) {
         await this.fetchGarmentCards();
       }
-      // this.setLoading(false);
+      this.setLoading(false);
     },
     async setAvailableMM() {
       const vm = this;
