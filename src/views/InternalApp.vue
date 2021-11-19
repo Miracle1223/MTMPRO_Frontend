@@ -319,11 +319,11 @@
         ></v-progress-circular>
       </v-overlay>
     </template>
-    <v-snackbars
+    <!-- <v-snackbars
       :messages.sync="messages"
       :color="snackbarColor"
       :timeout="timeout"
-    ></v-snackbars>
+    ></v-snackbars> -->
     <!-- <v-snackbar
       v-model="snackbarVisible"
       :timeout="timeout"
@@ -354,7 +354,6 @@
 </template>
 
 <script lang="ts">
-import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
 import { mapGetters } from "vuex";
@@ -537,7 +536,7 @@ export default Vue.extend({
       return "";
     }
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars }
+  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer }
 });
 </script>
 <style lang="scss" scoped>
