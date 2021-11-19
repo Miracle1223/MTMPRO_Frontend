@@ -93,6 +93,11 @@ html {
 
 // ELEMENTS
 
+//tooltip
+.v-tooltip__content::v-deep {
+	line-height: 1.3rem;
+}
+
 //notice
 .notice-info {
 	border-radius: 5px;

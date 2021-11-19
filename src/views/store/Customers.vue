@@ -10,13 +10,12 @@
         <v-btn
           color="primary"
           @click="$refs.customerModal.open()"
-          class="btn-xs-100"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
         >
           <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
         </v-btn>
         <v-text-field
-          autofocus
           placeholder="Search Customers"
           v-model="search"
           outlined
