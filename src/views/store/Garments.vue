@@ -3,7 +3,7 @@
     <v-row>
       <v-col class="col-12 col-md-12 col-xs-12">
         <v-card outlined flat>
-          <v-card-title class="headline">Garments</v-card-title>
+          <v-card-title class="headline pb-8">Garments</v-card-title>
           <v-card-text class="d-flex">
             <v-row no-gutters>
               <v-col class="col-md-3 col-sm-3 col-xs-12">
@@ -16,7 +16,30 @@
                   prepend-inner-icon="mdi-magnify"
                   dense
                   clearable
-                ></v-text-field>
+                >
+                  <template slot="append">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="{ on }">
+                        <v-icon
+                          v-on="on"
+                          color="grey lighten-1"
+                          style="margin-top:2px"
+                          >mdi-information-outline</v-icon
+                        >
+                      </template>
+                      <span style="line-height:1.3rem">
+                        Search by:
+                        <ul>
+                          <li>Customer Name</li>
+                          <li>Garment Type</li>
+                          <li>Order #</li>
+                          <li>Fabric Source</li>
+                          <li>Fabric #</li>
+                        </ul></span
+                      >
+                    </v-tooltip>
+                  </template>
+                </v-text-field>
               </v-col>
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-menu
@@ -24,7 +47,7 @@
                   v-model="expectedBymenu"
                   :close-on-content-click="false"
                   :return-value.sync="dates"
-                  transition="scale-transition"
+                  transition="fade"
                   offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
@@ -41,26 +64,21 @@
                       @click:clear="clearInput()"
                       v-bind="attrs"
                       v-on="on"
-                    ></v-text-field>
+                    >
+                    </v-text-field>
                   </template>
-                  <v-date-picker
-                    range
-                    color="accent"
-                    v-model="dates"
-                    no-title
-                    @input="getDateRange(dates)"
-                  >
-                    <!-- <v-card-actions>
+                  <v-date-picker range color="accent" v-model="dates" no-title>
+                    <v-card-actions>
                       <v-btn
                         depressed
                         color="primary"
                         @click="getDateRange(dates)"
                         >OK</v-btn
                       >
-                      <v-btn text color="primary" @click="cancleDateRange()"
+                      <v-btn text color="primary" @click="cancelDateRange()"
                         >Cancel</v-btn
                       >
-                    </v-card-actions> -->
+                    </v-card-actions>
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -87,13 +105,13 @@
                   item-value="id"
                   v-model="selectedUserId"
                   autocomplete
-                  placeholder="User"
+                  placeholder="Search User"
                   outlined
                   hide-details
                   dense
                   clearable
                   :menu-props="{ offsetY: true }"
-                  prepend-inner-icon="mdi-account"
+                  prepend-inner-icon="mdi-account-search"
                 ></v-select> </v-col
             ></v-row>
           </v-card-text>
@@ -116,22 +134,38 @@
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
                   <div class="mr-2">
-                    <v-avatar
-                      tile
-                      size="54"
-                      class="swatch"
-                      v-if="item.fabric.fabricImage"
+                    <v-menu
+                      offset-x
+                      open-on-hover
+                      nudge-top="96"
+                      transition="slide-x-transition"
                     >
-                      <img :src="item.fabric.fabricImage" />
-                    </v-avatar>
-                    <v-avatar
-                      tile
-                      size="54"
-                      color="grey darken-2"
-                      class="swatch"
-                      v-else
-                      ><img class="img-optimize"
-                    /></v-avatar>
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-avatar
+                          tile
+                          size="50"
+                          class="swatch"
+                          v-if="item.fabric.fabricImage"
+                          v-on="on"
+                          v-bind="attrs"
+                        >
+                          <img :src="item.fabric.fabricImage" />
+                        </v-avatar>
+                        <v-avatar
+                          tile
+                          size="50"
+                          color="grey lighten-2"
+                          class="swatch"
+                          v-else
+                          ><img class="img-optimize"
+                        /></v-avatar>
+                      </template>
+                      <v-card
+                        height="230"
+                        width="230"
+                        :img="item.fabric.fabricImage"
+                      ></v-card>
+                    </v-menu>
                   </div>
                   <div>
                     <div>{{ item.fabricName }}</div>
@@ -210,9 +244,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
-    // dateRangeText() {
-    //     return this.dates.join(' ~ ')
-    //   },
     itemss() {
       let items = [];
       if (this.orders.length) {
@@ -298,17 +329,17 @@ export default {
     },
     getDateRange(dateValues) {
       const vm = this;
-      if (dateValues.length > 1) {
-        vm.$refs.expectedBymenu.save(dateValues);
-      }
+      vm.$refs.expectedBymenu.save(dateValues);
+
       const newValues = dateValues.map(date => {
         const [year, month, day] = date.split("-");
         const formattedYear = year.substr(-2);
         return `${month}/${day}/${formattedYear}`;
       });
+
       vm.dateRangeText = newValues.join(" - ");
     },
-    cancleDateRange() {
+    cancelDateRange() {
       const vm = this;
       vm.expectedBymenu = false;
     },
@@ -377,13 +408,27 @@ export default {
 .v-input--checkbox::v-deep {
   margin-top: 8px;
 }
-.v-data-table::v-deep {
-  td,
-  th {
-    // padding: 0 !important;
+.v-picker::v-deep {
+  .v-date-picker-table {
+    height: auto;
+    .v-btn.v-btn--active:not(:first-of-type) {
+      color: inherit;
+      background-color: grey !important;
+      border-color: var(--v-accent-base) !important;
+    }
   }
-  // tr {
-  //   cursor: pointer;
-  // }
 }
+.swatch {
+  margin: 2px 0;
+  border-radius: 5px !important;
+}
+// .v-data-table::v-deep {
+//   td,
+//   th {
+//   padding: 0 !important;
+//   }
+//   tr {
+//   cursor: pointer;
+//   }
+// }
 </style>
