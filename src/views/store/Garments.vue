@@ -222,12 +222,12 @@ export default {
   data() {
     return {
       header: [
-        { text: "SKU", value: "fabricName", align: " d-none" },
-        { text: "SKw", value: "fabricNumber", align: " d-none" },
         { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
         { text: "Garment", value: "garmentType" },
         { text: "Fabric", value: "fabric" },
+        { text: "Fabric Source", value: "fabricName", align: " d-none" },
+        { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Order #", value: "garmentNumber" },
         // { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
