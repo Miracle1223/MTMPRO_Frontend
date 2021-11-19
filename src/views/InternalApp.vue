@@ -321,9 +321,16 @@
     </template>
     <v-snackbars
       :messages.sync="messages"
-      :color="snackbarColor"
-      :timeout="timeout"
-    ></v-snackbars>
+      color="rgba(0, 0, 0, 0.75)"
+      :timeout="3000"
+      bottom
+      center
+      transition="slide-y-reverse-transition"
+    >
+      <template v-slot:action="{ close, index, message, id }">
+        <v-btn text @click="close()" class="d-none">Close</v-btn>
+      </template>
+    </v-snackbars>
     <!-- <v-snackbar
       v-model="snackbarVisible"
       :timeout="timeout"
@@ -576,10 +583,6 @@ export default Vue.extend({
   margin-top: 22px;
   margin-left: 21px;
   opacity: 0.7;
-}
-.v-snack::v-deep .v-snack__wrapper {
-  background-color: rgba(0, 0, 0, 0.75) !important;
-  padding: 10px;
 }
 .app-bar-store-menu,
 .app-bar-store-menu-store-admin {
