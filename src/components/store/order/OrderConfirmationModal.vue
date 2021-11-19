@@ -7,7 +7,7 @@
             indeterminate
             color="success"
             width="2"
-            size="100"
+            size="80"
           ></v-progress-circular>
         </div>
         <v-fade-transition>
