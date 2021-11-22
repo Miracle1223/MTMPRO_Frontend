@@ -97,6 +97,7 @@
               > -->
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
+                  v-if="UserFilter"
                   :items="users"
                   item-text="name"
                   item-value="id"
@@ -190,7 +191,7 @@
                   :small="$vuetify.breakpoint.smAndUp"
                   :block="$vuetify.breakpoint.xs"
                   depressed
-                  @click="navToOrderDetail(item.order.id, item.customer)"
+                  @click="navToOrderDetail(item.order.id, item.customer_id)"
                   class="float-right primary--text"
                 >
                   View Order
@@ -251,7 +252,8 @@ export default {
       dateRangeText: "",
       value: "",
       selectedUserId: "",
-      expectedBymenu: false
+      expectedBymenu: false,
+      UserFilter: true
     };
   },
   computed: {
@@ -266,6 +268,7 @@ export default {
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };
           obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+          obj.customer_id = item.order.customer.id;
           obj.garmentType = item.form
             ? item.form.garmentType
               ? item.form.garmentType.name
@@ -385,6 +388,9 @@ export default {
         const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
         let filteredData = [];
         resp.data.forEach(el => {
+          if (el.user_id == this.$auth.user.sub) {
+            this.UserFilter = el.isActive;
+          }
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
@@ -400,15 +406,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async navToOrderDetail(id, customer) {
+    async navToOrderDetail(id, customer_id) {
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
-        this.ongoingCustomer.id === customer.id
+        this.ongoingCustomer.id === customer_id
       ) {
         this.$router.push(`/orders/${id}`);
       } else {
-        await this.fetchCustomer({ customerId: customer.id });
+        await this.fetchCustomer({ customerId: customer_id });
         this.$router.push(`/orders/${id}`);
       }
     }
