@@ -109,7 +109,7 @@
           :disabled="!selectedCount"
           v-model="toggleBtn"
           color="success"
-          label="Selected garments are ready to be sent for production"
+          label="Submit selected garments for production and lock selected garments"
         ></v-switch>
       </v-sheet>
       <v-card-actions class="pt-0 pb-6">

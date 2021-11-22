@@ -95,10 +95,7 @@
                   dense
                 ></v-select></v-col
               > -->
-              <v-col
-                class="col-12 col-md-3 col-sm-3 col-xs-12"
-                v-if="!$auth.isStoreUser"
-              >
+              <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
                   :items="users"
                   item-text="name"
@@ -118,7 +115,7 @@
           <v-card-text class="pt-3">
             <v-data-table
               :headers="header"
-              :items="itemss"
+              :items="items"
               :items-per-page="10"
               :search="search"
               sort-by="created"
@@ -133,7 +130,7 @@
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
-                  <div class="mr-2">
+                  <div>
                     <v-menu
                       offset-x
                       open-on-hover
@@ -167,22 +164,36 @@
                       ></v-card>
                     </v-menu>
                   </div>
-                  <div>
+                  <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
                     <div>{{ item.fabricName }}</div>
                     <div>{{ item.fabricNumber }}</div>
                   </div>
                 </div>
               </template>
+              <!-- <template v-slot:[`item.createdBy`]="{ item }">
+              <v-avatar size="30px">
+                <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
+              </v-avatar>
+               </template> -->
               <template v-slot:[`item.action`]="{ item }">
                 <!-- <v-btn icon>
                   <v-icon size="22">mdi-dots-vertical</v-icon>
                 </v-btn> -->
-                <v-btn
+                <!-- <v-btn
                   @click="navToOrderDetail(item.order.id, item.customer)"
                   icon
                   class="float-right"
                 >
                   <v-icon size="22">mdi-chevron-right</v-icon>
+                </v-btn> -->
+                <v-btn
+                  :small="$vuetify.breakpoint.smAndUp"
+                  :block="$vuetify.breakpoint.xs"
+                  depressed
+                  @click="navToOrderDetail(item.order.id, item.customer)"
+                  class="float-right primary--text"
+                >
+                  View Order
                 </v-btn>
               </template>
 
@@ -223,12 +234,13 @@ export default {
     return {
       header: [
         { text: "Date", value: "created" },
-        { text: "Customer", value: "user" },
+        { text: "Customer", value: "customer" },
+        { text: "Order #", value: "garmentNumber" },
         { text: "Garment", value: "garmentType" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "Order #", value: "garmentNumber" },
+        // { text: "User", value: "createdBy" },
         // { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
       ],
@@ -244,13 +256,12 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
-    itemss() {
+    items() {
       let items = [];
       if (this.orders.length) {
         this.orders.forEach(item => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
-          obj.customer = item.order.customer;
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };
@@ -260,9 +271,10 @@ export default {
               ? item.form.garmentType.name
               : item.form.compositeGarmentType.name
             : item.garmentTypeName;
-          obj.user =
+          obj.customer =
             item.order.customer.firstName + " " + item.order.customer.lastName;
           obj.storeUserId = item.order ? item.order.storeUserId : "";
+          // obj.createdBy = item.storeUserPicture;
           items.push(obj);
         });
         if (this.selectedUserId) {
@@ -366,6 +378,7 @@ export default {
         vm.setLoading(false);
       }
     },
+    //Get store user data
     async getStoreUsers() {
       const vm = this;
       try {
@@ -378,7 +391,6 @@ export default {
           obj["id"] = el.user_id;
           filteredData.push(obj);
         });
-
         vm.users = filteredData;
       } catch (error) {
         const obj = {

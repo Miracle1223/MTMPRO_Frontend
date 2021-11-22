@@ -173,15 +173,7 @@
           handle=".handle"
           force-fallback="true"
         >
-          <v-col class="d-flex justify-center" v-if="loadCards">
-            <v-progress-circular
-              :size="50"
-              color="primary"
-              indeterminate
-            ></v-progress-circular>
-          </v-col>
           <v-col
-            v-else
             class="col-md-4 col-sm-6 col-xs-12"
             style="padding: 18px"
             v-for="(garment, index) in garmentCards"
@@ -198,6 +190,13 @@
               @softreset="softreset"
             />
             <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
+          </v-col>
+          <v-col class="d-flex justify-center" v-if="loadCards">
+            <v-progress-circular
+              :size="50"
+              color="primary"
+              indeterminate
+            ></v-progress-circular>
           </v-col>
         </draggable>
       </div>
@@ -259,7 +258,6 @@ export default {
     SubmitOrderModal
   },
   created() {
-    this.setLoading(true);
     this.fetchAllDetails();
   },
   mounted() {
@@ -410,7 +408,7 @@ export default {
       this.loadCards = false;
     },
     async fetchAllDetails() {
-      // this.setLoading(true);
+      this.setLoading(true);
       const shouldConitnue = await this.fetchOrders();
       if (shouldConitnue) {
         await this.fetchGarmentCards();
@@ -709,7 +707,7 @@ export default {
       this.fetchCustomer({ customerId });
     },
     async handleReviewed() {
-      // this.setLoading(true);
+      this.setLoading(true);
       const customerId = this.ongoingCustomer.id;
       await this.fetchCustomer({ customerId });
       await this.fetchGarmentType();

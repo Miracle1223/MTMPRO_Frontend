@@ -182,7 +182,7 @@
             >
               Add Forms
             </v-btn>
-            <v-btn text large @click="formStep = 1">
+            <v-btn text @click="formStep = 1">
               Back
             </v-btn>
           </div>

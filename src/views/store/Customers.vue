@@ -159,7 +159,8 @@ export default {
         this.$router.push("/customers/" + cust.id + "?tab=orders");
       } else {
         const obj = {
-          message: "Please contact your storeAdmin to see your customers",
+          message:
+            "Please contact your company administrator to see your customers",
           color: "error"
         };
         this.$root.openSnackbar(obj);

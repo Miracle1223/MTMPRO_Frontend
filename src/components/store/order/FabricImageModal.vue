@@ -82,7 +82,7 @@
               >
                 <v-btn
                   block
-                  text
+                  depressed
                   class="primary--text"
                   @click="$refs.uploadImg.click()"
                   large
