@@ -97,7 +97,7 @@
               > -->
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
-                  v-if="UserFilter"
+                  v-if="!UserFilter"
                   :items="users"
                   item-text="name"
                   item-value="id"
@@ -236,8 +236,8 @@ export default {
       header: [
         { text: "Date", value: "created" },
         { text: "Customer", value: "customer" },
-        { text: "Order #", value: "garmentNumber" },
         { text: "Garment", value: "garmentType" },
+        { text: "Order #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
