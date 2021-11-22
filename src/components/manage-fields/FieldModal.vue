@@ -246,20 +246,35 @@
           </transition>
         </v-card-text>
       </v-card>
-      <v-sheet style="position: fixed; bottom: 0" class="w-100 py-2 px-7">
-        <v-card-actions>
+    </v-card>
+    <template v-slot:append>
+      <v-sheet
+        class="w-100 py-2"
+        style="z-index: 1; background: #f7f7f7"
+        :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
+      >
+        <v-card-actions
+          :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex pl-8'"
+        >
           <v-btn
             color="primary"
-            large
             @click="save"
             :loading="loading"
             :disabled="!isValid || loading"
-            >Save</v-btn
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
           >
-          <v-btn text large @click="cancel" class="ml-3">Cancel</v-btn>
+            Save
+          </v-btn>
+          <v-btn
+            text
+            @click="cancel()"
+            :class="$vuetify.breakpoint.xs ? 'px-4 ml-2 d-flex' : 'ml-3'"
+          >
+            Cancel
+          </v-btn>
         </v-card-actions>
       </v-sheet>
-    </v-card>
+    </template>
     <edit-option-modal
       activator="#edit-option-button"
       @optionUpdated="optionUpdated"
