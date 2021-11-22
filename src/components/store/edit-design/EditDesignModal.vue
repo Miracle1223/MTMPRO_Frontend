@@ -279,7 +279,7 @@
                     </v-list>
                   </v-sheet>
                   <v-sheet v-else class="py-1">
-                    <v-card-text>
+                    <v-card-text v-if="!$auth.isStoreUser">
                       There are no templates available for this garment.
                       <div class="mt-2">
                         <router-link
@@ -291,6 +291,10 @@
                           >mdi-open-in-new</v-icon
                         >
                       </div>
+                    </v-card-text>
+                    <v-card-text v-else-if="$auth.isStoreUser">
+                      No template available. Please ask your Administrator to
+                      create a template for this garment.
                     </v-card-text>
                   </v-sheet>
                 </v-menu>
