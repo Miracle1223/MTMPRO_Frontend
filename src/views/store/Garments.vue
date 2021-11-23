@@ -82,22 +82,9 @@
                   </v-date-picker>
                 </v-menu>
               </v-col>
-
-              <!-- <v-col class="col-md-2">
-                <v-select
-                  class="mr-3"
-                  :items="items"
-                  v-model="value"
-                  autocomplete
-                  placeholder="Status"
-                  outlined
-                  hide-details
-                  dense
-                ></v-select></v-col
-              > -->
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
-                  v-if="!UserFilter"
+                  v-if="UserFilter"
                   :items="users"
                   item-text="name"
                   item-value="id"
@@ -110,8 +97,20 @@
                   clearable
                   :menu-props="{ offsetY: true }"
                   prepend-inner-icon="mdi-account-search"
-                ></v-select> </v-col
-            ></v-row>
+                ></v-select>
+              </v-col>
+              <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                <v-select
+                  v-model="value"
+                  autocomplete
+                  placeholder="Status"
+                  outlined
+                  hide-details
+                  dense
+                  prepend-inner-icon="mdi-timeline-text"
+                ></v-select
+              ></v-col>
+            </v-row>
           </v-card-text>
           <v-card-text class="pt-3">
             <v-data-table
@@ -172,16 +171,18 @@
                 </div>
               </template>
               <template v-slot:[`item.createdBy`]="{ item }">
-                <v-avatar size="30px">
-                  <img
-                    alt="Avatar"
-                    :src="item.createdBy"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-                <span class="ml-2 text--subtitle-1">{{
-                  item.createdByName
-                }}</span>
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-avatar size="30px" v-bind="attrs" v-on="on">
+                      <img
+                        alt="Avatar"
+                        :src="item.createdBy"
+                        class="img-optimize"
+                      />
+                    </v-avatar>
+                  </template>
+                  <span>{{ item.createdByName }}</span>
+                </v-tooltip>
               </template>
               <template v-slot:[`item.action`]="{ item }">
                 <!-- <v-btn icon>
@@ -243,12 +244,12 @@ export default {
       header: [
         { text: "Date", value: "created" },
         { text: "Customer", value: "customer" },
+        { text: "User", value: "createdBy" },
         { text: "Garment", value: "garmentType" },
         { text: "Order #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "User", value: "createdBy" },
         // { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
       ],
@@ -260,7 +261,7 @@ export default {
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
-      UserFilter: true
+      UserFilter: false
     };
   },
   computed: {
@@ -427,6 +428,16 @@ export default {
         this.$router.push(`/orders/${id}`);
       }
     }
+    // UpdateFabricURL(url) {
+    //   const dynamicWidth = "w_500,f_auto,q_auto:eco,e_sharpen/";
+    //   const position = url.indexOf("upload/") + 7;
+    //   const output = [
+    //     url.slice(0, position),
+    //     dynamicWidth,
+    //     url.slice(position)
+    //   ].join("");
+    //   return output;
+    // }
   }
 };
 </script>
