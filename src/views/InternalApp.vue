@@ -473,7 +473,6 @@ export default Vue.extend({
         vm.timeout = obj.timeout;
       }
       // vm.snackbarVisible = true;
-      console.log(vm.snackbarColor, "obj");
       this.messages.push(obj.message);
       setTimeout(() => {
         vm.resetSnackbar();

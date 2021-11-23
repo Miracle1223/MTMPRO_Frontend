@@ -171,11 +171,18 @@
                   </div>
                 </div>
               </template>
-              <!-- <template v-slot:[`item.createdBy`]="{ item }">
-              <v-avatar size="30px">
-                <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
-              </v-avatar>
-               </template> -->
+              <template v-slot:[`item.createdBy`]="{ item }">
+                <v-avatar size="30px">
+                  <img
+                    alt="Avatar"
+                    :src="item.createdBy"
+                    class="img-optimize"
+                  />
+                </v-avatar>
+                <span class="ml-2 text--subtitle-1">{{
+                  item.createdByName
+                }}</span>
+              </template>
               <template v-slot:[`item.action`]="{ item }">
                 <!-- <v-btn icon>
                   <v-icon size="22">mdi-dots-vertical</v-icon>
@@ -241,7 +248,7 @@ export default {
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        // { text: "User", value: "createdBy" },
+        { text: "User", value: "createdBy" },
         // { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
       ],
@@ -277,7 +284,9 @@ export default {
           obj.customer =
             item.order.customer.firstName + " " + item.order.customer.lastName;
           obj.storeUserId = item.order ? item.order.storeUserId : "";
-          // obj.createdBy = item.storeUserPicture;
+          obj.createdBy = item.storeUserPicture;
+          obj.createdByName =
+            item.storeUserFirstName + " " + item.storeUserLastName;
           items.push(obj);
         });
         if (this.selectedUserId) {

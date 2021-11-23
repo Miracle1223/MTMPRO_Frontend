@@ -106,11 +106,7 @@ export default {
   async created() {
     this.setLoading(true);
     try {
-      const resp = await this.$http.get("/garment-types");
-      this.garmentTypes = resp.data;
-      this.garmentTypes.forEach((element, index) => {
-        element["sNo"] = ++index;
-      });
+      await this.getGarmentTypes();
       this.setLoading(false);
     } catch (error) {
       const obj = {
@@ -127,6 +123,14 @@ export default {
     },
     addNewGT(gt) {
       this.garmentTypes.push(gt);
+      this.getGarmentTypes();
+    },
+    async getGarmentTypes() {
+      const resp = await this.$http.get("/garment-types");
+      this.garmentTypes = resp.data;
+      this.garmentTypes.forEach((element, index) => {
+        element["sNo"] = ++index;
+      });
     }
   }
 };
