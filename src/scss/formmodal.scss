@@ -41,6 +41,7 @@ $divider: #f1f1f1;
 		// position: absolute;
 		width: calc(100% - 22px);
 		z-index: 2;
+		position: relative;
 
 		//input
 		.v-input.search::v-deep {
@@ -67,11 +68,12 @@ $divider: #f1f1f1;
 		}
 		.keyboard-hint {
 			position: absolute;
-			left: 110px;
+			left: 120px;
 			top: 12px;
 			// font-size: 13px;
 			// height: 26px;
 			letter-spacing: 0.03rem;
+			z-index: 999;
 		}
 	}
 	.scrollbox {
@@ -104,6 +106,10 @@ $divider: #f1f1f1;
 		min-height: 50px;
 		touch-action: manipulation;
 		position: relative;
+
+		.asterisk {
+			color: #eb736a;
+		}
 
 		//fix scroll offset
 		.scroll-target {

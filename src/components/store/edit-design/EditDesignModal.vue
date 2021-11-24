@@ -321,7 +321,7 @@
                       {{ cfsubitem.name }}
                       <span
                         v-if="cfsubitem.required"
-                        class="grey--text"
+                        class="asterisk"
                         style="margin-left:-1px;"
                       >
                         *
@@ -344,7 +344,7 @@
                       cfsubitem | isSelected
                     }}</span>
                     <!-- <v-scale-transition origin="center center"> -->
-                    <span
+                    <!-- <span
                       v-if="
                         (!cfsubitem.selected ||
                           (Array.isArray(cfsubitem.selected) &&
@@ -359,7 +359,7 @@
                       <v-icon size="18" color="error"
                         >mdi-alert-circle</v-icon
                       ></span
-                    >
+                    > -->
                     <!-- </v-scale-transition> -->
                   </v-list-item-content>
                 </div>

@@ -136,7 +136,7 @@
                               {{ cfsubitem.name }}
                               <span
                                 v-if="cfsubitem.required"
-                                class="grey--text"
+                                class="asterisk"
                                 style="margin-left:-1px;"
                               >
                                 *
@@ -156,7 +156,7 @@
                             <span class="form-value" v-else>{{
                               cfsubitem | isSelected
                             }}</span>
-                            <span
+                            <!-- <span
                               v-if="
                                 (!cfsubitem.selected ||
                                   (Array.isArray(cfsubitem.selected) &&
@@ -173,7 +173,7 @@
                               <v-icon size="18" color="error"
                                 >mdi-alert-circle</v-icon
                               ></span
-                            >
+                            > -->
                           </v-list-item-content>
                         </div>
                       </v-list-item>
