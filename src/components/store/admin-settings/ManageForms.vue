@@ -18,7 +18,7 @@
           id="new-form"
           @click="$refs.createModal.open()"
           class="btn-xs-100"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : ''"
         >
           <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add Order
           Forms
@@ -47,7 +47,11 @@
           sort-by="garmentName"
         >
           <template v-slot:[`group.header`]="{ group }">
-            <td class="font-weight-bold">{{ group }}</td>
+            <td>
+              <span class="font-weight-bold">{{ group }}</span>
+              <!-- <v-switch dense style="position:absolute; display:inline-block; left:180px; margin-top:-4px" v-model="value" label="Active">Active</v-switch></td> -->
+            </td>
+
             <td></td>
           </template>
 
@@ -73,6 +77,7 @@
               <v-tooltip bottom max-width="300">
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
+                    v-if="!item.manufacturer.hasManagedForms"
                     class="ml-2"
                     color="grey"
                     size="20"
@@ -89,7 +94,7 @@
             </span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <div v-if="item.garmentType">
+            <div v-if="item.garmentType && !item.manufacturer.hasManagedForms">
               <v-btn
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
@@ -105,6 +110,7 @@
               <v-btn
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
+                :disabled="item.manufacturer.hasManagedForms ? true : false"
                 v-if="item.garmentType"
                 @click.stop="manageDefaultTemplate(item.garmentType, item)"
                 id="delete-form"
@@ -115,7 +121,12 @@
                 Edit
               </v-btn>
             </div>
-            <div v-else class="float-right grey--text"></div>
+            <div
+              v-else-if="item.manufacturer.hasManagedForms"
+              class="float-right grey--text font-italic"
+            >
+              Automatic
+            </div>
           </template>
         </v-data-table>
       </v-card-text>

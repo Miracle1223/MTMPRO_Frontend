@@ -3,7 +3,7 @@
         "form": [
             {
                 "inputType": "IMAGE",
-                "name": "Photo 1",
+                "name": "Photo 1 (Front)",
                 "options": [],
                 "type": "MEASUREMENT",
                 "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",

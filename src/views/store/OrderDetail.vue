@@ -972,7 +972,7 @@ export default {
               if (formEl.options[i] && formEl.options[i].mfCode) {
                 value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
               } else {
-                value = formEl.options[i].value;
+                value = formEl.options[i] ? formEl.options[i].value : "";
               }
               selectedItem.push(value);
             }

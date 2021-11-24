@@ -66,6 +66,7 @@
           color="primary"
           @click="closeModalTemplate({ loading: true })"
           :loading="handleDoneLoading"
+          depressed
         >
           Save Template
         </v-btn>
@@ -278,7 +279,7 @@
                     </v-list>
                   </v-sheet>
                   <v-sheet v-else class="py-1">
-                    <v-card-text>
+                    <v-card-text v-if="!$auth.isStoreUser">
                       There are no templates available for this garment.
                       <div class="mt-2">
                         <router-link
@@ -290,6 +291,10 @@
                           >mdi-open-in-new</v-icon
                         >
                       </div>
+                    </v-card-text>
+                    <v-card-text v-else-if="$auth.isStoreUser">
+                      No template available. Please ask your Administrator to
+                      create a template for this garment.
                     </v-card-text>
                   </v-sheet>
                 </v-menu>
@@ -316,7 +321,7 @@
                       {{ cfsubitem.name }}
                       <span
                         v-if="cfsubitem.required"
-                        class="grey--text"
+                        class="asterisk"
                         style="margin-left:-1px;"
                       >
                         *
@@ -339,7 +344,7 @@
                       cfsubitem | isSelected
                     }}</span>
                     <!-- <v-scale-transition origin="center center"> -->
-                    <span
+                    <!-- <span
                       v-if="
                         (!cfsubitem.selected ||
                           (Array.isArray(cfsubitem.selected) &&
@@ -354,7 +359,7 @@
                       <v-icon size="18" color="error"
                         >mdi-alert-circle</v-icon
                       ></span
-                    >
+                    > -->
                     <!-- </v-scale-transition> -->
                   </v-list-item-content>
                 </div>
@@ -1489,7 +1494,7 @@ export default {
           }
           let denominator = 0;
           for (let k = 0; k < duplicateData.length; k++) {
-            if (duplicateData[k].name === "garment number") {
+            if (duplicateData[k].name === "photo 1") {
               denominator++;
             }
           }

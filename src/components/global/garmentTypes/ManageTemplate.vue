@@ -268,36 +268,39 @@ export default {
         parentGarmentTypeId: this.garmentTypeId
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
-      let apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      let apiUrl = "";
       let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
       if (vm.$route.name === "admin-settings") {
         apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
         gttfbody["parentManufacturerId"] = item.manufacturer.id;
         gttfbody["storeId"] = vm.storeId;
+      } else if (vm.$route.name === "garment-types") {
+        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      } else {
+        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}`;
       }
       try {
         const gtReq = await vm.$http.get(apiUrl);
         const gtFields = gtReq.data;
 
-        const gttReq = await vm.$http.post(
-          `/garment-type-templates/fields`,
-          gttfbody
-        );
-        const gttFields = gttReq.data;
-
-        const gttFieldIds = gttFields.map(f => f.fieldId);
-        gtFields.forEach(f => {
-          if (gttFieldIds.includes(f.id)) {
-            vm.$set(f, "isSelected", true);
-            vm.$set(
-              f,
-              "displayOrder",
-              gttFields.find(field => field.fieldId === f.id).displayOrder
-            );
-          } else {
-            vm.$set(f, "isSelected", false);
-          }
-        });
+        // const gttReq = await vm.$http.post(
+        //   `/garment-type-templates/fields`,
+        //   gttfbody
+        // );
+        // const gttFields = gttReq.data;
+        // const gttFieldIds = gttFields.map(f => f.fieldId);
+        // gtFields.forEach(f => {
+        //   if (gttFieldIds.includes(f.id)) {
+        //     vm.$set(f, "isSelected", true);
+        //     vm.$set(
+        //       f,
+        //       "displayOrder",
+        //       gttFields.find(field => field.fieldId === f.id).displayOrder
+        //     );
+        //   } else {
+        //     vm.$set(f, "isSelected", false);
+        //   }
+        // });
         const measurementFields = gtFields.filter(
           f => f.type === "MEASUREMENT"
         );

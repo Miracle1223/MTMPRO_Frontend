@@ -8,7 +8,7 @@
     stateless
     left
   >
-    <div ref="scrolldiv" tabindex="-1" style="outline:none !important">
+    <div ref="scrolldiv" tabindex="-1" style="outline: none !important">
       <v-card
         flat
         class="scrollable"
@@ -77,7 +77,16 @@
               </v-col>
               <!--DOB-->
               <v-col class="py-0 col-12 col-md-6">
-                <v-menu
+                <v-text-field
+                  id="date"
+                  v-model="form.dob"
+                  @input="checkDateValue($event)"
+                  @blur="splitDateValues($event)"
+                  dense
+                  label="DOB"
+                  hint="MM/DD/YYYY"
+                ></v-text-field>
+                <!-- <v-menu
                   clearable
                   ref="dobmenu"
                   v-model="dobmenu"
@@ -99,8 +108,8 @@
                       v-on="on"
                       clearable
                     ></v-text-field>
-                  </template>
-                  <v-date-picker
+                  </template> -->
+                <!-- <v-date-picker
                     ref="picker"
                     v-model="defaultFormatDate"
                     color="accent"
@@ -117,8 +126,8 @@
                       @click="$refs.dobmenu.save(form.dob)"
                       >OK</v-btn
                     >
-                  </v-date-picker>
-                </v-menu>
+                  </v-date-picker> -->
+                <!-- </v-menu> -->
               </v-col>
 
               <!-- Contact Info -->
@@ -302,7 +311,7 @@
     <template v-slot:append>
       <v-sheet
         class="w-100 py-2"
-        style="z-index:1; background: #f7f7f7"
+        style="z-index: 1; background: #f7f7f7"
         :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
       >
         <v-card-actions
@@ -469,9 +478,6 @@ export default {
         vm.form = cust;
       }
       this.isOpen = true;
-      setTimeout(() => {
-        this.$refs.scrolldiv.focus();
-      }, 200);
     },
     resetForm() {
       this.isOpen = false;
@@ -541,6 +547,62 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    checkValue(str, max) {
+      if (str.charAt(0) !== "0" || str == "00") {
+        var num = parseInt(str);
+        if (isNaN(num) || num <= 0 || num > max) num = 1;
+        str =
+          num > parseInt(max.toString().charAt(0)) && num.toString().length == 1
+            ? "0" + num
+            : num.toString();
+      }
+      return str;
+    },
+    checkDateValue(event) {
+      if (/\D\/$/.test(event)) event = event.substr(0, event.length - 3);
+      let values =
+        event &&
+        event.split("/").map(v => {
+          return v.replace(/\D/g, "");
+        });
+      if (values[0]) values[0] = this.checkValue(values[0], 12);
+      if (values[1]) values[1] = this.checkValue(values[1], 31);
+      let output = values.map((v, i) => {
+        return v.length == 2 && i < 2 ? v + " / " : v;
+      });
+      this.$nextTick(() => {
+        this.form.dob = output.join("").substr(0, 14);
+      });
+    },
+    splitDateValues(event) {
+      let values =
+        event &&
+        event.split("/").map((v, i) => {
+          return v.replace(/\D/g, "");
+        });
+      let output = "";
+
+      if (values.length == 3) {
+        let year =
+          values[2].length !== 4
+            ? parseInt(values[2]) + 2000
+            : parseInt(values[2]);
+        let month = parseInt(values[0]) - 1;
+        let day = parseInt(values[1]);
+        let d = new Date(year, month, day);
+        if (!isNaN(d)) {
+          // document.getElementById('result').innerText = d.toString();
+          let dates = [d.getMonth() + 1, d.getDate(), d.getFullYear()];
+          output = dates
+            .map(v => {
+              v = v.toString();
+              return v.length == 1 ? "0" + v : v;
+            })
+            .join(" / ");
+        }
+      }
+      this.form.dob = output;
     }
   }
 };

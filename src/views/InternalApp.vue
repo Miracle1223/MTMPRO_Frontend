@@ -7,28 +7,25 @@
         v-model="drawer"
         app
         clipped
+        :expand-on-hover="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
+        :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
           $auth.isAuthenticated &&
             ($auth.isGlobalAdmin ||
               (($auth.isStoreAdmin || $auth.isStoreUser) &&
                 $vuetify.breakpoint.width <= 800))
         "
+        class="elevation-3"
       >
         <v-list>
           <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
-              <v-list-item :ripple="false" disabled>
-                <v-list-item-content>
-                  <v-list-item-title class="text-uppercase"
-                    >Global
-                  </v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-divider></v-divider>
               <template v-for="link in globalLinks">
                 <v-list-item :key="'global-' + link.title" :to="link.path" link>
-                  <v-list-item-icon>
-                    <v-icon>{{ link.icon }}</v-icon>
+                  <v-list-item-icon class="mr-4">
+                    <v-icon size="22" color="grey darken-2">{{
+                      link.icon
+                    }}</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-content>
@@ -57,7 +54,6 @@
                     >
                   </v-list-item-content>
                 </v-list-item>
-                <v-divider></v-divider>
               </template>
               <template>
                 <v-list-item
@@ -89,6 +85,16 @@
             </template>
           </v-list-item-group>
         </v-list>
+        <template v-slot:append v-if="$auth.isGlobalAdmin">
+          <v-list-item class="primary" dark link @click="logout">
+            <v-list-item-icon class="mr-4">
+              <v-icon size="22" color="white">mdi-logout</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title>Logout</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </template>
       </v-navigation-drawer>
       <!-- for store admin -->
 
@@ -102,8 +108,9 @@
         scroll-threshold="100"
         hide-on-scroll
         height="54"
+        elevation="0"
       >
-        <!-- :hide-on-scroll="$vuetify.breakpoint.mdAndDown" -->
+        <!--  -->
         <v-btn
           v-if="$route.path !== '/'"
           @click.stop="drawer = !drawer"
@@ -119,7 +126,18 @@
         </v-btn>
 
         <!-- Store Name -->
-        <div class="store-name" v-if="$vuetify.breakpoint.mdAndUp">
+        <v-chip
+          v-if="$auth.isGlobalAdmin && storeId !== null"
+          color="orange"
+          class="mr-3"
+          label
+          small
+          >Managing</v-chip
+        >
+        <div
+          class="store-name"
+          v-if="$vuetify.breakpoint.mdAndUp && storeId !== null"
+        >
           {{ storeName }}
         </div>
 
@@ -144,18 +162,14 @@
                 v-for="link in storeLinks"
                 text
                 depressed
-                class="primary-menu px-5"
+                class="primary-menu px-6"
                 :key="'store-' + link.title"
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon
-                  :disabled="storeId === null"
-                  size="21"
-                  class="mr-2"
-                  style="opacity: 0.5"
-                  >{{ link.icon }}</v-icon
-                >
+                <v-icon :disabled="storeId === null" size="21" class="mr-2">{{
+                  link.icon
+                }}</v-icon>
                 {{ link.title }}
               </v-btn>
             </template>
@@ -165,6 +179,7 @@
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
+              v-if="!$auth.isGlobalAdmin"
               icon
               @click="toggleHelp()"
               v-bind="attrs"
@@ -172,7 +187,7 @@
               class="toolbar-btn mr-1"
               :class="{ 'v-btn--active': helpDrawer }"
             >
-              <v-icon dark color="white" size="22"
+              <v-icon dark color="white" size="21"
                 >mdi-help-circle-outline</v-icon
               >
             </v-btn>
@@ -182,6 +197,7 @@
         <v-tooltip bottom v-if="$vuetify.breakpoint.mdAndUp">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
+              v-if="!$auth.isGlobalAdmin"
               icon
               @click="toggleFullscreen"
               v-bind="attrs"
@@ -189,10 +205,10 @@
               class="toolbar-btn mr-1"
               :class="{ 'v-btn--active': fullscreen }"
             >
-              <v-icon v-if="!fullscreen" dark color="background" size="28"
+              <v-icon v-if="!fullscreen" dark color="background" size="26"
                 >mdi-fullscreen</v-icon
               >
-              <v-icon v-else dark color="background" size="28"
+              <v-icon v-else dark color="background" size="26"
                 >mdi-fullscreen-exit</v-icon
               >
             </v-btn>
@@ -207,9 +223,10 @@
               :to="'/admin-settings'"
               v-bind="attrs"
               v-on="on"
+              :disabled="storeId === null"
               class="toolbar-btn"
             >
-              <v-icon size="21">mdi-cog</v-icon>
+              <v-icon size="20">mdi-cog</v-icon>
             </v-btn>
           </template>
           Admin Settings
@@ -221,8 +238,9 @@
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
           :open-on-hover="$vuetify.breakpoint.mdAndUp"
-          :close-delay="$vuetify.breakpoint.mdAndUp ? 300 : ''"
-          :open-delay="$vuetify.breakpoint.mdAndUp ? 400 : ''"
+          close-delay="200"
+          close-on-click
+          close-on-content-click
         >
           <!-- open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
@@ -301,16 +319,27 @@
         ></v-progress-circular>
       </v-overlay>
     </template>
-
-    <v-snackbar
+    <v-snackbars
+      :messages.sync="messages"
+      color="rgba(0, 0, 0, 0.75)"
+      :timeout="3000"
+      bottom
+      center
+      transition="slide-y-reverse-transition"
+    >
+      <template v-slot:action="{ close, index, message, id }">
+        <v-btn text @click="close()" class="d-none">Close</v-btn>
+      </template>
+    </v-snackbars>
+    <!-- <v-snackbar
       v-model="snackbarVisible"
       :timeout="timeout"
       :color="snackbarColor"
       transition="slide-y-reverse-transition"
       dark
     >
-      {{ snackbarMessage }}
-      <!--
+      {{ snackbarMessage }} -->
+    <!--
         <v-btn
           v-if="snackbarCloseButton"
           color="white"
@@ -320,7 +349,7 @@
           Close
         </v-btn>
   -->
-    </v-snackbar>
+    <!-- </v-snackbar> -->
     <Snackbar transition="slide-y-reverse-transition"></Snackbar>
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
     <HelpDrawer ref="helpDrawer" @toggle="this.toggleHelp" />
@@ -332,6 +361,7 @@
 </template>
 
 <script lang="ts">
+import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
 import { mapGetters } from "vuex";
@@ -362,25 +392,30 @@ export default Vue.extend({
     fullscreen: false,
     helpDrawer: false,
     globalLinks: [
-      {
-        title: "Dashboard",
-        path: "/global-dashboard",
-        icon: "mdi-view-dashboard"
-      },
+      // {
+      //   title: "Dashboard",
+      //   path: "/global-dashboard",
+      //   icon: "mdi-view-dashboard"
+      // },
       {
         title: "Stores",
         path: "/stores",
-        icon: "mdi-store-outline"
+        icon: "mdi-store"
       },
       {
         title: "Manufacturers",
         path: "/manufacturers",
-        icon: "mdi-office-building"
+        icon: "mdi-factory"
       },
       {
-        title: "Garment Types",
+        title: "Garments",
         path: "/garment-types",
-        icon: "mdi-tshirt-crew"
+        icon: "mdi-tshirt-v"
+      },
+      {
+        title: "Managed Forms",
+        path: "/managed-forms",
+        icon: "mdi-form-dropdown"
       }
     ],
     storeLinks: [
@@ -398,15 +433,16 @@ export default Vue.extend({
         title: "Orders",
         path: "/orders",
         icon: "mdi-folder-open"
+      },
+      {
+        title: "Garments",
+        path: "/garments",
+        icon: "mdi-layers"
       }
-      // {
-      //   title: "Garments",
-      //   path: "/garments",
-      //   icon: "mdi-hanger"
-      // }
     ],
     drawer: false,
-    storeName: localStorage.getItem("storeName") || ""
+    storeName: localStorage.getItem("storeName") || "",
+    messages: []
   }),
   created() {
     this.resetSnackbar();
@@ -436,7 +472,8 @@ export default Vue.extend({
       if (obj.timeout) {
         vm.timeout = obj.timeout;
       }
-      vm.snackbarVisible = true;
+      // vm.snackbarVisible = true;
+      this.messages.push(obj.message);
       setTimeout(() => {
         vm.resetSnackbar();
       }, vm.timeout);
@@ -506,10 +543,21 @@ export default Vue.extend({
       return "";
     }
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer }
+  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars }
 });
 </script>
 <style lang="scss" scoped>
+.primary-menu::v-deep {
+  i {
+    opacity: 0.45;
+  }
+  &:hover i {
+    opacity: 1;
+  }
+  &.v-btn--active i {
+    opacity: 1;
+  }
+}
 .toolbar-btn::v-deep {
   i {
     opacity: 0.7;
@@ -535,10 +583,6 @@ export default Vue.extend({
   margin-left: 21px;
   opacity: 0.7;
 }
-.v-snack::v-deep .v-snack__wrapper {
-  background-color: rgba(0, 0, 0, 0.75) !important;
-  padding: 10px;
-}
 .app-bar-store-menu,
 .app-bar-store-menu-store-admin {
   display: flex;
@@ -558,10 +602,6 @@ export default Vue.extend({
 .theme--dark.v-btn:focus:before {
   opacity: 0.4 !important;
   background-color: black !important;
-}
-
-.v-navigation-drawer {
-  will-change: initial;
 }
 
 @media only screen and (max-width: 1263px) {

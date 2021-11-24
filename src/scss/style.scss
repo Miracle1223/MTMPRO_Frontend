@@ -93,6 +93,11 @@ html {
 
 // ELEMENTS
 
+//tooltip
+.v-tooltip__content::v-deep {
+	line-height: 1.3rem;
+}
+
 //notice
 .notice-info {
 	border-radius: 5px;
@@ -126,6 +131,9 @@ html {
 //snackbar
 .v-sheet.v-snack__wrapper:not(.v-sheet--outlined) {
 	box-shadow: none;
+    border-radius: 5px;
+    padding: 3px;
+	filter: blur(30%);
 	//-webkit-box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 6px 10px 0px rgb(0 0 0 / 14%), 0px 1px 18px 0px rgb(0 0 0 / 12%);
 	//box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 6px 10px 0px rgb(0 0 0 / 14%), 0px 1px 18px 0px rgb(0 0 0 / 12%);
 }
@@ -178,6 +186,7 @@ html {
 //clear fonts on nav drawers
 nav.v-navigation-drawer {
 	will-change: auto;
+	height: 100% !important;
 }
 //router button to preserve vuetify formatting
 .router-btn {
@@ -507,12 +516,9 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .v-btn {
 	font-family: $body-font-family;
 }
-// .nav-link {
-// 	color: var(--v-primary-base) !important;
-// 	background: none !important;
-// 	&:before {background: transparent;}
-// 	&:hover .v-btn__content span { text-decoration: underline;}
-// }
+.v-btn:not(.v-btn--round).v-size--default {
+	height: 34px;
+}
 // icon colors
 .theme--light.v-icon,
 .theme--light.v-btn.v-btn--icon {
