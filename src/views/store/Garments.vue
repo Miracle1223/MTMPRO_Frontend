@@ -84,7 +84,7 @@
               </v-col>
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
-                  v-if="!UserFilter"
+                  v-if="UserFilter && !$auth.isStoreUser"
                   :items="users"
                   item-text="name"
                   item-value="id"
@@ -248,6 +248,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "Customer", value: "customer" },
         { text: "Garment", value: "garmentType" },
+        // { text: "Manf", value: "manf" },
         { text: "Order #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
@@ -264,7 +265,7 @@ export default {
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
-      UserFilter: true
+      UserFilter: false
     };
   },
   computed: {
@@ -291,6 +292,7 @@ export default {
           obj.createdBy = item.storeUserPicture;
           obj.createdByName =
             item.storeUserFirstName + " " + item.storeUserLastName;
+          // obj.manf = item.order.showName;
           items.push(obj);
         });
         if (this.selectedUserId) {
@@ -431,7 +433,7 @@ export default {
       }
     },
     UpdateFabricURL(url) {
-      const dynamicWidth = "w_500,f_auto,q_auto:eco,e_sharpen/";
+      const dynamicWidth = "w_200,f_auto,q_auto:eco,e_sharpen/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
