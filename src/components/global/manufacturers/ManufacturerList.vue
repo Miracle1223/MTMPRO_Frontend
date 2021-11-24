@@ -1,70 +1,73 @@
 <template>
   <v-card>
-    <div class="d-flex">
-      <v-col>
-        <div class="title">
+    <v-card-title class="headline">
+      <v-row>
+        <v-col>
           Manufacturers
-        </div>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-        <v-btn id="create-manufacturer-button" color="primary">Create</v-btn>
-      </v-col>
-    </div>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
+          <v-btn id="create-manufacturer-button" color="primary"
+            >Add Manufacturer</v-btn
+          >
+        </v-col>
+      </v-row>
+    </v-card-title>
+    <v-card-text>
+      <v-data-table
+        :headers="headers"
+        :items="manufacturers ? manufacturers : []"
+        :items-per-page="-1"
+        sort-by="name"
+        :loading="manufacturers === null"
+        no-data-text="No manufacturers exist"
+        :search="search"
+        :mobile-breakpoint="200"
+      >
+        <template v-slot:top>
+          <v-toolbar flat color="white">
+            <v-col class="pa-0">
+              <v-text-field
+                v-model="search"
+                label="Search"
+                hide-details
+                outlined
+                single-line
+                dense
+              ></v-text-field>
+            </v-col>
+          </v-toolbar>
+        </template>
 
-    <v-data-table
-      :headers="headers"
-      :items="manufacturers ? manufacturers : []"
-      :items-per-page="10"
-      disable-sort
-      sort-by="name"
-      :loading="manufacturers === null"
-      no-data-text="No manufacturers exist"
-      :search="search"
-      :mobile-breakpoint="200"
-    >
-      <template v-slot:top>
-        <v-toolbar flat color="white">
-          <v-col class="pa-0">
-            <v-text-field
-              v-model="search"
-              label="Search"
-              hide-details
-              outlined
-              single-line
-              dense
-            ></v-text-field>
-          </v-col>
-        </v-toolbar>
-      </template>
-
-      <template v-slot:[`item.name`]="{ item }">
+        <!-- <template v-slot:[`item.name`]="{ item }">
         <v-avatar size="36px">
           <img alt="Avatar" :src="item.imgUrl" />
         </v-avatar>
         <div class="ml-5 d-inline-block">{{ item.name }}</div>
-      </template>
+      </template> -->
 
-      <template
-        v-slot:[`item.action`]="{ item }"
-        v-if="this.$auth.isGlobalAdmin"
-      >
-        <v-icon small class="mr-2" @click="editManu(item)">
-          mdi-pencil
-        </v-icon>
-        <!-- <v-icon small >
-            mdi-delete
-          </v-icon> -->
-      </template>
-    </v-data-table>
+        <template
+          v-slot:[`item.action`]="{ item }"
+          v-if="this.$auth.isGlobalAdmin"
+        >
+          <v-btn @click="editManu(item)" small depressed>
+            <v-icon left>
+              mdi-pencil
+            </v-icon>
+            Edit
+          </v-btn>
+        </template>
+      </v-data-table>
 
-    <manufacturer-modal
-      activator="#create-manufacturer-button"
-      :editingManu="editingManu"
-      @newManufacturerCreated="newManufacturerCreated"
-      @manufacturerUpdated="manufacturerUpdated"
-      ref="modal"
-    ></manufacturer-modal>
+      <manufacturer-modal
+        activator="#create-manufacturer-button"
+        :editingManu="editingManu"
+        :emails="emails"
+        @newManufacturerCreated="newManufacturerCreated"
+        @manufacturerUpdated="manufacturerUpdated"
+        ref="modal"
+      ></manufacturer-modal>
+    </v-card-text>
   </v-card>
 </template>
 
@@ -84,23 +87,28 @@ export default {
       ],
       search: "",
       editedIndex: -1,
-      editingManu: null
+      editingManu: null,
+      emails: null
     };
   },
   async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get("/manufacturers");
-      this.manufacturers = resp.data;
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.getData();
   },
   methods: {
+    async getData() {
+      this.manufacturers = null;
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/manufacturers");
+        this.manufacturers = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     newManufacturerCreated(manu) {
       this.manufacturers.push(manu);
     },
@@ -114,11 +122,28 @@ export default {
         storeId: manu.store ? manu.store.id : null
       };
       Object.assign(this.manufacturers[this.editedIndex], manuObj);
+      this.getData();
     },
-    editManu(manu) {
+    async editManu(manu) {
+      const storeId = manu.store ? manu.store.id : null;
       this.editedIndex = this.manufacturers.indexOf(manu);
       const editingManu = Object.assign({}, manu);
+      await this.getEmails(storeId, manu.id);
       this.$refs.modal.open(editingManu);
+    },
+    async getEmails(storeId, param) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/email/${storeId}/${param}`
+        );
+        this.emails = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     }
   }
 };

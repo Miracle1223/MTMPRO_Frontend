@@ -6,17 +6,11 @@
 
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text large @click="cancel" class="mr-3">
+        <v-btn text @click="cancel" class="mr-3">
           Go Back
         </v-btn>
-        <v-btn
-          dark
-          large
-          color="error"
-          @click="removeItem"
-          :loading="isLoading"
-        >
-          DELETE
+        <v-btn dark color="error" @click="removeItem" :loading="isLoading">
+          Delete
         </v-btn>
       </v-card-actions>
     </v-card>

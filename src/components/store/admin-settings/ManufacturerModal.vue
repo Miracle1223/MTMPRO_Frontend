@@ -32,6 +32,7 @@
           <form autocomplete="off">
             <v-text-field
               outlined
+              :disabled="isSetByGlobalAdmin"
               v-model="fixedMail"
               class="recipient-email"
               label="Email Address"
@@ -92,7 +93,8 @@ export default {
       manufacturer: {},
       displayName: "",
       fixedMail: "",
-      emailArray: []
+      emailArray: [],
+      isSetByGlobalAdmin: false
     };
   },
   methods: {
@@ -105,6 +107,7 @@ export default {
         this.emails.forEach((el, index) => {
           if (index === 0) {
             this.fixedMail = el.email;
+            this.isSetByGlobalAdmin = el.isPrimary;
           } else {
             this.emailArray.push({ email: el.email, id: el.id });
           }

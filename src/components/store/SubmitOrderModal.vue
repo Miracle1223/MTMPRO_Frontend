@@ -109,7 +109,7 @@
           :disabled="!selectedCount"
           v-model="toggleBtn"
           color="success"
-          label="Selected garments are ready to be sent for production"
+          label="Submit selected garments for production and lock selected garments"
         ></v-switch>
       </v-sheet>
       <v-card-actions class="pt-0 pb-6">
@@ -222,6 +222,7 @@ export default {
       const filteredArray = this.submitOrderData.filter(el => el.action);
       let garments = [];
       let toEmails = [];
+      let lockGarments = [];
       filteredArray.forEach(el => {
         let obj = {};
         obj["garmentId"] = el.id ? el.id : "--";
@@ -232,6 +233,7 @@ export default {
         obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
         obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
         obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
+        lockGarments.push(obj.garmentId);
         garments.push(obj);
         const getEmail = this.manufMails.filter(
           ele => ele.manu.id === el.manufacturer.id
@@ -275,11 +277,15 @@ export default {
           Authorization: "Bearer " + this.$auth.accessToken
         };
         try {
-          this.$http.post(
+          await this.$http.post(
             `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
             payload,
             { headers: headers }
           );
+          await this.$http.post("/garment/lock-multiple", {
+            garments: lockGarments
+          });
+          this.updateGarmentStatus(garments);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -288,7 +294,6 @@ export default {
           this.$root.openSnackbar(obj);
         }
       }
-      this.updateGarmentStatus(garments);
       this.cancel();
     },
     checkHeaderBox(param) {

@@ -71,7 +71,7 @@
           </v-list>
         </v-menu> -->
         <v-btn depressed @click="print" class="mr-3" color="primary--text">
-          <v-icon left size="19">mdi-cloud-download-outline</v-icon>
+          <v-icon left size="19">mdi-download</v-icon>
           Download PDF
         </v-btn>
         <!-- <v-btn
@@ -214,7 +214,7 @@
                         <img
                           :class="{ rotate: fabricRotate }"
                           :src="imgSrc(fabricAndButton.img[0].selectedItem)"
-                          class="photo img-optimize"
+                          class="photo img-optimize rlfabric"
                         />
                       </div>
                       <div v-else style="font-size:.9rem" class="grey--text">
@@ -1597,7 +1597,7 @@ export default {
       this.disableLock = !this.disableLock;
     },
     UpdateURL(url) {
-      const dynamicWidth = "w_500,f_auto,e_auto_color/";
+      const dynamicWidth = "w_500,f_auto,q_auto:eco/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
@@ -1607,7 +1607,7 @@ export default {
       return output;
     },
     UpdateFabricURL(url) {
-      const dynamicWidth = "w_500,f_auto,e_auto_color/";
+      const dynamicWidth = "w_400,f_auto,q_auto:eco/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),

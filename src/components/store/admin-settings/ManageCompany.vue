@@ -23,11 +23,6 @@
       <v-btn color="primary" @click="saveCompanyMail">
         Save
       </v-btn>
-      <div class="mt-3">
-        <router-link to="?tab=manufacturers"
-          >Customize where your orders are sent</router-link
-        >
-      </div>
     </v-card-text>
   </v-card>
 </template>

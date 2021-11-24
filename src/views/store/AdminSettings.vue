@@ -47,7 +47,7 @@
             transition="fade-up"
             reverse-transition="fade-up"
           >
-            <DesignTemplate></DesignTemplate>
+            <DesignTemplate ref="templates"></DesignTemplate>
           </v-tab-item>
           <v-tab-item
             value="manufacturers"
@@ -113,6 +113,8 @@ export default {
           this.$refs.manufacturer.getManufacturers();
         } else if (tab === "company" && this.$refs.companyMail) {
           this.$refs.companyMail.getEmails();
+        } else if (tab === "template" && this.$refs.templates) {
+          this.$refs.templates.fetchForms();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },

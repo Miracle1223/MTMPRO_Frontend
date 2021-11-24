@@ -109,7 +109,7 @@
                       hide-details
                       v-model="previousOrder"
                       class="mt-2"
-                      label="Previous Order #"
+                      label="Prev Order #"
                       tabindex="2"
                     ></v-text-field>
                     <v-menu
@@ -210,8 +210,7 @@
             offset-x
             transition="slide-y-transition"
             :open-on-hover="$vuetify.breakpoint.mdAndUp"
-            :close-delay="$vuetify.breakpoint.mdAndUp ? 300 : ''"
-            :open-delay="$vuetify.breakpoint.mdAndUp ? 400 : ''"
+            close-delay="200"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
@@ -230,7 +229,7 @@
               </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="23">mdi-cloud-download-outline</v-icon>
+                  <v-icon size="23">mdi-download</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
@@ -335,7 +334,6 @@
               @click="openEditDesignModal(garment)"
               tile
               text
-              large
               class="pl-6 d-block w-100 edit-btn"
               :disabled="garment.garmentStatus === 'locked'"
             >
@@ -380,7 +378,6 @@
               @click="openEMModal(garment, 'master-set')"
               tile
               text
-              large
               class="pl-6 d-block w-100 edit-btn"
               :disabled="garment.garmentStatus === 'locked'"
             >
