@@ -84,7 +84,7 @@
               </v-col>
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
-                  v-if="UserFilter"
+                  v-if="!UserFilter"
                   :items="users"
                   item-text="name"
                   item-value="id"
@@ -147,7 +147,9 @@
                           v-on="on"
                           v-bind="attrs"
                         >
-                          <img :src="item.fabric.fabricImage" />
+                          <img
+                            :src="UpdateFabricURL(item.fabric.fabricImage)"
+                          />
                         </v-avatar>
                         <v-avatar
                           tile
@@ -262,7 +264,7 @@ export default {
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
-      UserFilter: false
+      UserFilter: true
     };
   },
   computed: {
@@ -397,7 +399,6 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
         let filteredData = [];
-        alert(this.$auth.user.sub);
         resp.data.forEach(el => {
           if (el.user_id === this.$auth.user.sub) {
             this.UserFilter = el.isActive;
@@ -428,17 +429,17 @@ export default {
         await this.fetchCustomer({ customerId: customer_id });
         this.$router.push(`/orders/${id}`);
       }
+    },
+    UpdateFabricURL(url) {
+      const dynamicWidth = "w_500,f_auto,q_auto:eco,e_sharpen/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
     }
-    // UpdateFabricURL(url) {
-    //   const dynamicWidth = "w_500,f_auto,q_auto:eco,e_sharpen/";
-    //   const position = url.indexOf("upload/") + 7;
-    //   const output = [
-    //     url.slice(0, position),
-    //     dynamicWidth,
-    //     url.slice(position)
-    //   ].join("");
-    //   return output;
-    // }
   }
 };
 </script>
