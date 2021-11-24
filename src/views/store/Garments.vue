@@ -396,8 +396,9 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
         let filteredData = [];
+        alert(this.$auth.user.sub);
         resp.data.forEach(el => {
-          if (el.user_id == this.$auth.user.sub) {
+          if (el.user_id === this.$auth.user.sub) {
             this.UserFilter = el.isActive;
           }
           let obj = {};

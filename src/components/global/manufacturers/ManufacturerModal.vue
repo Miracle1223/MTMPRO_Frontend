@@ -104,7 +104,8 @@ export default {
       editing: false,
       savingManufacturer: false,
       emailArray: [],
-      fixedMail: ""
+      fixedMail: "",
+      manufName: ""
     };
   },
   async created() {
@@ -130,6 +131,7 @@ export default {
         this.fixedMail = this.emails[0].email;
       }
       this.form = edittingManu;
+      this.manufName = this.form.name;
     },
     isGlobalSwitched(val: boolean) {
       if (val) {
@@ -189,11 +191,22 @@ export default {
           if (this.fixedMail) {
             this.emailArray[0] = this.fixedMail;
           }
-          const formData = {
-            manuId: vm.form.id,
-            storeId: vm.form.storeId,
-            email: this.emailArray
-          };
+          let formData;
+          if (this.manufName !== this.form.name) {
+            formData = {
+              manuId: vm.form.id,
+              storeId: vm.form.storeId,
+              email: this.emailArray,
+              name: this.form.name
+            };
+          } else {
+            formData = {
+              manuId: vm.form.id,
+              storeId: vm.form.storeId,
+              email: this.emailArray
+            };
+          }
+
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();
