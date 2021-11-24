@@ -95,7 +95,7 @@ const filters = {
     if (v === "garment number") {
       return "Order #";
     } else if (v === "last order") {
-      return "Previous Order #";
+      return "Prev Order #";
     } else if (v === "expected by") {
       return "Need By";
     } else {
