@@ -97,9 +97,10 @@
                   clearable
                   :menu-props="{ offsetY: true }"
                   prepend-inner-icon="mdi-account-search"
+                  :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                 ></v-select>
               </v-col>
-              <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+              <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
                   v-model="value"
                   autocomplete
@@ -107,9 +108,9 @@
                   outlined
                   hide-details
                   dense
-                  prepend-inner-icon="mdi-timeline-text"
+                  prepend-inner-icon="mdi-timeline-text-outline"
                 ></v-select
-              ></v-col>
+              ></v-col> -->
             </v-row>
           </v-card-text>
           <v-card-text class="pt-3">
@@ -244,13 +245,13 @@ export default {
       header: [
         { text: "Date", value: "created" },
         { text: "Customer", value: "customer" },
-        { text: "User", value: "createdBy" },
         { text: "Garment", value: "garmentType" },
         { text: "Order #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         // { text: "Status", value: "status" },
+        { text: "User", value: "createdBy" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
@@ -335,7 +336,6 @@ export default {
             items = filterArray;
           }
         }
-
         return items;
       } else {
         return items;
