@@ -248,6 +248,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "Customer", value: "customer" },
         { text: "Garment", value: "garmentType" },
+        // { text: "Manf", value: "manf" },
         { text: "Order #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
@@ -291,6 +292,7 @@ export default {
           obj.createdBy = item.storeUserPicture;
           obj.createdByName =
             item.storeUserFirstName + " " + item.storeUserLastName;
+          // obj.manf = item.order.showName;
           items.push(obj);
         });
         if (this.selectedUserId) {
