@@ -143,6 +143,7 @@ export default {
       this.editing = false;
       this.dialog = false;
       this.fixedMail = "";
+      this.emailArray = [];
       this.$refs.form.reset();
     },
     async createManufacturer() {
@@ -190,6 +191,8 @@ export default {
           vm.form.storeId = null;
           if (this.fixedMail) {
             this.emailArray[0] = this.fixedMail;
+          } else {
+            this.emailArray = [];
           }
           let formData;
           if (this.manufName !== this.form.name) {
