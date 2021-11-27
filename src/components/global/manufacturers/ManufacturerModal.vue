@@ -52,6 +52,7 @@
 
           <div v-show="!form.isGlobal" class="py-0">
             <v-autocomplete
+              multiple
               label="Store"
               :items="stores"
               :rules="[rules.conditionallyRequired]"
@@ -85,12 +86,16 @@ const defaultForm = Object.freeze({
   name: "",
   image: null,
   isGlobal: true,
-  storeId: null
+  storeId: []
 });
 export default {
   props: {
     activator: String,
     emails: {
+      type: Array,
+      default: () => []
+    },
+    selectedStores: {
       type: Array,
       default: () => []
     }
@@ -131,11 +136,12 @@ export default {
         this.fixedMail = this.emails[0].email;
       }
       this.form = edittingManu;
+      this.form.storeId = this.selectedStores;
       this.manufName = this.form.name;
     },
     isGlobalSwitched(val: boolean) {
-      if (val) {
-        this.form.storeId = null;
+      if (!val) {
+        this.form.storeId = this.selectedStores;
       }
     },
     resetForm() {
@@ -188,25 +194,27 @@ export default {
       if (vm.$refs.form.validate()) {
         vm.savingManufacturer = true;
         try {
-          vm.form.storeId = null;
           if (this.fixedMail) {
             this.emailArray[0] = this.fixedMail;
           } else {
             this.emailArray = [];
           }
           let formData;
+
           if (this.manufName !== this.form.name) {
             formData = {
               manuId: vm.form.id,
-              storeId: vm.form.storeId,
+              storeId: null,
               email: this.emailArray,
-              name: this.form.name
+              name: this.form.name,
+              manuStoresIds: this.form.storeId
             };
           } else {
             formData = {
               manuId: vm.form.id,
-              storeId: vm.form.storeId,
-              email: this.emailArray
+              storeId: null,
+              email: this.emailArray,
+              manuStoresIds: this.form.storeId
             };
           }
 
