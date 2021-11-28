@@ -371,9 +371,9 @@ export default {
       this.isFocused = true;
       setTimeout(() => {
         const el = this.$refs.tipTap.$el.querySelector(".ProseMirror");
-        console.log(el);
-        el.classList.add("ProseMirror-focused");
-      }, 200);
+        // el.classList.add("ProseMirror-focused");
+        el.focus();
+      }, 100);
     },
     async changedOrder(param) {
       const vm = this;

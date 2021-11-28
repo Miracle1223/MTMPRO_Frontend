@@ -12,10 +12,10 @@ html {
 }
 .container {
 	&.with-help-bar {
-		padding-top: 20px;
+		padding-top: 16px;
 	}
 	&:not(.with-help-bar) {
-		padding-top: 26px;
+		padding-top: 24px;
 	}
 }
 .v-menu__content {
