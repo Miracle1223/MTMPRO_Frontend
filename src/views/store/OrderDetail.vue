@@ -41,119 +41,150 @@
     <v-card outlined flat class="mb-8 py-1">
       <v-card-text>
         <v-row>
-          <v-col
-            class="col-12 col-md-7 col-sm-6 col-xs-12 d-flex align-start flex-column flex-grow-1"
-          >
-            <div class="d-flex flex-row mb-auto" style="width:100%">
-              <!-- Title -->
-              <div>
-                <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline"
-                  >Order</v-card-title
-                >
-                <v-card-subtitle
-                  class="px-0 pt-0 pb-0"
-                  :class="$vuetify.breakpoint.xs ? 'pb-0' : 'pb-0'"
-                  v-if="customer"
-                  ><router-link
-                    class="subtitle-1 customer-name"
-                    :to="'../customers/' + customer.id + '?tab=orders'"
-                    >{{ customer | name }}</router-link
-                  ></v-card-subtitle
-                >
-              </div>
-              <!-- Created by -->
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <div
+              id="container"
+              class="d-flex flex-column flex-wrap"
+              style="height: 100%; width: 100%;"
+            >
               <div
-                :class="
-                  $vuetify.breakpoint.xs ? 'd-block pb-7' : 'd-flex ml-auto'
-                "
+                class="d-flex flex-row"
+                :class="$vuetify.breakpoint.xs ? 'mb-5' : 'mb-auto'"
+                style="width:100%"
               >
+                <!-- Title -->
                 <div>
-                  <v-avatar
-                    size="40"
-                    class="mr-3 mt-n6"
-                    :class="{ primary: !order.storeUserNickName }"
-                    ><img
-                      v-if="order.storeUserPicture"
-                      :src="order.storeUserPicture"
-                      class="img-optimize"
-                    />
-                    <v-icon dark v-else>mdi mdi-account</v-icon>
-                  </v-avatar>
-                  <div class="d-inline-block">
-                    <div>
-                      by {{ order.storeUserFirstName }}
-                      {{ order.storeUserLastName }}
-                    </div>
-                    <div v-if="order && order.createdDate">
-                      {{ order.createdDate | filteredDate }}
+                  <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline"
+                    >Order</v-card-title
+                  >
+                  <v-card-subtitle class="pa-0" v-if="customer"
+                    ><router-link
+                      class="subtitle-1 customer-name"
+                      :to="'../customers/' + customer.id + '?tab=orders'"
+                      >{{ customer | name }}</router-link
+                    ></v-card-subtitle
+                  >
+                </div>
+                <!-- Created by -->
+                <div
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'd-flex ml-auto'
+                      : 'd-flex ml-auto mr-4'
+                  "
+                >
+                  <div>
+                    <v-avatar
+                      v-if="$vuetify.breakpoint.smAndUp"
+                      size="38"
+                      class="mr-3 mt-n6"
+                      :class="{ primary: !order.storeUserNickName }"
+                      ><img
+                        v-if="order.storeUserPicture"
+                        :src="order.storeUserPicture"
+                        class="img-optimize"
+                      />
+                      <v-icon dark v-else>mdi mdi-account</v-icon>
+                    </v-avatar>
+                    <div class="d-inline-block">
+                      <div>
+                        by {{ order.storeUserFirstName }}
+                        {{ order.storeUserLastName }}
+                      </div>
+                      <div v-if="order && order.createdDate">
+                        {{ order.createdDate | filteredDate }}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div
-              :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex align-end'"
-            >
               <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
-                <v-btn
-                  class="primary"
-                  :class="
-                    $vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : 'mr-3'
-                  "
-                  @click="$refs.addGarmentModal.open()"
-                >
-                  <v-icon left size="19">mdi-plus</v-icon>
-                  Add Garments
-                </v-btn>
-                <v-btn
-                  :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : ''"
-                  color="primary"
-                  @click="$refs.addOrderMeasurements.open()"
-                  :disabled="!garForMeasurement.length"
-                >
-                  <v-icon left size="19">mdi-human-male-height</v-icon>
-                  Add Measurements
-                </v-btn>
-
-                <!-- Send to Production -->
-                <v-btn
-                  v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin"
-                  :disabled="!garmentCards.length"
-                  :loading="loadingsubmitOrderModal"
-                  depressed
-                  class="responsive-button primary--text"
-                  @click="openSOModal"
-                  :block="$vuetify.breakpoint.xs"
-                  :class="$vuetify.breakpoint.smAndUp ? 'ml-3' : ''"
-                >
-                  <v-icon left size="23" color="primary"
-                    >mdi-progress-check</v-icon
+                <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
+                  <v-btn
+                    class="primary"
+                    :class="
+                      $vuetify.breakpoint.xs
+                        ? 'd-block mb-3 w-100'
+                        : $vuetify.breakpoint.sm
+                        ? 'mr-2'
+                        : 'mr-3'
+                    "
+                    @click="$refs.addGarmentModal.open()"
                   >
-                  Select for Production
-                </v-btn>
-                <!--Delete Button-->
-                <v-btn
-                  v-if="!garmentCards.length"
-                  text
-                  :small="$vuetify.breakpoint.xs"
-                  class="responsive-button error--text"
-                  :class="$vuetify.breakpoint.smAndUp ? 'ml-3' : ''"
-                  @click="removeItem()"
-                >
-                  <v-icon left color="error">mdi-trash-can-outline</v-icon>
-                  <span v-if="$vuetify.breakpoint.smAndUp"
-                    >Delete Empty Order</span
-                  ><span v-else>Delete</span>
-                </v-btn>
+                    <v-icon left size="19">mdi-plus</v-icon>
+                    <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
+                    >Garments
+                  </v-btn>
+                  <v-btn
+                    :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : ''"
+                    color="primary"
+                    @click="$refs.addOrderMeasurements.open()"
+                    v-if="garForMeasurement.length"
+                  >
+                    <v-icon left size="19">mdi-human-male-height</v-icon>
+                    <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
+                    >Measurements
+                  </v-btn>
+
+                  <!-- Send to Production -->
+                  <v-btn
+                    v-if="
+                      garmentCards.length &&
+                        ($auth.isGlobalAdmin || $auth.isStoreAdmin)
+                    "
+                    :loading="loadingsubmitOrderModal"
+                    depressed
+                    class="responsive-button primary--text"
+                    @click="openSOModal"
+                    :block="$vuetify.breakpoint.xs"
+                    :class="
+                      $vuetify.breakpoint.mdAndUp
+                        ? 'ml-3 md-progress'
+                        : $vuetify.breakpoint.sm
+                        ? 'ml-2 sm-progress'
+                        : ''
+                    "
+                  >
+                    <v-icon
+                      :left="!$vuetify.breakpoint.sm"
+                      size="23"
+                      color="primary"
+                      >mdi-progress-check</v-icon
+                    >
+                    <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
+                      >Select for Production</span
+                    >
+                  </v-btn>
+                  <!--Delete Button-->
+                  <v-btn
+                    v-if="!garmentCards.length"
+                    text
+                    :small="$vuetify.breakpoint.xs"
+                    class="responsive-button error--text"
+                    :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
+                    @click="removeItem()"
+                  >
+                    <v-icon left color="error">mdi-trash-can-outline</v-icon>
+                    <span v-if="$vuetify.breakpoint.smAndUp"
+                      >Delete Empty Order</span
+                    ><span v-else>Delete</span>
+                  </v-btn>
+                </div>
               </div>
             </div>
           </v-col>
-          <v-col class="col-12 col-md-5 col-sm-6 col-xs-12">
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
             <v-card
               :outlined="!isFocused"
               :flat="isFocused"
-              class="ml-10"
+              :class="
+                $vuetify.breakpoint.mdAndUp
+                  ? 'ml-4'
+                  : $vuetify.breakpoint.sm
+                  ? 'ml-0'
+                  : ''
+              "
               style="min-height:150px"
             >
               <v-card-text
@@ -1214,7 +1245,23 @@ export default {
     margin: 6px 12px 6px !important;
   }
 }
-
+.sm-progress::v-deep {
+  padding: 0px !important;
+  min-width: 40px !important;
+}
+.md-progress::v-deep {
+  @media screen and (max-width: 1264px) {
+    padding: 0px !important;
+    min-width: 40px !important;
+    span.prog-text {
+      display: none;
+    }
+    i {
+      margin-left: inherit !important;
+      margin-right: inherit !important;
+    }
+  }
+}
 .v-card__subtitle::v-deep a.customer-name {
   color: rgba(0, 0, 0, 0.6);
   text-decoration: none;
