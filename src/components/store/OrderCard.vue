@@ -340,7 +340,7 @@
               <!-- details none -->
               <v-icon
                 class="pr-2"
-                size="23"
+                size="22"
                 color="grey lighten-1"
                 v-if="
                   garment.statusDesign === 'NEW' ||
@@ -351,13 +351,13 @@
               <!-- required field missing -->
               <v-icon
                 class="pr-2"
-                size="22"
+                size="21"
                 v-else-if="garment.statusDesign === 'REQUIRED'"
                 color="error"
                 >mdi-alert-circle</v-icon
               >
               <!-- details available -->
-              <v-icon size="22" v-else color="success" class="pr-2"
+              <v-icon size="21" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Design Details
@@ -384,7 +384,7 @@
               <!-- measurements none -->
               <v-icon
                 class="pr-2"
-                size="23"
+                size="22"
                 v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
                 color="grey lighten-1"
               >
@@ -393,7 +393,7 @@
               <!-- measurements required field missing -->
               <v-icon
                 class="pr-2"
-                size="22"
+                size="21"
                 v-else-if="
                   isMasterMeasurementAvailable.toLowerCase() === 'required'
                 "
@@ -402,7 +402,7 @@
               >
 
               <!-- measurements available -->
-              <v-icon size="22" v-else color="success" class="pr-2"
+              <v-icon size="21" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Measurements
