@@ -801,7 +801,7 @@ export default {
           el => el.inputType === "IMAGE"
         );
         if (this.fabricAndButton.img[0].selectedItem) {
-          this.fabricAndButton.img[0].selectedItem = await this.updateFabricURL(
+          this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
             this.fabricAndButton.img[0].selectedItem
           );
         }

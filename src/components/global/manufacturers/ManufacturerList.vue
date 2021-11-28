@@ -63,6 +63,7 @@
         activator="#create-manufacturer-button"
         :editingManu="editingManu"
         :emails="emails"
+        :selectedStores="allSotres"
         @newManufacturerCreated="newManufacturerCreated"
         @manufacturerUpdated="manufacturerUpdated"
         ref="modal"
@@ -88,7 +89,8 @@ export default {
       search: "",
       editedIndex: -1,
       editingManu: null,
-      emails: null
+      emails: null,
+      allSotres: null
     };
   },
   async created() {
@@ -99,7 +101,7 @@ export default {
       this.manufacturers = null;
       const vm = this;
       try {
-        const resp = await vm.$http.get("/manufacturers");
+        const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
         this.manufacturers = resp.data;
       } catch (error) {
         const obj = {
@@ -129,7 +131,20 @@ export default {
       this.editedIndex = this.manufacturers.indexOf(manu);
       const editingManu = Object.assign({}, manu);
       await this.getEmails(storeId, manu.id);
+      await this.getAllStores(manu.id);
       this.$refs.modal.open(editingManu);
+    },
+    async getAllStores(payload) {
+      try {
+        const resp = await this.$http.get(`manufacturers/stores/${payload}`);
+        this.allSotres = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async getEmails(storeId, param) {
       try {
