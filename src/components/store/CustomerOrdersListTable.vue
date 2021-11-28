@@ -34,6 +34,18 @@
             </v-avatar>
             <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
           </template>
+          <template v-slot:[`item.notes`]="{ item }">
+            <v-menu transition="scale-transition" offset-y max-width="350px">
+              <template v-slot:activator="{ on }">
+                <v-icon size="21" v-on="on" v-if="hasNotes"
+                  >mdi-text-box-outline</v-icon
+                >
+              </template>
+              <v-card
+                ><v-card-text>Display formatted notes here</v-card-text></v-card
+              >
+            </v-menu>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
@@ -70,11 +82,13 @@ export default {
   },
   data() {
     return {
+      hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
         { text: "Date", value: "created" },
+        { text: "Created by", value: "createdBy" },
         { text: "Garments", value: "garments" },
-        { text: "Sales Rep", value: "createdBy" },
+        { text: "Notes", value: "notes" },
         { value: "action", sortable: false }
       ],
       isloadingCO: false
