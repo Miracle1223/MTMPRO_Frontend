@@ -59,6 +59,7 @@
               item-text="name"
               item-value="id"
               v-model="form.storeId"
+              chips
             ></v-autocomplete>
           </div>
         </v-form>
@@ -129,14 +130,20 @@ export default {
     }
   },
   methods: {
-    open(edittingManu) {
+    open(edittingManu: any) {
       this.editing = true;
       this.dialog = true;
       if (this.emails && this.emails.length) {
         this.fixedMail = this.emails[0].email;
       }
       this.form = edittingManu;
-      this.form.storeId = this.selectedStores;
+      if (this.selectedStores.length) {
+        let ids = [];
+        this.selectedStores.forEach((el: { store: { id: any } }) => {
+          ids.push(el.store.id);
+        });
+        this.form.storeId = ids;
+      }
       this.manufName = this.form.name;
     },
     isGlobalSwitched(val: boolean) {
@@ -199,25 +206,31 @@ export default {
           } else {
             this.emailArray = [];
           }
-          let formData;
+          let formData: {
+            [x: string]: any;
+            manuId?: any;
+            storeId?: null;
+            email?: any;
+            name?: any;
+          };
 
           if (this.manufName !== this.form.name) {
             formData = {
               manuId: vm.form.id,
               storeId: null,
               email: this.emailArray,
-              name: this.form.name,
-              manuStoresIds: this.form.storeId
+              name: this.form.name
             };
           } else {
             formData = {
               manuId: vm.form.id,
               storeId: null,
-              email: this.emailArray,
-              manuStoresIds: this.form.storeId
+              email: this.emailArray
             };
           }
-
+          if (!this.form.isGlobal) {
+            formData["manuStoresIds"] = this.form.storeId;
+          }
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();
@@ -242,7 +255,7 @@ export default {
       return {
         ...formInputRules,
 
-        conditionallyRequired: val => {
+        conditionallyRequired: (val: any) => {
           return vm.editing
             ? true
             : vm.form.isGlobal

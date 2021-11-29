@@ -296,7 +296,7 @@ export default {
     return {
       drag: false,
       isOpen: false,
-      field: null,
+      field: { name: "", inputType: null, options: [] },
       inputTypes: [
         {
           name: "Number",
