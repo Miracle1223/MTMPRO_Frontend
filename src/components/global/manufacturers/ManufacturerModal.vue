@@ -147,8 +147,12 @@ export default {
       this.manufName = this.form.name;
     },
     isGlobalSwitched(val: boolean) {
-      if (!val) {
-        this.form.storeId = this.selectedStores;
+      if (!val && this.selectedStores.length) {
+        let ids = [];
+        this.selectedStores.forEach((el: { store: { id: any } }) => {
+          ids.push(el.store.id);
+        });
+        this.form.storeId = ids;
       }
     },
     resetForm() {
