@@ -192,7 +192,7 @@
                 @click="focusNotes()"
                 style="cursor: text; min-height: inherit"
               >
-                Add notes...
+                <span v-html="notes ? notes : 'Add notes...'"></span>
               </v-card-text>
               <div v-if="isFocused">
                 <tiptap-vuetify
@@ -201,7 +201,8 @@
                   placeholder=""
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
-                  @blur="isFocused = false"
+                  @blur="saveNotes"
+                  v-model="notes"
                 />
                 <!-- <div style="position: absolute; left: 18px; bottom: 10px">
               <v-btn x-small depressed color="primary" @click="isFocused = false">
@@ -356,6 +357,7 @@ export default {
   },
   data() {
     return {
+      notes: null,
       customer: null,
       order: {},
       garmentCards: [],
@@ -438,6 +440,7 @@ export default {
         );
         vm.customer = resp.data.customer;
         vm.order = resp.data;
+        vm.notes = vm.order.note;
         vm.loadCards = false;
         return true;
       } catch (error) {
@@ -1218,6 +1221,31 @@ export default {
             });
           }
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveNotes() {
+      const vm = this;
+      vm.isFocused = false;
+      if (vm.notes[3] === "<") {
+        vm.notes = null;
+      }
+      const payload = {
+        orderId: vm.order.id,
+        note: vm.notes
+      };
+      try {
+        const resp = await vm.$http.post("/orders/note", payload);
+        const obj = {
+          message: `${resp.data}`,
+          color: "info"
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

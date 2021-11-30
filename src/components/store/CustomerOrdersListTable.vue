@@ -42,8 +42,11 @@
                 >
               </template>
               <v-card
-                ><v-card-text>Display formatted notes here</v-card-text></v-card
-              >
+                ><v-card-text
+                  ><span
+                    v-html="item.notes ? item.notes : 'No Notes Available'"
+                  ></span></v-card-text
+              ></v-card>
             </v-menu>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -114,6 +117,7 @@ export default {
             (obj.createdByName = item.storeUserFirstName),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garmentCount);
+          obj.notes = item.note;
           items.push(obj);
         });
         return items;

@@ -147,7 +147,7 @@ export default {
       this.manufName = this.form.name;
     },
     isGlobalSwitched(val: boolean) {
-      if (!val && this.selectedStores.length) {
+      if (!val && this.selectedStores && this.selectedStores.length) {
         let ids = [];
         this.selectedStores.forEach((el: { store: { id: any } }) => {
           ids.push(el.store.id);
@@ -167,19 +167,24 @@ export default {
       const vm = this;
       if (vm.$refs.form.validate()) {
         vm.savingManufacturer = true;
-        const options = {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        };
-        const formData = new FormData();
-        formData.append("image", vm.form.image);
-        formData.append("name", vm.form.name);
-        formData.append("isGlobal", vm.form.isGlobal);
-        formData.append("storeId", vm.form.storeId);
-        try {
-          const resp = await vm.$http.post("/manufacturers", formData, options);
 
+        // //If global switch is false but no store selected so byDefault make switch true
+        if (vm.form.storeId && !vm.form.storeId.length) {
+          vm.form.isGlobal = true;
+        }
+        const formData = {
+          name: vm.form.name,
+          storeId: null,
+          isGlobal: vm.form.isGlobal
+        };
+        if (this.fixedMail) {
+          formData["email"] = this.fixedMail;
+        }
+        if (!this.form.isGlobal) {
+          formData["manuStoresIds"] = this.form.storeId;
+        }
+        try {
+          const resp = await vm.$http.post("/manufacturers", formData);
           const obj = {
             message: "Manufacturer created!",
             color: "success"
