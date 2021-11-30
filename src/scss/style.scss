@@ -12,10 +12,10 @@ html {
 }
 .container {
 	&.with-help-bar {
-		padding-top: 20px;
+		padding-top: 16px;
 	}
 	&:not(.with-help-bar) {
-		padding-top: 26px;
+		padding-top: 24px;
 	}
 }
 .v-menu__content {
@@ -291,9 +291,14 @@ nav.v-navigation-drawer {
 		border-color: var(--v-primary-base);
 	}
 }
+.tiptap-vuetify-editor__content p {
+    margin-top: 2px!important;
+    margin-bottom: 2px!important;
+}
 .ProseMirror {
 	min-height: 150px;
 }
+
 // @media screen and (max-width: 700px) {
 // 	.tip-tap-editor-text-area .tiptap-vuetify-editor__content {
 // 	  max-width: 200px;

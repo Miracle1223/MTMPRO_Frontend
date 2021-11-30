@@ -52,12 +52,14 @@
 
           <div v-show="!form.isGlobal" class="py-0">
             <v-autocomplete
+              multiple
               label="Store"
               :items="stores"
               :rules="[rules.conditionallyRequired]"
               item-text="name"
               item-value="id"
               v-model="form.storeId"
+              chips
             ></v-autocomplete>
           </div>
         </v-form>
@@ -85,12 +87,16 @@ const defaultForm = Object.freeze({
   name: "",
   image: null,
   isGlobal: true,
-  storeId: null
+  storeId: []
 });
 export default {
   props: {
     activator: String,
     emails: {
+      type: Array,
+      default: () => []
+    },
+    selectedStores: {
       type: Array,
       default: () => []
     }
@@ -124,18 +130,29 @@ export default {
     }
   },
   methods: {
-    open(edittingManu) {
+    open(edittingManu: any) {
       this.editing = true;
       this.dialog = true;
       if (this.emails && this.emails.length) {
         this.fixedMail = this.emails[0].email;
       }
       this.form = edittingManu;
+      if (this.selectedStores.length) {
+        let ids = [];
+        this.selectedStores.forEach((el: { store: { id: any } }) => {
+          ids.push(el.store.id);
+        });
+        this.form.storeId = ids;
+      }
       this.manufName = this.form.name;
     },
     isGlobalSwitched(val: boolean) {
-      if (val) {
-        this.form.storeId = null;
+      if (!val && this.selectedStores && this.selectedStores.length) {
+        let ids = [];
+        this.selectedStores.forEach((el: { store: { id: any } }) => {
+          ids.push(el.store.id);
+        });
+        this.form.storeId = ids;
       }
     },
     resetForm() {
@@ -143,25 +160,31 @@ export default {
       this.editing = false;
       this.dialog = false;
       this.fixedMail = "";
+      this.emailArray = [];
       this.$refs.form.reset();
     },
     async createManufacturer() {
       const vm = this;
       if (vm.$refs.form.validate()) {
         vm.savingManufacturer = true;
-        const options = {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        };
-        const formData = new FormData();
-        formData.append("image", vm.form.image);
-        formData.append("name", vm.form.name);
-        formData.append("isGlobal", vm.form.isGlobal);
-        formData.append("storeId", vm.form.storeId);
-        try {
-          const resp = await vm.$http.post("/manufacturers", formData, options);
 
+        // //If global switch is false but no store selected so byDefault make switch true
+        if (vm.form.storeId && !vm.form.storeId.length) {
+          vm.form.isGlobal = true;
+        }
+        const formData = {
+          name: vm.form.name,
+          storeId: null,
+          isGlobal: vm.form.isGlobal
+        };
+        if (this.fixedMail) {
+          formData["email"] = this.fixedMail;
+        }
+        if (!this.form.isGlobal) {
+          formData["manuStoresIds"] = this.form.storeId;
+        }
+        try {
+          const resp = await vm.$http.post("/manufacturers", formData);
           const obj = {
             message: "Manufacturer created!",
             color: "success"
@@ -187,26 +210,36 @@ export default {
       if (vm.$refs.form.validate()) {
         vm.savingManufacturer = true;
         try {
-          vm.form.storeId = null;
           if (this.fixedMail) {
             this.emailArray[0] = this.fixedMail;
+          } else {
+            this.emailArray = [];
           }
-          let formData;
+          let formData: {
+            [x: string]: any;
+            manuId?: any;
+            storeId?: null;
+            email?: any;
+            name?: any;
+          };
+
           if (this.manufName !== this.form.name) {
             formData = {
               manuId: vm.form.id,
-              storeId: vm.form.storeId,
+              storeId: null,
               email: this.emailArray,
               name: this.form.name
             };
           } else {
             formData = {
               manuId: vm.form.id,
-              storeId: vm.form.storeId,
+              storeId: null,
               email: this.emailArray
             };
           }
-
+          if (!this.form.isGlobal) {
+            formData["manuStoresIds"] = this.form.storeId;
+          }
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();
@@ -231,7 +264,7 @@ export default {
       return {
         ...formInputRules,
 
-        conditionallyRequired: val => {
+        conditionallyRequired: (val: any) => {
           return vm.editing
             ? true
             : vm.form.isGlobal
