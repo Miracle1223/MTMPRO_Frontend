@@ -190,7 +190,7 @@
               <v-card-text
                 v-if="!isFocused"
                 @click="focusNotes()"
-                style="cursor: text; min-height: inherit"
+                class="notes-text"
               >
                 <span v-html="notes ? notes : 'Add notes...'"></span>
               </v-card-text>
@@ -201,13 +201,13 @@
                   placeholder=""
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
-                  @blur="saveNotes"
                   v-model="notes"
                 />
-                <!-- <div style="position: absolute; left: 18px; bottom: 10px">
-              <v-btn x-small depressed color="primary" @click="isFocused = false">
-                <v-icon left>mdi-check</v-icon>Save</v-btn><v-btn small depressed class="ml-2">Cancel</v-btn>
-                </div> -->
+                <div style="position: absolute; bottom: 10px; left: 12px">
+                  <v-btn small depressed color="primary" @click="saveNotes()">
+                    <v-icon left>mdi-check</v-icon>Done</v-btn
+                  >
+                </div>
               </div>
             </v-card>
           </v-col>
@@ -1269,8 +1269,15 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 90px !important;
-    margin: 6px 12px 6px !important;
+    min-height: 54px !important; //90
+    margin: 6px 12px 42px !important;
+  }
+}
+.notes-text {
+  cursor: text;
+  min-height: inherit;
+  p {
+    margin-bottom: 0 !important;
   }
 }
 .sm-progress::v-deep {
