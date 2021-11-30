@@ -84,7 +84,7 @@
               </v-col>
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
-                  v-if="UserFilter && !$auth.isStoreUser"
+                  v-if="!UserFilter || $auth.isGlobalAdmin"
                   :items="users"
                   item-text="name"
                   item-value="id"
@@ -265,7 +265,7 @@ export default {
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
-      UserFilter: false
+      UserFilter: true
     };
   },
   computed: {

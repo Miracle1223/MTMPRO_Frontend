@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
-      <v-card-title class="pb-1">Add New Forms</v-card-title>
+      <v-card-title class="pb-1">Add Managed Forms</v-card-title>
       <v-stepper
         class="pb-5"
         v-model="formStep"
@@ -191,7 +191,7 @@ export default {
             word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
-      return searchResult.slice(0, 3).sort(compare);
+      return searchResult.sort(compare);
     }
   },
   methods: {
