@@ -21,9 +21,6 @@
             Go Back</v-btn
           ></template
         ><template v-else>
-          <!-- <v-btn depressed class="mr-3 primary--text"
-						><v-icon>mdi-transfer-right</v-icon></v-btn
-					> -->
           <v-menu left offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on, attrs }">
               <v-btn outlined v-bind="attrs" v-on="on">
@@ -41,7 +38,6 @@
                 style="min-height:40px; height: 40px"
                 class="d-flex align-center pl-5 pr-8"
               >
-                <!-- <div style="position:absolute; width: 100%; height: 40px; opacity: .1" :style="'background:' + status.color"></div> -->
                 <v-list-item-icon class="mr-4">
                   <v-icon v-if="status.isActive" size="24" color="primary"
                     >mdi-check</v-icon
@@ -52,11 +48,6 @@
                     <v-icon size="22" :color="status.color">
                       {{ status.icon }}
                     </v-icon>
-                    <!-- <div
-											class="icon-bg d-flex"
-											style="height:30px; width: 30px; border-radius: 50%; opacity: .05"
-											:style="'background:' + status.color"
-										></div> -->
                   </div>
                 </v-list-item-icon>
                 <v-list-item-content style="font-size: 1.02rem"
@@ -87,17 +78,11 @@
                 style="min-height:40px; height: 40px"
                 class="d-flex align-center"
               >
-                <!-- <div style="position:absolute; width: 100%; height: 40px; opacity: .1" :style="'background:' + status.color"></div> -->
                 <v-list-item-icon class="mr-5">
                   <div class="d-flex align-center justify-center">
                     <v-icon size="25" :color="status.color">{{
                       status.icon
                     }}</v-icon>
-                    <!-- <div
-											class="icon-bg d-flex"
-											style="height:30px; width: 30px; border-radius: 50%; opacity: .05"
-											:style="'background:' + status.color"
-										></div> -->
                   </div>
                 </v-list-item-icon>
                 <v-list-item-content
@@ -246,59 +231,6 @@
               >
             </div>
           </v-timeline-item>
-
-          <!-- Comment -->
-          <!-- <v-timeline-item class="white--text mb-12">
-            <template v-slot:icon>
-              <v-avatar class="elevation-2">
-                <img src="https://i.pravatar.cc/64" />
-              </v-avatar>
-            </template>
-            <div class="status-overline">
-              08/01/21 5:11pm
-            </div>
-            <v-card :color="textFocusComment ? 'grey lighten-4' : ''">
-              <v-card-text v-if="textFocusComment" class="pa-0 white">
-                <tiptap-vuetify
-                  style="caret-color: #424242 !important;"
-                  placeholder="Add a note..."
-                  :extensions="extensions"
-                />
-                <div class="pl-6">
-                  <v-btn
-                    color="primary"
-                    depressed
-                    small
-                    class="mb-3"
-                    @click="textFocusComment = false"
-                    >Save</v-btn
-                  >
-                  <v-btn
-                    depressed
-                    small
-                    class="ml-2 mb-3"
-                    @click="textFocusComment = false"
-                    >Cancel</v-btn
-                  >
-                </div>
-              </v-card-text>
-              <v-card-text v-else class="pb-2">
-                <div class="pb-1">
-                  Called customer regarding change of fabric. Ordered new fabric
-                  #445
-                </div>
-                <v-btn
-                  icon
-                  color="grey darken-1"
-                  @click="textFocusComment = true"
-                  depressed
-                  small
-                  class="d-block"
-                  ><v-icon size="18">mdi-pencil</v-icon></v-btn
-                >
-              </v-card-text>
-            </v-card>
-          </v-timeline-item>-->
         </v-timeline>
       </v-sheet>
     </template>
@@ -337,7 +269,7 @@ export default {
       textFocusStatus: false,
       textFocusComment: false,
       noteAdded: false,
-      isOpen: true, //edit to false to close
+      isOpen: false,
       statuses: [
         { name: "New", color: "#1ab04c", icon: "mdi-flare" },
         {
@@ -350,11 +282,11 @@ export default {
           color: "#226eba",
           icon: "mdi-content-cut"
         },
-        // {
-        // 	name: "Rush Production",
-        // 	color: "#226eba",
-        // 	icon: "mdi-timer-outline",
-        // },
+        {
+          name: "Rush Production",
+          color: "#226eba",
+          icon: "mdi-timer-outline"
+        },
         {
           name: "Shipped",
           color: "#56a8b3",

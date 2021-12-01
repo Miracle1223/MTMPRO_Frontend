@@ -100,7 +100,8 @@
                   :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                 ></v-select>
               </v-col>
-              <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+              <!-- search status -->
+              <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
                   v-model="value"
                   autocomplete
@@ -108,9 +109,10 @@
                   outlined
                   hide-details
                   dense
+                  :menu-props="{ offsetY: true }"
                   prepend-inner-icon="mdi-timeline-text-outline"
                 ></v-select
-              ></v-col> -->
+              ></v-col>
             </v-row>
           </v-card-text>
           <v-card-text class="pt-3">
@@ -187,6 +189,20 @@
                   <span>{{ item.createdByName }}</span>
                 </v-tooltip>
               </template>
+
+              <!-- status -->
+              <template v-slot:[`item.status`]="{ item }">
+                <v-chip
+                  outlined
+                  small
+                  label
+                  color="blue"
+                  @click="$refs.garmentStatusTimeline.open()"
+                >
+                  Status Label
+                </v-chip>
+              </template>
+
               <template v-slot:[`item.action`]="{ item }">
                 <!-- <v-btn icon>
                   <v-icon size="22">mdi-dots-vertical</v-icon>
@@ -207,18 +223,6 @@
                 >
                   View Order
                 </v-btn>
-              </template>
-
-              <template v-slot:[`item.status`]="{ item }">
-                <v-chip
-                  outlined
-                  small
-                  label
-                  color="blue"
-                  @click="$refs.garmentStatusTimeline.open()"
-                >
-                  Status Label
-                </v-chip>
               </template>
             </v-data-table>
           </v-card-text>
@@ -253,8 +257,8 @@ export default {
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "Status", value: "status" },
         { text: "User", value: "createdBy" },
+        { text: "Status", value: "status" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
