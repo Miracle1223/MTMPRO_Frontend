@@ -248,7 +248,7 @@
                 <v-list-item-title>Lock</v-list-item-title>
               </v-list-item>
 
-              <!-- <v-divider class="my-2"></v-divider>
+              <v-divider class="my-2"></v-divider>
               <v-list-item
                 @click="$refs.removeModal.open()"
                 :disabled="
@@ -275,7 +275,7 @@
                   >
                   <span v-else>Delete</span>
                 </v-list-item-title>
-              </v-list-item> -->
+              </v-list-item>
             </v-list>
           </v-menu>
         </div>
