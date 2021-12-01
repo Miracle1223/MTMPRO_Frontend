@@ -209,7 +209,7 @@
                 </v-btn>
               </template>
 
-              <!-- <template v-slot:[`item.status`]="{ item }">
+              <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
@@ -219,25 +219,25 @@
                 >
                   Status Label
                 </v-chip>
-              </template> -->
+              </template>
             </v-data-table>
           </v-card-text>
         </v-card>
       </v-col>
     </v-row>
-    <!-- <GarmentStatusTimeline ref="garmentStatusTimeline" /> -->
+    <GarmentStatusTimeline ref="garmentStatusTimeline" />
   </v-container>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
-// import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 export default {
   name: "Garments",
-  // components: {
-  //   GarmentStatusTimeline
-  // },
+  components: {
+    GarmentStatusTimeline
+  },
   created() {
     this.fetchAllOrders();
     this.getStoreUsers();
@@ -253,7 +253,7 @@ export default {
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        // { text: "Status", value: "status" },
+        { text: "Status", value: "status" },
         { text: "User", value: "createdBy" },
         { text: false, value: "action", sortable: false }
       ],
