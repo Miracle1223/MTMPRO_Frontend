@@ -283,7 +283,8 @@ export default {
             { headers: headers }
           );
           await this.$http.post("/garment/lock-multiple", {
-            garments: lockGarments
+            garments: lockGarments,
+            custId: this.customer.id
           });
           this.updateGarmentStatus(garments);
         } catch (error) {
