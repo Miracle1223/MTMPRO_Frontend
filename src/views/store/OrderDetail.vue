@@ -145,6 +145,7 @@
                         ? 'ml-2 sm-progress'
                         : ''
                     "
+                    disable
                   >
                     <v-icon
                       :left="!$vuetify.breakpoint.sm"
@@ -211,6 +212,12 @@
               </div>
             </v-card>
           </v-col>
+          
+          <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
+            Sending orders through MTMPRO is temporarily unavailable. Please
+            export PDF documents to send for production.
+          </v-col>
+          
         </v-row>
       </v-card-text>
     </v-card>
