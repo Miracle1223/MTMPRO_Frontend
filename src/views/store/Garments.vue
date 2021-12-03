@@ -254,7 +254,7 @@ export default {
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         // { text: "Status", value: "status" },
-        { text: "User", value: "createdBy" },
+        { text: "Created by", value: "createdBy" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
