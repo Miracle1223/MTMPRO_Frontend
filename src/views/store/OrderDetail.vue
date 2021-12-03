@@ -145,7 +145,7 @@
                         ? 'ml-2 sm-progress'
                         : ''
                     "
-                    disable
+                    disabled
                   >
                     <v-icon
                       :left="!$vuetify.breakpoint.sm"
