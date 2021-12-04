@@ -277,11 +277,11 @@ export default {
           Authorization: "Bearer " + this.$auth.accessToken
         };
         try {
-          // await this.$http.post(
-          //   `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-          //   payload,
-          //   { headers: headers }
-          // );
+          await this.$http.post(
+            `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+            payload,
+            { headers: headers }
+          );
           // await this.$http.post("/garment/lock-multiple", {
           //   garments: lockGarments,
           //   storeId: this.storeId
