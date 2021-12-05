@@ -507,6 +507,10 @@ export default {
     order: {
       type: Object,
       default: () => {}
+    },
+    lockMultipleIds: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
@@ -644,6 +648,17 @@ export default {
       } else if (val && this.$refs.expectedBymenu) {
         this.$refs.expectedBymenu.save(val);
       }
+    },
+    // put watch on prop to call function for structured data & lock
+    lockMultipleIds(value) {
+      value.forEach(ids => {
+        if (
+          ids === this.garment.id &&
+          this.garment.garmentStatus !== "locked"
+        ) {
+          this.lockGarment();
+        }
+      });
     }
   },
 

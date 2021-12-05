@@ -213,11 +213,10 @@
             </v-card>
           </v-col>
 
-          <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
+          <!-- <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
             Sending orders through MTMPRO is temporarily unavailable. Please
             export PDF documents to send for production.
-          </v-col>
-          
+          </v-col> -->
         </v-row>
       </v-card-text>
     </v-card>
@@ -260,6 +259,7 @@
             :key="index"
           >
             <order-card
+              :lockMultipleIds="lockMultipleIds"
               :garment="garment"
               :order="order"
               @delete="deleteCard"
@@ -286,6 +286,7 @@
       :submitOrderData="submitOrderData"
       :customer="customer"
       @updateCard="updateCard"
+      @callMultipleLock="callMultipleLock"
       ref="submitOrderModal"
     />
     <AddGarmentModal
@@ -382,6 +383,7 @@ export default {
         manufacturerDisplayName: null,
         manufacturerName: null
       },
+      lockMultipleIds: [],
       extensions: [
         Link,
         Bold,
@@ -1260,6 +1262,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    callMultipleLock(ids) {
+      this.lockMultipleIds = ids;
     }
   },
   filters
