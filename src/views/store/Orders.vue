@@ -34,6 +34,18 @@
             </v-avatar>
             <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
           </template>
+          <template v-slot:[`item.notes`]="{ item }">
+            <v-menu transition="scale-transition" offset-y max-width="350px">
+              <template v-slot:activator="{ on }">
+                <v-icon size="21" v-on="on" v-if="item.notes"
+                  >mdi-text-box-outline</v-icon
+                >
+              </template>
+              <v-card
+                ><v-card-text><span v-html="item.notes"></span></v-card-text
+              ></v-card>
+            </v-menu>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
@@ -68,6 +80,7 @@ export default {
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Sales Rep", value: "createdBy" },
+        { text: "Notes", value: "notes" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
@@ -95,6 +108,7 @@ export default {
           // obj.createdByName =
           //   item.storeUserFirstName + " " + item.storeUserLastName;
           obj.createdByName = item.storeUserFirstName;
+          obj.notes = item.note;
           items.push(obj);
         });
         return items;

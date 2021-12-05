@@ -282,10 +282,14 @@ export default {
             payload,
             { headers: headers }
           );
-          await this.$http.post("/garment/lock-multiple", {
-            garments: lockGarments
-          });
+          // await this.$http.post("/garment/lock-multiple", {
+          //   garments: lockGarments,
+          //   storeId: this.storeId
+          // });
           this.updateGarmentStatus(garments);
+
+          // emit for multiple-lock
+          this.$emit("callMultipleLock", lockGarments);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

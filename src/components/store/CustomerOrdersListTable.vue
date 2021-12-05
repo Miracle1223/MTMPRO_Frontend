@@ -108,8 +108,8 @@ export default {
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
-            // (obj.createdBy =
-            //   item.storeUserFirstName + " " + item.storeUserLastName),
+            // obj.createdBy =
+            //   item.storeUserFirstName + " " + item.storeUserLastName,
             (obj.createdBy = item.storeUserPicture),
             (obj.createdByName = item.storeUserFirstName),
             (obj.reference = item.reference ? item.reference : "N/A"),

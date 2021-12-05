@@ -248,7 +248,7 @@
                 <v-list-item-title>Lock</v-list-item-title>
               </v-list-item>
 
-              <!-- <v-divider class="my-2"></v-divider>
+              <v-divider class="my-2"></v-divider>
               <v-list-item
                 @click="$refs.removeModal.open()"
                 :disabled="
@@ -275,7 +275,7 @@
                   >
                   <span v-else>Delete</span>
                 </v-list-item-title>
-              </v-list-item> -->
+              </v-list-item>
             </v-list>
           </v-menu>
         </div>
@@ -507,6 +507,10 @@ export default {
     order: {
       type: Object,
       default: () => {}
+    },
+    lockMultipleIds: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
@@ -644,6 +648,17 @@ export default {
       } else if (val && this.$refs.expectedBymenu) {
         this.$refs.expectedBymenu.save(val);
       }
+    },
+    // put watch on prop to call function for structured data & lock
+    lockMultipleIds(value) {
+      value.forEach(ids => {
+        if (
+          ids === this.garment.id &&
+          this.garment.garmentStatus !== "locked"
+        ) {
+          this.lockGarment();
+        }
+      });
     }
   },
 
