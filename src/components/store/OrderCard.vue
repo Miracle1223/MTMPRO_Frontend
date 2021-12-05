@@ -209,7 +209,6 @@
             left
             offset-x
             transition="slide-y-transition"
-            :open-on-hover="$vuetify.breakpoint.mdAndUp"
             close-delay="200"
           >
             <template v-slot:activator="{ on, attrs }">
