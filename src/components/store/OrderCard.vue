@@ -479,10 +479,36 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 // import DownloadModal from "@/components/store/DownloadModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import { mapActions, mapGetters } from "vuex";
+import { mapActions, mapGetters, mapMutations } from "vuex";
 import { filters } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
+
+const defaultForm = Object.freeze({
+  id: null,
+  firstName: null,
+  middleName: null,
+  lastName: null,
+  title: null,
+  company: null,
+  address: null,
+  city: null,
+  state: null,
+  zip: null,
+  phonePrimary: null,
+  phonePrimaryType: null,
+  phoneSecondary: null,
+  phoneSecondaryType: null,
+  websiteUrl: null,
+  linkedinUrl: null,
+  dob: null,
+  streetl1: null,
+  streetl2: null,
+  email: null,
+  notes: null,
+  storeId: null,
+  profilePicUrl: null
+});
 
 export default {
   name: "OrderCard",
@@ -514,6 +540,7 @@ export default {
   },
   data() {
     return {
+      form: Object.assign({}, defaultForm),
       loading: false,
       loadingEMModal: false,
       loadingEDModal: false,
@@ -664,6 +691,9 @@ export default {
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
+    }),
+    ...mapMutations({
+      updateCustomerToStore: "customer/SET_CUSTOMER"
     }),
     openFabricImage() {
       this.$refs.fabricImageModal.open();
@@ -1212,6 +1242,7 @@ export default {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            formEl["url"] = uploadedImage ? uploadedImage.imgUrl : "";
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
           } else if (
             typeOF == "object" &&
@@ -1268,6 +1299,16 @@ export default {
             };
             payload.push({ ...pair, ...obj });
           }
+          if (
+            formEl.inputType === "IMAGE" &&
+            formEl.name === "Photo 1 (Front)"
+          ) {
+            if (formEl.url) {
+              this.setCustomerImage(formEl.url);
+            } else {
+              this.setCustomerImage(formEl.selected);
+            }
+          }
         }
       }
       let EmptyFlag = true;
@@ -1302,7 +1343,6 @@ export default {
             };
           }
           vm.$root.openSnackbar(obj);
-          vm.$emit("updateOngoingCustomer");
           vm.$refs.addMeasurementsModal.close();
           vm.loadingEMModal = false;
         } catch (error) {
@@ -1555,6 +1595,38 @@ export default {
         action: "viewForm"
       };
       this.openReviewLock(param);
+    },
+
+    //set customer avatar using measurement first image
+    async setCustomerImage(imageUrl) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      };
+      vm.form.storeId = vm.storeId;
+      vm.form.id = vm.ongoingCustomer.id;
+      vm.form.firstName = vm.ongoingCustomer.firstName;
+      vm.form.lastName = vm.ongoingCustomer.lastName;
+      vm.form.profilePicUrl = imageUrl;
+
+      try {
+        const resp = await vm.$http.put(
+          "/customers/" + vm.form.id,
+          vm.form,
+          options
+        );
+        this.updateCustomerToStore(resp);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+
+      vm.$emit("updateOngoingCustomer");
     },
     downloadPdf(param) {
       this.ReviewLockParam = {
