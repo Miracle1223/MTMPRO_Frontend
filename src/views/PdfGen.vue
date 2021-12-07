@@ -454,8 +454,8 @@
       <!-- give this row v-for for each garment type in composite-->
       <v-row>
         <!-- COMPOSITE Design -->
-        <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
-          <v-col class="col-12 col-sm-7 col-md-7">
+        <v-col class="col-12 col-sm-7 col-md-7">
+          <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12 pb-0">
                 <v-card-title class="pa-0 headline">
@@ -568,12 +568,12 @@
                 </v-list>
               </v-col>
             </v-row>
-          </v-col>
-        </div>
+          </div>
+        </v-col>
 
         <!-- COMPOSITE Measurements -->
-        <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
-          <v-col class="col-12 col-sm-5 col-md-5">
+        <v-col class="col-12 col-sm-5 col-md-5">
+          <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12">
                 <v-card-title class="pa-0 headline">
@@ -583,7 +583,7 @@
               </v-col>
 
               <!-- Height and Weight -->
-              <template>
+              <template v-if="i < 1">
                 <v-col class="col-12 col-sm-12 col-md-12">
                   <v-row>
                     <v-col
@@ -716,8 +716,8 @@
                 </v-list>
               </v-col>
             </v-row>
-          </v-col>
-        </div>
+          </div>
+        </v-col>
       </v-row>
 
       <!-- PHOTOS -->
