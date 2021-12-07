@@ -39,15 +39,15 @@
         <v-row>
           <v-col cols="12" xs="12" sm="8" md="8">
             <v-avatar
-              size="64"
-              class="mr-5 ml-1 mt-n7 elevation-3"
+              size="70"
+              class="mr-5 ml-1 elevation-3"
               v-if="customer.profilePicUrl"
             >
-              <img :src="customer.profilePicUrl" />
+              <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
             </v-avatar>
             <v-icon
               v-else
-              size="64"
+              size="70"
               class="ml-n1 mr-4 d-inline-block"
               color="grey lighten-2"
               style="vertical-align: top"
@@ -515,17 +515,17 @@ export default {
 
   methods: {
     openSupportSite,
-    // UpdateAvatarURL(url) {
-    //   const dynamicWidth =
-    //     "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
-    //   const position = url.indexOf("upload/") + 7;
-    //   const output = [
-    //     url.slice(0, position),
-    //     dynamicWidth,
-    //     url.slice(position)
-    //   ].join("");
-    //   return output;
-    // },
+    UpdateAvatarURL(url) {
+      const dynamicWidth =
+        "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,
