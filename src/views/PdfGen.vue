@@ -452,10 +452,10 @@
       "
     >
       <!-- give this row v-for for each garment type in composite-->
-      <v-row>
+      <v-row v-for="(parentArray, indx) in structureComposite" :key="indx">
         <!-- COMPOSITE Design -->
         <v-col class="col-12 col-sm-7 col-md-7">
-          <div v-for="(garmentType, i) in designColumnsComposite" :key="i">
+          <div v-for="(garmentType, i) in parentArray.design" :key="i">
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12 pb-0">
                 <v-card-title class="pa-0 headline">
@@ -573,7 +573,7 @@
 
         <!-- COMPOSITE Measurements -->
         <v-col class="col-12 col-sm-5 col-md-5">
-          <div v-for="(garmentType, i) in measurementColumnsComposite" :key="i">
+          <div v-for="(garmentType, i) in parentArray.measurement" :key="i">
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12">
                 <v-card-title class="pa-0 headline">
@@ -971,6 +971,20 @@ export default {
       } else {
         return [];
       }
+    },
+    structureComposite() {
+      let compositeParentArray = [];
+      if (this.measurementColumnsComposite && this.designColumnsComposite) {
+        const measurement = this.measurementColumnsComposite;
+        const design = this.designColumnsComposite;
+        design.forEach((el, index) => {
+          compositeParentArray.push({
+            design: [el],
+            measurement: [measurement[index]]
+          });
+        });
+      }
+      return compositeParentArray;
     },
     designColumnsComposite() {
       if (
