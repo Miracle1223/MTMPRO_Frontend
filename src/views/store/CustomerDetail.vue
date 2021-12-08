@@ -38,16 +38,15 @@
       >
         <v-row>
           <v-col cols="12" xs="12" sm="8" md="8">
-            <!-- <v-avatar size="64" class="mr-5 ml-1 mt-n7 elevation-3">
-              
-              <img
-                :src="
-                  'https://res.cloudinary.com/mtmpro/image/upload/c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/' +
-                    'v1634673204/8275a15f-bcb9-41a0-af1e-b2762acf8452.jpg'
-                "
-              />
-            </v-avatar> -->
+            <v-avatar
+              size="64"
+              class="mr-5 ml-1 mt-n7 elevation-3"
+              v-if="customer.profilePicUrl"
+            >
+              <img :src="customer.profilePicUrl" />
+            </v-avatar>
             <v-icon
+              v-else
               size="64"
               class="ml-n1 mr-4 d-inline-block"
               color="grey lighten-2"
