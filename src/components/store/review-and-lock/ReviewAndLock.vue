@@ -1348,7 +1348,11 @@ export default {
         if (vm.garment.availableMMBookend) {
           vm.garment.availableMMBookend.forEach(el => {
             let obj = {};
-            obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
+            obj["value"] = el.field.selectedItem
+              ? el.field.selectedItem
+              : el.gtfs.value
+              ? el.gtfs.value
+              : "";
             obj["fieldId"] = el.field.id;
             data.push(obj);
           });
