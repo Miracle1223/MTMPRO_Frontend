@@ -237,12 +237,8 @@
           offset-y
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
-          :open-on-hover="$vuetify.breakpoint.mdAndUp"
-          close-delay="200"
-          close-on-click
-          close-on-content-click
         >
-          <!-- open-on-hover -->
+          <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar
               size="38"
