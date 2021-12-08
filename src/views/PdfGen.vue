@@ -151,7 +151,7 @@
             <v-col class="col-12 col-sm-12 col-md-12 pb-0">
               <v-card-title class="pa-0 headline">
                 {{ garmentName }} Design
-                <v-divider class="ml-3 grey lighten-2"></v-divider>
+                <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
             </v-col>
             <v-col
@@ -162,10 +162,15 @@
               <v-list class="py-0">
                 <!-- Design Details List Single-Garment -->
                 <div v-for="(item, index) in cf" :key="index">
-                  <!-- Non-Text-Item -->
+                  <!-- Non-Text Area-Item -->
                   <v-list-item
                     v-if="item.inputType !== 'TEXT'"
-                    :class="{ highlighter: !item.value }"
+                    :class="{
+                      highlighter:
+                        !item.value ||
+                        (item.inputType === 'SINGLE_SELECT' &&
+                          !item.value.value)
+                    }"
                   >
                     <!--Field Name-->
                     <v-list-item-content class="align-self-start field-name">
@@ -268,7 +273,7 @@
             <v-col class="col-12 col-sm-12 col-md-12 pb-0">
               <v-card-title class="pa-0 headline">
                 {{ garmentName }} Measurements
-                <v-divider class="ml-3 grey lighten-1"></v-divider>
+                <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
             </v-col>
             <v-col class="col-12 col-sm-12 col-md-12">
@@ -308,7 +313,12 @@
                   <!-- Non-Text Item -->
                   <v-list-item
                     v-if="item.inputType !== 'TEXT'"
-                    :class="{ highlighter: !item.value }"
+                    :class="{
+                      highlighter:
+                        !item.value ||
+                        (item.inputType === 'SINGLE_SELECT' &&
+                          !item.value.value)
+                    }"
                   >
                     <!--Field Name-->
                     <v-list-item-content class="align-self-start field-name">
@@ -460,7 +470,7 @@
               <v-col class="col-12 col-sm-12 col-md-12 pb-0">
                 <v-card-title class="pa-0 headline">
                   {{ garmentType.gType }} Design
-                  <v-divider class="ml-3 grey lighten-2"></v-divider>
+                  <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
               </v-col>
               <v-col
@@ -470,10 +480,15 @@
               >
                 <v-list class="py-0">
                   <div v-for="(item, index) in cf" :key="index">
-                    <!-- Non-Text Item -->
+                    <!-- Non-Text Area Item -->
                     <v-list-item
                       v-if="item.inputType !== 'TEXT'"
-                      :class="{ highlighter: !item.value }"
+                      :class="{
+                        highlighter:
+                          !item.value ||
+                          (item.inputType === 'SINGLE_SELECT' &&
+                            !item.value.value)
+                      }"
                     >
                       <!--Field Name-->
                       <v-list-item-content class="field-name align-self-start">
@@ -484,6 +499,7 @@
                           </span>
                         </div>
                       </v-list-item-content>
+
                       <!--Field Value-->
                       <!-- single select -->
                       <v-list-item-content
@@ -500,6 +516,7 @@
                           ({{ item.value.mfCode }})
                         </div>
                       </v-list-item-content>
+
                       <!-- multi select -->
                       <v-list-item-content
                         class="field-value multi-select-content"
@@ -575,19 +592,19 @@
         <v-col class="col-12 col-sm-5 col-md-5">
           <div v-for="(garmentType, i) in parentArray.measurement" :key="i">
             <v-row>
-              <v-col class="col-12 col-sm-12 col-md-12">
+              <v-col class="col-12 col-sm-12 col-md-12 pb-0">
                 <v-card-title class="pa-0 headline">
                   {{ garmentType.gType }} Measurements
-                  <v-divider class="ml-3 grey lighten-1"></v-divider>
+                  <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
               </v-col>
 
               <!-- Height and Weight -->
-              <template v-if="i < 1">
-                <v-col class="col-12 col-sm-12 col-md-12">
+              <template v-if="indx < 1">
+                <v-col class="col-12 col-sm-12 col-md-12 pb-0">
                   <v-row>
                     <v-col
-                      class="col-12 col-md-3 pb-0"
+                      class="col-12 col-sm-3 col-md-3 pb-0"
                       v-for="(i, index) in bookend_measurement_top"
                       :key="index"
                       :class="{ highlighter: !i.value }"
@@ -620,10 +637,15 @@
 
                 <v-list class="py-0 measurements-list">
                   <div v-for="(item, index) in cf" :key="index">
-                    <!-- Non-Text Item -->
+                    <!-- Non-Text Area Item -->
                     <v-list-item
                       v-if="item.inputType !== 'TEXT'"
-                      :class="{ highlighter: !item.value }"
+                      :class="{
+                        highlighter:
+                          !item.value ||
+                          (item.inputType === 'SINGLE_SELECT' &&
+                            !item.value.value)
+                      }"
                     >
                       <!--Field Name-->
                       <v-list-item-content class="field-name align-self-start">
@@ -635,6 +657,7 @@
                         </div>
                       </v-list-item-content>
                       <!--Field Value-->
+
                       <!-- single select -->
                       <v-list-item-content
                         class="field-value"
@@ -688,7 +711,7 @@
                         </div>
                       </v-list-item-content>
 
-                      <!-- all other fields -->
+                      <!-- all other fields / number and text -->
                       <v-list-item-content
                         class="field-value"
                         v-else
@@ -696,7 +719,7 @@
                       >
                       </v-list-item-content>
                     </v-list-item>
-                    <!-- Text Item -->
+                    <!-- Text Area Item -->
                     <v-list-item
                       v-else-if="item.inputType === 'TEXT'"
                       class="flex-column text-area-item"
@@ -1492,6 +1515,7 @@ export default {
 // @media print {
 .print-container {
   display: table !important;
+  background: white; //default shows grey bg
 }
 .print-item {
   display: inline-block !important;

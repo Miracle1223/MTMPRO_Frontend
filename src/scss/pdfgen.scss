@@ -1,7 +1,9 @@
 // .v-list	> div:nth-child(odd) { background: #fefefe }
-
+.headline {
+	line-height: 1rem;
+}
 .v-list-item::v-deep {
-	min-height: 40px;
+	min-height: 28px; //must match content height line 24
 	border-bottom: 1px rgba(0, 0, 0, 0.07) solid;
 	padding-left: 0px;
 	padding-right: 0px;
@@ -21,8 +23,8 @@
 	}
 
 	.v-list-item__content {
-		padding: 8px 0;
-		min-height: 40px;
+		padding: 4px 0; //must correspond with list height
+		min-height: 28px;
 		
 		div {
     	margin-bottom: 0px;
@@ -132,6 +134,7 @@ display: flex;
 	.photo-container {
 		height: 460px;
 		position: relative;
+		border-radius: 10px;
 	}
 	.photo:not(.rotate) {
 		width: 510px;
@@ -139,6 +142,7 @@ display: flex;
 	.photo.rotate {
 		border-radius: 10px;
 		width: fit-content;
+		max-width: 420px;
 	}
 }
 
