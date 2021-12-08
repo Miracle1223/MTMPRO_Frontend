@@ -117,7 +117,13 @@
                     >Garments
                   </v-btn>
                   <v-btn
-                    :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : ''"
+                    :class="
+                      $vuetify.breakpoint.xs
+                        ? 'd-block mb-3 w-100'
+                        : $vuetify.breakpoint.sm
+                        ? 'mr-2'
+                        : 'mr-3'
+                    "
                     color="primary"
                     @click="$refs.addOrderMeasurements.open()"
                     v-if="garForMeasurement.length"
@@ -140,9 +146,9 @@
                     :block="$vuetify.breakpoint.xs"
                     :class="
                       $vuetify.breakpoint.mdAndUp
-                        ? 'ml-3 md-progress'
+                        ? 'md-progress'
                         : $vuetify.breakpoint.sm
-                        ? 'ml-2 sm-progress'
+                        ? 'sm-progress'
                         : ''
                     "
                   >

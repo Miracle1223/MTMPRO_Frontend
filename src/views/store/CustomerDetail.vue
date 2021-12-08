@@ -34,62 +34,88 @@
       <!--Heading-->
       <v-card-title
         class="pt-6"
-        :class="$vuetify.breakpoint.smAndDown ? 'pb-2' : 'pb-4'"
+        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-7'"
       >
         <v-row>
-          <v-col cols="12" xs="12" sm="8" md="8">
-            <v-avatar
-              size="64"
-              class="mr-5 ml-1 mt-n7 elevation-3"
-              v-if="customer.profilePicUrl"
+          <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
+            <!-- Avatar and Header -->
+            <div
+              class="d-flex align-start"
+              :class="
+                $vuetify.breakpoint.smAndDown ? 'flex-column' : 'flex-row'
+              "
+              style="width: 100%"
             >
-              <img :src="customer.profilePicUrl" />
-            </v-avatar>
-            <v-icon
-              v-else
-              size="64"
-              class="ml-n1 mr-4 d-inline-block"
-              color="grey lighten-2"
-              style="vertical-align: top"
-            >
-              mdi-account-circle
-            </v-icon>
-            <div class="d-inline-block">
-              <v-card-title class="headline pa-0">
-                {{ customer | name }}
-                <v-btn
-                  icon
-                  small
-                  plain
-                  class="ml-1"
-                  @click="$refs.customerModal.open(customer)"
-                  ><v-icon size="18">mdi-pencil</v-icon></v-btn
-                >
-              </v-card-title>
-              <div
-                data-private
-                class="d-block text-subtitle-1 grey--text text--darken-1"
+              <v-avatar
+                :size="$vuetify.breakpoint.smAndDown ? 76 : 86"
+                :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
+                class="mr-5 ml-1 elevation-2 d-flex"
+                v-if="customer.profilePicUrl"
               >
-                {{ customer.title }}
-                <span v-if="customer.company" style="line-height: 1.7rem">
-                  at {{ customer.company }}</span
+                <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
+              </v-avatar>
+              <v-icon
+                v-else
+                size="62"
+                class="ml-n1 mr-2 d-flex"
+                color="grey lighten-2"
+                style="margin-top:"
+              >
+                mdi-account-circle
+              </v-icon>
+              <div class="d-flex flex-column" style="height: 100%">
+                <v-card-title
+                  class="headline pa-0 d-flex align-self-start"
+                  style="flex-wrap: nowrap"
                 >
+                  {{ customer | name }}
+                  <v-btn
+                    icon
+                    small
+                    plain
+                    class="ml-1 d-flex"
+                    @click="$refs.customerModal.open(customer)"
+                    ><v-icon size="18">mdi-pencil</v-icon></v-btn
+                  >
+                </v-card-title>
+                <div
+                  data-private
+                  class="d-flex text-subtitle-1 grey--text text--darken-1"
+                  style="white-space: nowrap;"
+                >
+                  <span>{{ customer.title }}</span>
+                  <span v-if="customer.company" style="line-height: 1.7rem">
+                    &nbsp;at {{ customer.company }}</span
+                  >
+                </div>
+                <div
+                  class="d-flex flex-row align-center"
+                  style="margin-top: -2px; font-size: .9rem; font-weight: 400"
+                >
+                  <span
+                    ><a :href="'mailto:' + customer.email">
+                      {{ customer.email }}</a
+                    ></span
+                  ><span
+                    class="text-sep"
+                    style="margin-top: -8px"
+                    v-if="customer.phonePrimary"
+                    >·</span
+                  >
+                  <span class="grey--text">{{ customer.phonePrimary }}</span>
+                </div>
               </div>
             </div>
           </v-col>
 
           <!-- Assign User -->
           <v-col
-            cols="12"
-            xs="12"
-            sm="4"
-            md="4"
             v-if="!$auth.isStoreUser"
-            class="pl-1"
+            class="col-12 col-xs-12 col-sm-4 col-md-4"
           >
             <v-card-text
-              class="pt-0 px-0 d-flex"
-              :class="{ 'justify-end': $vuetify.breakpoint.smAndUp }"
+              class="pa-0 d-flex"
+              :class="$vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2'"
             >
               <div class="d-flex">
                 <div>
@@ -515,17 +541,17 @@ export default {
 
   methods: {
     openSupportSite,
-    // UpdateAvatarURL(url) {
-    //   const dynamicWidth =
-    //     "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
-    //   const position = url.indexOf("upload/") + 7;
-    //   const output = [
-    //     url.slice(0, position),
-    //     dynamicWidth,
-    //     url.slice(position)
-    //   ].join("");
-    //   return output;
-    // },
+    UpdateAvatarURL(url) {
+      const dynamicWidth =
+        "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,
