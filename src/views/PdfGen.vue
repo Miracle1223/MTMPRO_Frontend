@@ -1422,6 +1422,9 @@ export default {
   font-family: "Lato", sans-serif !important;
 }
 @media print {
+  html {
+    background: white !important;
+  }
   .v-list-item,
   .photo-container {
     break-inside: avoid;
