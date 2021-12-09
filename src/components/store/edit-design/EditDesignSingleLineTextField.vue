@@ -3,7 +3,8 @@
     <form autocomplete="off">
       <v-text-field
         autofocus
-        v-on:keydown.enter.prevent
+        @keydown.enter.prevent
+        @keydown.tab.prevent
         spellcheck="false"
         v-model="singleLine"
         solo

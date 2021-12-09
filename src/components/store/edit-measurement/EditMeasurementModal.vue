@@ -29,7 +29,7 @@
             <span class="mr-2">Preview Mode</span>
           </div>
         </v-toolbar-items>
-        <v-btn
+        <!-- <v-btn
           :outlined="isZoomed"
           :color="isZoomed ? 'primary' : ''"
           :depressed="!isZoomed"
@@ -39,7 +39,7 @@
           <v-icon v-if="!isZoomed" left>mdi-magnify-plus</v-icon>
           <v-icon v-else left>mdi-magnify-minus</v-icon>
           Zoom
-        </v-btn>
+        </v-btn> -->
         <v-btn
           v-if="!previewMode"
           color="primary"
@@ -60,23 +60,25 @@
         "
         >
           <!-- Search Bar -->
-          <div class="search-wrapper">
-            <form autocomplete="off">
-              <v-text-field
-                clearable
-                ref="searchFields"
-                prepend-inner-icon="mdi-magnify"
-                @keydown.ctrl.70="focusSearch"
-                class="search"
-                hide-details
-                placeholder="Search"
-                v-model="searchFields"
-                v-on:keydown.enter.prevent
-                @focus="displaySearchHint = false"
-                @blur="displaySearchHint = true"
-              ></v-text-field>
-            </form>
-            <v-chip
+          <div class="search-wrapper d-flex align-center flex-row">
+            <div class="d-flex" style="flex: auto">
+              <form autocomplete="off" class="d-flex" style="flex: auto">
+                <v-text-field
+                  solo
+                  flat
+                  style="flex: auto"
+                  clearable
+                  ref="searchFields"
+                  prepend-inner-icon="mdi-magnify"
+                  @keydown.ctrl.70="focusSearch"
+                  class="search"
+                  hide-details
+                  placeholder="Search"
+                  v-model="searchFields"
+                  v-on:keydown.enter.prevent
+                ></v-text-field>
+              </form>
+              <!-- <v-chip
               v-if="
                 displaySearchHint &&
                   !searchFields &&
@@ -87,7 +89,21 @@
               small
               label
               >Ctrl + F
-            </v-chip>
+            </v-chip> -->
+            </div>
+            <!-- Check Botton -->
+            <v-btn
+              depressed
+              small
+              :text="checkForm ? false : true"
+              :color="checkForm ? 'error' : ''"
+              class="mr-6 ml-10"
+              :class="checkForm ? '' : 'primary--text'"
+              @click="checkForm = !checkForm"
+            >
+              <v-icon size="20" left>mdi-check-underline</v-icon>Blank
+              Fields</v-btn
+            >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div :class="{ zoomed: isZoomed }">
@@ -156,24 +172,27 @@
                             <span class="form-value" v-else>{{
                               cfsubitem | isSelected
                             }}</span>
-                            <!-- <span
-                              v-if="
-                                (!cfsubitem.selected ||
-                                  (Array.isArray(cfsubitem.selected) &&
-                                    !cfsubitem.selected.length)) &&
-                                  cfsubitem.required &&
-                                  cfsubitem.selected !== 0
-                              "
-                              :class="{ 'required-shake': requiredShake }"
-                              style="position:absolute; top: 15px;"
-                              :style="
-                                $vuetify.breakpoint.xs ? 'right: 27px' : ''
-                              "
+                            <v-scale-transition origin="center">
+                              <div
+                                v-if="
+                                  (!cfsubitem.selected ||
+                                    (Array.isArray(cfsubitem.selected) &&
+                                      !cfsubitem.selected.length)) &&
+                                    cfsubitem.required &&
+                                    cfsubitem.selected !== 0 &&
+                                    checkForm == true
+                                "
+                                :class="{ 'required-shake': requiredShake }"
+                                style="position:absolute; top: 15px;"
+                                :style="
+                                  $vuetify.breakpoint.xs ? 'right: 27px' : ''
+                                "
+                              >
+                                <v-icon size="18" color="error"
+                                  >mdi-alert-circle</v-icon
+                                >
+                              </div></v-scale-transition
                             >
-                              <v-icon size="18" color="error"
-                                >mdi-alert-circle</v-icon
-                              ></span
-                            > -->
                           </v-list-item-content>
                         </div>
                       </v-list-item>
@@ -304,6 +323,7 @@ export default {
   },
   data() {
     return {
+      checkForm: false,
       requiredShake: false,
       isOpen: false,
       item: 0,
@@ -386,14 +406,21 @@ export default {
     window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
-    window.addEventListener("keyup", event => {
+    window.addEventListener("keydown", event => {
       const vm = this;
-      if (event.keyCode === 40 && !vm.istaf) {
+      if (event.keyCode == 40 && !vm.istaf) {
         vm.nextItem();
-      } else if (event.keyCode === 13 && !vm.istaf) {
-        vm.nextItem();
-      } else if (event.keyCode === 38 && !vm.istaf) {
+      } else if (event.keyCode == 38 && !vm.istaf) {
         vm.previousItem();
+      } else if (event.key == "Enter" && !vm.istaf) {
+        vm.nextItem();
+      } else if (event.key == "Tab" && !vm.istaf) {
+        event.preventDefault();
+        if (event.shiftKey) {
+          vm.previousItem();
+        } else {
+          vm.nextItem();
+        }
       }
     });
   },
