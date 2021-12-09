@@ -995,6 +995,7 @@ export default {
         return [];
       }
     },
+    //computed property to construct new structure UI for composite garments merging 2 computed property
     structureComposite() {
       let compositeParentArray = [];
       if (this.measurementColumnsComposite && this.designColumnsComposite) {
