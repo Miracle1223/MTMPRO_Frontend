@@ -223,6 +223,7 @@
             <v-btn
               depressed
               small
+              v-model="checkForm"
               :text="checkForm ? false : true"
               :color="checkForm ? 'error' : ''"
               class="mr-6 ml-10"
@@ -640,6 +641,11 @@ export default {
             field.name.toLowerCase().includes(lowerSearch)
           );
         }
+        if (vm.checkForm) {
+          singleGarmentFields = singleGarmentFields.filter(
+            field => !field.selected && field.selected !== 0
+          );
+        }
         let tcounter = 0;
         const filteredBT = singleGarmentFields.filter(
           el =>
@@ -717,7 +723,7 @@ export default {
           return acc;
         }, []);
         let actualCf = [];
-        if (filteredCf.length || !vm.searchFields) {
+        if (filteredCf.length || !vm.searchFields || !vm.checkForm) {
           actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
         }
         let aoutput = actualBT.concat(actualCf, actualBB);
@@ -762,6 +768,11 @@ export default {
               el.name != "last order"
           );
         }
+        if (vm.checkForm) {
+          filteredBT = filteredBT.filter(
+            field => !field.selected && field.selected !== 0
+          );
+        }
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -787,7 +798,10 @@ export default {
           } else {
             val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
           }
-          if (val.length || !vm.searchFields) {
+          if (vm.checkForm) {
+            val = val.filter(field => !field.selected && field.selected !== 0);
+          }
+          if (val.length || !vm.searchFields || vm.checkForm) {
             filteredCf.push({ header: el.name, form: val });
           }
         });
@@ -845,6 +859,11 @@ export default {
             el => el.type === "BOOKEND_DESIGN_BOTTOM"
           );
         }
+        if (vm.checkForm) {
+          filteredBB = filteredBB.filter(
+            field => !field.selected && field.selected !== 0
+          );
+        }
         const actualBB = filteredBB.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -900,6 +919,7 @@ export default {
       setTimeout(() => {
         this.item = 0;
         this.searchFields = "";
+        this.checkForm = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
         }
