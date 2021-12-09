@@ -276,11 +276,11 @@
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
             </v-col>
-            <v-col class="col-12 col-sm-12 col-md-12">
+            <v-col class="col-12 col-sm-12 col-md-12 pb-0">
               <v-row>
                 <!-- Height and weight -->
                 <v-col
-                  class="col-12 col-md-3 pb-0"
+                  class="col-12 col-sm-3 col-md-3 pb-0"
                   v-for="(i, index) in bookend_measurement_top"
                   :key="index"
                   :class="{ highlighter: !i.value }"
@@ -303,7 +303,6 @@
             </v-col>
             <v-col
               class="col-12 col-sm-6 col-md-6"
-              :class="bookend_measurement_top.length ? 'pt-0' : ''"
               v-for="(cf, key) in measurementColumns"
               :key="key"
             >
