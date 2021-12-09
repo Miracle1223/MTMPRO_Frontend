@@ -95,6 +95,7 @@
             <v-btn
               depressed
               small
+              v-model="checkForm"
               :text="checkForm ? false : true"
               :color="checkForm ? 'error' : ''"
               class="mr-6 ml-10"
@@ -114,7 +115,7 @@
                 :key="index"
               >
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-if="cf.sectionContainsSearchedFields">
+                <template v-if="cf.sectionContainsRequiredFields">
                   <!--sticky header-->
                   <v-card-title class="stickyHeader pl-7">
                     {{ cf.name }}
@@ -129,7 +130,7 @@
                   <!-- list item -->
                   <template v-for="(cfsubitem, i) in cf.form">
                     <!-- property added in childFields to determine if field matches search condition -->
-                    <template v-if="cfsubitem.isPresentInSearch">
+                    <template v-if="cfsubitem.toShow">
                       <v-list-item
                         class="px-7 d-block"
                         :class="[
@@ -350,6 +351,13 @@ export default {
           );
         });
       }
+      if (vm.checkForm) {
+        dataArray.forEach(el => {
+          el.form = el.form.filter(
+            field => !field.selected && field.selected !== 0
+          );
+        });
+      }
       if (!this.clickedSelected) {
         dataArray.forEach(element => {
           let founditem = element.form.find(el => el.tid === index);
@@ -436,27 +444,33 @@ export default {
           : null;
         let tcounter = 0;
         measurementData.forEach(el => {
-          let sectionContainsSearchedFields = false;
+          let sectionContainsRequiredFields = false;
           if (vm.searchFields) {
             el.form.forEach(field => {
-              field.isPresentInSearch = field.name
-                .toLowerCase()
-                .includes(lowerSearch);
-              if (field.isPresentInSearch) {
-                sectionContainsSearchedFields = true;
+              field.toShow = field.name.toLowerCase().includes(lowerSearch);
+              if (vm.checkForm && (field.selected || field.selected === 0)) {
+                field.toShow = false;
+              }
+              if (field.toShow) {
+                sectionContainsRequiredFields = true;
                 field.tid = tcounter;
                 tcounter += 1;
               }
             });
           } else {
             el.form.forEach(field => {
-              field.isPresentInSearch = true;
-              field.tid = tcounter;
-              tcounter += 1;
+              field.toShow = true;
+              if (vm.checkForm && (field.selected || field.selected === 0)) {
+                field.toShow = false;
+              }
+              if (field.toShow) {
+                sectionContainsRequiredFields = true;
+                field.tid = tcounter;
+                tcounter += 1;
+              }
             });
-            sectionContainsSearchedFields = true;
           }
-          el.sectionContainsSearchedFields = sectionContainsSearchedFields;
+          el.sectionContainsRequiredFields = sectionContainsRequiredFields;
         });
 
         // old code -- need to delete at some point
@@ -510,6 +524,7 @@ export default {
       setTimeout(() => {
         this.item = 0;
         this.searchFields = "";
+        this.checkForm = false;
         this.isZoomed = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
