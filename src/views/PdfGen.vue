@@ -1147,7 +1147,7 @@ export default {
     },
     measurementColumns() {
       if (this.lockedData && this.lockedData.length) {
-        const allowed = ["Height", "Weight", "Shoe Size"];
+        const allowed = ["Height", "Weight"];
         const UMT = this.lockedData.filter(
           el =>
             el.type === "MEASUREMENT" &&
@@ -1232,7 +1232,7 @@ export default {
         ((this.garment.form && this.garment.form.compositeGarmentType) ||
           this.garment.garmentType === "composite")
       ) {
-        const allowed = ["Height", "Weight", "Shoe Size"];
+        const allowed = ["Height", "Weight"];
         const UMT = this.lockedData.filter(
           el =>
             el.type === "MEASUREMENT" &&
