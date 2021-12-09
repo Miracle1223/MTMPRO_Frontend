@@ -1514,6 +1514,9 @@ export default {
   font-family: "Lato", sans-serif !important;
 }
 // @media print {
+html {
+  background: white !important;
+}
 .print-container {
   display: table !important;
   background: white; //default shows grey bg
