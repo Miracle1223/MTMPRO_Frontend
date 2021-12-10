@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-list flat class="py-0 mx-n8" @keydown.enter.prevent @keydown.tab.prevent>
+    <v-list flat class="py-0 mx-n8">
       <v-list-item-group v-model="settings" :multiple="false" class="options">
         <v-list-item
           v-for="(op, index) in item.options"
