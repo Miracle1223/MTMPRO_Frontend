@@ -672,7 +672,11 @@ export default {
             el["field"]["selectedItem"] = el.value;
             el["selectedItem"] = el.value;
             this.backBookendMeasurements.push(el);
-          } else if (el.name === "Height" || el.name === "Weight") {
+          } else if (
+            el.name === "Shoe Size" ||
+            el.name === "Height" ||
+            el.name === "Weight"
+          ) {
             el["field"] = {};
             el["field"]["selected"] = el.value;
             el["field"]["selectedItem"] = el.value;
@@ -897,7 +901,11 @@ export default {
             });
           } else {
             this.garment.availableMMBookend.map(el => {
-              if (el.field.name === "Height" || el.field.name === "Weight") {
+              if (
+                el.field.name === "Shoe Size" ||
+                el.field.name === "Height" ||
+                el.field.name === "Weight"
+              ) {
                 el["field"]["selected"] = el.gtfs.value;
                 el["field"]["selectedItem"] = el.gtfs.value;
                 childFields_MBT.push(el.field);
@@ -925,7 +933,11 @@ export default {
               });
             } else {
               garmentTypeData[0].availableMMBookend.map(el => {
-                if (el.field.name === "Height" || el.field.name === "Weight") {
+                if (
+                  el.field.name === "Shoe Size" ||
+                  el.field.name === "Height" ||
+                  el.field.name === "Weight"
+                ) {
                   el["field"]["selected"] = el.gtfs.value;
                   el["field"]["selectedItem"] = el.gtfs.value;
                   childFields_MBT.push(el.field);
@@ -1526,30 +1538,30 @@ export default {
       const storeId = this.storeId;
       const location = window.location.origin;
       // new method
-      const payload = {
-        location: location,
-        garmentId: garmentId,
-        storeId: storeId
-      };
-      const resp = await this.$http.post(
-        `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
-        payload,
-        { responseType: "blob" }
-      );
-      const a = document.createElement("a");
-      a.style.display = "none";
-      const url = window.URL.createObjectURL(resp.data);
-
-      // old method
+      // const payload = {
+      //   location: location,
+      //   garmentId: garmentId,
+      //   storeId: storeId
+      // };
       // const resp = await this.$http.post(
-      //   `/garment/download-garment-pdf/${garmentId}/${storeId}`,
-      //   { location: location }
+      //   `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
+      //   payload,
+      //   { responseType: "blob" }
       // );
-      // const arr = new Uint8Array(resp.data.data);
-      // const blob = new Blob([arr], { type: "application/pdf" });
       // const a = document.createElement("a");
       // a.style.display = "none";
-      // const url = window.URL.createObjectURL(blob);
+      // const url = window.URL.createObjectURL(resp.data);
+
+      // old method
+      const resp = await this.$http.post(
+        `/garment/download-garment-pdf/${garmentId}/${storeId}`,
+        { location: location }
+      );
+      const arr = new Uint8Array(resp.data.data);
+      const blob = new Blob([arr], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.style.display = "none";
+      const url = window.URL.createObjectURL(blob);
 
       a.href = url;
       const lastname = this.ongoingCustomer.lastName;

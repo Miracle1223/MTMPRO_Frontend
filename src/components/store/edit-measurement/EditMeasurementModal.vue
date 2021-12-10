@@ -29,7 +29,7 @@
             <span class="mr-2">Preview Mode</span>
           </div>
         </v-toolbar-items>
-        <!-- <v-btn
+        <v-btn
           :outlined="isZoomed"
           :color="isZoomed ? 'primary' : ''"
           :depressed="!isZoomed"
@@ -39,7 +39,7 @@
           <v-icon v-if="!isZoomed" left>mdi-magnify-plus</v-icon>
           <v-icon v-else left>mdi-magnify-minus</v-icon>
           Zoom
-        </v-btn> -->
+        </v-btn>
         <v-btn
           v-if="!previewMode"
           color="primary"
@@ -60,25 +60,23 @@
         "
         >
           <!-- Search Bar -->
-          <div class="search-wrapper d-flex align-center flex-row">
-            <div class="d-flex" style="flex: auto">
-              <form autocomplete="off" class="d-flex" style="flex: auto">
-                <v-text-field
-                  solo
-                  flat
-                  style="flex: auto"
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                ></v-text-field>
-              </form>
-              <!-- <v-chip
+          <div class="search-wrapper">
+            <form autocomplete="off">
+              <v-text-field
+                clearable
+                ref="searchFields"
+                prepend-inner-icon="mdi-magnify"
+                @keydown.ctrl.70="focusSearch"
+                class="search"
+                hide-details
+                placeholder="Search"
+                v-model="searchFields"
+                v-on:keydown.enter.prevent
+                @focus="displaySearchHint = false"
+                @blur="displaySearchHint = true"
+              ></v-text-field>
+            </form>
+            <v-chip
               v-if="
                 displaySearchHint &&
                   !searchFields &&
@@ -89,22 +87,7 @@
               small
               label
               >Ctrl + F
-            </v-chip> -->
-            </div>
-            <!-- Check Botton -->
-            <v-btn
-              depressed
-              small
-              v-model="checkForm"
-              :text="checkForm ? false : true"
-              :color="checkForm ? 'error' : ''"
-              class="mr-6 ml-10"
-              :class="checkForm ? '' : 'primary--text'"
-              @click="checkForm = !checkForm"
-            >
-              <v-icon size="20" left>mdi-check-underline</v-icon>Blank
-              Fields</v-btn
-            >
+            </v-chip>
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div :class="{ zoomed: isZoomed }">
@@ -115,7 +98,7 @@
                 :key="index"
               >
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-if="cf.sectionContainsRequiredFields">
+                <template v-if="cf.sectionContainsSearchedFields">
                   <!--sticky header-->
                   <v-card-title class="stickyHeader pl-7">
                     {{ cf.name }}
@@ -130,7 +113,7 @@
                   <!-- list item -->
                   <template v-for="(cfsubitem, i) in cf.form">
                     <!-- property added in childFields to determine if field matches search condition -->
-                    <template v-if="cfsubitem.toShow">
+                    <template v-if="cfsubitem.isPresentInSearch">
                       <v-list-item
                         class="px-7 d-block"
                         :class="[
@@ -173,27 +156,24 @@
                             <span class="form-value" v-else>{{
                               cfsubitem | isSelected
                             }}</span>
-                            <v-scale-transition origin="center">
-                              <div
-                                v-if="
-                                  (!cfsubitem.selected ||
-                                    (Array.isArray(cfsubitem.selected) &&
-                                      !cfsubitem.selected.length)) &&
-                                    cfsubitem.required &&
-                                    cfsubitem.selected !== 0 &&
-                                    checkForm == true
-                                "
-                                :class="{ 'required-shake': requiredShake }"
-                                style="position:absolute; top: 15px;"
-                                :style="
-                                  $vuetify.breakpoint.xs ? 'right: 27px' : ''
-                                "
-                              >
-                                <v-icon size="18" color="error"
-                                  >mdi-alert-circle</v-icon
-                                >
-                              </div></v-scale-transition
+                            <!-- <span
+                              v-if="
+                                (!cfsubitem.selected ||
+                                  (Array.isArray(cfsubitem.selected) &&
+                                    !cfsubitem.selected.length)) &&
+                                  cfsubitem.required &&
+                                  cfsubitem.selected !== 0
+                              "
+                              :class="{ 'required-shake': requiredShake }"
+                              style="position:absolute; top: 15px;"
+                              :style="
+                                $vuetify.breakpoint.xs ? 'right: 27px' : ''
+                              "
                             >
+                              <v-icon size="18" color="error"
+                                >mdi-alert-circle</v-icon
+                              ></span
+                            > -->
                           </v-list-item-content>
                         </div>
                       </v-list-item>
@@ -324,7 +304,6 @@ export default {
   },
   data() {
     return {
-      checkForm: false,
       requiredShake: false,
       isOpen: false,
       item: 0,
@@ -348,13 +327,6 @@ export default {
         dataArray.forEach(el => {
           el.form = el.form.filter(field =>
             field.name.toLowerCase().includes(lowerSearch)
-          );
-        });
-      }
-      if (vm.checkForm) {
-        dataArray.forEach(el => {
-          el.form = el.form.filter(
-            field => !field.selected && field.selected !== 0
           );
         });
       }
@@ -414,21 +386,14 @@ export default {
     window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
-    window.addEventListener("keydown", event => {
+    window.addEventListener("keyup", event => {
       const vm = this;
-      if (event.keyCode == 40 && !vm.istaf) {
+      if (event.keyCode === 40 && !vm.istaf) {
         vm.nextItem();
-      } else if (event.keyCode == 38 && !vm.istaf) {
+      } else if (event.keyCode === 13 && !vm.istaf) {
+        vm.nextItem();
+      } else if (event.keyCode === 38 && !vm.istaf) {
         vm.previousItem();
-      } else if (event.key == "Enter" && !vm.istaf) {
-        vm.nextItem();
-      } else if (event.key == "Tab" && !vm.istaf) {
-        event.preventDefault();
-        if (event.shiftKey) {
-          vm.previousItem();
-        } else {
-          vm.nextItem();
-        }
       }
     });
   },
@@ -444,33 +409,27 @@ export default {
           : null;
         let tcounter = 0;
         measurementData.forEach(el => {
-          let sectionContainsRequiredFields = false;
+          let sectionContainsSearchedFields = false;
           if (vm.searchFields) {
             el.form.forEach(field => {
-              field.toShow = field.name.toLowerCase().includes(lowerSearch);
-              if (vm.checkForm && (field.selected || field.selected === 0)) {
-                field.toShow = false;
-              }
-              if (field.toShow) {
-                sectionContainsRequiredFields = true;
+              field.isPresentInSearch = field.name
+                .toLowerCase()
+                .includes(lowerSearch);
+              if (field.isPresentInSearch) {
+                sectionContainsSearchedFields = true;
                 field.tid = tcounter;
                 tcounter += 1;
               }
             });
           } else {
             el.form.forEach(field => {
-              field.toShow = true;
-              if (vm.checkForm && (field.selected || field.selected === 0)) {
-                field.toShow = false;
-              }
-              if (field.toShow) {
-                sectionContainsRequiredFields = true;
-                field.tid = tcounter;
-                tcounter += 1;
-              }
+              field.isPresentInSearch = true;
+              field.tid = tcounter;
+              tcounter += 1;
             });
+            sectionContainsSearchedFields = true;
           }
-          el.sectionContainsRequiredFields = sectionContainsRequiredFields;
+          el.sectionContainsSearchedFields = sectionContainsSearchedFields;
         });
 
         // old code -- need to delete at some point
@@ -524,7 +483,6 @@ export default {
       setTimeout(() => {
         this.item = 0;
         this.searchFields = "";
-        this.checkForm = false;
         this.isZoomed = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;

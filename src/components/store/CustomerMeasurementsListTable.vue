@@ -75,34 +75,8 @@ import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsMo
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
-import { mapActions, mapGetters, mapMutations } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
-
-const defaultForm = Object.freeze({
-  id: null,
-  firstName: null,
-  middleName: null,
-  lastName: null,
-  title: null,
-  company: null,
-  address: null,
-  city: null,
-  state: null,
-  zip: null,
-  phonePrimary: null,
-  phonePrimaryType: null,
-  phoneSecondary: null,
-  phoneSecondaryType: null,
-  websiteUrl: null,
-  linkedinUrl: null,
-  dob: null,
-  streetl1: null,
-  streetl2: null,
-  email: null,
-  notes: null,
-  storeId: null,
-  profilePicUrl: null
-});
 
 export default {
   name: "customerMeasurementsListTable",
@@ -123,7 +97,6 @@ export default {
   },
   data() {
     return {
-      form: Object.assign({}, defaultForm),
       stores: null,
       headers: [
         { text: "Manufacturer", value: "manufacturer.showName" },
@@ -214,9 +187,6 @@ export default {
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload"
-    }),
-    ...mapMutations({
-      updateCustomerToStore: "customer/SET_CUSTOMER"
     }),
     async openEMModal(item) {
       const vm = this;
@@ -564,7 +534,6 @@ export default {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = null;
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
-            formEl["url"] = uploadedImage ? uploadedImage.imgUrl : "";
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
           } else if (
             typeOF == "object" &&
@@ -620,16 +589,6 @@ export default {
             };
             payload.push({ ...pair, ...obj });
           }
-          if (
-            formEl.inputType === "IMAGE" &&
-            formEl.name === "Photo 1 (Front)"
-          ) {
-            if (formEl.url) {
-              this.setCustomerImage(formEl.url);
-            } else {
-              this.setCustomerImage(formEl.selected);
-            }
-          }
         }
       }
       if (payload && payload.length) {
@@ -669,38 +628,6 @@ export default {
         vm.$refs.addMeasurementsModal.close();
         vm.loadingEMModal = false;
       }
-    },
-
-    //set customer avatar using measurement first image
-    async setCustomerImage(imageUrl) {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "application/json"
-        }
-      };
-      vm.form.storeId = vm.storeId;
-      vm.form.id = vm.ongoingCustomer.id;
-      vm.form.firstName = vm.ongoingCustomer.firstName;
-      vm.form.lastName = vm.ongoingCustomer.lastName;
-      vm.form.profilePicUrl = imageUrl;
-
-      try {
-        const resp = await vm.$http.put(
-          "/customers/" + vm.form.id,
-          vm.form,
-          options
-        );
-        this.updateCustomerToStore(resp);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
-        };
-        vm.$root.openSnackbar(obj);
-      }
-
-      vm.$emit("updateOngoingCustomer");
     }
   }
 };

@@ -72,6 +72,7 @@
                       <ul>
                         <li>Height</li>
                         <li>Wieght</li>
+                        <li>Shoe Size</li>
                       </ul>
                     </span>
                   </v-tooltip>

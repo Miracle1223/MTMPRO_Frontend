@@ -4,8 +4,7 @@
       <v-text-field
         autofocus
         spellcheck="false"
-        @keydown.enter.prevent
-        @keydown.tab.prevent
+        v-on:keydown.enter.prevent
         v-model="numeric"
         v-on:keypress="isNumber($event)"
         solo
