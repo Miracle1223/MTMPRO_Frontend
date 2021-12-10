@@ -1,10 +1,14 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="300">
     <v-card>
-      <v-card-title class="title">How Many Duplicates? </v-card-title>
-      <v-card-text class="justify-center py-0">
-        <div class="d-flex align-center justify-center border py-7">
-          <v-btn icon @click="selectedItems > 0 ? selectedItems-- : null">
+      <v-card-title>How many duplicates?</v-card-title>
+      <v-card-text class="py-0">
+        <div class="d-flex align-center justify-center border py-5">
+          <v-btn
+            icon
+            @click="selectedItems > 0 ? selectedItems-- : null"
+            :disabled="disableMinusButton"
+          >
             <v-icon>mdi-minus</v-icon>
           </v-btn>
           <v-btn icon class="ml-2" @click="selectedItems++">
@@ -14,13 +18,14 @@
           <input
             class="custom-text-field ml-4 text-center grey--text text--darken-4"
             v-model="selectedItems"
-            disabled="true"
             type="text"
           />
         </div>
       </v-card-text>
       <v-card-actions
-        :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-8'"
+        :class="
+          $vuetify.breakpoint.xs ? 'd-flex' : 'd-flex justify-end pr-6 mt-2'
+        "
       >
         <v-spacer></v-spacer>
         <v-btn
@@ -33,7 +38,6 @@
         <v-btn
           color="primary"
           @click="confirmDuplicate"
-          :disabled="disableAddButton"
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
         >
           Add Duplicates
@@ -53,8 +57,8 @@ export default {
     };
   },
   computed: {
-    disableAddButton() {
-      if (this.selectedItems === 0) {
+    disableMinusButton() {
+      if (this.selectedItems === 1) {
         return true;
       } else {
         return false;
