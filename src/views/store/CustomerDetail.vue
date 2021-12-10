@@ -42,7 +42,11 @@
             <div
               class="d-flex align-start"
               :class="
-                $vuetify.breakpoint.smAndDown ? 'flex-column' : 'flex-row'
+                $vuetify.breakpoint.smAndDown
+                  ? 'flex-column'
+                  : !customer.profilePicUrl
+                  ? 'mt-n1'
+                  : 'flex-row'
               "
               style="width: 100%"
             >
@@ -56,8 +60,8 @@
               </v-avatar>
               <v-icon
                 v-else
-                size="62"
-                class="ml-n1 mr-2 d-flex"
+                size="64"
+                class="mr-3 d-flex"
                 color="grey lighten-2"
                 style="margin-top:"
               >
