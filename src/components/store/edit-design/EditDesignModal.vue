@@ -370,7 +370,7 @@
                     <span class="form-value" v-else>{{
                       cfsubitem | isSelected
                     }}</span>
-                    <v-scale-transition origin="center">
+                    <v-slide-x-transition>
                       <div
                         v-if="
                           (!cfsubitem.selected ||
@@ -388,7 +388,7 @@
                           >mdi-alert-circle</v-icon
                         >
                       </div>
-                    </v-scale-transition>
+                    </v-slide-x-transition>
                   </v-list-item-content>
                 </div>
               </v-list-item>

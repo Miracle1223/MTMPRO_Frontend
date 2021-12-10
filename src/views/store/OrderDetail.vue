@@ -1292,10 +1292,6 @@ export default {
 }
 .notes-text {
   cursor: text;
-  min-height: inherit;
-  p {
-    margin-bottom: 0 !important;
-  }
 }
 .sm-progress::v-deep {
   padding: 0px !important;
