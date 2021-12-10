@@ -75,137 +75,164 @@
         <!--Left Container-->
         <v-col class="col-md-5 container-left design">
           <!-- Search Bar -->
-          <div class="search-wrapper">
-            <form autocomplete="off">
-              <div
-                v-if="
-                  !previewMode &&
-                    !templateMode &&
-                    garment &&
-                    garment.form &&
-                    garment.form.garmentType &&
-                    (garment.form.garmentType.name == 'Jacket' ||
-                      'Pants' ||
-                      'Vest' ||
-                      'Shirt' ||
-                      'Shirt Jacket' ||
-                      'Womens Shirt' ||
-                      'Blouse')
-                "
-              >
-                <v-combobox
-                  :items="
-                    garment.form.garmentType.name == 'Jacket'
-                      ? searchTermsJacket
-                      : garment.form.garmentType.name == 'Pants'
-                      ? searchTermsPants
-                      : garment.form.garmentType.name == 'Vest'
-                      ? searchTermsVest
-                      : garment.form.garmentType.name == 'Shirt' ||
+          <div class="search-wrapper d-flex align-center flex-row">
+            <div class="d-flex" style="flex: auto">
+              <form autocomplete="off" class="d-flex" style="flex: auto">
+                <div
+                  style="flex: auto"
+                  v-if="
+                    !previewMode &&
+                      !templateMode &&
+                      garment &&
+                      garment.form &&
+                      garment.form.garmentType &&
+                      (garment.form.garmentType.name == 'Jacket' ||
+                        'Pants' ||
+                        'Vest' ||
+                        'Shirt' ||
                         'Shirt Jacket' ||
                         'Womens Shirt' ||
-                        'Blouse'
-                      ? searchTermsShirt
-                      : ''
+                        'Blouse')
                   "
-                  :menu-props="{
-                    nudgeBottom: 2,
-                    nudgeRight: 20,
-                    maxWidth: 200,
-                    maxHeight: 1000,
-                    transition: 'slide-y-transition',
-                    disableKeys: true,
-                    disabled:
-                      searchFields == '' || searchFields == null ? false : true
-                  }"
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                  @input.native="searchFields = $event.srcElement.value"
-                  @focus="displaySearchHint = false"
-                  @blur="displaySearchHint = true"
-                  append-icon=""
-                ></v-combobox>
-              </div>
-              <div
-                v-else-if="
-                  !previewMode &&
-                    !templateMode &&
-                    garment &&
-                    garment.form &&
-                    garment.form.compositeGarmentType &&
-                    (garment.form.compositeGarmentType.name == '2 Piece Suit' ||
-                      '3 Piece Suit')
+                >
+                  <v-combobox
+                    solo
+                    flat
+                    :items="
+                      garment.form.garmentType.name == 'Jacket'
+                        ? searchTermsJacket
+                        : garment.form.garmentType.name == 'Pants'
+                        ? searchTermsPants
+                        : garment.form.garmentType.name == 'Vest'
+                        ? searchTermsVest
+                        : garment.form.garmentType.name == 'Shirt' ||
+                          'Shirt Jacket' ||
+                          'Womens Shirt' ||
+                          'Blouse'
+                        ? searchTermsShirt
+                        : ''
+                    "
+                    :menu-props="{
+                      nudgeTop: 5,
+                      nudgeRight: 38,
+                      maxWidth: 200,
+                      maxHeight: 1000,
+                      transition: 'slide-y-transition',
+                      disableKeys: true,
+                      disabled:
+                        searchFields == '' || searchFields == null
+                          ? false
+                          : true
+                    }"
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @input.native="searchFields = $event.srcElement.value"
+                    append-icon=""
+                  ></v-combobox>
+                  <!-- @focus="displaySearchHint = false" @blur="displaySearchHint = true" -->
+                </div>
+                <div
+                  style="flex: auto"
+                  v-else-if="
+                    !previewMode &&
+                      !templateMode &&
+                      garment &&
+                      garment.form &&
+                      garment.form.compositeGarmentType &&
+                      (garment.form.compositeGarmentType.name ==
+                        '2 Piece Suit' ||
+                        '3 Piece Suit')
+                  "
+                >
+                  <v-text-field
+                    solo
+                    flat
+                    :items="
+                      (garment.form.compositeGarmentType &&
+                        garment.form.compositeGarmentType.name ==
+                          '2 Piece Suit') ||
+                      '3 Piece Suit'
+                        ? searchTermsSuit
+                        : ''
+                    "
+                    :menu-props="{
+                      nudgeTop: 5,
+                      class: 'elevation-0',
+                      nudgeRight: 38,
+                      maxWidth: 800,
+                      maxHeight: 1000,
+                      transition: 'slide-y-transition',
+                      disableKeys: true,
+                      disabled:
+                        searchFields == '' || searchFields == null
+                          ? false
+                          : true
+                    }"
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                    @input.native="searchFields = $event.srcElement.value"
+                    append-icon=""
+                  ></v-text-field>
+                  <!-- @focus="displaySearchHint = false"  @blur="displaySearchHint = true" -->
+                </div>
+                <div v-else style="flex: auto">
+                  <v-text-field
+                    solo
+                    flat
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    placeholder="Search"
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                  ></v-text-field>
+                  <!--  @focus="displaySearchHint = false" @blur="displaySearchHint = true" -->
+                </div>
+              </form>
+              <!-- <v-chip
+                v-if="
+                  displaySearchHint &&
+                    !searchFields &&
+                    $vuetify.breakpoint.mdAndUp
                 "
-              >
-                <v-combobox
-                  :items="
-                    (garment.form.compositeGarmentType &&
-                      garment.form.compositeGarmentType.name ==
-                        '2 Piece Suit') ||
-                    '3 Piece Suit'
-                      ? searchTermsSuit
-                      : ''
-                  "
-                  :menu-props="{
-                    nudgeBottom: 2,
-                    nudgeRight: 20,
-                    maxWidth: 200,
-                    maxHeight: 1000,
-                    transition: 'slide-y-transition',
-                    disableKeys: true,
-                    disabled:
-                      searchFields == '' || searchFields == null ? false : true
-                  }"
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                  @input.native="searchFields = $event.srcElement.value"
-                  @focus="displaySearchHint = false"
-                  @blur="displaySearchHint = true"
-                  append-icon=""
-                ></v-combobox>
-              </div>
-              <div v-else>
-                <v-text-field
-                  clearable
-                  ref="searchFields"
-                  prepend-inner-icon="mdi-magnify"
-                  @keydown.ctrl.70="focusSearch"
-                  class="search"
-                  hide-details
-                  placeholder="Search"
-                  v-model="searchFields"
-                  v-on:keydown.enter.prevent
-                  @focus="displaySearchHint = false"
-                  @blur="displaySearchHint = true"
-                ></v-text-field>
-              </div>
-            </form>
-            <v-chip
-              v-if="
-                displaySearchHint &&
-                  !searchFields &&
-                  $vuetify.breakpoint.mdAndUp
-              "
-              class="keyboard-hint grey--text"
-              color="grey lighten-4"
+                class="keyboard-hint grey--text"
+                color="grey lighten-4"
+                small
+                label
+                >Ctrl + F
+              </v-chip> -->
+            </div>
+            <!-- Check Botton -->
+            <v-btn
+              depressed
               small
-              label
-              >Ctrl + F
-            </v-chip>
+              v-model="checkForm"
+              :text="checkForm ? false : true"
+              :color="checkForm ? 'error' : ''"
+              class="mr-6 ml-10"
+              :class="checkForm ? '' : 'primary--text'"
+              @click="checkForm = !checkForm"
+            >
+              <v-icon size="20" left>mdi-check-underline</v-icon>Blank
+              Fields</v-btn
+            >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <v-list
@@ -239,8 +266,8 @@
                       v-bind="attrs"
                       v-on="on"
                       small
-                      color="primary"
-                      outlined
+                      depressed
+                      color="primary--text"
                     >
                       <!-- class="grey--text text--darken-1" -->
                       <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
@@ -343,24 +370,25 @@
                     <span class="form-value" v-else>{{
                       cfsubitem | isSelected
                     }}</span>
-                    <!-- <v-scale-transition origin="center center"> -->
-                    <!-- <span
-                      v-if="
-                        (!cfsubitem.selected ||
-                          (Array.isArray(cfsubitem.selected) &&
-                            !cfsubitem.selected.length)) &&
-                          cfsubitem.required &&
-                          cfsubitem.selected !== 0
-                      "
-                      :class="{ 'required-shake': requiredShake }"
-                      style="position:absolute; top: 15px;"
-                      :style="$vuetify.breakpoint.xs ? 'right: 27px' : ''"
-                    >
-                      <v-icon size="18" color="error"
-                        >mdi-alert-circle</v-icon
-                      ></span
-                    > -->
-                    <!-- </v-scale-transition> -->
+                    <v-scale-transition origin="center">
+                      <div
+                        v-if="
+                          (!cfsubitem.selected ||
+                            (Array.isArray(cfsubitem.selected) &&
+                              !cfsubitem.selected.length)) &&
+                            cfsubitem.required &&
+                            cfsubitem.selected !== 0 &&
+                            checkForm == true
+                        "
+                        :class="{ 'required-shake': requiredShake }"
+                        style="position:absolute; top: 15px;"
+                        :style="$vuetify.breakpoint.xs ? 'right: 27px' : ''"
+                      >
+                        <v-icon size="18" color="error"
+                          >mdi-alert-circle</v-icon
+                        >
+                      </div>
+                    </v-scale-transition>
                   </v-list-item-content>
                 </div>
               </v-list-item>
@@ -499,6 +527,7 @@ export default {
   },
   data() {
     return {
+      checkForm: false,
       requiredShake: false,
       isOpen: false,
       item: 0,
@@ -515,26 +544,11 @@ export default {
       searchTemplates: "",
       useTemplate: false,
       displaySearchHint: true,
-      searchTermsJacket: [
-        "Button",
-        "Lapel",
-        "Lining",
-        "Pocket",
-        "Sleeve",
-        "Vent"
-      ],
+      searchTermsJacket: ["Button", "Lapel", "Lining", "Pocket", "Vent"],
       searchTermsPants: ["Bottom", "Loops", "Pleat", "Pocket"],
       searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
       searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
-      searchTermsSuit: [
-        "Button",
-        "Lapel",
-        "Lining",
-        "Loops",
-        "Pleat",
-        "Pocket",
-        "Vent"
-      ]
+      searchTermsSuit: ["Button", "Lining", "Lapel", "Pocket", "Vent"]
       // checkFields: false,
     };
   },
@@ -566,14 +580,21 @@ export default {
     }
   },
   created() {
-    window.addEventListener("keyup", event => {
+    window.addEventListener("keydown", event => {
       const vm = this;
-      if (event.keyCode === 40 && !vm.istaf) {
+      if (event.keyCode == 40 && !vm.istaf) {
         vm.nextItem();
-      } else if (event.keyCode === 13 && !vm.istaf) {
-        vm.nextItem();
-      } else if (event.keyCode === 38 && !vm.istaf) {
+      } else if (event.keyCode == 38 && !vm.istaf) {
         vm.previousItem();
+      } else if (event.key == "Enter" && !vm.istaf) {
+        vm.nextItem();
+      } else if (event.key == "Tab" && !vm.istaf) {
+        event.preventDefault();
+        if (event.shiftKey) {
+          vm.previousItem();
+        } else {
+          vm.nextItem();
+        }
       }
     });
   },
@@ -618,6 +639,11 @@ export default {
           const lowerSearch = vm.searchFields.toLowerCase();
           singleGarmentFields = singleGarmentFields.filter(field =>
             field.name.toLowerCase().includes(lowerSearch)
+          );
+        }
+        if (vm.checkForm) {
+          singleGarmentFields = singleGarmentFields.filter(
+            field => !field.selected && field.selected !== 0
           );
         }
         let tcounter = 0;
@@ -697,7 +723,7 @@ export default {
           return acc;
         }, []);
         let actualCf = [];
-        if (filteredCf.length || !vm.searchFields) {
+        if (filteredCf.length || !vm.searchFields || !vm.checkForm) {
           actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
         }
         let aoutput = actualBT.concat(actualCf, actualBB);
@@ -742,6 +768,11 @@ export default {
               el.name != "last order"
           );
         }
+        if (vm.checkForm) {
+          filteredBT = filteredBT.filter(
+            field => !field.selected && field.selected !== 0
+          );
+        }
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -767,7 +798,10 @@ export default {
           } else {
             val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
           }
-          if (val.length || !vm.searchFields) {
+          if (vm.checkForm) {
+            val = val.filter(field => !field.selected && field.selected !== 0);
+          }
+          if (val.length || !vm.searchFields || vm.checkForm) {
             filteredCf.push({ header: el.name, form: val });
           }
         });
@@ -825,6 +859,11 @@ export default {
             el => el.type === "BOOKEND_DESIGN_BOTTOM"
           );
         }
+        if (vm.checkForm) {
+          filteredBB = filteredBB.filter(
+            field => !field.selected && field.selected !== 0
+          );
+        }
         const actualBB = filteredBB.reduce((acc, curr) => {
           let te = acc.findIndex(t => t.header == curr.header);
           if (te < 0) {
@@ -880,6 +919,7 @@ export default {
       setTimeout(() => {
         this.item = 0;
         this.searchFields = "";
+        this.checkForm = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
         }
