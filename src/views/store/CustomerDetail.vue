@@ -99,7 +99,7 @@
                   ><span
                     class="text-sep"
                     style="margin-top: -8px"
-                    v-if="customer.phonePrimary"
+                    v-if="customer.email && customer.phonePrimary"
                     >·</span
                   >
                   <span class="grey--text">{{ customer.phonePrimary }}</span>
