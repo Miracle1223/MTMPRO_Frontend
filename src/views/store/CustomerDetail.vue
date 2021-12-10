@@ -34,7 +34,7 @@
       <!--Heading-->
       <v-card-title
         class="pt-6"
-        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-7'"
+        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-10'"
       >
         <v-row>
           <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
@@ -42,7 +42,11 @@
             <div
               class="d-flex align-start"
               :class="
-                $vuetify.breakpoint.smAndDown ? 'flex-column' : 'flex-row'
+                $vuetify.breakpoint.smAndDown
+                  ? 'flex-column'
+                  : !customer.profilePicUrl
+                  ? 'mt-n1'
+                  : 'flex-row'
               "
               style="width: 100%"
             >
@@ -56,8 +60,8 @@
               </v-avatar>
               <v-icon
                 v-else
-                size="62"
-                class="ml-n1 mr-2 d-flex"
+                size="64"
+                class="mr-3 d-flex"
                 color="grey lighten-2"
                 style="margin-top:"
               >
@@ -74,18 +78,21 @@
                     small
                     plain
                     class="ml-1 d-flex"
+                    color="grey"
                     @click="$refs.customerModal.open(customer)"
                     ><v-icon size="18">mdi-pencil</v-icon></v-btn
                   >
                 </v-card-title>
                 <div
                   data-private
-                  class="d-flex text-subtitle-1 grey--text text--darken-1"
+                  class="d-flex text-subtitle-1 grey--text text--darken-1 mt-n1 mb-1"
                   style="white-space: nowrap;"
                 >
                   <span>{{ customer.title }}</span>
                   <span v-if="customer.company" style="line-height: 1.7rem">
-                    &nbsp;at {{ customer.company }}</span
+                    <span v-if="customer.title && customer.company"
+                      >&nbsp;at&nbsp;</span
+                    >{{ customer.company }}</span
                   >
                 </div>
                 <div
@@ -102,7 +109,14 @@
                     v-if="customer.email && customer.phonePrimary"
                     >·</span
                   >
-                  <span class="grey--text">{{ customer.phonePrimary }}</span>
+                  <span v-if="$vuetify.breakpoint.xsOnly"
+                    ><a :href="'tel:' + customer.phonePrimary">
+                      {{ customer.phonePrimary }}</a
+                    ></span
+                  >
+                  <span v-else class="grey--text text--darken-1">{{
+                    customer.phonePrimary
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -120,7 +134,7 @@
               <div class="d-flex">
                 <div>
                   <div
-                    class="ml-4 grey--text"
+                    class="ml-3 grey--text"
                     style="font-size: .875rem; width: 270px"
                   >
                     Assigned to
@@ -807,6 +821,9 @@ export default {
 // .assign-input::v-deep .v-input__slot:after {
 //   display: none !important;
 // }
+.v-chip::v-deep.v-size--default {
+  height: 30px;
+}
 .top-sep {
   border-color: rgba(0, 0, 0, 0.06);
 }
