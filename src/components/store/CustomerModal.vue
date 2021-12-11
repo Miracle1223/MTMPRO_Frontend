@@ -81,7 +81,6 @@
                   id="date"
                   v-model="form.dob"
                   @input="checkDateValue($event)"
-                  @blur="splitDateValues($event)"
                   dense
                   label="DOB"
                   hint="MM/DD/YYYY"
@@ -566,43 +565,17 @@ export default {
         event.split("/").map(v => {
           return v.replace(/\D/g, "");
         });
-      if (values[0]) values[0] = this.checkValue(values[0], 12);
-      if (values[1]) values[1] = this.checkValue(values[1], 31);
-      let output = values.map((v, i) => {
-        return v.length == 2 && i < 2 ? v + " / " : v;
-      });
-      this.$nextTick(() => {
-        this.form.dob = output.join("").substr(0, 14);
-      });
-    },
-    splitDateValues(event) {
-      let values =
-        event &&
-        event.split("/").map((v, i) => {
-          return v.replace(/\D/g, "");
+      if (values && values[0]) values[0] = this.checkValue(values[0], 12);
+      if (values && values[1]) values[1] = this.checkValue(values[1], 31);
+      let output;
+      if (values && values.length) {
+        output = values.map((v, i) => {
+          return v.length == 2 && i < 2 ? v + " / " : v;
         });
-      let output = "";
-
-      if (values.length == 3) {
-        let year =
-          values[2].length !== 4
-            ? parseInt(values[2]) + 2000
-            : parseInt(values[2]);
-        let month = parseInt(values[0]) - 1;
-        let day = parseInt(values[1]);
-        let d = new Date(year, month, day);
-        if (!isNaN(d)) {
-          // document.getElementById('result').innerText = d.toString();
-          let dates = [d.getMonth() + 1, d.getDate(), d.getFullYear()];
-          output = dates
-            .map(v => {
-              v = v.toString();
-              return v.length == 1 ? "0" + v : v;
-            })
-            .join(" / ");
-        }
+        this.$nextTick(() => {
+          this.form.dob = output.join("").substr(0, 14);
+        });
       }
-      this.form.dob = output;
     }
   }
 };

@@ -2,7 +2,8 @@
   <div>
     <form autocomplete="off">
       <v-text-field
-        autofocus
+        :autofocus="$vuetify.breakpoint.smAndUp"
+        :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
         spellcheck="false"
         v-on:keydown.enter.prevent
         v-model="numeric"

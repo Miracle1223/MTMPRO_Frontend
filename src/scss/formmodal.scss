@@ -333,8 +333,8 @@ $divider: #f1f1f1;
 		}
 
 		.stickyHeader {
-			padding-top: 50px !important;
-			padding-bottom: 10px !important;
+			padding-top: 44px !important;
+			padding-bottom: 8px !important;
 			font-size: 1.1rem;
 		}
 		.image-check {
@@ -346,7 +346,7 @@ $divider: #f1f1f1;
 
 			// scroll offset mobile
 			.scroll-target {
-				top: -85px !important;
+				top: -130px !important;
 			}
 			.label {
 				font-size: .9rem !important;
@@ -374,11 +374,10 @@ $divider: #f1f1f1;
 		-webkit-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
 		-moz-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
 		box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.75);
-
-		.right-child {
-			display: none;
+		.v-input::v-deep .v-input__slot {
+			padding-left: 0 !important;
 		}
-		.v-card__title {
+		.right-child {
 			display: none;
 		}
 		.v-card__text {

@@ -219,7 +219,7 @@
             <v-list v-if="!loadingEDModal">
               <v-list-item
                 class="pl-4 pr-10"
-                @click="duplicateGarment(garment)"
+                @click="openDuplicateModal(garment)"
               >
                 <v-list-item-icon class="mr-3">
                   <v-icon size="21">mdi-content-copy</v-icon>
@@ -462,6 +462,10 @@
 
         <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
         <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
+        <DuplicateModal
+          ref="duplicateModal"
+          @duplicateGarments="duplicateGarments"
+        />
       </v-card>
     </template>
   </v-hover>
@@ -477,7 +481,7 @@ import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
-// import DownloadModal from "@/components/store/DownloadModal";
+import DuplicateModal from "@/components/store/order/DuplicateModal.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { filters } from "@/utils/utils";
@@ -487,25 +491,7 @@ import { log } from "logrocket";
 const defaultForm = Object.freeze({
   id: null,
   firstName: null,
-  middleName: null,
   lastName: null,
-  title: null,
-  company: null,
-  address: null,
-  city: null,
-  state: null,
-  zip: null,
-  phonePrimary: null,
-  phonePrimaryType: null,
-  phoneSecondary: null,
-  phoneSecondaryType: null,
-  websiteUrl: null,
-  linkedinUrl: null,
-  dob: null,
-  streetl1: null,
-  streetl2: null,
-  email: null,
-  notes: null,
   storeId: null,
   profilePicUrl: null
 });
@@ -521,7 +507,7 @@ export default {
     EditDesignModal,
     ReviewAndLock,
     LockPromptModal,
-    // DownloadModal,
+    DuplicateModal,
     DownloadPdfSnack
   },
   props: {
@@ -1674,9 +1660,13 @@ export default {
         }
       }
     },
-    async duplicateGarment(param) {
+    // function to open duplicate modal for multiple
+    openDuplicateModal(param) {
+      this.$refs.duplicateModal.open(param);
+    },
+    async duplicateGarments(param) {
       const vm = this;
-      if (!param.form) {
+      if (!param.data.form) {
         const obj = {
           message: "Action not supported",
           color: "error"
@@ -1685,8 +1675,9 @@ export default {
         return;
       }
       const payload = {
-        garmentId: parseInt(param.id),
-        orderId: vm.order.id
+        garmentId: parseInt(param.data.id),
+        orderId: vm.order.id,
+        noOfDuplicates: param.noOfItems
       };
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
