@@ -12,7 +12,9 @@
         :height="$vuetify.breakpoint.smAndUp ? 54 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
-        <v-toolbar-title class="ml-3" v-if="!templateMode"
+        <v-toolbar-title
+          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          v-if="!templateMode"
           ><span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -98,6 +100,7 @@
                   <v-combobox
                     solo
                     flat
+                    :dense="$vuetify.breakpoint.xsOnly"
                     :items="
                       garment.form.garmentType.name == 'Jacket'
                         ? searchTermsJacket
@@ -154,6 +157,7 @@
                   <v-text-field
                     solo
                     flat
+                    :dense="$vuetify.breakpoint.xsOnly"
                     :items="
                       (garment.form.compositeGarmentType &&
                         garment.form.compositeGarmentType.name ==
@@ -191,6 +195,7 @@
                 </div>
                 <div v-else style="flex: auto">
                   <v-text-field
+                    :dense="$vuetify.breakpoint.xsOnly"
                     solo
                     flat
                     clearable
@@ -230,7 +235,7 @@
               :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
             >
-              <v-icon size="20" left>mdi-check-underline</v-icon>Blank
+              <v-icon size="19" left>mdi-check-underline</v-icon>Blank
               Fields</v-btn
             >
           </div>
@@ -415,7 +420,20 @@
                   : 'mt-12 mx-12 pad-bottom'
               "
             >
-              <v-card-title class="text-capitalize headline pb-7">
+              <v-card-title
+                v-if="
+                  $vuetify.breakpoint.smAndUp ||
+                    ($vuetify.breakpoint.xs && focusField)
+                "
+                class="text-capitalize"
+                :class="
+                  $vuetify.breakpoint.smAndUp
+                    ? 'headline pb-7'
+                    : $vuetify.breakpoint.xs
+                    ? 'pt-2 pb-0'
+                    : ''
+                "
+              >
                 {{ selectedChildElement.name }}
               </v-card-title>
               <v-card-text>
