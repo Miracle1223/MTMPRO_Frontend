@@ -2,7 +2,7 @@
   <div>
     <form autocomplete="off">
       <v-text-field
-        autofocus
+        :autofocus="$vuetify.breakpoint.smAndUp"
         @keydown.enter.prevent
         @keydown.tab.prevent
         spellcheck="false"

@@ -35,14 +35,20 @@
             <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
           </template>
           <template v-slot:[`item.notes`]="{ item }">
-            <v-menu transition="scale-transition" offset-y max-width="350px">
+            <v-menu
+              transition="slide-x-transition"
+              offset-y
+              max-width="350px"
+              open-on-hover
+            >
               <template v-slot:activator="{ on }">
                 <v-icon size="21" v-on="on" v-if="item.notes"
                   >mdi-text-box-outline</v-icon
                 >
               </template>
               <v-card
-                ><v-card-text><span v-html="item.notes"></span></v-card-text
+                ><v-card-text class="notes-text pa-3"
+                  ><span v-html="item.notes"></span></v-card-text
               ></v-card>
             </v-menu>
           </template>

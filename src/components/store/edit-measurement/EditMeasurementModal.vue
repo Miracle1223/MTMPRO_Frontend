@@ -12,7 +12,9 @@
         :height="$vuetify.breakpoint.smAndUp ? 54 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
-        <v-toolbar-title class="ml-3">Edit Measurements </v-toolbar-title>
+        <v-toolbar-title :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          >Edit Measurements
+        </v-toolbar-title>
         <v-spacer></v-spacer>
 
         <v-toolbar-items class="mr-3 d-none d-sm-flex">
@@ -102,7 +104,7 @@
               :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
             >
-              <v-icon size="20" left>mdi-check-underline</v-icon>Blank
+              <v-icon size="19" left>mdi-check-underline</v-icon>Blank
               Fields</v-btn
             >
           </div>

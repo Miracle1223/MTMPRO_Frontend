@@ -162,6 +162,14 @@ html {
 		background-color: rgba(0, 0, 0, 0.3);
 	}
 }
+//Order Detail Notes areas
+.notes-text {
+  color: #444 !important;
+  min-height: inherit;
+  p {
+    margin-bottom: 0 !important;
+  }
+}
 
 //text seperator
 .text-sep {
@@ -194,17 +202,6 @@ nav.v-navigation-drawer {
 }
 // Tabs
 .v-tabs {
-	&:not(.v-tabs--vertical) { //horizontal tabs
-		.v-tabs-slider-wrapper {
-			height: 5px !important;
-		}
-	.v-tab.v-tab--active {
-			margin-top: -5px;
-	}
-	}
-	&.v-tabs--vertical .v-tabs-slider-wrapper {
-		width: 8px !important;
-	}
 	.v-tabs-slider {
 		border-radius: 1.5px;
 	}
@@ -214,7 +211,7 @@ nav.v-navigation-drawer {
 		text-transform: none;
 		font-weight: 400;
 		margin-top: 0px;
-		transition: all .3s ease-in-out;
+		transition: all .3s ease;
 
 		&.v-tab--active {
 			background: rgba(0, 0, 0, 0.03);
@@ -231,8 +228,42 @@ nav.v-navigation-drawer {
 			margin-bottom: -2px;
 		}
 	}
+	&.horizontal { //horizontal tabs
+		&::before {
+			border-top-left-radius: 5px;
+			border-top-right-radius: 5px;
+			}
+		.v-tab {
+			padding: 0 26px;
+			border-top-left-radius: 5px;
+			border-top-right-radius: 5px;
+			&::before {
+			border-top-left-radius: 5px;
+			border-top-right-radius: 5px;
+			padding-bottom: 0px;
+			}
+			&.v-tab--active {
+				padding-bottom: 5px !important;
+			}
+		}
+		.v-tabs-slider-wrapper {
+			height: 4px !important;
+		}
+
+		.v-slide-group__content {margin-left: 25px;}
+		.v-tabs-bar { //bar under tabs
+			border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+			margin-bottom: 16px;
+		}
+		.v-slide-group__prev.v-slide-group__prev--disabled {
+			display: none !important;
+		}
+	}
 
 	&.vertical {
+		&.v-tabs--vertical .v-tabs-slider-wrapper {
+		width: 8px !important;
+		}
 		.v-tabs-bar__content {
 			margin-top: 10px;
 		}
@@ -248,31 +279,9 @@ nav.v-navigation-drawer {
 			border-top-right-radius: 5px;
 			}
 		}
+		.v-tabs-slider-wrapper {
+		width: 8px !important;
 	}
-	&.horizontal {
-		.v-slide-group__content {margin-left: 25px;}
-		.v-tabs-bar {
-			border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-			margin-bottom: 16px;
-			border-top-left-radius: 5px;
-			border-top-right-radius: 5px;
-			&::before {
-			border-top-left-radius: 5px;
-			border-top-right-radius: 5px;
-			}
-		}
-		.v-tab {
-			padding: 0 26px;
-			border-top-left-radius: 5px;
-			border-top-right-radius: 5px;
-			&::before {
-			border-top-left-radius: 5px;
-			border-top-right-radius: 5px;
-			}
-		}
-		.v-slide-group__prev.v-slide-group__prev--disabled {
-			display: none !important;
-		}
 	}
 }
 //Tab active icon color
