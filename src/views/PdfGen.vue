@@ -1506,16 +1506,19 @@ export default {
 
 <style lang="scss" scoped src="../scss/pdfgen.scss"></style>
 <style scoped lang="scss">
+html {
+  background: white !important;
+  color-adjust: exact !important;
+}
 .container:not(.with-help-bar) {
   padding-top: 0 !important;
 }
-.pdfgen * {
+html,
+.pdfgen,
+.pdf-gen-container * {
   font-family: "Lato", sans-serif !important;
 }
 // @media print {
-html {
-  background: white !important;
-}
 .print-container {
   display: table !important;
   background: white; //default shows grey bg
