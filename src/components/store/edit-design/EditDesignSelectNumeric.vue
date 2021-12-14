@@ -5,7 +5,8 @@
         :autofocus="$vuetify.breakpoint.smAndUp"
         :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
         spellcheck="false"
-        v-on:keydown.enter.prevent
+        @keydown.enter.prevent
+        @keydown.tab.prevent
         v-model="numeric"
         v-on:keypress="isNumber($event)"
         solo
