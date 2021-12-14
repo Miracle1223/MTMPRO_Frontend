@@ -84,7 +84,9 @@
               </v-col>
               <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                 <v-select
-                  v-if="!UserFilter || $auth.isGlobalAdmin"
+                  v-if="
+                    !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
+                  "
                   :items="users"
                   item-text="name"
                   item-value="id"
