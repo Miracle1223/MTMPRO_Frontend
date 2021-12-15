@@ -1246,7 +1246,7 @@ export default {
     async saveNotes() {
       const vm = this;
       vm.isFocused = false;
-      if (vm.notes[3] === "<") {
+      if (vm.notes && vm.notes[3] === "<" && vm.notes[4] === "/") {
         vm.notes = null;
       }
       const payload = {
