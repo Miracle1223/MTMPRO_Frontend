@@ -293,6 +293,7 @@ export default {
             color: "error"
           };
           this.$root.openSnackbar(obj);
+          this.cancel();
         }
       }
       this.cancel();
