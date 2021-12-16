@@ -32,6 +32,9 @@
         <v-tab href="#users">
           Users
         </v-tab>
+        <v-tab href="#workflow">
+          Workflow
+        </v-tab>
         <v-tabs-items :value="tab">
           <v-tab-item
             value="forms"
@@ -73,6 +76,14 @@
           >
             <Users ref="users"></Users>
           </v-tab-item>
+          <v-tab-item
+            value="workflow"
+            class="mb-10"
+            transition="fade-up"
+            reverse-transition="fade-up"
+          >
+            <WorkFlow ref="workflow"></WorkFlow>
+          </v-tab-item>
         </v-tabs-items>
       </v-tabs>
     </v-card>
@@ -85,6 +96,7 @@ import Manufacturers from "@/components/store/admin-settings/ManageManufacturers
 import DesignTemplate from "@/components/store/admin-settings/DesignTemplate";
 import ManageCompany from "@/components/store/admin-settings/ManageCompany";
 import Users from "@/components/store/admin-settings/ManageUsers";
+import WorkFlow from "@/components/store/admin-settings/ManageWorkflow";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -94,7 +106,8 @@ export default {
     Manufacturers,
     DesignTemplate,
     ManageCompany,
-    Users
+    Users,
+    WorkFlow
   },
   data() {
     return {
