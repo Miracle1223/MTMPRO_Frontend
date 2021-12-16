@@ -240,7 +240,9 @@ export default {
         el["showName"] = "";
         if (el.displayName && el.displayName.length) {
           el.displayName.forEach(ele => {
-            el.showName = ele.displayName;
+            if (ele.storeId === this.storeId) {
+              el.showName = ele.displayName;
+            }
           });
         } else {
           el.showName = el.name;
