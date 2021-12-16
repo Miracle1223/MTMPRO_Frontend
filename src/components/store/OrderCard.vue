@@ -2,6 +2,7 @@
   <v-hover>
     <template v-slot="{ hover }">
       <v-card
+        :id="garment.id"
         class="mx-auto transition-swing mb-3 mx-2"
         :elevation="hover ? 6 : 1"
       >

@@ -24,6 +24,7 @@
                 color="primary"
                 hide-details
                 class="mb-7"
+                tabindex="1"
               ></v-text-field></form
           ></v-col>
           <!-- manufacturer code for field -->
@@ -38,6 +39,7 @@
                     color="primary"
                     hide-details
                     class="mb-7"
+                    tabindex="2"
                   >
                     <v-icon v-on="on" slot="append" color="grey"
                       >mdi-information-outline</v-icon
@@ -59,6 +61,7 @@
           item-value="type"
           label="Field Type"
           hide-details
+          tabindex="3"
         ></v-select>
 
         <div class="d-flex mt-7" style="max-width: min-content">
@@ -67,6 +70,7 @@
             color="primary"
             v-model="field.required"
             label="Required"
+            tabindex="4"
           ></v-switch>
         </div>
 
@@ -92,6 +96,7 @@
                         @keydown.enter.prevent
                         label="Add Option"
                         v-model="option.name"
+                        tabindex="5"
                       ></v-text-field>
                     </form>
                   </v-col>
@@ -110,6 +115,7 @@
                             label="Manufacturer Code"
                             v-model="option.mfCode"
                             hide-details
+                            tabindex="6"
                           >
                             <v-icon v-on="on" slot="append" color="grey"
                               >mdi-information-outline</v-icon

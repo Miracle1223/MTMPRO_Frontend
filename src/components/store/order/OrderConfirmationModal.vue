@@ -2,23 +2,25 @@
   <v-dialog v-model="isOpen" fullscreen transition="dialog-bottom-transition">
     <v-card fullscreen class="d-flex align-center justify-center secondary">
       <div class="text-center">
-        <div v-if="loader">
-          <v-progress-circular
-            indeterminate
-            color="success"
-            width="2"
-            size="80"
-          ></v-progress-circular>
-        </div>
-        <v-fade-transition>
+        <v-scale-transition origin="center" leave-absolute>
+          <div v-if="loader">
+            <v-progress-circular
+              indeterminate
+              color="success"
+              width="2"
+              size="80"
+            ></v-progress-circular>
+          </div>
+        </v-scale-transition>
+        <v-scroll-y-reverse-transition>
           <div v-if="!loader">
             <v-icon size="80" color="success">mdi-check</v-icon>
             <div class="success-title pt-5 pb-3 white--text">Success</div>
             <div class="text-subtitle-1 grey--text">
-              Your garments have been submitted for production.
+              Your garments have been submitted for production
             </div>
           </div>
-        </v-fade-transition>
+        </v-scroll-y-reverse-transition>
       </div>
     </v-card>
     <div class="light x1"></div>
@@ -46,7 +48,7 @@ export default {
       this.isOpen = true;
       setTimeout(() => {
         this.loader = false;
-      }, 6000);
+      }, 4000);
       setTimeout(() => {
         this.close();
       }, 12000);
@@ -59,8 +61,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap");
 .success-title {
-  font-family: "montserrat", "Lato";
+  font-family: "Montserrat", "Lato";
   font-weight: 300;
   font-size: 22px;
   letter-spacing: 0.2rem;
