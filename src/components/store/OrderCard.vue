@@ -1677,7 +1677,8 @@ export default {
       const payload = {
         garmentId: parseInt(param.data.id),
         orderId: vm.order.id,
-        noOfDuplicates: param.noOfItems
+        noOfDuplicates: param.noOfItems,
+        cardOrder: param.data.cardOrder
       };
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
