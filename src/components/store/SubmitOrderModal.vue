@@ -219,6 +219,10 @@ export default {
     },
     async continueSending() {
       this.$refs.orderConfirmation.open();
+      setTimeout(() => {
+        // close dialogue and child confirmation
+        this.$isOpen = false;
+      }, 8000);
       const filteredArray = this.submitOrderData.filter(el => el.action);
       let garments = [];
       let toEmails = [];
