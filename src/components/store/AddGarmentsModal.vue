@@ -9,7 +9,7 @@
     stateless
   >
     <template v-slot:prepend v-if="items.length !== 0">
-      <v-tabs fixed-tabs v-model="tab">
+      <v-tabs fixed-tabs v-model="tab" class="horizontal">
         <v-tab href="#new">
           <v-icon left class="pr-1" size="22">mdi-content-cut</v-icon>
           New</v-tab
@@ -19,7 +19,6 @@
           Duplicate
         </v-tab>
       </v-tabs>
-      <v-divider></v-divider>
       <!-- <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
     </template>
     <v-card flat class="pa-0">
@@ -28,7 +27,7 @@
         <v-tabs-items :value="tab">
           <!-- New Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-10 pl-8 pr-4">
+            <v-card-text class="pt-4 pl-8 pr-4">
               <v-expansion-panels v-model="panel" focusable>
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header>{{
@@ -79,7 +78,7 @@
           <!-- Duplicate Tab -->
           <v-tab-item value="duplicate">
             <template v-if="duplicateGarments.length">
-              <v-card-text class="pt-10 pl-8 pr-4">
+              <v-card-text class="pt-4 pl-8 pr-4">
                 <v-expansion-panels focusable>
                   <v-expansion-panel
                     v-for="(item, index) in duplicateGarments"
@@ -558,8 +557,13 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.v-tabs::v-deep .v-tabs-bar {
-  height: 70px;
+.v-tabs::v-deep {
+  &.horizontal .v-slide-group__content {
+    margin-left: 0 !important;
+  }
+  .v-tabs-bar {
+    height: 70px;
+  }
 }
 .v-tab::v-deep {
   padding-top: 8px;
