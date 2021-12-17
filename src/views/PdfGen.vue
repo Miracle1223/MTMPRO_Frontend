@@ -1506,22 +1506,24 @@ export default {
 
 <style lang="scss" scoped src="../scss/pdfgen.scss"></style>
 <style scoped lang="scss">
-html,
-body {
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap");
+html {
   background: white !important;
+  background-color: white !important;
   color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
 }
-.pdfgen::v-deep * {
+.pdfgen * {
   font-family: "Lato", sans-serif !important;
 }
 .container:not(.with-help-bar) {
   padding-top: 0 !important;
 }
-// @media print {
 .print-container {
   display: table !important;
-  background: white !important; //default shows grey bg
+  background: white !important;
   color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
 }
 .print-item {
   display: inline-block !important;
@@ -1534,5 +1536,4 @@ body {
   break-inside: avoid;
   page-break-inside: avoid;
 }
-// }
 </style>
