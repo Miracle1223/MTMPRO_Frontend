@@ -606,8 +606,7 @@ export default {
         vm.previousItem();
       } else if (event.key == "Enter" && !vm.istaf) {
         vm.nextItem();
-      } else if (event.key == "Tab" && !vm.istaf) {
-        event.preventDefault();
+      } else if (event.keyCode == 9 && !vm.istaf) {
         if (event.shiftKey) {
           vm.previousItem();
         } else {
