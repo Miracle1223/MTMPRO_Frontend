@@ -424,7 +424,12 @@ export default {
         vm.previousItem();
       } else if (event.key == "Enter" && !vm.istaf) {
         vm.nextItem();
-      } else if (event.keyCode == 9 && !vm.istaf) {
+      } else if (event.key == "Tab" && !vm.istaf) {
+        if (this.isOpen == true) {
+          event.preventDefault();
+        } else if (event.key == "Tab") {
+          return true;
+        }
         if (event.shiftKey) {
           vm.previousItem();
         } else {
