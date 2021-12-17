@@ -1507,8 +1507,10 @@ export default {
 <style lang="scss" scoped src="../scss/pdfgen.scss"></style>
 <style scoped lang="scss">
 @import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap");
-html,
 body {
+  min-height: 100vh !important;
+  padding: 0 !important;
+  margin: 0 !important;
   background: white !important;
   color-adjust: exact !important;
   -webkit-print-color-adjust: exact !important;
