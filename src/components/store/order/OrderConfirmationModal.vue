@@ -3,7 +3,7 @@
     <v-card fullscreen class="d-flex align-center justify-center secondary">
       <div class="text-center">
         <v-scale-transition origin="center" leave-absolute>
-          <div v-if="loader">
+          <div v-show="loader">
             <v-progress-circular
               indeterminate
               color="success"
@@ -13,7 +13,7 @@
           </div>
         </v-scale-transition>
         <v-scroll-y-reverse-transition>
-          <div v-if="!loader">
+          <div v-show="!loader">
             <v-icon size="80" color="success">mdi-check</v-icon>
             <div class="success-title pt-5 pb-3 white--text">Success</div>
             <div class="text-subtitle-1 grey--text">
@@ -51,7 +51,7 @@ export default {
       }, 4000);
       setTimeout(() => {
         this.close();
-      }, 12000);
+      }, 8000);
     },
     close() {
       this.isOpen = false;
