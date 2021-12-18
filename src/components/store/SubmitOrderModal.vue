@@ -8,9 +8,12 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
-      <v-card-title class="title pb-2"
-        >Select Garments for Production</v-card-title
-      >
+      <v-card-title class="headline justify-space-between"
+        >Select Garments for Production
+        <v-btn icon @click="cancel" class="ml-3">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </v-card-title>
       <v-card-text style="min-height: 116px" v-if="!companyMails">
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
@@ -30,6 +33,7 @@
       </v-card-text>
       <v-card-text class="scrollable pt-0 custom-scroll">
         <v-data-table
+          hide-default-header
           :mobile-breakpoint="200"
           class="action-icon"
           :headers="headers"
@@ -104,25 +108,29 @@
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
-      <v-sheet class="px-7 pt-3">
-        <v-switch
+      <v-sheet class="px-7 pt-3 pb-5">
+        <v-checkbox
+          class="confirm-checkbox"
+          hide-details
           :disabled="!selectedCount"
           v-model="toggleBtn"
           color="success"
-          label="Submit selected garments for production and lock selected garments"
-        ></v-switch>
+          label="The selected garments are ready for production"
+        ></v-checkbox>
       </v-sheet>
       <v-card-actions class="pt-0 pb-6">
         <v-spacer></v-spacer>
-        <v-btn text @click="cancel" class="mr-1">Cancel</v-btn>
         <v-btn
           color="success"
           class="px-3"
           @click="continueSending()"
           :loading="isLoading"
           :disabled="disableBtn"
+          block
+          large
+          depressed
         >
-          <v-icon left>mdi-send</v-icon>
+          <v-icon left size="22">mdi-send</v-icon>
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
         </v-btn>
@@ -157,10 +165,10 @@ export default {
       disableBtn: true,
       headers: [
         { text: "", value: "fabricImage", sortable: false },
-        { text: "Garment", value: "garmentTypeName", sortable: false },
+        { text: "", value: "garmentTypeName", sortable: false },
         { text: "", value: "garmentNumber", sortable: false },
         {
-          text: "Fabric",
+          text: "",
           value: "fabric_source",
           sortable: false,
           align: " d-none d-sm-table-cell"
@@ -171,7 +179,7 @@ export default {
           sortable: false,
           align: " d-none d-sm-table-cell"
         },
-        { text: "Send", value: "action", sortable: false, align: "right" }
+        { text: "", value: "action", sortable: false, align: "right" }
       ],
       headerCheckbox: [],
       toggleBtn: false,
@@ -410,6 +418,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.confirm-checkbox::v-deep .v-icon {
+  &::before,
+  &::after {
+    font-size: 22px;
+  }
+}
 .v-data-table::v-deep {
   table {
     // table-layout: fixed;
