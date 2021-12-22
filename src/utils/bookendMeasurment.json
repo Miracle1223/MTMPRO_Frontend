@@ -16,6 +16,14 @@
                 "type": "MEASUREMENT",
                 "bookendType": "BOOKEND_MEASUREMENT_TOP",
                 "sortOrder": 2
+            },
+            {
+                "inputType": "ALPHA_NUM",
+                "name": "Shoe Size",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_TOP",
+                "sortOrder": 3
             }
         ],
         "manufacturer": {
@@ -34,7 +42,7 @@
         "form": [
             {
                 "inputType": "IMAGE",
-                "name": "Photo 1 (Front)",
+                "name": "Photo 1",
                 "options": [],
                 "type": "MEASUREMENT",
                 "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
