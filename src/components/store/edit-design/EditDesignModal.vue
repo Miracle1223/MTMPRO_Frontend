@@ -607,7 +607,11 @@ export default {
       } else if (event.key == "Enter" && !vm.istaf) {
         vm.nextItem();
       } else if (event.key == "Tab" && !vm.istaf) {
-        event.preventDefault();
+        if (this.isOpen == true) {
+          event.preventDefault();
+        } else if (event.key == "Tab") {
+          return true;
+        }
         if (event.shiftKey) {
           vm.previousItem();
         } else {

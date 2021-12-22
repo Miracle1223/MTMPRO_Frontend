@@ -32,6 +32,7 @@
                   label="First Name*"
                   :rules="[rules.required]"
                   class="pb-5"
+                  tabindex="1"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" sm="6" md="6">
@@ -43,6 +44,7 @@
                   label="Middle Name or Initial"
                   hide-details
                   class="pb-5"
+                  tabindex="2"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" sm="12" md="12">
@@ -54,6 +56,7 @@
                   v-model="form.lastName"
                   label="Last Name*"
                   :rules="[rules.required]"
+                  tabindex="3"
                 ></v-text-field>
               </v-col>
               <!--Company-->
@@ -64,6 +67,7 @@
                   data-private
                   label="Title"
                   v-model="form.title"
+                  tabindex="4"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
@@ -73,6 +77,7 @@
                   data-private
                   label="Company"
                   v-model="form.company"
+                  tabindex="5"
                 ></v-text-field>
               </v-col>
               <!--DOB-->
@@ -84,6 +89,7 @@
                   dense
                   label="DOB"
                   hint="MM/DD/YYYY"
+                  tabindex="6"
                 ></v-text-field>
                 <!-- <v-menu
                   clearable
@@ -146,6 +152,7 @@
                   @change="
                     updatePhoneType(form.phonePrimary, 'phonePrimaryType')
                   "
+                  tabindex="7"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
@@ -155,6 +162,7 @@
                   :items="phoneType"
                   label="Type"
                   v-model="form.phonePrimaryType"
+                  tabindex="8"
                 ></v-select>
               </v-col>
               <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
@@ -171,6 +179,7 @@
                   @change="
                     updatePhoneType(form.phonePrimary, 'phonePrimaryType')
                   "
+                  tabindex="9"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
@@ -180,6 +189,7 @@
                   :items="phoneType"
                   label="Type"
                   v-model="form.phoneSecondaryType"
+                  tabindex="10"
                 ></v-select>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
@@ -194,6 +204,7 @@
                   label="Email"
                   v-model="form.email"
                   :rules="[rules.email]"
+                  tabindex="11"
                 ></v-text-field>
               </v-col>
 
@@ -206,6 +217,7 @@
                   prepend-icon="mdi-earth"
                   label="Website"
                   v-model="form.websiteUrl"
+                  tabindex="12"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="12">
@@ -216,6 +228,7 @@
                   prepend-icon="mdi-linkedin"
                   label="LinkedIn"
                   v-model="form.linkedinUrl"
+                  tabindex="13"
                 ></v-text-field>
               </v-col>
               <!--Address-->
@@ -238,6 +251,7 @@
                   autocomplete="new-password"
                   label="Address Line 1"
                   v-model="form.streetl1"
+                  tabindex="14"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12">
@@ -247,6 +261,7 @@
                   autocomplete="new-password"
                   label="Address Line 2"
                   v-model="form.streetl2"
+                  tabindex="15"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6">
@@ -256,6 +271,7 @@
                   autocomplete="new-password"
                   label="City"
                   v-model="form.city"
+                  tabindex="16"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
@@ -265,6 +281,7 @@
                   autocomplete="new-password"
                   label="State"
                   v-model="form.state"
+                  tabindex="17"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" sm="6" md="3">
@@ -275,12 +292,14 @@
                   label="ZIP"
                   v-model="form.zip"
                   :rules="[rules.zip]"
+                  tabindex="18"
                 ></v-text-field>
               </v-col>
 
               <v-col cols="12">
                 <v-card-title class="pl-0">Notes</v-card-title>
                 <tiptap-vuetify
+                  tabindex="19"
                   data-private
                   placeholder="Add notes..."
                   v-model="form.notes"
