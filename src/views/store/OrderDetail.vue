@@ -151,6 +151,7 @@
                         ? 'sm-progress'
                         : ''
                     "
+                    disabled
                   >
                     <v-icon
                       :left="!$vuetify.breakpoint.sm"
