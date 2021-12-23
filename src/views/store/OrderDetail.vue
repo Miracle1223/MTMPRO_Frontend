@@ -153,6 +153,7 @@
                     "
                     disabled
                   >
+                    <!-- :disabled="!$auth.isGlobalAdmin" -->
                     <v-icon
                       :left="!$vuetify.breakpoint.sm"
                       size="23"
@@ -220,8 +221,8 @@
           </v-col>
 
           <!-- <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
-            Sending orders through MTMPRO is temporarily unavailable. Please
-            export PDF documents to send for production.
+            Sending orders through MTMPRO is temporarily unavailable. This
+            feature will be available shortly.
           </v-col> -->
         </v-row>
       </v-card-text>
