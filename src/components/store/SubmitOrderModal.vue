@@ -279,7 +279,8 @@ export default {
           storeName: this.storeName,
           customerName: customerName,
           date: filters.filteredDate(currentDate),
-          garments: filteredGarments
+          garments: filteredGarments,
+          token: "Bearer " + this.$auth.accessToken
         };
         const headers = {
           "Content-Type": "application/json",
