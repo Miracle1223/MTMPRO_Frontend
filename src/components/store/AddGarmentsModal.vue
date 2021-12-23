@@ -16,7 +16,7 @@
         >
         <v-tab href="#duplicate">
           <v-icon left class="pr-1" size="22">mdi-content-duplicate</v-icon>
-          Duplicate
+          Reorder
         </v-tab>
       </v-tabs>
       <!-- <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
