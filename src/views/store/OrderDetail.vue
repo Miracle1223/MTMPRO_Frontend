@@ -151,8 +151,8 @@
                         ? 'sm-progress'
                         : ''
                     "
-                    :disabled="!$auth.isGlobalAdmin"
                   >
+                    <!-- :disabled="!$auth.isGlobalAdmin" -->
                     <v-icon
                       :left="!$vuetify.breakpoint.sm"
                       size="23"
@@ -209,6 +209,7 @@
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
                   v-model="notes"
+                  @blur="saveNotes()"
                 />
                 <div style="position: absolute; bottom: 10px; left: 12px">
                   <v-btn small depressed color="primary" @click="saveNotes()">
@@ -219,10 +220,10 @@
             </v-card>
           </v-col>
 
-          <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
+          <!-- <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
             Sending orders through MTMPRO is temporarily unavailable. This
             feature will be available shortly.
-          </v-col>
+          </v-col> -->
         </v-row>
       </v-card-text>
     </v-card>

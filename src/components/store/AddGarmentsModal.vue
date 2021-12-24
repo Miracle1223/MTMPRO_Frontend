@@ -64,7 +64,6 @@
                         <input
                           class="custom-text-field ml-3 text-center grey--text text--darken-4"
                           v-model="manu.quantity"
-                          disabled="true"
                           type="text"
                         />
                       </div>
@@ -143,7 +142,6 @@
                           <input
                             v-model="manu.quantity"
                             class="custom-text-field ml-3 text-center"
-                            disabled="true"
                             type="text"
                           />
                         </div>

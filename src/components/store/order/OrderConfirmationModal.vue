@@ -48,10 +48,10 @@ export default {
       this.isOpen = true;
       setTimeout(() => {
         this.loader = false;
-      }, 4000);
+      }, 3000);
       setTimeout(() => {
         this.close();
-      }, 8000);
+      }, 6500);
     },
     close() {
       this.isOpen = false;

@@ -130,7 +130,6 @@
           large
           depressed
         >
-          <v-icon left size="22">mdi-send</v-icon>
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
         </v-btn>
