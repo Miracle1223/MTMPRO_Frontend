@@ -16,7 +16,7 @@
         >
         <v-tab href="#duplicate">
           <v-icon left class="pr-1" size="22">mdi-content-duplicate</v-icon>
-          Duplicate
+          Reorder
         </v-tab>
       </v-tabs>
       <!-- <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
@@ -64,7 +64,6 @@
                         <input
                           class="custom-text-field ml-3 text-center grey--text text--darken-4"
                           v-model="manu.quantity"
-                          disabled="true"
                           type="text"
                         />
                       </div>
@@ -143,7 +142,6 @@
                           <input
                             v-model="manu.quantity"
                             class="custom-text-field ml-3 text-center"
-                            disabled="true"
                             type="text"
                           />
                         </div>
