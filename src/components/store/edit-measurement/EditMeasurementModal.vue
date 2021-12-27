@@ -599,6 +599,11 @@ export default {
       this.$emit("done", this.garment);
     },
     updateItem(val) {
+      if (val && val.bookendType === "BOOKEND_MEASUREMENT_BOTTOM") {
+        if (val.name === "Photo 1 (Front)") {
+          val.url = val.selected ? val.url : "";
+        }
+      }
       this.garment.forEach(ele => {
         if (
           ele.bookendType &&
