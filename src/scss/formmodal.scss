@@ -84,6 +84,7 @@ $divider: #f1f1f1;
 	}
 	// sticky header
 	.stickyHeader {
+		font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
 		background: rgba(255, 255, 255, 1);
 		border-bottom: 1px solid $divider;
 		position: -webkit-sticky;
@@ -103,9 +104,14 @@ $divider: #f1f1f1;
 	// list items
 	.v-list-item {
 		border-bottom: 1px #f1f1f1 solid;
-		min-height: 50px;
+		min-height: 44px;
 		touch-action: manipulation;
 		position: relative;
+
+		.checkbox-marker {
+			position: absolute;
+			margin-top: -2px;
+		}
 
 		.asterisk {
 			color: #eb736a;
@@ -119,12 +125,14 @@ $divider: #f1f1f1;
 		}
 		
 		.label {
-			font-size: .96rem;
+			// font-size: .96rem;
+			font-size: .875rem;
 			font-weight: 600;
 			color: rgba(0,0,0,.76);
 		}
 		.form-value {
-			font-size: .96rem;
+			// font-size: .96rem;
+			font-size: .875rem;
 		}
 		
 		&:hover {
@@ -142,7 +150,7 @@ $divider: #f1f1f1;
 			overflow: visible;
 		}
 		.v-list-item__content {
-			padding: 16px 0;
+			padding: 14px 0;
 
 			// .label { font-weight: 600;}
 		}

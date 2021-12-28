@@ -5,7 +5,7 @@
         <v-row v-for="(wardobeData, index) in customerWardobe" :key="index">
           <v-col sm="12" md="12" lg="12" class="pb-0">
             <v-card-title
-              class="pa-0"
+              class="pa-0 title"
               v-if="wardobeData && wardobeData.garmentTypeName"
               >{{ wardobeData.garmentTypeName }}</v-card-title
             >
@@ -20,58 +20,77 @@
             :key="index"
           >
             <v-hover v-slot:default="{ hover }">
-              <v-card class="mx-auto" max-width="400">
+              <v-card
+                class="mx-auto transition-swing"
+                max-width="400"
+                outlined
+                :style="
+                  hover
+                    ? 'border: thin solid rgba(0,0,0,.8)'
+                    : 'border: thin solid rgba(0,0,0,.12)'
+                "
+              >
                 <v-img
                   height="200"
                   :src="Image(garment.garmentImage)"
-                  class="white--text align-end"
+                  class="white--text align-end d-flex"
                 >
                   <v-fade-transition>
-                    <div
-                      v-if="hover"
-                      class="d-flex transition-fast-in-fast-out fabric-hover-gradient"
-                    >
-                      <v-card-text
-                        class="white--text pb-3 d-flex align-end px-4"
-                      >
-                        <span
-                          v-if="garment.fabric_source || garment.fabric_number"
-                          >{{ garment.fabric_source }}
-                          {{ garment.fabric_number }}</span
-                        >
-                        <span v-else>No fabric info</span>
-                      </v-card-text>
-                    </div>
-                  </v-fade-transition>
-                  <v-divider class="grey lighten-3"></v-divider>
-                  <v-sheet>
                     <v-btn
                       v-if="hover"
-                      class="grey lighten-4"
-                      icon
-                      style="position:absolute; right:10px; margin-top:12px;"
+                      color="primary"
+                      small
+                      depressed
+                      style="position:absolute; right:10px; top:12px;"
                       @click="routeToOrderPage(garment)"
-                      ><v-icon size="22">mdi-chevron-right</v-icon></v-btn
+                      >Go to Order</v-btn
                     >
-                    <v-card-subtitle class="white pb-0 pt-2 px-4">
+                  </v-fade-transition>
+                  <!-- No image -->
+                  <div
+                    v-if="!garment.garmentImage"
+                    class="w-100 text-center cancel"
+                  >
+                    <v-icon size="36" class="cancel-icon"
+                      >mdi-image-remove</v-icon
+                    >
+                    <!-- <div class="cancel-text">No Image</div> -->
+                  </div>
+                  <!-- Fabric Info -->
+                  <div class="fabric-gradient d-flex align-self-end">
+                    <v-card-text class="fabric-text px-4 py-0">
+                      <span
+                        v-if="garment.fabric_source || garment.fabric_number"
+                        >{{ garment.fabric_source }}
+                        {{ garment.fabric_number }}</span
+                      >
+                      <span v-else style="color: rgba(0,0,0,.3)"
+                        >No fabric info</span
+                      >
+                    </v-card-text>
+                  </div>
+                  <v-card class="pa-0" tile flat>
+                    <v-card-subtitle class="pb-0 pt-2 px-4">
                       {{ garment.createdDate | filteredDate }}
                     </v-card-subtitle>
-                    <v-card-text class="white text--primary pb-2 px-4">
+                    <v-card-text class="pb-2 px-4">
                       <div v-if="garment.form">
                         {{ garment.form.manufacturer.name
-                        }}<span class="text-sep">·</span
-                        >{{ garment.garmentNumber }}
+                        }}<span v-if="garment.garmentNumber" class="text-sep"
+                          >·</span
+                        >{{ garment.garmentNumber.trim() }}
                       </div>
                       <div v-else-if="!garment.form">
                         {{
                           garment.manufacturerDisplayName
                             ? garment.manufacturerDisplayName
                             : garment.manufacturerName
-                        }}<span class="text-sep">·</span
-                        >{{ garment.garmentNumber }}
+                        }}<span v-if="garment.garmentNumber" class="text-sep"
+                          >·</span
+                        >{{ garment.garmentNumber.trim() }}
                       </div>
                     </v-card-text>
-                  </v-sheet>
+                  </v-card>
                   <!-- <v-expand-transition>
                 <div v-if="hover" class="transition-fast-in-fast-out">
                   <v-card-text class="white pt-0 pb-3 px-4">
@@ -127,7 +146,7 @@ export default {
       }
     },
     Image(val) {
-      let img = require("../../assets/imgs/dummy.jpg");
+      let img = require("../../assets/imgs/fabric_bg.png");
       if (val) {
         img = this.UpdateURL(val);
       }
@@ -148,4 +167,19 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.cancel {
+  position: absolute;
+  top: 40px;
+}
+.cancel-icon {
+  opacity: 0.1;
+}
+.cancel-text {
+  color: rgba(0, 0, 0, 0.2);
+}
+.fabric-gradient {
+  position: absolute;
+  margin-top: -20px;
+}
+</style>

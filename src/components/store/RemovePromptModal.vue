@@ -1,16 +1,22 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>{{ headerText }}</v-card-title>
+      <v-card-title class="title pb-3">{{ headerText }}</v-card-title>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
 
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text @click="cancel" class="mr-3">
-          Go Back
-        </v-btn>
-        <v-btn dark color="error" @click="removeItem" :loading="isLoading">
+        <v-btn
+          depressed
+          dark
+          color="error"
+          @click="removeItem"
+          :loading="isLoading"
+        >
           Delete
+        </v-btn>
+        <v-btn text @click="cancel">
+          Go Back
         </v-btn>
       </v-card-actions>
     </v-card>

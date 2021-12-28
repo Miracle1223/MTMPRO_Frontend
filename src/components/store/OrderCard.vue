@@ -3,64 +3,55 @@
     <template v-slot="{ hover }">
       <v-card
         :id="garment.id"
-        class="mx-auto transition-swing mb-3 mx-2"
-        :elevation="hover ? 6 : 1"
+        class="mx-auto transition-swing mx-2"
+        :style="
+          hover
+            ? 'border: thin solid rgba(0,0,0,.8)'
+            : 'border: thin solid rgba(0,0,0,.12)'
+        "
+        outlined
+        flat
       >
         <v-img
-          height="90px"
+          height="70px"
           :src="Image"
-          class="grey lighten-4"
+          class="d-flex"
+          style="background: #f5f5f5"
           :class="{ 'default-image': !hasImage }"
           @mouseover="hoverFabric = true"
           @mouseleave="hoverFabric = false"
         >
-          <!-- Add Image Button -->
-          <div
-            class="photo-container d-flex justify-center align-center"
+          <!-- Capture Photo -->
+          <v-btn
             v-if="!hasImage && garment.garmentStatus !== 'locked'"
+            small
+            text
+            class="primary--text"
+            style="position: absolute; right:10px; top: 10px"
+            @click="openFabricImage()"
           >
-            <div
-              v-ripple
-              class="photo-icon-bg"
-              id="upload-fabricImage-button"
-              @click="openFabricImage()"
-            >
-              <v-icon size="30" dark>mdi-camera</v-icon>
-            </div>
-          </div>
-          <!-- Rush Status -->
-          <v-slide-x-transition>
-            <v-chip
-              v-if="garment.priority === 'rush'"
-              class="rush-tag"
-              color="error"
-              label
-              >RUSH {{ garment.expected_by | twoformatyear }}</v-chip
-            ></v-slide-x-transition
-          >
+            <v-icon size="16">mdi-plus</v-icon> Photo
+          </v-btn>
+
           <!-- Drag Handle -->
           <span class="handle"
-            ><v-icon size="30" dark class="pl-2 pt-2">mdi-drag</v-icon></span
+            ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
-          <!-- Fabric Number -->
-          <v-slide-y-reverse-transition>
-            <div
-              v-if="hasImage && hoverFabric"
-              class="d-flex transition-fast-in-fast-out fabric-hover-gradient mt-n12"
-            >
-              <v-card-subtitle
-                class="d-flex align-self-end white--text pb-8 px-6"
+          <!-- Fabric Info -->
+          <div
+            v-if="garment.fabric_source || garment.fabric_source"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text px-6 py-0">
+              <span v-if="garment.fabric_source || garment.fabric_number"
+                >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
               >
-                <span v-if="garment.fabric_source || garment.fabric_number"
-                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
-                >
-                <span v-else>No fabric info</span>
-              </v-card-subtitle>
-            </div>
-          </v-slide-y-reverse-transition>
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
         </v-img>
-        <v-divider class="grey lighten-3"></v-divider>
-        <div style="position:absolute; right:16px; margin-top: 14px;">
+        <!-- <v-divider class="grey lighten-3"></v-divider> -->
+        <div style="position:absolute; right:16px; margin-top: 9px;">
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
@@ -79,23 +70,22 @@
                     v-on="{ ...onMenu, ...onTooltip }"
                     icon
                     @click="getGarmentIds"
-                    class="mr-1"
                     plain
                   >
-                    <v-icon size="23">mdi-square-edit-outline</v-icon>
+                    <v-icon size="21">mdi-square-edit-outline</v-icon>
                   </v-btn> </template
                 >Garment Info</v-tooltip
               >
             </template>
             <v-card>
-              <v-card-title class="pb-0">Garment Info</v-card-title>
+              <v-card-title class="pb-0 title">Garment Info</v-card-title>
               <div
                 @keyup.enter="updateGarmentInfo()"
                 tabindex="0"
                 id="updateGarmentInfo"
                 ref="updateGarmentDiv"
               >
-                <v-card-text class="pb-0 pt-1">
+                <v-card-text class="py-0">
                   <form autocomplete="off">
                     <v-text-field
                       v-model="garmentNumber"
@@ -109,7 +99,7 @@
                       clearable
                       hide-details
                       v-model="previousOrder"
-                      class="mt-2"
+                      class="mt-1"
                       label="Prev Order #"
                       tabindex="2"
                     ></v-text-field>
@@ -129,7 +119,7 @@
                           readonly
                           v-on="on"
                           clearable
-                          class="mt-2"
+                          class="mt-1"
                           tabindex="3"
                           hide-details
                         ></v-text-field>
@@ -161,11 +151,12 @@
                     </v-menu>
                     <v-checkbox
                       v-model="priority"
-                      class="pt-3"
+                      class="pb-2"
                       color="error"
                       label="Rush"
                       tabindex="4"
                       style="width: min-content"
+                      hide-details
                     ></v-checkbox>
                   </form>
                 </v-card-text>
@@ -175,6 +166,7 @@
                     @submit="updateGarmentInfo"
                     color="primary"
                     :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
+                    elevation="0"
                   >
                     Save
                     <v-chip
@@ -196,12 +188,11 @@
             <template v-slot:activator="{ on: onTooltip }">
               <v-btn
                 icon
-                class="mr-1"
                 plain
                 @click.prevent="viewForm(garment)"
                 v-on="{ ...onTooltip }"
               >
-                <v-icon size="23">mdi-file-outline</v-icon>
+                <v-icon size="21">mdi-file-outline</v-icon>
               </v-btn>
             </template>
             View Order
@@ -214,22 +205,22 @@
           >
             <template v-slot:activator="{ on, attrs }">
               <v-btn icon v-bind="attrs" v-on="on" plain>
-                <v-icon size="23">mdi-menu</v-icon></v-btn
+                <v-icon size="21">mdi-menu</v-icon></v-btn
               >
             </template>
-            <v-list v-if="!loadingEDModal">
+            <v-list v-if="!loadingEDModal" dense>
               <v-list-item
                 class="pl-4 pr-10"
                 @click="openDuplicateModal(garment)"
               >
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="21">mdi-content-copy</v-icon>
+                  <v-icon size="19">mdi-content-copy</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="23">mdi-download</v-icon>
+                  <v-icon size="19">mdi-download</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
@@ -240,7 +231,7 @@
               >
                 <v-list-item-icon class="mr-3">
                   <v-icon
-                    size="22"
+                    size="19"
                     :disabled="garment.garmentStatus === 'locked'"
                     >mdi-lock-outline</v-icon
                   >
@@ -259,7 +250,7 @@
                 <v-list-item-icon class="mr-3">
                   <v-icon
                     color="error"
-                    size="22"
+                    size="19"
                     :disabled="
                       garment.garmentStatus === 'locked' && $auth.isStoreUser
                     "
@@ -281,7 +272,7 @@
         </div>
 
         <!--Garment Type-->
-        <v-card-title class="pb-0">
+        <v-card-title class="title pt-3 pb-1">
           <span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -294,7 +285,7 @@
         </v-card-title>
 
         <!--Name and Garment Number-->
-        <v-card-text class="pb-2">
+        <v-card-text class="pb-0">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -316,31 +307,48 @@
 
         <!-- <v-divider class="mt-0"></v-divider> -->
         <v-chip
+          v-if="garment.productionStatus === 'Submitted'"
           small
           outlined
           label
           color="blue"
-          class="ml-6"
-          :style="
-            garment.productionStatus === 'Submitted'
-              ? 'visibility: visible'
-              : 'visibility: hidden'
-          "
+          class="ml-6 status-chip"
           >{{ garment.productionStatus }}
         </v-chip>
-        <v-card-text class="px-0 pt-4">
+        <v-chip
+          v-else
+          small
+          outlined
+          label
+          color="green"
+          class="ml-6 status-chip"
+          >New
+        </v-chip>
+        <!-- Rush Status -->
+        <v-chip
+          v-if="garment.priority === 'rush'"
+          small
+          outlined
+          label
+          color="error"
+          class="ml-1 status-chip"
+          >Rush {{ garment.expected_by | twoformatyear }}
+        </v-chip>
+
+        <v-card-text class="px-0 py-3">
           <v-hover v-slot:default="{ hover }">
             <v-btn
               @click="openEditDesignModal(garment)"
               tile
               text
-              class="pl-6 d-block w-100 edit-btn"
+              block
+              class="pl-6 edit-btn"
               :disabled="garment.garmentStatus === 'locked'"
             >
               <!-- details none -->
               <v-icon
                 class="pr-2"
-                size="22"
+                size="20"
                 color="grey lighten-1"
                 v-if="
                   garment.statusDesign === 'NEW' ||
@@ -351,13 +359,13 @@
               <!-- required field missing -->
               <v-icon
                 class="pr-2"
-                size="21"
+                size="19"
                 v-else-if="garment.statusDesign === 'REQUIRED'"
                 color="error"
                 >mdi-alert-circle</v-icon
               >
               <!-- details available -->
-              <v-icon size="21" v-else color="success" class="pr-2"
+              <v-icon size="19" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Design Details
@@ -378,13 +386,14 @@
               @click="openEMModal(garment, 'master-set')"
               tile
               text
-              class="pl-6 d-block w-100 edit-btn"
+              block
+              class="pl-6 edit-btn"
               :disabled="garment.garmentStatus === 'locked'"
             >
               <!-- measurements none -->
               <v-icon
                 class="pr-2"
-                size="22"
+                size="20"
                 v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
                 color="grey lighten-1"
               >
@@ -393,7 +402,7 @@
               <!-- measurements required field missing -->
               <v-icon
                 class="pr-2"
-                size="21"
+                size="19"
                 v-else-if="
                   isMasterMeasurementAvailable.toLowerCase() === 'required'
                 "
@@ -402,7 +411,7 @@
               >
 
               <!-- measurements available -->
-              <v-icon size="21" v-else color="success" class="pr-2"
+              <v-icon size="19" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Measurements
@@ -1706,6 +1715,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.fabric-gradient {
+  position: absolute;
+  bottom: 0;
+}
 #updateGarmentInfo:focus {
   outline: none;
 }
@@ -1725,8 +1738,9 @@ export default {
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 0px;
-  opacity: 0.8;
+  opacity: 0.5;
   transition: all 0.2s ease;
+  position: absolute;
 }
 .default-image::v-deep .v-image__image {
   background-size: 500px !important;

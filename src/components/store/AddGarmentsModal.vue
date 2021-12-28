@@ -2,7 +2,7 @@
   <v-navigation-drawer
     v-model="isOpen"
     :activator="activator"
-    width="500"
+    width="450"
     class="elevation-10 custom-scroll"
     app
     temporary
@@ -11,11 +11,11 @@
     <template v-slot:prepend v-if="items.length !== 0">
       <v-tabs fixed-tabs v-model="tab" class="horizontal">
         <v-tab href="#new">
-          <v-icon left class="pr-1" size="22">mdi-content-cut</v-icon>
+          <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon>
           New</v-tab
         >
         <v-tab href="#duplicate">
-          <v-icon left class="pr-1" size="22">mdi-content-duplicate</v-icon>
+          <v-icon left class="pr-1" size="19">mdi-refresh</v-icon>
           Reorder
         </v-tab>
       </v-tabs>
@@ -27,7 +27,7 @@
         <v-tabs-items :value="tab">
           <!-- New Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-4 pl-8 pr-4">
+            <v-card-text class="pt-7 pl-8 pr-4">
               <v-expansion-panels v-model="panel" focusable>
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header>{{
@@ -37,31 +37,37 @@
                     <div
                       v-for="(manu, manuIndex) in item.manufacturer"
                       :key="manuIndex"
-                      class="d-flex justify-space-between px-6 py-2 manf-row"
+                      class="d-flex justify-space-between pl-9 pr-5 py-1 manf-row"
                     >
                       <div class="d-flex align-center">
                         {{ manu.manufacturer }}
                       </div>
                       <div class="d-flex align-center">
                         <v-btn
+                          small
                           icon
                           @click="
                             manu.quantity > 0
                               ? (manu.quantity--, selectedItems--)
                               : null
                           "
+                          :disabled="
+                            manu.quantity === 0 || manu.quantity == null
+                          "
                         >
-                          <v-icon>mdi-minus</v-icon>
+                          <v-icon size="20">mdi-minus</v-icon>
                         </v-btn>
                         <v-btn
+                          small
                           icon
                           class="ml-2"
                           @click="manu.quantity++, selectedItems++"
                         >
-                          <v-icon>mdi-plus</v-icon>
+                          <v-icon size="20">mdi-plus</v-icon>
                         </v-btn>
 
                         <input
+                          style=""
                           class="custom-text-field ml-3 text-center grey--text text--darken-4"
                           v-model="manu.quantity"
                           type="text"
@@ -74,10 +80,10 @@
             </v-card-text>
           </v-tab-item>
 
-          <!-- Duplicate Tab -->
+          <!-- Reorder Tab -->
           <v-tab-item value="duplicate">
             <template v-if="duplicateGarments.length">
-              <v-card-text class="pt-4 pl-8 pr-4">
+              <v-card-text class="pt-7 pl-8 pr-4">
                 <v-expansion-panels focusable>
                   <v-expansion-panel
                     v-for="(item, index) in duplicateGarments"
@@ -97,7 +103,7 @@
                         <v-avatar
                           v-if="manu.garmentImage"
                           tile
-                          size="86"
+                          size="74"
                           color="grey"
                           class="swatch"
                           ><img
@@ -107,37 +113,44 @@
                         <v-avatar
                           v-else
                           tile
-                          size="86"
+                          size="75"
                           color="grey lighten-4"
                         ></v-avatar>
                         <div class="d-flex align-center">
-                          <div class="pl-5">
+                          <div class="pl-3">
                             <div>{{ manu.createdDate | filteredDate }}</div>
-                            <v-card-subtitle class="pa-0">{{
-                              manu.manufacturer
-                            }}</v-card-subtitle>
-                            <v-card-subtitle class="pa-0">{{
-                              manu.garmentNumber
-                            }}</v-card-subtitle>
+                            <v-card-text class="pa-0"
+                              ><div class="div-overflow">
+                                {{ manu.manufacturer }}
+                              </div>
+                              <div class="div-overflow">
+                                {{ manu.garmentNumber }}
+                              </div></v-card-text
+                            >
                           </div>
                         </div>
                         <div class="d-flex align-center ml-auto pr-6">
                           <v-btn
+                            small
                             @click="
                               manu.quantity > 0
                                 ? (manu.quantity--, selectedItems--)
                                 : null
                             "
                             icon
+                            :disabled="
+                              manu.quantity === 0 || manu.quantity == null
+                            "
                           >
-                            <v-icon>mdi-minus</v-icon>
+                            <v-icon size="20">mdi-minus</v-icon>
                           </v-btn>
                           <v-btn
+                            small
                             @click="manu.quantity++, selectedItems++"
                             icon
                             class="ml-2"
                           >
-                            <v-icon>mdi-plus</v-icon>
+                            <v-icon size="20">mdi-plus</v-icon>
                           </v-btn>
                           <input
                             v-model="manu.quantity"
@@ -195,20 +208,21 @@
         >
           <v-spacer></v-spacer>
           <v-btn
-            text
-            @click="closeModal()"
-            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'mr-3'"
-          >
-            Cancel
-          </v-btn>
-          <v-btn
             color="primary"
             @click="addToOrder"
             :loading="isLoading"
             :disabled="disableAddButton"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
+            elevation="0"
           >
             Add to Order<span class="item-count">{{ selectedItems }}</span>
+          </v-btn>
+          <v-btn
+            text
+            @click="closeModal()"
+            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'mr-1'"
+          >
+            Cancel
           </v-btn>
         </v-card-actions>
       </v-sheet>
@@ -555,12 +569,28 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+// .v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile) > .v-expansion-panel--active {
+//     margin-bottom: 10px !important;
+// }
+.v-expansion-panel-header::v-deep,
+.v-expansion-panel-header--active::v-deep {
+  min-height: 42px;
+  padding: 13px 24px;
+}
+.v-expansion-panel-header::v-deep .v-icon.v-icon {
+  font-size: 19px !important;
+}
+.v-expansion-panel-header::v-deep:not(.v-expansion-panel-header--active)
+  .v-icon.v-icon {
+  color: #aaa !important;
+}
 .v-tabs::v-deep {
   &.horizontal .v-slide-group__content {
     margin-left: 0 !important;
   }
   .v-tabs-bar {
-    height: 70px;
+    height: 54px;
+    margin-bottom: 0px !important;
   }
 }
 .v-tab::v-deep {
@@ -582,17 +612,17 @@ nav::v-deep {
     overflow-y: scroll;
   }
 }
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
-  > .v-expansion-panel--active {
-  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-}
+// .v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+//   > .v-expansion-panel--active {
+//   -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+//     0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+//   box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+//     0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+// }
 .v-expansion-panel-header--active::v-deep {
-  min-height: 48px;
-  transition: all 0.3s ease;
-  background-color: var(--v-secondary-base);
+  transition: all 0.3s ease-out;
+  // background-color: var(--v-primary-base);
+  background-color: #444;
   color: white;
   i {
     color: white !important;
@@ -602,34 +632,53 @@ nav::v-deep {
   }
 }
 .manf-panel::v-deep {
-  .manf-row {
-    border-top: 1px solid #eee;
+  .manf-row:not(:last-of-type) {
+    border-bottom: 1px solid #eee;
   }
   > .v-expansion-panel-content__wrap {
-    padding: 0 !important;
+    padding: 4px 0 !important;
   }
 }
+
 .custom-text-field {
+  //input field
   width: 40px;
-  min-height: 39px;
+  min-height: 30px;
   background: #d3d3d33d;
   border-radius: 3px;
-  border: 1px solid #d3d3d33d;
+  border: 1px solid rgba(0, 0, 0, 0.05);
   &:focus {
     outline: none;
   }
 }
+
 .v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
   > .v-expansion-panel--next-active
   .v-expansion-panel-header {
   border-bottom-left-radius: 0px;
   border-bottom-right-radius: 0px;
 }
-
+.theme--light.v-expansion-panels .v-expansion-panel:not(:first-child)::after {
+  border: none !important;
+}
 //:not(.v-item--active)
-.v-expansion-panel:before {
-  -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
-  box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+.v-expansion-panel {
+  &:not(.v-expansion-panel--active) {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  // &:not(.v-expansion-panel--active) {
+  //   border-bottom: none !important;
+  // }
+  &:before {
+    -webkit-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
+  }
+}
+.div-overflow {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 134px;
+  overflow-x: hidden;
 }
 @media only screen and (max-width: 600px) {
   .v-dialog__content::v-deep .v-dialog {

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="300">
     <v-card>
-      <v-card-title>How many duplicates?</v-card-title>
+      <v-card-title class="title">How many duplicates?</v-card-title>
       <v-card-text class="py-0">
         <div class="d-flex align-center justify-center border py-5">
           <v-btn
@@ -28,19 +28,21 @@
         "
       >
         <v-spacer></v-spacer>
-        <v-btn
-          text
-          @click="close()"
-          :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'mr-3'"
-        >
-          Cancel
-        </v-btn>
+
         <v-btn
           color="primary"
           @click="confirmDuplicate"
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
+          elevation="0"
         >
           Add Duplicates
+        </v-btn>
+        <v-btn
+          text
+          @click="close()"
+          :class="$vuetify.breakpoint.xs ? 'px-4 mr-l d-flex' : ''"
+        >
+          Cancel
         </v-btn>
       </v-card-actions>
     </v-card>

@@ -1,27 +1,30 @@
 <template>
   <v-container>
-    <v-card outlined flat>
-      <v-card-title class="headline pb-8">
-        Customers
+    <v-card flat>
+      <v-card-title class="headline pb-10">
+        Clients
       </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+        class="pb-0"
       >
         <v-btn
           color="primary"
           @click="$refs.customerModal.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          class="elevation-0"
         >
-          <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
+          <v-icon dark left size="18">mdi-plus</v-icon>Add Client
         </v-btn>
         <v-text-field
-          placeholder="Search Customers"
+          placeholder="Search Clients"
           v-model="search"
-          outlined
           hide-details
-          prepend-inner-icon="mdi-magnify"
           dense
+          solo
+          flat
+          prepend-inner-icon="mdi-magnify"
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>
@@ -38,7 +41,10 @@
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
-            <router-link :to="'/customers/' + item.id + '?tab=orders'">
+            <router-link
+              class="hover-links"
+              :to="'/customers/' + item.id + '?tab=orders'"
+            >
               {{ item | name }}
             </router-link>
           </template>
@@ -46,9 +52,11 @@
             <span>{{ item.lastOrderDate | twoformatyear }}</span>
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
-            <a :href="'mailto:' + item.email">
-              <span style="margin-right: 3px;">{{ item.email }}</span>
-            </a>
+            <div class="hover-links">
+              <a :href="'mailto:' + item.email">
+                <span style="margin-right: 3px;">{{ item.email }}</span>
+              </a>
+            </div>
           </template>
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <span>{{ item.phonePrimary }}</span>
@@ -64,7 +72,7 @@
               class="float-right primary--text"
             >
               <!-- <v-icon size="18" left>mdi-account</v-icon> -->
-              View Customer
+              View Profile
             </v-btn>
           </template>
         </v-data-table>

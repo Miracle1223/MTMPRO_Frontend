@@ -1,24 +1,21 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text>
-        <!-- <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
-            Orders
-          </v-col> -->
+      <v-card-text class="pb-2">
         <v-btn
           color="primary"
           :loading="isloadingCO"
           id="add-orders-button"
           @click="createOrder()"
-          class="btn-xs-100"
+          class="btn-xs-100 elevation-0"
         >
           <v-icon size="19" dark left>mdi-plus</v-icon>
-          New Order
+          Add Order
         </v-btn>
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          class="action-icon"
+          class="custom-action-icon"
           :loading="loadingCOLT"
           :headers="headers"
           :items="items"
@@ -32,17 +29,23 @@
             <v-avatar size="30px">
               <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
-            <span class="ml-2 text--subtitle-1">{{ item.createdByName }}</span>
+            <span class="ml-2 text--subtitle-1"
+              >{{ item.createdByFirstName }} {{ item.createdByFirstName }}</span
+            >
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
-              transition="slide-x-transition"
+              transition="slide-y-transition"
               offset-x
               max-width="350px"
               open-on-hover
             >
               <template v-slot:activator="{ on }">
-                <v-icon size="21" v-on="on" v-if="item.notes"
+                <v-icon
+                  size="20"
+                  v-on="on"
+                  v-if="item.notes"
+                  color="grey darken-1"
                   >mdi-text-box-outline</v-icon
                 >
               </template>
@@ -53,17 +56,31 @@
             </v-menu>
           </template>
           <template v-slot:[`item.action`]="{ item }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <v-icon
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  v-on="on"
+                  class="mr-2 hover-icon"
+                  size="17"
+                  color="grey"
+                  @click="navToOrderDetailNewTab(item.id)"
+                  >mdi-open-in-new</v-icon
+                >
+              </template>
+              <span>
+                View in new tab
+              </span>
+            </v-tooltip>
+
             <v-btn
               small
               depressed
               @click="navToOrderDetail(item.id)"
-              class="float-right primary--text"
+              class="primary--text float-right"
             >
               View Order
             </v-btn>
-            <!-- <v-btn class="float-right" @click="navToOrderDetail(item.id)" icon>
-              <v-icon size="25">mdi-folder-open</v-icon>
-            </v-btn> -->
           </template>
         </v-data-table>
       </v-card-text>
@@ -92,9 +109,9 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "Created by", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
+        { text: "Creator", value: "createdBy" },
         { value: "action", sortable: false }
       ],
       isloadingCO: false
@@ -117,7 +134,8 @@ export default {
             // obj.createdBy =
             //   item.storeUserFirstName + " " + item.storeUserLastName,
             (obj.createdBy = item.storeUserPicture),
-            (obj.createdByName = item.storeUserFirstName),
+            (obj.createdByFirstName = item.storeUserFirstName),
+            (obj.createdByLastName = item.storeUserLastName),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garmentCount);
           obj.notes = item.note;
@@ -170,6 +188,10 @@ export default {
     navToOrderDetail(id) {
       this.$router.push(`/orders/${id}`);
     },
+    navToOrderDetailNewTab(id) {
+      let ntLink = this.$router.resolve(`/orders/${id}`);
+      window.open(ntLink.href, "_blank");
+    },
     formatDate(date) {
       if (!date) return null;
       const [year, month, day] = date.split("-");
@@ -179,4 +201,20 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.v-data-table::v-deep {
+  td:last-of-type,
+  th:last-of-type {
+    width: 148px;
+  }
+}
+tbody tr {
+  .hover-icon {
+    opacity: 0;
+    margin-top: 2px;
+  }
+  &:hover .hover-icon {
+    opacity: 1;
+  }
+}
+</style>

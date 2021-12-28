@@ -16,11 +16,16 @@
       >
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text @click="cancel" class="mr-1">
-          Cancel
-        </v-btn>
-        <v-btn color="primary" @click="continueAddTemplateValues" class="px-4">
+        <v-btn
+          elevation="0"
+          color="primary"
+          @click="continueAddTemplateValues"
+          class="px-4"
+        >
           Apply Template
+        </v-btn>
+        <v-btn text @click="cancel">
+          Cancel
         </v-btn>
       </v-card-actions>
     </v-card>

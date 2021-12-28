@@ -101,13 +101,13 @@
       <!--Header Bar-->
       <v-app-bar
         app
-        color="secondary"
+        color="grey-darken-4"
         dark
         clipped-left
         class="mb-4"
         scroll-threshold="100"
         hide-on-scroll
-        height="54"
+        height="46"
         elevation="0"
       >
         <!--  -->
@@ -167,7 +167,7 @@
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon :disabled="storeId === null" size="21" class="mr-2">{{
+                <v-icon :disabled="storeId === null" size="19" class="mr-2">{{
                   link.icon
                 }}</v-icon>
                 {{ link.title }}
@@ -181,6 +181,7 @@
             <v-btn
               v-if="!$auth.isGlobalAdmin"
               icon
+              small
               @click="toggleHelp()"
               v-bind="attrs"
               v-on="on"
@@ -199,6 +200,7 @@
             <v-btn
               v-if="!$auth.isGlobalAdmin"
               icon
+              small
               @click="toggleFullscreen"
               v-bind="attrs"
               v-on="on"
@@ -220,6 +222,7 @@
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               icon
+              small
               :to="'/admin-settings'"
               v-bind="attrs"
               v-on="on"
@@ -241,33 +244,33 @@
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar
-              size="38"
+              size="36"
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
-              class="elevation-3 ml-3"
+              class="ml-3"
               ><img :src="$auth.user.picture" class="img-optimize"
             /></v-avatar>
           </template>
 
-          <v-list>
+          <v-list dense>
             <v-list-item to="/profile" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-account-box-outline</v-icon>
+                <v-icon size="20">mdi-account-box-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>My Profile</v-list-item-title>
             </v-list-item>
 
             <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-help-circle-outline</v-icon>
+                <v-icon size="20">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>Help and Support</v-list-item-title>
+              <v-list-item-title>Help Site</v-list-item-title>
             </v-list-item>
 
             <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-logout</v-icon>
+                <v-icon size="20">mdi-logout</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Logout</v-list-item-title>
             </v-list-item>
@@ -276,13 +279,13 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-main class="background mb-5">
+      <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
           <v-progress-circular
             indeterminate
-            color="#ebebeb"
+            color="#f5f5f5"
             size="68"
             width="2"
             class="d-flex align-center justify-center"
@@ -309,7 +312,7 @@
         </div>
         <v-progress-circular
           indeterminate
-          color="#ebebeb"
+          color="#eee"
           size="68"
           width="2"
         ></v-progress-circular>
@@ -421,7 +424,7 @@ export default Vue.extend({
         icon: "mdi-home"
       },
       {
-        title: "Customers",
+        title: "Clients",
         path: "/customers",
         icon: "mdi-account-circle"
       },
@@ -570,8 +573,8 @@ export default Vue.extend({
   text-transform: uppercase;
   letter-spacing: 0.15rem;
   font-size: 1.1rem;
-  font-weight: 400;
-  text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
+  font-weight: 300;
+  // text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {
   position: absolute;

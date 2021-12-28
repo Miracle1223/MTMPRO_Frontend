@@ -8,7 +8,7 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
-      <v-card-title class="headline justify-space-between"
+      <v-card-title class="title justify-space-between"
         >Select Garments for Production
         <v-btn icon @click="cancel" class="ml-3">
           <v-icon>mdi-close</v-icon>
@@ -422,7 +422,7 @@ export default {
 .confirm-checkbox::v-deep .v-icon {
   &::before,
   &::after {
-    font-size: 22px;
+    font-size: 20px;
   }
 }
 .v-data-table::v-deep {

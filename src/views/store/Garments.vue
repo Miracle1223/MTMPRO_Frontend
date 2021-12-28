@@ -2,9 +2,9 @@
   <v-container>
     <v-row>
       <v-col class="col-12 col-md-12 col-xs-12">
-        <v-card outlined flat>
-          <v-card-title class="headline pb-8">Garments</v-card-title>
-          <v-card-text class="d-flex">
+        <v-card flat>
+          <v-card-title class="headline pb-7">Garments</v-card-title>
+          <v-card-text class="d-flex pb-0">
             <v-row no-gutters>
               <v-col class="col-md-3 col-sm-3 col-xs-12">
                 <v-text-field
@@ -115,6 +115,7 @@
               ></v-col> -->
             </v-row>
           </v-card-text>
+
           <v-card-text class="pt-3">
             <v-data-table
               :headers="header"

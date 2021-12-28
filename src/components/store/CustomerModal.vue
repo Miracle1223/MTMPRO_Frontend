@@ -1,7 +1,7 @@
 <template>
   <v-navigation-drawer
     v-model="isOpen"
-    width="600"
+    width="500"
     class="elevation-10 custom-scroll rounded-0"
     app
     temporary
@@ -12,12 +12,12 @@
       <v-card
         flat
         class="scrollable"
-        :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'"
+        :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pl-4 pr-3'"
         tile
       >
-        <v-card-title class="headline pt-0">
+        <!-- <v-card-title class="headline pt-0">
           {{ editing ? "Edit" : "Add" }} Customer
-        </v-card-title>
+        </v-card-title> -->
         <v-card-text>
           <v-form autocomplete="off" ref="form" v-model="valid">
             <v-row class="py-6">
@@ -137,7 +137,9 @@
 
               <!-- Contact Info -->
               <v-col cols="12">
-                <v-card-title class="pl-0 pb-0">Contact Info</v-card-title>
+                <v-card-title class="pl-0 pb-6 title"
+                  >Contact Info</v-card-title
+                >
               </v-col>
 
               <!--Primary No.-->
@@ -146,7 +148,7 @@
                   dense
                   data-private
                   autocomplete="new-password"
-                  prepend-icon="phone"
+                  prepend-inner-icon="phone"
                   label="Primary Phone"
                   v-model="form.phonePrimary"
                   @change="
@@ -173,7 +175,7 @@
                   dense
                   data-private
                   autocomplete="new-password"
-                  prepend-icon="phone"
+                  prepend-inner-icon="phone"
                   label="Secondary Phone"
                   v-model="form.phoneSecondary"
                   @change="
@@ -200,7 +202,7 @@
                   dense
                   data-private
                   autocomplete="new-password"
-                  prepend-icon="email"
+                  prepend-inner-icon="email"
                   label="Email"
                   v-model="form.email"
                   :rules="[rules.email]"
@@ -242,7 +244,7 @@
                 </v-col>-->
 
               <v-col cols="12">
-                <v-card-title class="pl-0 pb-0">Address</v-card-title>
+                <v-card-title class="pl-0 pb-6 title">Address</v-card-title>
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
@@ -297,7 +299,7 @@
               </v-col>
 
               <v-col cols="12">
-                <v-card-title class="pl-0">Notes</v-card-title>
+                <v-card-title class="pl-0 title">Notes</v-card-title>
                 <tiptap-vuetify
                   tabindex="19"
                   data-private
@@ -340,19 +342,20 @@
           "
         >
           <v-btn
-            text
-            @click="editing ? (isOpen = false) : resetForm()"
-            :class="$vuetify.breakpoint.xs ? 'px-4 mr-2 d-flex' : 'mr-3'"
-          >
-            Cancel
-          </v-btn>
-          <v-btn
             color="primary"
             @click="saveCustomer"
             :loading="saving"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
+            elevation="0"
+          >
+            {{ editing ? "Update Client" : "Save Client" }}
+          </v-btn>
+          <v-btn
+            text
+            @click="editing ? (isOpen = false) : resetForm()"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
           >
-            Save
+            Cancel
           </v-btn>
         </v-card-actions>
       </v-sheet>
@@ -601,6 +604,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-input::v-deep .v-icon {
+  font-size: 16px;
+  margin-bottom: -4px;
+}
 nav::v-deep .v-navigation-drawer__append {
   z-index: 1 !important;
 }

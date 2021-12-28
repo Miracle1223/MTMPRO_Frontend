@@ -8,8 +8,9 @@
   >
     <v-card>
       <v-toolbar
-        class="elevation-2"
-        :height="$vuetify.breakpoint.smAndUp ? 54 : ''"
+        elevation="0"
+        outlined
+        :height="$vuetify.breakpoint.smAndUp ? 48 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title
@@ -231,7 +232,7 @@
               v-model="checkForm"
               :text="checkForm ? false : true"
               :color="checkForm ? 'error' : ''"
-              class="mr-6 ml-10"
+              class="mr-5 ml-10"
               :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
             >
@@ -367,7 +368,8 @@
                       "
                     >
                       <v-icon
-                        size="20"
+                        size="18"
+                        class="checkbox-marker"
                         :class="{ 'float-right': $vuetify.breakpoint.xs }"
                         >mdi-checkbox-marked-outline</v-icon
                       ></span

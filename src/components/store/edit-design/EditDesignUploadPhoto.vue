@@ -29,8 +29,8 @@
         <!-- 'Use Camera' if camera is working -->
         <v-col v-if="hasCameraWorking" class="col-12">
           <v-btn
+            elevation="0"
             block
-            large
             dark
             color="primary"
             @click="(showWebcam = true), takePhotoToggle()"
@@ -40,12 +40,7 @@
         </v-col>
         <!-- 'Use Camera' if mobile -->
         <v-col v-if="!hasCameraWorking" class="mobile-cam col-12 pb-0">
-          <v-btn
-            block
-            large
-            color="primary"
-            @click="$refs.CaptureUploadImg.click()"
-          >
+          <v-btn block color="primary" @click="$refs.CaptureUploadImg.click()">
             <input
               type="file"
               class="d-none pb-0"
@@ -70,8 +65,7 @@
         <v-col class="col-12 pt-0">
           <v-btn
             block
-            large
-            text
+            depressed
             class="primary--text"
             @click="$refs.uploadImg.click()"
           >
@@ -115,7 +109,7 @@
         <!--Cancel Capture-->
         <v-col class="col-12 pt-0">
           <v-btn
-            large
+            elevation="0"
             depressed
             block
             v-if="showWebcam"

@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text>
+      <v-card-text class="pb-2">
         <!-- <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
             Orders
           </v-col> -->
@@ -9,7 +9,7 @@
           color="primary"
           id="add-orders-button"
           @click="$refs.addOrderMeasurements.open()"
-          class="btn-xs-100"
+          class="btn-xs-100 elevation-0"
           data-tour-step="4"
         >
           <v-icon size="19" dark left>mdi-plus</v-icon>
