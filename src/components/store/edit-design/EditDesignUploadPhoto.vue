@@ -1,5 +1,12 @@
 <template>
   <div>
+    <div v-if="item.name == 'Photo 1 (Front)'" class="mb-5">
+      <v-icon size="20" class="mr-2" style="margin-top:-3px"
+        >mdi-image-auto-adjust</v-icon
+      >
+      This photo will automatically generate the Client's profile photo if a
+      face is detected.
+    </div>
     <!-- IMAGE CONTAINERS -->
     <div>
       <!-- empty -->
@@ -101,7 +108,13 @@
 
         <!-- capture photo button -->
         <v-col class="col-12 pt-0">
-          <v-btn block large dark class="photo-btn" @click="capturePhoto()">
+          <v-btn
+            block
+            dark
+            elevation="0"
+            class="photo-btn"
+            @click="capturePhoto()"
+          >
             <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
             >Capture
           </v-btn>
@@ -122,7 +135,7 @@
     </v-scroll-y-reverse-transition>
     <div class="w-100 text-right">
       <v-btn class="mt-12" depressed text @click="clearField()" v-if="url">
-        <v-icon left>mdi-delete</v-icon>
+        <v-icon left size="18">mdi-trash-can-outline</v-icon>
         Delete</v-btn
       >
     </div>

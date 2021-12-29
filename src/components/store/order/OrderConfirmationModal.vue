@@ -276,17 +276,6 @@ button:focus {
   }
 }
 
-.header {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: "Roboto", sans-serif;
-  font-weight: 200;
-  color: white;
-  font-size: 2em;
-}
-
 #head1,
 #head2,
 #head3,

@@ -6,7 +6,7 @@ $body-font-family: 'Lato', sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
 $hover-row-background-color: rgba(0,0,0,.015);
-$highlight-background-color: rgba(146,177,213,.12);
+$highlight-background-color: #f0f0e9; //rgba(146,177,213,.12)
 
 //TOOLBAR
 $toolbar-elevation: 0 !default; //4 default
@@ -27,7 +27,7 @@ $icon-size: 19px !default;
 $icon-size-dense: 18px !default;
 
 //TOOLTIP
-$tooltip-background-color: rgba(44, 44, 44, 0.8) !default;
+$tooltip-background-color: rgba(49, 49, 49, 0.9) !default;
 $tooltip-font-size: .8rem !default;
 $tooltip-padding: 4px 8px !default;
 
@@ -57,5 +57,5 @@ $dialog-card-actions-padding: 16px 24px !default;
 // $snackbar-background-color: rgba(0,0,0,.75) !important;
 $snackbar-color: hsla(0, 0%, 100%, 1) !default;
 // $snackbar-content-padding: 10px !default; //0 8px
-$snackbar-elevation: 6 !default;
+$snackbar-elevation: 0 !default;
 $snackbar-wrapper-margin: 0 0 30px !default; //8px !default;

@@ -8,12 +8,14 @@
   >
     <v-card>
       <v-toolbar
+        dark
+        color="grey darken-4"
         elevation="0"
-        outlined
         :height="$vuetify.breakpoint.smAndUp ? 48 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title
+          class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
           v-if="!templateMode"
           ><span v-if="garment && garment.form && garment.form.garmentType">
@@ -29,29 +31,38 @@
           <span v-else>
             {{ garment ? garment.garmentTypeName : null }}
           </span>
-          Design Details</v-toolbar-title
-        >
+          Design
+        </v-toolbar-title>
+
+        <!-- Toolbar Customer Info -->
+        <v-sheet height="48" flat class="py-0 px-5">
+          <v-card-text
+            class="pa-0"
+            style="margin-top: 6px; line-height: 1.1rem; font-size: .82rem; color: #a5a5a5 !important"
+            ><div>John Smith</div>
+            <div>Duplicate #rbc_443</div></v-card-text
+          >
+        </v-sheet>
+
         <v-toolbar-title class="ml-3" v-if="templateMode && templateDetail"
           >Template: {{ templateDetail.name }}</v-toolbar-title
         >
         <v-spacer></v-spacer>
-        <v-toolbar-items class="mr-5 mobile-hide">
-          <div
-            class="autosave d-flex align-center"
-            v-if="!previewMode && !templateMode"
-          >
-            <span class="mr-2">Autosave</span>
-            <v-icon size="24" color="grey" v-if="linearLoading > 0">
-              mdi-cloud-sync
-            </v-icon>
-            <v-icon size="24" v-else>
-              mdi-cloud-check
-            </v-icon>
-          </div>
-          <div class="autosave d-flex align-center" v-if="previewMode">
-            <span class="mr-2">Preview Mode</span>
-          </div>
-        </v-toolbar-items>
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on }">
+            <v-fade-transition>
+              <v-icon
+                class="mr-6"
+                size="22"
+                v-show="linearLoading == 0"
+                v-on="on"
+              >
+                mdi-cloud-check
+              </v-icon>
+            </v-fade-transition>
+          </template>
+          <span>Autosave On</span>
+        </v-tooltip>
         <v-btn
           v-if="!previewMode && !templateMode"
           color="primary"
@@ -101,7 +112,7 @@
                   <v-combobox
                     solo
                     flat
-                    :dense="$vuetify.breakpoint.xsOnly"
+                    dense
                     :items="
                       garment.form.garmentType.name == 'Jacket'
                         ? searchTermsJacket
@@ -134,7 +145,6 @@
                     @keydown.ctrl.70="focusSearch"
                     class="search"
                     hide-details
-                    placeholder="Search"
                     v-model="searchFields"
                     v-on:keydown.enter.prevent
                     @input.native="searchFields = $event.srcElement.value"
@@ -158,7 +168,7 @@
                   <v-text-field
                     solo
                     flat
-                    :dense="$vuetify.breakpoint.xsOnly"
+                    dense
                     :items="
                       (garment.form.compositeGarmentType &&
                         garment.form.compositeGarmentType.name ==
@@ -186,7 +196,6 @@
                     @keydown.ctrl.70="focusSearch"
                     class="search"
                     hide-details
-                    placeholder="Search"
                     v-model="searchFields"
                     v-on:keydown.enter.prevent
                     @input.native="searchFields = $event.srcElement.value"
@@ -196,7 +205,7 @@
                 </div>
                 <div v-else style="flex: auto">
                   <v-text-field
-                    :dense="$vuetify.breakpoint.xsOnly"
+                    dense
                     solo
                     flat
                     clearable
@@ -205,7 +214,6 @@
                     @keydown.ctrl.70="focusSearch"
                     class="search"
                     hide-details
-                    placeholder="Search"
                     v-model="searchFields"
                     v-on:keydown.enter.prevent
                   ></v-text-field>
@@ -227,6 +235,7 @@
             </div>
             <!-- Check Botton -->
             <v-btn
+              style="margin-top:3px"
               depressed
               small
               v-model="checkForm"
@@ -236,7 +245,7 @@
               :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
             >
-              <v-icon size="19" left>mdi-check-underline</v-icon>Blank
+              <v-icon size="16" left>mdi-check-underline</v-icon>Blank
               Fields</v-btn
             >
           </div>
@@ -248,7 +257,7 @@
               :key="index"
             >
               <!--sticky header-->
-              <v-card-title class="stickyHeader pl-7">
+              <v-card-title class="stickyHeader title pl-7">
                 {{ cf.header }}
                 <v-spacer></v-spacer>
 
@@ -297,7 +306,7 @@
                       </form>
                     </div>
                     <v-divider></v-divider>
-                    <v-list>
+                    <v-list dense>
                       <v-list-item
                         class="pl-4 pr-10"
                         v-for="(template, index) in sortedTemplates"
@@ -336,7 +345,18 @@
               <!--list item-->
               <v-list-item
                 class="px-7 d-block"
-                :class="[cfsubitem.tid === item ? 'active-form-item' : '']"
+                :class="[
+                  cfsubitem.tid === item
+                    ? 'active-form-item'
+                    : (!cfsubitem.selected ||
+                        (Array.isArray(cfsubitem.selected) &&
+                          !cfsubitem.selected.length)) &&
+                      cfsubitem.required &&
+                      cfsubitem.selected !== 0 &&
+                      checkForm == true
+                    ? 'missing-field-background'
+                    : ''
+                ]"
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
                 :key="i"
@@ -377,8 +397,8 @@
                     <span class="form-value" v-else>{{
                       cfsubitem | isSelected
                     }}</span>
-                    <v-slide-x-transition>
-                      <div
+                    <!-- <v-slide-x-transition>
+                      <div f6ebeb
                         v-if="
                           (!cfsubitem.selected ||
                             (Array.isArray(cfsubitem.selected) &&
@@ -387,15 +407,14 @@
                             cfsubitem.selected !== 0 &&
                             checkForm == true
                         "
-                        :class="{ 'required-shake': requiredShake }"
-                        style="position:absolute; top: 15px;"
+                        style="position:absolute; top: 9px;"
                         :style="$vuetify.breakpoint.xs ? 'right: 27px' : ''"
                       >
                         <v-icon size="18" color="error"
                           >mdi-alert-circle</v-icon
                         >
                       </div>
-                    </v-slide-x-transition>
+                    </v-slide-x-transition> -->
                   </v-list-item-content>
                 </div>
               </v-list-item>

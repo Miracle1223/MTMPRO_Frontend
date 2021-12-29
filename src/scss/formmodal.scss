@@ -80,19 +80,20 @@ $divider: #f1f1f1;
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
-		margin-top: -38px;
+		margin-top: -42px;
 	}
 	// sticky header
 	.stickyHeader {
 		font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
-		background: rgba(255, 255, 255, 1);
-		border-bottom: 1px solid $divider;
-		position: -webkit-sticky;
+		font-size: 1.4rem !important;
+	    background: white;
+    	border-bottom: 1px #000000 dashed;
 		position: sticky;
 		z-index: 1;
-		padding-top: 56px;
+		padding-top: 48px;
 		top: 0;
 		text-transform: capitalize;
+		font-weight: 400;
 		// letter-spacing: 0.02rem !important;
 		span {
 			font-size: 0.8em;
@@ -108,31 +109,35 @@ $divider: #f1f1f1;
 		touch-action: manipulation;
 		position: relative;
 
+		&.missing-field-background {
+			background-color: #f6ebeb !important
+		}
+
 		.checkbox-marker {
 			position: absolute;
 			margin-top: -2px;
 		}
 
 		.asterisk {
-			color: #eb736a;
+			color: #c24238;
 		}
 
 		//fix scroll offset
 		.scroll-target {
 			position: absolute;
-			top: -101px;
+			top: -142px;
 			overflow: auto;
 		}
 		
 		.label {
 			// font-size: .96rem;
-			font-size: .875rem;
+			font-size: .9rem;
 			font-weight: 600;
 			color: rgba(0,0,0,.76);
 		}
 		.form-value {
 			// font-size: .96rem;
-			font-size: .875rem;
+			font-size: .9rem;
 		}
 		
 		&:hover {
@@ -141,7 +146,7 @@ $divider: #f1f1f1;
 		// active list item color
 		&.active-form-item {
 
-			background: rgba(129, 169, 216, 0.12);
+			background: $highlight-background-color;
 			// span {
 			// 	// color:
 			// }
@@ -192,6 +197,12 @@ $divider: #f1f1f1;
 .container-right {
 	overflow: auto;
 
+	// .headline {
+	// 	font-size: 2.2rem !important;
+    // 	font-family: 'Montserrat' !important;
+    // 	letter-spacing: -.06rem !important;
+	// }
+
 	.pad-bottom {
 		margin-bottom: 140px;
 	}
@@ -227,12 +238,14 @@ $divider: #f1f1f1;
 		border-bottom: 1px solid #eee;
 		font-size: 1.3rem !important;
 	}
-	.v-input.help::v-deep {
+	.v-input::v-deep {
 		&.theme--light input {
 			color: $sub-font-color;
 		}
 		input {
 			max-height: 45px;
+			font-size: 1.3rem;
+    		color: #444;
 		}
 		.v-input__slot {
 			padding: 0 !important;
@@ -267,6 +280,7 @@ $divider: #f1f1f1;
 	position: absolute;
 	left: calc(41.6666666667% - 188px);
 	touch-action: manipulation; //disables zoom on double-tap
+	display: none;
 
 	&.v-btn:before,
 	.v-btn--active:before {
@@ -277,11 +291,14 @@ $divider: #f1f1f1;
 // @media (hover: hover) {
 // 	// .floating-btn {display: none;}
 // }
+@media (hover: hover) and (pointer: fine) {
+.floating-btn { display: block; }
+}
 
 @media only screen and (max-width: 1536px) {
 	.container-left,
 	.container-right {
-		height: calc(100vh - 54px);
+		height: calc(100vh - 50px);
 	}
 	.v-dialog__content::v-deep .v-dialog {
 		min-height: 100vh !important;
@@ -298,7 +315,7 @@ $divider: #f1f1f1;
 @media only screen and (max-width: 960px) {
 	.container-left,
 	.container-right {
-		height: calc(100vh - 54px);
+		height: calc(100vh - 50px);
 	}
 	.container-left {
 		.search-wrapper {

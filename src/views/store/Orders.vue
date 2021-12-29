@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-6">
+      <v-card-title class="headline pb-7">
         Orders
       </v-card-title>
       <v-card-text
@@ -36,7 +36,7 @@
             <v-avatar size="30px" class="mr-2">
               <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
-            <span
+            <span style="color: rgba(0, 0, 0, 0.87);"
               >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
             >
           </template>

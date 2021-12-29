@@ -185,10 +185,10 @@
               @click="toggleHelp()"
               v-bind="attrs"
               v-on="on"
-              class="toolbar-btn mr-1"
+              class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': helpDrawer }"
             >
-              <v-icon dark color="white" size="21"
+              <v-icon dark color="white" size="18"
                 >mdi-help-circle-outline</v-icon
               >
             </v-btn>
@@ -204,13 +204,13 @@
               @click="toggleFullscreen"
               v-bind="attrs"
               v-on="on"
-              class="toolbar-btn mr-1"
+              class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': fullscreen }"
             >
-              <v-icon v-if="!fullscreen" dark color="background" size="26"
+              <v-icon v-if="!fullscreen" dark color="background" size="21"
                 >mdi-fullscreen</v-icon
               >
-              <v-icon v-else dark color="background" size="26"
+              <v-icon v-else dark color="background" size="21"
                 >mdi-fullscreen-exit</v-icon
               >
             </v-btn>
@@ -229,7 +229,7 @@
               :disabled="storeId === null"
               class="toolbar-btn"
             >
-              <v-icon size="20">mdi-cog</v-icon>
+              <v-icon size="18">mdi-cog</v-icon>
             </v-btn>
           </template>
           Admin Settings
@@ -286,14 +286,14 @@
           <v-progress-circular
             indeterminate
             color="#f5f5f5"
-            size="68"
+            size="62"
             width="2"
             class="d-flex align-center justify-center"
             ><v-img
               style="margin-top:-2px; margin-left: 1px"
               src="../assets/imgs/load_ico.png"
-              max-height="20px"
-              max-width="25px"
+              max-height="18px"
+              max-width="24px"
             ></v-img
           ></v-progress-circular>
         </v-overlay>
@@ -306,14 +306,14 @@
         <div class="load-ico">
           <v-img
             src="../assets/imgs/load_ico.png"
-            max-height="22px"
-            max-width="26px"
+            max-height="18px"
+            max-width="24px"
           ></v-img>
         </div>
         <v-progress-circular
           indeterminate
           color="#eee"
-          size="68"
+          size="62"
           width="2"
         ></v-progress-circular>
       </v-overlay>
@@ -321,7 +321,7 @@
     <v-snackbars
       :messages.sync="messages"
       color="rgba(0, 0, 0, 0.75)"
-      :timeout="3000"
+      :timeout="2800"
       bottom
       center
       transition="slide-y-reverse-transition"
