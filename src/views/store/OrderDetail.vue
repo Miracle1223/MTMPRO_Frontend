@@ -267,10 +267,13 @@
               flat
               class="empty-card d-flex align-center justify-center"
               @click="$refs.addGarmentModal.open()"
+              :ripple="{ class: 'black--text' }"
             >
               <div class="d-block text-center">
                 <v-icon size="30" color="primary">mdi-plus</v-icon>
-                <v-card-text class="pt-0 primary--text"
+                <v-card-text
+                  class="pt-0 primary--text"
+                  style="letter-spacing: .03rem;"
                   >Add Garments</v-card-text
                 >
               </div>
@@ -1396,11 +1399,11 @@ export default {
   border: 1px dashed #000;
   border-radius: 3px;
   cursor: pointer;
-  background: #f7f7f7;
+  background: rgba(0, 0, 0, 0.014);
   transition: all 0.2s ease;
 
   // .v-icon {
-  //   color: rgba(0,0,0,.07);
+  // color: rgba(0,0,0,.014);
   //   -webkit-transition: none !important;
   //   -moz-transition: none !important;
   //   -o-transition: none !important;
