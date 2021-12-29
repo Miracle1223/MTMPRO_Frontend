@@ -1330,6 +1330,7 @@ export default {
               obj.value = el.selectedItem ? el.selectedItem : "";
             }
           } else {
+            obj.inputType = el.inputType;
             obj.value = el.selectedItem
               ? el.selectedItem.mfCode
                 ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
@@ -1484,7 +1485,14 @@ export default {
       payload.data.forEach(el => {
         const typeOfData = typeof el.value;
         if (typeOfData === "object") {
-          el.value = el.value.toString();
+          if (el.inputType && el.inputType === "SINGLE_SELECT") {
+            el.value =
+              el.value && el.value.mfCode
+                ? `${el.value.value}->${el.value.mfCode}`
+                : el.value.value;
+          } else {
+            el.value = el.value.toString();
+          }
         }
       });
       if (
