@@ -21,7 +21,7 @@ export default new Vuetify({
         secondary: "#292f38", //#272e3b //dark headers
         error: "#8e2e30",
         info: "#000000",
-        success: "#3cae7f",
+        success: "#60a58b", //3cae7f
         warning: "#a59a7c"
       },
       dark: {}

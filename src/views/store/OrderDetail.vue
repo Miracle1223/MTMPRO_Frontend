@@ -57,7 +57,7 @@
       </v-col>
     </v-row> -->
 
-      <v-card flat class="mb-12">
+      <v-card flat class="mb-8">
         <v-card-text>
           <v-row>
             <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
@@ -73,11 +73,13 @@
                 >
                   <!-- Title -->
                   <div>
-                    <v-card-title class="px-0 pt-0 pb-9 headline"
+                    <v-card-title class="px-0 pt-0 pb-2 headline"
                       >Order</v-card-title
                     >
-                    <!-- - {{ customer | name }} -->
-                    <v-card-text class="pl-0 pb-3 pr-0 pt-0" v-if="customer">
+                    <v-card-title class="pa-0 mb-5 title">{{
+                      customer | name
+                    }}</v-card-title>
+                    <v-card-text class="pa-0 mb-2" v-if="customer">
                       <span>
                         By {{ order.storeUserFirstName }}
                         {{ order.storeUserLastName }}
@@ -194,7 +196,7 @@
                       class="responsive-button error--text"
                       :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
                       @click="removeItem()"
-                      outlined
+                      text
                     >
                       <v-icon left color="error" size="18"
                         >mdi-trash-can-outline</v-icon
@@ -218,7 +220,7 @@
                     ? 'ml-0'
                     : ''
                 "
-                style="min-height:128px"
+                style="min-height:144px"
               >
                 <v-card-text
                   v-if="!isFocused"
@@ -261,17 +263,18 @@
             md="4"
             v-if="!loadCards && !garmentCards.length"
           >
-            <div
+            <v-card
+              flat
               class="empty-card d-flex align-center justify-center"
               @click="$refs.addGarmentModal.open()"
             >
               <div class="d-block text-center">
-                <v-icon size="45">mdi-plus</v-icon>
-                <v-card-title class="headline" style="font-weight:400"
-                  >Add Garments</v-card-title
+                <v-icon size="30" color="primary">mdi-plus</v-icon>
+                <v-card-text class="pt-0 primary--text"
+                  >Add Garments</v-card-text
                 >
               </div>
-            </div>
+            </v-card>
           </v-col>
           <!-- tag="v-layout" -->
           <draggable
@@ -1326,7 +1329,7 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 36px !important; //90
+    min-height: 48px !important; //90
     margin: 6px 12px 42px !important;
   }
 }
@@ -1389,32 +1392,34 @@ export default {
 }
 
 .empty-card {
-  height: 300px;
-  border: 2px dashed hsla(0, 0%, 84%, 0.7);
-  border-radius: 5px;
+  height: 260px;
+  border: 1px dashed #000;
+  border-radius: 3px;
   cursor: pointer;
-  // transition: all 0.3s ease;
-  .v-icon {
-    color: #ccc;
-    -webkit-transition: none !important;
-    -moz-transition: none !important;
-    -o-transition: none !important;
-    transition: none !important;
-  }
-  div {
-    color: #bbb;
-  }
+  background: #f7f7f7;
+  transition: all 0.2s ease;
+
+  // .v-icon {
+  //   color: rgba(0,0,0,.07);
+  //   -webkit-transition: none !important;
+  //   -moz-transition: none !important;
+  //   -o-transition: none !important;
+  //   transition: all 0.3s ease;
+  // }
+  // div {
+  //   color: #999;
+  // }
 
   &:hover {
-    border-color: hsla(0, 0%, 0%, 0.2);
-    background: rgba(0, 0, 0, 0.015);
+    // border-color: hsla(0, 0%, 0%, 0.2);
+    background: rgba(0, 0, 0, 0.04);
 
-    .v-icon {
-      color: #999;
-    }
-    div {
-      color: #999;
-    }
+    // .v-icon {
+    //   color: rgba(0,0,0,.1);
+    // }
+    // div {
+    //   color: #888;
+    // }
   }
   // &:hover i {
   //   transform: scale(1.2);

@@ -15,7 +15,7 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-10'">
+        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-8'">
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->

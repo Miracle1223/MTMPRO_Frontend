@@ -37,7 +37,7 @@
                     <div
                       v-for="(manu, manuIndex) in item.manufacturer"
                       :key="manuIndex"
-                      class="d-flex justify-space-between pl-9 pr-5 py-1 manf-row"
+                      class="d-flex justify-space-between pl-6 pr-5 py-1 manf-row"
                     >
                       <div class="d-flex align-center">
                         {{ manu.manufacturer }}

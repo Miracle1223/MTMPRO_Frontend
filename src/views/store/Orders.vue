@@ -16,7 +16,7 @@
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
-          class="ml-n2"
+          class="ml-n3"
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>

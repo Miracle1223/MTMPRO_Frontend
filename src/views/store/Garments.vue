@@ -10,7 +10,7 @@
                 <template v-slot:activator="{ on }">
                   <v-text-field
                     style="max-width:180px"
-                    class="ml-n2"
+                    class="ml-n3"
                     :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                     placeholder="Search Garments"
                     v-model="search"
@@ -34,14 +34,19 @@
                   </ul></span
                 >
               </v-tooltip>
-              <v-btn
-                elevation="0"
-                :class="showFilters ? 'primary white--text' : 'primary--text'"
-                v-on="on"
-                @click="showFilters = !showFilters"
-                ><v-icon size="19" left>mdi-filter-variant</v-icon
-                >Filters</v-btn
-              >
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-btn
+                    elevation="0"
+                    class="primary--text"
+                    icon
+                    outlined
+                    v-on="on"
+                    @click="showFilters = !showFilters"
+                    ><v-icon size="19">mdi-filter-variant</v-icon></v-btn
+                  ></template
+                ><span>Filters</span>
+              </v-tooltip>
             </div>
           </v-col>
         </v-row>
@@ -50,6 +55,39 @@
           <v-card flat v-if="showFilters" class="mt-2 mb-3 filters">
             <v-card-text>
               <v-row>
+                <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                  <v-select
+                    v-model="value"
+                    autocomplete
+                    placeholder="Status"
+                    outlined
+                    hide-details
+                    dense
+                    prepend-inner-icon="mdi-timeline-text-outline"
+                  ></v-select
+                ></v-col> -->
+
+                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                  <v-select
+                    v-if="
+                      !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
+                    "
+                    :items="users"
+                    item-text="name"
+                    item-value="id"
+                    v-model="selectedUserId"
+                    autocomplete
+                    placeholder="Creator"
+                    outlined
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    prepend-inner-icon="mdi-account-search"
+                    :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
+                  ></v-select>
+                </v-col>
+
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-menu
                     ref="expectedBymenu"
@@ -60,7 +98,7 @@
                   >
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field
-                        :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
+                        :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
                         clearable
                         outlined
                         dense
@@ -100,38 +138,10 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-select
-                    v-if="
-                      !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
-                    "
-                    :items="users"
-                    item-text="name"
-                    item-value="id"
-                    v-model="selectedUserId"
-                    autocomplete
-                    placeholder="Creator"
-                    outlined
-                    hide-details
-                    dense
-                    clearable
-                    :menu-props="{ offsetY: true }"
-                    prepend-inner-icon="mdi-account-search"
-                    :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
-                  ></v-select>
-                </v-col>
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-select
-                    v-model="value"
-                    autocomplete
-                    placeholder="Status"
-                    outlined
-                    hide-details
-                    dense
-                    prepend-inner-icon="mdi-timeline-text-outline"
-                  ></v-select
-                ></v-col>
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12"></v-col>
+
+                <v-col class="col-12 col-md-6 col-sm-6 col-xs-12"></v-col>
+              </v-row>
+              <v-row>
                 <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
                   <v-checkbox dense flat color="primary" inset hide-details>
                     <template v-slot:label>
