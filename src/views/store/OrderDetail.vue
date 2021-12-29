@@ -310,13 +310,13 @@
               />
               <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
             </v-col>
-            <v-col class="d-flex justify-center" v-if="loadCards">
+            <!-- <v-col class="d-flex justify-center" v-if="loadCards">
               <v-progress-circular
                 :size="50"
                 color="primary"
                 indeterminate
               ></v-progress-circular>
-            </v-col>
+            </v-col> -->
           </draggable>
         </div>
       </div>
@@ -1370,8 +1370,7 @@ export default {
   z-index: 999;
 
   > .v-card {
-    -webkit-box-shadow: 0 0 0 1px var(--v-primary-base),
-      0px 3px 8px -1px rgb(0 0 0 / 50%);
+    -webkit-box-shadow: 0px 8px 20px -1px rgba(0, 0, 0, 0.3);
     box-shadow: 0px 8px 20px -1px rgba(0, 0, 0, 0.3) !important;
     border: 1px solid var(--v-primary-base);
   }
