@@ -166,7 +166,7 @@
 </template>
 
 <script>
-import SelectedFieldsCard from "@/components/manage-fields/SelectedFieldsCard.vue";
+import SelectedFieldsCard from "@/components/form-builder/SelectedFieldsCard.vue";
 import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
 import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
 import bookendDesign from "@/utils/bookendDesign.json";

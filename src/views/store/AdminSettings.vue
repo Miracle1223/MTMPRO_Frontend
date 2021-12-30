@@ -16,20 +16,20 @@
             <v-tab href="#template">
               Design Templates
             </v-tab>
+            <v-tab href="#company">
+              Order Emails
+            </v-tab>
             <!-- <v-tab href="#workflow">
           <v-icon left size="23">
             mdi-timeline-check
           </v-icon>
           Garment Status
         </v-tab> -->
-            <v-tab href="#manufacturers">
-              Manfacturer Options
-            </v-tab>
-            <v-tab href="#company">
-              Email Options
-            </v-tab>
             <v-tab href="#users">
               Manage Users
+            </v-tab>
+            <v-tab href="#manufacturers">
+              Manfacturer Options
             </v-tab>
           </v-card>
           <v-tabs-items :value="tab">
@@ -63,7 +63,7 @@
               transition="fade-up"
               reverse-transition="fade-up"
             >
-              <ManageCompany ref="companyMail"></ManageCompany>
+              <ManageOrderEmails ref="companyMail"></ManageOrderEmails>
             </v-tab-item>
             <v-tab-item
               value="users"
@@ -84,7 +84,7 @@
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
-import ManageCompany from "@/components/store/admin-settings/ManageCompany";
+import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Users from "@/components/store/admin-settings/ManageUsers";
 import { openSupportSite } from "@/utils/supportSite";
 
@@ -94,7 +94,7 @@ export default {
     Forms,
     Manufacturers,
     ManageTemplates,
-    ManageCompany,
+    ManageOrderEmails,
     Users
   },
   data() {

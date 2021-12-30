@@ -143,7 +143,7 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
-import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
+import ManageTemplate from "@/components/form-builder/FormBuilderModal.vue";
 import AddManagedFormsModal from "@/components/global/managed-forms/AddManagedFormsModal.vue";
 export default {
   components: {

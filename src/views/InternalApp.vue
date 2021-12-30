@@ -290,7 +290,7 @@
             width="2"
             class="d-flex align-center justify-center"
             ><v-img
-              style="margin-top:-2px; margin-left: 1px"
+              style="margin-top:-3px; margin-left: 1px"
               src="../assets/imgs/load_ico.png"
               max-height="18px"
               max-width="24px"

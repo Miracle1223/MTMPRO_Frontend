@@ -168,9 +168,15 @@ export default {
       allowSpaces: [],
       disableBtn: false,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.name" },
-        { text: "Garments", value: "garmentName" },
-        { text: "Add", value: "action", sortable: false }
+        { text: "Manufacturer", value: "manufacturer.name", width: "50%" },
+        { text: "Garments", value: "garmentName", width: "50%" },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: "50px"
+        }
       ]
     };
   },
@@ -258,6 +264,12 @@ export default {
   }
 }
 .v-data-table::v-deep {
+  thead th span,
+  thead th i {
+    visibility: visible;
+    position: absolute;
+    background: blue;
+  }
   .v-data-table__wrapper {
     min-height: 200px;
   }

@@ -155,9 +155,9 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/admin-settings/CreateFormModal";
+import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
-import ManageTemplate from "@/components/global/garmentTypes/ManageTemplate.vue";
+import ManageTemplate from "@/components/form-builder/FormBuilderModal.vue";
 export default {
   components: {
     CreateFormModal,

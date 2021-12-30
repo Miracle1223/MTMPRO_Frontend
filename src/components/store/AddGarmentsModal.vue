@@ -28,7 +28,7 @@
           <!-- New Tab -->
           <v-tab-item value="new">
             <v-card-text class="pt-7 pl-8 pr-4">
-              <v-expansion-panels v-model="panel" focusable>
+              <v-expansion-panels v-model="panel" focusable multiple>
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header>{{
                     item.garmentType
@@ -569,32 +569,13 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-// .v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile) > .v-expansion-panel--active {
-//     margin-bottom: 10px !important;
-// }
-.v-expansion-panel-header::v-deep,
-.v-expansion-panel-header--active::v-deep {
-  min-height: 42px;
-  padding: 13px 24px;
-}
-.v-expansion-panel-header::v-deep .v-icon.v-icon {
-  font-size: 19px !important;
-}
-.v-expansion-panel-header::v-deep:not(.v-expansion-panel-header--active)
-  .v-icon.v-icon {
-  color: #aaa !important;
-}
-.v-tabs::v-deep {
-  &.horizontal .v-slide-group__content {
-    margin-left: 0 !important;
+.manf-panel::v-deep {
+  .manf-row:not(:last-of-type) {
+    border-bottom: 1px solid #eee;
   }
-  .v-tabs-bar {
-    height: 54px;
-    margin-bottom: 0px !important;
+  > .v-expansion-panel-content__wrap {
+    padding: 4px 0 !important;
   }
-}
-.v-tab::v-deep {
-  padding-top: 8px;
 }
 .dup-panel::v-deep {
   .dup-row:not(:first-of-type) {
@@ -619,26 +600,6 @@ nav::v-deep {
 //   box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
 //     0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
 // }
-.v-expansion-panel-header--active::v-deep {
-  transition: all 0.3s ease-out;
-  // background-color: var(--v-primary-base);
-  background-color: #444;
-  color: white;
-  i {
-    color: white !important;
-  }
-  &:before {
-    opacity: 0 !important;
-  }
-}
-.manf-panel::v-deep {
-  .manf-row:not(:last-of-type) {
-    border-bottom: 1px solid #eee;
-  }
-  > .v-expansion-panel-content__wrap {
-    padding: 4px 0 !important;
-  }
-}
 
 .custom-text-field {
   //input field
@@ -652,28 +613,6 @@ nav::v-deep {
   }
 }
 
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
-  > .v-expansion-panel--next-active
-  .v-expansion-panel-header {
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
-}
-.theme--light.v-expansion-panels .v-expansion-panel:not(:first-child)::after {
-  border: none !important;
-}
-//:not(.v-item--active)
-.v-expansion-panel {
-  &:not(.v-expansion-panel--active) {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  }
-  // &:not(.v-expansion-panel--active) {
-  //   border-bottom: none !important;
-  // }
-  &:before {
-    -webkit-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
-  }
-}
 .div-overflow {
   text-overflow: ellipsis;
   white-space: nowrap;
