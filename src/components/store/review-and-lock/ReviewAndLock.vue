@@ -687,7 +687,7 @@ export default {
             if (this.garment.form && this.garment.form.garmentType) {
               el["selected"] = el.value;
               el["selectedItem"] = el.value;
-            } else {
+            } else if (el.parentGarmentType) {
               el["garmentName"] = el.parentGarmentType.name;
               el["gType"] = el.parentGarmentType.name;
               el["selected"] = el.value;
