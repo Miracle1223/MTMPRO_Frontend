@@ -209,6 +209,7 @@
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
                   v-model="notes"
+                  @blur="saveNotes()"
                 />
                 <div style="position: absolute; bottom: 10px; left: 12px">
                   <v-btn small depressed color="primary" @click="saveNotes()">

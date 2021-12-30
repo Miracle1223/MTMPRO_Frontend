@@ -130,7 +130,6 @@
           large
           depressed
         >
-          <v-icon left size="22">mdi-send</v-icon>
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
         </v-btn>
@@ -279,7 +278,9 @@ export default {
           storeName: this.storeName,
           customerName: customerName,
           date: filters.filteredDate(currentDate),
-          garments: filteredGarments
+          garments: filteredGarments//,
+          //token: "Bearer " + this.$auth.accessToken,
+          //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
         };
         const headers = {
           "Content-Type": "application/json",
