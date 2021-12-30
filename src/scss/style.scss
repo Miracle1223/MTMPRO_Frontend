@@ -52,7 +52,7 @@ html {
 
 //container for table and text area links
 	.hover-link, //HOVER LINK CLASS FOR EXCEPTIONS
-	.v-card__text a,
+	.v-card__text a:not(.v-tab):not(.v-btn),
 	.v-data-table a:not(.v-btn) {
 	text-decoration: none;
 	border-color: -var(--v-link-base);
@@ -308,8 +308,8 @@ nav.v-navigation-drawer {
 		.v-tabs-slider-wrapper {
 			height: 3px !important;
 			.v-tabs-slider {
-    background-color:#444;
-}
+				background-color:#444;
+			}
 		}
 
 		.v-slide-group__content {margin-left: 25px;}
@@ -324,7 +324,8 @@ nav.v-navigation-drawer {
 
 	&.vertical {
 		&.v-tabs--vertical .v-tabs-slider-wrapper {
-		width: 4px !important;
+		width: 5px !important;
+		color: #333 !important;
 		}
 		.v-tabs-bar__content {
 			margin-top: 10px;
@@ -333,13 +334,13 @@ nav.v-navigation-drawer {
 			height: auto;
 			padding: 18px 34px 18px;
 			justify-content: left;
-			min-width: 250px;
-			border-bottom-right-radius: 5px;
-			border-top-right-radius: 5px;
-			&::before {
-			border-bottom-right-radius: 5px;
-			border-top-right-radius: 5px;
-			}
+			// min-width: 250px;
+			// border-bottom-right-radius: 5px;
+			// border-top-right-radius: 5px;
+			// &::before {
+			// border-bottom-right-radius: 5px;
+			// border-top-right-radius: 5px;
+			// }
 		}
 		.v-tabs-slider-wrapper {
 		width: 8px !important;
@@ -353,6 +354,21 @@ nav.v-navigation-drawer {
 .v-tab::v-deep > .theme--light.v-icon {
 	color: #aaa !important;
 	margin-bottom: -2px;
+}
+
+// Stepper
+
+.v-stepper__step--inactive, .v-stepper__label {
+    color: rgba(0, 0, 0, 0.38) !important;
+}
+.theme--light.v-stepper .v-stepper__step:not(.v-stepper__step--active):not(.v-stepper__step--complete):not(.v-stepper__step--error) .v-stepper__step__step {
+    background: rgba(0, 0, 0, 0.24);
+}
+.v-stepper__step__step .v-icon.v-icon {
+    font-size: 1rem;
+}
+.v-stepper__label {
+	font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
 }
 
 // Datepicker
@@ -417,6 +433,7 @@ nav.v-navigation-drawer {
 
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td, .v-data-table > .v-data-table__wrapper > table > thead > tr > td, .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td {
     font-size: 0.82rem;
+	height: 40px;
 }
 //empty table text
 .v-data-table__empty-wrapper {
@@ -461,95 +478,10 @@ nav.v-navigation-drawer {
 	background: $hover-row-background-color;
 }
 
-//Table font size
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tbody
-	> tr
-	> td:last-of-type,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tbody
-	> tr
-	> th:last-of-type,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tfoot
-	> tr
-	> td:last-of-type,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tfoot
-	> tr
-	> th:last-of-type,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> thead
-	> tr
-	> td:last-of-type,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> thead
-	> tr
-	> th:last-of-type {
-	width: 68px;
-}
-
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tbody
-	> tr
-	> td:last-of-type
-	> .v-btn,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tbody
-	> tr
-	> th:last-of-type
-	> .v-btn,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tfoot
-	> tr
-	> td:last-of-type
-	> .v-btn,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> tfoot
-	> tr
-	> th:last-of-type
-	> .v-btn,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> thead
-	> tr
-	> td:last-of-type
-	> .v-btn,
-.v-data-table.action-icon
-	> .v-data-table__wrapper
-	> table
-	> thead
-	> tr
-	> th:last-of-type
-	> .v-btn {
-	float: right;
-}
-
 //mobile
 .v-data-table-header-mobile__wrapper .v-chip__content {
 	font-weight: 400;
-	font-size: 0.875rem;
+	font-size: 0.82rem;
 }
 .v-data-table.action-icon
 	> .v-data-table__wrapper
@@ -635,8 +567,11 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 }
 
 // BUTTONS
-.theme--light.v-btn.v-btn--has-bg {
-	background-color: rgba(0, 0, 0, 0.05);
+.theme--light.v-btn.v-btn--has-bg.primary--text {
+	background-color: rgba(0, 0, 0, 0.03); //grey background for depressed button
+	color: #878278 !important;
+	.v-icon { color: #878278 !important;
+	}
 }
 .theme--light.v-btn {
 	color: rgba(0, 0, 0, 0.75);

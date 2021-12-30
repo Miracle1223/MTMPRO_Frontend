@@ -14,6 +14,7 @@
         <v-stepper-content step="1">
           <div class="pa-3">
             <v-autocomplete
+              dense
               @blur.prevent
               style="max-width: 600px"
               outlined
@@ -22,7 +23,7 @@
               :items="sortedArray"
               item-text="name"
               item-value="id"
-              label="Type to find any manufacturer"
+              placeholder="Search for any manufacturer"
               v-model="manufacturerId"
               @change="garmentTypeId = []"
               :search-input.sync="searchInput"
@@ -35,43 +36,47 @@
               ]"
             >
               <template v-slot:no-data>
-                <v-list-item>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      Manufacturer not found
-                      <span class="float-right">
-                        <a
-                          href="#"
-                          @click="
-                            openSupportSite('https://support.mtmpro.com/26')
-                          "
-                          >Request to add a manufacturer</a
-                        >
-                        <v-icon size="16" color="grey" class="ml-1"
-                          >mdi-open-in-new</v-icon
-                        >
-                      </span>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
+                <v-list dense class="py-0">
+                  <v-list-item>
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        Manufacturer not found
+                        <span class="float-right">
+                          <a
+                            href="#"
+                            @click="
+                              openSupportSite('https://support.mtmpro.com/26')
+                            "
+                            >Request to add a manufacturer</a
+                          >
+                          <v-icon size="16" color="grey" class="ml-1"
+                            >mdi-open-in-new</v-icon
+                          >
+                        </span>
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list>
               </template>
               <template v-slot:item="data">
-                <template>
-                  <v-list-item-content>
-                    <v-list-item-title
-                      >{{ data.item.showName }}
-                      <v-chip
-                        small
-                        label
-                        color="success"
-                        class="float-right"
-                        v-if="data.item.hasManagedForms"
+                <v-list dense class="py-0">
+                  <template>
+                    <v-list-item-content>
+                      <v-list-item-title
+                        >{{ data.item.showName }}
+                        <v-chip
+                          small
+                          label
+                          color="success"
+                          class="float-right"
+                          v-if="data.item.hasManagedForms"
+                        >
+                          Verified Partner
+                        </v-chip></v-list-item-title
                       >
-                        Verified Partner
-                      </v-chip></v-list-item-title
-                    >
-                  </v-list-item-content>
-                </template>
+                    </v-list-item-content>
+                  </template>
+                </v-list>
               </template>
             </v-autocomplete>
             <!-- 

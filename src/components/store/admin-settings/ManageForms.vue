@@ -1,32 +1,33 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text class="pb-8">
-        <v-icon size="20" color="grey">mdi-information-outline</v-icon>
-        Add and customize order forms for different types of garments from
-        various manufacturers.
+      <v-card-title class="headline pb-4">Order Forms</v-card-title>
+      <v-card-text>
+        Add manufacturers and garments, and customize your order forms.
         <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
           >Learn more</a
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
       </v-card-text>
       <v-card-text
+        class="pb-5"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
           color="primary"
           id="new-form"
           @click="$refs.createModal.open()"
-          class="btn-xs-100"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : ''"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          elevation="0"
         >
-          <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add Order
-          Forms
+          <v-icon left size="18" dark>mdi-plus</v-icon>Add Order Forms
         </v-btn>
         <v-text-field
           placeholder="Search Forms"
           v-model="search"
-          outlined
+          solo
+          flat
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
@@ -35,6 +36,7 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
+          hide-default-header
           :headers="headers"
           :items="datafortable"
           :loading="false"
@@ -75,15 +77,13 @@
                 >)</span
               >
               <v-tooltip bottom max-width="300">
-                <template v-slot:activator="{ on, attrs }">
+                <template v-slot:activator="{ on }">
                   <v-icon
-                    v-if="!item.manufacturer.hasManagedForms"
+                    size="19"
                     class="ml-2"
-                    color="grey"
-                    size="20"
-                    style="margin-top: -2px;"
-                    v-bind="attrs"
+                    style="margin-top:-3px"
                     v-on="on"
+                    v-if="!item.manufacturer.hasManagedForms"
                     >mdi-information-outline</v-icon
                   >
                 </template>
@@ -96,16 +96,16 @@
           <template v-slot:[`item.action`]="{ item }">
             <div v-if="item.garmentType && !item.manufacturer.hasManagedForms">
               <v-btn
-                :small="$vuetify.breakpoint.smAndUp"
-                depressed
+                small
                 v-if="item.garmentType"
                 @click="checkDelete(item)"
                 id="delete-form"
                 class="float-right"
+                color="error"
+                icon
               >
-                <v-icon size="18" class="mr-2">mdi-delete</v-icon>
+                <v-icon size="18">mdi-trash-can-outline</v-icon>
                 <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-                Delete
               </v-btn>
               <v-btn
                 :small="$vuetify.breakpoint.smAndUp"
@@ -114,11 +114,11 @@
                 v-if="item.garmentType"
                 @click.stop="manageDefaultTemplate(item.garmentType, item)"
                 id="delete-form"
-                class="mr-2 float-right"
+                class="mr-3 float-right primary--text"
               >
-                <v-icon size="18" class="mr-2">mdi-pencil</v-icon>
+                <v-icon size="15" left color="primary">mdi-cog</v-icon>
                 <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-                Edit
+                Customize Form
               </v-btn>
             </div>
             <div
@@ -172,7 +172,7 @@ export default {
       forms: [],
       formsfortable: [],
       headers: [
-        { text: "Garment Form", value: "garmentName" },
+        { text: "", value: "garmentName", sortable: false },
         { text: "", value: "action", sortable: false }
       ],
       search: "",

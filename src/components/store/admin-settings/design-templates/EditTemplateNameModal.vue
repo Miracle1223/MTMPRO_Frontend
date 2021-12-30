@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="500">
+  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
     <v-card>
       <v-card-text>
         <v-text-field
