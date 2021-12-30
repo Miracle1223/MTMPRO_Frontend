@@ -1146,7 +1146,7 @@ export default {
     },
     measurementColumns() {
       if (this.lockedData && this.lockedData.length) {
-        const allowed = ["Height", "Weight"];
+        const allowed = ["Height", "Weight", "Shoe Size"];
         const UMT = this.lockedData.filter(
           el =>
             el.type === "MEASUREMENT" &&
