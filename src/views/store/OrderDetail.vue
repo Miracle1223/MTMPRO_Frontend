@@ -355,17 +355,17 @@
 
 <script>
 import draggable from "vuedraggable";
-import OrderCard from "@/components/store/OrderCard.vue";
-import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
-import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
-import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
+import OrderCard from "@/components/store/order/GarmentCard.vue";
+import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
+import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
-import SubmitOrderModal from "@/components/store/SubmitOrderModal.vue";
+import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
 import {
   TiptapVuetify,
   Heading,

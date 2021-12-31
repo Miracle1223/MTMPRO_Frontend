@@ -86,7 +86,7 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   content: "\F133";

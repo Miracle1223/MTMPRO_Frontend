@@ -71,8 +71,8 @@
 </template>
 
 <script>
-import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
-import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
+import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { mapActions, mapGetters, mapMutations } from "vuex";

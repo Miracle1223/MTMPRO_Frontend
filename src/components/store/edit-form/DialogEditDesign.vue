@@ -521,15 +521,15 @@
 </template>
 
 <script>
-import EditDesignSelectField from "@/components/store/edit-design/EditDesignSelectField.vue";
-import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
-import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";
-import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextArea.vue";
-import EditDesignUploadPhoto from "@/components/store/edit-design/EditDesignUploadPhoto.vue";
-import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
-import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
-import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
-import AddTemplatePromptModal from "@/components/store/AddTemplatePromptModal.vue";
+import EditDesignSelectField from "@/components/store/edit-form/child-fields/SelectSingle.vue";
+import EditDesignMultipleSelectField from "@/components/store/edit-form/child-fields/SelectMulti.vue";
+import EditDesignSingleLineTextField from "@/components/store/edit-form/child-fields/TextSingleLine.vue";
+import EditDesignTextArea from "@/components/store/edit-form/child-fields/TextArea.vue";
+import EditDesignUploadPhoto from "@/components/store/edit-form/child-fields/UploadPhoto.vue";
+import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/Boolean.vue";
+import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
+import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
+import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 
@@ -572,7 +572,7 @@ export default {
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
     EditDesignSelectDate,
-    AddTemplatePromptModal
+    DialogApplyTemplate
   },
   data() {
     return {

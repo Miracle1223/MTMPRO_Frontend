@@ -437,9 +437,9 @@
 <script>
 import { openSupportSite } from "@/utils/supportSite";
 import CustomerModal from "@/components/store/CustomerModal";
-import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
-import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
-import CustomerWardrobe from "@/components/store/CustomerWardrobe";
+import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
+import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
+import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
 

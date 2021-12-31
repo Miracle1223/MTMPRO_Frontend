@@ -143,7 +143,7 @@
 </template>
 
 <script>
-import WebCam from "@/components/store/edit-design/WebCam.vue";
+import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
 export default {
   name: "EditDesignUploadPhoto",
@@ -314,7 +314,7 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
 .v-input::v-deep {
   .v-label {

@@ -58,7 +58,7 @@
             </v-list-item-content>
             <v-list-item-content v-else
               ><v-list-item-title class="grey--text text--lighten-1"
-                >Basic Info Section
+                >Height and Weight
                 <div class="d-inline ml-1">
                   <v-tooltip right max-width="300">
                     <template v-slot:activator="{ on }">
@@ -68,12 +68,7 @@
                     </template>
                     <span
                       >This is an automated set of fields that will appear at
-                      the top of the Measurements form. Fields include:
-                      <ul>
-                        <li>Height</li>
-                        <li>Wieght</li>
-                        <li>Shoe Size</li>
-                      </ul>
+                      the top of the Measurements form.
                     </span>
                   </v-tooltip>
                 </div></v-list-item-title

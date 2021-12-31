@@ -102,7 +102,7 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
 .v-input::v-deep {
   .v-input__prepend-outer {

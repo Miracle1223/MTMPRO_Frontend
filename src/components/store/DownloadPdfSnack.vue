@@ -1,34 +1,28 @@
 <template>
-  <v-snackbar
+  <v-snackbars
     :value="isOpen"
     transition="slide-y-reverse-transition"
     :timeout="timeout"
     class="d-flex"
   >
-    <v-progress-linear
-      absolute
-      top
-      size="30"
-      height="5"
-      color="success"
-      :value="Math.ceil(100 * (currentTime / timeout))"
-    />
     <div class="d-flex justify-space-between">
       <span class="d-flex align-center">Generating PDF</span>
       <v-btn @click="close" depressed class="d-flex align-center">
         Hide
       </v-btn>
     </div>
-  </v-snackbar>
+  </v-snackbars>
 </template>
 
 <script lang="ts">
+import VSnackbars from "v-snackbars";
 export default {
   props: {
     timeout: {
       default: 10 * 7000 //7 seconds
     }
   },
+  components: { VSnackbars },
   data() {
     return {
       isOpen: false,

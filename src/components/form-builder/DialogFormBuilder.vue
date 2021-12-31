@@ -166,9 +166,9 @@
 </template>
 
 <script>
-import SelectedFieldsCard from "@/components/form-builder/SelectedFieldsCard.vue";
-import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
-import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
+import SelectedFieldsCard from "@/components/form-builder/FieldList.vue";
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
+import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import bookendDesign from "@/utils/bookendDesign.json";
 import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";

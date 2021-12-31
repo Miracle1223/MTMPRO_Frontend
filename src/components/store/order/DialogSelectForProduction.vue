@@ -140,7 +140,7 @@
 </template>
 
 <script>
-import OrderConfirmationModal from "./order/OrderConfirmationModal.vue";
+import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 
@@ -201,7 +201,7 @@ export default {
       this.isOpen = false;
     },
     Image(val) {
-      let img = require("../../assets/imgs/dummy.jpg");
+      let img = require("../../../assets/imgs/dummy.jpg");
       if (val) {
         img = val;
       }
@@ -278,7 +278,7 @@ export default {
           storeName: this.storeName,
           customerName: customerName,
           date: filters.filteredDate(currentDate),
-          garments: filteredGarments//,
+          garments: filteredGarments //,
           //token: "Bearer " + this.$auth.accessToken,
           //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
         };

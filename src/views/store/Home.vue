@@ -26,8 +26,9 @@
         </v-col>
       </v-row>
     </template>
-    <template v-if="showInstallMessage">
-      <!-- template if iOS and no mobile app-->
+
+    <!-- template if iOS and no mobile app v-if="showInstallMessage"-->
+    <template>
       <v-row>
         <v-col>
           <v-alert
@@ -36,7 +37,7 @@
             colored-border
             type="warning"
             class="py-7 text-subtitle-1 mb-2"
-            icon="mdi-tablet-cellphone"
+            icon=""
             elevation="0"
           >
             Install MTMPRO on this iPhone or iPad: Open MTMPRO in Safari. Tap
@@ -55,7 +56,7 @@
       </v-col> -->
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
-          <v-card-title class="pb-7">
+          <v-card-title class="title pb-7">
             Recent Orders
           </v-card-title>
           <v-data-table
@@ -68,8 +69,8 @@
             :mobile-breakpoint="200"
           >
             <template v-slot:[`item.createdBy`]="{ item }">
-              <v-avatar size="30px">
-                <img alt="Avatar" :src="item.createdBy" />
+              <v-avatar size="28px">
+                <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
               </v-avatar>
             </template>
 
@@ -85,7 +86,7 @@
         <v-card outlined>
           <v-row no-gutters class="pb-3">
             <v-col md="8" sm="8">
-              <v-card-title> Upcoming Rush Orders</v-card-title>
+              <v-card-title class="title"> Upcoming Rush Orders</v-card-title>
             </v-col>
             <v-col md="4" sm="4">
               <v-select
@@ -126,7 +127,7 @@
         <v-card outlined class="mb-3">
           <v-row no-gutters class="pb-3">
             <v-col md="8" sm="8">
-              <v-card-title> Expected Arrivals</v-card-title>
+              <v-card-title class="title">Expected Arrivals</v-card-title>
             </v-col>
             <v-col md="4" sm="4">
               <v-select
@@ -249,7 +250,7 @@ export default {
         { text: "Created", value: "created" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "Sales Rep", value: "createdBy" },
+        { text: "Creator", value: "createdBy" },
         { text: "", value: "action", align: "right", sortable: false }
       ],
       headersrushArrivals: [

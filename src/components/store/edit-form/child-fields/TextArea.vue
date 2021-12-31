@@ -85,7 +85,7 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
 <style lang="scss" scoped>
 .tiptap-vuetify-editor::v-deep .v-sheet.v-card:not(.v-sheet--outlined) {
   box-shadow: none;

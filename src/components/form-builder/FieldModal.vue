@@ -286,7 +286,7 @@
 </template>
 
 <script lang="ts">
-import EditOptionModal from "@/components/form-builder/EditOptionModal.vue";
+import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";

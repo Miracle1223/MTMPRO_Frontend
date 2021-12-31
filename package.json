@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@auth0/auth0-spa-js": "^1.6.0",
+    "@voerro/vue-tagsinput": "^2.7.1",
     "axios": "^0.21.1",
     "chunk": "0.0.3",
     "core-js": "^3.4.3",
@@ -18,7 +19,6 @@
     "jwt-decode": "^2.2.0",
     "logrocket": "^1.0.14",
     "logrocket-vuex": "0.0.3",
-    "material-design-icons-iconfont": "^5.0.1",
     "register-service-worker": "^1.6.2",
     "tiptap-vuetify": "^2.23.0",
     "v-snackbars": "^3.2.4",
@@ -35,7 +35,7 @@
     "vuex": "^3.1.2"
   },
   "devDependencies": {
-    "@mdi/font": "^4.7.95",
+    "@mdi/font": "^6.5.95",
     "@types/jest": "^24.0.19",
     "@vue/cli-plugin-babel": "^4.1.0",
     "@vue/cli-plugin-e2e-cypress": "^4.1.0",

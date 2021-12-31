@@ -214,13 +214,13 @@
                 @click="openDuplicateModal(garment)"
               >
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="19">mdi-content-copy</v-icon>
+                  <v-icon size="18">mdi-content-copy</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Duplicate</v-list-item-title>
               </v-list-item>
               <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                 <v-list-item-icon class="mr-3">
-                  <v-icon size="19">mdi-download</v-icon>
+                  <v-icon size="19">mdi-tray-arrow-down</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Download PDF</v-list-item-title>
               </v-list-item>
@@ -250,7 +250,7 @@
                 <v-list-item-icon class="mr-3">
                   <v-icon
                     color="error"
-                    size="19"
+                    size="18"
                     :disabled="
                       garment.garmentStatus === 'locked' && $auth.isStoreUser
                     "
@@ -482,16 +482,16 @@
 </template>
 
 <script>
-import FabricImageModal from "@/components/store/order/FabricImageModal";
+import FabricImageModal from "@/components/store/order/DialogFabricImage";
 import RemovePromptModal from "@/components/store/RemovePromptModal";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
-import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
-import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
+import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
-import DuplicateModal from "@/components/store/order/DuplicateModal.vue";
+import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { filters } from "@/utils/utils";
@@ -576,7 +576,7 @@ export default {
       }
     },
     Image() {
-      let img = require("../../assets/imgs/fabric_bg.png");
+      let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
       }

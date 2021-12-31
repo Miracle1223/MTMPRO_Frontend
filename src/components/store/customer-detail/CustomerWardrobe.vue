@@ -146,7 +146,7 @@ export default {
       }
     },
     Image(val) {
-      let img = require("../../assets/imgs/fabric_bg.png");
+      let img = require("../../../assets/imgs/fabric_bg.png");
       if (val) {
         img = this.UpdateURL(val);
       }

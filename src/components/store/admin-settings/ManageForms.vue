@@ -157,7 +157,7 @@
 import { mapActions, mapGetters } from "vuex";
 import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
-import ManageTemplate from "@/components/form-builder/FormBuilderModal.vue";
+import ManageTemplate from "@/components/form-builder/DialogFormBuilder.vue";
 export default {
   components: {
     CreateFormModal,

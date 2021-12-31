@@ -80,7 +80,7 @@
 
 <script>
 import CreateGarmentTypeModal from "@/components/global/garmentTypes/CreateGarmentTypeModal";
-import ManageTemplate from "@/components/form-builder/FormBuilderModal.vue";
+import ManageTemplate from "@/components/form-builder/DialogFormBuilder.vue";
 import { mapActions } from "vuex";
 export default {
   props: {

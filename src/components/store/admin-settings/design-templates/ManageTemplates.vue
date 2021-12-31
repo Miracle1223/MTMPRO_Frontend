@@ -105,7 +105,7 @@
         @updateData="updateData"
         ref="editTemplateNameModal"
       ></edit-template-name>
-      <edit-design-modal
+      <dialog-edit-design
         :fields="fields"
         :templateDetail="templateDetail"
         :templateMode="templateMode"
@@ -133,7 +133,7 @@
 import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
 import EditTemplateName from "@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue";
 import RemovePromptModal from "@/components/store/RemovePromptModal.vue";
-import EditDesignModal from "@/components/store/edit-design/EditDesignModal.vue";
+import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 
@@ -143,7 +143,7 @@ export default {
   components: {
     AddTemplateModal,
     EditTemplateName,
-    EditDesignModal,
+    DialogEditDesign,
     RemovePromptModal
   },
   data() {
