@@ -264,6 +264,11 @@ export default {
   }
 }
 .v-data-table::v-deep {
+  td:last-of-type,
+  th:last-of-type {
+    width: 30px;
+  }
+
   thead th span,
   thead th i {
     visibility: visible;

@@ -56,23 +56,6 @@
             </v-menu>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-icon
-                  v-if="$vuetify.breakpoint.mdAndUp"
-                  v-on="on"
-                  class="mr-2 hover-icon"
-                  size="17"
-                  color="grey"
-                  @click="navToOrderDetailNewTab(item.id)"
-                  >mdi-open-in-new</v-icon
-                >
-              </template>
-              <span>
-                View in new tab
-              </span>
-            </v-tooltip>
-
             <v-btn
               small
               depressed
@@ -188,10 +171,6 @@ export default {
     navToOrderDetail(id) {
       this.$router.push(`/orders/${id}`);
     },
-    navToOrderDetailNewTab(id) {
-      let ntLink = this.$router.resolve(`/orders/${id}`);
-      window.open(ntLink.href, "_blank");
-    },
     formatDate(date) {
       if (!date) return null;
       const [year, month, day] = date.split("-");
@@ -206,15 +185,6 @@ export default {
   td:last-of-type,
   th:last-of-type {
     width: 148px;
-  }
-}
-tbody tr {
-  .hover-icon {
-    opacity: 0;
-    margin-top: 2px;
-  }
-  &:hover .hover-icon {
-    opacity: 1;
   }
 }
 </style>

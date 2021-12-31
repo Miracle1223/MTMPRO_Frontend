@@ -11,7 +11,7 @@
         dark
         color="grey darken-4"
         elevation="0"
-        :height="$vuetify.breakpoint.smAndUp ? 48 : ''"
+        :height="$vuetify.breakpoint.smAndUp ? 46 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
         <v-toolbar-title
@@ -31,11 +31,24 @@
           <span v-else>
             {{ garment ? garment.garmentTypeName : null }}
           </span>
-          Design
+          Design<span v-if="previewMode"> Preview</span>
         </v-toolbar-title>
 
+        <v-toolbar-title
+          class="white--text"
+          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          v-if="templateMode && templateDetail"
+          >Template: {{ templateDetail.name }}</v-toolbar-title
+        >
+
         <!-- Toolbar Customer Info -->
-        <v-sheet height="48" flat class="py-0 px-5">
+        <v-sheet
+          height="46"
+          flat
+          class="py-0 px-5"
+          style="background: transparent"
+          v-if="!templateMode && !previewMode"
+        >
           <v-card-text
             class="pa-0"
             style="margin-top: 6px; line-height: 1.1rem; font-size: .82rem; color: #a5a5a5 !important"
@@ -43,15 +56,12 @@
             <div>Duplicate #rbc_443</div></v-card-text
           >
         </v-sheet>
-
-        <v-toolbar-title class="ml-3" v-if="templateMode && templateDetail"
-          >Template: {{ templateDetail.name }}</v-toolbar-title
-        >
         <v-spacer></v-spacer>
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
+                v-if="!templateMode && !previewMode"
                 class="mr-6"
                 size="22"
                 v-show="linearLoading == 0"

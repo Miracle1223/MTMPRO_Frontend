@@ -1388,6 +1388,7 @@ export default {
     display: block;
     width: 100%;
     height: 100%;
+    min-height: 260px;
     border-radius: $border-radius-root;
     padding: 12px;
   }

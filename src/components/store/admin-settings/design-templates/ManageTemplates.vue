@@ -132,8 +132,8 @@
 <script>
 import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
 import EditTemplateName from "@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue";
-import RemovePromptModal from "@/components/store/RemovePromptModal";
-import EditDesignModal from "@/components/store/edit-design/EditDesignModal";
+import RemovePromptModal from "@/components/store/RemovePromptModal.vue";
+import EditDesignModal from "@/components/store/edit-design/EditDesignModal.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 

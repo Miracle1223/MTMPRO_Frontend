@@ -26,7 +26,7 @@
           Garment Status
         </v-tab> -->
             <v-tab href="#users">
-              Manage Users
+              Users
             </v-tab>
             <v-tab href="#manufacturers">
               Manfacturer Options
