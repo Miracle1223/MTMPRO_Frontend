@@ -484,7 +484,11 @@ nav.v-navigation-drawer {
 }
 
 // TABLES
-
+.v-data-footer {
+	i.v-icon {
+		font-size: 20px !important;
+	}
+}
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td, .v-data-table > .v-data-table__wrapper > table > thead > tr > td, .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td {
     font-size: 0.82rem;
 	height: 40px;

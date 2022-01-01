@@ -96,7 +96,12 @@
                   </template>
 
                   <template v-slot:[`item.action`]="{ item }">
-                    <v-btn @click="routeToOrderPage(item)" icon small>
+                    <v-btn
+                      @click="routeToOrderPage(item)"
+                      icon
+                      small
+                      class="mr-n1"
+                    >
                       <v-icon size="20">mdi-chevron-right</v-icon>
                     </v-btn>
                   </template>
@@ -106,70 +111,8 @@
           </template>
         </v-hover>
       </v-col>
+      <!-- Unsubmitted Garments -->
       <v-col class="col-sm-12 col-md-6">
-        <!-- Rush Orders -->
-        <v-hover>
-          <template v-slot="{ hover }">
-            <v-card
-              outlined
-              :class="{ 'hover-card-outline': hover }"
-              class="transition-swing"
-            >
-              <v-row no-gutters>
-                <v-col md="8" sm="8">
-                  <v-card-title class="title"
-                    >Rush Garments
-                    <v-icon
-                      size="17"
-                      color="grey"
-                      class="ml-2"
-                      style="margin-top:3px"
-                      >mdi-information-outline</v-icon
-                    ></v-card-title
-                  >
-                </v-col>
-                <v-col md="4" sm="4">
-                  <v-select
-                    solo
-                    flat
-                    dense
-                    v-model="rushArrivalsDays"
-                    item-text="text"
-                    item-value="value"
-                    :items="defaultdays"
-                    class="pt-4 pr-3 pl-6"
-                    hide-details
-                  ></v-select>
-                </v-col>
-              </v-row>
-              <v-card-text class="pt-0">
-                <v-data-table
-                  :headers="headersrushArrivals"
-                  :items="rushArrivals"
-                  sort-by="expected_by"
-                  :sort-asc="true"
-                  :items-per-page="5"
-                  no-data-text="No upcoming rush orders"
-                  :mobile-breakpoint="200"
-                  :item-class="itemRowHighlight"
-                >
-                  <template v-slot:[`item.expected_by`]="{ item }">
-                    <span>{{ item.expected_by | twoformatyear }}</span>
-                  </template>
-
-                  <template v-slot:[`item.action`]="{ item }">
-                    <v-btn @click="routeToOrderPage(item)" icon>
-                      <v-icon size="22">mdi-chevron-right</v-icon>
-                    </v-btn>
-                  </template>
-                </v-data-table>
-              </v-card-text>
-            </v-card>
-          </template>
-        </v-hover>
-      </v-col>
-      <v-col class="col-sm-12 col-md-6">
-        <!-- Unsubmitted Garments -->
         <v-hover>
           <template v-slot="{ hover }">
             <v-card
@@ -220,8 +163,14 @@
                   </template>
 
                   <template v-slot:[`item.action`]="{ item }">
-                    <v-btn @click="routeToOrderPage(item)" icon>
-                      <v-icon size="22">mdi-chevron-right</v-icon>
+                    <v-btn
+                      @click="routeToOrderPage(item)"
+                      icon
+                      small
+                      class="mr-n1"
+                      style="margin-right:-6px"
+                    >
+                      <v-icon size="20">mdi-chevron-right</v-icon>
                     </v-btn>
                   </template>
                 </v-data-table>
@@ -230,8 +179,80 @@
           </template>
         </v-hover>
       </v-col>
+      <!-- Rush Orders -->
       <v-col class="col-sm-12 col-md-6">
-        <!-- Expected Arrivals -->
+        <v-hover>
+          <template v-slot="{ hover }">
+            <v-card
+              outlined
+              :class="{ 'hover-card-outline': hover }"
+              class="transition-swing"
+            >
+              <v-row no-gutters>
+                <v-col md="8" sm="8">
+                  <v-card-title class="title"
+                    >Rush Garments
+                    <v-icon
+                      size="17"
+                      color="grey"
+                      class="ml-2"
+                      style="margin-top:3px"
+                      >mdi-information-outline</v-icon
+                    ></v-card-title
+                  >
+                </v-col>
+                <v-col md="4" sm="4">
+                  <v-select
+                    solo
+                    flat
+                    dense
+                    v-model="rushArrivalsDays"
+                    item-text="text"
+                    item-value="value"
+                    :items="defaultdays"
+                    class="pt-4 pr-3 pl-6"
+                    hide-details
+                  ></v-select>
+                </v-col>
+              </v-row>
+              <v-card-text class="pt-0">
+                <v-data-table
+                  :headers="headersrushArrivals"
+                  :items="rushArrivals"
+                  sort-by="expected_by"
+                  :sort-asc="true"
+                  :items-per-page="5"
+                  no-data-text="No upcoming rush orders"
+                  :mobile-breakpoint="200"
+                  :item-class="itemRowHighlight"
+                  :footer-props="{
+                    prevIcon: 'mdi-arrow-left',
+                    nextIcon: 'mdi-arrow-right'
+                  }"
+                >
+                  <template v-slot:[`item.expected_by`]="{ item }">
+                    <span>{{ item.expected_by | twoformatyear }}</span>
+                  </template>
+
+                  <template v-slot:[`item.action`]="{ item }">
+                    <v-btn
+                      @click="routeToOrderPage(item)"
+                      icon
+                      small
+                      class="mr-n1"
+                      style="margin-right:-6px"
+                    >
+                      <v-icon size="20">mdi-chevron-right</v-icon>
+                    </v-btn>
+                  </template>
+                </v-data-table>
+              </v-card-text>
+            </v-card>
+          </template>
+        </v-hover>
+      </v-col>
+      <!-- Expected Arrivals -->
+      <v-col class="col-sm-12 col-md-6">
         <v-hover>
           <template v-slot="{ hover }">
             <v-card
@@ -275,6 +296,10 @@
                   :mobile-breakpoint="200"
                   sort-by="expected_by"
                   :sort-asc="true"
+                  :footer-props="{
+                    prevIcon: 'mdi-arrow-left',
+                    nextIcon: 'mdi-arrow-right'
+                  }"
                 >
                   <template v-slot:[`item.expected_by`]="{ item }">
                     <span>{{ item.expected_by | twoformatyear }}</span>
@@ -323,10 +348,14 @@
                   :items-per-page="5"
                   no-data-text="No upcoming birthdays"
                   :mobile-breakpoint="200"
+                  :footer-props="{
+                    prevIcon: 'mdi-arrow-left',
+                    nextIcon: 'mdi-arrow-right'
+                  }"
                 >
                   <template v-slot:[`item.action`]="{ item }">
-                    <v-btn icon @click="routeToCustomerPage(item)">
-                      <v-icon size="22">mdi-chevron-right</v-icon>
+                    <v-btn icon @click="routeToCustomerPage(item)" small>
+                      <v-icon size="20">mdi-chevron-right</v-icon>
                     </v-btn>
                   </template>
                 </v-data-table>
@@ -412,19 +441,19 @@ export default {
         { text: "Customer", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
-        { text: "", value: "action", align: "right" }
+        { text: "", value: "action", align: "right", width: "40px" }
       ],
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Customer", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
-        { text: "", value: "action", align: "right" }
+        { text: "", value: "action", align: "right", width: "40px" }
       ],
       headersbirthdaysCust: [
         { text: "Birthday", value: "dob" },
         { text: "Customer", value: "customer" },
-        { text: "", value: "action", align: "right" }
+        { text: "", value: "action", align: "right", width: "40px" }
       ],
       rushArrivalsDays: "next",
       expectedArrivalsDays: "next",
