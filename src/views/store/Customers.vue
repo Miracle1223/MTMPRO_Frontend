@@ -10,7 +10,7 @@
       >
         <v-btn
           color="primary"
-          @click="$refs.customerModal.open()"
+          @click="$refs.DialogCustomerInfo.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
@@ -79,18 +79,21 @@
       </v-card-text>
     </v-card>
 
-    <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
+    <DialogCustomerInfo
+      ref="DialogCustomerInfo"
+      @customerCreated="addNewCustomer"
+    />
   </v-container>
 </template>
 
 <script>
-import CustomerModal from "@/components/store/CustomerModal";
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 
 export default {
   components: {
-    CustomerModal
+    DialogCustomerInfo
   },
   async created() {
     const vm = this;

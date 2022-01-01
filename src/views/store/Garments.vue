@@ -235,12 +235,12 @@
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-avatar size="30px" v-bind="attrs" v-on="on">
+              <template v-slot:activator="{ on }">
+                <v-avatar size="30" v-on="on">
                   <img
                     alt="Avatar"
                     :src="item.createdBy"
-                    class="img-optimize"
+                    class="img-optimize user"
                   />
                 </v-avatar>
               </template>

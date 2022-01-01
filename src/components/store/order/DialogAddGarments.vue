@@ -165,7 +165,7 @@
               </v-card-text>
             </template>
             <template v-else>
-              <v-card-text class="notice mt-2 px-8">
+              <v-card-text class="mt-2 px-8">
                 The customer has no previous orders from which to duplicate a
                 garment.
               </v-card-text>

@@ -119,6 +119,10 @@ html {
 
 // ELEMENTS
 
+// Hover card outline
+.hover-card-outline {
+border: thin solid rgba(0,0,0,.8) !important;
+}
 //table loading
 .v-progress-linear__buffer {
 	height: 2px !important;
@@ -447,6 +451,9 @@ nav.v-navigation-drawer {
 .v-avatar > img {
 	width: auto;
 }
+.user {
+	filter: saturate(.9);
+}
 
 
 // Tiptap
@@ -560,11 +567,12 @@ nav.v-navigation-drawer {
 
 //FORMS
 //adjust for cleaner text-field underline
-.v-input .v-label {
-    font-size: .875rem;
-}
-.v-input input {
-    font-size: .875rem;
+.v-input {
+	input,
+	.v-label,
+	.v-input__slot {
+		font-size: .875rem;
+	}
 }
 .v-text-field--filled.v-input--dense.v-text-field--single-line > .v-input__control > .v-input__slot, .v-text-field--filled.v-input--dense.v-text-field--outlined > .v-input__control > .v-input__slot, .v-text-field--filled.v-input--dense.v-text-field--outlined.v-text-field--filled > .v-input__control > .v-input__slot, .v-text-field--full-width.v-input--dense.v-text-field--single-line > .v-input__control > .v-input__slot, .v-text-field--full-width.v-input--dense.v-text-field--outlined > .v-input__control > .v-input__slot, .v-text-field--full-width.v-input--dense.v-text-field--outlined.v-text-field--filled > .v-input__control > .v-input__slot, .v-text-field--outlined.v-input--dense.v-text-field--single-line > .v-input__control > .v-input__slot, .v-text-field--outlined.v-input--dense.v-text-field--outlined > .v-input__control > .v-input__slot, .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled > .v-input__control > .v-input__slot {
     min-height: 36px;

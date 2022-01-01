@@ -61,7 +61,7 @@
                     <v-icon
                       size="18"
                       color="grey lighten-1"
-                      @click="$refs.customerModal.open(customer)"
+                      @click="$refs.DialogCustomerInfo.open(customer)"
                       class="ml-2 align-self-end"
                       >mdi-pencil</v-icon
                     >
@@ -252,7 +252,7 @@
                       <v-btn
                         :large="$vuetify.breakpoint.xs"
                         :block="$vuetify.breakpoint.xs"
-                        @click="$refs.customerModal.open(customer)"
+                        @click="$refs.DialogCustomerInfo.open(customer)"
                         color="primary"
                         depressed
                       >
@@ -430,13 +430,16 @@
         </v-tabs-items>
       </v-tabs>
     </div>
-    <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
+    <DialogCustomerInfo
+      ref="DialogCustomerInfo"
+      @customerSaved="updateCustomer"
+    />
   </div>
 </template>
 
 <script>
 import { openSupportSite } from "@/utils/supportSite";
-import CustomerModal from "@/components/store/CustomerModal";
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
 import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
 import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
@@ -446,7 +449,7 @@ import { isNullish, filters } from "@/utils/utils";
 export default {
   name: "CustomerDetails",
   components: {
-    CustomerModal,
+    DialogCustomerInfo,
     CustomerOrdersListTable,
     CustomerMeasurementsListTable,
     CustomerWardrobe

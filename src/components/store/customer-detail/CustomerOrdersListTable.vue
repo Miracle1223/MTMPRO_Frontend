@@ -21,7 +21,7 @@
           :items="items"
           :items-per-page="-1"
           sort-by="created"
-          :sort-desc="true"
+          :sort-desc="false"
           no-data-text="This customer has no orders. Click 'Add New Order' to create one."
           hide-default-footer
         >

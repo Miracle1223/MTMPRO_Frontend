@@ -4,11 +4,7 @@
       <v-card
         :id="garment.id"
         class="mx-auto transition-swing mx-2"
-        :style="
-          hover
-            ? 'border: thin solid rgba(0,0,0,.8)'
-            : 'border: thin solid rgba(0,0,0,.12)'
-        "
+        :class="{ 'hover-card-outline': hover }"
         outlined
         flat
       >
