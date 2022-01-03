@@ -53,7 +53,7 @@
           >
           <v-card-text
             class="v-card__text ml-4 d-flex pa-0 grey--text font-italic"
-            >Good {{ timeOfDay }}
+            >Good {{ timeOfDay }},
             {{
               this.$auth.user["https://api.mtmpro.com/firstName"]
             }}</v-card-text

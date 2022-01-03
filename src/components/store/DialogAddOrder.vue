@@ -3,7 +3,7 @@
     <v-card>
       <v-card-title class="title">Add Order</v-card-title>
       <v-card-text class="pt-0">
-        <div class="pb-3">Who would you like to add an order for?</div>
+        <div class="pb-3">Which client would you like to add an order for?</div>
         <v-autocomplete
           append-icon=""
           autofocus
