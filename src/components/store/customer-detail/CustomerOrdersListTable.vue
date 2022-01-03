@@ -17,6 +17,7 @@
         <v-data-table
           class="custom-action-icon"
           :loading="loadingCOLT"
+          loading-text="Loading... please wait"
           :headers="headers"
           :items="items"
           :items-per-page="-1"

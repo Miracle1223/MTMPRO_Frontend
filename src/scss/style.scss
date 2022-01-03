@@ -484,6 +484,11 @@ nav.v-navigation-drawer {
 }
 
 // TABLES
+//progress bar height
+.v-data-table > .v-data-table__wrapper > table > thead .v-progress-bar {
+	height: 3px !important;
+}
+
 .v-data-footer {
 	i.v-icon {
 		font-size: 20px !important;

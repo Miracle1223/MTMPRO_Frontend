@@ -28,7 +28,7 @@
                   <ul>
                     <li>Customer Name</li>
                     <li>Garment Type</li>
-                    <li>Order #</li>
+                    <li>Garment #</li>
                     <li>Fabric Source</li>
                     <li>Fabric #</li>
                   </ul></span
@@ -309,7 +309,7 @@ export default {
         { text: "Customer", value: "customer" },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },

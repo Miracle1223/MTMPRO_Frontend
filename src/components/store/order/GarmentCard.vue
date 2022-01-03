@@ -85,7 +85,7 @@
                   <form autocomplete="off">
                     <v-text-field
                       v-model="garmentNumber"
-                      label="Order #"
+                      label="Garment #"
                       clearable
                       hide-details
                       tabindex="1"
@@ -96,7 +96,7 @@
                       hide-details
                       v-model="previousOrder"
                       class="mt-1"
-                      label="Prev Order #"
+                      label="Prev Garment #"
                       tabindex="2"
                     ></v-text-field>
                     <v-menu
