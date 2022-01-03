@@ -33,13 +33,13 @@
 </template>
 
 <script lang="ts">
-import EditDesignSelectField from "@/components/store/edit-design/EditDesignSelectField.vue";
-import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
-import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";
-import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextArea.vue";
-import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
-import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
-import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
+import EditDesignSelectField from "@/components/store/edit-form/EditDesignSelectField.vue";
+import EditDesignMultipleSelectField from "@/components/store/edit-form/EditDesignMultipleSelectField.vue";
+import EditDesignSingleLineTextField from "@/components/store/edit-form/EditDesignSingleLineTextField.vue";
+import EditDesignTextArea from "@/components/store/edit-form/EditDesignTextArea.vue";
+import EditDesignSelectBoolean from "@/components/store/edit-form/EditDesignSelectBoolean.vue";
+import EditDesignSelectNumeric from "@/components/store/edit-form/EditDesignSelectNumeric.vue";
+import EditDesignSelectDate from "@/components/store/edit-form/EditDesignSelectDate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 export default {

@@ -1,5 +1,13 @@
 <template>
   <v-card flat>
+    <v-card-title class="headline pb-4">Manufacturer Options</v-card-title>
+    <v-card-text class="pb-3">
+      Create templates to quickly design garments with preloaded options.
+      <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
+        >Learn more</a
+      >
+      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+    </v-card-text>
     <v-card-text class="pt-3">
       <v-data-table
         :headers="headers"
