@@ -38,13 +38,17 @@
     </template>
     <v-row
       ><v-col>
-        <div class="d-flex align-center pb-2">
+        <div class="d-flex align-center">
           <v-btn elevation="0" color="primary" class="mr-2">
             <v-icon dark left size="18" @click="$refs.DialogCustomerInfo.open()"
               >mdi-plus</v-icon
             >Add Client</v-btn
           >
-          <v-btn elevation="0" color="primary">
+          <v-btn
+            elevation="0"
+            color="primary"
+            @click="$refs.DialogAddOrder.open()"
+          >
             <v-icon dark left size="18">mdi-plus</v-icon>Add Order</v-btn
           >
           <v-card-text
@@ -121,40 +125,35 @@
               class="transition-swing"
             >
               <v-row no-gutters>
-                <v-col md="8" sm="8">
+                <v-col md="12" sm="12">
                   <v-card-title class="title"
                     >Unsubmitted Garments
-                    <v-icon
-                      size="17"
-                      color="grey"
-                      class="ml-2"
-                      style="margin-top:3px"
-                      >mdi-information-outline</v-icon
-                    ></v-card-title
-                  >
-                </v-col>
-                <v-col md="4" sm="4">
-                  <v-select
-                    solo
-                    flat
-                    dense
-                    v-model="rushArrivalsDays"
-                    item-text="text"
-                    item-value="value"
-                    :items="defaultdays"
-                    class="pt-4 pr-3 pl-6"
-                    hide-details
-                  ></v-select>
+                    <v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on }">
+                        <v-icon
+                          v-on="on"
+                          size="17"
+                          color="grey"
+                          class="ml-2"
+                          style="margin-top:3px"
+                          >mdi-information-outline</v-icon
+                        >
+                      </template>
+                      <span
+                        >Garments that have not been submitted for production
+                        within the last 30 days.</span
+                      >
+                    </v-tooltip>
+                  </v-card-title>
                 </v-col>
               </v-row>
               <v-card-text class="pt-0">
                 <v-data-table
-                  :headers="headersrushArrivals"
-                  :items="rushArrivals"
-                  sort-by="expected_by"
+                  :headers="headersUnsubmitted"
+                  sort-by="createdBy"
                   :sort-asc="true"
                   :items-per-page="5"
-                  no-data-text="No upcoming rush orders"
+                  no-data-text="No unsubmitted garments"
                   :mobile-breakpoint="200"
                   :item-class="itemRowHighlight"
                 >
@@ -192,14 +191,22 @@
                 <v-col md="8" sm="8">
                   <v-card-title class="title"
                     >Rush Garments
-                    <v-icon
-                      size="17"
-                      color="grey"
-                      class="ml-2"
-                      style="margin-top:3px"
-                      >mdi-information-outline</v-icon
-                    ></v-card-title
-                  >
+                    <v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on }">
+                        <v-icon
+                          size="17"
+                          color="grey"
+                          class="ml-2"
+                          style="margin-top:3px"
+                          >mdi-information-outline</v-icon
+                        >
+                      </template>
+                      <span
+                        >Garments with a Rush priority that also have a Need By
+                        date</span
+                      >
+                    </v-tooltip>
+                  </v-card-title>
                 </v-col>
                 <v-col md="4" sm="4">
                   <v-select
@@ -210,7 +217,7 @@
                     item-text="text"
                     item-value="value"
                     :items="defaultdays"
-                    class="pt-4 pr-3 pl-6"
+                    class="pad-selector pr-3 pl-6"
                     hide-details
                   ></v-select>
                 </v-col>
@@ -264,13 +271,18 @@
                 <v-col md="8" sm="8">
                   <v-card-title class="title"
                     >Expected Arrivals
-                    <v-icon
-                      size="17"
-                      color="grey"
-                      class="ml-2"
-                      style="margin-top:3px"
-                      >mdi-information-outline</v-icon
-                    >
+                    <v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on }">
+                        <v-icon
+                          size="17"
+                          color="grey"
+                          class="ml-2"
+                          style="margin-top:3px"
+                          >mdi-information-outline</v-icon
+                        >
+                      </template>
+                      <span></span>
+                    </v-tooltip>
                   </v-card-title>
                 </v-col>
                 <v-col md="4" sm="4">
@@ -283,7 +295,7 @@
                     item-text="text"
                     item-value="value"
                     :items="defaultdays"
-                    class="pt-4 pr-3 pl-6"
+                    class="pad-selector pr-3 pl-6"
                   ></v-select>
                 </v-col>
               </v-row>
@@ -337,7 +349,7 @@
                     item-text="text"
                     item-value="value"
                     :items="defaultdays"
-                    class="pt-4 pr-3 pl-6"
+                    class="pad-selector pr-3 pl-6"
                   ></v-select>
                 </v-col>
               </v-row>
@@ -369,16 +381,19 @@
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
     />
+    <DialogAddOrder ref="DialogAddOrder" />
   </v-container>
 </template>
 
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
 import { mapGetters, mapActions } from "vuex";
 export default {
   components: {
-    DialogCustomerInfo
+    DialogCustomerInfo,
+    DialogAddOrder
   },
   async created() {
     this.setLoading(true);
@@ -435,6 +450,13 @@ export default {
           sortable: false,
           width: "40px"
         }
+      ],
+      headersUnsubmitted: [
+        { text: "Created", value: "" },
+        { text: "Customer", value: "Customer" },
+        { text: "Garment", value: "garmentTypeName" },
+        { text: "Order #", value: "garmentNumber" },
+        { text: "", value: "action", align: "right", width: "40px" }
       ],
       headersrushArrivals: [
         { text: "Need By", value: "expected_by" },
@@ -626,6 +648,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.pad-selector {
+  padding-top: 14px !important;
+}
 .notice {
   border-left: #333 solid 8px;
 }

@@ -17,6 +17,15 @@
         >
           <v-icon dark left size="18">mdi-plus</v-icon>Add Client
         </v-btn>
+        <v-btn
+          color="primary"
+          outlined
+          @click="$refs.DialogCustomerQuickAdd.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+        >
+          <v-icon dark left size="18">mdi-expand-all-outline</v-icon>Quick Add
+        </v-btn>
         <v-text-field
           placeholder="Search Clients"
           v-model="search"
@@ -83,17 +92,20 @@
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
     />
+    <DialogCustomerQuickAdd ref="DialogCustomerQuickAdd" />
   </v-container>
 </template>
 
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 
 export default {
   components: {
-    DialogCustomerInfo
+    DialogCustomerInfo,
+    DialogCustomerQuickAdd
   },
   async created() {
     const vm = this;

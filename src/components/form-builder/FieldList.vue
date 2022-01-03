@@ -305,7 +305,7 @@
       >
       </field-modal>
 
-      <remove-prompt-modal
+      <dialog-delete-item
         :isLoading="loadingRemove"
         @remove="removeField()"
         ref="removeModal"
@@ -316,14 +316,14 @@
 
 <script>
 import FieldModal from "@/components/form-builder/FieldModal.vue";
-import RemovePromptModal from "@/components/store/RemovePromptModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
 export default {
   components: {
     FieldModal,
     draggable,
-    RemovePromptModal
+    DialogDeleteItem
   },
   props: {
     currentStep: Number,

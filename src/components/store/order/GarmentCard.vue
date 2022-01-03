@@ -427,7 +427,7 @@
         <!-- fabric image modal -->
         <FabricImageModal :garment="garment" ref="fabricImageModal" />
 
-        <remove-prompt-modal
+        <dialog-delete-item
           :isLoading="loading"
           @remove="removeItem()"
           ref="removeModal"
@@ -479,7 +479,7 @@
 
 <script>
 import FabricImageModal from "@/components/store/order/DialogFabricImage";
-import RemovePromptModal from "@/components/store/RemovePromptModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
@@ -507,7 +507,7 @@ export default {
   mixins: [mixin],
   components: {
     FabricImageModal,
-    RemovePromptModal,
+    DialogDeleteItem,
     EditMeasurementsPromptModal,
     EditMeasurementModal,
     EditDesignModal,

@@ -112,7 +112,7 @@
         @close="close"
         ref="editManageTemplates"
       />
-      <remove-prompt-modal
+      <dialog-delete-item
         :isLoading="loadingRemove"
         @remove="removeTemplate()"
         ref="removeModal"
@@ -132,7 +132,7 @@
 <script>
 import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
 import EditTemplateName from "@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue";
-import RemovePromptModal from "@/components/store/RemovePromptModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
@@ -144,7 +144,7 @@ export default {
     AddTemplateModal,
     EditTemplateName,
     DialogEditDesign,
-    RemovePromptModal
+    DialogDeleteItem
   },
   data() {
     return {
