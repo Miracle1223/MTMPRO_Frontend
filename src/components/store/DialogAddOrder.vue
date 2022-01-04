@@ -24,14 +24,14 @@
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
   components: {
-    ModalButtons
+    ModalButtons,
   },
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     return {
-      isOpen: false
+      isOpen: false,
     };
   },
   methods: {
@@ -40,8 +40,9 @@ export default {
     },
     cancel() {
       this.isOpen = false;
-    }
-  }
+    },
+    saveOption() {},
+  },
 };
 </script>
 <style scoped lang="scss">

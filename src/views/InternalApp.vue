@@ -11,9 +11,9 @@
         :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
           $auth.isAuthenticated &&
-            ($auth.isGlobalAdmin ||
-              (($auth.isStoreAdmin || $auth.isStoreUser) &&
-                $vuetify.breakpoint.width <= 800))
+          ($auth.isGlobalAdmin ||
+            (($auth.isStoreAdmin || $auth.isStoreUser) &&
+              $vuetify.breakpoint.width <= 800))
         "
         class="elevation-3"
       >
@@ -43,7 +43,7 @@
               <template v-if="$auth.isGlobalAdmin">
                 <v-list-item
                   :class="[
-                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin }
+                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
                   ]"
                   :ripple="false"
                   disabled
@@ -66,12 +66,12 @@
                     { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
                     {
                       'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreAdmin
+                        $auth.isStoreAdmin,
                     },
                     {
                       'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreUser
-                    }
+                        $auth.isStoreUser,
+                    },
                   ]"
                 >
                   <v-list-item-icon class="mr-4">
@@ -119,7 +119,7 @@
             'mr-2',
             { 'app-bar-hamburger': $auth.isGlobalAdmin },
             { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
-            { 'app-bar-hamburger-store-admin': $auth.isStoreUser }
+            { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
           ]"
         >
           <v-icon size="30">mdi-menu</v-icon>
@@ -151,7 +151,7 @@
               [
                 { 'app-bar-store-menu': $auth.isGlobalAdmin },
                 { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreUser }
+                { 'app-bar-store-menu-store-admin': $auth.isStoreUser },
               ] && $vuetify.breakpoint.mdAndUp
                 ? 'ml-9'
                 : 'ml-n4'
@@ -290,7 +290,7 @@
             width="2"
             class="d-flex align-center justify-center"
             ><v-img
-              style="margin-top:-3px; margin-left: 1px"
+              style="margin-top: -3px; margin-left: 1px"
               src="../assets/imgs/load_ico.png"
               max-height="18px"
               max-width="24px"
@@ -399,55 +399,55 @@ export default Vue.extend({
       {
         title: "Stores",
         path: "/stores",
-        icon: "mdi-store"
+        icon: "mdi-store",
       },
       {
         title: "Manufacturers",
         path: "/manufacturers",
-        icon: "mdi-factory"
+        icon: "mdi-factory",
       },
       {
         title: "Garments",
         path: "/garment-types",
-        icon: "mdi-tshirt-v"
+        icon: "mdi-tshirt-v",
       },
       {
         title: "Managed Forms",
         path: "/managed-forms",
-        icon: "mdi-form-dropdown"
-      }
+        icon: "mdi-form-dropdown",
+      },
     ],
     storeLinks: [
       {
         title: "Home",
-        path: "/store-dashboard",
-        icon: "mdi-home"
+        path: "/home",
+        icon: "mdi-home",
       },
       {
         title: "Clients",
         path: "/customers",
-        icon: "mdi-account-circle"
+        icon: "mdi-account-circle",
       },
       {
         title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-open"
+        icon: "mdi-folder-open",
       },
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-layers"
-      }
+        icon: "mdi-layers",
+      },
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || "",
-    messages: []
+    messages: [],
   }),
   created() {
     this.resetSnackbar();
   },
   async mounted() {
-    window.addEventListener("storeName-ls", event => {
+    window.addEventListener("storeName-ls", (event) => {
       this.storeName = event["detail"].storage;
     });
   },
@@ -459,7 +459,7 @@ export default Vue.extend({
     // Log the user out
     logout() {
       this.$auth.logout({
-        returnTo: window.location.origin
+        returnTo: window.location.origin,
       });
       localStorage.removeItem("storeIdLocal");
       localStorage.removeItem("storeName");
@@ -532,7 +532,7 @@ export default Vue.extend({
         }
         this.fullscreen === false;
       }
-    }
+    },
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -540,9 +540,9 @@ export default Vue.extend({
       const vm = this;
       vm.drawer = true;
       return "";
-    }
+    },
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars }
+  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars },
 });
 </script>
 <style lang="scss" scoped>
