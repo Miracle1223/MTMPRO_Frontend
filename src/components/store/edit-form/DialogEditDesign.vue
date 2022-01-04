@@ -248,7 +248,6 @@
               style="margin-top:3px"
               depressed
               small
-              v-model="checkForm"
               :text="checkForm ? false : true"
               :color="checkForm ? 'error' : ''"
               class="mr-5 ml-10"
