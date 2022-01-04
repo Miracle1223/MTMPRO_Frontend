@@ -81,7 +81,7 @@
             <div
               v-if="
                 field.inputType === 'SINGLE_SELECT' ||
-                  field.inputType === 'MULTI_SELECT'
+                field.inputType === 'MULTI_SELECT'
               "
               style="position: absolute; width: 100%"
             >
@@ -160,7 +160,7 @@
           <div
             v-if="
               field.inputType === 'SINGLE_SELECT' ||
-                field.inputType === 'MULTI_SELECT'
+              field.inputType === 'MULTI_SELECT'
             "
           >
             <v-card outlined flat>
@@ -213,7 +213,7 @@
                         <v-list-item-icon
                           class="field-buttons"
                           v-if="$vuetify.breakpoint.smAndUp"
-                          style="min-width:114px;"
+                          style="min-width: 114px"
                           ><div v-if="!drag">
                             <v-btn
                               class="mr-2"
@@ -293,10 +293,10 @@ import { log } from "logrocket";
 export default {
   components: {
     draggable,
-    EditOptionModal
+    EditOptionModal,
   },
   props: {
-    editField: Object
+    editField: Object,
   },
   data() {
     return {
@@ -306,35 +306,35 @@ export default {
       inputTypes: [
         {
           name: "Number",
-          type: "NUMERIC"
+          type: "NUMERIC",
         },
         {
-          name: "Text",
-          type: "ALPHA_NUM"
+          name: "Single-Line Text",
+          type: "ALPHA_NUM",
         },
         {
           name: "Single Select",
-          type: "SINGLE_SELECT"
+          type: "SINGLE_SELECT",
         },
         {
           name: "Multi Select",
-          type: "MULTI_SELECT"
+          type: "MULTI_SELECT",
         },
         // {
         //   name: "Checkbox",
         //   type: "BOOLEAN"
         // },
         {
-          name: "Text Area",
-          type: "TEXT"
-        }
+          name: "Multi-Line Text",
+          type: "TEXT",
+        },
       ],
       option: {
         name: "",
-        mfCode: ""
+        mfCode: "",
       },
       editing: false,
-      loading: false
+      loading: false,
     };
   },
   methods: {
@@ -356,11 +356,11 @@ export default {
       }
       this.field.options.push({
         value: this.option.name,
-        mfCode: this.option.mfCode
+        mfCode: this.option.mfCode,
       });
       this.option = {
         name: "",
-        mfCode: ""
+        mfCode: "",
       };
     },
     editOption(param) {
@@ -368,7 +368,7 @@ export default {
     },
     optionUpdated(option) {
       if (option.id) {
-        this.field.options.forEach(ele => {
+        this.field.options.forEach((ele) => {
           if (ele.id === option.id) {
             ele.value = option.value;
           }
@@ -383,8 +383,8 @@ export default {
       vm.loading = true;
       const options = {
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       };
       if (vm.editing) {
         vm.field.options = vm.field.options
@@ -410,13 +410,13 @@ export default {
           vm.$emit("fieldUpdated", resp.data);
           const obj = {
             message: "Field updated",
-            color: "success"
+            color: "success",
           };
           vm.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         } finally {
@@ -439,14 +439,14 @@ export default {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {
             message: "Field created",
-            color: "info"
+            color: "info",
           };
           vm.$root.openSnackbar(obj);
           vm.$emit("fieldCreated", resp.data);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         } finally {
@@ -465,12 +465,12 @@ export default {
       this.option = {};
       this.isOpen = false;
       this.editing = false;
-    }
+    },
   },
   computed: {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
-      storeId: "storeId"
+      storeId: "storeId",
     }),
     isValid() {
       return (
@@ -481,8 +481,8 @@ export default {
           ? this.field.options.length > 0
           : true)
       );
-    }
-  }
+    },
+  },
 };
 </script>
 

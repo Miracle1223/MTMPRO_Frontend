@@ -9,8 +9,8 @@
               <v-text-field
                 class="mt-0 pt-0"
                 autofocus
-                required
                 label="First Name"
+                :rules="[rules.required]"
               ></v-text-field>
             </form>
           </v-col>
@@ -19,7 +19,7 @@
               <v-text-field
                 class="mt-0 pt-0"
                 label="Last Name"
-                required
+                :rules="[rules.required]"
               ></v-text-field>
             </form>
           </v-col>
@@ -31,8 +31,8 @@
             <form autocomplete="off">
               <v-text-field
                 class="mt-0 pt-0"
-                required
                 label="First Name"
+                :rules="[rules.required]"
               ></v-text-field>
             </form>
           </v-col>
@@ -41,13 +41,13 @@
               <v-text-field
               class="mt-0 pt-0"
                 label="Last Name"
-                required
+                :rules="[rules.required]"
               ></v-text-field>
             </form>
           </v-col>
         </v-row> -->
         <!-- Add More Button -->
-        <v-btn depressed @click="addEmailField" class="primary--text mt-2">
+        <v-btn depressed @click="addEmailField" class="primary--text mt-5">
           <v-icon size="18" left color="primary">mdi-plus</v-icon>
           Add Another
         </v-btn>
@@ -61,18 +61,20 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
+import { formInputRules } from "@/utils/utils";
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
   components: {
-    ModalButtons
+    ModalButtons,
   },
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     return {
-      isOpen: false
+      isOpen: false,
+      rules: formInputRules,
     };
   },
   methods: {
@@ -81,8 +83,8 @@ export default {
     },
     cancel() {
       this.isOpen = false;
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

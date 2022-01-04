@@ -70,7 +70,7 @@
                   }}<span
                     v-if="
                       index !==
-                        item.compositeGarmentType.garmentTypeData.length - 1
+                      item.compositeGarmentType.garmentTypeData.length - 1
                     "
                     >,&nbsp;</span
                   > </span
@@ -81,7 +81,7 @@
                   <v-icon
                     size="19"
                     class="ml-2"
-                    style="margin-top:-3px"
+                    style="margin-top: -3px"
                     v-on="on"
                     v-if="!item.manufacturer.hasManagedForms"
                     >mdi-information-outline</v-icon
@@ -96,29 +96,26 @@
           <template v-slot:[`item.action`]="{ item }">
             <div v-if="item.garmentType && !item.manufacturer.hasManagedForms">
               <v-btn
-                small
-                v-if="item.garmentType"
-                @click="checkDelete(item)"
-                id="delete-form"
-                class="float-right"
-                color="error"
-                icon
-              >
-                <v-icon size="18">mdi-trash-can-outline</v-icon>
-                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-              </v-btn>
-              <v-btn
                 :small="$vuetify.breakpoint.smAndUp"
                 depressed
                 :disabled="item.manufacturer.hasManagedForms ? true : false"
                 v-if="item.garmentType"
                 @click.stop="manageDefaultTemplate(item.garmentType, item)"
                 id="delete-form"
-                class="mr-3 float-right primary--text"
+                class="mr-2 primary--text"
               >
                 <v-icon size="15" left color="primary">mdi-cog</v-icon>
-                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
                 Customize Form
+              </v-btn>
+              <v-btn
+                small
+                v-if="item.garmentType"
+                @click="checkDelete(item)"
+                id="delete-form"
+                color="error"
+                icon
+              >
+                <v-icon size="16">mdi-trash-can-outline</v-icon>
               </v-btn>
             </div>
             <div
@@ -162,7 +159,7 @@ export default {
   components: {
     CreateFormModal,
     ManageTemplate,
-    DeleteFormModal
+    DeleteFormModal,
   },
   async created() {
     await this.fetchForms();
@@ -172,19 +169,25 @@ export default {
       forms: [],
       formsfortable: [],
       headers: [
-        { text: "", value: "garmentName", sortable: false },
-        { text: "", value: "action", sortable: false }
+        { text: "", value: "garmentName", sortable: false, width: "100%" },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: "150px",
+        },
       ],
       search: "",
       deleteForm: false,
       manufacturer: null,
-      garmentType: null
+      garmentType: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
     datafortable() {
-      this.formsfortable.forEach(el => {
+      this.formsfortable.forEach((el) => {
         if (el.garmentType) {
           el.garmentName = el.garmentType.name;
         } else {
@@ -192,7 +195,7 @@ export default {
         }
       });
       return this.formsfortable;
-    }
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -200,9 +203,9 @@ export default {
       const payload = {
         formId: "",
         twoPieceId: [],
-        threePieceId: []
+        threePieceId: [],
       };
-      this.formsfortable.forEach(el => {
+      this.formsfortable.forEach((el) => {
         if (
           (param.id === el.id &&
             param.manufacturer.id === el.manufacturer.id) ||
@@ -211,7 +214,7 @@ export default {
         ) {
           if (el.compositeGarmentType) {
             const parentLength = el.compositeGarmentType.garmentTypeData.length;
-            el.compositeGarmentType.garmentTypeData.forEach(ele => {
+            el.compositeGarmentType.garmentTypeData.forEach((ele) => {
               if (ele.id === param.garmentType.id) {
                 if (parentLength === 2) {
                   payload.twoPieceId.push(el.id);
@@ -231,17 +234,17 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
     },
     addNewForm(item) {
-      item.forEach(item => {
+      item.forEach((item) => {
         this.forms.push(item);
         this.formsfortable.push(item);
       });
-      const list = this.forms.map(el => el.manufacturer.name);
+      const list = this.forms.map((el) => el.manufacturer.name);
       const dupl = list.reduce((list, item, index, array) => {
         if (
           array.indexOf(item, index + 1) !== -1 &&
@@ -277,7 +280,7 @@ export default {
       const data = await this.crudForm(param, "delete");
       const obj = {
         message: `${data.data}`,
-        color: "success"
+        color: "success",
       };
       this.$root.openSnackbar(obj);
       await this.fetchForms();
@@ -287,18 +290,18 @@ export default {
       vm.setLoading(true);
       try {
         const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-        vm.forms = resp.data.filter(el => el.garmentType);
+        vm.forms = resp.data.filter((el) => el.garmentType);
         vm.formsfortable = resp.data;
         vm.setLoading(false);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
-    }
-  }
+    },
+  },
 };
 </script>
 

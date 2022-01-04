@@ -140,7 +140,7 @@
                 >
                   <v-list-item-title>
                     {{ field.name
-                    }}<span v-if="field.required" style="margin-left:1px;"
+                    }}<span v-if="field.required" style="margin-left: 1px"
                       >*</span
                     >
                     <span class="caption d-block" v-if="field.mfCode"
@@ -154,7 +154,7 @@
                     <v-chip
                       small
                       label
-                      style="background-color:rgba(0,0,0,.05)"
+                      style="background-color: rgba(0, 0, 0, 0.05)"
                       class="grey--text text--darken-1"
                       >{{ field.inputType | inputType }}</v-chip
                     ></v-list-item-title
@@ -164,7 +164,7 @@
                 <v-list-item-icon
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
-                  style="min-width:114px;"
+                  style="min-width: 114px"
                   ><div v-if="!drag">
                     <v-btn
                       class="mr-2"
@@ -185,7 +185,7 @@
                         $refs.removeModal.open(), (fieldToBeRemoved = field)
                       "
                     >
-                      <v-icon size="19" color="error">
+                      <v-icon size="16" color="error">
                         mdi-trash-can-outline
                       </v-icon>
                     </v-btn>
@@ -208,7 +208,7 @@
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon size="20" color="error">
+                    <v-icon size="16" color="error">
                       mdi-trash-can-outline
                     </v-icon></v-btn
                   >
@@ -315,7 +315,7 @@
 </template>
 
 <script>
-import FieldModal from "@/components/form-builder/FieldModal.vue";
+import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
@@ -323,18 +323,18 @@ export default {
   components: {
     FieldModal,
     draggable,
-    DialogDeleteItem
+    DialogDeleteItem,
   },
   props: {
     currentStep: Number,
     fields: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     newFieldObject: {
       type: Object,
-      default: () => {}
-    }
+      default: () => {},
+    },
   },
   data() {
     return {
@@ -348,7 +348,7 @@ export default {
       hoverAddField: false,
       addFieldAfter: null,
       hideFieldHint: false,
-      hoverTopField: false
+      hoverTopField: false,
     };
   },
   methods: {
@@ -357,7 +357,7 @@ export default {
     },
     fieldUpdate(field) {
       const fields = [...this.fields];
-      fields.forEach(el => {
+      fields.forEach((el) => {
         if (el.id == field.id) {
           el.name = field.name;
           el.inputType = field.inputType;
@@ -411,7 +411,7 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
-    }
+    },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;
     // }
@@ -419,7 +419,7 @@ export default {
   filters: {
     inputType(v) {
       return inputTypeMap[v];
-    }
+    },
   },
   mounted() {
     const vm = this;
@@ -428,11 +428,11 @@ export default {
       () => {
         return vm.$refs.fieldModal.isOpen;
       },
-      v => {
+      (v) => {
         vm.fieldModalOpened = v;
       }
     );
-  }
+  },
 };
 </script>
 

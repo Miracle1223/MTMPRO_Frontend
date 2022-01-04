@@ -6,7 +6,7 @@
     transition="dialog-bottom-transition"
   >
     <v-card class="background rounded-0">
-      <v-container class="with-help-bar">
+      <v-container>
         <v-card outlined>
           <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
           <v-card-title
@@ -179,17 +179,17 @@ export default {
   components: {
     SelectedFieldsCard,
     EditMeasurementModal,
-    EditDesignModal
+    EditDesignModal,
   },
   props: {
     manufacturer: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     garmentType: {
       type: String,
-      default: null
-    }
+      default: null,
+    },
   },
   data() {
     return {
@@ -206,13 +206,13 @@ export default {
       previewMode: false,
       fields: null,
       garment: null,
-      hideFieldHint: false
+      hideFieldHint: false,
     };
   },
   computed: {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
-      storeId: "storeId"
+      storeId: "storeId",
     }),
     isReady() {
       return (
@@ -230,12 +230,12 @@ export default {
       } else {
         return 1;
       }
-    }
+    },
   },
   methods: {
     openSupportSite,
     ...mapActions({
-      setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
+      setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
     close() {
       this.dialog = false;
@@ -257,7 +257,7 @@ export default {
         options: [],
         isGlobal: true,
         type: "MEASUREMENT",
-        parentGarmentTypeId: this.garmentTypeId
+        parentGarmentTypeId: this.garmentTypeId,
       };
       vm.newDesignFieldObject = {
         name: "",
@@ -265,7 +265,7 @@ export default {
         options: [],
         isGlobal: true,
         type: "DESIGN_OPTION",
-        parentGarmentTypeId: this.garmentTypeId
+        parentGarmentTypeId: this.garmentTypeId,
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       let apiUrl = "";
@@ -302,10 +302,10 @@ export default {
         //   }
         // });
         const measurementFields = gtFields.filter(
-          f => f.type === "MEASUREMENT"
+          (f) => f.type === "MEASUREMENT"
         );
         const designOptionFields = gtFields.filter(
-          f => f.type === "DESIGN_OPTION"
+          (f) => f.type === "DESIGN_OPTION"
         );
 
         this.measurementFields = measurementFields;
@@ -316,7 +316,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -326,8 +326,8 @@ export default {
       vm.savingData = true;
       const options = {
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       const msmntGttToFields = vm.measurementFields.map((f, i) => {
@@ -345,7 +345,7 @@ export default {
 
       const gttToFields = msmntGttToFields.concat(designGttToFields);
       let payload = {
-        fields: gttToFields
+        fields: gttToFields,
       };
       if (vm.$route.name === "admin-settings") {
         payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
@@ -359,13 +359,13 @@ export default {
         );
         const obj = {
           message: "Form saved",
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -382,9 +382,9 @@ export default {
       const res = await this.deleteFormField(field.id);
       if (res) {
         this.measurementFields = this.measurementFields.filter(
-          f => f.id !== field.id
+          (f) => f.id !== field.id
         );
-        this.measurementFields.forEach(el => {
+        this.measurementFields.forEach((el) => {
           if (el.sortOrder > field.sortOrder) {
             el.sortOrder = el.sortOrder - 1;
           }
@@ -396,9 +396,9 @@ export default {
       const res = await this.deleteFormField(field.id);
       if (res) {
         this.designOptionFields = this.designOptionFields.filter(
-          d => d.id !== field.id
+          (d) => d.id !== field.id
         );
-        this.designOptionFields.forEach(el => {
+        this.designOptionFields.forEach((el) => {
           if (el.sortOrder > field.sortOrder) {
             el.sortOrder = el.sortOrder - 1;
           }
@@ -412,14 +412,14 @@ export default {
         const res = await vm.$http.delete("/field/" + id);
         const obj = {
           message: "Field deleted",
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
         return true;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         return false;
@@ -433,14 +433,14 @@ export default {
       }
     },
     updateMeasurementOrder(val) {
-      this.measurementFields.forEach(el => {
+      this.measurementFields.forEach((el) => {
         if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
           el.sortOrder = el.sortOrder + 1;
         }
       });
     },
     updateDesignOrder(val) {
-      this.designOptionFields.forEach(el => {
+      this.designOptionFields.forEach((el) => {
         if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
           el.sortOrder = el.sortOrder + 1;
         }
@@ -465,12 +465,12 @@ export default {
           compositeGarmentType: null,
           garmentType: {
             name: vm.garmentType,
-            childFields: JSON.parse(JSON.stringify(bookendDesign))
-          }
+            childFields: JSON.parse(JSON.stringify(bookendDesign)),
+          },
         };
-        vm.designOptionFields.forEach(userfield => {
+        vm.designOptionFields.forEach((userfield) => {
           const found = vm.fields.garmentType.childFields.filter(
-            el => el.name === userfield.name
+            (el) => el.name === userfield.name
           );
           if (found && !found.length) {
             vm.fields.garmentType.childFields.push(userfield);
@@ -483,7 +483,7 @@ export default {
     },
     closePreviewMode() {
       this.previewMode = false;
-    }
+    },
   },
   beforeDestroy() {
     if (
@@ -494,7 +494,7 @@ export default {
     ) {
       this.save();
     }
-  }
+  },
 };
 </script>
 
