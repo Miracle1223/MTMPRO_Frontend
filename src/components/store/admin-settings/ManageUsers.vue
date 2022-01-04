@@ -1,6 +1,29 @@
 <template>
   <v-card flat>
-    <v-card-text class="pt-3">
+    <v-card-title class="headline pb-4">Manage Users</v-card-title>
+    <v-card-text>
+      Create templates to quickly design garments with preloaded options.
+      <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
+        >Learn more</a
+      >
+      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+    </v-card-text>
+    <v-card-text
+      class="pb-3"
+      :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+    >
+      <v-btn
+        color="primary"
+        id="new-form"
+        @click="$refs.addTemplateModal.open()"
+        :block="$vuetify.breakpoint.xs"
+        :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+        elevation="0"
+      >
+        <v-icon left size="17" dark>mdi-account-plus</v-icon>Invite User
+      </v-btn>
+    </v-card-text>
+    <v-card-text class="pt-0">
       <v-data-table
         :headers="headers"
         :items="users"
@@ -20,8 +43,13 @@
           </v-avatar>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-btn small depressed @click="$refs.userModal.open(item)">
-            <v-icon size="18" class="mr-2">mdi-cog</v-icon>
+          <v-btn
+            small
+            depressed
+            class="primary--text"
+            @click="$refs.userModal.open(item)"
+          >
+            <v-icon size="16" class="mr-2" color="primary">mdi-cog</v-icon>
             Manage
           </v-btn>
         </template>
@@ -41,9 +69,11 @@ export default {
   data() {
     return {
       headers: [
+        { value: "avatar", align: "left", sortable: false, width: "30px" },
         { text: "Name", value: "name" },
-        { value: "avatar", align: "left", sortable: false },
         { text: "Account Type", value: "type" },
+        { text: "Client Access", value: "type" },
+        { text: "Status", value: "type" },
         { value: "action", align: "right", sortable: false }
       ],
       users: []

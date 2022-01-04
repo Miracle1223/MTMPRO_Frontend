@@ -4,7 +4,7 @@
       <v-card-title class="white--text error"
         >Permanently Delete (CUSTOMER FIRST AND LAST NAME)?</v-card-title
       >
-      <v-card-text class="notice">
+      <v-card-text>
         <div>
           This action will permanently delete all records for this customer.
         </div>

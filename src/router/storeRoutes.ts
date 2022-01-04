@@ -1,4 +1,4 @@
-import Dashboard from "../views/store/Dashboard.vue";
+import Dashboard from "../views/store/Home.vue";
 import Customers from "../views/store/Customers.vue";
 import CustomerDetail from "../views/store/CustomerDetail.vue";
 import Orders from "../views/store/Orders.vue";

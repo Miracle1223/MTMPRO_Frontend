@@ -1,0 +1,76 @@
+<template>
+  <v-dialog
+    v-model="isOpen"
+    persistent
+    :activator="activator"
+    max-width="460"
+    scrollable
+  >
+    <v-card v-if="choosedTemplate && choosedTemplate.garmentType">
+      <v-card-title class="title"
+        >Apply {{ choosedTemplate.name }}?</v-card-title
+      >
+      <v-card-text class="scrollable pt-0 notice"
+        >This will overwrite any existing values for the selected
+        {{ choosedTemplate.garmentType.name }}.</v-card-text
+      >
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          elevation="0"
+          color="primary"
+          @click="continueAddTemplateValues"
+          class="px-4"
+        >
+          Apply Template
+        </v-btn>
+        <v-btn text @click="cancel">
+          Cancel
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+export default {
+  props: {
+    activator: String
+  },
+  data() {
+    return {
+      isOpen: false,
+      choosedTemplate: {}
+    };
+  },
+  methods: {
+    open(val) {
+      this.choosedTemplate = {};
+      this.isOpen = true;
+      this.choosedTemplate = val;
+    },
+    cancel() {
+      this.isOpen = false;
+    },
+    continueAddTemplateValues() {
+      this.$emit("continueAddTemplateValues", this.choosedTemplate);
+      this.cancel();
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss">
+.v-data-table::v-deep {
+  .v-data-table-header__sort-badge {
+    display: none;
+  }
+  tr {
+    cursor: pointer;
+    i {
+      font-size: 22px;
+    }
+  }
+}
+// }
+</style>
