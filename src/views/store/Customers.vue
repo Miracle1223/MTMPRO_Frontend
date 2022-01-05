@@ -90,7 +90,11 @@
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
     />
-    <DialogCustomerQuickAdd :storeId="storeId" ref="DialogCustomerQuickAdd" />
+    <DialogCustomerQuickAdd
+      @reloadCustomers="fetchCustomer"
+      :storeId="storeId"
+      ref="DialogCustomerQuickAdd"
+    />
   </v-container>
 </template>
 
@@ -106,34 +110,7 @@ export default {
     DialogCustomerQuickAdd,
   },
   async created() {
-    const vm = this;
-    vm.setLoading(true);
-    try {
-      const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
-      vm.customers = resp.data;
-      vm.customers.forEach((el) => {
-        if (el.lastOrderDate && el.lastOrderDate.length > 10) {
-          el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
-        }
-      });
-      if (resp.data.length) {
-        localStorage.setItem("storeName", resp.data[0].store.name);
-        window.dispatchEvent(
-          new CustomEvent("storeName-ls", {
-            detail: {
-              storage: localStorage.getItem("storeName"),
-            },
-          })
-        );
-      }
-      vm.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error",
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.fetchCustomer();
   },
   data() {
     return {
@@ -185,6 +162,36 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchCustomer() {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
+        vm.customers = resp.data;
+        vm.customers.forEach((el) => {
+          if (el.lastOrderDate && el.lastOrderDate.length > 10) {
+            el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
+          }
+        });
+        if (resp.data.length) {
+          localStorage.setItem("storeName", resp.data[0].store.name);
+          window.dispatchEvent(
+            new CustomEvent("storeName-ls", {
+              detail: {
+                storage: localStorage.getItem("storeName"),
+              },
+            })
+          );
+        }
+        vm.setLoading(false);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },

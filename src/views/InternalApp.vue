@@ -249,7 +249,7 @@
               v-on="on"
               style="border: 0px white solid"
               class="ml-3"
-              ><img :src="$auth.user.picture" class="img-optimize"
+              ><img :src="$auth.user.picture" class="img-optimize user"
             /></v-avatar>
           </template>
 

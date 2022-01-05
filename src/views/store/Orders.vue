@@ -1,13 +1,20 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-7">
-        Orders
-      </v-card-title>
+      <v-card-title class="headline pb-7"> Orders </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
       >
+        <v-btn
+          color="primary"
+          @click="$refs.DialogCustomerInfo.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          class="elevation-0"
+        >
+          <v-icon dark left size="18">mdi-plus</v-icon>Add Order
+        </v-btn>
         <v-text-field
           placeholder="Search Orders"
           v-model="search"
@@ -16,7 +23,6 @@
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
-          class="ml-n3"
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>
@@ -36,7 +42,7 @@
             <v-avatar size="30px" class="mr-2">
               <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
-            <span style="color: rgba(0, 0, 0, 0.87);"
+            <span style="color: rgba(0, 0, 0, 0.87)"
               >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
             >
           </template>
@@ -75,9 +81,7 @@
                   >mdi-open-in-new</v-icon
                 >
               </template>
-              <span>
-                View in new tab
-              </span>
+              <span> View in new tab </span>
             </v-tooltip>
             <v-btn
               small
@@ -112,10 +116,10 @@ export default {
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         { text: "Creator", value: "createdBy" },
-        { text: false, value: "action", sortable: false }
+        { text: false, value: "action", sortable: false },
       ],
       orders: [],
-      search: ""
+      search: "",
     };
   },
   computed: {
@@ -123,7 +127,7 @@ export default {
     items() {
       let items = [];
       if (this.orders.length) {
-        this.orders.forEach(item => {
+        this.orders.forEach((item) => {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
@@ -147,12 +151,12 @@ export default {
       } else {
         return items;
       }
-    }
+    },
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
+      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
     }),
     async fetchAllOrders() {
       const vm = this;
@@ -165,7 +169,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       } finally {
@@ -196,8 +200,8 @@ export default {
         await this.fetchCustomer({ customerId: customer.id });
         window.open(ntLink.href, "_blank");
       }
-    }
-  }
+    },
+  },
 };
 </script>
 

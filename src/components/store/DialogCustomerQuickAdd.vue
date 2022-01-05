@@ -5,25 +5,26 @@
       <v-card-text>
         <v-row v-for="(client, index) in clientsList" :key="index">
           <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <form autocomplete="off">
+            <v-form ref="client" autocomplete="off">
               <v-text-field
                 class="mt-0 pt-0"
                 autofocus
-                required
                 label="First Name"
                 v-model="client.firstName"
+                :rules="[rules.required]"
               ></v-text-field>
-            </form>
+            </v-form>
           </v-col>
           <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <form autocomplete="off">
+            <v-form ref="client" autocomplete="off">
               <v-text-field
                 class="mt-0 pt-0"
                 label="Last Name"
                 v-model="client.lastName"
                 required
+                :rules="[rules.required]"
               ></v-text-field>
-            </form>
+            </v-form>
           </v-col>
         </v-row>
 
@@ -42,7 +43,8 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
+import { formInputRules } from "@/utils/utils";
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
   components: {
@@ -57,6 +59,7 @@ export default {
       isOpen: false,
       saving: false,
       clientsList: [{ firstName: "", lastName: "" }],
+      rules: formInputRules,
     };
   },
   methods: {
@@ -66,45 +69,63 @@ export default {
     cancel() {
       this.isOpen = false;
       this.clientsList = [{ firstName: "", lastName: "" }];
+      this.$refs.client[0].reset();
+      this.$refs.client[1].reset();
     },
     addAnotherClient() {
-      this.clientsList.push({ firstName: "", lastName: "" });
+      let disableButton = false;
+      for (let i = 0; i < this.clientsList.length; i++) {
+        if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
+          disableButton = true;
+        }
+      }
+      if (!disableButton) {
+        this.clientsList.push({ firstName: "", lastName: "" });
+      }
     },
-    saveOption() {
-      this.clientsList.forEach((element) => {
-        let defaultForm = {
-          id: null,
-          firstName: null,
-          middleName: null,
-          lastName: null,
-          title: null,
-          company: null,
-          address: null,
-          city: null,
-          state: null,
-          zip: null,
-          phonePrimary: null,
-          phonePrimaryType: null,
-          phoneSecondary: null,
-          phoneSecondaryType: null,
-          websiteUrl: null,
-          linkedinUrl: null,
-          dob: null,
-          streetl1: null,
-          streetl2: null,
-          email: null,
-          notes: null,
-          storeId: this.storeId,
-        };
-        defaultForm.firstName = element.firstName;
-        defaultForm.lastName = element.lastName;
-
-        this.saveClient(defaultForm);
-      });
+    async saveOption() {
+      let disableButton = false;
+      for (let i = 0; i < this.clientsList.length; i++) {
+        if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
+          disableButton = true;
+        }
+      }
+      if (!disableButton) {
+        this.saving = true;
+        for await (let element of this.clientsList) {
+          let defaultForm = {
+            id: null,
+            firstName: element.firstName,
+            middleName: null,
+            lastName: element.lastName,
+            title: null,
+            company: null,
+            address: null,
+            city: null,
+            state: null,
+            zip: null,
+            phonePrimary: null,
+            phonePrimaryType: null,
+            phoneSecondary: null,
+            phoneSecondaryType: null,
+            websiteUrl: null,
+            linkedinUrl: null,
+            dob: null,
+            streetl1: null,
+            streetl2: null,
+            email: null,
+            notes: null,
+            storeId: this.storeId,
+          };
+          await this.saveClient(defaultForm);
+        }
+        this.saving = false;
+        this.$emit("reloadCustomers");
+        this.cancel();
+      }
     },
     async saveClient(clientData) {
       const vm = this;
-      vm.saving = true;
       const options = {
         headers: {
           "Content-Type": "application/json",
@@ -124,7 +145,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.saving = false;
     },
   },
 };
