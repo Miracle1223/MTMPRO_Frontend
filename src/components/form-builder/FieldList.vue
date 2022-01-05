@@ -1,12 +1,37 @@
 <template>
-  <v-col col="12" class="col-xs-11 col-md-7 col-sm-10" style="margin: 0 auto">
+  <v-col col="12" class="col-xs-11 col-md-8 col-sm-10" style="margin: 0 auto">
+    <div class="mt-6">
+      <!-- v-if="$vuetify.breakpoint.smAndDown" -->
+      <v-btn
+        depressed
+        class="primary--text mr-2"
+        id="newFieldDialog"
+        @click="createNewField"
+        @mouseover="hideFieldHint = false"
+        @mouseout="hideFieldHint = true"
+      >
+        <v-icon left color="primary">mdi-plus</v-icon>Add Field</v-btn
+      >
+      <v-btn text color="primary" @click="activePreviewMode">
+        <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
+          >mdi-view-dashboard</v-icon
+        >Preview Design Details</v-btn
+      >
+    </div>
     <div
       style="height: 100%; width: 30%; left: 0; position: absolute"
       @mouseenter="highlightHint = true"
       @mouseleave="highlightHint = false"
     ></div>
+    <v-card-text
+      ><v-icon size="19" class="mr-2" style="margin-top: -3px" v-on="on"
+        >mdi-information-outline</v-icon
+      >
+      This form automatically includes fabric information and design
+      photos</v-card-text
+    >
 
-    <v-card outlined class="mb-12" style="margin-top: 78px">
+    <v-card outlined class="mt-5 mb-12">
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
         <v-card-text>
@@ -24,10 +49,10 @@
       >
         <!-- Top Bookened -->
 
-        <v-list-item>
+        <!-- <v-list-item>
           <v-list-item-icon>
-            <v-icon color="grey lighten-1" size="24" style="margin-top: 1px"
-              >mdi-drag-horizontal-variant</v-icon
+            <v-icon color="grey lighten-1" size="22" style="margin-top: 1px"
+              >mdi-drag-horizontal</v-icon
             >
           </v-list-item-icon>
           <v-fade-transition leave-absolute mode="in-out" :hide-on-leave="true">
@@ -75,7 +100,7 @@
               ></v-list-item-content
             >
           </v-fade-transition>
-        </v-list-item>
+        </v-list-item> -->
 
         <!-- Add Field Between (top) -->
         <div
@@ -131,61 +156,67 @@
                   @mouseup="dragItem = false"
                   @mouseleave="dragItem = false"
                 >
-                  <v-icon class="handle move" size="24"
+                  <v-icon class="handle move" size="20"
                     >mdi-drag-horizontal-variant</v-icon
                   >
                 </v-list-item-icon>
                 <v-list-item-content
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
-                  <v-list-item-title>
+                  <v-card-text class="pa-0 black--text">
                     {{ field.name
-                    }}<span v-if="field.required" style="margin-left:1px;"
+                    }}<span v-if="field.required" style="margin-left: 1px"
                       >*</span
                     >
                     <span class="caption d-block" v-if="field.mfCode"
                       >{{ field.mfCode }}
                     </span>
-                  </v-list-item-title>
+                  </v-card-text>
                 </v-list-item-content>
                 <!-- field type chip -->
                 <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
-                  ><v-list-item-title>
-                    <v-chip
-                      small
-                      label
-                      style="background-color:rgba(0,0,0,.05)"
-                      class="grey--text text--darken-1"
-                      >{{ field.inputType | inputType }}</v-chip
-                    ></v-list-item-title
-                  ></v-list-item-content
+                  ><v-card-text class="pa-0" style="font-size: 0.82rem">
+                    <div v-if="field.inputType == 'ALPHA_NUM'">
+                      Text - Single Line
+                    </div>
+                    <div v-else-if="field.inputType == 'TEXT'">
+                      Text - Multiple Lines
+                    </div>
+                    <div v-else-if="field.inputType == 'SINGLE_SELECT'">
+                      Select - Single
+                    </div>
+                    <div v-else-if="field.inputType == 'MULTI_SELECT'">
+                      Select - Multiple
+                    </div>
+                    <div v-else-if="field.inputType == 'NUMERIC'">Number</div>
+                    <div v-else-if="field.inputType == 'BOOLEAN'">
+                      BOOLEAN (Depreciated)
+                    </div>
+                  </v-card-text></v-list-item-content
                 >
 
                 <v-list-item-icon
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
-                  style="min-width:114px;"
-                  ><div v-if="!drag">
+                  style="min-width: 134px; margin-top: 7px"
+                  ><div v-if="!dragItem">
                     <v-btn
-                      class="mr-2"
+                      class="mr-2 primary--text"
                       @click="editField(field)"
                       small
-                      dark
                       depressed
-                      color="primary"
                     >
-                      <v-icon left size="16">mdi-pencil</v-icon>
-                      Edit
+                      <v-icon left size="15">mdi-pencil</v-icon>
+                      Edit Field
                     </v-btn>
                     <v-btn
                       icon
                       small
-                      class="ml-2"
                       @click="
                         $refs.removeModal.open(), (fieldToBeRemoved = field)
                       "
                     >
-                      <v-icon size="19" color="error">
+                      <v-icon size="16" color="error">
                         mdi-trash-can-outline
                       </v-icon>
                     </v-btn>
@@ -208,7 +239,7 @@
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon size="20" color="error">
+                    <v-icon size="16" color="error">
                       mdi-trash-can-outline
                     </v-icon></v-btn
                   >
@@ -315,7 +346,7 @@
 </template>
 
 <script>
-import FieldModal from "@/components/form-builder/FieldModal.vue";
+import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
@@ -323,18 +354,18 @@ export default {
   components: {
     FieldModal,
     draggable,
-    DialogDeleteItem
+    DialogDeleteItem,
   },
   props: {
     currentStep: Number,
     fields: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     newFieldObject: {
       type: Object,
-      default: () => {}
-    }
+      default: () => {},
+    },
   },
   data() {
     return {
@@ -348,7 +379,7 @@ export default {
       hoverAddField: false,
       addFieldAfter: null,
       hideFieldHint: false,
-      hoverTopField: false
+      hoverTopField: false,
     };
   },
   methods: {
@@ -357,7 +388,7 @@ export default {
     },
     fieldUpdate(field) {
       const fields = [...this.fields];
-      fields.forEach(el => {
+      fields.forEach((el) => {
         if (el.id == field.id) {
           el.name = field.name;
           el.inputType = field.inputType;
@@ -411,7 +442,7 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
-    }
+    },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;
     // }
@@ -419,7 +450,7 @@ export default {
   filters: {
     inputType(v) {
       return inputTypeMap[v];
-    }
+    },
   },
   mounted() {
     const vm = this;
@@ -428,16 +459,19 @@ export default {
       () => {
         return vm.$refs.fieldModal.isOpen;
       },
-      v => {
+      (v) => {
         vm.fieldModalOpened = v;
       }
     );
-  }
+  },
 };
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+.v-list-item__title::v-deep {
+  font-size: 0.875rem;
+}
 .add-field-target {
   // background: rgba(0, 0, 0, 0.5);
   height: 32px;
@@ -453,7 +487,7 @@ export default {
   padding: 0;
   z-index: 2;
   margin-left: -32px;
-  margin-top: -6px;
+  margin-top: -10px;
 
   .v-icon {
     // margin-left: -3px;
@@ -462,7 +496,7 @@ export default {
   .divider {
     width: calc(100% - 18px);
     margin-left: 18px;
-    margin-top: -20px;
+    margin-top: -22px;
     height: 2px;
     background: var(--v-primary-base);
   }

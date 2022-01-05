@@ -125,7 +125,7 @@ border: thin solid rgba(0,0,0,.8) !important;
 }
 //table loading
 .v-progress-linear__buffer {
-	height: 2px !important;
+	height: 3px !important;
 }
 
 //background for fabric on order cards and wardrobe
@@ -360,7 +360,7 @@ nav.v-navigation-drawer {
 		.v-tabs-slider-wrapper {
 			height: 3px !important;
 			.v-tabs-slider {
-				background-color:#444;
+				background-color:#444 !important;
 			}
 		}
 
@@ -631,10 +631,14 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 }
 
 // BUTTONS
+.v-btn__loader .v-progres-circular {
+	transform: scale(.8) !important;
+    opacity: .4;
+}
 .theme--light.v-btn.v-btn--has-bg.primary--text {
 	background-color: rgba(0, 0, 0, 0.03); //grey background for depressed button
 	color: #878278 !important;
-	.v-icon { color: #878278 !important;
+	.v-icon { color: #757167  !important;
 	}
 }
 .theme--light.v-btn {

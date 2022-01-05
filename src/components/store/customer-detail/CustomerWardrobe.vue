@@ -41,7 +41,7 @@
                       color="primary"
                       small
                       depressed
-                      style="position:absolute; right:10px; top:12px;"
+                      style="position: absolute; right: 10px; top: 12px"
                       @click="routeToOrderPage(garment)"
                       >Go to Order</v-btn
                     >
@@ -64,7 +64,7 @@
                         >{{ garment.fabric_source }}
                         {{ garment.fabric_number }}</span
                       >
-                      <span v-else style="color: rgba(0,0,0,.3)"
+                      <span v-else style="color: rgba(0, 0, 0, 0.3)"
                         >No fabric info</span
                       >
                     </v-card-text>
@@ -124,8 +124,8 @@ export default {
   props: {
     customerWardobe: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {};
@@ -133,8 +133,8 @@ export default {
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId"
-    })
+      storeId: "storeId",
+    }),
   },
   methods: {
     async routeToOrderPage(param) {
@@ -158,19 +158,19 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 
 <style lang="scss" scoped>
 .cancel {
   position: absolute;
-  top: 40px;
+  top: 44px;
 }
 .cancel-icon {
   opacity: 0.1;
