@@ -20,9 +20,9 @@
           <div v-show="!loader">
             <v-icon size="80" color="success">mdi-check</v-icon>
             <div class="success-title pt-5 pb-3 white--text">Success</div>
-            <div class="text-subtitle-1 grey--text">
+            <v-card-text class="grey--text">
               Your garments have been submitted for production
-            </div>
+            </v-card-text>
           </div>
         </v-scroll-y-reverse-transition>
       </div>
