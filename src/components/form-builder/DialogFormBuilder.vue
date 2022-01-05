@@ -4,20 +4,19 @@
     persistent
     fullscreen
     transition="dialog-bottom-transition"
-  >
-    <v-card class="background rounded-0">
-      <v-container class="with-help-bar">
-        <v-card outlined>
-          <!-- {{ manufacturer ? manufacturer.name : null }} {{ garmentType.name }} -->
-          <v-card-title
-            class=""
-            :class="$vuetify.breakpoint.xs ? 'pb-8' : 'headline pb-8'"
-            ><span :class="$vuetify.breakpoint.xs ? 'pb-3' : ''"
-              ><span v-if="$vuetify.breakpoint.smAndUp">Edit Form: </span
-              >{{ manufacturer ? manufacturer.name : null }}
-              {{ garmentType }}</span
-            ><v-spacer></v-spacer>
-            <!-- <v-btn
+    ><v-sheet height="100vh">
+      <v-container>
+        <v-row>
+          <v-col class="col-12 col-md-8" style="margin: 0 auto">
+            <v-card flat>
+              <v-card-title class="px-0 pt-0 pb-2 headline">
+                Customize Form
+              </v-card-title>
+              <v-card-title class="pa-0 mb-5 title">
+                {{ manufacturer ? manufacturer.name : null }} {{ garmentType }}
+              </v-card-title>
+
+              <!-- <v-btn
                       depressed
                       class="primary--text mr-8 mt-2"
                       :class="
@@ -29,90 +28,46 @@
                         >mdi-eye-outline</v-icon
                       >Preview Form</v-btn
                     > -->
-            <v-btn
-              outlined
-              @click="save"
-              color="primary"
-              class="mr-2 mt-2"
-              :block="$vuetify.breakpoint.xs"
-            >
-              Save
-            </v-btn>
-            <v-btn
-              @click="saveAndExit"
-              color="primary"
-              class="mr-2 mt-2"
-              :block="$vuetify.breakpoint.xs"
-            >
-              Save and Exit
-            </v-btn>
-            <!-- <v-btn
-              text
-              @click="close()"
-              color="primary"
-              class="mt-2"
-              data-tour-step="11"
-              :block="$vuetify.breakpoint.xs"
-            >
-              Done
-            </v-btn> -->
-          </v-card-title>
-          <v-tabs fixed-tabs ref="tabs" v-model="tab">
-            <v-tab href="#design">
-              Design Details
-              <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
-            </v-tab>
-            <v-tab href="#measurements">
-              Measurements
-              <!-- <v-icon size="22">mdi-human-male-height</v-icon> -->
-            </v-tab>
-
-            <v-tabs-items :value="tab">
-              <v-divider></v-divider>
-              <v-row
-                no-gutters
-                style="position: absolute"
-                class="w-100"
-                :class="$vuetify.breakpoint.xs ? 'pl-6' : 'px-7'"
+              <v-btn
+                @click="saveAndExit"
+                color="primary"
+                class="mr-2"
+                :block="$vuetify.breakpoint.xs"
+                elevation="0"
               >
-                <v-col
-                  col="12"
-                  class="col-sm-12 col-md-7"
-                  style="margin: 0 auto"
-                >
-                  <div class="mt-7">
-                    <v-btn
-                      v-if="$vuetify.breakpoint.smAndDown"
-                      depressed
-                      class="primary--text"
-                      id="newFieldDialog"
-                      @click="createNewField"
-                      @mouseover="hideFieldHint = false"
-                      @mouseout="hideFieldHint = true"
-                    >
-                      <v-icon left color="primary">mdi-plus</v-icon>Add New
-                      Field</v-btn
-                    >
-                    <v-btn
-                      outlined
-                      color="primary"
-                      class="float-right"
-                      :class="$vuetify.breakpoint.xs ? 'mr-6' : 'ml-4'"
-                      @click="activePreviewMode"
-                    >
-                      <v-icon size="18" left v-if="$vuetify.breakpoint.smAndUp"
-                        >mdi-eye-outline</v-icon
-                      >Preview Form</v-btn
-                    >
-                  </div>
-                </v-col>
-              </v-row>
-              <v-tab-item
-                :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
-                value="design"
-                transition="fade-left"
+                Save and Close
+              </v-btn>
+              <v-btn
+                outlined
+                @click="save"
+                color="primary"
+                class=""
+                :block="$vuetify.breakpoint.xs"
               >
-                <v-row v-if="isReady" no-gutters>
+                Save Changes
+              </v-btn>
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-container>
+      <div class="mt-8">
+        <v-tabs fixed-tabs ref="tabs" v-model="tab" class="horizontal">
+          <v-tab href="#design">
+            Design Details
+            <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
+          </v-tab>
+          <v-tab href="#measurements">
+            Measurements
+            <!-- <v-icon size="22">mdi-human-male-height</v-icon> -->
+          </v-tab>
+          <v-tabs-items :value="tab">
+            <v-tab-item
+              :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
+              value="design"
+              transition="fade-up"
+            >
+              <v-container class="py-0">
+                <v-row v-if="isReady">
                   <selected-fields-card
                     ref="mfcDesign"
                     @deletefield="dfDesign"
@@ -122,46 +77,46 @@
                     :fields="designOptionFields"
                   ></selected-fields-card>
                 </v-row>
-              </v-tab-item>
-              <v-tab-item
-                :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
-                value="measurements"
-                transition="fade-right"
-              >
-                <v-row v-if="isReady" no-gutters>
-                  <!-- Selected Field Card -->
-                  <selected-fields-card
-                    ref="mfcMeasurement"
-                    :currentStep="currentTab"
-                    :newFieldObject="newMsmntFieldObject"
-                    @deletefield="dfMeasurement"
-                    @updateSortOrder="updateMeasurementOrder"
-                    :fields="measurementFields"
-                  ></selected-fields-card>
-                </v-row>
-              </v-tab-item>
-            </v-tabs-items>
-          </v-tabs>
-        </v-card>
-      </v-container>
-    </v-card>
+              </v-container>
+            </v-tab-item>
+            <v-tab-item
+              :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
+              value="measurements"
+              transition="fade-up"
+            >
+              <v-row v-if="isReady" no-gutters>
+                <!-- Selected Field Card -->
+                <selected-fields-card
+                  ref="mfcMeasurement"
+                  :currentStep="currentTab"
+                  :newFieldObject="newMsmntFieldObject"
+                  @deletefield="dfMeasurement"
+                  @updateSortOrder="updateMeasurementOrder"
+                  :fields="measurementFields"
+                ></selected-fields-card>
+              </v-row>
+            </v-tab-item>
+          </v-tabs-items>
+        </v-tabs>
+      </div>
 
-    <!-- full screen dialog for editing Design -->
-    <edit-design-modal
-      v-if="tab === 'design'"
-      :fields="fields"
-      :previewMode="previewMode"
-      @closePreviewMode="closePreviewMode"
-      ref="editDesign"
-    />
-    <!-- full screen dialog for editing Master Measurements -->
-    <edit-measurement-modal
-      v-if="tab === 'measurements'"
-      :garment="garment"
-      :previewMode="previewMode"
-      @closePreviewMode="closePreviewMode"
-      ref="addMeasurementsModal"
-    />
+      <!-- full screen dialog for editing Design -->
+      <edit-design-modal
+        v-if="tab === 'design'"
+        :fields="fields"
+        :previewMode="previewMode"
+        @closePreviewMode="closePreviewMode"
+        ref="editDesign"
+      />
+      <!-- full screen dialog for editing Master Measurements -->
+      <edit-measurement-modal
+        v-if="tab === 'measurements'"
+        :garment="garment"
+        :previewMode="previewMode"
+        @closePreviewMode="closePreviewMode"
+        ref="addMeasurementsModal"
+      />
+    </v-sheet>
   </v-dialog>
 </template>
 
@@ -179,17 +134,17 @@ export default {
   components: {
     SelectedFieldsCard,
     EditMeasurementModal,
-    EditDesignModal
+    EditDesignModal,
   },
   props: {
     manufacturer: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     garmentType: {
       type: String,
-      default: null
-    }
+      default: null,
+    },
   },
   data() {
     return {
@@ -206,13 +161,13 @@ export default {
       previewMode: false,
       fields: null,
       garment: null,
-      hideFieldHint: false
+      hideFieldHint: false,
     };
   },
   computed: {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
-      storeId: "storeId"
+      storeId: "storeId",
     }),
     isReady() {
       return (
@@ -230,12 +185,12 @@ export default {
       } else {
         return 1;
       }
-    }
+    },
   },
   methods: {
     openSupportSite,
     ...mapActions({
-      setParGarInfo: "setParentGarInfo" // will setOngoingCustomer
+      setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
     close() {
       this.dialog = false;
@@ -257,7 +212,7 @@ export default {
         options: [],
         isGlobal: true,
         type: "MEASUREMENT",
-        parentGarmentTypeId: this.garmentTypeId
+        parentGarmentTypeId: this.garmentTypeId,
       };
       vm.newDesignFieldObject = {
         name: "",
@@ -265,7 +220,7 @@ export default {
         options: [],
         isGlobal: true,
         type: "DESIGN_OPTION",
-        parentGarmentTypeId: this.garmentTypeId
+        parentGarmentTypeId: this.garmentTypeId,
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       let apiUrl = "";
@@ -302,10 +257,10 @@ export default {
         //   }
         // });
         const measurementFields = gtFields.filter(
-          f => f.type === "MEASUREMENT"
+          (f) => f.type === "MEASUREMENT"
         );
         const designOptionFields = gtFields.filter(
-          f => f.type === "DESIGN_OPTION"
+          (f) => f.type === "DESIGN_OPTION"
         );
 
         this.measurementFields = measurementFields;
@@ -316,7 +271,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -326,8 +281,8 @@ export default {
       vm.savingData = true;
       const options = {
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       const msmntGttToFields = vm.measurementFields.map((f, i) => {
@@ -345,7 +300,7 @@ export default {
 
       const gttToFields = msmntGttToFields.concat(designGttToFields);
       let payload = {
-        fields: gttToFields
+        fields: gttToFields,
       };
       if (vm.$route.name === "admin-settings") {
         payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
@@ -359,13 +314,13 @@ export default {
         );
         const obj = {
           message: "Form saved",
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -382,9 +337,9 @@ export default {
       const res = await this.deleteFormField(field.id);
       if (res) {
         this.measurementFields = this.measurementFields.filter(
-          f => f.id !== field.id
+          (f) => f.id !== field.id
         );
-        this.measurementFields.forEach(el => {
+        this.measurementFields.forEach((el) => {
           if (el.sortOrder > field.sortOrder) {
             el.sortOrder = el.sortOrder - 1;
           }
@@ -396,9 +351,9 @@ export default {
       const res = await this.deleteFormField(field.id);
       if (res) {
         this.designOptionFields = this.designOptionFields.filter(
-          d => d.id !== field.id
+          (d) => d.id !== field.id
         );
-        this.designOptionFields.forEach(el => {
+        this.designOptionFields.forEach((el) => {
           if (el.sortOrder > field.sortOrder) {
             el.sortOrder = el.sortOrder - 1;
           }
@@ -412,14 +367,14 @@ export default {
         const res = await vm.$http.delete("/field/" + id);
         const obj = {
           message: "Field deleted",
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
         return true;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         return false;
@@ -433,14 +388,14 @@ export default {
       }
     },
     updateMeasurementOrder(val) {
-      this.measurementFields.forEach(el => {
+      this.measurementFields.forEach((el) => {
         if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
           el.sortOrder = el.sortOrder + 1;
         }
       });
     },
     updateDesignOrder(val) {
-      this.designOptionFields.forEach(el => {
+      this.designOptionFields.forEach((el) => {
         if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
           el.sortOrder = el.sortOrder + 1;
         }
@@ -465,12 +420,12 @@ export default {
           compositeGarmentType: null,
           garmentType: {
             name: vm.garmentType,
-            childFields: JSON.parse(JSON.stringify(bookendDesign))
-          }
+            childFields: JSON.parse(JSON.stringify(bookendDesign)),
+          },
         };
-        vm.designOptionFields.forEach(userfield => {
+        vm.designOptionFields.forEach((userfield) => {
           const found = vm.fields.garmentType.childFields.filter(
-            el => el.name === userfield.name
+            (el) => el.name === userfield.name
           );
           if (found && !found.length) {
             vm.fields.garmentType.childFields.push(userfield);
@@ -483,7 +438,7 @@ export default {
     },
     closePreviewMode() {
       this.previewMode = false;
-    }
+    },
   },
   beforeDestroy() {
     if (
@@ -494,8 +449,15 @@ export default {
     ) {
       this.save();
     }
-  }
+  },
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tab::v-deep {
+  max-width: 380px;
+}
+.v-tabs::v-deep .v-slide-group__content {
+  margin-left: 0 !important;
+}
+</style>
