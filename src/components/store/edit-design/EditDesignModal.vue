@@ -228,7 +228,6 @@
             <v-btn
               depressed
               small
-              v-model="checkForm"
               :text="checkForm ? false : true"
               :color="checkForm ? 'error' : ''"
               class="mr-6 ml-10"
