@@ -77,6 +77,16 @@
                     :fields="designOptionFields"
                   ></selected-fields-card>
                 </v-row>
+                <v-row v-else>
+                  <div class="w-100 d-flex justify-center">
+                    <v-progress-circular
+                      indeterminate
+                      color="grey"
+                      size="50"
+                      width="3"
+                    ></v-progress-circular>
+                  </div>
+                </v-row>
               </v-container>
             </v-tab-item>
             <v-tab-item
@@ -84,17 +94,29 @@
               value="measurements"
               transition="fade-up"
             >
-              <v-row v-if="isReady" no-gutters>
-                <!-- Selected Field Card -->
-                <selected-fields-card
-                  ref="mfcMeasurement"
-                  :currentStep="currentTab"
-                  :newFieldObject="newMsmntFieldObject"
-                  @deletefield="dfMeasurement"
-                  @updateSortOrder="updateMeasurementOrder"
-                  :fields="measurementFields"
-                ></selected-fields-card>
-              </v-row>
+              <v-container class="py-0">
+                <v-row v-if="isReady">
+                  <!-- Selected Field Card -->
+                  <selected-fields-card
+                    ref="mfcMeasurement"
+                    :currentStep="currentTab"
+                    :newFieldObject="newMsmntFieldObject"
+                    @deletefield="dfMeasurement"
+                    @updateSortOrder="updateMeasurementOrder"
+                    :fields="measurementFields"
+                  ></selected-fields-card>
+                </v-row>
+                <v-row v-else>
+                  <div class="w-100 d-flex justify-center">
+                    <v-progress-circular
+                      indeterminate
+                      color="grey"
+                      size="50"
+                      width="3"
+                    ></v-progress-circular>
+                  </div>
+                </v-row>
+              </v-container>
             </v-tab-item>
           </v-tabs-items>
         </v-tabs>
@@ -455,7 +477,7 @@ export default {
 
 <style scoped lang="scss">
 .v-tab::v-deep {
-  max-width: 380px;
+  max-width: 382px;
 }
 .v-tabs::v-deep .v-slide-group__content {
   margin-left: 0 !important;
