@@ -6,6 +6,9 @@
 // 		opacity: 1;
 // 	}
 // }
+.field:last-of-type > .v-list-item {
+	border-bottom: none;
+}
 
 .v-list-item {
 	min-height: 50px;
@@ -13,7 +16,7 @@
 	padding-left: 20px;
 	padding-right: 20px;
 
-	&:not(.last-field):not(.option:last-of-type) {
+	&:not(:last-of-type) {
 		border-bottom: 1px solid rgba(0, 0, 0, 0.07);
 	}
 
@@ -63,7 +66,7 @@
 	background: #f9f9f9 !important;
 	border-radius: $border-radius-root;
 	z-index: 999;
-	-webkit-box-shadow: 0 0 0 1pt var(--v-primary-base),
+	-webkit-box-shadow: 0 0 0 1pt var(--v-primary-base),  //?????
 		0px 3px 8px -1px rgb(0 0 0 / 20%);
 	box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0px 3px 8px -1px rgb(0 0 0 / 20%);
 	// border: thin solid rgba(0,0,0,.8) !important;

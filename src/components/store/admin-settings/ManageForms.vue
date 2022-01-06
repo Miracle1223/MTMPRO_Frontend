@@ -30,7 +30,6 @@
           flat
           hide-details
           prepend-inner-icon="mdi-magnify"
-          dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>

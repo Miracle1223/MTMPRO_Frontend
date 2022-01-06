@@ -575,6 +575,10 @@ nav.v-navigation-drawer {
 }
 
 //FORMS
+// make dense switch smaller
+.v-input--switch.v-input--dense .v-input--selection-controls__input {
+transform: scale(.86);
+}
 //adjust for cleaner text-field underline
 .v-input {
 	input,
@@ -638,7 +642,7 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .theme--light.v-btn.v-btn--has-bg.primary--text {
 	background-color: rgba(0, 0, 0, 0.03); //grey background for depressed button
 	color: #878278 !important;
-	.v-icon { color: #757167  !important;
+	.v-icon { color: #85827b  !important;
 	}
 }
 .theme--light.v-btn {
