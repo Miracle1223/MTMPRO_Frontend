@@ -40,15 +40,13 @@
                     onFileChange($event.target.name, $event.target.files)
                   "
                   accept="image/x-png,image/jpeg"
-                  style="display:none"
+                  style="display: none"
               /></v-btn>
             </div>
           </v-card-text>
         </v-col>
         <v-col class="col-12 col-md-10">
-          <v-card-title class="headline pb-7">
-            My Profile
-          </v-card-title>
+          <v-card-title class="headline pb-7"> My Profile </v-card-title>
           <v-card-text>
             <v-form
               autocomplete="off"
@@ -102,9 +100,7 @@
             </v-form>
           </v-card-text>
           <v-divider class="mt-4"></v-divider>
-          <v-card-title class="mt-3">
-            Update Password
-          </v-card-title>
+          <v-card-title class="mt-3"> Update Password </v-card-title>
           <v-card-text>
             <v-form
               autocomplete="off"
@@ -125,19 +121,32 @@
               <v-row
                 ><v-col class="col-md-8 py-0">
                   <!--New Password-->
+                  <!-- :rules="[rules.required, rules.minpwd]" -->
                   <v-text-field
+                    @input="checkPassword"
                     data-private
                     tabindex="6"
                     v-model="formUpdPwd.password"
                     :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
-                    :rules="[rules.required, rules.minpwd]"
                     :type="show1 ? 'text' : 'password'"
                     label="New Password"
-                    hint="Minimum 6 characters"
                     counter
                     @click:append="show1 = !show1"
-                  ></v-text-field> </v-col
-              ></v-row>
+                  ></v-text-field>
+                  <div>
+                    <ul>
+                      <li :class="{ green: has_min_length }">6 Characters</li>
+                      <li :class="{ green: has_number }">1 Number</li>
+                      <li :class="{ green: has_lowercase }">
+                        1 lowercase letter
+                      </li>
+                      <li :class="{ green: has_uppercase }">
+                        1 uppercase letter
+                      </li>
+                    </ul>
+                  </div>
+                </v-col></v-row
+              >
               <v-row
                 ><v-col class="col-md-8 pt-0">
                   <v-text-field
@@ -178,12 +187,19 @@ import { mapActions } from "vuex";
 export default {
   data() {
     return {
+      password_length: 0,
+      contains_eight_characters: false,
+      contains_number: false,
+      contains_uppercase: false,
+      contains_special_character: false,
+      valid_password: false,
+
       show1: false,
       show2: false,
       formUserDetails: {
         fname: null,
         lname: null,
-        email: null
+        email: null,
       },
       validFormUserDetails: true,
       loadingSave: false,
@@ -191,7 +207,7 @@ export default {
       formUpdPwd: {
         oldPwd: null,
         password: null,
-        rePassword: null
+        rePassword: null,
       },
       validFormUpdPwd: true,
       loadingUpdPwd: false,
@@ -199,7 +215,7 @@ export default {
       maxSize: 1024,
       uploadedImg: null,
       imgToUpload: null,
-      saved: false
+      saved: false,
     };
   },
   mounted() {
@@ -210,13 +226,36 @@ export default {
       return () =>
         this.formUpdPwd.password === this.formUpdPwd.rePassword ||
         "Passwords do not match";
-    }
+    },
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      handleImgUpload: "measurement/handleImgUpload"
+      handleImgUpload: "measurement/handleImgUpload",
     }),
+    checkPassword() {
+      this.password_length = this.formUpdPwd.password.length;
+
+      if (this.password_length > 8) {
+        this.contains_eight_characters = true;
+      } else {
+        this.contains_eight_characters = false;
+      }
+
+      this.contains_number = /\d/.test(this.formUpdPwd.password);
+      this.contains_uppercase = /[A-Z]/.test(this.formUpdPwd.password);
+
+      if (
+        this.contains_eight_characters === true &&
+        this.contains_special_character === true &&
+        this.contains_uppercase === true &&
+        this.contains_number === true
+      ) {
+        this.valid_password = true;
+      } else {
+        this.valid_password = false;
+      }
+    },
     setDefault() {
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"] || null;
       const lname = this.$auth.user["https://api.mtmpro.com/lastName"] || null;
@@ -233,13 +272,13 @@ export default {
         if (!imageFile.type.match("image.*")) {
           const obj = {
             message: "Please select an image file",
-            color: "info"
+            color: "info",
           };
           this.$root.openSnackbar(obj);
         } else if (size > 1) {
           const obj = {
             message: "Your file is too big! Please select an image under 1MB",
-            color: "info"
+            color: "info",
           };
           this.$root.openSnackbar(obj);
         } else {
@@ -261,11 +300,11 @@ export default {
         try {
           const resp = await vm.$http.put("stores/user-update/password", {
             userId: sub,
-            password: password
+            password: password,
           });
           const obj = {
             message: "Password has been updated",
-            color: "success"
+            color: "success",
           };
           vm.$root.openSnackbar(obj);
           vm.setLoading(true);
@@ -273,7 +312,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         } finally {
@@ -299,11 +338,11 @@ export default {
             firstName: fname,
             userId: sub,
             lastName: lname,
-            profileImage: profileImage
+            profileImage: profileImage,
           });
           const obj = {
             message: "Profile has been updated",
-            color: "success"
+            color: "success",
           };
           vm.$root.openSnackbar(obj);
           vm.setLoading(true);
@@ -311,7 +350,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         } finally {
@@ -322,12 +361,15 @@ export default {
     },
     updateImage() {
       const { accessToken } = this.$auth;
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style scoped lang="scss">
+.green {
+  color: green !important;
+}
 .edit-tab {
   cursor: pointer;
   height: 50px;
