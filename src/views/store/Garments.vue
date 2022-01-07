@@ -9,7 +9,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
                   <v-text-field
-                    style="max-width:180px"
+                    style="max-width: 180px"
                     class="ml-n3"
                     :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                     placeholder="Search Garments"
@@ -23,7 +23,7 @@
                     v-on="on"
                   ></v-text-field>
                 </template>
-                <span style="line-height:1.3rem">
+                <span style="line-height: 1.3rem">
                   Search by:
                   <ul>
                     <li>Customer Name</li>
@@ -96,7 +96,7 @@
                     :return-value.sync="dates"
                     transition="slide-y"
                   >
-                    <template v-slot:activator="{ on, attrs }">
+                    <template v-slot:activator="{ on }">
                       <v-text-field
                         :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
                         clearable
@@ -108,7 +108,6 @@
                         readonly
                         hide-details
                         @click:clear="clearInput()"
-                        v-bind="attrs"
                         v-on="on"
                       >
                       </v-text-field>
@@ -145,7 +144,13 @@
                 <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
                   <v-checkbox dense flat color="primary" inset hide-details>
                     <template v-slot:label>
-                      Not Submitted <v-icon>mdi-information-outline</v-icon>
+                      Not Submitted
+                      <v-tooltip bottom>
+                        <template v-slot:activator="{ on }">
+                          <v-icon v-on="on">mdi-information-outline</v-icon>
+                        </template>
+                        <span>Tooltip</span>
+                      </v-tooltip>
                     </template>
                   </v-checkbox>
                 </v-col>
@@ -316,7 +321,7 @@ export default {
         { text: "Need By", value: "" },
         // { text: "Status", value: "status" },
         { text: "Creator", value: "createdBy" },
-        { text: false, value: "action", sortable: false }
+        { text: false, value: "action", sortable: false },
       ],
       orders: [],
       users: [],
@@ -326,7 +331,7 @@ export default {
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
-      UserFilter: true
+      UserFilter: true,
     };
   },
   computed: {
@@ -334,7 +339,7 @@ export default {
     items() {
       let items = [];
       if (this.orders.length) {
-        this.orders.forEach(item => {
+        this.orders.forEach((item) => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
           obj.fabricName = item.fabric_source;
@@ -358,7 +363,7 @@ export default {
         });
         if (this.selectedUserId) {
           let filteredItem = [];
-          items.forEach(element => {
+          items.forEach((element) => {
             if (element.storeUserId === this.selectedUserId) {
               filteredItem.push(element);
             }
@@ -371,7 +376,7 @@ export default {
             let d1 = new Date(this.dates[0]);
 
             let filterArray = [];
-            items.forEach(element => {
+            items.forEach((element) => {
               const fDate = this.normalDate(element.created);
               const orderDate = new Date(fDate);
               if (orderDate.getTime() == d1.getTime()) {
@@ -388,7 +393,7 @@ export default {
               d2 = temp;
             }
             let filterArray = [];
-            items.forEach(element => {
+            items.forEach((element) => {
               const fDate = this.normalDate(element.created);
               const orderDate = new Date(fDate);
               if (
@@ -405,12 +410,12 @@ export default {
       } else {
         return items;
       }
-    }
+    },
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer"
+      fetchCustomer: "customer/fetchCustomer",
     }),
     normalDate(date) {
       if (!date) return null;
@@ -421,7 +426,7 @@ export default {
       const vm = this;
       vm.$refs.expectedBymenu.save(dateValues);
 
-      const newValues = dateValues.map(date => {
+      const newValues = dateValues.map((date) => {
         const [year, month, day] = date.split("-");
         const formattedYear = year.substr(-2);
         return `${month}/${day}/${formattedYear}`;
@@ -449,7 +454,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       } finally {
@@ -462,7 +467,7 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
         let filteredData = [];
-        resp.data.forEach(el => {
+        resp.data.forEach((el) => {
           if (el.user_id === this.$auth.user.sub) {
             this.UserFilter = el.isActive;
           }
@@ -476,7 +481,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -499,11 +504,11 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
-    }
-  }
+    },
+  },
 };
 </script>
 

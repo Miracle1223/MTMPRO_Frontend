@@ -19,7 +19,7 @@ import {
   ListItem,
   BulletList,
   OrderedList,
-  History
+  History,
 } from "tiptap-vuetify";
 import mixin from "@/utils/mixin";
 export default {
@@ -28,22 +28,22 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     showclear: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   components: {
-    TiptapVuetify
+    TiptapVuetify,
   },
   data() {
     return {
       textarea: "",
       extensions: [Bold, ListItem, BulletList, OrderedList, History],
       initialVal: null,
-      isFocused: false
+      isFocused: false,
     };
   },
   mounted() {
@@ -54,7 +54,7 @@ export default {
       if (val.length <= 700) {
         this.update();
       }
-    }
+    },
   },
   methods: {
     update() {
@@ -74,18 +74,18 @@ export default {
           evt.preventDefault();
           const obj = {
             message: "Text Limit cannot exceed 700 characters",
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
           return;
         }
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .tiptap-vuetify-editor::v-deep .v-sheet.v-card:not(.v-sheet--outlined) {
   box-shadow: none;

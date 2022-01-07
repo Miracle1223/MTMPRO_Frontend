@@ -1,11 +1,11 @@
 <template>
   <div>
     <div v-if="item.name == 'Photo 1 (Front)'" class="mb-5">
-      <v-icon size="20" class="mr-2" style="margin-top:-3px"
+      <v-icon size="23" class="mr-1" style="margin-top: -3px"
         >mdi-image-auto-adjust</v-icon
       >
-      This photo will automatically generate the Client's profile photo if a
-      face is detected.
+      This photo will automatically generate the client's profile photo if a
+      face is detected
     </div>
     <!-- IMAGE CONTAINERS -->
     <div>
@@ -151,11 +151,11 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
-    }
+      default: () => {},
+    },
   },
   components: {
-    WebCam
+    WebCam,
   },
   data() {
     return {
@@ -168,7 +168,7 @@ export default {
       initialVal: null,
       camera: null,
       deviceId: null,
-      devices: []
+      devices: [],
     };
   },
   mounted() {
@@ -189,7 +189,7 @@ export default {
         this.camera = first.deviceId;
         this.deviceId = first.deviceId;
       }
-    }
+    },
   },
   methods: {
     checkCamera() {
@@ -208,7 +208,7 @@ export default {
         canEnumerate = true;
       }
       if (canEnumerate) {
-        navigator.mediaDevices.enumerateDevices().then(deviceInfos => {
+        navigator.mediaDevices.enumerateDevices().then((deviceInfos) => {
           for (let i = 0; i !== deviceInfos.length; i++) {
             let deviceInfo = deviceInfos[i];
             if (deviceInfo.kind === "videoinput") {
@@ -309,12 +309,12 @@ export default {
       this.imageFile = "";
       this.imageUrl = "";
       (this.url = ""), (this.showWebcam = false), this.update();
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .v-input::v-deep {
   .v-label {

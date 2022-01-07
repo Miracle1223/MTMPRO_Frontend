@@ -1,6 +1,10 @@
 <template>
   <v-dialog v-model="isOpen" fullscreen transition="dialog-bottom-transition">
-    <v-card fullscreen class="d-flex align-center justify-center secondary">
+    <v-card
+      fullscreen
+      class="d-flex align-center justify-center"
+      style="background-color: #111"
+    >
       <div class="text-center">
         <v-scale-transition origin="center" leave-absolute>
           <div v-show="loader">
@@ -16,9 +20,9 @@
           <div v-show="!loader">
             <v-icon size="80" color="success">mdi-check</v-icon>
             <div class="success-title pt-5 pb-3 white--text">Success</div>
-            <div class="text-subtitle-1 grey--text">
+            <v-card-text class="grey--text">
               Your garments have been submitted for production
-            </div>
+            </v-card-text>
           </div>
         </v-scroll-y-reverse-transition>
       </div>
@@ -40,7 +44,7 @@ export default {
   data() {
     return {
       isOpen: false,
-      loader: true
+      loader: true,
     };
   },
   methods: {
@@ -56,8 +60,8 @@ export default {
     close() {
       this.isOpen = false;
       this.loader = true;
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

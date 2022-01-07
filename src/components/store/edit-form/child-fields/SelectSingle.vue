@@ -42,17 +42,17 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     showclear: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   data() {
     return {
       settings: null,
-      initialVal: null
+      initialVal: null,
     };
   },
   mounted() {
@@ -61,7 +61,7 @@ export default {
   watch: {
     settings() {
       this.update();
-    }
+    },
   },
   methods: {
     update() {
@@ -81,12 +81,12 @@ export default {
         }
         this.$forceUpdate();
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   content: "\F133";

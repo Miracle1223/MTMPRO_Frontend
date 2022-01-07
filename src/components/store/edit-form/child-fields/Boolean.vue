@@ -28,12 +28,12 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     showclear: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   mounted() {
     this.setDefault();
@@ -41,7 +41,7 @@ export default {
   data() {
     return {
       switchToggle: false,
-      initialVal: null
+      initialVal: null,
     };
   },
   methods: {
@@ -55,10 +55,10 @@ export default {
         this.switchToggle = this.item.selected;
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="css" scoped></style>

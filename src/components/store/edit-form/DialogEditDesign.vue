@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    class="mobile-expand design-modal"
+    class="mobile-expand"
   >
     <v-card>
       <v-toolbar
@@ -51,12 +51,18 @@
         >
           <v-card-text
             class="pa-0"
-            style="margin-top: 6px; line-height: 1.1rem; font-size: .82rem; color: #a5a5a5 !important"
+            style="
+              margin-top: 6px;
+              line-height: 1.1rem;
+              font-size: 0.82rem;
+              color: #a5a5a5 !important;
+            "
             ><div>John Smith</div>
             <div>Duplicate #rbc_443</div></v-card-text
           >
         </v-sheet>
         <v-spacer></v-spacer>
+        <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
             <v-fade-transition>
@@ -82,7 +88,12 @@
         >
           Done
         </v-btn>
-        <v-btn v-if="previewMode" color="primary" @click="closeModalPreview">
+        <v-btn
+          v-if="previewMode"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
+        >
           Exit Preview
         </v-btn>
         <v-btn
@@ -97,7 +108,7 @@
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-md-5 container-left design">
+        <v-col class="col-12 col-sm-5 col-md-5 container-left design">
           <!-- Search Bar -->
           <div class="search-wrapper d-flex align-center flex-row">
             <div class="d-flex" style="flex: auto">
@@ -106,17 +117,17 @@
                   style="flex: auto"
                   v-if="
                     !previewMode &&
-                      !templateMode &&
-                      garment &&
-                      garment.form &&
-                      garment.form.garmentType &&
-                      (garment.form.garmentType.name == 'Jacket' ||
-                        'Pants' ||
-                        'Vest' ||
-                        'Shirt' ||
-                        'Shirt Jacket' ||
-                        'Womens Shirt' ||
-                        'Blouse')
+                    !templateMode &&
+                    garment &&
+                    garment.form &&
+                    garment.form.garmentType &&
+                    (garment.form.garmentType.name == 'Jacket' ||
+                      'Pants' ||
+                      'Vest' ||
+                      'Shirt' ||
+                      'Shirt Jacket' ||
+                      'Womens Shirt' ||
+                      'Blouse')
                   "
                 >
                   <v-combobox
@@ -147,7 +158,7 @@
                       disabled:
                         searchFields == '' || searchFields == null
                           ? false
-                          : true
+                          : true,
                     }"
                     clearable
                     ref="searchFields"
@@ -166,13 +177,12 @@
                   style="flex: auto"
                   v-else-if="
                     !previewMode &&
-                      !templateMode &&
-                      garment &&
-                      garment.form &&
-                      garment.form.compositeGarmentType &&
-                      (garment.form.compositeGarmentType.name ==
-                        '2 Piece Suit' ||
-                        '3 Piece Suit')
+                    !templateMode &&
+                    garment &&
+                    garment.form &&
+                    garment.form.compositeGarmentType &&
+                    (garment.form.compositeGarmentType.name == '2 Piece Suit' ||
+                      '3 Piece Suit')
                   "
                 >
                   <v-text-field
@@ -198,7 +208,7 @@
                       disabled:
                         searchFields == '' || searchFields == null
                           ? false
-                          : true
+                          : true,
                     }"
                     clearable
                     ref="searchFields"
@@ -243,9 +253,9 @@
                 >Ctrl + F
               </v-chip> -->
             </div>
-            <!-- Check Botton -->
+            <!-- Check Button -->
             <v-btn
-              style="margin-top:3px"
+              style="margin-top: 4px !important"
               depressed
               small
               :text="checkForm ? false : true"
@@ -278,11 +288,11 @@
                   max-width="300px"
                   v-if="
                     cf.header !== 'garment Info' &&
-                      cf.header !== 'fabric' &&
-                      cf.header !== 'design photos' &&
-                      !templateMode &&
-                      !previewMode &&
-                      !searchFields
+                    cf.header !== 'fabric' &&
+                    cf.header !== 'design photos' &&
+                    !templateMode &&
+                    !previewMode &&
+                    !searchFields
                   "
                 >
                   <template v-slot:activator="{ on, attrs }">
@@ -364,7 +374,7 @@
                       cfsubitem.selected !== 0 &&
                       checkForm == true
                     ? 'missing-field-background'
-                    : ''
+                    : '',
                 ]"
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
@@ -384,7 +394,7 @@
                       <span
                         v-if="cfsubitem.required"
                         class="asterisk"
-                        style="margin-left:-1px;"
+                        style="margin-left: -1px"
                       >
                         *
                       </span>
@@ -406,24 +416,6 @@
                     <span class="form-value" v-else>{{
                       cfsubitem | isSelected
                     }}</span>
-                    <!-- <v-slide-x-transition>
-                      <div f6ebeb
-                        v-if="
-                          (!cfsubitem.selected ||
-                            (Array.isArray(cfsubitem.selected) &&
-                              !cfsubitem.selected.length)) &&
-                            cfsubitem.required &&
-                            cfsubitem.selected !== 0 &&
-                            checkForm == true
-                        "
-                        style="position:absolute; top: 9px;"
-                        :style="$vuetify.breakpoint.xs ? 'right: 27px' : ''"
-                      >
-                        <v-icon size="18" color="error"
-                          >mdi-alert-circle</v-icon
-                        >
-                      </div>
-                    </v-slide-x-transition> -->
                   </v-list-item-content>
                 </div>
               </v-list-item>
@@ -453,7 +445,7 @@
               <v-card-title
                 v-if="
                   $vuetify.breakpoint.smAndUp ||
-                    ($vuetify.breakpoint.xs && focusField)
+                  ($vuetify.breakpoint.xs && focusField)
                 "
                 class="text-capitalize"
                 :class="
@@ -513,9 +505,6 @@
       ref="templatepromptmodal"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
-    <!-- <v-overlay :value="handleDoneLoading">
-			<v-progress-circular indeterminate size="64"></v-progress-circular>
-		</v-overlay> -->
   </v-dialog>
 </template>
 
@@ -539,28 +528,28 @@ export default {
     activator: String,
     garment: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     fields: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     previewMode: {
       type: Boolean,
-      default: false
+      default: false,
     },
     templateMode: {
       type: Boolean,
-      default: false
+      default: false,
     },
     templateDetail: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     templates: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   components: {
     EditDesignSelectField,
@@ -571,7 +560,7 @@ export default {
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
     EditDesignSelectDate,
-    DialogApplyTemplate
+    DialogApplyTemplate,
   },
   data() {
     return {
@@ -596,15 +585,15 @@ export default {
       searchTermsPants: ["Bottom", "Loops", "Pleat", "Pocket"],
       searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
       searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
-      searchTermsSuit: ["Button", "Lining", "Lapel", "Pocket", "Vent"]
+      searchTermsSuit: ["Button", "Lining", "Lapel", "Pocket", "Vent"],
       // checkFields: false,
     };
   },
   watch: {
     item(index) {
       const vm = this;
-      this.childFields.forEach(element => {
-        let founditem = element.form.find(el => el.tid === index);
+      this.childFields.forEach((element) => {
+        let founditem = element.form.find((el) => el.tid === index);
         if (founditem) {
           this.selectedChildElement = founditem;
         }
@@ -614,7 +603,7 @@ export default {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           // container: ".scrollbox",
           container: vm.$refs.scrollbox,
-          easing: "easeOutQuad"
+          easing: "easeOutQuad",
         });
         // this.$refs.scrollbox.scrollTop = 57.5 * index;
       }
@@ -625,10 +614,10 @@ export default {
       } else {
         this.resetDocScroll();
       }
-    }
+    },
   },
   created() {
-    window.addEventListener("keydown", event => {
+    window.addEventListener("keydown", (event) => {
       const vm = this;
       if (event.keyCode == 40 && !vm.istaf) {
         vm.nextItem();
@@ -664,7 +653,7 @@ export default {
       let filteredArray = this.templates;
       if (this.searchTemplates) {
         const lowerSearchString = this.searchTemplates.toLowerCase();
-        filteredArray = filteredArray.filter(template => {
+        filteredArray = filteredArray.filter((template) => {
           return template.name.toLowerCase().includes(lowerSearchString);
         });
       }
@@ -689,18 +678,18 @@ export default {
         let singleGarmentFields = vm.fields.garmentType.childFields;
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          singleGarmentFields = singleGarmentFields.filter(field =>
+          singleGarmentFields = singleGarmentFields.filter((field) =>
             field.name.toLowerCase().includes(lowerSearch)
           );
         }
         if (vm.checkForm) {
           singleGarmentFields = singleGarmentFields.filter(
-            field => !field.selected && field.selected !== 0
+            (field) => !field.selected && field.selected !== 0
           );
         }
         let tcounter = 0;
         const filteredBT = singleGarmentFields.filter(
-          el =>
+          (el) =>
             el.type === "BOOKEND_DESIGN_TOP" &&
             el.name != "garment number" &&
             el.name != "expected by" &&
@@ -708,11 +697,11 @@ export default {
             el.name != "last order"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
-          let te = acc.findIndex(t => t.header == curr.header);
+          let te = acc.findIndex((t) => t.header == curr.header);
           if (te < 0) {
             acc.push({
               header: curr.header,
-              form: [curr]
+              form: [curr],
             });
           } else {
             acc[te].form.push(curr);
@@ -720,18 +709,18 @@ export default {
           return acc;
         }, []);
         const filteredCf = singleGarmentFields.filter(
-          el => el.type === "DESIGN_OPTION"
+          (el) => el.type === "DESIGN_OPTION"
         );
         if (vm.templateData && vm.templateData.length && vm.useTemplate) {
-          filteredCf.map(mapel => {
-            vm.templateData.forEach(tempsel => {
+          filteredCf.map((mapel) => {
+            vm.templateData.forEach((tempsel) => {
               if (tempsel.field.id === mapel.id) {
                 if (mapel.inputType === "MULTI_SELECT") {
                   const gtfselArray = tempsel.value.split(",");
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = gtfselArray.find(
-                      str => str === optionsel.value
+                      (str) => str === optionsel.value
                     );
                     if (valFound) {
                       selectedArray.push(i);
@@ -743,7 +732,7 @@ export default {
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = gtfselArray.find(
-                      str => str === optionsel.value
+                      (str) => str === optionsel.value
                     );
                     if (valFound) {
                       selectedArray.push(i);
@@ -760,14 +749,14 @@ export default {
           vm.useTemplate = false;
         }
         const filteredBB = singleGarmentFields.filter(
-          el => el.type === "BOOKEND_DESIGN_BOTTOM"
+          (el) => el.type === "BOOKEND_DESIGN_BOTTOM"
         );
         const actualBB = filteredBB.reduce((acc, curr) => {
-          let te = acc.findIndex(t => t.header == curr.header);
+          let te = acc.findIndex((t) => t.header == curr.header);
           if (te < 0) {
             acc.push({
               header: curr.header,
-              form: [curr]
+              form: [curr],
             });
           } else {
             acc[te].form.push(curr);
@@ -779,8 +768,8 @@ export default {
           actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
         }
         let aoutput = actualBT.concat(actualCf, actualBB);
-        aoutput.forEach(el => {
-          return el.form.map(el => {
+        aoutput.forEach((el) => {
+          return el.form.map((el) => {
             el["tid"] = tcounter++;
           });
         });
@@ -802,7 +791,7 @@ export default {
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           filteredBT = garmentTypeData[0].childFields.filter(
-            el =>
+            (el) =>
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name != "garment number" &&
               el.name != "expected by" &&
@@ -812,7 +801,7 @@ export default {
           );
         } else {
           filteredBT = garmentTypeData[0].childFields.filter(
-            el =>
+            (el) =>
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name != "garment number" &&
               el.name != "expected by" &&
@@ -822,15 +811,15 @@ export default {
         }
         if (vm.checkForm) {
           filteredBT = filteredBT.filter(
-            field => !field.selected && field.selected !== 0
+            (field) => !field.selected && field.selected !== 0
           );
         }
         const actualBT = filteredBT.reduce((acc, curr) => {
-          let te = acc.findIndex(t => t.header == curr.header);
+          let te = acc.findIndex((t) => t.header == curr.header);
           if (te < 0) {
             acc.push({
               header: curr.header,
-              form: [curr]
+              form: [curr],
             });
           } else {
             acc[te].form.push(curr);
@@ -838,37 +827,39 @@ export default {
           return acc;
         }, []);
         let filteredCf = [];
-        garmentTypeData.forEach(el => {
+        garmentTypeData.forEach((el) => {
           let val = null;
           if (vm.searchFields) {
             const lowerSearch = vm.searchFields.toLowerCase();
             val = el.childFields.filter(
-              fel =>
+              (fel) =>
                 fel.type === "DESIGN_OPTION" &&
                 fel.name.toLowerCase().includes(lowerSearch)
             );
           } else {
-            val = el.childFields.filter(fel => fel.type === "DESIGN_OPTION");
+            val = el.childFields.filter((fel) => fel.type === "DESIGN_OPTION");
           }
           if (vm.checkForm) {
-            val = val.filter(field => !field.selected && field.selected !== 0);
+            val = val.filter(
+              (field) => !field.selected && field.selected !== 0
+            );
           }
           if (val.length || !vm.searchFields || vm.checkForm) {
             filteredCf.push({ header: el.name, form: val });
           }
         });
         if (vm.templateData && vm.templateData.length && vm.useTemplate) {
-          filteredCf.forEach(el => {
+          filteredCf.forEach((el) => {
             if (el.header === vm.templateGarmentName) {
-              el.form.map(mapel => {
-                vm.templateData.forEach(tempsel => {
+              el.form.map((mapel) => {
+                vm.templateData.forEach((tempsel) => {
                   if (tempsel.field.id === mapel.id) {
                     if (mapel.inputType === "MULTI_SELECT") {
                       const gtfselArray = tempsel.value.split(",");
                       let selectedArray = [];
                       mapel.options.forEach((optionsel, i) => {
                         const valFound = gtfselArray.find(
-                          str => str === optionsel.value
+                          (str) => str === optionsel.value
                         );
                         if (valFound) {
                           selectedArray.push(i);
@@ -880,7 +871,7 @@ export default {
                       let selectedArray = [];
                       mapel.options.forEach((optionsel, i) => {
                         const valFound = gtfselArray.find(
-                          str => str === optionsel.value
+                          (str) => str === optionsel.value
                         );
                         if (valFound) {
                           selectedArray.push(i);
@@ -902,26 +893,26 @@ export default {
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           filteredBB = garmentTypeData[0].childFields.filter(
-            el =>
+            (el) =>
               el.type === "BOOKEND_DESIGN_BOTTOM" &&
               el.name.toLowerCase().includes(lowerSearch)
           );
         } else {
           filteredBB = garmentTypeData[0].childFields.filter(
-            el => el.type === "BOOKEND_DESIGN_BOTTOM"
+            (el) => el.type === "BOOKEND_DESIGN_BOTTOM"
           );
         }
         if (vm.checkForm) {
           filteredBB = filteredBB.filter(
-            field => !field.selected && field.selected !== 0
+            (field) => !field.selected && field.selected !== 0
           );
         }
         const actualBB = filteredBB.reduce((acc, curr) => {
-          let te = acc.findIndex(t => t.header == curr.header);
+          let te = acc.findIndex((t) => t.header == curr.header);
           if (te < 0) {
             acc.push({
               header: curr.header,
-              form: [curr]
+              form: [curr],
             });
           } else {
             acc[te].form.push(curr);
@@ -930,8 +921,8 @@ export default {
         }, []);
         const actualCf = filteredCf;
         let aoutput = actualBT.concat(actualCf, actualBB);
-        aoutput.forEach(el => {
-          return el.form.map(el => {
+        aoutput.forEach((el) => {
+          return el.form.map((el) => {
             el["tid"] = tcounter++;
           });
         });
@@ -940,7 +931,7 @@ export default {
       } else {
         return [];
       }
-    }
+    },
   },
 
   methods: {
@@ -1009,7 +1000,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         return false;
@@ -1059,8 +1050,8 @@ export default {
         const vm = this;
         const options = {
           headers: {
-            "Content-Type": "multipart/form-data"
-          }
+            "Content-Type": "multipart/form-data",
+          },
         };
         try {
           const formData = new FormData();
@@ -1073,14 +1064,14 @@ export default {
           if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
             const obj = {
               message: "Image has been uploaded",
-              color: "info"
+              color: "info",
             };
             vm.$root.openSnackbar(obj);
             return resp.data;
           } else {
             const obj = {
               message: "Error uploading image",
-              color: "error"
+              color: "error",
             };
             vm.$root.openSnackbar(obj);
             return false;
@@ -1089,7 +1080,7 @@ export default {
           const obj = {
             message:
               "Error: Image exceeds the maximum file size of 7 megabytes",
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -1139,7 +1130,7 @@ export default {
               gstatus: "DRAFT",
               garmentId: vm.garment.id,
               create: [],
-              update: []
+              update: [],
             };
             payload.update.push(obj);
           } else {
@@ -1148,7 +1139,7 @@ export default {
               gstatus: "DRAFT",
               garmentId: vm.garment.id,
               create: [],
-              update: []
+              update: [],
             };
             payload.create.push(obj);
           }
@@ -1159,7 +1150,7 @@ export default {
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
-              color: "error"
+              color: "error",
             };
             vm.$root.openSnackbar(obj);
           }
@@ -1174,7 +1165,7 @@ export default {
         if (element.header !== "fabric" && element.header !== "design photos") {
           if (
             element.form.some(
-              el =>
+              (el) =>
                 el.required &&
                 (!el.selected ||
                   (Array.isArray(el.selected) && !el.selected.length)) &&
@@ -1596,21 +1587,21 @@ export default {
           }
         }
         vm.gtfsData = await vm.getGTFS();
-        payload.map(mapel => {
-          vm.gtfsData.forEach(gtfsel => {
+        payload.map((mapel) => {
+          vm.gtfsData.forEach((gtfsel) => {
             if (gtfsel.fieldId === mapel.fieldId) {
               mapel["gtfsId"] = gtfsel.id;
             }
             return mapel;
           });
         });
-        const isValAvailable = payload.filter(el => el.value);
+        const isValAvailable = payload.filter((el) => el.value);
         const data = {
           status: "NONE",
           gstatus: "",
           garmentId: vm.garment.id,
           create: [],
-          update: []
+          update: [],
         };
         if (anyRequiredEmpty) {
           data.gstatus = "REQUIRED";
@@ -1624,8 +1615,8 @@ export default {
         }
         const resp = await vm.getGTFS();
         if (resp && resp.length) {
-          let filterData = payload.filter(el => !el.gtfsId);
-          data.update = payload.filter(el => el.gtfsId);
+          let filterData = payload.filter((el) => !el.gtfsId);
+          data.update = payload.filter((el) => el.gtfsId);
           for (let i = 0; i < filterData.length; i++) {
             let flag = false;
             for (let j = 0; j < resp.length; j++) {
@@ -1640,8 +1631,8 @@ export default {
             }
           }
         } else {
-          data.create = payload.filter(el => !el.gtfsId);
-          data.update = payload.filter(el => el.gtfsId);
+          data.create = payload.filter((el) => !el.gtfsId);
+          data.update = payload.filter((el) => el.gtfsId);
         }
         try {
           const resp = await vm.$http.put("/garment/assignValue", data);
@@ -1650,7 +1641,7 @@ export default {
             message: isValAvailable.length
               ? "Garment details updated"
               : "Form is empty",
-            color: "info"
+            color: "info",
           };
           if (loading) {
             vm.$root.openSnackbar(obj);
@@ -1659,7 +1650,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -1667,7 +1658,7 @@ export default {
         if (loading) {
           const obj = {
             message: "Form is empty",
-            color: "info"
+            color: "info",
           };
           vm.$root.openSnackbar(obj);
           vm.close();
@@ -1694,7 +1685,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1713,7 +1704,7 @@ export default {
       }
       let data = [];
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
-        vm.fields.garmentType.childFields.forEach(el => {
+        vm.fields.garmentType.childFields.forEach((el) => {
           let obj = { value: "", id: "" };
           if (el.inputType === "MULTI_SELECT") {
             let selectedItem = [];
@@ -1738,30 +1729,34 @@ export default {
           data.push(obj);
         });
       }
-      data = data.filter(el => el.value);
+      data = data.filter((el) => el.value);
       const payload = {
-        data: data
+        data: data,
       };
       try {
         const resp = await vm.$http.put("/template/field", payload);
         const obj = {
           message: `${resp.data}`,
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
         vm.close();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
       vm.handleDoneLoading = false;
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
-<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped src="../../../scss/editform.scss"></style>
+<style lang="scss" scoped>
+.v-text-field--solo-flat.v-input--dense::v-deep i {
+  margin-top: 0;
+}
+</style>

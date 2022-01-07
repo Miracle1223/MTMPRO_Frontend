@@ -1,8 +1,9 @@
 <template>
   <v-col col="12" class="col-xs-11 col-md-8 col-sm-10" style="margin: 0 auto">
-    <div class="mt-6">
+    <div class="mt-5">
       <!-- v-if="$vuetify.breakpoint.smAndDown" -->
       <v-btn
+        v-if="$vuetify.breakpoint.xsOnly"
         depressed
         class="primary--text mr-2"
         id="newFieldDialog"
@@ -10,28 +11,59 @@
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left color="primary">mdi-plus</v-icon>Add Field</v-btn
+        <v-icon left color="primary" size="18">mdi-plus</v-icon>Add Field</v-btn
       >
-      <v-btn text color="primary" @click="activePreviewMode">
-        <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
-          >mdi-view-dashboard</v-icon
-        >Preview Design Details</v-btn
-      >
+      <v-fade-transition>
+        <div
+          v-if="currentStep === 0"
+          class="align-center justify-space-between w-100"
+        >
+          <v-btn
+            depressed
+            class="primary--text mb-7"
+            @click="activePreviewMode"
+          >
+            <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
+              >mdi-view-dashboard</v-icon
+            >Preview Design Form</v-btn
+          >
+
+          <v-card-text class="py-0 pl-1" style="width: fit-content"
+            ><v-icon size="19" class="mr-1" style="margin-top: -3px" v-on="on"
+              >mdi-information-outline</v-icon
+            >
+            This form automatically includes fabric information and design
+            photos</v-card-text
+          >
+        </div>
+        <div v-else>
+          <v-btn
+            depressed
+            class="primary--text mb-7"
+            @click="activePreviewMode"
+          >
+            <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
+              >mdi-view-dashboard</v-icon
+            >Preview Measurement Form</v-btn
+          >
+
+          <v-card-text class="py-0 pl-1" style="width: fit-content"
+            ><v-icon size="19" class="mr-1" style="margin-top: -3px" v-on="on"
+              >mdi-information-outline</v-icon
+            >
+            This form automatically includes height, weight and client profile
+            photos</v-card-text
+          >
+        </div>
+      </v-fade-transition>
     </div>
     <div
       style="height: 100%; width: 30%; left: 0; position: absolute"
       @mouseenter="highlightHint = true"
       @mouseleave="highlightHint = false"
     ></div>
-    <v-card-text
-      ><v-icon size="19" class="mr-2" style="margin-top: -3px" v-on="on"
-        >mdi-information-outline</v-icon
-      >
-      This form automatically includes fabric information and design
-      photos</v-card-text
-    >
 
-    <v-card outlined class="mt-5 mb-12">
+    <v-card outlined class="mt-7 mb-12">
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
         <v-card-text>
@@ -47,61 +79,6 @@
         @mouseenter="highlightHint = false"
         v-if="fields.length !== 0"
       >
-        <!-- Top Bookened -->
-
-        <!-- <v-list-item>
-          <v-list-item-icon>
-            <v-icon color="grey lighten-1" size="22" style="margin-top: 1px"
-              >mdi-drag-horizontal</v-icon
-            >
-          </v-list-item-icon>
-          <v-fade-transition leave-absolute mode="in-out" :hide-on-leave="true">
-            <v-list-item-content v-if="currentStep === 0">
-              <v-list-item-title class="grey--text text--lighten-1"
-                >Fabric Info Section
-                <div class="d-inline ml-1">
-                  <v-tooltip right max-width="300">
-                    <template v-slot:activator="{ on }">
-                      <v-icon color="grey" size="20" v-on="on">
-                        mdi-information-outline
-                      </v-icon>
-                    </template>
-                    <span
-                      >This is an automated set of fields that will appear at
-                      the top of the Design Details form. Fields include:
-                      <ul>
-                        <li>Fabric Source</li>
-                        <li>Number</li>
-                        <li>Description</li>
-                        <li>Image</li>
-                        <li>Length</li>
-                      </ul>
-                    </span>
-                  </v-tooltip>
-                </div></v-list-item-title
-              >
-            </v-list-item-content>
-            <v-list-item-content v-else
-              ><v-list-item-title class="grey--text text--lighten-1"
-                >Height and Weight
-                <div class="d-inline ml-1">
-                  <v-tooltip right max-width="300">
-                    <template v-slot:activator="{ on }">
-                      <v-icon color="grey" size="20" v-on="on">
-                        mdi-information-outline
-                      </v-icon>
-                    </template>
-                    <span
-                      >This is an automated set of fields that will appear at
-                      the top of the Measurements form.
-                    </span>
-                  </v-tooltip>
-                </div></v-list-item-title
-              ></v-list-item-content
-            >
-          </v-fade-transition>
-        </v-list-item> -->
-
         <!-- Add Field Between (top) -->
         <div
           v-if="fields.length !== 0"
@@ -120,13 +97,13 @@
           class="add-field-show"
           v-if="!hideFieldHint && !dragItem && fields.length !== 0"
         >
-          <v-icon v-if="hoverTopField" size="23" color="primary"
+          <v-icon v-if="hoverTopField" size="21" color="accent"
             >mdi-plus-box</v-icon
           >
           <v-icon
             v-else-if="!hideFieldHint"
             :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
-            size="23"
+            size="21"
             >mdi-plus-box</v-icon
           >
           <div class="divider" v-if="hoverTopField"></div>
@@ -149,7 +126,7 @@
         >
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
-            <div v-for="field in fields" :key="field.id">
+            <div v-for="field in fields" :key="field.id" class="field">
               <v-list-item>
                 <v-list-item-icon
                   @mousedown="dragItem = true"
@@ -173,20 +150,23 @@
                     </span>
                   </v-card-text>
                 </v-list-item-content>
-                <!-- field type chip -->
+                <!-- field type -->
                 <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
-                  ><v-card-text class="pa-0" style="font-size: 0.82rem">
+                  ><v-card-text
+                    class="pa-0 grey--text"
+                    style="font-size: 0.82rem"
+                  >
                     <div v-if="field.inputType == 'ALPHA_NUM'">
-                      Text - Single Line
+                      Text Single-Line
                     </div>
                     <div v-else-if="field.inputType == 'TEXT'">
-                      Text - Multiple Lines
+                      Text Multiple-Lines
                     </div>
                     <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                      Select - Single
+                      Select Single
                     </div>
                     <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                      Select - Multiple
+                      Select Multiple
                     </div>
                     <div v-else-if="field.inputType == 'NUMERIC'">Number</div>
                     <div v-else-if="field.inputType == 'BOOLEAN'">
@@ -222,6 +202,7 @@
                     </v-btn>
                   </div>
                 </v-list-item-icon>
+
                 <!-- mobile buttons -->
                 <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
                   <v-btn
@@ -262,15 +243,15 @@
               <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
                 <v-icon
                   v-if="hoverAddField === field.id"
-                  size="23"
-                  color="primary"
+                  size="21"
+                  color="accent"
                   @click="addFieldInbetween(field)"
                   >mdi-plus-box</v-icon
                 >
                 <v-icon
                   v-else-if="!hideFieldHint"
                   :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
-                  size="23"
+                  size="21"
                   >mdi-plus-box</v-icon
                 >
                 <div class="divider" v-if="hoverAddField === field.id"></div>
@@ -280,7 +261,7 @@
         </draggable>
 
         <!--Bookend Footer-->
-        <v-list-item class="last-field">
+        <!-- <v-list-item class="last-field">
           <v-list-item-icon>
             <v-icon color="grey lighten-1" size="24" style="margin-top: 1px"
               >mdi-drag-horizontal-variant</v-icon
@@ -326,7 +307,7 @@
               ></v-list-item-content
             >
           </v-fade-transition>
-        </v-list-item>
+        </v-list-item> -->
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
       <field-modal
@@ -498,7 +479,7 @@ export default {
     margin-left: 18px;
     margin-top: -22px;
     height: 2px;
-    background: var(--v-primary-base);
+    background: var(--v-accent-base);
   }
 }
 </style>

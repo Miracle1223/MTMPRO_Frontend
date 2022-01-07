@@ -57,19 +57,19 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     showclear: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   data() {
     return {
       date: null,
       defaultFormatDate: null,
       menu: false,
-      initialVal: null
+      initialVal: null,
     };
   },
   mounted() {
@@ -79,7 +79,7 @@ export default {
     defaultFormatDate(value) {
       this.date = this.formatDate(value);
       this.update();
-    }
+    },
   },
   methods: {
     update() {
@@ -97,12 +97,12 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .v-input::v-deep {
   .v-input__prepend-outer {
