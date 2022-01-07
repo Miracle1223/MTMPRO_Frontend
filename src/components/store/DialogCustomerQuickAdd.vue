@@ -119,6 +119,11 @@ export default {
           };
           await this.saveClient(defaultForm);
         }
+        const obj = {
+          message: "Clients added",
+          color: "info",
+        };
+        this.$root.openSnackbar(obj);
         this.saving = false;
         this.$emit("reloadCustomers");
         this.cancel();
@@ -133,11 +138,6 @@ export default {
       };
       try {
         const resp = await vm.$http.post("/customers", clientData, options);
-        const obj = {
-          message: "Client added",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

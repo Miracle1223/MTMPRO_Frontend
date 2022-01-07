@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card-text class="py-2 breadcrumb justify-center">
-      <v-container class="py-0 pl-10">
+      <v-container class="py-0 pl-10" v-if="customer">
         <router-link class="customer-name text--link" :to="'../../customers'"
           >Clients</router-link
         >

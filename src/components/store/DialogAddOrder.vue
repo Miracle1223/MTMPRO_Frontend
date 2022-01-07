@@ -8,13 +8,20 @@
           append-icon=""
           autofocus
           dense
+          :items="sortedArray"
+          item-text="name"
+          item-value="id"
+          v-model="customerId"
           placeholder="Client Name"
+          :search-input.sync="searchInput"
+          :hide-no-data="customers.length > 0 ? true : false"
         ></v-autocomplete>
       </v-card-text>
       <ModalButtons
         @cancel="cancel()"
         @save="saveOption"
         :saveText="'Continue'"
+        :loading="loading"
       />
     </v-card>
   </v-dialog>
@@ -22,6 +29,7 @@
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import { mapGetters } from "vuex";
 export default {
   components: {
     ModalButtons,
@@ -32,16 +40,97 @@ export default {
   data() {
     return {
       isOpen: false,
+      searchInput: "",
+      customerId: null,
+      customers: [],
+      loading: false,
     };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    sortedArray() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+
+      if (this.searchInput) {
+        searchResult = this.customers.filter(
+          (word) =>
+            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
+        );
+      }
+      return searchResult.slice(0, 5).sort(compare);
+    },
   },
   methods: {
     open() {
+      this.getCustomers();
       this.isOpen = true;
     },
     cancel() {
+      this.customers = [];
       this.isOpen = false;
     },
-    saveOption() {},
+    async getCustomers() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
+        resp.data.forEach((element) => {
+          element.name = element.firstName + " " + element.lastName;
+          this.customers.push(element);
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return vm.customers;
+    },
+    async saveOption() {
+      this.loading = true;
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = this.formatDate(date);
+      const vm = this;
+      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
+        ? this.$auth.user["https://api.mtmpro.com/firstName"]
+        : "firstName";
+      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
+        ? this.$auth.user["https://api.mtmpro.com/lastName"]
+        : "lastName";
+      try {
+        const resp = await vm.$http.post("/orders", {
+          customerId: parseInt(vm.customerId),
+          storeId: vm.storeId,
+          storeUserName: this.$auth.user.name,
+          storeUserFirstName: fname,
+          storeUserLastName: lname,
+          storeUserNickName: this.$auth.user.nickname,
+          storeUserPicture: this.$auth.user.picture,
+          storeUserEmail: this.$auth.user.email,
+          storeUserId: this.$auth.user.sub,
+          orderDate: createdDate,
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      this.loading = false;
+      this.cancel();
+    },
+
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
+    },
   },
 };
 </script>
