@@ -3,9 +3,7 @@
     <v-card outlined>
       <v-card-title class="headline pb-8">
         <v-row>
-          <v-col>
-            Managed Forms
-          </v-col>
+          <v-col> Managed Forms </v-col>
         </v-row>
       </v-card-title>
 
@@ -19,7 +17,7 @@
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
-          <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add Managed
+          <v-icon left size="17" dark class="mr-2">mdi-plus</v-icon>Add Managed
           Forms
         </v-btn>
         <v-text-field
@@ -63,7 +61,7 @@
                   }}<span
                     v-if="
                       index !==
-                        item.compositeGarmentType.garmentTypeData.length - 1
+                      item.compositeGarmentType.garmentTypeData.length - 1
                     "
                     >,&nbsp;</span
                   > </span
@@ -75,7 +73,7 @@
                     class="ml-2"
                     color="grey"
                     size="20"
-                    style="margin-top: -2px;"
+                    style="margin-top: -2px"
                     v-bind="attrs"
                     v-on="on"
                     >mdi-information-outline</v-icon
@@ -149,7 +147,7 @@ export default {
   components: {
     AddManagedFormsModal,
     ManageTemplate,
-    DeleteFormModal
+    DeleteFormModal,
   },
   async created() {
     await this.fetchForms();
@@ -160,18 +158,18 @@ export default {
       formsfortable: [],
       headers: [
         { text: "Garment Form", value: "garmentName" },
-        { text: "", value: "action", sortable: false }
+        { text: "", value: "action", sortable: false },
       ],
       search: "",
       deleteForm: false,
       manufacturer: null,
-      garmentType: null
+      garmentType: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
     datafortable() {
-      this.formsfortable.forEach(el => {
+      this.formsfortable.forEach((el) => {
         if (el.garmentType) {
           el.garmentName = el.garmentType.name;
         } else {
@@ -179,7 +177,7 @@ export default {
         }
       });
       return this.formsfortable;
-    }
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -187,9 +185,9 @@ export default {
       const payload = {
         formId: "",
         twoPieceId: [],
-        threePieceId: []
+        threePieceId: [],
       };
-      this.formsfortable.forEach(el => {
+      this.formsfortable.forEach((el) => {
         if (
           (param.id === el.id &&
             param.manufacturer.id === el.manufacturer.id) ||
@@ -198,7 +196,7 @@ export default {
         ) {
           if (el.compositeGarmentType) {
             const parentLength = el.compositeGarmentType.garmentTypeData.length;
-            el.compositeGarmentType.garmentTypeData.forEach(ele => {
+            el.compositeGarmentType.garmentTypeData.forEach((ele) => {
               if (ele.id === param.garmentType.id) {
                 if (parentLength === 2) {
                   payload.twoPieceId.push(el.id);
@@ -218,17 +216,17 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
     },
     addNewForm(item) {
-      item.forEach(item => {
+      item.forEach((item) => {
         this.forms.push(item);
         this.formsfortable.push(item);
       });
-      const list = this.forms.map(el => el.manufacturer.name);
+      const list = this.forms.map((el) => el.manufacturer.name);
       const dupl = list.reduce((list, item, index, array) => {
         if (
           array.indexOf(item, index + 1) !== -1 &&
@@ -264,7 +262,7 @@ export default {
       const data = await this.crudForm(param, "delete");
       const obj = {
         message: `${data.data}`,
-        color: "success"
+        color: "success",
       };
       this.$root.openSnackbar(obj);
       await this.fetchForms();
@@ -274,18 +272,18 @@ export default {
       vm.setLoading(true);
       try {
         const resp = await this.$http.get(`/forms`);
-        vm.forms = resp.data.filter(el => el.garmentType);
+        vm.forms = resp.data.filter((el) => el.garmentType);
         vm.formsfortable = resp.data;
         vm.setLoading(false);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

@@ -9,9 +9,7 @@
       <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
     </v-card-text>
     <v-spacer style="height: 20px"></v-spacer>
-    <v-card-title class="title pb-2">
-      Reply Address
-    </v-card-title>
+    <v-card-title class="title pb-2"> Reply Address </v-card-title>
     <v-card-text>
       <div class="mb-5">
         This email address will receive responses and confirmations from your
@@ -21,7 +19,7 @@
         <form autocomplete="off">
           <v-text-field
             v-model="companyMail"
-            style="width: 270px !important;"
+            style="width: 270px !important"
             outlined
             dense
             name="name"
@@ -43,9 +41,7 @@
       </div>
     </v-card-text>
     <v-spacer style="height: 10px"></v-spacer>
-    <v-card-title class="title pb-2">
-      Recipient Addreses
-    </v-card-title>
+    <v-card-title class="title pb-2"> Recipient Addreses </v-card-title>
     <v-card-text>
       <div class="mb-5">
         This email address will receive responses and confirmations from your
@@ -108,7 +104,7 @@
                       @click="addEmailField"
                       class="primary--text mb-4 mt-n2"
                     >
-                      <v-icon size="18" left color="primary">mdi-plus</v-icon>
+                      <v-icon size="17" left color="primary">mdi-plus</v-icon>
                       Add Recipient
                     </v-btn>
                   </v-card-text>
@@ -122,18 +118,12 @@
           <v-expansion-panel-header>
             Kutesmart Orders
           </v-expansion-panel-header>
-          <v-expansion-panel-content>
-            Content
-          </v-expansion-panel-content>
+          <v-expansion-panel-content> Content </v-expansion-panel-content>
         </v-expansion-panel>
 
         <v-expansion-panel>
-          <v-expansion-panel-header>
-            YongZheng
-          </v-expansion-panel-header>
-          <v-expansion-panel-content>
-            Content
-          </v-expansion-panel-content>
+          <v-expansion-panel-header> YongZheng </v-expansion-panel-header>
+          <v-expansion-panel-content> Content </v-expansion-panel-content>
         </v-expansion-panel>
       </v-expansion-panels>
     </v-card-text>
@@ -147,14 +137,14 @@ export default {
   data() {
     return {
       companyMail: "",
-      rules: formInputRules
+      rules: formInputRules,
     };
   },
   mounted() {
     this.getEmails();
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
   },
   methods: {
     async saveCompanyMail() {
@@ -162,20 +152,20 @@ export default {
         try {
           const payload = {
             storeId: this.storeId,
-            email: this.companyMail
+            email: this.companyMail,
           };
           const resp = await this.$http.post("/stores/email", payload);
           if (resp.data && resp.data.store) {
             const obj = {
               message: `Response email for ${resp.data.store.name} updated`,
-              color: "success"
+              color: "success",
             };
             this.$root.openSnackbar(obj);
           }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
@@ -184,13 +174,13 @@ export default {
           const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
           const obj = {
             message: `${resp.data}`,
-            color: "success"
+            color: "success",
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
@@ -205,12 +195,12 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

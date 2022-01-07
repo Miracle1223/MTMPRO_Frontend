@@ -7,6 +7,7 @@
         :class="{ 'hover-card-outline': hover }"
         outlined
         flat
+        style="margin: -1px -1px !important"
       >
         <v-img
           height="70px"
@@ -23,7 +24,7 @@
             small
             text
             class="primary--text"
-            style="position: absolute; right:10px; top: 10px"
+            style="position: absolute; right: 10px; top: 10px"
             @click="openFabricImage()"
           >
             <v-icon size="16">mdi-plus</v-icon> Photo
@@ -47,7 +48,7 @@
           </div>
         </v-img>
         <!-- <v-divider class="grey lighten-3"></v-divider> -->
-        <div style="position:absolute; right:16px; margin-top: 9px;">
+        <div style="position: absolute; right: 16px; margin-top: 9px">
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
@@ -173,9 +174,7 @@
                       >Enter
                     </v-chip>
                   </v-btn>
-                  <v-btn @click="closeGarmentInfo" text>
-                    Cancel
-                  </v-btn>
+                  <v-btn @click="closeGarmentInfo" text> Cancel </v-btn>
                 </v-card-actions>
               </div>
             </v-card>
@@ -348,26 +347,26 @@
                 color="grey lighten-1"
                 v-if="
                   garment.statusDesign === 'NEW' ||
-                    garment.statusDesign === 'NONE'
+                  garment.statusDesign === 'NONE'
                 "
                 >mdi-checkbox-blank-circle-outline
               </v-icon>
               <!-- required field missing -->
               <v-icon
                 class="pr-2"
-                size="19"
+                size="20"
                 v-else-if="garment.statusDesign === 'REQUIRED'"
                 color="error"
                 >mdi-alert-circle</v-icon
               >
               <!-- details available -->
-              <v-icon size="19" v-else color="success" class="pr-2"
+              <v-icon size="20" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Design Details
               <v-fade-transition>
                 <v-icon
-                  size="18"
+                  size="16"
                   color="grey darken-3"
                   class="pl-4 transition-fast-in-fast-out"
                   v-if="hover"
@@ -398,7 +397,7 @@
               <!-- measurements required field missing -->
               <v-icon
                 class="pr-2"
-                size="19"
+                size="20"
                 v-else-if="
                   isMasterMeasurementAvailable.toLowerCase() === 'required'
                 "
@@ -407,13 +406,13 @@
               >
 
               <!-- measurements available -->
-              <v-icon size="19" v-else color="success" class="pr-2"
+              <v-icon size="20" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
               Measurements
               <v-fade-transition>
                 <v-icon
-                  size="18"
+                  size="16"
                   color="grey darken-3"
                   class="pl-4 transition-fast-in-fast-out"
                   v-if="hover"
@@ -499,7 +498,7 @@ const defaultForm = Object.freeze({
   firstName: null,
   lastName: null,
   storeId: null,
-  profilePicUrl: null
+  profilePicUrl: null,
 });
 
 export default {
@@ -514,21 +513,21 @@ export default {
     ReviewAndLock,
     LockPromptModal,
     DuplicateModal,
-    DownloadPdfSnack
+    DownloadPdfSnack,
   },
   props: {
     garment: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     order: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     lockMultipleIds: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -545,7 +544,7 @@ export default {
       viewReport: [],
       ReviewLockParam: {
         openModal: true,
-        action: ""
+        action: "",
       },
       templates: [],
       garmentInfoMenu: false,
@@ -556,13 +555,13 @@ export default {
       expectedBymenu: false,
       defaultFormatDate: "",
       priority: false,
-      hoverFabric: false
+      hoverFabric: false,
     };
   },
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId"
+      storeId: "storeId",
     }),
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
@@ -618,7 +617,7 @@ export default {
       ) {
         const { garmentTypeData } = this.garment.form.compositeGarmentType;
         const availableMM = garmentTypeData.filter(
-          el => el.availableMM && !Object.keys(el.availableMM).length
+          (el) => el.availableMM && !Object.keys(el.availableMM).length
         );
         if (availableMM.length) {
           return status;
@@ -653,7 +652,7 @@ export default {
         isready = true;
       }
       return isready;
-    }
+    },
   },
 
   watch: {
@@ -669,7 +668,7 @@ export default {
     },
     // put watch on prop to call function for structured data & lock
     lockMultipleIds(value) {
-      value.forEach(ids => {
+      value.forEach((ids) => {
         if (
           ids === this.garment.id &&
           this.garment.garmentStatus !== "locked"
@@ -677,15 +676,15 @@ export default {
           this.lockGarment();
         }
       });
-    }
+    },
   },
 
   methods: {
     ...mapActions({
-      handleImgUpload: "measurement/handleImgUpload"
+      handleImgUpload: "measurement/handleImgUpload",
     }),
     ...mapMutations({
-      updateCustomerToStore: "customer/SET_CUSTOMER"
+      updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
     openFabricImage() {
       this.$refs.fabricImageModal.open();
@@ -697,10 +696,10 @@ export default {
       const vm = this;
       const payload = {
         status: vm.garment.garmentStatus,
-        data: []
+        data: [],
       };
       const array = Object.entries(vm.garmentInfoData);
-      array.forEach(keyData => {
+      array.forEach((keyData) => {
         let obj = { id: "", value: "", garmentId: "" };
         if (keyData[0] === "priority") {
           obj.id = keyData[1];
@@ -733,13 +732,13 @@ export default {
         vm.garment.last_order = vm.previousOrder;
         const obj = {
           message: "Order info updated",
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -754,14 +753,14 @@ export default {
         vm.loading = false;
         const obj = {
           message: `${resp.data}`,
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.removeModal.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -770,7 +769,7 @@ export default {
       const vm = this;
       if (vm.garment.garmentStatus === "locked") {
         const manufacturerID = {
-          id: ""
+          id: "",
         };
         if (item.form && item.form.manufacturer) {
           manufacturerID.id = item.form.manufacturer.id;
@@ -814,7 +813,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         return false;
@@ -830,7 +829,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         return false;
@@ -846,8 +845,8 @@ export default {
       this.fields = data;
       if (gtfs && gtfs.length) {
         if (data.garmentType && data.garmentType.childFields) {
-          data.garmentType.childFields.map(mapel => {
-            gtfs.forEach(gtfsel => {
+          data.garmentType.childFields.map((mapel) => {
+            gtfs.forEach((gtfsel) => {
               if (gtfsel.fieldId === mapel.id) {
                 if (mapel.inputType === "MULTI_SELECT") {
                   const filteredArr = [];
@@ -858,11 +857,11 @@ export default {
                     gtfselArray = gtfsel.value.split(",");
                   }
                   if (gtfselArray[0].value) {
-                    gtfselArray.forEach(element => {
+                    gtfselArray.forEach((element) => {
                       filteredArr.push(element.value);
                     });
                   } else {
-                    gtfselArray.forEach(element => {
+                    gtfselArray.forEach((element) => {
                       const getVal = element.split("->");
                       filteredArr.push(getVal[0]);
                     });
@@ -871,7 +870,7 @@ export default {
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = filteredArr.find(
-                      str => str === optionsel.value
+                      (str) => str === optionsel.value
                     );
                     if (valFound) {
                       selectedArray.push(i);
@@ -886,7 +885,7 @@ export default {
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = gtfselArray.find(
-                      str => str === optionsel.value
+                      (str) => str === optionsel.value
                     );
                     if (valFound) {
                       selectedArray.push(i);
@@ -908,8 +907,8 @@ export default {
           data.compositeGarmentType.garmentTypeData.length
         ) {
           for (const iterator of data.compositeGarmentType.garmentTypeData) {
-            iterator.childFields.map(mapel => {
-              gtfs.forEach(gtfsel => {
+            iterator.childFields.map((mapel) => {
+              gtfs.forEach((gtfsel) => {
                 if (gtfsel.fieldId === mapel.id) {
                   if (mapel.inputType === "MULTI_SELECT") {
                     const filteredArr = [];
@@ -920,11 +919,11 @@ export default {
                       gtfselArray = gtfsel.value.split(",");
                     }
                     if (gtfselArray[0].value) {
-                      gtfselArray.forEach(element => {
+                      gtfselArray.forEach((element) => {
                         filteredArr.push(element.value);
                       });
                     } else {
-                      gtfselArray.forEach(element => {
+                      gtfselArray.forEach((element) => {
                         const getVal = element.split("->");
                         filteredArr.push(getVal[0]);
                       });
@@ -933,7 +932,7 @@ export default {
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = filteredArr.find(
-                        str => str === optionsel.value
+                        (str) => str === optionsel.value
                       );
                       if (valFound) {
                         selectedArray.push(i);
@@ -945,7 +944,7 @@ export default {
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = gtfselArray.find(
-                        str => str === optionsel.value
+                        (str) => str === optionsel.value
                       );
                       if (valFound) {
                         selectedArray.push(i);
@@ -984,7 +983,7 @@ export default {
         const resp = await vm.$http.post("garment/lock", payload);
         const obj = {
           message: "Garment locked",
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.reviewAndLock.close();
@@ -994,7 +993,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.loadingRLModal = false;
@@ -1110,7 +1109,7 @@ export default {
           customerId: customerId,
           manufactureId: manufactureId ? manufactureId : null,
           garmentTypeId: garmentTypeId ? garmentTypeId : null,
-          gtfsId: gtfsId ? gtfsId : null
+          gtfsId: gtfsId ? gtfsId : null,
         };
         payload.push({ ...pair, ...obj });
       }
@@ -1118,19 +1117,19 @@ export default {
         const param = {
           customerId: payload[0].customerId,
           update: [],
-          create: []
+          create: [],
         };
         if (payload[0].gtfsId) {
           param.update[0] = {
             gtfsId: payload[0].gtfsId,
-            value: payload[0].value
+            value: payload[0].value,
           };
         } else {
           param.create[0] = {
             manufactureId: payload[0].manufactureId,
             garmentTypeId: payload[0].garmentTypeId,
             fieldId: payload[0].fieldId,
-            value: payload[0].value
+            value: payload[0].value,
           };
         }
         try {
@@ -1138,7 +1137,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -1287,7 +1286,7 @@ export default {
             const pair = {
               customerId: customerId,
               manufactureId: manufactureId,
-              garmentTypeId: garmentTypeId
+              garmentTypeId: garmentTypeId,
             };
             payload.push({ ...pair, ...obj });
           }
@@ -1314,24 +1313,24 @@ export default {
         const param = {
           customerId: payload[0].customerId,
           update: [],
-          create: []
+          create: [],
         };
         param.create = payload.filter(
-          el => el.gtfsId == null && el.gtfsId == undefined
+          (el) => el.gtfsId == null && el.gtfsId == undefined
         );
-        param.update = payload.filter(el => el.gtfsId || el.gtfsId === "");
+        param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
           let obj;
           if (EmptyFlag) {
             obj = {
               message: "Form is empty",
-              color: "info"
+              color: "info",
             };
           } else {
             obj = {
               message: "Measurements updated",
-              color: "info"
+              color: "info",
             };
           }
           vm.$root.openSnackbar(obj);
@@ -1340,7 +1339,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
@@ -1349,7 +1348,7 @@ export default {
       } else {
         const obj = {
           message: "Form is empty",
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.addMeasurementsModal.close();
@@ -1365,7 +1364,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -1379,13 +1378,13 @@ export default {
         vm.templates = resp.data;
         if (vm.garment.form.garmentType) {
           vm.templates = vm.templates.filter(
-            el => el.garmentType.name === vm.garment.form.garmentType.name
+            (el) => el.garmentType.name === vm.garment.form.garmentType.name
           );
         }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1405,11 +1404,11 @@ export default {
           let cfArray = [];
           let obj = {};
           obj["form"] = data.garmentType.childFields
-            .filter(el => el.type === "MEASUREMENT")
-            .map(ele => {
+            .filter((el) => el.type === "MEASUREMENT")
+            .map((ele) => {
               let item = null;
               item = mastermeasurement.find(
-                elem =>
+                (elem) =>
                   elem.gtfs.fieldId === ele.id &&
                   elem.manufacturer.name === manufacturer.name
               );
@@ -1436,11 +1435,11 @@ export default {
           cfArray.push(obj);
           vm.childFields = cfArray;
           if (emFor === "master-set") {
-            mBookendTop.forEach(el => {
-              el.form.map(mapel => {
+            mBookendTop.forEach((el) => {
+              el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
-                  elem =>
+                  (elem) =>
                     elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
@@ -1454,11 +1453,11 @@ export default {
                 return mapel;
               });
             });
-            mBookendBottom.forEach(el => {
-              el.form.map(mapel => {
+            mBookendBottom.forEach((el) => {
+              el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
-                  elem =>
+                  (elem) =>
                     elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
@@ -1487,21 +1486,21 @@ export default {
           const { garmentTypeData } = data.compositeGarmentType;
           const { manufacturer } = item.form;
           let cfArray = [];
-          garmentTypeData.forEach(element => {
+          garmentTypeData.forEach((element) => {
             var obj = {};
             obj["form"] = element.childFields
-              .filter(el => el.type === "MEASUREMENT")
-              .map(ele => {
+              .filter((el) => el.type === "MEASUREMENT")
+              .map((ele) => {
                 let item = null;
                 if (vm.garment.statusMeasurement !== "MODIFIED") {
                   item = mastermeasurement.find(
-                    elem =>
+                    (elem) =>
                       elem.gtfs.fieldId === ele.id &&
                       elem.manufacturer.name === manufacturer.name
                   );
                 } else {
                   item = gtfs.find(
-                    elem =>
+                    (elem) =>
                       elem.fieldId === ele.id &&
                       vm.garment.form.manufacturer.name === manufacturer.name
                   );
@@ -1531,11 +1530,11 @@ export default {
           });
           vm.childFields = cfArray;
           if (emFor === "master-set") {
-            mBookendTop.forEach(el => {
-              el.form.map(mapel => {
+            mBookendTop.forEach((el) => {
+              el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
-                  elem =>
+                  (elem) =>
                     elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
@@ -1549,11 +1548,11 @@ export default {
                 return mapel;
               });
             });
-            mBookendBottom.forEach(el => {
-              el.form.map(mapel => {
+            mBookendBottom.forEach((el) => {
+              el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
-                  elem =>
+                  (elem) =>
                     elem.field.type === type &&
                     elem.field.inputType === inputType &&
                     elem.field.name === name
@@ -1576,7 +1575,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1584,7 +1583,7 @@ export default {
     viewForm(param) {
       this.ReviewLockParam = {
         openModal: true,
-        action: "viewForm"
+        action: "viewForm",
       };
       this.openReviewLock(param);
     },
@@ -1594,8 +1593,8 @@ export default {
       const vm = this;
       const options = {
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       };
       vm.form.storeId = vm.storeId;
       vm.form.id = vm.ongoingCustomer.id;
@@ -1613,7 +1612,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1623,14 +1622,14 @@ export default {
     downloadPdf(param) {
       this.ReviewLockParam = {
         openModal: false,
-        action: "download"
+        action: "download",
       };
       this.openReviewLock(param);
     },
     lockGarment() {
       this.ReviewLockParam = {
         openModal: false,
-        action: "lock"
+        action: "lock",
       };
       this.openReviewLock(this.garment);
     },
@@ -1660,7 +1659,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -1675,7 +1674,7 @@ export default {
       if (!param.data.form) {
         const obj = {
           message: "Action not supported",
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         return;
@@ -1684,14 +1683,14 @@ export default {
         garmentId: parseInt(param.data.id),
         orderId: vm.order.id,
         noOfDuplicates: param.noOfItems,
-        cardOrder: param.data.cardOrder
+        cardOrder: param.data.cardOrder,
       };
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
         if (resp.data === "action not supported") {
           const obj = {
             message: "Action not supported",
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
           return;
@@ -1699,14 +1698,14 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
       vm.$emit("updateCard");
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 
@@ -1793,5 +1792,10 @@ export default {
 }
 .v-picker::v-deep .v-date-picker-table {
   height: auto;
+}
+.v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
+.v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
+  border-top-left-radius: 2px !important;
+  border-top-right-radius: 2px !important;
 }
 </style>

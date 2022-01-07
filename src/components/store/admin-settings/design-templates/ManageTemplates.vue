@@ -21,7 +21,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="18" dark>mdi-plus</v-icon>Add a Template
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add a Template
         </v-btn>
         <v-text-field
           placeholder="Search Templates"
@@ -144,7 +144,7 @@ export default {
     AddTemplateModal,
     EditTemplateName,
     DialogEditDesign,
-    DialogDeleteItem
+    DialogDeleteItem,
   },
   data() {
     return {
@@ -152,7 +152,7 @@ export default {
       headers: [
         { text: "Garment", value: "garmentName", width: "50%" },
         { text: "Template Name", value: "name", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "270px" }
+        { value: "action", sortable: false, align: "right", width: "270px" },
       ],
       loadingModal: false,
       forms: [],
@@ -163,7 +163,7 @@ export default {
       templateMode: false,
       btnloader: false,
       deletingTemplate: {},
-      loadingRemove: false
+      loadingRemove: false,
     };
   },
   created() {
@@ -173,24 +173,24 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     itemsforTemplate() {
-      this.forms.forEach(el => {
+      this.forms.forEach((el) => {
         el.garmentName = el.garmentType.name;
       });
       return this.forms;
     },
     dataforTable() {
-      this.items.forEach(el => {
+      this.items.forEach((el) => {
         el.garmentName = el.garmentType.name;
       });
       return this.items;
-    }
+    },
   },
   methods: {
     AddTemplate(val) {
       this.items = val;
-      this.items.forEach(el => {
+      this.items.forEach((el) => {
         if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
-          el.manufacturer.displayName.forEach(ele => {
+          el.manufacturer.displayName.forEach((ele) => {
             if (ele.storeId === this.storeId) {
               el.manufacturer["showName"] = ele.displayName;
             }
@@ -211,26 +211,28 @@ export default {
         compositeGarmentType: null,
         garmentType: {
           name: null,
-          childFields: []
-        }
+          childFields: [],
+        },
       };
       vm.templateDetail = val;
       try {
         const resp = await vm.$http.get(`/template/single/${val.id}`);
         let childFields = [];
         if (resp && resp.data && resp.data.length) {
-          resp.data.forEach(el => {
+          resp.data.forEach((el) => {
             el.field["selected"] = el.value;
             el.field.id = el.id;
             el.field["templateDetail"] = el.templateDetail;
             childFields.push(el.field);
           });
-          childFields.map(mapel => {
+          childFields.map((mapel) => {
             if (mapel.inputType === "MULTI_SELECT") {
               const selArray = mapel.selected.split(",");
               let selectedArray = [];
               mapel.options.forEach((optionsel, i) => {
-                const valFound = selArray.find(str => str === optionsel.value);
+                const valFound = selArray.find(
+                  (str) => str === optionsel.value
+                );
                 if (valFound) {
                   selectedArray.push(i);
                 }
@@ -240,7 +242,9 @@ export default {
               const selArray = mapel.selected.split();
               let selectedArray = [];
               mapel.options.forEach((optionsel, i) => {
-                const valFound = selArray.find(str => str === optionsel.value);
+                const valFound = selArray.find(
+                  (str) => str === optionsel.value
+                );
                 if (valFound) {
                   selectedArray.push(i);
                 }
@@ -258,7 +262,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -280,13 +284,13 @@ export default {
         );
         const obj = {
           message: `${resp.data}`,
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -307,12 +311,12 @@ export default {
       try {
         const resp = await this.$http.get(`/template/details/${vm.storeId}`);
         vm.items = resp.data;
-        vm.items.forEach(el => {
+        vm.items.forEach((el) => {
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length
           ) {
-            el.manufacturer.displayName.forEach(ele => {
+            el.manufacturer.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.manufacturer["showName"] = ele.displayName;
               }
@@ -327,7 +331,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -336,14 +340,14 @@ export default {
       const vm = this;
       try {
         const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-        vm.forms = resp.data.filter(el => el.garmentType);
-        vm.forms.forEach(el => {
+        vm.forms = resp.data.filter((el) => el.garmentType);
+        vm.forms.forEach((el) => {
           el["action"] = false;
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length
           ) {
-            el.manufacturer.displayName.forEach(ele => {
+            el.manufacturer.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.manufacturer["showName"] = ele.displayName;
               }
@@ -358,15 +362,15 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
     },
     close() {
       this.templateMode = false;
-    }
-  }
+    },
+  },
 };
 </script>
 

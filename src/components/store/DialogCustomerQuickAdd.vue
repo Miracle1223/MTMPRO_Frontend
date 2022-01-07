@@ -48,7 +48,7 @@
         </v-row> -->
         <!-- Add More Button -->
         <v-btn depressed @click="addEmailField" class="primary--text mt-5">
-          <v-icon size="18" left color="primary">mdi-plus</v-icon>
+          <v-icon size="17" left color="primary">mdi-plus</v-icon>
           Add Another
         </v-btn>
       </v-card-text>

@@ -13,7 +13,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
         >
-          <v-icon dark left size="18">mdi-plus</v-icon>Add Order
+          <v-icon dark left size="17">mdi-plus</v-icon>Add Order
         </v-btn>
         <v-text-field
           placeholder="Search Orders"

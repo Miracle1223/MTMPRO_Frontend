@@ -12,7 +12,7 @@
           class="btn-xs-100 elevation-0"
           data-tour-step="4"
         >
-          <v-icon size="19" dark left>mdi-plus</v-icon>
+          <v-icon size="17" dark left>mdi-plus</v-icon>
           Add Measurements
         </v-btn>
       </v-card-text>
@@ -83,7 +83,7 @@ const defaultForm = Object.freeze({
   firstName: null,
   lastName: null,
   storeId: null,
-  profilePicUrl: null
+  profilePicUrl: null,
 });
 
 export default {
@@ -91,17 +91,17 @@ export default {
   mixins: [mixin],
   components: {
     AddOrderMeasurementsModal,
-    EditMeasurementModal
+    EditMeasurementModal,
   },
   props: {
     garmentTypes: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     tblData: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -110,39 +110,39 @@ export default {
       headers: [
         { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garments", value: "name" },
-        { value: "action", sortable: false }
+        { value: "action", sortable: false },
       ],
       childFields: [],
       loadingEMModal: false,
-      linearLoading: 0
+      linearLoading: 0,
     };
   },
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId"
+      storeId: "storeId",
     }),
     itemsForMeasurements() {
       const vm = this;
       if (vm.garmentTypes && vm.garmentTypes.length) {
         let output = [];
-        vm.garmentTypes.filter(element => {
+        vm.garmentTypes.filter((element) => {
           if (element.garmentType) {
             output.push({
               id: element.garmentType.id,
               name: element.garmentType.name,
               manufacturer: element.manufacturer,
-              form: element.garmentType.childFields
+              form: element.garmentType.childFields,
             });
           }
         });
-        output.forEach(el => {
+        output.forEach((el) => {
           el["action"] = false;
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length
           ) {
-            el.manufacturer.displayName.forEach(ele => {
+            el.manufacturer.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.manufacturer["showName"] = ele.displayName;
               }
@@ -162,7 +162,7 @@ export default {
     items() {
       let arr = [];
       if (this.tblData && this.tblData.length) {
-        this.tblData.forEach(el => {
+        this.tblData.forEach((el) => {
           let obj = {};
           obj["form"] = el.parentGarmentType.childFields;
           (obj["id"] = el.parentGarmentType.id),
@@ -170,12 +170,12 @@ export default {
             (obj["name"] = el.parentGarmentType.name),
             arr.push(obj);
         });
-        arr.forEach(el => {
+        arr.forEach((el) => {
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length
           ) {
-            el.manufacturer.displayName.forEach(ele => {
+            el.manufacturer.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.manufacturer["showName"] = ele.displayName;
               }
@@ -191,14 +191,14 @@ export default {
       } else {
         return arr;
       }
-    }
+    },
   },
   methods: {
     ...mapActions({
-      handleImgUpload: "measurement/handleImgUpload"
+      handleImgUpload: "measurement/handleImgUpload",
     }),
     ...mapMutations({
-      updateCustomerToStore: "customer/SET_CUSTOMER"
+      updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
     async openEMModal(item) {
       const vm = this;
@@ -212,7 +212,7 @@ export default {
         if (item.length) {
           let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           if (item.length === 1) {
-            FormData.data.forEach(el => {
+            FormData.data.forEach((el) => {
               if (el && el.garmentType) {
                 if (
                   el.garmentType.id == item[0].id &&
@@ -224,7 +224,7 @@ export default {
               }
             });
           } else {
-            FormData.data.forEach(el => {
+            FormData.data.forEach((el) => {
               for (const data of item) {
                 if (el && el.garmentType) {
                   if (
@@ -240,13 +240,13 @@ export default {
         }
         const payload = {
           storeId: JSON.stringify(this.storeId),
-          formIds: formIds
+          formIds: formIds,
         };
         childfieldsData = await vm.$http.post("forms/particular", payload);
         if (item.length === 1) {
           item[0].form = childfieldsData.data[0].garmentType.childFields;
         } else {
-          childfieldsData.data.forEach(el => {
+          childfieldsData.data.forEach((el) => {
             for (const data of item) {
               if (
                 el.garmentType.id == data.id &&
@@ -259,12 +259,12 @@ export default {
         }
         const mastermeasurement = resp.data;
         if (item && item.length) {
-          item.forEach(element => {
+          item.forEach((element) => {
             element.form = element.form
-              .filter(el => el.type === "MEASUREMENT")
-              .map(ele => {
+              .filter((el) => el.type === "MEASUREMENT")
+              .map((ele) => {
                 const item = mastermeasurement.find(
-                  elem =>
+                  (elem) =>
                     elem.gtfs.fieldId === ele.id &&
                     elem.manufacturer.name === element.manufacturer.name
                 );
@@ -284,12 +284,12 @@ export default {
                 return ele;
               });
           });
-          vm.childFields = item.filter(el => el); // removes any empty value
-          mBookendTop.forEach(el => {
-            el.form.map(mapel => {
+          vm.childFields = item.filter((el) => el); // removes any empty value
+          mBookendTop.forEach((el) => {
+            el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
-                elem =>
+                (elem) =>
                   elem.field.type === type &&
                   elem.field.inputType === inputType &&
                   elem.field.name === name
@@ -305,11 +305,11 @@ export default {
               return mapel;
             });
           });
-          mBookendBottom.forEach(el => {
-            el.form.map(mapel => {
+          mBookendBottom.forEach((el) => {
+            el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
-                elem =>
+                (elem) =>
                   elem.field.type === type &&
                   elem.field.inputType === inputType &&
                   elem.field.name === name
@@ -332,7 +332,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.loadingEMModal = false;
         vm.$root.openSnackbar(obj);
@@ -421,7 +421,7 @@ export default {
           customerId: customerId,
           manufactureId: manufactureId ? manufactureId : null,
           garmentTypeId: garmentTypeId ? garmentTypeId : null,
-          gtfsId: gtfsId ? gtfsId : null
+          gtfsId: gtfsId ? gtfsId : null,
         };
         payload.push({ ...pair, ...obj });
       }
@@ -429,19 +429,19 @@ export default {
         const param = {
           customerId: payload[0].customerId,
           update: [],
-          create: []
+          create: [],
         };
         if (payload[0].gtfsId) {
           param.update[0] = {
             gtfsId: payload[0].gtfsId,
-            value: payload[0].value
+            value: payload[0].value,
           };
         } else {
           param.create[0] = {
             manufactureId: payload[0].manufactureId,
             garmentTypeId: payload[0].garmentTypeId,
             fieldId: payload[0].fieldId,
-            value: payload[0].value
+            value: payload[0].value,
           };
         }
         try {
@@ -449,7 +449,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -598,7 +598,7 @@ export default {
             const pair = {
               customerId: customerId,
               manufactureId: manufactureId ? manufactureId : null,
-              garmentTypeId: garmentTypeId ? garmentTypeId : null
+              garmentTypeId: garmentTypeId ? garmentTypeId : null,
             };
             payload.push({ ...pair, ...obj });
           }
@@ -618,17 +618,17 @@ export default {
         const param = {
           customerId: payload[0].customerId,
           update: [],
-          create: []
+          create: [],
         };
         param.create = payload.filter(
-          el => el.gtfsId == null && el.gtfsId == undefined
+          (el) => el.gtfsId == null && el.gtfsId == undefined
         );
-        param.update = payload.filter(el => el.gtfsId || el.gtfsId === "");
+        param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
           const obj = {
             message: "Measurements updated",
-            color: "success"
+            color: "success",
           };
           vm.$root.openSnackbar(obj);
           vm.$emit("updateOngoingCustomer");
@@ -637,7 +637,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
@@ -645,7 +645,7 @@ export default {
       } else {
         const obj = {
           message: "Form is empty",
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
         vm.$refs.addMeasurementsModal.close();
@@ -658,8 +658,8 @@ export default {
       const vm = this;
       const options = {
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       };
       vm.form.storeId = vm.storeId;
       vm.form.id = vm.ongoingCustomer.id;
@@ -677,14 +677,14 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
 
       vm.$emit("updateOngoingCustomer");
-    }
-  }
+    },
+  },
 };
 </script>
 

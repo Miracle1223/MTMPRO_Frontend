@@ -21,13 +21,14 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="18" dark>mdi-plus</v-icon>Add Order Forms
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Order Forms
         </v-btn>
         <v-text-field
           placeholder="Search Forms"
           v-model="search"
           solo
           flat
+          dense
           hide-details
           prepend-inner-icon="mdi-magnify"
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"

@@ -27,7 +27,7 @@
                 color="blue"
                 size="20"
                 class="mt-n1"
-                style="margin-left:3px;margin-right:3px"
+                style="margin-left: 3px; margin-right: 3px"
                 >mdi-export-variant</v-icon
               >
               then 'Add to homescreen'
@@ -40,7 +40,7 @@
       ><v-col>
         <div class="d-flex align-center">
           <v-btn elevation="0" color="primary" class="mr-2">
-            <v-icon dark left size="18" @click="$refs.DialogCustomerInfo.open()"
+            <v-icon dark left size="17" @click="$refs.DialogCustomerInfo.open()"
               >mdi-plus</v-icon
             >Add Client</v-btn
           >
@@ -49,7 +49,7 @@
             color="primary"
             @click="$refs.DialogAddOrder.open()"
           >
-            <v-icon dark left size="18">mdi-plus</v-icon>Add Order</v-btn
+            <v-icon dark left size="17">mdi-plus</v-icon>Add Order</v-btn
           >
           <v-card-text
             class="v-card__text ml-4 d-flex pa-0 grey--text font-italic"
@@ -135,7 +135,7 @@
                           size="17"
                           color="grey"
                           class="ml-2"
-                          style="margin-top:3px"
+                          style="margin-top: 3px"
                           >mdi-information-outline</v-icon
                         >
                       </template>
@@ -167,7 +167,7 @@
                       icon
                       small
                       class="mr-n1"
-                      style="margin-right:-6px"
+                      style="margin-right: -6px"
                     >
                       <v-icon size="20">mdi-chevron-right</v-icon>
                     </v-btn>
@@ -197,7 +197,7 @@
                           size="17"
                           color="grey"
                           class="ml-2"
-                          style="margin-top:3px"
+                          style="margin-top: 3px"
                           >mdi-information-outline</v-icon
                         >
                       </template>
@@ -234,7 +234,7 @@
                   :item-class="itemRowHighlight"
                   :footer-props="{
                     prevIcon: 'mdi-arrow-left',
-                    nextIcon: 'mdi-arrow-right'
+                    nextIcon: 'mdi-arrow-right',
                   }"
                 >
                   <template v-slot:[`item.expected_by`]="{ item }">
@@ -247,7 +247,7 @@
                       icon
                       small
                       class="mr-n1"
-                      style="margin-right:-6px"
+                      style="margin-right: -6px"
                     >
                       <v-icon size="20">mdi-chevron-right</v-icon>
                     </v-btn>
@@ -277,7 +277,7 @@
                           size="17"
                           color="grey"
                           class="ml-2"
-                          style="margin-top:3px"
+                          style="margin-top: 3px"
                           >mdi-information-outline</v-icon
                         >
                       </template>
@@ -310,7 +310,7 @@
                   :sort-asc="true"
                   :footer-props="{
                     prevIcon: 'mdi-arrow-left',
-                    nextIcon: 'mdi-arrow-right'
+                    nextIcon: 'mdi-arrow-right',
                   }"
                 >
                   <template v-slot:[`item.expected_by`]="{ item }">
@@ -362,7 +362,7 @@
                   :mobile-breakpoint="200"
                   :footer-props="{
                     prevIcon: 'mdi-arrow-left',
-                    nextIcon: 'mdi-arrow-right'
+                    nextIcon: 'mdi-arrow-right',
                   }"
                 >
                   <template v-slot:[`item.action`]="{ item }">
@@ -393,7 +393,7 @@ import { mapGetters, mapActions } from "vuex";
 export default {
   components: {
     DialogCustomerInfo,
-    DialogAddOrder
+    DialogAddOrder,
   },
   async created() {
     this.setLoading(true);
@@ -413,8 +413,8 @@ export default {
           window.dispatchEvent(
             new CustomEvent("storeName-ls", {
               detail: {
-                storage: localStorage.getItem("storeName")
-              }
+                storage: localStorage.getItem("storeName"),
+              },
             })
           );
         }
@@ -423,7 +423,7 @@ export default {
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error"
+        color: "error",
       };
       this.$root.openSnackbar(obj);
     }
@@ -436,7 +436,7 @@ export default {
       orders: null,
       defaultdays: [
         { text: "Next 30 days", value: "next" },
-        { text: "Last 30 days", value: "last" }
+        { text: "Last 30 days", value: "last" },
       ],
       headersrecentOrders: [
         { text: "Created", value: "created" },
@@ -448,38 +448,38 @@ export default {
           value: "action",
           align: "right",
           sortable: false,
-          width: "40px"
-        }
+          width: "40px",
+        },
       ],
       headersUnsubmitted: [
         { text: "Created", value: "" },
         { text: "Customer", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
-        { text: "", value: "action", align: "right", width: "40px" }
+        { text: "", value: "action", align: "right", width: "40px" },
       ],
       headersrushArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Customer", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
-        { text: "", value: "action", align: "right", width: "40px" }
+        { text: "", value: "action", align: "right", width: "40px" },
       ],
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Customer", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
-        { text: "", value: "action", align: "right", width: "40px" }
+        { text: "", value: "action", align: "right", width: "40px" },
       ],
       headersbirthdaysCust: [
         { text: "Birthday", value: "dob" },
         { text: "Customer", value: "customer" },
-        { text: "", value: "action", align: "right", width: "40px" }
+        { text: "", value: "action", align: "right", width: "40px" },
       ],
       rushArrivalsDays: "next",
       expectedArrivalsDays: "next",
-      birthdaysCustDays: "next"
+      birthdaysCustDays: "next",
     };
   },
   mounted() {
@@ -523,7 +523,7 @@ export default {
     recentOrders() {
       let items = [];
       if (this.orders && this.orders.length) {
-        this.orders.forEach(item => {
+        this.orders.forEach((item) => {
           let obj = {};
           obj.orderId = item.id;
           obj.created = filters.filteredDate(item.createdDate);
@@ -565,7 +565,7 @@ export default {
         items = this.expectedData ? this.expectedData.customerBefore30 : [];
       }
       let updatedArray = [];
-      items.forEach(el => {
+      items.forEach((el) => {
         let obj = {};
         obj.id = el.id;
         obj.dob = filters.dobWithoutYr(el.dob);
@@ -573,12 +573,12 @@ export default {
         updatedArray.push(obj);
       });
       return updatedArray;
-    }
+    },
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer" // will setOngoingCustomer
+      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
     }),
     checkIos() {
       //Detects if device is on iOS
@@ -637,13 +637,13 @@ export default {
         const obj = {
           message:
             "Please contact your company administrator to see your clients",
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 

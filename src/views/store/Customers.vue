@@ -1,9 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-10">
-        Clients
-      </v-card-title>
+      <v-card-title class="headline pb-10"> Clients </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -15,7 +13,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
         >
-          <v-icon dark left size="18">mdi-plus</v-icon>Add Client
+          <v-icon dark left size="17">mdi-plus</v-icon>Add Client
         </v-btn>
         <v-btn
           color="primary"
@@ -61,11 +59,9 @@
             <span>{{ item.lastOrderDate | twoformatyear }}</span>
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
-            <div class="hover-links">
-              <a :href="'mailto:' + item.email">
-                <span style="margin-right: 3px;">{{ item.email }}</span>
-              </a>
-            </div>
+            <a :href="'mailto:' + item.email">
+              {{ item.email }}
+            </a>
           </template>
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <span>{{ item.phonePrimary }}</span>
@@ -105,7 +101,7 @@ import { filters } from "@/utils/utils";
 export default {
   components: {
     DialogCustomerInfo,
-    DialogCustomerQuickAdd
+    DialogCustomerQuickAdd,
   },
   async created() {
     const vm = this;
@@ -113,7 +109,7 @@ export default {
     try {
       const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
       vm.customers = resp.data;
-      vm.customers.forEach(el => {
+      vm.customers.forEach((el) => {
         if (el.lastOrderDate && el.lastOrderDate.length > 10) {
           el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
         }
@@ -123,8 +119,8 @@ export default {
         window.dispatchEvent(
           new CustomEvent("storeName-ls", {
             detail: {
-              storage: localStorage.getItem("storeName")
-            }
+              storage: localStorage.getItem("storeName"),
+            },
           })
         );
       }
@@ -132,7 +128,7 @@ export default {
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error"
+        color: "error",
       };
       vm.$root.openSnackbar(obj);
     }
@@ -146,8 +142,8 @@ export default {
         { text: "Last Order", value: "lastOrderDate", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
         { text: "Primary Number", value: "userPhone", sortable: false },
-        { value: "action", sortable: false }
-      ]
+        { value: "action", sortable: false },
+      ],
     };
   },
   computed: {
@@ -161,7 +157,7 @@ export default {
       const fullName = lowerSearch.split(" ");
       const firstName = fullName[0];
       const lastName = fullName[fullName.length - 1];
-      return this.customers.filter(cust => {
+      return this.customers.filter((cust) => {
         return (
           cust.firstName.toLowerCase().includes(lowerSearch) ||
           cust.lastName.toLowerCase().includes(lowerSearch) ||
@@ -169,7 +165,7 @@ export default {
             cust.lastName.toLowerCase().includes(lastName))
         );
       });
-    }
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -184,13 +180,13 @@ export default {
         const obj = {
           message:
             "Please contact your company administrator to see your customers",
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 

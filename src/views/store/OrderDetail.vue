@@ -100,7 +100,7 @@
                       @click="$refs.addGarmentModal.open()"
                       elevation="0"
                     >
-                      <v-icon left size="19">mdi-plus</v-icon>
+                      <v-icon left size="17">mdi-plus</v-icon>
                       <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
                       >Garments
                     </v-btn>
