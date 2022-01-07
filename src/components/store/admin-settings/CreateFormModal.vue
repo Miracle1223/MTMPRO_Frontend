@@ -6,7 +6,7 @@
         class="pb-5"
         v-model="formStep"
         vertical
-        style="box-shadow: none;"
+        style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
           Select a manufacturer
@@ -20,7 +20,7 @@
               prepend-inner-icon="mdi-magnify"
               clearable
               :items="sortedArray"
-              item-text="name"
+              item-text="showName"
               item-value="id"
               label="Type to find any manufacturer"
               v-model="manufacturerId"
@@ -31,7 +31,7 @@
               :rules="[
                 () =>
                   !(manfAlreadyExist && manufacturerId) ||
-                  'This manufacturer already has all forms loaded'
+                  'This manufacturer already has all forms loaded',
               ]"
             >
               <template v-slot:no-data>
@@ -100,8 +100,8 @@
                 color="primary"
                 :disabled="
                   manufacturerId == null ||
-                    manufacturerId == '' ||
-                    manfAlreadyExist
+                  manufacturerId == '' ||
+                  manfAlreadyExist
                 "
                 @click="formStep = 2"
                 class="mr-3"
@@ -182,9 +182,7 @@
             >
               Add Forms
             </v-btn>
-            <v-btn text @click="formStep = 1">
-              Back
-            </v-btn>
+            <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
       </v-stepper>
@@ -201,8 +199,8 @@ export default {
   props: {
     activator: String,
     existingforms: {
-      type: Array
-    }
+      type: Array,
+    },
   },
   data() {
     return {
@@ -222,7 +220,7 @@ export default {
       isGlobalAdmin: false,
       isVerified: false,
       existingVerifiedManufacturer: [],
-      manfAlreadyExist: false
+      manfAlreadyExist: false,
     };
   },
   computed: {
@@ -236,10 +234,10 @@ export default {
       let searchResult = [];
       // const hasSpace = /\s/g.test(this.searchInput);
       // if (this.searchInput && !hasSpace) {
-      this.manufacturers.forEach(el => {
+      this.manufacturers.forEach((el) => {
         el["showName"] = "";
         if (el.displayName && el.displayName.length) {
-          el.displayName.forEach(ele => {
+          el.displayName.forEach((ele) => {
             if (ele.storeId === this.storeId) {
               el.showName = ele.displayName;
             }
@@ -253,20 +251,20 @@ export default {
       });
       if (this.searchInput) {
         searchResult = this.manufacturers.filter(
-          word =>
+          (word) =>
             word.showName
               .toLowerCase()
               .indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
       return searchResult.slice(0, 4).sort(compare);
-    }
+    },
   },
   methods: {
     openSupportSite,
     open() {
       this.dialog = true;
-      this.existingforms.forEach(element => {
+      this.existingforms.forEach((element) => {
         if (
           element.manufacturer.hasManagedForms &&
           !this.existingVerifiedManufacturer.includes(element.manufacturer.name)
@@ -293,8 +291,8 @@ export default {
       const vm = this;
       const options = {
         headers: {
-          "Content-Type": "multipart/form-data"
-        }
+          "Content-Type": "multipart/form-data",
+        },
       };
       let data;
       if (this.$auth.isGlobalAdmin) {
@@ -305,13 +303,13 @@ export default {
         data = {
           hasManagedForms: this.isVerified,
           storeId: vm.storeId,
-          manufacturerId: vm.manufacturerId
+          manufacturerId: vm.manufacturerId,
         };
       } else {
         data = {
           storeId: vm.storeId,
           manufacturerId: vm.manufacturerId,
-          garmentTypeId: vm.garmentTypeId
+          garmentTypeId: vm.garmentTypeId,
         };
       }
 
@@ -325,7 +323,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.reset();
@@ -335,7 +333,7 @@ export default {
     },
     alreadyExist(gt) {
       const vm = this;
-      const foundGarment = vm.existingforms.find(el => {
+      const foundGarment = vm.existingforms.find((el) => {
         if (
           el.garmentType.id === gt.id &&
           el.manufacturer.id === vm.manufacturerId
@@ -352,12 +350,12 @@ export default {
       } else {
         return false;
       }
-    }
+    },
   },
   watch: {
     manufacturerId(value) {
       if (value) {
-        const manufacturer = this.manufacturers.filter(el => el.id === value);
+        const manufacturer = this.manufacturers.filter((el) => el.id === value);
         this.manufacturerName = manufacturer[0].name;
         this.isVerified = manufacturer[0].hasManagedForms;
         this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
@@ -386,14 +384,16 @@ export default {
             .then(
               Axios.spread((gtResp, manuResp) => {
                 vm.manufacturers = manuResp.data;
-                vm.garmentTypes = gtResp.data.filter(el => !el.garmentTypeData);
+                vm.garmentTypes = gtResp.data.filter(
+                  (el) => !el.garmentTypeData
+                );
               })
             )
-            .catch(errors => {
+            .catch((errors) => {
               for (let err of errors) {
                 const obj = {
                   message: err,
-                  color: "error"
+                  color: "error",
                 };
                 vm.$root.openSnackbar(obj);
               }
@@ -402,9 +402,9 @@ export default {
               vm.loading = false;
             });
         }
-      }
-    }
-  }
+      },
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>
