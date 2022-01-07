@@ -22,6 +22,7 @@
         @save="saveOption"
         :saveText="'Continue'"
         :loading="loading"
+        :disableBtn="checkToDisable"
       />
     </v-card>
   </v-dialog>
@@ -36,6 +37,10 @@ export default {
   },
   props: {
     activator: String,
+    parentPage: {
+      type: String,
+      default: "",
+    },
   },
   data() {
     return {
@@ -63,6 +68,13 @@ export default {
         );
       }
       return searchResult.slice(0, 5).sort(compare);
+    },
+    checkToDisable() {
+      let returnBollean = true;
+      if (this.customerId) {
+        returnBollean = false;
+      }
+      return returnBollean;
     },
   },
   methods: {
@@ -121,6 +133,9 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+      if (this.parentPage === "Orders") {
+        this.$emit("updateOrders");
       }
       this.loading = false;
       this.cancel();

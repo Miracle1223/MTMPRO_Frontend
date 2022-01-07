@@ -8,7 +8,7 @@
       >
         <v-btn
           color="primary"
-          @click="$refs.DialogCustomerInfo.open()"
+          @click="$refs.DialogAddOrder.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
@@ -95,14 +95,23 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+    <DialogAddOrder
+      ref="DialogAddOrder"
+      @updateOrders="updateOrders"
+      :parentPage="'Orders'"
+    />
   </v-container>
 </template>
 
 <script>
+import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
   name: "Orders",
+  components: {
+    DialogAddOrder,
+  },
   created() {
     this.fetchAllOrders();
   },
@@ -200,6 +209,9 @@ export default {
         await this.fetchCustomer({ customerId: customer.id });
         window.open(ntLink.href, "_blank");
       }
+    },
+    updateOrders() {
+      this.fetchAllOrders();
     },
   },
 };

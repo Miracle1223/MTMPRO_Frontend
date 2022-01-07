@@ -39,10 +39,13 @@
     <v-row
       ><v-col>
         <div class="d-flex align-center">
-          <v-btn elevation="0" color="primary" class="mr-2">
-            <v-icon dark left size="18" @click="$refs.DialogCustomerInfo.open()"
-              >mdi-plus</v-icon
-            >Add Client</v-btn
+          <v-btn
+            elevation="0"
+            color="primary"
+            @click="$refs.DialogCustomerInfo.open()"
+            class="mr-2"
+          >
+            <v-icon dark left size="18">mdi-plus</v-icon>Add Client</v-btn
           >
           <v-btn
             elevation="0"
@@ -631,7 +634,6 @@ export default {
     },
     addNewCustomer(cust) {
       if (!cust.isUserDeActive) {
-        this.customers.push(cust);
         this.$router.push("/customers/" + cust.id + "?tab=orders");
       } else {
         const obj = {
