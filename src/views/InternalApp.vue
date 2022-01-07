@@ -420,7 +420,7 @@ export default Vue.extend({
     storeLinks: [
       {
         title: "Home",
-        path: "/store-dashboard",
+        path: "/home",
         icon: "mdi-home",
       },
       {

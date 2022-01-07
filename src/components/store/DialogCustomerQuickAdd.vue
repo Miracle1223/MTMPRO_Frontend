@@ -3,51 +3,33 @@
     <v-card>
       <v-card-title class="title pb-6">Quick Add Clients</v-card-title>
       <v-card-text>
-        <v-row>
+        <v-row v-for="(client, index) in clientsList" :key="index">
           <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <form autocomplete="off">
+            <v-form ref="client" autocomplete="off">
               <v-text-field
                 class="mt-0 pt-0"
                 autofocus
                 label="First Name"
+                v-model="client.firstName"
                 :rules="[rules.required]"
               ></v-text-field>
-            </form>
+            </v-form>
           </v-col>
           <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <form autocomplete="off">
+            <v-form ref="client" autocomplete="off">
               <v-text-field
                 class="mt-0 pt-0"
                 label="Last Name"
+                v-model="client.lastName"
+                required
                 :rules="[rules.required]"
               ></v-text-field>
-            </form>
+            </v-form>
           </v-col>
         </v-row>
 
-        <!-- Add Another Row Like this -->
-        <!-- <v-row>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <form autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                label="First Name"
-                :rules="[rules.required]"
-              ></v-text-field>
-            </form>
-          </v-col>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-              <form autocomplete="off">
-              <v-text-field
-              class="mt-0 pt-0"
-                label="Last Name"
-                :rules="[rules.required]"
-              ></v-text-field>
-            </form>
-          </v-col>
-        </v-row> -->
         <!-- Add More Button -->
-        <v-btn depressed @click="addEmailField" class="primary--text mt-5">
+        <v-btn depressed @click="addAnotherClient" class="primary--text mt-2">
           <v-icon size="18" left color="primary">mdi-plus</v-icon>
           Add Another
         </v-btn>
@@ -70,10 +52,13 @@ export default {
   },
   props: {
     activator: String,
+    storeId: Number,
   },
   data() {
     return {
       isOpen: false,
+      saving: false,
+      clientsList: [{ firstName: "", lastName: "" }],
       rules: formInputRules,
     };
   },
@@ -83,6 +68,83 @@ export default {
     },
     cancel() {
       this.isOpen = false;
+      this.clientsList = [{ firstName: "", lastName: "" }];
+      this.$refs.client[0].reset();
+      this.$refs.client[1].reset();
+    },
+    addAnotherClient() {
+      let disableButton = false;
+      for (let i = 0; i < this.clientsList.length; i++) {
+        if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
+          disableButton = true;
+        }
+      }
+      if (!disableButton) {
+        this.clientsList.push({ firstName: "", lastName: "" });
+      }
+    },
+    async saveOption() {
+      let disableButton = false;
+      for (let i = 0; i < this.clientsList.length; i++) {
+        if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
+          disableButton = true;
+        }
+      }
+      if (!disableButton) {
+        this.saving = true;
+        for await (let element of this.clientsList) {
+          let defaultForm = {
+            id: null,
+            firstName: element.firstName,
+            middleName: null,
+            lastName: element.lastName,
+            title: null,
+            company: null,
+            address: null,
+            city: null,
+            state: null,
+            zip: null,
+            phonePrimary: null,
+            phonePrimaryType: null,
+            phoneSecondary: null,
+            phoneSecondaryType: null,
+            websiteUrl: null,
+            linkedinUrl: null,
+            dob: null,
+            streetl1: null,
+            streetl2: null,
+            email: null,
+            notes: null,
+            storeId: this.storeId,
+          };
+          await this.saveClient(defaultForm);
+        }
+        this.saving = false;
+        this.$emit("reloadCustomers");
+        this.cancel();
+      }
+    },
+    async saveClient(clientData) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+      try {
+        const resp = await vm.$http.post("/customers", clientData, options);
+        const obj = {
+          message: "Client added",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
