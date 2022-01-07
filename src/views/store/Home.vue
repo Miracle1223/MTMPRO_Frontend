@@ -40,7 +40,7 @@
       ><v-col>
         <div class="d-flex align-center">
           <v-btn elevation="0" color="primary" class="mr-2">
-            <v-icon dark left size="17" @click="$refs.DialogCustomerInfo.open()"
+            <v-icon dark left size="18" @click="$refs.DialogCustomerInfo.open()"
               >mdi-plus</v-icon
             >Add Client</v-btn
           >

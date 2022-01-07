@@ -578,11 +578,11 @@ nav.v-navigation-drawer {
 //adjust position of elements in dense solo flat (search bars)
 .v-text-field--solo-flat.v-input--dense {
 	i {
-		margin-top: 4px;
+		margin-top: 1px;
 	}
-	input {
-		margin-bottom: 1px;
-	}
+	// input {
+	// 	margin-bottom: 1px;
+	// }
 }
 
 // make dense switch smaller

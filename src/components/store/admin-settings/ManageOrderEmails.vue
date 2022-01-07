@@ -104,7 +104,7 @@
                       @click="addEmailField"
                       class="primary--text mb-4 mt-n2"
                     >
-                      <v-icon size="17" left color="primary">mdi-plus</v-icon>
+                      <v-icon size="18" left color="primary">mdi-plus</v-icon>
                       Add Recipient
                     </v-btn>
                   </v-card-text>

@@ -17,7 +17,7 @@
           class="btn-xs-100"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
         >
-          <v-icon left size="17" dark class="mr-2">mdi-plus</v-icon>Add Managed
+          <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add Managed
           Forms
         </v-btn>
         <v-text-field

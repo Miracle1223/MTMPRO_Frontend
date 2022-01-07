@@ -11,7 +11,7 @@
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left color="primary" size="17">mdi-plus</v-icon>Add Field</v-btn
+        <v-icon left color="primary" size="18">mdi-plus</v-icon>Add Field</v-btn
       >
       <v-fade-transition>
         <div
