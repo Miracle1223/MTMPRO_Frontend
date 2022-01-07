@@ -575,6 +575,16 @@ nav.v-navigation-drawer {
 }
 
 //FORMS
+//adjust position of elements in dense solo flat (search bars)
+.v-text-field--solo-flat.v-input--dense {
+	i {
+		margin-top: 1px;
+	}
+	// input {
+	// 	margin-bottom: 1px;
+	// }
+}
+
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
 transform: scale(.86);
@@ -635,9 +645,13 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 }
 
 // BUTTONS
-.v-btn__loader .v-progres-circular {
-	transform: scale(.8) !important;
-    opacity: .4;
+.v-btn.v-btn--outlined:after {
+    border-radius: inherit; //round corners of icon buttons
+}
+
+.v-btn__loader .v-progres-circular { //customize button loader
+	transform: scale(.8) !important; //not working yet
+    opacity: .4 !important;
 }
 .theme--light.v-btn.v-btn--has-bg.primary--text {
 	background-color: rgba(0, 0, 0, 0.03); //grey background for depressed button

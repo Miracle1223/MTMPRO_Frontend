@@ -39,17 +39,17 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     showclear: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   data() {
     return {
       numeric: null,
-      initialVal: null
+      initialVal: null,
     };
   },
   mounted() {
@@ -58,7 +58,7 @@ export default {
   watch: {
     numeric() {
       this.update();
-    }
+    },
   },
   methods: {
     isNumber(evt) {
@@ -85,10 +85,10 @@ export default {
         this.numeric = this.item.selected;
         this.initialVal = this.item.selected ? this.item.selected : -1;
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="css"></style>

@@ -36,17 +36,17 @@ export default {
   props: {
     item: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     showclear: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   data() {
     return {
       singleLine: "",
-      initialVal: null
+      initialVal: null,
     };
   },
   mounted() {
@@ -55,7 +55,7 @@ export default {
   watch: {
     singleLine() {
       this.update();
-    }
+    },
   },
   methods: {
     update() {
@@ -68,10 +68,10 @@ export default {
         this.singleLine = this.item.selected;
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style lang="scss" scoped src="../../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped></style>

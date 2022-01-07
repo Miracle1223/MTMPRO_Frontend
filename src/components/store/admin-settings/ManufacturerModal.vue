@@ -57,19 +57,15 @@
             </transition-group>
           </form>
           <v-btn text color="primary" @click="addEmailField" class="mb-4 mt-n2">
-            <v-icon size="20" left>mdi-plus</v-icon>
+            <v-icon size="18" left>mdi-plus</v-icon>
             Add Recipient
           </v-btn>
         </v-card-text>
       </div>
 
       <v-card-actions class="pb-5">
-        <v-btn color="primary" @click="saveDisplayName">
-          Save
-        </v-btn>
-        <v-btn text @click="close()">
-          Cancel
-        </v-btn>
+        <v-btn color="primary" @click="saveDisplayName"> Save </v-btn>
+        <v-btn text @click="close()"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -83,8 +79,8 @@ export default {
     activator: String,
     emails: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -94,7 +90,7 @@ export default {
       displayName: "",
       fixedMail: "",
       emailArray: [],
-      isSetByGlobalAdmin: false
+      isSetByGlobalAdmin: false,
     };
   },
   methods: {
@@ -129,7 +125,7 @@ export default {
         ) {
           let deleteID;
           if (this.manufacturer.displayName.length) {
-            this.manufacturer.displayName.forEach(el => {
+            this.manufacturer.displayName.forEach((el) => {
               if (el.displayName === this.manufacturer.showName) {
                 deleteID = el.id;
               }
@@ -145,7 +141,7 @@ export default {
           const payload = {
             displayName: this.displayName,
             storeId: this.storeId,
-            manuId: this.manufacturer.id
+            manuId: this.manufacturer.id,
           };
           await this.$http.put("/manufacturers", payload);
         }
@@ -164,8 +160,10 @@ export default {
           );
         }
         if (this.emailArray[0] && this.emailArray[0].email) {
-          this.emailArray.forEach(el => {
-            const foundMail = this.emails.filter(ele => ele.email === el.email);
+          this.emailArray.forEach((el) => {
+            const foundMail = this.emails.filter(
+              (ele) => ele.email === el.email
+            );
             if (!foundMail.length && el.email) {
               addedMail.push(el);
             }
@@ -175,20 +173,20 @@ export default {
           const payload2 = {
             manuId: this.manufacturer.id,
             email: addedMail,
-            storeId: this.storeId
+            storeId: this.storeId,
           };
           await this.$http.put("/manufacturers/email", payload2);
         }
         const obj = {
           message: `${this.manufacturer.name} details updated`,
-          color: "success"
+          color: "success",
         };
         this.$emit("updateData");
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -204,11 +202,11 @@ export default {
           `/manufacturers/email/${this.storeId}/${data.id}`
         );
       }
-    }
+    },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" })
-  }
+    ...mapGetters({ storeId: "storeId" }),
+  },
 };
 </script>
 <style scoped lang="scss">

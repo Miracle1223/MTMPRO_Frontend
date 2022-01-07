@@ -8,29 +8,37 @@
   >
     <v-card>
       <v-toolbar
-        class="elevation-2"
-        :height="$vuetify.breakpoint.smAndUp ? 54 : ''"
+        dark
+        color="grey darken-4"
+        elevation="0"
+        :height="$vuetify.breakpoint.smAndUp ? 46 : ''"
         :dense="$vuetify.breakpoint.xs"
       >
-        <v-toolbar-title :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
-          >Edit Measurements
+        <v-toolbar-title
+          class="white--text"
+          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+        >
+          <div>Edit Measurements</div>
+          <div v-if="previewMode">Measurements Preview</div>
         </v-toolbar-title>
         <v-spacer></v-spacer>
-
-        <v-toolbar-items class="mr-3 d-none d-sm-flex">
-          <div class="autosave d-flex align-center" v-if="!previewMode">
-            <span class="mr-2">Autosave</span>
-            <v-icon size="24" color="grey" v-if="linearLoading > 0">
-              mdi-cloud-sync
-            </v-icon>
-            <v-icon size="24" v-else>
-              mdi-cloud-check
-            </v-icon>
-          </div>
-          <div class="autosave d-flex align-center" v-else>
-            <span class="mr-2">Preview Mode</span>
-          </div>
-        </v-toolbar-items>
+        <!-- Autosave Icon -->
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on }">
+            <v-fade-transition>
+              <v-icon
+                v-if="!templateMode && !previewMode"
+                class="mr-6"
+                size="22"
+                v-show="linearLoading == 0"
+                v-on="on"
+              >
+                mdi-cloud-check
+              </v-icon>
+            </v-fade-transition>
+          </template>
+          <span>Autosave On</span>
+        </v-tooltip>
         <!-- <v-btn
           :outlined="isZoomed"
           :color="isZoomed ? 'primary' : ''"
@@ -56,11 +64,8 @@
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
-        <!--left container-->
-        <v-col
-          class="container-left col-md-5 measurements
-        "
-        >
+        <!--left Container-->
+        <v-col class="col-12 col-sm-5 col-md-5 container-left measurements">
           <!-- Search Bar -->
           <div class="search-wrapper d-flex align-center flex-row">
             <div class="d-flex" style="flex: auto">
@@ -68,6 +73,7 @@
                 <v-text-field
                   solo
                   flat
+                  dense
                   style="flex: auto"
                   clearable
                   ref="searchFields"
@@ -75,7 +81,6 @@
                   @keydown.ctrl.70="focusSearch"
                   class="search"
                   hide-details
-                  placeholder="Search"
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
                 ></v-text-field>
@@ -93,8 +98,9 @@
               >Ctrl + F
             </v-chip> -->
             </div>
-            <!-- Check Botton -->
+            <!-- Check Button -->
             <v-btn
+              style="margin-top: 4px !imporant"
               depressed
               small
               :text="checkForm ? false : true"
@@ -103,7 +109,7 @@
               :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
             >
-              <v-icon size="19" left>mdi-check-underline</v-icon>Blank
+              <v-icon size="16" left>mdi-check-underline</v-icon>Blank
               Fields</v-btn
             >
           </div>
@@ -118,11 +124,17 @@
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
                 <template v-if="cf.sectionContainsRequiredFields">
                   <!--sticky header-->
-                  <v-card-title class="stickyHeader pl-7">
+                  <v-card-title class="stickyHeader title pl-7">
                     {{ cf.name }}
+
+                    <!-- Manufacturer Name -->
                     <v-card-text
-                      class="pa-0 grey--text ml-5"
-                      style="width: fit-content; margin-bottom: -3px"
+                      class="pa-0 ml-4"
+                      style="
+                        width: fit-content;
+                        font-family: Lato;
+                        margin-bottom: -5px;
+                      "
                       v-if="cf.manufacturer"
                       >{{ cf.manufacturer.showName }}</v-card-text
                     >
@@ -135,12 +147,20 @@
                       <v-list-item
                         class="px-7 d-block"
                         :class="[
-                          cfsubitem.tid === item ? 'active-form-item' : ''
+                          cfsubitem.tid === item
+                            ? 'active-form-item'
+                            : (!cfsubitem.selected ||
+                                (Array.isArray(cfsubitem.selected) &&
+                                  !cfsubitem.selected.length)) &&
+                              cfsubitem.required &&
+                              cfsubitem.selected !== 0 &&
+                              checkForm == true
+                            ? 'missing-field-background'
+                            : '',
                         ]"
                         @click="selectedItem(cfsubitem)"
                         :key="i"
                         :ripple="{ class: `primary--text` }"
-                        @keydown.enter="nextItem()"
                       >
                         <div
                           class="scroll-target"
@@ -155,46 +175,30 @@
                               <span
                                 v-if="cfsubitem.required"
                                 class="asterisk"
-                                style="margin-left:-1px;"
+                                style="margin-left: -1px"
                               >
                                 *
                               </span>
                             </div>
                           </v-list-item-content>
-                          <v-list-item-content>
+                          <v-list-item-content class="align-self-start">
                             <span
                               v-if="
                                 cfsubitem.inputType === 'IMAGE' &&
-                                  cfsubitem.selected
+                                cfsubitem.selected
                               "
-                              ><v-icon size="20"
+                              ><v-icon
+                                size="18"
+                                class="checkbox-marker"
+                                :class="{
+                                  'float-right': $vuetify.breakpoint.xs,
+                                }"
                                 >mdi-checkbox-marked-outline</v-icon
                               ></span
                             >
                             <span class="form-value" v-else>{{
                               cfsubitem | isSelected
                             }}</span>
-                            <v-scale-transition origin="center">
-                              <div
-                                v-if="
-                                  (!cfsubitem.selected ||
-                                    (Array.isArray(cfsubitem.selected) &&
-                                      !cfsubitem.selected.length)) &&
-                                    cfsubitem.required &&
-                                    cfsubitem.selected !== 0 &&
-                                    checkForm == true
-                                "
-                                :class="{ 'required-shake': requiredShake }"
-                                style="position:absolute; top: 15px;"
-                                :style="
-                                  $vuetify.breakpoint.xs ? 'right: 27px' : ''
-                                "
-                              >
-                                <v-icon size="18" color="error"
-                                  >mdi-alert-circle</v-icon
-                                >
-                              </div></v-scale-transition
-                            >
                           </v-list-item-content>
                         </div>
                       </v-list-item>
@@ -229,7 +233,16 @@
                   : 'mt-12 mx-12 pad-bottom'
               "
             >
-              <v-card-title class="text-capitalize headline pb-7">
+              <v-card-title
+                class="text-capitalize"
+                :class="
+                  $vuetify.breakpoint.smAndUp
+                    ? 'headline pb-7'
+                    : $vuetify.breakpoint.xs
+                    ? 'pt-2 pb-0'
+                    : ''
+                "
+              >
                 {{ selectedChildElement.name }}
               </v-card-title>
               <v-card-text>
@@ -275,10 +288,6 @@
         </div>
       </v-row>
     </v-card>
-
-    <!-- <v-overlay :value="loading">
-			<v-progress-circular indeterminate size="64"></v-progress-circular>
-		</v-overlay> -->
   </v-dialog>
 </template>
 
@@ -299,20 +308,20 @@ export default {
     activator: String,
     garment: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     loading: {
       type: Boolean,
-      default: false
+      default: false,
     },
     linearLoading: {
       type: Number,
-      default: 0
+      default: 0,
     },
     previewMode: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   components: {
     EditDesignSelectField,
@@ -321,7 +330,7 @@ export default {
     EditDesignUploadPhoto,
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
-    EditDesignTextArea
+    EditDesignTextArea,
   },
   data() {
     return {
@@ -337,7 +346,7 @@ export default {
       isZoomed: false,
       searchFields: "",
       displaySearchHint: true,
-      clickedSelected: false
+      clickedSelected: false,
     };
   },
   watch: {
@@ -346,29 +355,29 @@ export default {
       let dataArray = JSON.parse(JSON.stringify(this.garment));
       if (this.searchFields) {
         const lowerSearch = this.searchFields.toLowerCase();
-        dataArray.forEach(el => {
-          el.form = el.form.filter(field =>
+        dataArray.forEach((el) => {
+          el.form = el.form.filter((field) =>
             field.name.toLowerCase().includes(lowerSearch)
           );
         });
       }
       if (vm.checkForm) {
-        dataArray.forEach(el => {
+        dataArray.forEach((el) => {
           el.form = el.form.filter(
-            field => !field.selected && field.selected !== 0
+            (field) => !field.selected && field.selected !== 0
           );
         });
       }
       if (!this.clickedSelected) {
-        dataArray.forEach(element => {
-          let founditem = element.form.find(el => el.tid === index);
+        dataArray.forEach((element) => {
+          let founditem = element.form.find((el) => el.tid === index);
           if (founditem) {
             if (
               founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
               founditem.selected
             ) {
               founditem.selected = founditem.selected.filter(
-                value => !Number.isNaN(value)
+                (value) => !Number.isNaN(value)
               );
             }
             this.selectedChildElement = founditem;
@@ -379,7 +388,7 @@ export default {
           this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
             // container: ".scrollbox",
             container: vm.$refs.scrollbox,
-            easing: "easeOutQuad"
+            easing: "easeOutQuad",
           });
           // this.$refs.scrollbox.scrollTop = 57.5 * index;
         }
@@ -387,7 +396,7 @@ export default {
         if (index < this.tcounter - 1) {
           this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
             container: ".scrollbox",
-            easing: "easeOutQuad"
+            easing: "easeOutQuad",
           });
           //     this.$refs.scrollbox.scrollTop = 57.5 * index;
         }
@@ -403,7 +412,7 @@ export default {
       } else {
         this.resetDocScroll();
       }
-    }
+    },
   },
   mounted() {
     this.setDefault();
@@ -415,7 +424,7 @@ export default {
     window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
-    window.addEventListener("keydown", event => {
+    window.addEventListener("keydown", (event) => {
       const vm = this;
       if (event.keyCode == 40 && !vm.istaf) {
         vm.nextItem();
@@ -449,10 +458,10 @@ export default {
           ? vm.searchFields.toLowerCase()
           : null;
         let tcounter = 0;
-        measurementData.forEach(el => {
+        measurementData.forEach((el) => {
           let sectionContainsRequiredFields = false;
           if (vm.searchFields) {
-            el.form.forEach(field => {
+            el.form.forEach((field) => {
               field.toShow = field.name.toLowerCase().includes(lowerSearch);
               if (vm.checkForm && (field.selected || field.selected === 0)) {
                 field.toShow = false;
@@ -464,7 +473,7 @@ export default {
               }
             });
           } else {
-            el.form.forEach(field => {
+            el.form.forEach((field) => {
               field.toShow = true;
               if (vm.checkForm && (field.selected || field.selected === 0)) {
                 field.toShow = false;
@@ -503,7 +512,7 @@ export default {
       } else {
         return [];
       }
-    }
+    },
   },
   methods: {
     requiredShakeIcon(item) {
@@ -603,19 +612,19 @@ export default {
           val.url = val.selected ? val.url : "";
         }
       }
-      this.garment.forEach(ele => {
+      this.garment.forEach((ele) => {
         if (
           ele.bookendType &&
           val.bookendType &&
           ele.bookendType === val.bookendType
         ) {
-          ele.form.forEach(el => {
+          ele.form.forEach((el) => {
             if (el.name === val.name) {
               el.selected = val.selected;
             }
           });
         } else {
-          ele.form.forEach(el => {
+          ele.form.forEach((el) => {
             if (el.name === val.name && el.id === val.id) {
               el.selected = val.selected;
             }
@@ -627,9 +636,9 @@ export default {
     saveIndividual(val) {
       if (!this.previewMode) {
         if (!this.isOpen) return;
-        const res = this.garment.find(el => {
+        const res = this.garment.find((el) => {
           if (el.form && el.form.length) {
-            return el.form.find(el => {
+            return el.form.find((el) => {
               if (el.id === val.id && el.name === val.name) return el;
             });
           }
@@ -650,17 +659,20 @@ export default {
       this.isComponent = null;
       this.isZoomed = false;
       this.$emit("closePreviewMode");
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
-<style lang="scss" scoped src="../../../scss/formmodal.scss"></style>
+<style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.zoomed {
-  zoom: 140%;
-  * {
-    -webkit-text-size-adjust: none;
-  }
+.v-text-field--solo-flat.v-input--dense::v-deep i {
+  margin-top: 0;
 }
+// .zoomed {
+//   zoom: 140%;
+//   * {
+//     -webkit-text-size-adjust: none;
+//   }
+// }
 </style>

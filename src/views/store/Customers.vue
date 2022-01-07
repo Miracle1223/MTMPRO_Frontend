@@ -13,7 +13,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
         >
-          <v-icon dark left size="18">mdi-plus</v-icon>Add Client
+          <v-icon dark left size="17">mdi-plus</v-icon>Add Client
         </v-btn>
         <v-btn
           color="primary"
@@ -59,11 +59,9 @@
             <span>{{ item.lastOrderDate | twoformatyear }}</span>
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
-            <div class="hover-links">
-              <a :href="'mailto:' + item.email">
-                <span style="margin-right: 3px">{{ item.email }}</span>
-              </a>
-            </div>
+            <a :href="'mailto:' + item.email">
+              {{ item.email }}
+            </a>
           </template>
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <span>{{ item.phonePrimary }}</span>

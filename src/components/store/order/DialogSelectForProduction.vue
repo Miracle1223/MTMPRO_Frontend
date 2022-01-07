@@ -81,7 +81,7 @@
             <td>
               <v-avatar tile size="60" color="grey" class="pr-1"
                 ><img :src="Image(item.garmentImage)" style="height: auto" />
-                <v-icon size="27" class="no-image"
+                <v-icon size="27" class="no-image" v-if="!item.garmentImage"
                   >mdi-image-remove</v-icon
                 ></v-avatar
               >

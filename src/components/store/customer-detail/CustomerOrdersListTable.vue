@@ -9,7 +9,7 @@
           @click="createOrder()"
           class="btn-xs-100 elevation-0"
         >
-          <v-icon size="19" dark left>mdi-plus</v-icon>
+          <v-icon size="17" dark left>mdi-plus</v-icon>
           Add Order
         </v-btn>
       </v-card-text>
@@ -80,12 +80,12 @@ export default {
   props: {
     customer: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     loadingCOLT: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -96,9 +96,9 @@ export default {
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         { text: "Creator", value: "createdBy" },
-        { value: "action", sortable: false }
+        { value: "action", sortable: false },
       ],
-      isloadingCO: false
+      isloadingCO: false,
     };
   },
   computed: {
@@ -110,7 +110,7 @@ export default {
         this.customer.orders &&
         this.customer.orders.length
       ) {
-        this.customer.orders.forEach(item => {
+        this.customer.orders.forEach((item) => {
           let obj = {};
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
@@ -129,7 +129,7 @@ export default {
       } else {
         return items;
       }
-    }
+    },
   },
   methods: {
     async createOrder() {
@@ -154,7 +154,7 @@ export default {
           storeUserPicture: this.$auth.user.picture,
           storeUserEmail: this.$auth.user.email,
           storeUserId: this.$auth.user.sub,
-          orderDate: createdDate
+          orderDate: createdDate,
         });
         if (resp.status === 201) {
           vm.navToOrderDetail(resp.data.id);
@@ -163,7 +163,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.isloadingCO = false;
@@ -176,8 +176,8 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
-    }
-  }
+    },
+  },
 };
 </script>
 
