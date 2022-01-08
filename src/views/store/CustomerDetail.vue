@@ -1,220 +1,197 @@
 <template>
-  <v-container class="with-help-bar">
-    <v-row no-gutters>
-      <v-col>
-        <router-link :to="'/customers'" class="router-btn">
-          <v-btn depressed :ripple="false" plain>
-            <v-icon left size="18"> mdi-arrow-left </v-icon>
-            <span>Back to Customers</span>
-          </v-btn>
-        </router-link> </v-col
-      ><v-spacer></v-spacer>
-      <v-col class="text-right">
-        <!-- <v-btn plain :ripple="false" @click="startTour()">
-          <v-icon left size="18">
-            mdi-map-marker-outline
-          </v-icon>
-          Quick Tour
-        </v-btn> -->
-        <!-- <v-btn
-          plain
-          :ripple="false"
-          @click="
-            openSupportSite('https://support.mtmpro.com/customer-profile/')
-          "
+  <div>
+    <v-card-text class="py-2 breadcrumb justify-center">
+      <v-container class="py-0 pl-10">
+        <router-link class="customer-name text--link" :to="'../../customers'"
+          >Clients</router-link
         >
-          <v-icon left size="18">
-            mdi-play-circle-outline
-          </v-icon>
-          Watch Demo
-        </v-btn> -->
-      </v-col>
-    </v-row>
-    <v-card outlined>
-      <!--Heading-->
-      <v-card-title
-        class="pt-6"
-        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-10'"
-      >
-        <v-row>
-          <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
-            <!-- Avatar and Header -->
-            <div
-              class="d-flex align-start"
-              :class="
-                $vuetify.breakpoint.smAndDown
-                  ? 'flex-column'
-                  : !customer.profilePicUrl
-                  ? 'mt-n1'
-                  : 'flex-row'
-              "
-              style="width: 100%"
-            >
-              <v-avatar
-                :size="$vuetify.breakpoint.smAndDown ? 76 : 86"
-                :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
-                class="mr-5 ml-1 elevation-2 d-flex"
-                v-if="customer.profilePicUrl"
+        <v-icon size="16" class="mx-1" color="grey lighten-2"
+          >mdi-slash-forward</v-icon
+        >
+        <span>{{ customer | name }}</span>
+      </v-container>
+    </v-card-text>
+
+    <v-container class="pb-0">
+      <v-card flat>
+        <!--Heading-->
+        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-8'">
+          <v-row>
+            <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
+              <!-- Avatar and Header -->
+              <div
+                class="d-flex align-start"
+                :class="
+                  $vuetify.breakpoint.smAndDown
+                    ? 'flex-column'
+                    : !customer.profilePicUrl
+                    ? 'mt-n1'
+                    : 'flex-row'
+                "
+                style="width: 100%"
               >
-                <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
-              </v-avatar>
-              <v-icon
-                v-else
-                size="64"
-                class="mr-3 d-flex"
-                color="grey lighten-2"
-                style="margin-top:"
-              >
-                mdi-account-circle
-              </v-icon>
-              <div class="d-flex flex-column" style="height: 100%">
-                <v-card-title
-                  class="headline pa-0 d-flex align-self-start"
-                  style="flex-wrap: nowrap"
+                <v-avatar
+                  :size="$vuetify.breakpoint.smAndDown ? 76 : 60"
+                  :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
+                  :style="
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: -10px'
+                  "
+                  class="mr-5 d-flex"
+                  style="filter: saturate(0.75);"
+                  v-if="customer.profilePicUrl"
                 >
-                  {{ customer | name }}
-                  <v-btn
-                    icon
-                    small
-                    plain
-                    class="ml-1 d-flex"
-                    color="grey"
-                    @click="$refs.customerModal.open(customer)"
-                    ><v-icon size="18">mdi-pencil</v-icon></v-btn
-                  >
-                </v-card-title>
-                <div
-                  data-private
-                  class="d-flex text-subtitle-1 grey--text text--darken-1 mt-n1 mb-1"
-                  style="white-space: nowrap;"
+                  <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
+                </v-avatar>
+                <v-icon
+                  v-else
+                  size="60"
+                  class="mr-3 d-flex"
+                  color="grey lighten-2"
+                  style="margin-top: -10px"
                 >
-                  <span>{{ customer.title }}</span>
-                  <span v-if="customer.company" style="line-height: 1.7rem">
-                    <span v-if="customer.title && customer.company"
-                      >&nbsp;at&nbsp;</span
-                    >{{ customer.company }}</span
+                  mdi-account-circle
+                </v-icon>
+                <div class="d-flex flex-column" style="height: 100%">
+                  <v-card-title
+                    class="headline pl-0 pr-0 pt-0 pb-4 d-flex align-self-start"
+                    style="flex-wrap: nowrap"
                   >
-                </div>
-                <div
-                  class="d-flex flex-row align-center"
-                  style="margin-top: -2px; font-size: .9rem; font-weight: 400"
-                >
-                  <span
-                    ><a :href="'mailto:' + customer.email">
-                      {{ customer.email }}</a
-                    ></span
-                  ><span
-                    class="text-sep"
-                    style="margin-top: -8px"
-                    v-if="customer.email && customer.phonePrimary"
-                    >·</span
-                  >
-                  <span v-if="$vuetify.breakpoint.xsOnly"
-                    ><a :href="'tel:' + customer.phonePrimary">
-                      {{ customer.phonePrimary }}</a
-                    ></span
-                  >
-                  <span v-else class="grey--text text--darken-1">{{
-                    customer.phonePrimary
-                  }}</span>
+                    {{ customer | name }}
+
+                    <v-icon
+                      size="18"
+                      color="grey lighten-1"
+                      @click="$refs.DialogCustomerInfo.open(customer)"
+                      class="ml-2 align-self-end"
+                      >mdi-pencil</v-icon
+                    >
+                  </v-card-title>
+                  <v-card-text class="pa-0">
+                    <div
+                      data-private
+                      class="d-flex grey--text text--darken-1 align-center"
+                      style="white-space: nowrap;"
+                    >
+                      <span>{{ customer.title }}</span>
+                      <span v-if="customer.company" style="line-height: 1.7rem">
+                        <span v-if="customer.title && customer.company"
+                          >&nbsp;at&nbsp;</span
+                        >{{ customer.company }}</span
+                      >
+                    </div>
+                    <div
+                      class="d-flex flex-row align-center"
+                      style="margin-top: -2px; font-size: .875rem; font-weight: 400"
+                    >
+                      <span
+                        ><a :href="'mailto:' + customer.email">
+                          {{ customer.email }}</a
+                        ></span
+                      ><span
+                        class="text-sep"
+                        style="margin-top: -6px"
+                        v-if="customer.email && customer.phonePrimary"
+                        >·</span
+                      >
+                      <span v-if="$vuetify.breakpoint.xsOnly"
+                        ><a :href="'tel:' + customer.phonePrimary">
+                          {{ customer.phonePrimary }}</a
+                        ></span
+                      >
+                      <span v-else class="grey--text text--darken-1">{{
+                        customer.phonePrimary
+                      }}</span>
+                    </div>
+                  </v-card-text>
                 </div>
               </div>
-            </div>
-          </v-col>
+            </v-col>
 
-          <!-- Assign User -->
-          <v-col
-            v-if="!$auth.isStoreUser"
-            class="col-12 col-xs-12 col-sm-4 col-md-4"
-          >
-            <v-card-text
-              class="pa-0 d-flex"
-              :class="$vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2'"
+            <!-- Assign User -->
+            <v-col
+              v-if="!$auth.isStoreUser"
+              class="col-12 col-xs-12 col-sm-4 col-md-4"
             >
-              <div class="d-flex">
-                <div>
-                  <div
-                    class="ml-3 grey--text"
-                    style="font-size: .875rem; width: 270px"
-                  >
-                    Assigned to
-                  </div>
-                  <div style="max-width: 280px">
-                    <v-select
-                      v-model="selectedAssignee"
-                      :label="assignLabel"
-                      :items="users"
-                      item-text="name"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2
-                      }"
-                      multiple
-                      class="assign-input px-0"
-                      solo
-                      flat
-                      :append-icon="
-                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
-                      "
-                      hide-details
+              <v-card-text
+                class="pa-0 d-flex"
+                :class="$vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2'"
+              >
+                <div class="d-flex">
+                  <div>
+                    <div
+                      class="ml-3 grey--text"
+                      style="font-size: .875rem; width: 270px"
                     >
-                      <!-- append-icon="" -->
-                      <template v-slot:selection="{ item, index }">
-                        <div>
-                          <v-chip
-                            v-if="index === 0"
-                            color="grey lighten-4"
-                            class="ml-n1 mr-2"
-                            style="cursor:pointer"
-                          >
-                            <!-- <v-avatar left>
+                      Assigned to
+                    </div>
+                    <div style="max-width: 280px">
+                      <v-select
+                        dense
+                        v-model="selectedAssignee"
+                        :label="assignLabel"
+                        :items="users"
+                        item-text="name"
+                        :menu-props="{
+                          offsetY: true,
+                          transition: 'slide-y-transition',
+                          nudgeBottom: 2
+                        }"
+                        multiple
+                        class="assign-input px-0"
+                        solo
+                        flat
+                        :append-icon="
+                          $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                        "
+                        hide-details
+                      >
+                        <!-- append-icon="" -->
+                        <template v-slot:selection="{ item, index }">
+                          <div>
+                            <v-chip
+                              v-if="index === 0"
+                              color="grey lighten-4"
+                              class="ml-n1 mr-2"
+                              style="cursor:pointer"
+                            >
+                              <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
             </v-avatar> -->
-                            {{ item.name }}</v-chip
-                          >
-                          <v-chip
-                            v-if="index === 1"
-                            color="grey lighten-4"
-                            class="ml-n1 mr-2"
-                            style="cursor:pointer"
-                          >
-                            <span>
-                              +{{ selectedAssignee.length - 1 }}
-                              <span v-if="selectedAssignee.length === 2"
-                                >other</span
-                              ><span v-else>others</span>
-                            </span>
-                          </v-chip>
-                        </div>
-                      </template></v-select
-                    >
+                              {{ item.name }}</v-chip
+                            >
+                            <v-chip
+                              v-if="index === 1"
+                              color="grey lighten-4"
+                              class="ml-n1 mr-2"
+                              style="cursor:pointer"
+                            >
+                              <span>
+                                +{{ selectedAssignee.length - 1 }}
+                                <span v-if="selectedAssignee.length === 2"
+                                  >other</span
+                                ><span v-else>others</span>
+                              </span>
+                            </v-chip>
+                          </div>
+                        </template></v-select
+                      >
+                    </div>
                   </div>
                 </div>
-              </div>
-            </v-card-text>
-          </v-col>
-        </v-row>
-      </v-card-title>
+              </v-card-text>
+            </v-col>
+          </v-row>
+        </v-card-title>
+      </v-card>
+    </v-container>
+
+    <div>
       <!-- Tabs -->
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
-        <!--  :vertical="$vuetify.breakpoint.mdAndUp"
-        :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'" -->
         <v-tab href="#orders">
-          <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
-            >mdi-folder-open</v-icon
-          > -->
           Orders
-          <!-- <div class="order-count d-flex justify-center align-center">
-            <span style="top: -2px; position: relative">{{
-              customer.orderCount
-            }}</span>
-          </div> -->
         </v-tab>
         <v-tab href="#measurements">
-          <!-- <v-icon left v-if="$vuetify.breakpoint.smAndUp" class="pr-1" size="23"
-            >mdi-human-male-height</v-icon
-          > -->
           Measurements
         </v-tab>
         <v-tab href="#wardrobe">
@@ -224,255 +201,255 @@
           Wardrobe
         </v-tab>
         <v-tab href="#details">
-          <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
-            >mdi-phone</v-icon
-          > -->
           Contact Details
         </v-tab>
+
         <v-tabs-items :value="tab">
+          <!--Orders-->
+          <v-tab-item value="orders" transition="fade-up">
+            <v-container class="py-0">
+              <CustomerOrdersListTable
+                :customer="customerOrder"
+                :loadingCOLT="loadingCOLT"
+              />
+              <v-spacer class="pb-10"></v-spacer>
+            </v-container>
+          </v-tab-item>
+
+          <!--Measurements-->
+          <v-tab-item value="measurements" transition="fade-up">
+            <v-container class="py-0">
+              <CustomerMeasurementsListTable
+                @updateOngoingCustomer="getCustomer()"
+                :garmentTypes="garmentTypes"
+                :tblData="cmlt"
+              />
+              <v-spacer class="pb-10"></v-spacer>
+            </v-container>
+          </v-tab-item>
+
+          <!--Wardrobe-->
+          <v-tab-item value="wardrobe" transition="fade-up">
+            <v-container class="py-0">
+              <CustomerWardrobe :customerWardobe="customerWardobe" />
+              <v-spacer class="pb-10"></v-spacer>
+            </v-container>
+          </v-tab-item>
+
+          <!--Details-->
           <v-tab-item
             value="details"
             transition="fade-up"
             reverse-transition="fade-up"
           >
-            <v-card flat>
-              <v-card-title class="title">
-                <v-row class="align-center">
-                  <v-col
-                    class="col-12 col-sm-4 col-md-12 mr-auto mobile-pad-title"
-                  >
-                    <v-btn
-                      :large="$vuetify.breakpoint.xs"
-                      :block="$vuetify.breakpoint.xs"
-                      @click="$refs.customerModal.open(customer)"
-                      color="primary"
+            <v-container class="py-0">
+              <v-card flat>
+                <v-card-title class="title">
+                  <v-row class="align-center">
+                    <v-col
+                      class="col-12 col-sm-4 col-md-12 mr-auto pb-0 mobile-pad-title "
                     >
-                      <v-icon left size="16">mdi-pencil</v-icon>Edit
-                    </v-btn>
-                  </v-col>
-                </v-row>
-              </v-card-title>
-              <v-card-text data-private class="pt-3">
-                <v-row>
-                  <!-- First column -->
-                  <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
-                    <v-card outlined class="contact-card-height"
-                      ><v-card-title>Contact Info</v-card-title
-                      ><v-card-text class="px-0">
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Primary Phone</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a :href="'tel:' + customer.phonePrimary">{{
-                              customer.phonePrimary
-                            }}</a
-                            ><span
-                              v-if="customer.phonePrimaryType !== null"
-                              style="text-transform: lowercase"
-                              class="pl-1"
-                              >({{ customer.phonePrimaryType }})</span
-                            >
-                          </v-col>
-                        </v-row>
-
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Secondary Phone</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a :href="'tel:' + customer.phoneSecondary">{{
-                              customer.phoneSecondary
-                            }}</a>
-                            <span
-                              v-if="customer.phoneSecondaryType !== null"
-                              style="text-transform: lowercase"
-                              class="pl-1"
-                              >({{ customer.phoneSecondaryType }})</span
-                            >
-                          </v-col>
-                        </v-row>
-
-                        <v-row no-gutters class="pt-5">
-                          <v-col class="col-12"></v-col>
-                        </v-row>
-
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Email</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a :href="'mailto:' + customer.email">
-                              {{ customer.email
-                              }}<v-icon
-                                size="16"
+                      <v-btn
+                        :large="$vuetify.breakpoint.xs"
+                        :block="$vuetify.breakpoint.xs"
+                        @click="$refs.DialogCustomerInfo.open(customer)"
+                        color="primary"
+                        depressed
+                      >
+                        <v-icon left size="15">mdi-pencil</v-icon>Edit
+                      </v-btn>
+                    </v-col>
+                  </v-row>
+                </v-card-title>
+                <v-card-text data-private class="pt-3">
+                  <v-row>
+                    <!-- First column -->
+                    <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
+                      <v-card outlined class="contact-card-height"
+                        ><v-card-title class="title">Contact Info</v-card-title
+                        ><v-card-text class="px-0">
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>Primary Phone</b>
+                            </v-col>
+                            <v-col cols="7">
+                              <a :href="'tel:' + customer.phonePrimary">{{
+                                customer.phonePrimary
+                              }}</a
+                              ><span
+                                v-if="customer.phonePrimaryType !== null"
+                                style="text-transform: lowercase"
                                 class="pl-1"
-                                v-if="customer.email !== null"
-                                color="grey darken-2"
-                                dark
-                                >mdi-email</v-icon
-                              ></a
-                            >
-                          </v-col>
-                        </v-row>
+                                >({{ customer.phonePrimaryType }})</span
+                              >
+                            </v-col>
+                          </v-row>
 
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Website</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a
-                              :href="'//' + customer.websiteUrl"
-                              target="_blank"
-                              >{{ customer.websiteUrl
-                              }}<v-icon
-                                size="16"
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>Secondary Phone</b>
+                            </v-col>
+                            <v-col cols="7">
+                              <a :href="'tel:' + customer.phoneSecondary">{{
+                                customer.phoneSecondary
+                              }}</a>
+                              <span
+                                v-if="customer.phoneSecondaryType !== null"
+                                style="text-transform: lowercase"
                                 class="pl-1"
-                                v-if="customer.websiteUrl !== ''"
-                                >mdi-open-in-new</v-icon
-                              ></a
-                            >
-                          </v-col>
-                        </v-row>
+                                >({{ customer.phoneSecondaryType }})</span
+                              >
+                            </v-col>
+                          </v-row>
 
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>LinkedIn</b>
-                          </v-col>
-                          <v-col cols="7">
-                            <a
-                              :href="'//' + customer.linkedinUrl"
-                              target="_blank"
-                              >{{ customer.linkedinUrl
-                              }}<v-icon
-                                size="16"
-                                class="pl-1"
-                                v-if="customer.linkedinUrl !== null"
-                                >mdi-open-in-new</v-icon
-                              ></a
-                            >
-                          </v-col>
-                        </v-row>
-                      </v-card-text></v-card
-                    >
-                  </v-col>
+                          <v-row no-gutters class="pt-5">
+                            <v-col class="col-12"></v-col>
+                          </v-row>
 
-                  <!--Second Column-->
-                  <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
-                    <v-card outlined class="contact-card-height"
-                      ><v-card-title>Address</v-card-title
-                      ><v-card-text class="px-0">
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Street</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.streetl1 }}
-                          </v-col>
-                        </v-row>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col class="cols-12 col-md-5 col-xs-12">
+                              <b>Email</b>
+                            </v-col>
+                            <v-col class="cols-12 col-md-7 col-xs-12">
+                              <a :href="'mailto:' + customer.email">
+                                {{ customer.email }}
+                              </a>
+                            </v-col>
+                          </v-row>
 
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Street</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.streetl2 }}
-                          </v-col>
-                        </v-row>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>Website</b>
+                            </v-col>
+                            <v-col cols="7">
+                              <a
+                                :href="'//' + customer.websiteUrl"
+                                target="_blank"
+                                >{{ customer.websiteUrl
+                                }}<v-icon
+                                  size="16"
+                                  class="pl-1"
+                                  v-if="customer.websiteUrl !== ''"
+                                  >mdi-open-in-new</v-icon
+                                ></a
+                              >
+                            </v-col>
+                          </v-row>
 
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>City</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.city }}
-                          </v-col>
-                        </v-row>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>LinkedIn</b>
+                            </v-col>
+                            <v-col cols="7">
+                              <a
+                                :href="'//' + customer.linkedinUrl"
+                                target="_blank"
+                                >{{ customer.linkedinUrl
+                                }}<v-icon
+                                  size="16"
+                                  class="pl-1"
+                                  v-if="customer.linkedinUrl !== null"
+                                  >mdi-open-in-new</v-icon
+                                ></a
+                              >
+                            </v-col>
+                          </v-row>
+                        </v-card-text></v-card
+                      >
+                    </v-col>
 
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>State</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.state }}
-                          </v-col>
-                        </v-row>
+                    <!--Second Column-->
+                    <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
+                      <v-card outlined class="contact-card-height"
+                        ><v-card-title class="title">Address</v-card-title
+                        ><v-card-text class="px-0">
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>Street</b>
+                            </v-col>
+                            <v-col cols="7">
+                              {{ customer.streetl1 }}
+                            </v-col>
+                          </v-row>
 
-                        <v-row no-gutters class="hover-row py-2 px-6">
-                          <v-col cols="5">
-                            <b>Zipcode</b>
-                          </v-col>
-                          <v-col cols="7">
-                            {{ customer.zip }}
-                          </v-col>
-                        </v-row>
-                      </v-card-text></v-card
-                    >
-                  </v-col>
-                </v-row>
-                <v-row class="mt-2">
-                  <v-col>
-                    <v-card outlined>
-                      <v-card-title>Notes</v-card-title>
-                      <v-card-text class="px-6">
-                        <span v-if="customer.dob" class="d-block mt-3">
-                          <v-icon size="20" class="mr-1">
-                            mdi-calendar-star
-                          </v-icon>
-                          {{ customer.dob }}
-                        </span>
-                        <p v-html="customer.notes"></p> </v-card-text
-                    ></v-card>
-                  </v-col>
-                </v-row>
-              </v-card-text>
-            </v-card>
-          </v-tab-item>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>Street</b>
+                            </v-col>
+                            <v-col cols="7">
+                              {{ customer.streetl2 }}
+                            </v-col>
+                          </v-row>
 
-          <!--Orders-->
-          <v-tab-item value="orders" transition="fade-up">
-            <CustomerOrdersListTable
-              :customer="customerOrder"
-              :loadingCOLT="loadingCOLT"
-            />
-            <v-spacer class="pb-10"></v-spacer>
-          </v-tab-item>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>City</b>
+                            </v-col>
+                            <v-col cols="7">
+                              {{ customer.city }}
+                            </v-col>
+                          </v-row>
 
-          <!--Measurements-->
-          <v-tab-item value="measurements" transition="fade-up">
-            <CustomerMeasurementsListTable
-              @updateOngoingCustomer="getCustomer()"
-              :garmentTypes="garmentTypes"
-              :tblData="cmlt"
-            />
-            <v-spacer class="pb-10"></v-spacer>
-          </v-tab-item>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>State</b>
+                            </v-col>
+                            <v-col cols="7">
+                              {{ customer.state }}
+                            </v-col>
+                          </v-row>
 
-          <!--Wardrobe-->
-          <v-tab-item value="wardrobe" transition="fade-up">
-            <CustomerWardrobe :customerWardobe="customerWardobe" />
-            <v-spacer class="pb-10"></v-spacer>
+                          <v-row no-gutters class="hover-row py-2 px-6">
+                            <v-col cols="5">
+                              <b>Zipcode</b>
+                            </v-col>
+                            <v-col cols="7">
+                              {{ customer.zip }}
+                            </v-col>
+                          </v-row>
+                        </v-card-text></v-card
+                      >
+                    </v-col>
+                  </v-row>
+                  <v-row class="mt-2">
+                    <v-col>
+                      <v-card outlined>
+                        <v-card-title class="title">Notes</v-card-title>
+                        <v-card-text class="px-6">
+                          <span v-if="customer.dob" class="d-block mt-3">
+                            Birthday:{{ customer.dob }}
+                          </span>
+                          <p v-html="customer.notes"></p> </v-card-text
+                      ></v-card>
+                    </v-col>
+                  </v-row>
+                </v-card-text>
+              </v-card>
+            </v-container>
           </v-tab-item>
         </v-tabs-items>
       </v-tabs>
-      <CustomerModal ref="customerModal" @customerSaved="updateCustomer" />
-    </v-card>
-  </v-container>
+    </div>
+    <DialogCustomerInfo
+      ref="DialogCustomerInfo"
+      @customerSaved="updateCustomer"
+    />
+  </div>
 </template>
 
 <script>
 import { openSupportSite } from "@/utils/supportSite";
-import CustomerModal from "@/components/store/CustomerModal";
-import CustomerOrdersListTable from "@/components/store/CustomerOrdersListTable";
-import CustomerMeasurementsListTable from "@/components/store/CustomerMeasurementsListTable";
-import CustomerWardrobe from "@/components/store/CustomerWardrobe";
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
+import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
+import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { isNullish, filters } from "@/utils/utils";
 
 export default {
   name: "CustomerDetails",
   components: {
-    CustomerModal,
+    DialogCustomerInfo,
     CustomerOrdersListTable,
     CustomerMeasurementsListTable,
     CustomerWardrobe
@@ -503,7 +480,7 @@ export default {
     }
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 800);
+    }, 900);
   },
   computed: {
     tab: {
@@ -557,7 +534,7 @@ export default {
     openSupportSite,
     UpdateAvatarURL(url) {
       const dynamicWidth =
-        "c_thumb,g_face,h_150,w_150,e_fill_light,e_auto_color/";
+        "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
@@ -821,6 +798,26 @@ export default {
 // .assign-input::v-deep .v-input__slot:after {
 //   display: none !important;
 // }
+.v-tabs::v-deep {
+  .v-slide-group__wrapper {
+    width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .v-slide-group__content {
+    margin-left: 36px !important;
+  }
+}
+@media (min-width: 1264px) {
+  .v-tabs::v-deep .v-slide-group__wrapper {
+    max-width: 1185px;
+  }
+}
+@media (min-width: 960px) {
+  .v-tabs::v-deep .v-slide-group__wrapper {
+    max-width: 1185px;
+  }
+}
 .v-chip::v-deep.v-size--default {
   height: 30px;
 }
@@ -829,21 +826,6 @@ export default {
 }
 .v-tabs-items {
   min-height: 580px;
-}
-
-.order-count {
-  background: rgba(0, 0, 0, 0.06);
-  font-size: 0.825rem;
-  width: 26px;
-  height: 26px;
-  border-radius: 20px;
-  margin-left: 9px;
-  vertical-align: middle;
-  padding-top: 4px;
-  font-weight: 500;
-  top: 2px;
-  left: 1px;
-  position: relative;
 }
 .contact-card-height {
   min-height: 300px;

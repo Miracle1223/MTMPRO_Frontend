@@ -11,9 +11,9 @@
         :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
           $auth.isAuthenticated &&
-            ($auth.isGlobalAdmin ||
-              (($auth.isStoreAdmin || $auth.isStoreUser) &&
-                $vuetify.breakpoint.width <= 800))
+          ($auth.isGlobalAdmin ||
+            (($auth.isStoreAdmin || $auth.isStoreUser) &&
+              $vuetify.breakpoint.width <= 800))
         "
         class="elevation-3"
       >
@@ -43,7 +43,7 @@
               <template v-if="$auth.isGlobalAdmin">
                 <v-list-item
                   :class="[
-                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin }
+                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
                   ]"
                   :ripple="false"
                   disabled
@@ -66,12 +66,12 @@
                     { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
                     {
                       'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreAdmin
+                        $auth.isStoreAdmin,
                     },
                     {
                       'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreUser
-                    }
+                        $auth.isStoreUser,
+                    },
                   ]"
                 >
                   <v-list-item-icon class="mr-4">
@@ -101,13 +101,13 @@
       <!--Header Bar-->
       <v-app-bar
         app
-        color="secondary"
+        color="grey-darken-4"
         dark
         clipped-left
         class="mb-4"
         scroll-threshold="100"
         hide-on-scroll
-        height="54"
+        height="46"
         elevation="0"
       >
         <!--  -->
@@ -119,7 +119,7 @@
             'mr-2',
             { 'app-bar-hamburger': $auth.isGlobalAdmin },
             { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
-            { 'app-bar-hamburger-store-admin': $auth.isStoreUser }
+            { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
           ]"
         >
           <v-icon size="30">mdi-menu</v-icon>
@@ -151,7 +151,7 @@
               [
                 { 'app-bar-store-menu': $auth.isGlobalAdmin },
                 { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreUser }
+                { 'app-bar-store-menu-store-admin': $auth.isStoreUser },
               ] && $vuetify.breakpoint.mdAndUp
                 ? 'ml-9'
                 : 'ml-n4'
@@ -167,7 +167,7 @@
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon :disabled="storeId === null" size="21" class="mr-2">{{
+                <v-icon :disabled="storeId === null" size="19" class="mr-2">{{
                   link.icon
                 }}</v-icon>
                 {{ link.title }}
@@ -181,13 +181,14 @@
             <v-btn
               v-if="!$auth.isGlobalAdmin"
               icon
+              small
               @click="toggleHelp()"
               v-bind="attrs"
               v-on="on"
-              class="toolbar-btn mr-1"
+              class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': helpDrawer }"
             >
-              <v-icon dark color="white" size="21"
+              <v-icon dark color="white" size="18"
                 >mdi-help-circle-outline</v-icon
               >
             </v-btn>
@@ -199,16 +200,17 @@
             <v-btn
               v-if="!$auth.isGlobalAdmin"
               icon
+              small
               @click="toggleFullscreen"
               v-bind="attrs"
               v-on="on"
-              class="toolbar-btn mr-1"
+              class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': fullscreen }"
             >
-              <v-icon v-if="!fullscreen" dark color="background" size="26"
+              <v-icon v-if="!fullscreen" dark color="background" size="21"
                 >mdi-fullscreen</v-icon
               >
-              <v-icon v-else dark color="background" size="26"
+              <v-icon v-else dark color="background" size="21"
                 >mdi-fullscreen-exit</v-icon
               >
             </v-btn>
@@ -220,13 +222,14 @@
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               icon
+              small
               :to="'/admin-settings'"
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"
               class="toolbar-btn"
             >
-              <v-icon size="20">mdi-cog</v-icon>
+              <v-icon size="18">mdi-cog</v-icon>
             </v-btn>
           </template>
           Admin Settings
@@ -241,33 +244,33 @@
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar
-              size="38"
+              size="36"
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
-              class="elevation-3 ml-3"
-              ><img :src="$auth.user.picture" class="img-optimize"
+              class="ml-3"
+              ><img :src="$auth.user.picture" class="img-optimize user"
             /></v-avatar>
           </template>
 
-          <v-list>
+          <v-list dense>
             <v-list-item to="/profile" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-account-box-outline</v-icon>
+                <v-icon size="20">mdi-account-box-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>My Profile</v-list-item-title>
             </v-list-item>
 
             <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-help-circle-outline</v-icon>
+                <v-icon size="20">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>Help and Support</v-list-item-title>
+              <v-list-item-title>Help Site</v-list-item-title>
             </v-list-item>
 
             <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-logout</v-icon>
+                <v-icon size="20">mdi-logout</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Logout</v-list-item-title>
             </v-list-item>
@@ -276,21 +279,21 @@
       </v-app-bar>
 
       <!--Content-->
-      <v-main class="background mb-5">
+      <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
           <v-progress-circular
             indeterminate
-            color="#ebebeb"
-            size="68"
+            color="#f5f5f5"
+            size="62"
             width="2"
             class="d-flex align-center justify-center"
             ><v-img
-              style="margin-top:-2px; margin-left: 1px"
+              style="margin-top: -3px; margin-left: 1px"
               src="../assets/imgs/load_ico.png"
-              max-height="20px"
-              max-width="25px"
+              max-height="18px"
+              max-width="24px"
             ></v-img
           ></v-progress-circular>
         </v-overlay>
@@ -303,14 +306,14 @@
         <div class="load-ico">
           <v-img
             src="../assets/imgs/load_ico.png"
-            max-height="22px"
-            max-width="26px"
+            max-height="18px"
+            max-width="24px"
           ></v-img>
         </div>
         <v-progress-circular
           indeterminate
-          color="#ebebeb"
-          size="68"
+          color="#eee"
+          size="62"
           width="2"
         ></v-progress-circular>
       </v-overlay>
@@ -318,7 +321,7 @@
     <v-snackbars
       :messages.sync="messages"
       color="rgba(0, 0, 0, 0.75)"
-      :timeout="3000"
+      :timeout="2800"
       bottom
       center
       transition="slide-y-reverse-transition"
@@ -396,55 +399,55 @@ export default Vue.extend({
       {
         title: "Stores",
         path: "/stores",
-        icon: "mdi-store"
+        icon: "mdi-store",
       },
       {
         title: "Manufacturers",
         path: "/manufacturers",
-        icon: "mdi-factory"
+        icon: "mdi-factory",
       },
       {
         title: "Garments",
         path: "/garment-types",
-        icon: "mdi-tshirt-v"
+        icon: "mdi-tshirt-v",
       },
       {
         title: "Managed Forms",
         path: "/managed-forms",
-        icon: "mdi-form-dropdown"
-      }
+        icon: "mdi-form-dropdown",
+      },
     ],
     storeLinks: [
       {
         title: "Home",
-        path: "/store-dashboard",
-        icon: "mdi-home"
+        path: "/home",
+        icon: "mdi-home",
       },
       {
-        title: "Customers",
+        title: "Clients",
         path: "/customers",
-        icon: "mdi-account-circle"
+        icon: "mdi-account-circle",
       },
       {
         title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-open"
+        icon: "mdi-folder-open",
       },
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-layers"
-      }
+        icon: "mdi-layers",
+      },
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || "",
-    messages: []
+    messages: [],
   }),
   created() {
     this.resetSnackbar();
   },
   async mounted() {
-    window.addEventListener("storeName-ls", event => {
+    window.addEventListener("storeName-ls", (event) => {
       this.storeName = event["detail"].storage;
     });
   },
@@ -456,7 +459,7 @@ export default Vue.extend({
     // Log the user out
     logout() {
       this.$auth.logout({
-        returnTo: window.location.origin
+        returnTo: window.location.origin,
       });
       localStorage.removeItem("storeIdLocal");
       localStorage.removeItem("storeName");
@@ -529,7 +532,7 @@ export default Vue.extend({
         }
         this.fullscreen === false;
       }
-    }
+    },
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -537,9 +540,9 @@ export default Vue.extend({
       const vm = this;
       vm.drawer = true;
       return "";
-    }
+    },
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars }
+  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars },
 });
 </script>
 <style lang="scss" scoped>
@@ -570,8 +573,8 @@ export default Vue.extend({
   text-transform: uppercase;
   letter-spacing: 0.15rem;
   font-size: 1.1rem;
-  font-weight: 400;
-  text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
+  font-weight: 300;
+  // text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {
   position: absolute;

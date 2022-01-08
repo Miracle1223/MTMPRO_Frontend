@@ -1,4 +1,4 @@
-import Dashboard from "../views/store/Dashboard.vue";
+import Dashboard from "../views/store/Home.vue";
 import Customers from "../views/store/Customers.vue";
 import CustomerDetail from "../views/store/CustomerDetail.vue";
 import Orders from "../views/store/Orders.vue";
@@ -13,29 +13,29 @@ import { nullStoreGuard } from "../auth/nullStoreGuard";
 import { multiguard } from "../auth/multiguard";
 export const storeRoutes = [
   {
-    path: "/store-dashboard",
-    name: "store-dashboard",
+    path: "/home",
+    name: "home",
     component: Dashboard,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
     path: "/customers",
     name: "customers",
     component: Customers,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
     path: "/customers/:id",
     name: "customer-detail",
     component: CustomerDetail,
     props: true,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
     path: "/orders",
     name: "orders",
     component: Orders,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   // {
   //   path: "/garments",
@@ -47,13 +47,13 @@ export const storeRoutes = [
     path: "/orders/:id",
     name: "orders-details",
     component: OrderDetail,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
     path: "/garments",
     name: "garments",
     component: Garments,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   // {
   //   path: "/manage-forms",
@@ -65,6 +65,6 @@ export const storeRoutes = [
     path: "/admin-settings",
     name: "admin-settings",
     component: AdminSettings,
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
-  }
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
 ];
