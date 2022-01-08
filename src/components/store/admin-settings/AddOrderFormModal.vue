@@ -21,7 +21,7 @@
               prepend-inner-icon="mdi-magnify"
               clearable
               :items="sortedArray"
-              item-text="showName"
+              item-text="name"
               item-value="id"
               placeholder="Search for any manufacturer"
               v-model="manufacturerId"
@@ -58,12 +58,13 @@
                   </v-list-item>
                 </v-list>
               </template>
+
               <template v-slot:item="data">
                 <v-list dense class="py-0">
                   <template>
                     <v-list-item-content>
                       <v-list-item-title
-                        >{{ data.item.showName }}
+                        >{{ data.item.name }}
                         <v-chip
                           small
                           label
@@ -239,27 +240,10 @@ export default {
       let searchResult = [];
       // const hasSpace = /\s/g.test(this.searchInput);
       // if (this.searchInput && !hasSpace) {
-      this.manufacturers.forEach((el) => {
-        el["showName"] = "";
-        if (el.displayName && el.displayName.length) {
-          el.displayName.forEach((ele) => {
-            if (ele.storeId === this.storeId) {
-              el.showName = ele.displayName;
-            }
-          });
-        } else {
-          el.showName = el.name;
-        }
-        if (!el.showName) {
-          el.showName = el.name;
-        }
-      });
       if (this.searchInput) {
         searchResult = this.manufacturers.filter(
           (word) =>
-            word.showName
-              .toLowerCase()
-              .indexOf(this.searchInput.toLowerCase()) > -1
+            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
       return searchResult.slice(0, 4).sort(compare);
