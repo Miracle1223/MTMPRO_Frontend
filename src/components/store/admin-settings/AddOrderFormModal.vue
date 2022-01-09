@@ -1,7 +1,19 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
-    <v-card>
-      <v-card-title class="pb-1">Add New Forms</v-card-title>
+    <v-card class="pt-3 pl-3 pr-5 pb-5">
+      <!-- <template v-if="itemsforTemplate.length !== 0"> -->
+      <v-btn
+        style="position: absolute; z-index: 1; top: 12px; right: 12px"
+        class="d-flex"
+        icon
+        small
+        @click="
+          reset();
+          resetManf();
+        "
+      >
+        <v-icon>mdi-close</v-icon>
+      </v-btn>
       <v-stepper
         class="pb-5"
         v-model="formStep"
@@ -9,11 +21,22 @@
         style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
-          Select a manufacturer
+          Select a Manufacturer
+          <v-fade-transition>
+            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1">{{
+              manufacturerName
+            }}</v-card-text>
+          </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
-          <div class="pa-3">
+          <v-card-text class="pa-0"
+            >Which manufacturer would you like to add order forms
+            for?</v-card-text
+          >
+          <div class="mt-10 mb-5" style="max-width: 400px">
             <v-autocomplete
+              hide-details
+              autofocus
               dense
               @blur.prevent
               style="max-width: 600px"
@@ -60,27 +83,39 @@
               </template>
 
               <template v-slot:item="data">
-                <v-list dense class="py-0">
+                <v-list dense class="py-0 w-100">
                   <template>
-                    <v-list-item-content>
-                      <v-list-item-title
-                        >{{ data.item.name }}
+                    <v-list-item class="px-0 d-flex align-center">
+                      <v-list-item-content>
+                        <v-list-item-title
+                          >{{ data.item.name }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+                      <div
+                        v-if="data.item.hasManagedForms"
+                        class="d-flex justify-self-end"
+                      >
                         <v-chip
+                          style="cursor: pointer"
+                          outlined
                           small
                           label
                           color="success"
-                          class="float-right"
-                          v-if="data.item.hasManagedForms"
                         >
-                          Verified Partner
-                        </v-chip></v-list-item-title
-                      >
-                    </v-list-item-content>
+                          <v-icon size="16" color="success" class="mr-1"
+                            >mdi-check-decagram</v-icon
+                          >
+
+                          Verified Partner</v-chip
+                        >
+                      </div>
+                    </v-list-item>
                   </template>
                 </v-list>
               </template>
             </v-autocomplete>
-            <!-- 
+          </div>
+          <!-- 
 <div class="mb-5">
             <v-row><v-col class="col-md-4">
             <v-card elevation="2" ><div class="d-flex px-3 pb-3 pt-2">
@@ -101,92 +136,87 @@
           </v-card>
           </v-col></v-row></div> -->
 
-            <div class="mb-8 d-flex align-end">
-              <v-btn
-                color="primary"
-                :disabled="
-                  manufacturerId == null ||
-                  manufacturerId == '' ||
-                  manfAlreadyExist
-                "
-                @click="formStep = 2"
-                class="mr-3"
-              >
-                <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
-                Continue
-              </v-btn>
-              <v-btn
-                text
-                class="mr-2"
-                @click="
-                  reset();
-                  resetManf();
-                "
-              >
-                Cancel
-              </v-btn>
-            </div>
+          <div class="mb-5">
+            <v-btn
+              color="primary"
+              elevation="0"
+              :disabled="
+                manufacturerId == null ||
+                manufacturerId == '' ||
+                manfAlreadyExist
+              "
+              @click="formStep = 2"
+              class="mr-2"
+            >
+              <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+              Next
+            </v-btn>
+            <v-btn
+              text
+              @click="
+                reset();
+                resetManf();
+              "
+            >
+              Cancel
+            </v-btn>
           </div>
         </v-stepper-content>
         <v-stepper-step step="2">
-          <span v-if="manufacturerId"
-            >Select garments for {{ manufacturerName }}</span
-          >
+          <span v-if="manufacturerId">Select Garments</span>
           <span v-else>Select garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
-          <v-row class="garmentlist d-block" v-if="!isVerified">
+          <v-card-text class="pa-0" v-if="!isVerified">
+            Which garments would you like to add for {{ manufacturerName }}?
+          </v-card-text>
+          <v-card-text class="pt-2 pb-10" v-else>
+            Good news! MTMPRO will automatically load all of the necessary forms
+            for this manufacturer. Click "Add Forms" to continue.
+          </v-card-text>
+
+          <v-row class="garment-list d-block mt-3 mb-7" v-if="!isVerified">
             <v-col
               col="12"
               v-for="(gt, index) in garmentTypes"
               :key="index"
               class="py-0"
             >
-              <v-list-item class="d-inline-block">
+              <div class="garment-item d-inline-block">
                 <v-checkbox
                   v-if="alreadyExist(gt)"
+                  dense
                   v-model="selected"
                   :label="gt.name"
                   :disabled="!manufacturerId || alreadyExist(gt)"
                   hide-details
+                  color="accent"
                 ></v-checkbox>
                 <v-checkbox
                   v-else
+                  dense
                   v-model="garmentTypeId"
                   :value="gt.id"
                   :label="gt.name"
                   hide-details
+                  color="accent"
                 ></v-checkbox>
-              </v-list-item>
+              </div>
             </v-col>
           </v-row>
-          <v-card-subtitle class="pt-8 pb-10" v-if="!isVerified">
-            <v-row
-              ><v-col>
-                *Two- and three-piece suit forms are automatically generated
-                based on Coat, Pant, and Vest forms.</v-col
-              ></v-row
-            ></v-card-subtitle
-          >
-          <v-card-subtitle class="pt-2 pb-10" v-if="isVerified">
-            <v-row
-              ><v-col>
-                MTMPRO will automatically load all of the necessary forms for
-                this manufacturer. Click "Add Forms" to continue.</v-col
-              ></v-row
-            ></v-card-subtitle
-          >
+
           <div class="pb-3">
             <v-btn
+              elevation="0"
               color="primary"
               @click="createForm"
               :loading="creating"
-              class="mr-3"
+              class="mr-2"
               :disabled="
                 !manufacturerId || (!isVerified && !garmentTypeId.length)
               "
             >
-              Add Forms
+              Add Order Forms
             </v-btn>
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
@@ -275,6 +305,7 @@ export default {
       this.garmentTypeId = [];
       this.manufacturerName = null;
       this.isVerified = false;
+      this.formStep = 1;
     },
     async createForm() {
       const vm = this;
@@ -397,7 +428,19 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.garmentlist {
+.v-stepper::v-deep {
+  .step-subtitle {
+    font-family: "Lato";
+    color: rgba(0, 0, 0, 0.38) !important;
+  }
+  .v-stepper__step--active {
+    padding-bottom: 12px;
+  }
+  .v-stepper__content {
+    padding-top: 0;
+  }
+}
+.garment-list {
   -webkit-columns: 3;
   -moz-columns: 3;
   columns: 3;
@@ -405,7 +448,20 @@ export default {
   -moz-column-gap: 0;
   column-gap: 0;
 }
-.v-list-item::v-deep {
-  height: 35px;
+.garment-item {
+  &:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+  border-radius: $border-radius-root;
+  min-height: 26px;
+  overflow: visible;
+  min-width: -webkit-fill-available;
+}
+.v-input--checkbox::v-deep {
+  margin-top: 1px;
+  padding-top: 0;
+  .v-input--selection-controls__ripple:before {
+    display: none;
+  }
 }
 </style>
