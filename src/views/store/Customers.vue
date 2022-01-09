@@ -50,7 +50,7 @@
           <template v-slot:[`item.userName`]="{ item }">
             <router-link
               class="hover-links"
-              :to="'/customers/' + item.id + '?tab=orders'"
+              :to="'/clients/' + item.id + '?tab=orders'"
             >
               {{ item | name }}
             </router-link>
