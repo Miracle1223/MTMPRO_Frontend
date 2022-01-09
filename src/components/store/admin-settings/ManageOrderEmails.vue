@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Order Emails</v-card-title>
     <v-card-text>
-      Create templates to quickly design garments with preloaded options.
+      Select your preferences for sending orders by email through MTMPRO
       <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
         >Learn more</a
       >
@@ -12,8 +12,8 @@
     <v-card-title class="title pb-2"> Reply Address </v-card-title>
     <v-card-text>
       <div class="mb-5">
-        This email address will receive responses and confirmations from your
-        manufacturers, for orders submitted through MTMPRO.
+        This is the default email address that will receive responses and
+        confirmations from your manufacturers
       </div>
       <div class="d-flex align-start">
         <form autocomplete="off">
@@ -41,12 +41,9 @@
       </div>
     </v-card-text>
     <v-spacer style="height: 10px"></v-spacer>
-    <v-card-title class="title pb-2"> Recipient Addreses </v-card-title>
+    <v-card-title class="title pb-2"> Recipient Addresses </v-card-title>
     <v-card-text>
-      <div class="mb-5">
-        This email address will receive responses and confirmations from your
-        manufacturers, for orders submitted through MTMPRO.
-      </div>
+      <div class="mb-5">Recipients to be CC'd or BCC'd on email orders</div>
       <v-expansion-panels>
         <v-expansion-panel>
           <v-expansion-panel-header>
@@ -57,14 +54,15 @@
               <v-row>
                 <v-col class="col-12 col-md-4">
                   <v-radio-group dense hide-details class="mt-0 pt-0">
-                    <v-radio label="BCC"></v-radio>
+                    <v-radio label="CC"> </v-radio>
                     <v-card-text class="pa-0 explainer mb-5"
-                      >Each recipient receives a separate email and cannot see
+                      >All recipients are included on one email and can see
                       other recipients</v-card-text
                     >
-                    <v-radio label="CC"> </v-radio>
+
+                    <v-radio label="BCC"></v-radio>
                     <v-card-text class="pa-0 explainer"
-                      >All recipients are included on one email and can see
+                      >Each recipient receives a separate email and cannot see
                       other recipients</v-card-text
                     >
                   </v-radio-group>

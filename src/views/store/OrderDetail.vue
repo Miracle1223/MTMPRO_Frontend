@@ -183,7 +183,7 @@
                     ? 'ml-0'
                     : ''
                 "
-                style="min-height: 144px"
+                style="min-height: 152px"
               >
                 <v-card-text
                   v-if="!isFocused"
@@ -1295,7 +1295,7 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 48px !important; //90
+    min-height: 56px !important; //90
     margin: 6px 12px 42px !important;
   }
 }

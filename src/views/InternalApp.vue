@@ -425,7 +425,7 @@ export default Vue.extend({
       },
       {
         title: "Clients",
-        path: "/customers",
+        path: "/clients",
         icon: "mdi-account-circle",
       },
       {
