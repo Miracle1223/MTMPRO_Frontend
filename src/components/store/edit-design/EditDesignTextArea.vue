@@ -59,7 +59,7 @@ export default {
   methods: {
     update() {
       let updatedVal = this.item;
-      updatedVal["selected"] = this.textarea[3] != "<" ? this.textarea : "";
+      updatedVal["selected"] = this.textarea[4] != "/" ? this.textarea : "";
       this.$emit("update", updatedVal);
     },
     setDefault() {
