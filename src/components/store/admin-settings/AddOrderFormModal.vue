@@ -101,6 +101,7 @@
                           small
                           label
                           color="success"
+                          class="px-2"
                         >
                           <v-icon size="16" color="success" class="mr-1"
                             >mdi-check-decagram</v-icon

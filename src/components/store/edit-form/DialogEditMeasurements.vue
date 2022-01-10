@@ -7,20 +7,32 @@
     class="mobile-expand"
   >
     <v-card>
-      <v-toolbar
-        dark
-        color="grey darken-4"
-        elevation="0"
-        :height="$vuetify.breakpoint.smAndUp ? 46 : ''"
-        :dense="$vuetify.breakpoint.xs"
-      >
+      <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
         >
-          <div>Edit Measurements</div>
+          <div>Measurements</div>
           <div v-if="previewMode">Measurements Preview</div>
         </v-toolbar-title>
+        <!-- Toolbar Customer Info -->
+        <v-sheet
+          flat
+          class="py-0 px-5"
+          style="background: transparent"
+          v-if="!previewMode"
+        >
+          <v-card-text
+            class="pa-0"
+            style="
+              margin-top: 4px;
+              line-height: 1rem;
+              font-size: 0.875rem;
+              color: #a5a5a5 !important;
+            "
+            ><div>John Smith</div>
+          </v-card-text>
+        </v-sheet>
         <v-spacer></v-spacer>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
@@ -133,7 +145,7 @@
                       style="
                         width: fit-content;
                         font-family: Lato;
-                        margin-bottom: -5px;
+                        margin-bottom: -7px;
                       "
                       v-if="cf.manufacturer"
                       >{{ cf.manufacturer.showName }}</v-card-text
