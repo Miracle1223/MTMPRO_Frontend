@@ -10,27 +10,17 @@
           :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
         >
           <v-card class="mr-3" outlined flat>
-            <v-tab href="#forms">
-              Order Forms
-            </v-tab>
-            <v-tab href="#template">
-              Design Templates
-            </v-tab>
-            <v-tab href="#company">
-              Order Emails
-            </v-tab>
+            <v-tab href="#forms"> Order Forms </v-tab>
+            <v-tab href="#template"> Design Templates </v-tab>
+            <v-tab href="#company"> Order Emails </v-tab>
             <!-- <v-tab href="#workflow">
           <v-icon left size="23">
             mdi-timeline-check
           </v-icon>
           Garment Status
         </v-tab> -->
-            <v-tab href="#users">
-              Users
-            </v-tab>
-            <v-tab href="#manufacturers">
-              Manfacturer Options
-            </v-tab>
+            <v-tab href="#users"> Users </v-tab>
+            <v-tab href="#manufacturers"> Manfacturer Options </v-tab>
           </v-card>
           <v-tabs-items :value="tab">
             <v-tab-item
@@ -95,17 +85,17 @@ export default {
     Manufacturers,
     ManageTemplates,
     ManageOrderEmails,
-    Users
+    Users,
   },
   data() {
     return {
-      loading: false
+      loading: false,
     };
   },
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 900);
+    }, 1000);
   },
   computed: {
     tab: {
@@ -121,12 +111,12 @@ export default {
       },
       get() {
         return this.$route.query.tab;
-      }
-    }
+      },
+    },
   },
   methods: {
-    openSupportSite
-  }
+    openSupportSite,
+  },
 };
 </script>
 <style scoped lang="scss"></style>
