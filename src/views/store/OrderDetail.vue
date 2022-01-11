@@ -2,7 +2,7 @@
   <div>
     <v-card-text class="py-2 breadcrumb justify-center">
       <v-container class="py-0 pl-10" v-if="customer">
-        <router-link class="customer-name text--link" :to="'../../customers'"
+        <router-link class="customer-name text--link" :to="'../../clients'"
           >Clients</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
@@ -10,7 +10,7 @@
         >
         <router-link
           class="customer-name text--link"
-          :to="'../customers/' + customer.id + '?tab=orders'"
+          :to="'../clients/' + customer.id + '?tab=orders'"
           >{{ customer | name }}</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"

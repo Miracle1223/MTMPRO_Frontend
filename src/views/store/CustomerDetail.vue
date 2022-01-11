@@ -2,7 +2,7 @@
   <div>
     <v-card-text class="py-2 breadcrumb justify-center">
       <v-container class="py-0 pl-10">
-        <router-link class="customer-name text--link" :to="'../../customers'"
+        <router-link class="customer-name text--link" :to="'../../clients'"
           >Clients</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
@@ -37,7 +37,7 @@
                     $vuetify.breakpoint.smAndDown ? '' : 'margin-top: -10px'
                   "
                   class="mr-5 d-flex"
-                  style="filter: saturate(0.75);"
+                  style="filter: saturate(0.75)"
                   v-if="customer.profilePicUrl"
                 >
                   <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
@@ -70,7 +70,7 @@
                     <div
                       data-private
                       class="d-flex grey--text text--darken-1 align-center"
-                      style="white-space: nowrap;"
+                      style="white-space: nowrap"
                     >
                       <span>{{ customer.title }}</span>
                       <span v-if="customer.company" style="line-height: 1.7rem">
@@ -81,7 +81,11 @@
                     </div>
                     <div
                       class="d-flex flex-row align-center"
-                      style="margin-top: -2px; font-size: .875rem; font-weight: 400"
+                      style="
+                        margin-top: -2px;
+                        font-size: 0.875rem;
+                        font-weight: 400;
+                      "
                     >
                       <span
                         ><a :href="'mailto:' + customer.email">
@@ -120,7 +124,7 @@
                   <div>
                     <div
                       class="ml-3 grey--text"
-                      style="font-size: .875rem; width: 270px"
+                      style="font-size: 0.875rem; width: 270px"
                     >
                       Assigned to
                     </div>
@@ -134,7 +138,7 @@
                         :menu-props="{
                           offsetY: true,
                           transition: 'slide-y-transition',
-                          nudgeBottom: 2
+                          nudgeBottom: 2,
                         }"
                         multiple
                         class="assign-input px-0"
@@ -152,7 +156,7 @@
                               v-if="index === 0"
                               color="grey lighten-4"
                               class="ml-n1 mr-2"
-                              style="cursor:pointer"
+                              style="cursor: pointer"
                             >
                               <!-- <v-avatar left>
               <v-img src="https://i.pravatar.cc/72"></v-img>
@@ -163,7 +167,7 @@
                               v-if="index === 1"
                               color="grey lighten-4"
                               class="ml-n1 mr-2"
-                              style="cursor:pointer"
+                              style="cursor: pointer"
                             >
                               <span>
                                 +{{ selectedAssignee.length - 1 }}
@@ -188,21 +192,15 @@
     <div>
       <!-- Tabs -->
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
-        <v-tab href="#orders">
-          Orders
-        </v-tab>
-        <v-tab href="#measurements">
-          Measurements
-        </v-tab>
+        <v-tab href="#orders"> Orders </v-tab>
+        <v-tab href="#measurements"> Measurements </v-tab>
         <v-tab href="#wardrobe">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
           > -->
           Wardrobe
         </v-tab>
-        <v-tab href="#details">
-          Contact Details
-        </v-tab>
+        <v-tab href="#details"> Contact Details </v-tab>
 
         <v-tabs-items :value="tab">
           <!--Orders-->
@@ -247,7 +245,7 @@
                 <v-card-title class="title">
                   <v-row class="align-center">
                     <v-col
-                      class="col-12 col-sm-4 col-md-12 mr-auto pb-0 mobile-pad-title "
+                      class="col-12 col-sm-4 col-md-12 mr-auto pb-0 mobile-pad-title"
                     >
                       <v-btn
                         :large="$vuetify.breakpoint.xs"
@@ -452,12 +450,12 @@ export default {
     DialogCustomerInfo,
     CustomerOrdersListTable,
     CustomerMeasurementsListTable,
-    CustomerWardrobe
+    CustomerWardrobe,
   },
   props: {
     id: {
-      type: String
-    }
+      type: String,
+    },
   },
   data() {
     return {
@@ -471,7 +469,7 @@ export default {
       customerOrder: {},
       customerWardobe: [],
       selectedAssignee: [],
-      assignLabel: "Unassigned"
+      assignLabel: "Unassigned",
     };
   },
   mounted() {
@@ -498,13 +496,13 @@ export default {
       },
       get() {
         return this.$route.query.tab;
-      }
+      },
     },
     ...mapGetters({
       storeId: "storeId",
       customer: "customer/getCustomer",
       garmentTypes: "customer/getGarmentTypes",
-      ongoingCustomer: "ongoingCustomer"
+      ongoingCustomer: "ongoingCustomer",
     }),
     address() {
       const vm = this;
@@ -516,7 +514,7 @@ export default {
         : `${vm.customer.address} ${vm.customer.city}${
             vm.customer.city ? ", " : ""
           }${vm.customer.state} ${vm.customer.zip}`;
-    }
+    },
   },
   created() {
     if (this.tab === "orders") {
@@ -539,24 +537,24 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
     },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,
-        color: "success"
+        color: "success",
       };
       this.$root.openSnackbar(obj);
     },
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
-      fetchGarmentType: "customer/fetchGarmentType"
+      fetchGarmentType: "customer/fetchGarmentType",
     }),
     ...mapMutations({
-      updateCustomerToStore: "customer/SET_CUSTOMER"
+      updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
     updateCustomer(cust) {
       if (!cust.orderCount) {
@@ -571,7 +569,7 @@ export default {
         const resp = await vm.$http.delete("/customers/" + vm.id);
         const obj = {
           message: `Customer deleted`,
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
@@ -580,7 +578,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
@@ -598,7 +596,7 @@ export default {
         } else {
           const obj = {
             message: `${resp.response.status}: ${resp.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -617,7 +615,7 @@ export default {
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -628,11 +626,11 @@ export default {
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
         if (resp && resp.data) {
-          resp.data = resp.data.filter(el => el.gtfs.value);
+          resp.data = resp.data.filter((el) => el.gtfs.value);
           let uniqueData = resp.data.reduce((acc, curr) => {
             if (curr.parentGarmentType) {
               let te = acc.findIndex(
-                t =>
+                (t) =>
                   t.parentGarmentType.name == curr.parentGarmentType.name &&
                   t.manufacturer.name === curr.manufacturer.name
               );
@@ -649,7 +647,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
         this.loading = false;
@@ -661,7 +659,7 @@ export default {
         `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
       );
       let data = [];
-      resp.data.forEach(ele => {
+      resp.data.forEach((ele) => {
         let obj = {};
         if (ele.form) {
           obj["garmentTypeName"] = ele.form.garmentType
@@ -674,8 +672,8 @@ export default {
         data.push(obj);
       });
       let output = [];
-      data.forEach(function(item) {
-        let existing = output.filter(function(v, i) {
+      data.forEach(function (item) {
+        let existing = output.filter(function (v, i) {
           return v.garmentTypeName == item.garmentTypeName;
         });
         if (existing.length) {
@@ -687,7 +685,7 @@ export default {
           output.push(item);
         }
       });
-      output.forEach(el => {
+      output.forEach((el) => {
         el.garments = el.garments.sort((a, b) => {
           {
             if (a.createdDate < b.createdDate) {
@@ -700,7 +698,7 @@ export default {
           }
         });
       });
-      output.sort(function(a, b) {
+      output.sort(function (a, b) {
         if (a.garmentTypeName < b.garmentTypeName) {
           return -1;
         }
@@ -718,7 +716,7 @@ export default {
           `/stores/users/${this.storeId}?custId=${this.id}`
         );
         let filteredData = [];
-        resp.data.forEach(el => {
+        resp.data.forEach((el) => {
           let obj = {};
           if (
             el.app_metadata &&
@@ -739,7 +737,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -752,7 +750,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -765,11 +763,11 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
+    },
   },
   watch: {
     selectedAssignee(newVal, oldVal) {
@@ -779,17 +777,17 @@ export default {
         this.assignLabel = "Unassigned";
       }
       if (newVal.length < oldVal.length) {
-        const removedAssignee = oldVal.filter(i => !newVal.includes(i));
-        const getID = this.users.filter(i => i.name === removedAssignee[0]);
+        const removedAssignee = oldVal.filter((i) => !newVal.includes(i));
+        const getID = this.users.filter((i) => i.name === removedAssignee[0]);
         this.deleteAsignee(getID[0].id);
       } else if (newVal.length > oldVal.length) {
-        const addedAssignee = newVal.filter(i => !oldVal.includes(i));
-        const getID = this.users.filter(i => i.name === addedAssignee[0]);
+        const addedAssignee = newVal.filter((i) => !oldVal.includes(i));
+        const getID = this.users.filter((i) => i.name === addedAssignee[0]);
         this.putAssignee(getID[0].id);
       }
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 
