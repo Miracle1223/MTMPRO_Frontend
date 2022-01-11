@@ -1,8 +1,8 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Manage Users</v-card-title>
+    <v-card-title class="headline pb-4">Users</v-card-title>
     <v-card-text>
-      Create templates to quickly design garments with preloaded options.
+      Manage users and client access
       <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
         >Learn more</a
       >
@@ -64,7 +64,7 @@ import UserModal from "@/components/store/admin-settings/UserModal.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
-    UserModal
+    UserModal,
   },
   data() {
     return {
@@ -74,9 +74,9 @@ export default {
         { text: "Account Type", value: "type" },
         { text: "Client Access", value: "type" },
         { text: "Status", value: "type" },
-        { value: "action", align: "right", sortable: false }
+        { value: "action", align: "right", sortable: false },
       ],
-      users: []
+      users: [],
     };
   },
   mounted() {
@@ -88,7 +88,7 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
         let filteredData = [];
-        resp.data.forEach(el => {
+        resp.data.forEach((el) => {
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
@@ -120,18 +120,18 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
     },
     updateData() {
       this.getStoreUsers();
-    }
+    },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" })
-  }
+    ...mapGetters({ storeId: "storeId" }),
+  },
 };
 </script>
 

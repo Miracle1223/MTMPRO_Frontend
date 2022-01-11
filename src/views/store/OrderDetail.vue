@@ -544,8 +544,8 @@ export default {
     },
     async fetchAllDetails() {
       this.setLoading(true);
-      const shouldConitnue = await this.fetchOrders();
-      if (shouldConitnue) {
+      const shouldContinue = await this.fetchOrders();
+      if (shouldContinue) {
         await this.fetchGarmentCards();
       }
       this.setLoading(false);
