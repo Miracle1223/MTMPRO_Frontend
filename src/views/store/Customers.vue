@@ -73,7 +73,7 @@
             <v-btn
               small
               depressed
-              :to="'/customers/' + item.id + '?tab=orders'"
+              :to="'/clients/' + item.id + '?tab=orders'"
               class="float-right primary--text"
             >
               <!-- <v-icon size="18" left>mdi-account</v-icon> -->
