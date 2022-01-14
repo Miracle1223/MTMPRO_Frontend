@@ -947,6 +947,9 @@ export default {
             console.log(gtfselArray);
             gtfselArray.forEach(element => {
               let selectedVal;
+              if (typeof element !== "string") {
+                element = element.value;
+              }
               if (element.includes(">")) {
                 selectedVal = element.split("->");
                 selectedArray.push({
@@ -1053,6 +1056,9 @@ export default {
             console.log(gtfselArray);
             gtfselArray.forEach(element => {
               let selectedVal;
+              if (typeof element !== "string") {
+                element = element.value;
+              }
               if (element.includes(">")) {
                 selectedVal = element.split("->");
                 selectedArray.push({
