@@ -81,7 +81,7 @@
                 <v-data-table
                   :headers="headersrecentOrders"
                   sort-by="created"
-                  :sort-desc="false"
+                  :sort-desc="true"
                   :items="recentOrders"
                   :items-per-page="5"
                   no-data-text="No recent orders"
@@ -154,7 +154,7 @@
                 <v-data-table
                   :headers="headersUnsubmitted"
                   sort-by="createdBy"
-                  :sort-asc="true"
+                  :sort-desc="true"
                   :items-per-page="5"
                   no-data-text="No unsubmitted garments"
                   :mobile-breakpoint="200"
@@ -230,7 +230,7 @@
                   :headers="headersrushArrivals"
                   :items="rushArrivals"
                   sort-by="expected_by"
-                  :sort-asc="true"
+                  :sort-desc="true"
                   :items-per-page="5"
                   no-data-text="No upcoming rush orders"
                   :mobile-breakpoint="200"
@@ -310,7 +310,7 @@
                   no-data-text="No expected arrivals"
                   :mobile-breakpoint="200"
                   sort-by="expected_by"
-                  :sort-asc="true"
+                  :sort-desc="true"
                   :footer-props="{
                     prevIcon: 'mdi-arrow-left',
                     nextIcon: 'mdi-arrow-right',
