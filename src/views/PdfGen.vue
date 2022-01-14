@@ -944,6 +944,7 @@ export default {
               gtfselArray = el.value.split(",");
             }
             const selectedArray = [];
+            console.log(gtfselArray);
             gtfselArray.forEach(element => {
               let selectedVal;
               if (element.includes(">")) {
@@ -1049,6 +1050,7 @@ export default {
               gtfselArray = el.value.split(",");
             }
             const selectedArray = [];
+            console.log(gtfselArray);
             gtfselArray.forEach(element => {
               let selectedVal;
               if (element.includes(">")) {
