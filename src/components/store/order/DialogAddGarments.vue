@@ -200,7 +200,7 @@
     <template v-slot:append>
       <v-sheet
         class="w-100 py-2"
-        style="z-index:1; background: #f7f7f7"
+        style="z-index: 1; background: #f7f7f7"
         :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
       >
         <v-card-actions
@@ -236,7 +236,7 @@ import { filters } from "@/utils/utils";
 export default {
   props: {
     activator: String,
-    order: Object
+    order: Object,
   },
   data() {
     return {
@@ -248,7 +248,7 @@ export default {
       duplicateGarments: [],
       selectedItems: 0,
       manufacturers: null,
-      tab: null
+      tab: null,
     };
   },
   mounted() {
@@ -262,7 +262,7 @@ export default {
       } else {
         return false;
       }
-    }
+    },
   },
   methods: {
     open() {
@@ -272,8 +272,8 @@ export default {
     closeModal() {
       // reset quantity
       if (this.items && this.items.length) {
-        this.items.forEach(element => {
-          element.manufacturer.forEach(el => {
+        this.items.forEach((element) => {
+          element.manufacturer.forEach((el) => {
             el.quantity = 0;
           });
         });
@@ -288,7 +288,7 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
     },
@@ -300,10 +300,10 @@ export default {
         this.manufacturers = respManu.data;
         let singleGarment = [];
         let compositeGarment = [];
-        this.manufacturers.forEach(el => {
+        this.manufacturers.forEach((el) => {
           el["showName"] = "";
           if (el.displayName && el.displayName.length) {
-            el.displayName.forEach(ele => {
+            el.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.showName = ele.displayName;
               }
@@ -315,14 +315,14 @@ export default {
             el.showName = el.name;
           }
         });
-        resp.data.forEach(el => {
+        resp.data.forEach((el) => {
           const manus = this.manufacturers.filter(
-            ele =>
+            (ele) =>
               ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
           );
           el.manufacturer = manus[0];
         });
-        resp.data.forEach(element => {
+        resp.data.forEach((element) => {
           if (element.garmentType) {
             let obj = {};
             obj["garmentType"] = element.garmentType.name;
@@ -344,8 +344,8 @@ export default {
           }
         });
         let output = [];
-        singleGarment.forEach(function(item) {
-          let existing = output.filter(function(v, i) {
+        singleGarment.forEach(function (item) {
+          let existing = output.filter(function (v, i) {
             return v.garmentType == item.garmentType;
           });
           if (existing.length) {
@@ -356,7 +356,7 @@ export default {
               manufacturer: item.manufacturer,
               formId: item.formId,
               isGlobal: item.manufacturerIsGlobal,
-              quantity: 0
+              quantity: 0,
             });
           } else {
             if (typeof item.manufacturer == "string")
@@ -365,8 +365,8 @@ export default {
                   manufacturer: item.manufacturer,
                   formId: item.formId,
                   isGlobal: item.manufacturerIsGlobal,
-                  quantity: 0
-                }
+                  quantity: 0,
+                },
               ];
             delete item.formId;
             delete item.manufacturerIsGlobal;
@@ -374,7 +374,7 @@ export default {
           }
         });
         compositeGarment = compositeGarment.reduce((acc, curr) => {
-          const te = acc.findIndex(el => el.garmentType === curr.garmentType);
+          const te = acc.findIndex((el) => el.garmentType === curr.garmentType);
           if (te > -1) {
             acc[te].manufacturer.push(...curr.manufacturer);
             return acc;
@@ -384,7 +384,7 @@ export default {
         }, []);
         vm.items = output;
         vm.items = [...vm.items, ...compositeGarment];
-        vm.items.sort(function(a, b) {
+        vm.items.sort(function (a, b) {
           if (a.garmentType < b.garmentType) {
             return -1;
           }
@@ -396,7 +396,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -408,7 +408,7 @@ export default {
           `/garment/old-list/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.order.id}`
         );
         let data = [];
-        respo.data.forEach(ele => {
+        respo.data.forEach((ele) => {
           let obj = {};
           if (ele.form) {
             obj["id"] = ele.id;
@@ -423,8 +423,8 @@ export default {
           }
         });
         let output = [];
-        data.forEach(function(item) {
-          let existing = output.filter(function(v, i) {
+        data.forEach(function (item) {
+          let existing = output.filter(function (v, i) {
             return v.garmentTypeName == item.garmentTypeName;
           });
           if (existing.length) {
@@ -437,7 +437,7 @@ export default {
               garmentImage: item.garmentImage,
               createdDate: item.createdDate,
               manufacturer: item.manufacturer,
-              quantity: 0
+              quantity: 0,
             });
           } else {
             if (typeof item.manufacturer == "string") {
@@ -448,8 +448,8 @@ export default {
                   garmentImage: item.garmentImage,
                   createdDate: item.createdDate,
                   manufacturer: item.manufacturer,
-                  quantity: 0
-                }
+                  quantity: 0,
+                },
               ];
             }
             delete item.id;
@@ -459,7 +459,7 @@ export default {
             output.push(item);
           }
         });
-        output.forEach(el => {
+        output.forEach((el) => {
           el.manufacturer = el.manufacturer.sort((a, b) => {
             {
               if (a.createdDate < b.createdDate) {
@@ -478,7 +478,7 @@ export default {
             }
           });
         });
-        output.sort(function(a, b) {
+        output.sort(function (a, b) {
           if (a.garmentTypeName < b.garmentTypeName) {
             return -1;
           }
@@ -491,7 +491,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -509,8 +509,8 @@ export default {
       FormObj["status"] = "NEW";
       FormObj["customId"] = vm.order.customId;
       FormObj["storeId"] = vm.storeId;
-      vm.items.forEach(item => {
-        item.manufacturer.forEach(element => {
+      vm.items.forEach((item) => {
+        item.manufacturer.forEach((element) => {
           if (element.quantity !== 0) arr_quantity.push(element.quantity);
           if (element.quantity !== 0) arr_formId.push(element.formId);
         });
@@ -518,8 +518,8 @@ export default {
         FormObj["garmentFormId"] = arr_formId;
       });
       formItems.push(FormObj);
-      vm.duplicateGarments.forEach(item => {
-        item.manufacturer.forEach(element => {
+      vm.duplicateGarments.forEach((item) => {
+        item.manufacturer.forEach((element) => {
           let DuplicateObj = { garmentId: "", quantity: 0 };
           if (element.quantity) {
             DuplicateObj.garmentId = element.id;
@@ -530,7 +530,7 @@ export default {
       });
       const payload = {
         data: duplicateItems,
-        orderId: vm.order.id
+        orderId: vm.order.id,
       };
       try {
         if (duplicateItems && duplicateItems.length && vm.order) {
@@ -544,7 +544,7 @@ export default {
           ) {
             const obj = {
               message: resp.data,
-              color: "error"
+              color: "error",
             };
             vm.$root.openSnackbar(obj);
           }
@@ -558,23 +558,32 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.isLoading = false;
       }
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 <style scoped lang="scss">
+.v-tabs.horizontal::v-deep .v-slide-group__content {
+  margin-left: 0;
+}
 .manf-panel::v-deep {
-  .manf-row:not(:last-of-type) {
-    border-bottom: 1px solid #eee;
-  }
   > .v-expansion-panel-content__wrap {
     padding: 4px 0 !important;
+  }
+  .manf-row {
+    &:hover {
+      background: $hover-row-background-color;
+    }
+
+    &:not(:last-of-type) {
+      border-bottom: 1px solid #eee;
+    }
   }
 }
 .dup-panel::v-deep {

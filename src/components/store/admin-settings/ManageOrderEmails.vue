@@ -201,11 +201,4 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss">
-.v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
-  margin-bottom: 6px;
-}
-.explainer {
-  font-size: 0.82rem !important;
-}
-</style>
+<style scoped lang="scss"></style>

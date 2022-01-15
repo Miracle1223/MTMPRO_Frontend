@@ -4,9 +4,7 @@
 html {
 	// overflow: auto !important;
 	overflow-x: hidden !important;
-	background: white;
-	// background: var(--v-background-base) !important;
-	// overflow-y: scroll !important;
+	background: white !important;
 }
 .scrollable {
 	overflow-y: auto;
@@ -575,6 +573,14 @@ nav.v-navigation-drawer {
 }
 
 //FORMS
+
+.v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
+  margin-bottom: 6px;
+}
+.explainer {
+  font-size: 0.82rem !important;
+}
+
 //adjust position of elements in dense solo flat (search bars)
 .v-text-field--solo-flat.v-input--dense {
 	i {
@@ -584,7 +590,15 @@ nav.v-navigation-drawer {
 	// 	margin-bottom: 1px;
 	// }
 }
-
+//adjust icon and text on dense outlined
+.v-text-field--outlined.v-input--dense {
+    label { 
+		line-height: 1.05rem;
+	}
+	button, i {
+		margin-top: -4px;
+	}
+}
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
 transform: scale(.86);

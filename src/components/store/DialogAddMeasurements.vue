@@ -11,10 +11,10 @@
       <template v-if="itemsForMeasurements.length !== 0">
         <v-card-title class="title pb-3">Add Measurements</v-card-title>
         <v-card-text class="pb-5 pt-0">
-          <v-icon size="19" class="mr-2" style="margin-top:-3px"
+          <v-icon size="19" class="mr-1" style="margin-top: -3px"
             >mdi-information-outline</v-icon
           >Select garments in the sequence you would like them to be
-          displayed.</v-card-text
+          displayed</v-card-text
         >
         <v-card-text class="scrollable pt-0">
           <v-data-table
@@ -29,12 +29,12 @@
             no-data-text="No Data"
             :items-per-page="-1"
             hide-default-footer
-            @click:row="item => selectItem(item, 'Table')"
+            @click:row="(item) => selectItem(item, 'Table')"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-simple-checkbox
                 v-model="item.action"
-                color="primary"
+                color="accent"
                 @click="selectItem(item, 'Checkbox')"
                 value
                 hide-details
@@ -63,9 +63,7 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text large @click="cancel()" class="px-12">
-            Cancel
-          </v-btn>
+          <v-btn text large @click="cancel()" class="px-12"> Cancel </v-btn>
           <v-btn
             large
             depressed
@@ -85,18 +83,18 @@
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 export default {
   components: {
-    ModalButtons
+    ModalButtons,
   },
   props: {
     activator: String,
     itemsForMeasurements: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     preselect: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -107,8 +105,8 @@ export default {
       headers: [
         { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garments", value: "name" },
-        { text: "Add", value: "action", sortable: false }
-      ]
+        { text: "Add", value: "action", sortable: false, width: "20px" },
+      ],
     };
   },
   watch: {
@@ -118,13 +116,13 @@ export default {
       } else {
         this.disableBtn = true;
       }
-    }
+    },
   },
   methods: {
     open() {
       this.isOpen = true;
       this.disableBtn = true;
-      this.itemsForMeasurements.forEach(el => {
+      this.itemsForMeasurements.forEach((el) => {
         if (el.action) {
           el.action = false;
         }
@@ -144,7 +142,7 @@ export default {
     },
     selectItem(val, call) {
       if (call === "Table") {
-        this.itemsForMeasurements.forEach(el => {
+        this.itemsForMeasurements.forEach((el) => {
           if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
             el.action = !el.action;
           }
@@ -154,7 +152,7 @@ export default {
         this.allowSpaces.push(val);
       } else {
         this.allowSpaces = this.allowSpaces.filter(
-          el =>
+          (el) =>
             el.id !== val.id ||
             (el.id === val.id && el.manufacturer.id !== val.manufacturer.id)
         );
@@ -166,12 +164,12 @@ export default {
         this.itemsForMeasurements &&
         this.itemsForMeasurements.length
       ) {
-        this.itemsForMeasurements.forEach(el => {
+        this.itemsForMeasurements.forEach((el) => {
           this.allowSpaces.push(el);
         });
       }
-    }
-  }
+    },
+  },
 };
 </script>
 

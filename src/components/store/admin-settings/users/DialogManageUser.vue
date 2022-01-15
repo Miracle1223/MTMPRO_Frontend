@@ -45,9 +45,7 @@
         >
           Save
         </v-btn>
-        <v-btn text @click="close()">
-          Cancel
-        </v-btn>
+        <v-btn text @click="close()"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -60,7 +58,7 @@ export default {
       isOpen: false,
       data: null,
       value: false,
-      userTypeAdmin: true
+      userTypeAdmin: true,
     };
   },
   methods: {
@@ -84,7 +82,7 @@ export default {
     },
     async togglePermission() {
       const payload = {
-        status: this.value
+        status: this.value,
       };
       try {
         const resp = await this.$http.post(
@@ -93,20 +91,20 @@ export default {
         );
         const obj = {
           message: `${resp.data}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
       this.close();
       this.$emit("updateData");
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">
