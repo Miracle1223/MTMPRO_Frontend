@@ -9,14 +9,26 @@
               </v-col> -->
           <v-col class="col-12 col-md-6 py-0">
             <form autocomplete="off">
-              <v-text-field label="First Name" dense></v-text-field>
+              <v-text-field
+                label="First Name"
+                dense
+                v-model="userFirstName"
+              ></v-text-field>
             </form>
           </v-col>
           <v-col class="col-12 col-md-6 py-0">
-            <v-text-field label="Last Name" dense></v-text-field>
+            <v-text-field
+              label="Last Name"
+              dense
+              v-model="userLastName"
+            ></v-text-field>
           </v-col>
           <v-col class="col-12 py-0">
-            <v-text-field label="Email Address" dense></v-text-field>
+            <v-text-field
+              label="Email Address"
+              dense
+              v-model="userEmail"
+            ></v-text-field>
           </v-col>
           <v-col class="col-12 py-0">
             <v-select
@@ -30,7 +42,9 @@
               v-if="accountTypePermission == 'owner'"
               class="pa-0 explainer mb-5"
             >
-              Owners can change the account types of any other users including
+              <v-icon size="19" class="mr-1" style="margin-top: -3px"
+                >mdi-information-outline</v-icon
+              >Owners can change the account types of all other users including
               other owners, disable Admins and Sales reps, have access to
               billing, and access to all settings.
             </v-card-text>
@@ -49,9 +63,9 @@
         <v-spacer></v-spacer>
         <v-btn color="primary" elevation="0">
           <v-icon left>mdi-email-fast</v-icon>
-          Send Invitation
+          Send Invitation Email
         </v-btn>
-        <v-btn text @click="close()"> Cancel </v-btn>
+        <v-btn text @click="cancel()"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -68,7 +82,10 @@ export default {
   data() {
     return {
       rules: formInputRules,
-      isOpen: true,
+      isOpen: false,
+      userFirstName: null,
+      userLastName: null,
+      userEmail: null,
       accountTypePermission: null,
       accountType: [
         { text: "Owner", value: "owner" },
@@ -82,8 +99,15 @@ export default {
     open() {
       this.isOpen = true;
     },
-    close() {
+    cancel() {
+      this.userFirstName = null;
+      this.userLastName = null;
+      this.userEmail = null;
+      this.accountTypePermission = null;
       this.isOpen = false;
+    },
+    sendInvitation() {
+      //do something awesome here
     },
   },
   computed: {
