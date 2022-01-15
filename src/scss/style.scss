@@ -573,6 +573,14 @@ nav.v-navigation-drawer {
 }
 
 //FORMS
+
+.v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
+  margin-bottom: 6px;
+}
+.explainer {
+  font-size: 0.82rem !important;
+}
+
 //adjust position of elements in dense solo flat (search bars)
 .v-text-field--solo-flat.v-input--dense {
 	i {
