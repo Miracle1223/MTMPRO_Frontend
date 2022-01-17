@@ -45,22 +45,29 @@
     <v-card-text>
       <div class="mb-5">Recipients to be CC'd or BCC'd on email orders</div>
       <v-expansion-panels>
-        <v-expansion-panel>
+        <v-expansion-panel
+          v-for="(manufacturer, index) in manufacturers"
+          :key="manufacturer.id"
+        >
           <v-expansion-panel-header>
-            Adrian Jules Orders
+            {{ manufacturer.name }}
           </v-expansion-panel-header>
           <v-expansion-panel-content class="pt-5">
             <div class="mt-3 mb-4">
               <v-row>
                 <v-col class="col-12 col-md-4">
-                  <v-radio-group dense hide-details class="mt-0 pt-0">
-                    <v-radio label="CC"> </v-radio>
+                  <v-radio-group
+                    v-model="manufacturer.carbonType"
+                    dense
+                    hide-details
+                    class="mt-0 pt-0"
+                  >
+                    <v-radio :value="'cc'" label="CC"> </v-radio>
                     <v-card-text class="pa-0 explainer mb-5"
                       >All recipients are included on one email and can see
                       other recipients</v-card-text
                     >
-
-                    <v-radio label="BCC"></v-radio>
+                    <v-radio :value="'bcc'" label="BCC"></v-radio>
                     <v-card-text class="pa-0 explainer"
                       >Each recipient receives a separate email and cannot see
                       other recipients</v-card-text
@@ -73,55 +80,49 @@
                     <form autocomplete="off">
                       <v-text-field
                         outlined
-                        dense
-                        :disabled="isSetByGlobalAdmin"
-                        v-model="fixedMail"
+                        :disabled="manufacturer.isSetByGlobalAdmin"
+                        v-model="manufacturer.fixedMail"
                         class="recipient-email"
-                        placeholder="Recipient Email"
+                        label="Email Address"
+                        prepend-inner-icon="mdi-email"
                         v-on:keydown.enter.prevent
                         :rules="[rules.email]"
                       ></v-text-field>
                       <transition-group name="slide-x-transition" tag="div">
                         <v-text-field
                           outlined
-                          v-for="(email, index) in emailArray"
+                          v-for="(email, indexE) in manufacturer.emails"
                           v-on:keydown.enter.prevent
-                          :key="index"
+                          :key="indexE"
                           v-model="email.email"
                           class="recipient-email"
-                          placeholder="Email Address"
+                          label="Email Address"
                           prepend-inner-icon="mdi-email"
                           append-outer-icon="mdi-trash-can-outline"
-                          @click:append-outer="deleteEmailField(email, index)"
+                          @click:append-outer="
+                            deleteEmailField(email, index, indexE)
+                          "
                           :rules="[rules.email]"
                         ></v-text-field>
                       </transition-group>
                     </form>
                     <v-btn
-                      depressed
-                      @click="addEmailField"
-                      class="primary--text mb-4 mt-n2"
+                      text
+                      color="primary"
+                      @click="addEmailField(index)"
+                      class="mb-4 mt-n2"
                     >
-                      <v-icon size="18" left color="primary">mdi-plus</v-icon>
+                      <v-icon size="18" left>mdi-plus</v-icon>
                       Add Recipient
                     </v-btn>
                   </v-card-text>
                 </v-col></v-row
               >
             </div>
+            <v-card-actions class="pb-5">
+              <v-btn color="primary" @click="saveEmails(index)"> Save </v-btn>
+            </v-card-actions>
           </v-expansion-panel-content>
-        </v-expansion-panel>
-
-        <v-expansion-panel>
-          <v-expansion-panel-header>
-            Kutesmart Orders
-          </v-expansion-panel-header>
-          <v-expansion-panel-content> Content </v-expansion-panel-content>
-        </v-expansion-panel>
-
-        <v-expansion-panel>
-          <v-expansion-panel-header> YongZheng </v-expansion-panel-header>
-          <v-expansion-panel-content> Content </v-expansion-panel-content>
         </v-expansion-panel>
       </v-expansion-panels>
     </v-card-text>
@@ -136,13 +137,15 @@ export default {
     return {
       companyMail: "",
       rules: formInputRules,
+      manufacturers: {}
     };
   },
   mounted() {
     this.getEmails();
+    this.getManufacturers();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId"])
   },
   methods: {
     async saveCompanyMail() {
@@ -150,20 +153,20 @@ export default {
         try {
           const payload = {
             storeId: this.storeId,
-            email: this.companyMail,
+            email: this.companyMail
           };
           const resp = await this.$http.post("/stores/email", payload);
           if (resp.data && resp.data.store) {
             const obj = {
               message: `Response email for ${resp.data.store.name} updated`,
-              color: "success",
+              color: "success"
             };
             this.$root.openSnackbar(obj);
           }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: "error"
           };
           this.$root.openSnackbar(obj);
         }
@@ -172,16 +175,72 @@ export default {
           const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
           const obj = {
             message: `${resp.data}`,
-            color: "success",
+            color: "success"
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: "error"
           };
           this.$root.openSnackbar(obj);
         }
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers?storeId=${this.storeId}`
+        );
+        const dataArray = resp.data;
+        for (const el of dataArray) {
+          const emails = await vm.getAllEmails(el.id);
+          el.emails = [];
+          el.carbonType = `cc`;
+          for (const [i, v] of emails.entries()) {
+            if (i === 0) {
+              el["fixedMail"] = v.email;
+              el["isSetByGlobalAdmin"] = v.isPrimary;
+              el["carbonType"] = v.carbonType;
+            } else {
+              el.emails.push({ email: v.email, id: v.id });
+            }
+          }
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach(ele => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        }
+        this.manufacturers = dataArray;
+      } catch (error) {
+        const obj = {
+          message: `${error}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getAllEmails(param) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/email/${this.storeId}/${param}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     async getEmails() {
@@ -193,12 +252,87 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: "error"
         };
         this.$root.openSnackbar(obj);
       }
     },
-  },
+    addEmailField(index) {
+      this.manufacturers[index].emails.push({ id: null, email: "" });
+    },
+    async deleteEmailField(data, index, indexE) {
+      this.manufacturers[index].emails.splice(indexE, 1);
+      if (data && data.id) {
+        await this.$http.delete(
+          `/manufacturers/email/${this.storeId}/${data.id}`
+        );
+      }
+    },
+    async saveEmails(index) {
+      try {
+        let addedMail = [];
+        if (
+          this.manufacturers[index].fixedMail &&
+          this.manufacturers[index].emails[0] &&
+          this.manufacturers[index].fixedMail !==
+            this.manufacturers[index].emails[0].email
+        ) {
+          addedMail.push({
+            id: this.manufacturers[index].emails[0].id,
+            email: this.manufacturers[index].fixedMail,
+            carbonType: this.manufacturers[index].carbonType
+          });
+        } else if (
+          this.manufacturers[index].fixedMail &&
+          !this.manufacturers[index].emails[0]
+        ) {
+          addedMail.push({
+            id: null,
+            email: this.manufacturers[index].fixedMail,
+            carbonType: this.manufacturers[index].carbonType
+          });
+        } else if (
+          !this.manufacturers[index].fixedMail &&
+          this.manufacturers[index].emails[0] &&
+          this.manufacturers[index].emails[0].email
+        ) {
+          await this.$http.delete(
+            `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
+          );
+        }
+        if (this.emailArray[0] && this.emailArray[0].email) {
+          this.emailArray.forEach(el => {
+            const foundMail = this.manufacturers[index].emails.filter(
+              ele => ele.email === el.email
+            );
+            if (!foundMail.length && el.email) {
+              addedMail.push(el);
+            }
+          });
+        }
+        if (addedMail.length) {
+          const payload2 = {
+            manuId: this.manufacturers[index].id,
+            email: addedMail,
+            storeId: this.storeId
+          };
+          await this.$http.put("/manufacturers/email", payload2);
+        }
+        const obj = {
+          message: `${this.manufacturers[index].name} details updated`,
+          color: "success"
+        };
+        this.$emit("updateData");
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
+    }
+  }
 };
 </script>
 <style scoped lang="scss"></style>
