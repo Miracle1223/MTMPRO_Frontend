@@ -33,9 +33,15 @@
           <v-col class="col-12 py-0">
             <v-select
               v-model="accountTypePermission"
+              :items="accountType"
               label="Account Type"
               dense
-              :items="accountType"
+              :hint="
+                !accountTypePermission
+                  ? 'Select an Account Type to learn more'
+                  : ''
+              "
+              persistent-hint
             ></v-select>
 
             <v-card-text
