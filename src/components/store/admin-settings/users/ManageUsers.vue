@@ -1,8 +1,8 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Manage Users</v-card-title>
+    <v-card-title class="headline pb-4">Users</v-card-title>
     <v-card-text>
-      Create templates to quickly design garments with preloaded options.
+      Manage users and client access
       <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
         >Learn more</a
       >
@@ -15,12 +15,12 @@
       <v-btn
         color="primary"
         id="new-form"
-        @click="$refs.addTemplateModal.open()"
+        @click="$refs.addUser.open()"
         :block="$vuetify.breakpoint.xs"
         :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         elevation="0"
       >
-        <v-icon left size="17" dark>mdi-account-plus</v-icon>Invite User
+        <v-icon left size="16" dark>mdi-account-plus</v-icon>Add User
       </v-btn>
     </v-card-text>
     <v-card-text class="pt-0">
@@ -49,22 +49,25 @@
             class="primary--text"
             @click="$refs.userModal.open(item)"
           >
-            <v-icon size="16" class="mr-2" color="primary">mdi-cog</v-icon>
+            <v-icon size="15" class="mr-2" color="primary">mdi-cog</v-icon>
             Manage
           </v-btn>
         </template>
       </v-data-table>
     </v-card-text>
     <UserModal ref="userModal" @updateData="updateData"></UserModal>
+    <AddUser ref="addUser"></AddUser>
   </v-card>
 </template>
 
 <script>
-import UserModal from "@/components/store/admin-settings/UserModal.vue";
+import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
+import AddUser from "@/components/store/admin-settings/users/DialogAddUser";
 import { mapGetters } from "vuex";
 export default {
   components: {
-    UserModal
+    UserModal,
+    AddUser,
   },
   data() {
     return {
@@ -74,9 +77,9 @@ export default {
         { text: "Account Type", value: "type" },
         { text: "Client Access", value: "type" },
         { text: "Status", value: "type" },
-        { value: "action", align: "right", sortable: false }
+        { value: "action", align: "right", sortable: false },
       ],
-      users: []
+      users: [],
     };
   },
   mounted() {
@@ -88,7 +91,7 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
         let filteredData = [];
-        resp.data.forEach(el => {
+        resp.data.forEach((el) => {
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
@@ -120,18 +123,18 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
     },
     updateData() {
       this.getStoreUsers();
-    }
+    },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" })
-  }
+    ...mapGetters({ storeId: "storeId" }),
+  },
 };
 </script>
 

@@ -63,7 +63,7 @@
                 <v-checkbox
                   v-model="headerCheckbox"
                   class="float-right"
-                  color="primary"
+                  color="accent"
                   :value="group"
                   hide-details
                   :ripple="false"
@@ -101,7 +101,7 @@
             <v-simple-checkbox
               v-model="item.action"
               class="float-right"
-              color="primary"
+              color="accent"
               value
               hide-details
               :ripple="false"
@@ -125,7 +125,7 @@
           label="The selected garments are ready for production"
         ></v-checkbox>
       </v-sheet>
-      <v-card-actions class="pt-0 pb-6">
+      <v-card-actions class="pt-0 pb-7">
         <v-spacer></v-spacer>
         <v-btn
           color="success"

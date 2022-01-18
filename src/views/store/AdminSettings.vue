@@ -75,7 +75,7 @@ import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
-import Users from "@/components/store/admin-settings/ManageUsers";
+import Users from "@/components/store/admin-settings/users/ManageUsers";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -95,7 +95,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 1000);
+    }, 1200);
   },
   computed: {
     tab: {

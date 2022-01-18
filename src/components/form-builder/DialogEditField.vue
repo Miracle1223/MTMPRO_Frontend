@@ -171,6 +171,7 @@
                 </v-row>
                 <!-- Add Option Button -->
                 <v-btn
+                  tabindex="7"
                   class="mt-3"
                   elevation="0"
                   primary
@@ -297,6 +298,7 @@
           :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex pl-8'"
         >
           <v-btn
+            tabindex="8"
             color="primary"
             elevation="0"
             @click="save"
@@ -307,6 +309,7 @@
             <span v-if="editing">Save</span><span v-else>Save</span>
           </v-btn>
           <v-btn
+            tabindex="9"
             text
             @click="cancel"
             :class="$vuetify.breakpoint.xs ? 'px-4 ml-2 d-flex' : 'ml-2'"
