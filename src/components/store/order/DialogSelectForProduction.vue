@@ -155,6 +155,7 @@ export default {
   components: { OrderConfirmationModal },
   props: {
     activator: String,
+    orderId: Number,
     submitOrderData: {
       type: Array,
       default: () => [],
@@ -248,7 +249,11 @@ export default {
         obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
         obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
         obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
-        lockGarmentIds.push(obj.garmentId);
+        lockGarmentIds.push({
+          garmentId: obj.garmentId,
+          storeId: this.storeId,
+          orderId: this.orderId,
+        });
         garments.push(obj);
         const getEmail = this.manufMails.filter(
           (ele) => ele.manu.id === el.manufacturer.id

@@ -287,6 +287,7 @@
       <SubmitOrderModal
         :submitOrderData="submitOrderData"
         :customer="customer"
+        :orderId="orderId"
         @updateCard="updateCard"
         @callMultipleLock="callMultipleLock"
         ref="submitOrderModal"
@@ -407,6 +408,7 @@ export default {
         BulletList,
         OrderedList,
       ],
+      orderId: null,
     };
   },
   computed: {
@@ -463,6 +465,7 @@ export default {
         );
         vm.customer = resp.data.customer;
         vm.order = resp.data;
+        vm.orderId = vm.order.id;
         vm.notes = vm.order.note;
         vm.loadCards = false;
         return true;
