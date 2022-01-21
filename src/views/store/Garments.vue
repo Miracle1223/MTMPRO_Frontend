@@ -142,7 +142,15 @@
               </v-row>
               <v-row>
                 <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
-                  <v-checkbox dense flat color="primary" inset hide-details>
+                  <v-checkbox
+                    v-model="selected"
+                    value="Not Submitted"
+                    dense
+                    flat
+                    color="primary"
+                    inset
+                    hide-details
+                  >
                     <template v-slot:label>
                       Not Submitted
                       <v-tooltip bottom>
@@ -156,6 +164,7 @@
                 </v-col>
                 <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
                   <v-checkbox
+                    v-model="selected"
                     class="d-flex"
                     dense
                     flat
@@ -163,10 +172,12 @@
                     inset
                     hide-details
                     label="Rush"
+                    value="Rush"
                   ></v-checkbox>
                 </v-col>
                 <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
                   <v-checkbox
+                    v-model="selected"
                     class="d-flex"
                     dense
                     flat
@@ -174,6 +185,7 @@
                     inset
                     hide-details
                     label="Unlocked"
+                    value="Unlocked"
                   ></v-checkbox>
                 </v-col>
               </v-row>
@@ -318,7 +330,7 @@ export default {
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "Need By", value: "" },
+        { text: "Need By", value: "expectedBy" },
         // { text: "Status", value: "status" },
         { text: "Creator", value: "createdBy" },
         { text: false, value: "action", sortable: false },
@@ -332,13 +344,15 @@ export default {
       selectedUserId: "",
       expectedBymenu: false,
       UserFilter: true,
+      selected: [],
     };
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
       let items = [];
-      if (this.orders.length) {
+      if (this.orders.length || this.selected.length) {
+        console.log("filter is ", this.selected);
         this.orders.forEach((item) => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
@@ -347,6 +361,7 @@ export default {
           obj.fabric = { fabricImage: item.garmentImage };
           obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
           obj.customer_id = item.order.customer.id;
+          obj.expectedBy = item.expected_by;
           obj.garmentType = item.form
             ? item.form.garmentType
               ? item.form.garmentType.name
@@ -358,7 +373,9 @@ export default {
           obj.createdBy = item.storeUserPicture;
           obj.createdByName =
             item.storeUserFirstName + " " + item.storeUserLastName;
-          // obj.manf = item.order.showName;
+          obj.garmentStatus = item.garmentStatus;
+          obj.priority = item.priority;
+          obj.productionStatus = item.productionStatus;
           items.push(obj);
         });
         if (this.selectedUserId) {
@@ -369,6 +386,26 @@ export default {
             }
           });
           items = filteredItem;
+        }
+
+        if (this.selected.length) {
+          let filtercheckboxItems = [];
+          if (this.selected.indexOf("Not Submitted") > -1) {
+            filtercheckboxItems = items.filter(
+              (el) => el.productionStatus !== "Submitted"
+            );
+            items = filtercheckboxItems;
+          }
+          if (this.selected.indexOf("Rush") > -1) {
+            filtercheckboxItems = items.filter((el) => el.priority === "rush");
+            items = filtercheckboxItems;
+          }
+          if (this.selected.indexOf("Unlocked") > -1) {
+            filtercheckboxItems = items.filter(
+              (el) => el.garmentStatus !== "locked"
+            );
+            items = filtercheckboxItems;
+          }
         }
 
         if (this.dates && this.dates.length) {

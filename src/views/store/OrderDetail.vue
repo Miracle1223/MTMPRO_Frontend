@@ -308,6 +308,7 @@
       <edit-measurement-modal
         :loading="loadingEMModal"
         :garment="childFields"
+        :customerName="customerFullName"
         @done="editMasterMeasurements"
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"

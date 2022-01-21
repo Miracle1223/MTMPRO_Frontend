@@ -447,6 +447,7 @@
         <edit-measurement-modal
           :loading="loadingEMModal"
           :garment="childFields"
+          :customerName="customerName"
           @done="handleEditMeasurements"
           @beforeExit="saveIndividual"
           :linearLoading="linearLoading"
