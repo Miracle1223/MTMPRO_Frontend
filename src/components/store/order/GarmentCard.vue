@@ -438,6 +438,7 @@
         <edit-design-modal
           :garment="editGarment"
           :fields="fields"
+          :customerName="customerName"
           :templates="templates"
           @close="close"
           ref="editDesign"
@@ -528,6 +529,7 @@ export default {
       type: Array,
       default: () => [],
     },
+    customerName: String,
   },
   data() {
     return {

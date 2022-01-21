@@ -57,8 +57,8 @@
               font-size: 0.82rem;
               color: #a5a5a5 !important;
             "
-            ><div>John Smith</div>
-            <div>Duplicate #rbc_443</div></v-card-text
+            ><div>{{ customerName }}</div>
+            <div>{{ garment.garmentNumber }}</div></v-card-text
           >
         </v-sheet>
         <v-spacer></v-spacer>
@@ -526,6 +526,7 @@ export default {
   mixins: [mixin],
   props: {
     activator: String,
+    customerName: String,
     garment: {
       type: Object,
       default: () => {},
