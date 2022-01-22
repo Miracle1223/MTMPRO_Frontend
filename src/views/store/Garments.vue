@@ -352,7 +352,6 @@ export default {
     items() {
       let items = [];
       if (this.orders.length || this.selected.length) {
-        console.log("filter is ", this.selected);
         this.orders.forEach((item) => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
