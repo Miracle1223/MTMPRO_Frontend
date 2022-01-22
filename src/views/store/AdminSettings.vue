@@ -70,7 +70,7 @@
   </v-container>
 </template>
 
-<script lang="ts">
+<script>
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";

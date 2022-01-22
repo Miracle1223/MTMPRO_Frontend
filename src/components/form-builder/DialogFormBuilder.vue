@@ -148,7 +148,7 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
 import SelectedFieldsCard from "@/components/form-builder/FieldList.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
