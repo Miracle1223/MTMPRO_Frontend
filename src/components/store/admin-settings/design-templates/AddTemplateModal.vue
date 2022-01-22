@@ -10,7 +10,7 @@
     <v-card class="pt-3 pl-3 pr-5 pb-5">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
-        style="position: absolute; z-index: 1; top:12px; right:12px"
+        style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
         icon
         small
@@ -22,13 +22,14 @@
         class="pb-5"
         v-model="formStep"
         vertical
-        style="box-shadow: none;"
+        style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
           <div>Select a Garment</div>
           <v-fade-transition>
             <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1"
-              >ManfName GarmentType</v-card-text
+              >{{ selectedManfGarment.manufacturer }}
+              {{ selectedManfGarment.garment }}</v-card-text
             >
           </v-fade-transition>
         </v-stepper-step>
@@ -48,7 +49,7 @@
             :loading="false"
             no-data-text="No Data"
             :items-per-page="5"
-            @click:row="item => selectItem(item)"
+            @click:row="(item) => selectItem(item)"
             hide-default-header
           >
             <template v-slot:top>
@@ -79,9 +80,7 @@
             >
               Next
             </v-btn>
-            <v-btn text @click="cancel()">
-              Cancel
-            </v-btn>
+            <v-btn text @click="cancel()"> Cancel </v-btn>
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
@@ -96,7 +95,7 @@
           <v-card-text class="pa-0"
             >What is the name of this new template?</v-card-text
           >
-          <div class="mt-10 mb-5" style="max-width:400px">
+          <div class="mt-10 mb-5" style="max-width: 400px">
             <v-text-field
               autofocus
               hide-details
@@ -116,14 +115,10 @@
             >
               Next
             </v-btn>
-            <v-btn text @click="formStep = 1">
-              Back
-            </v-btn>
+            <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3">
-          Design Template
-        </v-stepper-step>
+        <v-stepper-step step="3"> Design Template </v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
             >Almost done! Click below to create your template and begin
@@ -134,13 +129,11 @@
               color="primary"
               elevation="0"
               class="mr-2"
-              @click="formStep = 2"
+              @click="continueAddTemplate()"
             >
               <v-icon left>mdi-playlist-edit</v-icon> Design Template
             </v-btn>
-            <v-btn text @click="formStep = 2">
-              Back
-            </v-btn>
+            <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
         </v-stepper-content>
       </v-stepper>
@@ -155,11 +148,12 @@ export default {
     activator: String,
     itemsforTemplate: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {
+      search: "",
       formStep: 1,
       steps: 3,
       templateName: "",
@@ -167,6 +161,7 @@ export default {
       isLoading: true,
       allowSpaces: [],
       disableBtn: false,
+      selectedManfGarment: {},
       headers: [
         { text: "Manufacturer", value: "manufacturer.name", width: "50%" },
         { text: "Garments", value: "garmentName", width: "50%" },
@@ -175,9 +170,9 @@ export default {
           value: "action",
           sortable: false,
           align: "right",
-          width: "50px"
-        }
-      ]
+          width: "50px",
+        },
+      ],
     };
   },
   watch: {
@@ -187,13 +182,13 @@ export default {
       } else {
         this.disableBtn = true;
       }
-    }
+    },
   },
   methods: {
     open() {
       this.isOpen = true;
       this.disableBtn = true;
-      this.itemsforTemplate.forEach(el => {
+      this.itemsforTemplate.forEach((el) => {
         if (el.action) {
           el.action = false;
         }
@@ -211,27 +206,32 @@ export default {
       vm.disableBtn = true;
       const item = vm.allowSpaces[0];
       const payload = {
-        name: "New Template",
+        name: vm.templateName,
         storeId: item.store.id,
         manufacturerId: item.manufacturer.id,
-        garmentTypeId: item.garmentType.id
+        garmentTypeId: item.garmentType.id,
       };
       try {
         const resp = await vm.$http.post("/template", payload);
         if (resp.data && resp.data.length) {
-          vm.$emit("continue", resp.data);
+          vm.$emit("continue", {
+            templateName: vm.templateName,
+            response: resp.data,
+          });
         }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
       vm.cancel();
     },
     selectItem(val) {
-      this.itemsforTemplate.forEach(el => {
+      this.selectedManfGarment.manufacturer = val.manufacturer.name;
+      this.selectedManfGarment.garment = val.garmentName;
+      this.itemsforTemplate.forEach((el) => {
         if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
           el.action = true;
         } else {
@@ -241,8 +241,8 @@ export default {
       this.allowSpaces = [];
       this.allowSpaces.push(val);
       this.$forceUpdate();
-    }
-  }
+    },
+  },
 };
 </script>
 

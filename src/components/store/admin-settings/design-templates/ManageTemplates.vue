@@ -187,7 +187,8 @@ export default {
   },
   methods: {
     AddTemplate(val) {
-      this.items = val;
+      let newTemplate;
+      this.items = val.response;
       this.items.forEach((el) => {
         if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
           el.manufacturer.displayName.forEach((ele) => {
@@ -201,7 +202,11 @@ export default {
         if (!el.manufacturer.showName) {
           el.manufacturer["showName"] = el.manufacturer.name;
         }
+        if (el.name === val.templateName) {
+          newTemplate = JSON.parse(JSON.stringify(el));
+        }
       });
+      this.EditTemplate(newTemplate);
     },
     async EditTemplate(val) {
       const vm = this;
