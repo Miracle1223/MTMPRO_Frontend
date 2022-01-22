@@ -113,6 +113,7 @@
         ref="editManageTemplates"
       />
       <dialog-delete-item
+        :item="'template'"
         :isLoading="loadingRemove"
         @remove="removeTemplate()"
         ref="removeModal"
@@ -298,7 +299,7 @@ export default {
       vm.$refs.removeModal.cancel();
       await vm.fetchTemplates();
     },
-    DeleteTemplate(param) {
+    deleteTemplate(param) {
       this.deletingTemplate = {};
       this.deletingTemplate = param;
       this.$refs.removeModal.open();
