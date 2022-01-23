@@ -10,27 +10,17 @@
           :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
         >
           <v-card class="mr-3" outlined flat>
-            <v-tab href="#forms">
-              Order Forms
-            </v-tab>
-            <v-tab href="#template">
-              Design Templates
-            </v-tab>
-            <v-tab href="#company">
-              Order Emails
-            </v-tab>
+            <v-tab href="#forms"> Order Forms </v-tab>
+            <v-tab href="#template"> Design Templates </v-tab>
+            <v-tab href="#company"> Order Emails </v-tab>
             <!-- <v-tab href="#workflow">
           <v-icon left size="23">
             mdi-timeline-check
           </v-icon>
           Garment Status
         </v-tab> -->
-            <v-tab href="#users">
-              Users
-            </v-tab>
-            <v-tab href="#manufacturers">
-              Manfacturer Options
-            </v-tab>
+            <v-tab href="#users"> Users </v-tab>
+            <v-tab href="#manufacturers"> Manfacturer Options </v-tab>
           </v-card>
           <v-tabs-items :value="tab">
             <v-tab-item
@@ -85,7 +75,7 @@ import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
-import Users from "@/components/store/admin-settings/ManageUsers";
+import Users from "@/components/store/admin-settings/users/ManageUsers";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -95,17 +85,17 @@ export default {
     Manufacturers,
     ManageTemplates,
     ManageOrderEmails,
-    Users
+    Users,
   },
   data() {
     return {
-      loading: false
+      loading: false,
     };
   },
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 900);
+    }, 1200);
   },
   computed: {
     tab: {
@@ -121,12 +111,12 @@ export default {
       },
       get() {
         return this.$route.query.tab;
-      }
-    }
+      },
+    },
   },
   methods: {
-    openSupportSite
-  }
+    openSupportSite,
+  },
 };
 </script>
 <style scoped lang="scss"></style>

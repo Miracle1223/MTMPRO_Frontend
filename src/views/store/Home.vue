@@ -644,7 +644,7 @@ export default {
       }
     },
     routeToCustomerPage(cust) {
-      this.$router.push("/customers/" + cust.id + "?tab=details");
+      this.$router.push("/clients/" + cust.id + "?tab=details");
     },
     itemRowHighlight(item) {
       const date = this.normalDate(item.expected_by);
@@ -661,7 +661,7 @@ export default {
     },
     addNewCustomer(cust) {
       if (!cust.isUserDeActive) {
-        this.$router.push("/customers/" + cust.id + "?tab=orders");
+        this.$router.push("/clients/" + cust.id + "?tab=orders");
       } else {
         const obj = {
           message:

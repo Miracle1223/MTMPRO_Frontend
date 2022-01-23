@@ -2,7 +2,7 @@
   <div>
     <v-card-text class="py-2 breadcrumb justify-center">
       <v-container class="py-0 pl-10" v-if="customer">
-        <router-link class="customer-name text--link" :to="'../../customers'"
+        <router-link class="customer-name text--link" :to="'../../clients'"
           >Clients</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
@@ -10,7 +10,7 @@
         >
         <router-link
           class="customer-name text--link"
-          :to="'../customers/' + customer.id + '?tab=orders'"
+          :to="'../clients/' + customer.id + '?tab=orders'"
           >{{ customer | name }}</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
@@ -183,7 +183,7 @@
                     ? 'ml-0'
                     : ''
                 "
-                style="min-height: 144px"
+                style="min-height: 152px"
               >
                 <v-card-text
                   v-if="!isFocused"
@@ -549,8 +549,8 @@ export default {
     },
     async fetchAllDetails() {
       this.setLoading(true);
-      const shouldConitnue = await this.fetchOrders();
-      if (shouldConitnue) {
+      const shouldContinue = await this.fetchOrders();
+      if (shouldContinue) {
         await this.fetchGarmentCards();
       }
       this.setLoading(false);
@@ -1300,7 +1300,7 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 48px !important; //90
+    min-height: 56px !important; //90
     margin: 6px 12px 42px !important;
   }
 }

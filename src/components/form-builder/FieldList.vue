@@ -319,6 +319,7 @@
 
       <dialog-delete-item
         :isLoading="loadingRemove"
+        :item="'field'"
         @remove="removeField()"
         ref="removeModal"
       />

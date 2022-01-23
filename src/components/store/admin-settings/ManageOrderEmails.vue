@@ -9,10 +9,12 @@
       <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
     </v-card-text>
     <v-spacer style="height: 20px"></v-spacer>
-    <v-card-title class="title pb-2"> Reply Address </v-card-title>
+    <v-card-title class="title pb-2">
+      Email Address for Responses
+    </v-card-title>
     <v-card-text>
       <div class="mb-5">
-        This is the default email address that will receive responses and
+        This is your company's email address that will receive responses and
         confirmations from your manufacturers
       </div>
       <div class="d-flex align-start">
@@ -41,9 +43,11 @@
       </div>
     </v-card-text>
     <v-spacer style="height: 10px"></v-spacer>
-    <v-card-title class="title pb-2"> Recipient Addresses </v-card-title>
+    <v-card-title class="title pb-2"> Recipient Email Addresses </v-card-title>
     <v-card-text>
-      <div class="mb-5">Recipients to be CC'd or BCC'd on email orders</div>
+      <div class="mb-5">
+        Recipients to be CC'd or BCC'd on orders sent by email
+      </div>
       <v-expansion-panels>
         <v-expansion-panel
           v-for="(manufacturer, index) in manufacturers"
@@ -53,8 +57,8 @@
             {{ manufacturer.name }}
           </v-expansion-panel-header>
           <v-expansion-panel-content class="pt-5">
-            <div class="mt-3 mb-4">
-              <v-row>
+            <div class="mt-n5 mb-4">
+              <v-row class="py-5">
                 <v-col class="col-12 col-md-4">
                   <v-radio-group
                     v-model="manufacturer.carbonType"
@@ -79,31 +83,70 @@
                   <v-card-text class="pt-0 pr-2">
                     <form autocomplete="off">
                       <v-text-field
+                        dense
                         outlined
                         :disabled="manufacturer.isSetByGlobalAdmin"
+                        :readonly="manufacturer.isSetByGlobalAdmin"
                         v-model="manufacturer.fixedMail"
                         class="recipient-email"
-                        label="Email Address"
+                        placeholder="Recipient Email Address"
                         prepend-inner-icon="mdi-email"
                         v-on:keydown.enter.prevent
-                        :rules="[rules.email]"
-                      ></v-text-field>
+                        @blur:rules="[rules.email]"
+                      >
+                        <template v-slot:append>
+                          <v-tooltip bottom max-width="200">
+                            <template
+                              v-slot:activator="{ on }"
+                              v-if="manufacturer.isSetByGlobalAdmin"
+                            >
+                              <v-icon
+                                v-on="on"
+                                size="18"
+                                color="grey"
+                                style="margin-top: 1px; cursor: pointer"
+                              >
+                                mdi-help-circle-outline
+                              </v-icon>
+                            </template>
+                            <span
+                              >This is the default email address for
+                              {{ manufacturer.name }}
+                              and cannot be changed
+                            </span>
+                          </v-tooltip>
+                        </template>
+                      </v-text-field>
                       <transition-group name="slide-x-transition" tag="div">
                         <v-text-field
+                          ref="newField"
+                          dense
                           outlined
                           v-for="(email, indexE) in manufacturer.emails"
                           v-on:keydown.enter.prevent
                           :key="indexE"
                           v-model="email.email"
                           class="recipient-email"
-                          label="Email Address"
+                          placeholder="Recipient Email"
                           prepend-inner-icon="mdi-email"
                           append-outer-icon="mdi-trash-can-outline"
                           @click:append-outer="
                             deleteEmailField(email, index, indexE)
                           "
                           :rules="[rules.email]"
-                        ></v-text-field>
+                        >
+                          <template v-slot:append-outer>
+                            <v-btn
+                              icon
+                              small
+                              @click="deleteEmailField(email, index, indexE)"
+                            >
+                              <v-icon color="error" size="16"
+                                >mdi-trash-can-outline</v-icon
+                              >
+                            </v-btn>
+                          </template></v-text-field
+                        >
                       </transition-group>
                     </form>
                     <v-btn
@@ -116,8 +159,15 @@
                       Add Recipient
                     </v-btn>
                   </v-card-text>
-                </v-col></v-row
+                </v-col>
+              </v-row>
+              <v-card-actions
+                class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8"
               >
+                <v-btn color="primary" @click="saveEmails(index)" elevation="0">
+                  Save
+                </v-btn>
+              </v-card-actions>
             </div>
             <v-card-actions class="pb-5">
               <v-btn color="primary" @click="saveEmails(index)"> Save </v-btn>
@@ -129,7 +179,7 @@
   </v-card>
 </template>
 
-<script>
+<script lang="ts">
 import { mapGetters } from "vuex";
 import { formInputRules } from "@/utils/utils";
 export default {
@@ -273,7 +323,6 @@ export default {
         );
       }
     },
-
     // save Emails
     async saveEmails(index) {
       try {
@@ -282,6 +331,7 @@ export default {
         if (
           !this.tempManuf[index].fixedMail &&
           this.manufacturers[index].fixedMail
+
         ) {
           addedMail.push({
             id: null,
@@ -297,7 +347,6 @@ export default {
             `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
           );
         }
-
         // rest of the mails except fixed mail (primary email)
         if (
           this.manufacturers[index].emails[0] &&

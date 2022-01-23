@@ -14,8 +14,14 @@
           v-model="customerId"
           placeholder="Client Name"
           :search-input.sync="searchInput"
-          :hide-no-data="customers.length > 0 ? true : false"
-        ></v-autocomplete>
+          :hide-no-data="searchInput ? false : true"
+        >
+          <template v-slot:no-data>
+            <v-list-item>
+              <v-list-item-title> Client not found </v-list-item-title>
+            </v-list-item>
+          </template>
+        </v-autocomplete>
       </v-card-text>
       <ModalButtons
         @cancel="cancel()"
@@ -37,10 +43,6 @@ export default {
   },
   props: {
     activator: String,
-    parentPage: {
-      type: String,
-      default: "",
-    },
   },
   data() {
     return {
@@ -127,6 +129,11 @@ export default {
           storeUserId: this.$auth.user.sub,
           orderDate: createdDate,
         });
+        this.loading = false;
+        this.cancel();
+        if (resp.status === 201) {
+          this.navToOrderDetail(resp.data.id);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -134,11 +141,10 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      if (this.parentPage === "Orders") {
-        this.$emit("updateOrders");
-      }
-      this.loading = false;
-      this.cancel();
+    },
+
+    navToOrderDetail(id) {
+      this.$router.push(`/orders/${id}`);
     },
 
     formatDate(date) {

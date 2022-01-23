@@ -7,13 +7,7 @@
     class="mobile-expand"
   >
     <v-card>
-      <v-toolbar
-        dark
-        color="grey darken-4"
-        elevation="0"
-        :height="$vuetify.breakpoint.smAndUp ? 46 : ''"
-        :dense="$vuetify.breakpoint.xs"
-      >
+      <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
@@ -31,7 +25,7 @@
           <span v-else>
             {{ garment ? garment.garmentTypeName : null }}
           </span>
-          Design<span v-if="previewMode"> Preview</span>
+          <span v-if="previewMode">Design Preview</span>
         </v-toolbar-title>
 
         <v-toolbar-title

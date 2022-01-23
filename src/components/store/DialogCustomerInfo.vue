@@ -387,7 +387,7 @@ import {
   Blockquote,
   HardBreak,
   HorizontalRule,
-  History
+  History,
 } from "tiptap-vuetify";
 
 const defaultForm = Object.freeze({
@@ -412,12 +412,12 @@ const defaultForm = Object.freeze({
   streetl2: null,
   email: null,
   notes: null,
-  storeId: null
+  storeId: null,
 });
 export default {
   components: {
     TiptapVuetify,
-    CustomerDeletePromptModal
+    CustomerDeletePromptModal,
   },
   data: () => ({
     disableBtn: false,
@@ -442,18 +442,18 @@ export default {
         Heading,
         {
           options: {
-            levels: [1, 2, 3]
-          }
-        }
+            levels: [1, 2, 3],
+          },
+        },
       ],
       HorizontalRule,
-      HardBreak
+      HardBreak,
     ],
     dobmenu: false,
-    defaultFormatDate: ""
+    defaultFormatDate: "",
   }),
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
   },
   watch: {
     defaultFormatDate(value) {
@@ -466,7 +466,7 @@ export default {
       if (!val) {
         this.defaultFormatDate = "";
       }
-    }
+    },
   },
   methods: {
     async deleteCustomer() {
@@ -477,7 +477,7 @@ export default {
         const resp = await vm.$http.delete("/customers/" + vm.id);
         const obj = {
           message: `Customer deleted`,
-          color: "success"
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
@@ -486,7 +486,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `Customer record deleted`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
@@ -511,8 +511,8 @@ export default {
         vm.saving = true;
         const options = {
           headers: {
-            "Content-Type": "application/json"
-          }
+            "Content-Type": "application/json",
+          },
         };
         vm.form.storeId = vm.storeId;
         if (vm.editing) {
@@ -523,8 +523,8 @@ export default {
               options
             );
             const obj = {
-              message: "Customer saved",
-              color: "info"
+              message: "Client saved",
+              color: "info",
             };
             vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
@@ -533,7 +533,7 @@ export default {
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
-              color: "error"
+              color: "error",
             };
             vm.$root.openSnackbar(obj);
           }
@@ -541,8 +541,8 @@ export default {
           try {
             const resp = await vm.$http.post("/customers", vm.form, options);
             const obj = {
-              message: "Customer added",
-              color: "info"
+              message: "Client added",
+              color: "info",
             };
             vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
@@ -551,7 +551,7 @@ export default {
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
-              color: "error"
+              color: "error",
             };
             vm.$root.openSnackbar(obj);
           }
@@ -584,7 +584,7 @@ export default {
       if (/\D\/$/.test(event)) event = event.substr(0, event.length - 3);
       let values =
         event &&
-        event.split("/").map(v => {
+        event.split("/").map((v) => {
           return v.replace(/\D/g, "");
         });
       if (values && values[0]) values[0] = this.checkValue(values[0], 12);
@@ -598,8 +598,8 @@ export default {
           this.form.dob = output.join("").substr(0, 14);
         });
       }
-    }
-  }
+    },
+  },
 };
 </script>
 

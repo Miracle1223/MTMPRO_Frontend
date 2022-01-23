@@ -428,6 +428,7 @@
 
         <dialog-delete-item
           :isLoading="loading"
+          :item="'garment'"
           @remove="removeItem()"
           ref="removeModal"
         />
@@ -1713,6 +1714,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.v-card::v-deep {
+  &.theme--light.v-sheet--outlined {
+    border: thin solid rgba(0, 0, 0, 0.18);
+  }
+  -webkit-box-shadow: 0px 5px 5px -3px rgb(0 0 0 / 5%),
+    0px 8px 10px 1px rgb(0 0 0 / 5%) !important;
+  box-shadow: 0px 5px 5px -3px rgb(0 0 0 / 5%), 0px 8px 10px 1px rgb(0 0 0 / 5%) !important;
+}
 .fabric-gradient {
   position: absolute;
   bottom: 0;
@@ -1744,16 +1753,6 @@ export default {
   background-size: 500px !important;
   background-repeat: repeat !important;
   background-position: center;
-}
-.rush-tag {
-  // background-color: rgba(135, 25, 25, 0.85);
-  color: white;
-  font-weight: 400;
-  top: 12px;
-  right: 16px;
-  position: absolute;
-  font-size: 0.78rem;
-  letter-spacing: 0.12rem;
 }
 .photo-container {
   height: 100%;

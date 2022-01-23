@@ -95,11 +95,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <DialogAddOrder
-      ref="DialogAddOrder"
-      @updateOrders="updateOrders"
-      :parentPage="'Orders'"
-    />
+    <DialogAddOrder ref="DialogAddOrder" />
   </v-container>
 </template>
 
@@ -209,9 +205,6 @@ export default {
         await this.fetchCustomer({ customerId: customer.id });
         window.open(ntLink.href, "_blank");
       }
-    },
-    updateOrders() {
-      this.fetchAllOrders();
     },
   },
 };

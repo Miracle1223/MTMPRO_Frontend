@@ -19,13 +19,13 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
-    path: "/customers",
-    name: "customers",
+    path: "/clients",
+    name: "Customers",
     component: Customers,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
-    path: "/customers/:id",
+    path: "/clients/:id",
     name: "customer-detail",
     component: CustomerDetail,
     props: true,

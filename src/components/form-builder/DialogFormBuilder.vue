@@ -78,12 +78,15 @@
                   ></selected-fields-card>
                 </v-row>
                 <v-row v-else>
-                  <div class="w-100 d-flex justify-center">
+                  <div
+                    class="w-100 d-flex justify-center align-center"
+                    style="height: 80px"
+                  >
                     <v-progress-circular
                       indeterminate
-                      color="grey"
-                      size="50"
-                      width="3"
+                      color="grey lighten-2"
+                      size="30"
+                      width="2"
                     ></v-progress-circular>
                   </div>
                 </v-row>
@@ -107,12 +110,15 @@
                   ></selected-fields-card>
                 </v-row>
                 <v-row v-else>
-                  <div class="w-100 d-flex justify-center">
+                  <div
+                    class="w-100 d-flex justify-center align-center"
+                    style="height: 80px"
+                  >
                     <v-progress-circular
                       indeterminate
-                      color="grey"
-                      size="50"
-                      width="3"
+                      color="grey lighten-2"
+                      size="30"
+                      width="2"
                     ></v-progress-circular>
                   </div>
                 </v-row>
