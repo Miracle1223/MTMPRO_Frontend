@@ -129,6 +129,10 @@
                           class="recipient-email"
                           placeholder="Recipient Email"
                           prepend-inner-icon="mdi-email"
+                          append-outer-icon="mdi-trash-can-outline"
+                          @click:append-outer="
+                            deleteEmailField(email, index, indexE)
+                          "
                           :rules="[rules.email]"
                         >
                           <template v-slot:append-outer>
@@ -165,6 +169,9 @@
                 </v-btn>
               </v-card-actions>
             </div>
+            <v-card-actions class="pb-5">
+              <v-btn color="primary" @click="saveEmails(index)"> Save </v-btn>
+            </v-card-actions>
           </v-expansion-panel-content>
         </v-expansion-panel>
       </v-expansion-panels>
@@ -179,13 +186,14 @@ export default {
   data() {
     return {
       companyMail: "",
+      tempManuf: [],
       rules: formInputRules,
-      manufacturers: {},
+      manufacturers: [],
     };
   },
-  mounted() {
-    this.getEmails();
-    this.getManufacturers();
+  async mounted() {
+    await this.getEmails();
+    await this.getManufacturers();
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -231,6 +239,7 @@ export default {
       }
     },
     async getManufacturers() {
+      // get all manufacturers
       const vm = this;
       try {
         const resp = await vm.$http.get(
@@ -263,7 +272,9 @@ export default {
             el.showName = el.name;
           }
         }
-        this.manufacturers = dataArray;
+        this.manufacturers = [...dataArray];
+        // make a copy of manufacturers to check wether user added or modified order emails
+        this.tempManuf = JSON.parse(JSON.stringify([...this.manufacturers]));
       } catch (error) {
         const obj = {
           message: `${error}`,
@@ -305,36 +316,29 @@ export default {
     },
     async deleteEmailField(data, index, indexE) {
       this.manufacturers[index].emails.splice(indexE, 1);
+      this.tempManuf[index].emails.splice(indexE, 1);
       if (data && data.id) {
         await this.$http.delete(
           `/manufacturers/email/${this.storeId}/${data.id}`
         );
       }
     },
+    // save Emails
     async saveEmails(index) {
       try {
         let addedMail = [];
+        // if fixedEmail (primary email) is added
         if (
-          this.manufacturers[index].fixedMail &&
-          this.manufacturers[index].emails[0] &&
-          this.manufacturers[index].fixedMail !==
-            this.manufacturers[index].emails[0].email
-        ) {
-          addedMail.push({
-            id: this.manufacturers[index].emails[0].id,
-            email: this.manufacturers[index].fixedMail,
-            carbonType: this.manufacturers[index].carbonType,
-          });
-        } else if (
-          this.manufacturers[index].fixedMail &&
-          !this.manufacturers[index].emails[0]
+          !this.tempManuf[index].fixedMail &&
+          this.manufacturers[index].fixedMail
+
         ) {
           addedMail.push({
             id: null,
             email: this.manufacturers[index].fixedMail,
-            carbonType: this.manufacturers[index].carbonType,
           });
-        } else if (
+        }
+        if (
           !this.manufacturers[index].fixedMail &&
           this.manufacturers[index].emails[0] &&
           this.manufacturers[index].emails[0].email
@@ -343,9 +347,13 @@ export default {
             `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
           );
         }
-        if (this.emailArray[0] && this.emailArray[0].email) {
-          this.emailArray.forEach((el) => {
-            const foundMail = this.manufacturers[index].emails.filter(
+        // rest of the mails except fixed mail (primary email)
+        if (
+          this.manufacturers[index].emails[0] &&
+          this.manufacturers[index].emails[0].email
+        ) {
+          this.manufacturers[index].emails.forEach((el) => {
+            const foundMail = this.tempManuf[index].emails.filter(
               (ele) => ele.email === el.email
             );
             if (!foundMail.length && el.email) {
@@ -366,6 +374,7 @@ export default {
           color: "success",
         };
         this.$emit("updateData");
+        this.getManufacturers();
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {

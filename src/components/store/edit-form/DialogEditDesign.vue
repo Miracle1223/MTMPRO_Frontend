@@ -43,16 +43,9 @@
           style="background: transparent"
           v-if="!templateMode && !previewMode"
         >
-          <v-card-text
-            class="pa-0"
-            style="
-              margin-top: 6px;
-              line-height: 1.1rem;
-              font-size: 0.82rem;
-              color: #a5a5a5 !important;
-            "
-            ><div>John Smith</div>
-            <div>Duplicate #rbc_443</div></v-card-text
+          <v-card-text class="pa-0 customerDetailDesign"
+            ><div>{{ customerName }}</div>
+            <div>{{ garment.garmentNumber }}</div></v-card-text
           >
         </v-sheet>
         <v-spacer></v-spacer>
@@ -520,6 +513,7 @@ export default {
   mixins: [mixin],
   props: {
     activator: String,
+    customerName: String,
     garment: {
       type: Object,
       default: () => {},
@@ -1752,5 +1746,11 @@ export default {
 <style lang="scss" scoped>
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
+}
+.customerDetailDesign {
+  margin-top: 6px;
+  line-height: 1.1rem;
+  font-size: 0.82rem;
+  color: #a5a5a5 !important;
 }
 </style>

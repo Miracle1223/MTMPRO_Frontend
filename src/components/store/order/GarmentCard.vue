@@ -439,6 +439,7 @@
         <edit-design-modal
           :garment="editGarment"
           :fields="fields"
+          :customerName="customerName"
           :templates="templates"
           @close="close"
           ref="editDesign"
@@ -447,6 +448,7 @@
         <edit-measurement-modal
           :loading="loadingEMModal"
           :garment="childFields"
+          :customerName="customerName"
           @done="handleEditMeasurements"
           @beforeExit="saveIndividual"
           :linearLoading="linearLoading"
@@ -529,6 +531,7 @@ export default {
       type: Array,
       default: () => [],
     },
+    customerName: String,
   },
   data() {
     return {

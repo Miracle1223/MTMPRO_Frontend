@@ -152,16 +152,17 @@
               </v-row>
               <v-card-text class="pt-0">
                 <v-data-table
+                  :items="unSubmittedData"
                   :headers="headersUnsubmitted"
-                  sort-by="createdBy"
+                  sort-by="created"
                   :sort-asc="true"
                   :items-per-page="5"
                   no-data-text="No unsubmitted garments"
                   :mobile-breakpoint="200"
                   :item-class="itemRowHighlight"
                 >
-                  <template v-slot:[`item.expected_by`]="{ item }">
-                    <span>{{ item.expected_by | twoformatyear }}</span>
+                  <template v-slot:[`item.created`]="{ item }">
+                    <span>{{ item.created | twoformatyear }}</span>
                   </template>
 
                   <template v-slot:[`item.action`]="{ item }">
@@ -436,6 +437,7 @@ export default {
       showInstallMessage: null,
       timeOfDay: null,
       expectedData: null,
+      unSubmittedData: [],
       orders: null,
       defaultdays: [
         { text: "Next 30 days", value: "next" },
@@ -455,7 +457,7 @@ export default {
         },
       ],
       headersUnsubmitted: [
-        { text: "Created", value: "" },
+        { text: "Created", value: "created" },
         { text: "Customer", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
@@ -488,6 +490,7 @@ export default {
   mounted() {
     this.calcTimeOfDay();
     this.checkIos();
+    this.getUnSubmittedGarments();
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -583,6 +586,30 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
     }),
+
+    // get last 30 days unsumbitted garments
+    async getUnSubmittedGarments() {
+      try {
+        const resp = await this.$http.get(`garment/last30days/${this.storeId}`);
+        resp.data.forEach((el) => {
+          let obj = {
+            created: filters.filteredDate(el.createdDate),
+            Customer:
+              el.order.customer.firstName + " " + el.order.customer.lastName,
+            garmentTypeName: el.form.garmentType.name,
+            garmentNumber: el.garmentNumber ? el.garmentNumber : "",
+            orderId: el.order.id,
+          };
+          this.unSubmittedData.push(obj);
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     checkIos() {
       //Detects if device is on iOS
       const isIos = () => {
