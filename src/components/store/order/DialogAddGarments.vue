@@ -15,7 +15,13 @@
           New</v-tab
         >
         <v-tab href="#duplicate">
-          <v-icon left class="pr-1" size="19">mdi-refresh</v-icon>
+          <v-icon
+            left
+            style="margin-left: -90px; position: absolute"
+            size="21"
+            :class="duplicateGarments.length && tab == 'new' ? 'spinner' : ''"
+            >mdi-refresh</v-icon
+          >
           Reorder
         </v-tab>
       </v-tabs>
@@ -84,7 +90,7 @@
           <v-tab-item value="duplicate">
             <template v-if="duplicateGarments.length">
               <v-card-text class="pt-7 pl-8 pr-4">
-                <v-expansion-panels focusable>
+                <v-expansion-panels focusable multiple>
                   <v-expansion-panel
                     v-for="(item, index) in duplicateGarments"
                     :key="index"
@@ -569,6 +575,28 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.spinner {
+  position: absolute;
+  -webkit-animation: spin 2.5s ease-out infinite;
+  -moz-animation: spin 2.5s ease-out infinite;
+  animation: spin 2.5s ease-out infinite;
+}
+@-moz-keyframes spin {
+  100% {
+    -moz-transform: rotate(360deg);
+  }
+}
+@-webkit-keyframes spin {
+  100% {
+    -webkit-transform: rotate(360deg);
+  }
+}
+@keyframes spin {
+  100% {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
 .v-tabs.horizontal::v-deep .v-slide-group__content {
   margin-left: 0;
 }

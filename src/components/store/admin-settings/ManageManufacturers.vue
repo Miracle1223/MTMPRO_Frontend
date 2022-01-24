@@ -25,9 +25,9 @@
             depressed
             id="manage-manufacturer-displayName"
             @click="ManageManf(item)"
-            class="float-right"
+            class="float-right primary--text"
           >
-            <v-icon size="18" class="mr-2">mdi-cog</v-icon>
+            <v-icon size="15" class="mr-2">mdi-cog</v-icon>
             <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             Manage
           </v-btn>
@@ -48,7 +48,7 @@ import ManufModal from "@/components/store/admin-settings/ManufacturerModal.vue"
 import { mapGetters } from "vuex";
 export default {
   components: {
-    ManufModal
+    ManufModal,
   },
   data() {
     return {
@@ -56,12 +56,12 @@ export default {
       headers: [
         { text: "Manufacturer", value: "name" },
         { text: "Display Name", value: "showName" },
-        { value: "action", align: "right", sortable: false }
+        { value: "action", align: "right", sortable: false },
       ],
       search: "",
       editedIndex: -1,
       editingManu: null,
-      emails: null
+      emails: null,
     };
   },
   mounted() {
@@ -93,7 +93,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -105,9 +105,9 @@ export default {
           `/manufacturers?storeId=${this.storeId}`
         );
         this.manufacturers = resp.data;
-        this.manufacturers.forEach(el => {
+        this.manufacturers.forEach((el) => {
           if (el.displayName && el.displayName.length) {
-            el.displayName.forEach(ele => {
+            el.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el["showName"] = ele.displayName ? ele.displayName : null;
               }
@@ -122,15 +122,15 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
-    }
+    },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" })
-  }
+    ...mapGetters({ storeId: "storeId" }),
+  },
 };
 </script>
 

@@ -18,6 +18,7 @@
           <v-col class="col-12 col-md-7"
             ><form autocomplete="off">
               <v-text-field
+                ref="firstField"
                 @keydown.enter.prevent
                 :autofocus="!field.name"
                 v-model="field.name"
@@ -103,9 +104,7 @@
                       >mdi-information-outline</v-icon
                     >
                   </template>
-                  <span
-                    >Notifies the user if the field is empty or missing</span
-                  >
+                  <span>Notifies the user if the field is empty</span>
                 </v-tooltip>
               </div>
             </template>
@@ -175,14 +174,13 @@
                   class="mt-3"
                   elevation="0"
                   primary
-                  small
                   color="primary"
                   :disabled="!option.name"
                   @click="addOption"
                   >Add Option
                   <v-chip
                     v-if="$vuetify.breakpoint.mdAndUp"
-                    class="keyboard-hint ml-2 white text"
+                    class="keyboard-hint ml-2"
                     :class="
                       !option.name
                         ? 'grey--text text--lighten-1'
@@ -266,6 +264,7 @@
                               @click="editOption(opt)"
                               small
                               depressed
+                              tabindex="8"
                             >
                               <v-icon left size="15">mdi-pencil</v-icon>
                               Edit Option
@@ -298,18 +297,27 @@
           :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex pl-8'"
         >
           <v-btn
-            tabindex="8"
+            tabindex="9"
             color="primary"
             elevation="0"
             @click="save"
             :loading="loading"
             :disabled="!isValid || loading"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
           >
             <span v-if="editing">Save</span><span v-else>Save</span>
+            <v-chip
+              v-if="$vuetify.breakpoint.mdAndUp"
+              class="keyboard-hint ml-2 white--text"
+              x-small
+              label
+              style="padding-left: 8px; padding-right: 8px"
+              >CTRL + S
+            </v-chip>
           </v-btn>
           <v-btn
-            tabindex="9"
+            tabindex="10"
+            @keydown.tab="$refs.firstField.focus()"
             text
             @click="cancel"
             :class="$vuetify.breakpoint.xs ? 'px-4 ml-2 d-flex' : 'ml-2'"
@@ -380,7 +388,18 @@ export default {
       loading: false,
     };
   },
+  mounted() {
+    window.addEventListener("keydown", this.saveKey);
+  },
+  beforeDestroy() {
+    window.removeEventListener("keydown", this.saveKey);
+  },
   methods: {
+    saveKey(e) {
+      if (!(e.keyCode === 83 && e.ctrlKey)) return;
+      e.preventDefault();
+      this.save();
+    },
     open(field, isGlobalEdit) {
       if (field.id) {
         this.editing = true;

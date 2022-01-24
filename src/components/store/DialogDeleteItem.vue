@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title class="title pb-3">{{ headerText }}</v-card-title>
+      <v-card-title class="title pb-3">Delete this {{ item }}?</v-card-title>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
 
       <v-card-actions>
@@ -15,9 +15,7 @@
         >
           Delete
         </v-btn>
-        <v-btn text @click="cancel">
-          Go Back
-        </v-btn>
+        <v-btn text @click="cancel"> Go Back </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -29,20 +27,20 @@ export default {
     activator: String,
     isLoading: {
       type: Boolean,
-      default: false
+      default: false,
     },
-    headerText: {
+    item: {
       type: String,
-      default: "Delete this item?"
+      default: "item",
     },
     bodyText: {
       type: String,
-      default: "This action cannot be undone."
-    }
+      default: "This action cannot be undone.",
+    },
   },
   data() {
     return {
-      isOpen: false
+      isOpen: false,
     };
   },
   methods: {
@@ -54,8 +52,8 @@ export default {
     },
     removeItem() {
       this.$emit("remove");
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

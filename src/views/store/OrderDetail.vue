@@ -264,6 +264,7 @@
                 :lockMultipleIds="lockMultipleIds"
                 :garment="garment"
                 :order="order"
+                :customerName="customerFullName"
                 @delete="deleteCard"
                 @closeEditDesign="fetchAllDetails"
                 @updateCard="updateCard"
@@ -308,6 +309,7 @@
       <edit-measurement-modal
         :loading="loadingEMModal"
         :garment="childFields"
+        :customerName="customerFullName"
         @done="editMasterMeasurements"
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
@@ -381,6 +383,7 @@ export default {
         { text: false, value: "action", sortable: false },
       ],
       notes: null,
+      customerFullName: null,
       customer: null,
       order: {},
       garmentCards: [],
@@ -464,6 +467,8 @@ export default {
           `/orders/api/${vm.$router.currentRoute.params.id}/${vm.storeId}`
         );
         vm.customer = resp.data.customer;
+        vm.customerFullName =
+          vm.customer.firstName + " " + vm.customer.lastName;
         vm.order = resp.data;
         vm.orderId = vm.order.id;
         vm.notes = vm.order.note;

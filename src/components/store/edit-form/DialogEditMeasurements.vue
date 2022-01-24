@@ -23,14 +23,14 @@
           v-if="!previewMode"
         >
           <v-card-text
-            class="pa-0"
+            class="pa-0 customerDetailDesign"
             style="
               margin-top: 4px;
               line-height: 1rem;
               font-size: 0.875rem;
               color: #a5a5a5 !important;
             "
-            ><div>John Smith</div>
+            ><div>{{ customerName }}</div>
           </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
@@ -39,7 +39,7 @@
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
-                v-if="!templateMode && !previewMode"
+                v-if="!previewMode"
                 class="mr-6"
                 size="22"
                 v-show="linearLoading == 0"
@@ -318,6 +318,7 @@ export default {
   mixins: [mixin],
   props: {
     activator: String,
+    customerName: String,
     garment: {
       type: Array,
       default: () => [],
@@ -680,6 +681,12 @@ export default {
 <style lang="scss" scoped>
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
+}
+
+.customerDetailDesign {
+  margin-top: 15px;
+  font-size: 0.82rem;
+  color: #a5a5a5 !important;
 }
 // .zoomed {
 //   zoom: 140%;

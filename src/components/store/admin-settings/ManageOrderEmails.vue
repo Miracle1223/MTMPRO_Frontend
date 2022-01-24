@@ -9,10 +9,12 @@
       <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
     </v-card-text>
     <v-spacer style="height: 20px"></v-spacer>
-    <v-card-title class="title pb-2"> Reply Address </v-card-title>
+    <v-card-title class="title pb-2">
+      Email Address for Responses
+    </v-card-title>
     <v-card-text>
       <div class="mb-5">
-        This is the default email address that will receive responses and
+        This is your company's email address that will receive responses and
         confirmations from your manufacturers
       </div>
       <div class="d-flex align-start">
@@ -41,9 +43,11 @@
       </div>
     </v-card-text>
     <v-spacer style="height: 10px"></v-spacer>
-    <v-card-title class="title pb-2"> Recipient Addresses </v-card-title>
+    <v-card-title class="title pb-2"> Recipient Email Addresses </v-card-title>
     <v-card-text>
-      <div class="mb-5">Recipients to be CC'd or BCC'd on email orders</div>
+      <div class="mb-5">
+        Recipients to be CC'd or BCC'd on orders sent by email
+      </div>
       <v-expansion-panels>
         <v-expansion-panel
           v-for="(manufacturer, index) in manufacturers"
@@ -53,8 +57,8 @@
             {{ manufacturer.name }}
           </v-expansion-panel-header>
           <v-expansion-panel-content class="pt-5">
-            <div class="mt-3 mb-4">
-              <v-row>
+            <div class="mt-n5 mb-4">
+              <v-row class="py-5">
                 <v-col class="col-12 col-md-4">
                   <v-radio-group
                     v-model="manufacturer.carbonType"
@@ -79,31 +83,70 @@
                   <v-card-text class="pt-0 pr-2">
                     <form autocomplete="off">
                       <v-text-field
+                        dense
                         outlined
                         :disabled="manufacturer.isSetByGlobalAdmin"
+                        :readonly="manufacturer.isSetByGlobalAdmin"
                         v-model="manufacturer.fixedMail"
                         class="recipient-email"
-                        label="Email Address"
+                        placeholder="Recipient Email Address"
                         prepend-inner-icon="mdi-email"
                         v-on:keydown.enter.prevent
-                        :rules="[rules.email]"
-                      ></v-text-field>
+                        @blur:rules="[rules.email]"
+                      >
+                        <template v-slot:append>
+                          <v-tooltip bottom max-width="200">
+                            <template
+                              v-slot:activator="{ on }"
+                              v-if="manufacturer.isSetByGlobalAdmin"
+                            >
+                              <v-icon
+                                v-on="on"
+                                size="18"
+                                color="grey"
+                                style="margin-top: 1px; cursor: pointer"
+                              >
+                                mdi-help-circle-outline
+                              </v-icon>
+                            </template>
+                            <span
+                              >This is the default email address for
+                              {{ manufacturer.name }}
+                              and cannot be changed
+                            </span>
+                          </v-tooltip>
+                        </template>
+                      </v-text-field>
                       <transition-group name="slide-x-transition" tag="div">
                         <v-text-field
+                          ref="newField"
+                          dense
                           outlined
                           v-for="(email, indexE) in manufacturer.emails"
                           v-on:keydown.enter.prevent
                           :key="indexE"
                           v-model="email.email"
                           class="recipient-email"
-                          label="Email Address"
+                          placeholder="Recipient Email"
                           prepend-inner-icon="mdi-email"
                           append-outer-icon="mdi-trash-can-outline"
                           @click:append-outer="
                             deleteEmailField(email, index, indexE)
                           "
                           :rules="[rules.email]"
-                        ></v-text-field>
+                        >
+                          <template v-slot:append-outer>
+                            <v-btn
+                              icon
+                              small
+                              @click="deleteEmailField(email, index, indexE)"
+                            >
+                              <v-icon color="error" size="16"
+                                >mdi-trash-can-outline</v-icon
+                              >
+                            </v-btn>
+                          </template></v-text-field
+                        >
                       </transition-group>
                     </form>
                     <v-btn
@@ -116,8 +159,15 @@
                       Add Recipient
                     </v-btn>
                   </v-card-text>
-                </v-col></v-row
+                </v-col>
+              </v-row>
+              <v-card-actions
+                class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8"
               >
+                <v-btn color="primary" @click="saveEmails(index)" elevation="0">
+                  Save
+                </v-btn>
+              </v-card-actions>
             </div>
             <v-card-actions class="pb-5">
               <v-btn color="primary" @click="saveEmails(index)"> Save </v-btn>
@@ -129,23 +179,24 @@
   </v-card>
 </template>
 
-<script>
+<script lang="ts">
 import { mapGetters } from "vuex";
 import { formInputRules } from "@/utils/utils";
 export default {
   data() {
     return {
       companyMail: "",
+      tempManuf: [],
       rules: formInputRules,
-      manufacturers: {}
+      manufacturers: [],
     };
   },
-  mounted() {
-    this.getEmails();
-    this.getManufacturers();
+  async mounted() {
+    await this.getEmails();
+    await this.getManufacturers();
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
   },
   methods: {
     async saveCompanyMail() {
@@ -153,20 +204,20 @@ export default {
         try {
           const payload = {
             storeId: this.storeId,
-            email: this.companyMail
+            email: this.companyMail,
           };
           const resp = await this.$http.post("/stores/email", payload);
           if (resp.data && resp.data.store) {
             const obj = {
               message: `Response email for ${resp.data.store.name} updated`,
-              color: "success"
+              color: "success",
             };
             this.$root.openSnackbar(obj);
           }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
@@ -175,19 +226,20 @@ export default {
           const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
           const obj = {
             message: `${resp.data}`,
-            color: "success"
+            color: "success",
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
       }
     },
     async getManufacturers() {
+      // get all manufacturers
       const vm = this;
       try {
         const resp = await vm.$http.get(
@@ -208,7 +260,7 @@ export default {
             }
           }
           if (el.displayName && el.displayName.length) {
-            el.displayName.forEach(ele => {
+            el.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el["showName"] = ele.displayName ? ele.displayName : null;
               }
@@ -220,11 +272,13 @@ export default {
             el.showName = el.name;
           }
         }
-        this.manufacturers = dataArray;
+        this.manufacturers = [...dataArray];
+        // make a copy of manufacturers to check wether user added or modified order emails
+        this.tempManuf = JSON.parse(JSON.stringify([...this.manufacturers]));
       } catch (error) {
         const obj = {
           message: `${error}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -238,7 +292,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -252,7 +306,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -262,36 +316,28 @@ export default {
     },
     async deleteEmailField(data, index, indexE) {
       this.manufacturers[index].emails.splice(indexE, 1);
+      this.tempManuf[index].emails.splice(indexE, 1);
       if (data && data.id) {
         await this.$http.delete(
           `/manufacturers/email/${this.storeId}/${data.id}`
         );
       }
     },
+    // save Emails
     async saveEmails(index) {
       try {
         let addedMail = [];
+        // if fixedEmail (primary email) is added
         if (
-          this.manufacturers[index].fixedMail &&
-          this.manufacturers[index].emails[0] &&
-          this.manufacturers[index].fixedMail !==
-            this.manufacturers[index].emails[0].email
-        ) {
-          addedMail.push({
-            id: this.manufacturers[index].emails[0].id,
-            email: this.manufacturers[index].fixedMail,
-            carbonType: this.manufacturers[index].carbonType
-          });
-        } else if (
-          this.manufacturers[index].fixedMail &&
-          !this.manufacturers[index].emails[0]
+          !this.tempManuf[index].fixedMail &&
+          this.manufacturers[index].fixedMail
         ) {
           addedMail.push({
             id: null,
             email: this.manufacturers[index].fixedMail,
-            carbonType: this.manufacturers[index].carbonType
           });
-        } else if (
+        }
+        if (
           !this.manufacturers[index].fixedMail &&
           this.manufacturers[index].emails[0] &&
           this.manufacturers[index].emails[0].email
@@ -300,10 +346,14 @@ export default {
             `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
           );
         }
-        if (this.emailArray[0] && this.emailArray[0].email) {
-          this.emailArray.forEach(el => {
-            const foundMail = this.manufacturers[index].emails.filter(
-              ele => ele.email === el.email
+        // rest of the mails except fixed mail (primary email)
+        if (
+          this.manufacturers[index].emails[0] &&
+          this.manufacturers[index].emails[0].email
+        ) {
+          this.manufacturers[index].emails.forEach((el) => {
+            const foundMail = this.tempManuf[index].emails.filter(
+              (ele) => ele.email === el.email
             );
             if (!foundMail.length && el.email) {
               addedMail.push(el);
@@ -314,25 +364,26 @@ export default {
           const payload2 = {
             manuId: this.manufacturers[index].id,
             email: addedMail,
-            storeId: this.storeId
+            storeId: this.storeId,
           };
           await this.$http.put("/manufacturers/email", payload2);
         }
         const obj = {
           message: `${this.manufacturers[index].name} details updated`,
-          color: "success"
+          color: "success",
         };
         this.$emit("updateData");
+        this.getManufacturers();
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>
