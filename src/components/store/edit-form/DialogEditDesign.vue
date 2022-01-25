@@ -45,7 +45,11 @@
         >
           <v-card-text class="pa-0 customerDetailDesign"
             ><div>{{ customerName }}</div>
-            <div>{{ garment.garmentNumber }}</div></v-card-text
+            <div>
+              {{
+                garment && garment.garmentNumber ? garment.garmentNumber : ""
+              }}
+            </div></v-card-text
           >
         </v-sheet>
         <v-spacer></v-spacer>

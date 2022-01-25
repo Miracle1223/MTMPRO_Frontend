@@ -154,8 +154,6 @@
                 <v-data-table
                   :items="unSubmittedData"
                   :headers="headersUnsubmitted"
-                  sort-by="created"
-                  :sort-asc="true"
                   :items-per-page="5"
                   no-data-text="No unsubmitted garments"
                   :mobile-breakpoint="200"
@@ -487,10 +485,10 @@ export default {
       birthdaysCustDays: "next",
     };
   },
-  mounted() {
-    this.calcTimeOfDay();
-    this.checkIos();
-    this.getUnSubmittedGarments();
+  async mounted() {
+    await this.calcTimeOfDay();
+    await this.checkIos();
+    await this.getUnSubmittedGarments();
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -592,15 +590,21 @@ export default {
       try {
         const resp = await this.$http.get(`garment/last30days/${this.storeId}`);
         resp.data.forEach((el) => {
-          let obj = {
-            created: filters.filteredDate(el.createdDate),
-            Customer:
-              el.order.customer.firstName + " " + el.order.customer.lastName,
-            garmentTypeName: el.form.garmentType.name,
-            garmentNumber: el.garmentNumber ? el.garmentNumber : "",
-            orderId: el.order.id,
-          };
-          this.unSubmittedData.push(obj);
+          let obj = {};
+          (obj.created = filters.filteredDate(el.createdDate)),
+            (obj.Customer =
+              el.order.customer.firstName + " " + el.order.customer.lastName),
+            (obj.garmentTypeName = el.form.compositeGarmentType
+              ? el.form.compositeGarmentType.name
+              : (el.form.garmentType && el.form.garmentType).name
+              ? el.form.garmentType.name
+              : ""),
+            (obj.garmentNumber = el.garmentNumber ? el.garmentNumber : ""),
+            (obj.orderId = el.order.id),
+            this.unSubmittedData.push(obj);
+        });
+        this.unSubmittedData.sort((a, b) => {
+          return new Date(b.created).getTime() - new Date(a.created).getTime();
         });
       } catch (error) {
         const obj = {
