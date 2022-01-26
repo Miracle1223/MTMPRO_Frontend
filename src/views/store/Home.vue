@@ -157,8 +157,8 @@
                   :items-per-page="5"
                   no-data-text="No unsubmitted garments"
                   :mobile-breakpoint="200"
-                  :item-class="itemRowHighlight"
                 >
+                  <!-- :item-class="itemRowHighlight" -->
                   <template v-slot:[`item.created`]="{ item }">
                     <span>{{ item.created | twoformatyear }}</span>
                   </template>
@@ -200,12 +200,13 @@
                           color="grey"
                           class="ml-2"
                           style="margin-top: 3px"
+                          v-on="on"
                           >mdi-information-outline</v-icon
                         >
                       </template>
                       <span
-                        >Garments with a Rush priority that also have a Need By
-                        date</span
+                        >Garments with a 'Rush' priority that also have an
+                        upcoming 'Need by' date</span
                       >
                     </v-tooltip>
                   </v-card-title>
@@ -280,10 +281,11 @@
                           color="grey"
                           class="ml-2"
                           style="margin-top: 3px"
+                          v-on="on"
                           >mdi-information-outline</v-icon
                         >
                       </template>
-                      <span></span>
+                      <span>Garments with an upcoming 'Need by' date</span>
                     </v-tooltip>
                   </v-card-title>
                 </v-col>
@@ -456,28 +458,28 @@ export default {
       ],
       headersUnsubmitted: [
         { text: "Created", value: "created" },
-        { text: "Customer", value: "Customer" },
+        { text: "Client", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
         { text: "", value: "action", align: "right", width: "40px" },
       ],
       headersrushArrivals: [
         { text: "Need By", value: "expected_by" },
-        { text: "Customer", value: "Customer" },
+        { text: "Client", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
         { text: "", value: "action", align: "right", width: "40px" },
       ],
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
-        { text: "Customer", value: "Customer" },
+        { text: "Client", value: "Customer" },
         { text: "Garment", value: "garmentTypeName" },
         { text: "Order #", value: "garmentNumber" },
         { text: "", value: "action", align: "right", width: "40px" },
       ],
       headersbirthdaysCust: [
         { text: "Birthday", value: "dob" },
-        { text: "Customer", value: "customer" },
+        { text: "Client", value: "customer" },
         { text: "", value: "action", align: "right", width: "40px" },
       ],
       rushArrivalsDays: "next",

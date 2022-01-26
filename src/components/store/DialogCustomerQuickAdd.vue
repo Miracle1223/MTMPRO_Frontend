@@ -12,6 +12,7 @@
                 label="First Name"
                 v-model="client.firstName"
                 :rules="[rules.required]"
+                @keydown.enter.prevent
               ></v-text-field>
             </v-form>
           </v-col>
@@ -23,6 +24,7 @@
                 v-model="client.lastName"
                 required
                 :rules="[rules.required]"
+                @keydown.enter.prevent
               ></v-text-field>
             </v-form>
           </v-col>
@@ -120,7 +122,7 @@ export default {
           await this.saveClient(defaultForm);
         }
         const obj = {
-          message: "Clients added",
+          message: "Clients saved",
           color: "info",
         };
         this.$root.openSnackbar(obj);

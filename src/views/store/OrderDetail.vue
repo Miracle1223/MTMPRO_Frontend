@@ -1186,7 +1186,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
+        vm.$router.push(`/clients/${vm.customer.id}?tab=orders`);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

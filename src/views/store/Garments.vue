@@ -3,37 +3,10 @@
     <v-card flat>
       <v-card-title class="headline pb-7">Garments</v-card-title>
       <v-card-text class="pb-0">
-        <v-row>
+        <!-- <v-row>
           <v-col class="col-12 col-md-4 col-sm-4 col-xs-12">
             <div class="d-flex align-center">
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-text-field
-                    style="max-width: 180px"
-                    class="ml-n3"
-                    :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
-                    placeholder="Search Garments"
-                    v-model="search"
-                    solo
-                    flat
-                    hide-details
-                    prepend-inner-icon="mdi-magnify"
-                    dense
-                    clearable
-                    v-on="on"
-                  ></v-text-field>
-                </template>
-                <span style="line-height: 1.3rem">
-                  Search by:
-                  <ul>
-                    <li>Customer Name</li>
-                    <li>Garment Type</li>
-                    <li>Garment #</li>
-                    <li>Fabric Source</li>
-                    <li>Fabric #</li>
-                  </ul></span
-                >
-              </v-tooltip>
+              
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
                   <v-btn
@@ -49,23 +22,48 @@
               </v-tooltip>
             </div>
           </v-col>
-        </v-row>
+        </v-row> -->
         <!-- Filters -->
         <v-slide-y-transition>
-          <v-card flat v-if="showFilters" class="mt-2 mb-3 filters">
-            <v-card-text>
-              <v-row>
-                <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+          <v-card flat class="mt-2 mb-3">
+            <v-card-text class="px-0">
+              <v-row class="mx-n5">
+                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12"
+                  ><v-tooltip bottom>
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
+                        placeholder="Search Garments"
+                        v-model="search"
+                        hide-details
+                        prepend-inner-icon="mdi-magnify"
+                        dense
+                        clearable
+                        v-on="on"
+                      ></v-text-field>
+                    </template>
+                    <span style="line-height: 1.3rem">
+                      Search by:
+                      <ul>
+                        <li>Customer Name</li>
+                        <li>Garment Type</li>
+                        <li>Garment #</li>
+                        <li>Fabric Source</li>
+                        <li>Fabric #</li>
+                      </ul></span
+                    >
+                  </v-tooltip></v-col
+                >
+                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
                     v-model="value"
                     autocomplete
                     placeholder="Status"
-                    outlined
                     hide-details
                     dense
                     prepend-inner-icon="mdi-timeline-text-outline"
                   ></v-select
-                ></v-col> -->
+                ></v-col>
 
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
