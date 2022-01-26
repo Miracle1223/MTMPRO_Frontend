@@ -291,9 +291,9 @@ $divider: #f1f1f1;
 // @media (hover: hover) {
 // 	// .floating-btn {display: none;}
 // }
-@media (hover: hover) and (pointer: fine) {
-.floating-btn { display: block; }
-}
+// @media (hover: hover) and (pointer: fine) {
+// .floating-btn { display: block; }
+// }
 
 @media only screen and (max-width: 1536px) {
 	.container-left,

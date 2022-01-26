@@ -89,9 +89,9 @@ export default {
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
-  content: "\F133";
+  content: "\F0133";
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
-  content: "\F130";
+  content: "\F0766";
 }
 </style>

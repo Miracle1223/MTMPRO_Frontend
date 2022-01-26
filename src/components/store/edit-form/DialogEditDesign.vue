@@ -246,6 +246,7 @@
             </div>
             <!-- Check Button -->
             <v-btn
+              v-if="!previewMode && !templateMode"
               style="margin-top: 4px !important"
               depressed
               small
