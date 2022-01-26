@@ -106,7 +106,7 @@
                                 color="grey"
                                 style="margin-top: 1px; cursor: pointer"
                               >
-                                mdi-help-circle-outline
+                                mdi-info-circle-outline
                               </v-icon>
                             </template>
                             <span
@@ -169,9 +169,6 @@
                 </v-btn>
               </v-card-actions>
             </div>
-            <v-card-actions class="pb-5">
-              <v-btn color="primary" @click="saveEmails(index)"> Save </v-btn>
-            </v-card-actions>
           </v-expansion-panel-content>
         </v-expansion-panel>
       </v-expansion-panels>

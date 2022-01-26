@@ -1,6 +1,8 @@
 // .v-list	> div:nth-child(odd) { background: #fefefe }
 .headline {
 	line-height: 1rem;
+	font-weight: 600;
+	font-size: 24px;
 }
 .v-list-item::v-deep {
 	min-height: 28px; //must match content height line 24
