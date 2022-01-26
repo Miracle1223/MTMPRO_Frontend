@@ -85,6 +85,10 @@ html {
     letter-spacing: 0;
     font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
     font-weight: 400;
+
+    &.large {
+      font-size: 1.46rem !important;
+    }
   }
 
   &.headline {
