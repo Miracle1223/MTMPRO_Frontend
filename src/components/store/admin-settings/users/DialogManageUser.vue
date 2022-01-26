@@ -1,45 +1,45 @@
 <template>
   <v-dialog scrollable v-model="isOpen" persistent max-width="500">
     <v-card v-if="data">
-      <v-card-title class="title">{{ data.name }}</v-card-title>
+      <v-card-title class="title large">{{ data.name }}</v-card-title>
       <div class="scrollable">
-        <v-card-title class="pb-2">Customer Access</v-card-title>
-        <v-card-text class="pt-0">
-          <div
-            v-if="userTypeAdmin"
-            class="rounded mb-7 py-5 px-5 d-flex notice-info"
-          >
-            <div>
-              <v-icon size="24" class="mr-3">mdi-information</v-icon>
-            </div>
-            <div>
-              Administrator accounts have access to all customers.&nbsp;<a
-                target="_blank"
-                href="https://my.mtmpro.com/support-site#/187"
-                >Learn More</a
-              ><v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              >
-            </div>
+        <v-card-title class="title pt-0">Customer Access</v-card-title>
+        <v-card-text>
+          <div v-if="userTypeAdmin" class="mb-7">
+            <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px"
+              >mdi-information-outline</v-icon
+            > -->
+            Administrator accounts have access to all clients
+            <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
+              >Learn more</a
+            >
+            <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
           </div>
           <div v-else>
-            <div class="pb-1">
-              This user can view all customers unless the toggle below is on.
-              When the toggle is on, this user will only be able to view
-              customers that are assigned to them, including new customers this
-              user creates.
-            </div>
+            INSERT RADIO GROUP HERE - View All Clients - Restrict Access to
+            assigned clients and new clients they add
             <v-switch
               v-model="value"
+              class="mt-0"
               label="Restrict access to assigned customers only"
               :disabled="userTypeAdmin"
+              dense
+              inset
             ></v-switch>
+            <div>
+              When the toggle is off, {{ data.name }} will be able to see all
+              clients When the toggle is on, {{ data.name }} will only be able
+              to see clients that are assigned to them by an Administrator, as
+              well as new clients that they add.
+            </div>
           </div>
         </v-card-text>
       </div>
       <v-card-actions class="pb-5">
+        <v-spacer></v-spacer>
         <v-btn
           color="primary"
+          elevation="0"
           :disabled="userTypeAdmin"
           @click="togglePermission"
         >

@@ -120,6 +120,7 @@
               class="mr-6 ml-10"
               :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
+              v-model="checkForm"
             >
               <v-icon size="16" left>mdi-check-underline</v-icon>Blank
               Fields</v-btn

@@ -29,7 +29,7 @@
         </v-row>
 
         <!-- Add More Button -->
-        <v-btn depressed @click="addAnotherClient" class="primary--text mt-2">
+        <v-btn text @click="addAnotherClient" class="primary--text mt-2">
           <v-icon size="18" left color="primary">mdi-plus</v-icon>
           Add Another
         </v-btn>
