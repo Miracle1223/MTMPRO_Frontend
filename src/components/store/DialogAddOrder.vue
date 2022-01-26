@@ -15,32 +15,45 @@
           placeholder="Client Name"
           :search-input.sync="searchInput"
           :hide-no-data="searchInput ? false : true"
+          ref="customerName"
+          @click:clear="clearCustomer()"
+          clearable
         >
           <template v-slot:no-data>
             <v-list-item>
-              <v-list-item-title> Client not found </v-list-item-title>
+              <v-list-item-title>Client not found</v-list-item-title>
             </v-list-item>
           </template>
         </v-autocomplete>
       </v-card-text>
-      <ModalButtons
-        @cancel="cancel()"
-        @save="saveOption"
-        :saveText="'Continue'"
-        :loading="loading"
-        :disableBtn="checkToDisable"
-      />
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          @click="saveOption()"
+          :loading="loading"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
+          :disabled="checkToDisable"
+          depressed
+          ref="saveButton"
+        >
+          Continue
+        </v-btn>
+        <v-btn
+          text
+          @click="cancel()"
+          :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { mapGetters } from "vuex";
 export default {
-  components: {
-    ModalButtons,
-  },
   props: {
     activator: String,
   },
@@ -51,6 +64,7 @@ export default {
       customerId: null,
       customers: [],
       loading: false,
+      readyToSave: false,
     };
   },
   computed: {
@@ -72,20 +86,45 @@ export default {
       return searchResult.slice(0, 5).sort(compare);
     },
     checkToDisable() {
-      let returnBollean = true;
+      let returnBoolean = true;
       if (this.customerId) {
-        returnBollean = false;
+        returnBoolean = false;
       }
-      return returnBollean;
+      return returnBoolean;
     },
   },
+  created() {
+    window.addEventListener("keydown", (e) => {
+      if (e.key == "Enter" && !this.checkToDisable) {
+        this.selectKey();
+        // this.$refs.customerName.blur();
+      }
+    });
+  },
   methods: {
+    clearCustomer() {
+      this.searchInput = "";
+      this.checkToDisable = false;
+    },
+    selectKey() {
+      const originalOnKeyDown = this.$refs.customerName.onKeyDown;
+      this.$refs.customerName.onKeyDown = (e) => {
+        if (e.key == "Enter" && !this.checkToDisable) {
+          void 0;
+        } else {
+          originalOnKeyDown(e);
+        }
+      };
+      this.$refs.saveButton.$el.focus();
+      // this.readyToSave = true;
+    },
     open() {
       this.getCustomers();
       this.isOpen = true;
     },
     cancel() {
       this.customers = [];
+      this.checkToDisable = false;
       this.isOpen = false;
     },
     async getCustomers() {
