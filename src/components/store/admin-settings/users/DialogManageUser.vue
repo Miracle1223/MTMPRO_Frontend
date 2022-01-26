@@ -1,9 +1,9 @@
 <template>
-  <v-dialog scrollable v-model="isOpen" persistent max-width="500">
+  <v-dialog scrollable v-model="isOpen" persistent max-width="450">
     <v-card v-if="data">
       <v-card-title class="title large">{{ data.name }}</v-card-title>
       <div class="scrollable">
-        <v-card-title class="title pt-0">Customer Access</v-card-title>
+        <v-card-title class="title pt-2 pb-1">Client Access</v-card-title>
         <v-card-text>
           <div v-if="userTypeAdmin" class="mb-7">
             <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px"
@@ -16,22 +16,30 @@
             <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
           </div>
           <div v-else>
-            INSERT RADIO GROUP HERE - View All Clients - Restrict Access to
-            assigned clients and new clients they add
-            <v-switch
+            <v-radio-group v-model="value" dense class="mt-2">
+              <v-radio
+                label="Full access to all clients"
+                color="accent"
+                :value="true"
+                class="mb-4"
+              >
+              </v-radio>
+              <v-radio
+                label="Restricted access to assigned clients and new clients added by this user"
+                color="accent"
+                :value="false"
+              >
+              </v-radio>
+            </v-radio-group>
+            <!-- <v-switch
               v-model="value"
               class="mt-0"
               label="Restrict access to assigned customers only"
               :disabled="userTypeAdmin"
               dense
               inset
-            ></v-switch>
-            <div>
-              When the toggle is off, {{ data.name }} will be able to see all
-              clients When the toggle is on, {{ data.name }} will only be able
-              to see clients that are assigned to them by an Administrator, as
-              well as new clients that they add.
-            </div>
+            ></v-switch> -->
+            <div></div>
           </div>
         </v-card-text>
       </div>

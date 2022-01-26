@@ -45,11 +45,10 @@
         >
           <v-card-text class="pa-0 customerDetailDesign"
             ><div>{{ customerName }}</div>
-            <div>
-              {{
-                garment && garment.garmentNumber ? garment.garmentNumber : ""
-              }}
-            </div></v-card-text
+            <div v-if="garment && garment.garmentNumber">
+              {{ garment.garmentNumber }}
+            </div>
+            <div v-else class="font-italic">No garment number</div></v-card-text
           >
         </v-sheet>
         <v-spacer></v-spacer>
@@ -250,7 +249,6 @@
               style="margin-top: 4px !important"
               depressed
               small
-              v-model="checkForm"
               :text="checkForm ? false : true"
               :color="checkForm ? 'error' : ''"
               class="mr-5 ml-10"

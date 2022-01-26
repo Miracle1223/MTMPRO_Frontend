@@ -344,7 +344,9 @@ export default {
           message: "Form saved",
           color: "success",
         };
+        // if (this.dialog) {
         vm.$root.openSnackbar(obj);
+        // } else return;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -468,16 +470,16 @@ export default {
       this.previewMode = false;
     },
   },
-  beforeDestroy() {
-    if (
-      this.measurementFields &&
-      this.measurementFields.length &&
-      this.designOptionFields &&
-      this.designOptionFields.length
-    ) {
-      this.save();
-    }
-  },
+  // beforeDestroy() {
+  //   if (
+  //     this.measurementFields &&
+  //     this.measurementFields.length &&
+  //     this.designOptionFields &&
+  //     this.designOptionFields.length
+  //   ) {
+  //     this.save();
+  //   }
+  // },
 };
 </script>
 

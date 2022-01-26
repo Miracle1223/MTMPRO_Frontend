@@ -25,13 +25,14 @@
         </v-row> -->
         <!-- Filters -->
         <v-slide-y-transition>
-          <v-card flat class="mt-2 mb-3">
-            <v-card-text class="px-0">
+          <v-card flat class="mt-2 mb-3 background">
+            <v-card-text>
               <v-row class="mx-n5">
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12"
                   ><v-tooltip bottom>
                     <template v-slot:activator="{ on }">
                       <v-text-field
+                        outlined
                         :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
                         placeholder="Search Garments"
                         v-model="search"
@@ -56,6 +57,7 @@
                 >
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
+                    outlined
                     v-model="value"
                     autocomplete
                     placeholder="Status"
@@ -67,6 +69,7 @@
 
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
+                    outlined
                     v-if="
                       !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
                     "
@@ -76,7 +79,6 @@
                     v-model="selectedUserId"
                     autocomplete
                     placeholder="Creator"
-                    outlined
                     hide-details
                     dense
                     clearable
@@ -96,9 +98,9 @@
                   >
                     <template v-slot:activator="{ on }">
                       <v-text-field
+                        outlined
                         :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
                         clearable
-                        outlined
                         dense
                         v-model="dateRangeText"
                         placeholder="Date Range"
@@ -135,10 +137,8 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-
-                <v-col class="col-12 col-md-6 col-sm-6 col-xs-12"></v-col>
               </v-row>
-              <v-row>
+              <v-row class="mt-0">
                 <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
                   <v-checkbox
                     v-model="selected"
@@ -150,13 +150,13 @@
                     hide-details
                   >
                     <template v-slot:label>
-                      Not Submitted
-                      <v-tooltip bottom>
+                      Not submitted
+                      <!-- <v-tooltip bottom>
                         <template v-slot:activator="{ on }">
                           <v-icon v-on="on">mdi-information-outline</v-icon>
                         </template>
                         <span>Tooltip</span>
-                      </v-tooltip>
+                      </v-tooltip> -->
                     </template>
                   </v-checkbox>
                 </v-col>
@@ -547,11 +547,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.filters {
-  background: #f3f3f3;
-  .v-input.v-text-field {
-    background: white;
-  }
+.v-input.v-text-field {
+  background: white;
 }
 
 .v-input--checkbox::v-deep {
