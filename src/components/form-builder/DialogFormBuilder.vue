@@ -344,9 +344,7 @@ export default {
           message: "Form saved",
           color: "success",
         };
-        // if (this.dialog) {
         vm.$root.openSnackbar(obj);
-        // } else return;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

@@ -115,9 +115,9 @@ export default {
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreUser"
           ) {
-            obj.type = "Non-Admin";
+            obj.type = "Associate";
           } else {
-            obj.type = "No Role";
+            obj.type = "Other";
           }
           obj["isActive"] = el.isActive ? true : false;
           filteredData.push(obj);

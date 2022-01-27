@@ -164,12 +164,14 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2">
-          <span v-if="manufacturerId">Select Garments</span>
-          <span v-else>Select garments</span>
+          <span v-if="manufacturerId && formStep === 2"
+            >Select Garments for {{ manufacturerName }}</span
+          >
+          <span v-else>Select Garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0" v-if="!isVerified">
-            Which garments would you like to add for {{ manufacturerName }}?
+            Which order forms would you like to add?
           </v-card-text>
           <v-card-text class="pt-2 pb-10" v-else>
             Good news! MTMPRO will automatically load all of the necessary forms
@@ -338,6 +340,11 @@ export default {
       vm.creating = true;
       try {
         const resp = await vm.$http.post("/forms", data);
+        const obj = {
+          message: this.manufacturerName + " order forms added",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
         vm.$emit("newForm", resp.data);
         vm.creating = false;
         vm.reset();

@@ -492,8 +492,8 @@
         </div>
       </v-row>
     </v-card>
-    <add-template-prompt-modal
-      ref="templatepromptmodal"
+    <dialog-apply-template
+      ref="dialogappytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
   </v-dialog>
@@ -1683,7 +1683,7 @@ export default {
       }
     },
     selectedTemplate(param) {
-      this.$refs.templatepromptmodal.open(param);
+      this.$refs.dialogappytemplate.open(param);
       setTimeout(() => {
         this.searchTemplates = "";
       }, 200);

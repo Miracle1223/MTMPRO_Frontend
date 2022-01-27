@@ -9,11 +9,11 @@
             <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
             > -->
-            Administrator accounts have access to all clients
-            <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
+            Administrator accounts have full access to clients.
+            <!-- <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
               >Learn more</a
             >
-            <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+            <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
           </div>
           <div v-else>
             <v-radio-group v-model="value" dense class="mt-2">
