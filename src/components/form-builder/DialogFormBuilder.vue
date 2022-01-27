@@ -468,16 +468,16 @@ export default {
       this.previewMode = false;
     },
   },
-  beforeDestroy() {
-    if (
-      this.measurementFields &&
-      this.measurementFields.length &&
-      this.designOptionFields &&
-      this.designOptionFields.length
-    ) {
-      this.save();
-    }
-  },
+  // beforeDestroy() {
+  //   if (
+  //     this.measurementFields &&
+  //     this.measurementFields.length &&
+  //     this.designOptionFields &&
+  //     this.designOptionFields.length
+  //   ) {
+  //     this.save();
+  //   }
+  // },
 };
 </script>
 

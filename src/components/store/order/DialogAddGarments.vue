@@ -17,11 +17,11 @@
         <v-tab href="#duplicate">
           <v-icon
             left
-            style="margin-left: -90px; position: absolute"
             size="21"
             :class="duplicateGarments.length && tab == 'new' ? 'spinner' : ''"
             >mdi-refresh</v-icon
           >
+          <!-- style="margin-left: -90px; position: absolute -->
           Reorder
         </v-tab>
       </v-tabs>
@@ -576,10 +576,9 @@ export default {
 </script>
 <style scoped lang="scss">
 .spinner {
-  position: absolute;
-  -webkit-animation: spin 2.5s ease-out infinite;
-  -moz-animation: spin 2.5s ease-out infinite;
-  animation: spin 2.5s ease-out infinite;
+  -webkit-animation: spin 3s ease-out infinite;
+  -moz-animation: spin 3s ease-out infinite;
+  animation: spin 3s ease-out infinite;
 }
 @-moz-keyframes spin {
   100% {

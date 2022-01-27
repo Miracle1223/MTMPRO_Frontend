@@ -2,7 +2,7 @@
 //LAYOUT
 
 html {
-  // overflow: auto !important;
+  overflow-y: scroll !important;
   overflow-x: hidden !important;
   background: white !important;
 }
@@ -507,6 +507,15 @@ nav.v-navigation-drawer {
 //progress bar height
 .v-data-table > .v-data-table__wrapper > table > thead .v-progress-bar {
   height: 3px !important;
+}
+//horizontal cell padding
+.v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
+.v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
+.v-data-table > .v-data-table__wrapper > table > thead > tr > td,
+.v-data-table > .v-data-table__wrapper > table > thead > tr > th,
+.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
+.v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
+  padding: 0 6px !important;
 }
 
 .v-data-footer {

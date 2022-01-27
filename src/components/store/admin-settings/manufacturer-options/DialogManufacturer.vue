@@ -7,15 +7,17 @@
     max-width="500"
   >
     <v-card ref="options">
-      <v-card-title class="title">{{ manufacturer.name }}</v-card-title>
+      <v-card-title class="title large">{{ manufacturer.name }}</v-card-title>
       <div class="scrollable">
-        <v-card-title class="pb-2">Custom Display Name</v-card-title>
+        <v-card-title class="title pb-3">Custom Display Name</v-card-title>
         <v-card-text class="pt-0">
           <div class="pb-7">
-            Enter a custom name for this manufacturer to be displayed everywhere
-            in MTMPRO
+            Setting a custom display name will replace the name '{{
+              manufacturer.name
+            }}' everywhere in MTMPRO.
           </div>
           <v-text-field
+            dense
             v-model="displayName"
             label="Display Name"
             outlined
@@ -24,7 +26,10 @@
       </div>
 
       <v-card-actions class="pb-5">
-        <v-btn color="primary" @click="saveDisplayName"> Save </v-btn>
+        <v-spacer></v-spacer>
+        <v-btn elevation="0" color="primary" @click="saveDisplayName">
+          Save
+        </v-btn>
         <v-btn text @click="close()"> Cancel </v-btn>
       </v-card-actions>
     </v-card>

@@ -112,7 +112,7 @@
         </div>
 
         <div class="mt-5" style="position: relative; height: 210px">
-          <transition name="fade-up1" mode="in-out">
+          <transition :name="!editing ? 'fade-up1' : ''" mode="in-out">
             <div
               v-if="
                 field.inputType === 'SINGLE_SELECT' ||
@@ -197,7 +197,7 @@
           </transition>
         </div>
 
-        <transition name="fade-up2">
+        <transition :name="!editing ? 'fade-up2' : ''">
           <div
             v-if="
               field.inputType === 'SINGLE_SELECT' ||
@@ -527,6 +527,7 @@ export default {
       this.option = {};
       this.isOpen = false;
       this.editing = false;
+      this.field.inputType = null;
     },
   },
   computed: {

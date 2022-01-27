@@ -1271,12 +1271,14 @@ export default {
         note: vm.notes,
       };
       try {
+        // if (this.notesChange) {
         const resp = await vm.$http.post("/orders/note", payload);
         const obj = {
           message: `${resp.data}`,
           color: "info",
         };
         vm.$root.openSnackbar(obj);
+        // }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

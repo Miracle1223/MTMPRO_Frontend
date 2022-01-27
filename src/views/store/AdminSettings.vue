@@ -12,7 +12,7 @@
           <v-card class="mr-3" outlined flat>
             <v-tab href="#forms"> Order Forms </v-tab>
             <v-tab href="#template"> Design Templates </v-tab>
-            <v-tab href="#company"> Order Emails </v-tab>
+            <v-tab href="#email"> Order Emails </v-tab>
             <!-- <v-tab href="#workflow">
           <v-icon left size="23">
             mdi-timeline-check
@@ -40,20 +40,20 @@
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
             <v-tab-item
+              value="email"
+              class="mb-10"
+              transition="fade-up"
+              reverse-transition="fade-up"
+            >
+              <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
+            </v-tab-item>
+            <v-tab-item
               value="manufacturers"
               class="mb-10"
               transition="fade-up"
               reverse-transition="fade-up"
             >
               <Manufacturers ref="manufacturer"></Manufacturers>
-            </v-tab-item>
-            <v-tab-item
-              value="company"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
-              <ManageOrderEmails ref="companyMail"></ManageOrderEmails>
             </v-tab-item>
             <v-tab-item
               value="users"
@@ -72,7 +72,7 @@
 
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
-import Manufacturers from "@/components/store/admin-settings/ManageManufacturers";
+import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOptions";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
@@ -102,8 +102,8 @@ export default {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {
           this.$refs.manufacturer.getManufacturers();
-        } else if (tab === "company" && this.$refs.companyMail) {
-          this.$refs.companyMail.getEmails();
+        } else if (tab === "email" && this.$refs.orderEmails) {
+          this.$refs.orderEmails.getEmails();
         } else if (tab === "template" && this.$refs.templates) {
           this.$refs.templates.fetchForms();
         }

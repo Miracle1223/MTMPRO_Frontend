@@ -3,8 +3,7 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Order Forms</v-card-title>
       <v-card-text>
-        Add and customize order forms for your favorite manufacturers and
-        garments.
+        Add and customize order forms for your garments and manufacturers.
         <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
           >Learn more</a
         >
@@ -144,7 +143,7 @@
       @deleteFormPermanently="deleteFormPermanently"
     ></delete-form-modal>
 
-    <manage-template
+    <form-builder
       :manufacturer="manufacturer"
       :garmentType="garmentType"
       ref="mt"
@@ -156,11 +155,11 @@
 import { mapActions, mapGetters } from "vuex";
 import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
-import ManageTemplate from "@/components/form-builder/DialogFormBuilder.vue";
+import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
 export default {
   components: {
     CreateFormModal,
-    ManageTemplate,
+    FormBuilder,
     DeleteFormModal,
   },
   async created() {

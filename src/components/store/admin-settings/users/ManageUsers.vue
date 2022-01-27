@@ -8,7 +8,7 @@
       >
       <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
     </v-card-text>
-    <v-card-text
+    <!-- <v-card-text
       class="pb-3"
       :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
     >
@@ -22,7 +22,7 @@
       >
         <v-icon left size="16" dark>mdi-account-plus</v-icon>Add User
       </v-btn>
-    </v-card-text>
+    </v-card-text> -->
     <v-card-text class="pt-0">
       <v-data-table
         :headers="headers"
@@ -41,6 +41,10 @@
           <v-avatar color="purple lighten-5" size="30" v-else>
             {{ item.noAvatar }}
           </v-avatar>
+        </template>
+        <template v-slot:[`item.access`]="{ item }">
+          <span v-if="item.isActive">Full</span>
+          <span v-else>Restricted</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
@@ -75,11 +79,11 @@ export default {
         { value: "avatar", align: "left", sortable: false, width: "30px" },
         { text: "Name", value: "name" },
         { text: "Account Type", value: "type" },
-        { text: "Client Access", value: "type" },
-        { text: "Status", value: "type" },
+        { text: "Client Access", value: "access", sortable: false },
         { value: "action", align: "right", sortable: false },
       ],
       users: [],
+      access: null,
     };
   },
   mounted() {
@@ -111,9 +115,9 @@ export default {
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreUser"
           ) {
-            obj.type = "Non-Admin";
+            obj.type = "Associate";
           } else {
-            obj.type = "No Role";
+            obj.type = "Other";
           }
           obj["isActive"] = el.isActive ? true : false;
           filteredData.push(obj);
