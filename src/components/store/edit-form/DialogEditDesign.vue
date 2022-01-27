@@ -676,7 +676,9 @@ export default {
         }
         if (vm.checkForm) {
           singleGarmentFields = singleGarmentFields.filter(
-            (field) => !field.selected && field.selected !== 0
+            (field) =>
+              (!field.selected && field.selected !== 0) ||
+              (field.selected && field.selected.length === 0)
           );
         }
         let tcounter = 0;
