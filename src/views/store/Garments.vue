@@ -198,8 +198,6 @@
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="created"
-          :sort-desc="true"
           class="elevation-0"
           no-data-text="No Data"
         >
@@ -440,6 +438,9 @@ export default {
             items = filterArray;
           }
         }
+        items.sort((a, b) => {
+          return new Date(b.created).getTime() - new Date(a.created).getTime();
+        });
         return items;
       } else {
         return items;

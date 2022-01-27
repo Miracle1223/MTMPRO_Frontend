@@ -41,8 +41,6 @@
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="10"
-          sort-by="lastOrderDate"
-          :sort-desc="true"
           :loading="false"
           no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >
@@ -128,7 +126,7 @@ export default {
     filteredCustomers() {
       const vm = this;
       if (vm.search === "") {
-        return this.customers;
+        return vm.customers;
       }
       const lowerSearch = vm.search.toLowerCase();
       const fullName = lowerSearch.split(" ");
@@ -172,6 +170,12 @@ export default {
           if (el.lastOrderDate && el.lastOrderDate.length > 10) {
             el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
           }
+        });
+        vm.customers.sort((a, b) => {
+          return (
+            new Date(b.lastOrderDate).getTime() -
+            new Date(a.lastOrderDate).getTime()
+          );
         });
         if (resp.data.length) {
           localStorage.setItem("storeName", resp.data[0].store.name);
