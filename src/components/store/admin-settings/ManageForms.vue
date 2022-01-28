@@ -87,10 +87,8 @@
                     >mdi-information-outline</v-icon
                   >
                 </template>
-                This form is automatically generated. Any changes made to
-                individual garments for this manucaturer will automatically
-                update this form. For example, editing a jacket with update the
-                jackets for a 2 and 3 piece suit.
+                This form is automatically generated from individual garments by
+                this manufacturer.
               </v-tooltip>
             </span>
           </template>

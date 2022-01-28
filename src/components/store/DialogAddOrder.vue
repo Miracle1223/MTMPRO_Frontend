@@ -94,12 +94,7 @@ export default {
     },
   },
   created() {
-    window.addEventListener("keydown", (e) => {
-      if (e.key == "Enter" && !this.checkToDisable) {
-        this.selectKey();
-        // this.$refs.customerName.blur();
-      }
-    });
+    window.addEventListener("keydown", this.selectKey);
   },
   methods: {
     clearCustomer() {
