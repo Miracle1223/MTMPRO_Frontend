@@ -12,8 +12,8 @@
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
         >
-          <div>Measurements</div>
           <div v-if="previewMode">Measurements Preview</div>
+          <div v-else>Measurements</div>
         </v-toolbar-title>
         <!-- Toolbar Customer Info -->
         <v-sheet

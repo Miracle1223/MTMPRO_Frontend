@@ -72,6 +72,7 @@
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
+                    @enable-preview="activePreviewMode"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
@@ -106,6 +107,7 @@
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
+                    @enable-preview="activePreviewMode"
                     :fields="measurementFields"
                   ></selected-fields-card>
                 </v-row>
