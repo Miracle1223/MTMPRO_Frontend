@@ -308,10 +308,14 @@
             <span v-if="editing">Save</span><span v-else>Save</span>
             <v-chip
               v-if="$vuetify.breakpoint.mdAndUp"
-              class="keyboard-hint ml-2 white--text"
+              class="keyboard-hint ml-3"
+              :class="
+                !isValid || loading
+                  ? 'grey--text text--lighten-1'
+                  : 'white--text'
+              "
               x-small
               label
-              style="padding-left: 8px; padding-right: 8px"
               >CTRL + S
             </v-chip>
           </v-btn>
@@ -389,16 +393,17 @@ export default {
     };
   },
   mounted() {
-    window.addEventListener("keydown", this.saveKey);
+    document.addEventListener("keydown", this.saveKey);
   },
   beforeDestroy() {
-    window.removeEventListener("keydown", this.saveKey);
+    document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
     saveKey(e) {
-      if (!(e.keyCode === 83 && e.ctrlKey)) return;
-      e.preventDefault();
-      this.save();
+      if (e.key == "s" && e.ctrlKey) {
+        e.preventDefault();
+        this.save();
+      } else return;
     },
     open(field, isGlobalEdit) {
       if (field.id) {

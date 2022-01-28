@@ -96,6 +96,9 @@ export default {
   created() {
     window.addEventListener("keydown", this.selectKey);
   },
+  beforeDestroy() {
+    window.removeEventListener("keydown", this.selectKey);
+  },
   methods: {
     clearCustomer() {
       this.searchInput = "";
