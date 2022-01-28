@@ -73,7 +73,7 @@ export default {
     open(param) {
       this.isOpen = true;
       this.data = param;
-      if (param.type === "Non-Admin") {
+      if (param.type === "Associate") {
         this.userTypeAdmin = false;
       } else {
         this.userTypeAdmin = true;

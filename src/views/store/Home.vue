@@ -118,6 +118,68 @@
           </template>
         </v-hover>
       </v-col>
+      <!-- Unsubmitted Garments -->
+      <v-col class="col-sm-12 col-md-6">
+        <v-hover>
+          <template v-slot="{ hover }">
+            <v-card
+              outlined
+              :class="{ 'hover-card-outline': hover }"
+              class="transition-swing"
+            >
+              <v-row no-gutters>
+                <v-col md="12" sm="12">
+                  <v-card-title class="title"
+                    >Garments Not Submitted
+                    <v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on }">
+                        <v-icon
+                          v-on="on"
+                          size="17"
+                          color="grey"
+                          class="ml-2"
+                          style="margin-top: 3px"
+                          >mdi-information-outline</v-icon
+                        >
+                      </template>
+                      <span
+                        >Garments that have not been submitted for production
+                        within the last 30 days.</span
+                      >
+                    </v-tooltip>
+                  </v-card-title>
+                </v-col>
+              </v-row>
+              <v-card-text class="pt-0">
+                <v-data-table
+                  :items="unSubmittedData"
+                  :headers="headersUnsubmitted"
+                  :items-per-page="5"
+                  no-data-text="No unsubmitted garments"
+                  :mobile-breakpoint="200"
+                >
+                  <!-- :item-class="itemRowHighlight" -->
+                  <template v-slot:[`item.created`]="{ item }">
+                    <span>{{ item.created | twoformatyear }}</span>
+                  </template>
+
+                  <template v-slot:[`item.action`]="{ item }">
+                    <v-btn
+                      @click="routeToOrderPage(item)"
+                      icon
+                      small
+                      class="mr-n1"
+                      style="margin-right: -6px"
+                    >
+                      <v-icon size="20">mdi-chevron-right</v-icon>
+                    </v-btn>
+                  </template>
+                </v-data-table>
+              </v-card-text>
+            </v-card>
+          </template>
+        </v-hover>
+      </v-col>
       <!-- Rush Orders -->
       <v-col class="col-sm-12 col-md-6">
         <v-hover>
@@ -269,68 +331,7 @@
           </template></v-hover
         >
       </v-col>
-      <!-- Unsubmitted Garments -->
-      <v-col class="col-sm-12 col-md-6">
-        <v-hover>
-          <template v-slot="{ hover }">
-            <v-card
-              outlined
-              :class="{ 'hover-card-outline': hover }"
-              class="transition-swing"
-            >
-              <v-row no-gutters>
-                <v-col md="12" sm="12">
-                  <v-card-title class="title"
-                    >Garments Not Submitted
-                    <v-tooltip bottom max-width="200">
-                      <template v-slot:activator="{ on }">
-                        <v-icon
-                          v-on="on"
-                          size="17"
-                          color="grey"
-                          class="ml-2"
-                          style="margin-top: 3px"
-                          >mdi-information-outline</v-icon
-                        >
-                      </template>
-                      <span
-                        >Garments that have not been submitted for production
-                        within the last 30 days.</span
-                      >
-                    </v-tooltip>
-                  </v-card-title>
-                </v-col>
-              </v-row>
-              <v-card-text class="pt-0">
-                <v-data-table
-                  :items="unSubmittedData"
-                  :headers="headersUnsubmitted"
-                  :items-per-page="5"
-                  no-data-text="No unsubmitted garments"
-                  :mobile-breakpoint="200"
-                >
-                  <!-- :item-class="itemRowHighlight" -->
-                  <template v-slot:[`item.created`]="{ item }">
-                    <span>{{ item.created | twoformatyear }}</span>
-                  </template>
 
-                  <template v-slot:[`item.action`]="{ item }">
-                    <v-btn
-                      @click="routeToOrderPage(item)"
-                      icon
-                      small
-                      class="mr-n1"
-                      style="margin-right: -6px"
-                    >
-                      <v-icon size="20">mdi-chevron-right</v-icon>
-                    </v-btn>
-                  </template>
-                </v-data-table>
-              </v-card-text>
-            </v-card>
-          </template>
-        </v-hover>
-      </v-col>
       <v-col class="col-sm-12 col-md-6">
         <!-- Upcoming Birthdays -->
         <v-hover>

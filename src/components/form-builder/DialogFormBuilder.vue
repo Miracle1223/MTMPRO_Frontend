@@ -85,7 +85,7 @@
                   >
                     <v-progress-circular
                       indeterminate
-                      color="grey lighten-2"
+                      color="grey lighten-1"
                       size="30"
                       width="2"
                     ></v-progress-circular>

@@ -28,6 +28,7 @@
           <v-card flat class="mt-2 mb-3 background">
             <v-card-text>
               <v-row class="mx-n5">
+                <!-- Search -->
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12"
                   ><v-tooltip bottom>
                     <template v-slot:activator="{ on }">
@@ -55,39 +56,7 @@
                     >
                   </v-tooltip></v-col
                 >
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-select
-                    outlined
-                    v-model="value"
-                    autocomplete
-                    placeholder="Status"
-                    hide-details
-                    dense
-                    prepend-inner-icon="mdi-timeline-text-outline"
-                  ></v-select
-                ></v-col>
-
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-select
-                    outlined
-                    v-if="
-                      !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
-                    "
-                    :items="users"
-                    item-text="name"
-                    item-value="id"
-                    v-model="selectedUserId"
-                    autocomplete
-                    placeholder="Creator"
-                    hide-details
-                    dense
-                    clearable
-                    :menu-props="{ offsetY: true }"
-                    prepend-inner-icon="mdi-account-search"
-                    :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
-                  ></v-select>
-                </v-col>
-
+                <!-- Created Date -->
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-menu
                     ref="expectedBymenu"
@@ -136,6 +105,39 @@
                       </v-card-actions>
                     </v-date-picker>
                   </v-menu>
+                </v-col>
+                <!-- Status -->
+                <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                  <v-select
+                    outlined
+                    v-model="value"
+                    autocomplete
+                    placeholder="Status"
+                    hide-details
+                    dense
+                    prepend-inner-icon="mdi-timeline-text-outline"
+                  ></v-select
+                ></v-col> -->
+                <!-- Creator -->
+                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                  <v-select
+                    outlined
+                    v-if="
+                      !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
+                    "
+                    :items="users"
+                    item-text="name"
+                    item-value="id"
+                    v-model="selectedUserId"
+                    autocomplete
+                    placeholder="Creator"
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    prepend-inner-icon="mdi-account-search"
+                    :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
+                  ></v-select>
                 </v-col>
               </v-row>
               <v-row class="mt-0">
