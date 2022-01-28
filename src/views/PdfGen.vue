@@ -15,13 +15,15 @@
       <v-col class="col-md-6 col-sm-6 col-xs-12">
         <!-- ORDER INFO CARD -->
         <v-card flat class="pb-0 mb-0 rounded-lg">
-          <v-card-title class="headline pt-0 pl-0 pb-2">
+          <!-- <v-card-title class="pt-0 pl-0 pb-2"> Order Info </v-card-title> -->
+          <v-card-title class="pa-0">
             Order Info
+            <v-divider class="ml-3 grey"></v-divider>
           </v-card-title>
           <v-card-text class="pa-0">
             <v-row>
               <v-col class="col-md-6 col-sm-6 col-xs-12">
-                <v-list class="py-0">
+                <v-list>
                   <!-- Hardcode List Items -->
                   <v-list-item>
                     <v-list-item-content class="field-name">
@@ -63,7 +65,7 @@
               </v-col>
 
               <v-col class="col-md-6 col-sm-6 col-xs-12">
-                <v-list class="py-0">
+                <v-list>
                   <!-- Dynamic List Items -->
                   <v-list-item
                     v-for="(bdt, index) in bookend_design_top"
@@ -89,12 +91,15 @@
       <v-col class="col-md-6 col-sm-6 col-xs-12"
         ><!-- FABRIC CARD -->
         <v-card flat class="rounded-lg">
-          <v-card-title class="headline pt-0 pl-0 pb-2"> Fabric </v-card-title>
+          <v-card-title class="pa-0">
+            Fabric
+            <v-divider class="ml-3 grey"></v-divider>
+          </v-card-title>
           <v-card-text class="pa-0">
             <v-row>
               <!-- FABRIC INFO -->
               <v-col class="col-md-6 col-sm-6 col-xs-12">
-                <v-list class="py-0">
+                <v-list>
                   <v-list-item
                     v-for="(f, index) in bookend_design_top_garment_details"
                     :key="index"
@@ -151,17 +156,17 @@
         <v-col class="col-12 col-sm-7 col-md-7">
           <v-row>
             <v-col class="col-12 col-sm-12 col-md-12 pb-0">
-              <v-card-title class="pa-0 headline">
+              <v-card-title class="pa-0">
                 {{ garmentName }} Design
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
             </v-col>
             <v-col
-              class="col-12 col-sm-6 col-md-6"
+              class="col-12 col-sm-6 col-md-6 py-0"
               v-for="(cf, key) in designColumns"
               :key="key"
             >
-              <v-list class="py-0">
+              <v-list>
                 <!-- Design Details List Single-Garment -->
                 <div v-for="(item, index) in cf" :key="index">
                   <!-- Non-Text Area-Item -->
@@ -175,9 +180,13 @@
                     }"
                   >
                     <!--Field Name-->
-                    <v-list-item-content class="align-self-start field-name">
+                    <v-list-item-content
+                      class="align-content-center field-name"
+                    >
                       <div>{{ item.name }}</div>
-                      <div class="text-caption">{{ item.mfCode }}</div>
+                      <div class="mfCode" v-if="item.name && item.mfCode">
+                        {{ item.mfCode }}
+                      </div>
                     </v-list-item-content>
 
                     <!--Field Value-->
@@ -187,13 +196,17 @@
                       v-if="item.inputType === 'SINGLE_SELECT'"
                     >
                       <div>
-                        {{ item.value.value }}
-                      </div>
-                      <div
-                        v-if="item.value && item.value.mfCode"
-                        class="text-caption"
-                      >
-                        ({{ item.value.mfCode }})
+                        <span
+                          class="d-inline-block"
+                          :class="item.value && item.value.mfCode ? 'mr-2' : ''"
+                          >{{ item.value.value }}</span
+                        >
+                        <span
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode d-inline-block"
+                        >
+                          {{ item.value.mfCode }}
+                        </span>
                       </div>
                     </v-list-item-content>
 
@@ -209,10 +222,7 @@
                             :key="index1"
                           >
                             {{ item.value }}
-                            <div
-                              v-if="item && item.mfCode"
-                              class="text-caption"
-                            >
+                            <div v-if="item && item.mfCode" class="mfCode">
                               ({{ item.mfCode }})
                             </div>
                           </li>
@@ -226,10 +236,7 @@
                             :key="index1"
                           >
                             {{ item.value }}
-                            <div
-                              v-if="item && item.mfCode"
-                              class="text-caption"
-                            >
+                            <div v-if="item && item.mfCode" class="mfCode">
                               ({{ item.mfCode }})
                             </div>
                           </li>
@@ -254,7 +261,7 @@
                   >
                     <v-list-item-content class="align-self-start">
                       <div class="field-name">{{ item.name }}</div>
-                      <div class="text-caption">{{ item.mfCode }}</div>
+                      <div class="mfCode">{{ item.mfCode }}</div>
                     </v-list-item-content>
                     <v-list-item-content
                       class="field-value align-self-start pt-0 text-area-content"
@@ -273,7 +280,7 @@
         <v-col class="col-12 col-sm-5 col-md-5">
           <v-row>
             <v-col class="col-12 col-sm-12 col-md-12 pb-0">
-              <v-card-title class="pa-0 headline">
+              <v-card-title class="pa-0">
                 {{ garmentName }} Measurements
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
@@ -282,7 +289,7 @@
               <v-row>
                 <!-- Height and weight -->
                 <v-col
-                  class="col-12 col-sm-3 col-md-3 pb-0"
+                  class="col-12 col-sm-3 col-md-3 pt-2 pb-0"
                   v-for="(i, index) in bookend_measurement_top"
                   :key="index"
                   :class="{ highlighter: !i.value }"
@@ -290,7 +297,9 @@
                   <v-list class="py-0 measurements-list">
                     <v-list-item>
                       <!--Field Name-->
-                      <v-list-item-content class="field-name">
+                      <v-list-item-content
+                        class="field-name align-content-center"
+                      >
                         {{ i.name }}
                       </v-list-item-content>
 
@@ -308,7 +317,7 @@
               v-for="(cf, key) in measurementColumns"
               :key="key"
             >
-              <v-list class="py-0 measurements-list">
+              <v-list class="measurements-list py-0">
                 <!-- Measurement List Single-Garment -->
                 <div v-for="(item, index) in cf" :key="index">
                   <!-- Non-Text Item -->
@@ -322,9 +331,22 @@
                     }"
                   >
                     <!--Field Name-->
-                    <v-list-item-content class="align-self-start field-name">
-                      <div class="">{{ item.name }}</div>
-                      <div class="text-caption">{{ item.mfCode }}</div>
+                    <v-list-item-content
+                      class="align-content-center field-name"
+                    >
+                      <div>
+                        <span
+                          class="field-name d-inline-block"
+                          :class="item.value && item.mfCode ? 'mr-2' : ''"
+                          >{{ item.name }}</span
+                        >
+                        <span
+                          class="mfCode d-inline-block"
+                          v-if="item.value && item.mfCode"
+                        >
+                          {{ item.mfCode }}
+                        </span>
+                      </div>
                     </v-list-item-content>
                     <!--Field Value-->
                     <!-- single select -->
@@ -335,7 +357,7 @@
                       <div>{{ item.value.value }}</div>
                       <div
                         v-if="item.value && item.value.mfCode"
-                        class="text-caption"
+                        class="mfCode"
                       >
                         ({{ item.value.mfCode }})
                       </div>
@@ -352,10 +374,7 @@
                             :key="index1"
                           >
                             {{ item.value }}
-                            <div
-                              v-if="item && item.mfCode"
-                              class="text-caption"
-                            >
+                            <div v-if="item && item.mfCode" class="mfCode">
                               ({{ item.mfCode }})
                             </div>
                           </li>
@@ -368,10 +387,7 @@
                             :key="index1"
                           >
                             {{ item.value }}
-                            <div
-                              v-if="item && item.mfCode"
-                              class="text-caption"
-                            >
+                            <div v-if="item && item.mfCode" class="mfCode">
                               ({{ item.mfCode }})
                             </div>
                           </li>
@@ -394,8 +410,19 @@
                     :class="{ highlighter: !item.value }"
                   >
                     <v-list-item-content class="align-self-start">
-                      <div class="field-name">{{ item.name }}</div>
-                      <div class="text-caption">{{ item.mfCode }}</div>
+                      <div>
+                        <span
+                          class="field-name d-inline-block"
+                          :class="item.value && item.mfCode ? 'mr-2' : ''"
+                          >{{ item.name }}</span
+                        >
+                        <span
+                          class="mfCode d-inline-block"
+                          v-if="item.value && item.mfCode"
+                        >
+                          {{ item.mfCode }}
+                        </span>
+                      </div>
                     </v-list-item-content>
                     <v-list-item-content
                       class="field-value align-self-start pt-0 text-area-content"
@@ -469,7 +496,7 @@
           <div v-for="(garmentType, i) in parentArray.design" :key="i">
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12 pb-0">
-                <v-card-title class="pa-0 headline">
+                <v-card-title class="pa-0">
                   {{ garmentType.gType }} Design
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
@@ -479,7 +506,7 @@
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
-                <v-list class="py-0">
+                <v-list>
                   <div v-for="(item, index) in cf" :key="index">
                     <!-- Non-Text Area Item -->
                     <v-list-item
@@ -495,7 +522,7 @@
                       <v-list-item-content class="field-name align-self-start">
                         <div>{{ item.name }}</div>
                         <div>
-                          <span class="text-caption">
+                          <span class="mfCode">
                             {{ item.mfCode }}
                           </span>
                         </div>
@@ -512,7 +539,7 @@
                         </div>
                         <div
                           v-if="item.value && item.value.mfCode"
-                          class="text-caption"
+                          class="mfCode"
                         >
                           ({{ item.value.mfCode }})
                         </div>
@@ -530,10 +557,7 @@
                               :key="index1"
                             >
                               {{ item.value }}
-                              <div
-                                v-if="item && item.mfCode"
-                                class="text-caption"
-                              >
+                              <div v-if="item && item.mfCode" class="mfCode">
                                 ({{ item.mfCode }})
                               </div>
                             </li>
@@ -546,10 +570,7 @@
                               :key="index1"
                             >
                               {{ item.value }}
-                              <div
-                                v-if="item && item.mfCode"
-                                class="text-caption"
-                              >
+                              <div v-if="item && item.mfCode" class="mfCode">
                                 ({{ item.mfCode }})
                               </div>
                             </li>
@@ -573,7 +594,7 @@
                     >
                       <v-list-item-content class="align-self-start">
                         <div class="field-name">{{ item.name }}</div>
-                        <div class="text-caption">{{ item.mfCode }}</div>
+                        <div class="mfCode">{{ item.mfCode }}</div>
                       </v-list-item-content>
                       <v-list-item-content
                         class="field-value align-self-start pt-0 text-area-content"
@@ -594,7 +615,7 @@
           <div v-for="(garmentType, i) in parentArray.measurement" :key="i">
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12 pb-0">
-                <v-card-title class="pa-0 headline">
+                <v-card-title class="pa-0">
                   {{ garmentType.gType }} Measurements
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
@@ -652,7 +673,7 @@
                       <v-list-item-content class="field-name align-self-start">
                         <div>{{ item.name }}</div>
                         <div>
-                          <span class="text-caption">
+                          <span class="mfCode">
                             {{ item.mfCode }}
                           </span>
                         </div>
@@ -667,7 +688,7 @@
                         <div>{{ item.value.value }}</div>
                         <div
                           v-if="item.value && item.value.mfCode"
-                          class="text-caption"
+                          class="mfCode"
                         >
                           ({{ item.value.mfCode }})
                         </div>
@@ -685,10 +706,7 @@
                               :key="index1"
                             >
                               {{ item.value }}
-                              <div
-                                v-if="item && item.mfCode"
-                                class="text-caption"
-                              >
+                              <div v-if="item && item.mfCode" class="mfCode">
                                 ({{ item.mfCode }})
                               </div>
                             </li>
@@ -701,10 +719,7 @@
                               :key="index1"
                             >
                               {{ item.value }}
-                              <div
-                                v-if="item && item.mfCode"
-                                class="text-caption"
-                              >
+                              <div v-if="item && item.mfCode" class="mfCode">
                                 ({{ item.mfCode }})
                               </div>
                             </li>
@@ -727,7 +742,7 @@
                     >
                       <v-list-item-content class="align-self-start">
                         <div class="field-name">{{ item.name }}</div>
-                        <div class="text-caption">{{ item.mfCode }}</div>
+                        <div class="mfCode">{{ item.mfCode }}</div>
                       </v-list-item-content>
                       <v-list-item-content
                         class="field-value align-self-start pt-0 text-area-content"
@@ -1530,6 +1545,9 @@ body {
 }
 .pdfgen * {
   font-family: "Lato", sans-serif !important;
+}
+.v-list::v-deep {
+  background: transparent;
 }
 .container:not(.with-help-bar) {
   padding-top: 0 !important;
