@@ -33,8 +33,6 @@
           :items="items"
           :items-per-page="10"
           :search="search"
-          sort-by="created"
-          :sort-desc="true"
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
@@ -151,6 +149,9 @@ export default {
           obj.createdByLastName = item.storeUserLastName;
           obj.notes = item.note;
           items.push(obj);
+        });
+        items.sort((a, b) => {
+          return new Date(b.created).getTime() - new Date(a.created).getTime();
         });
         return items;
       } else {

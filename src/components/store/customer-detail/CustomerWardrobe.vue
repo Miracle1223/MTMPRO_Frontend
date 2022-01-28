@@ -78,7 +78,11 @@
                         {{ garment.form.manufacturer.name
                         }}<span v-if="garment.garmentNumber" class="text-sep"
                           >·</span
-                        >{{ garment.garmentNumber.trim() }}
+                        >{{
+                          garment.garmentNumber
+                            ? garment.garmentNumber.trim()
+                            : ""
+                        }}
                       </div>
                       <div v-else-if="!garment.form">
                         {{
@@ -87,7 +91,11 @@
                             : garment.manufacturerName
                         }}<span v-if="garment.garmentNumber" class="text-sep"
                           >·</span
-                        >{{ garment.garmentNumber.trim() }}
+                        >{{
+                          garment.garmentNumber
+                            ? garment.garmentNumber.trim()
+                            : ""
+                        }}
                       </div>
                     </v-card-text>
                   </v-card>

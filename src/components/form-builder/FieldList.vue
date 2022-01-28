@@ -29,7 +29,7 @@
           >
 
           <v-card-text class="py-0 pl-1" style="width: fit-content"
-            ><v-icon size="19" class="mr-1" style="margin-top: -3px" v-on="on"
+            ><v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
             >
             This form automatically includes fabric information and design
@@ -48,7 +48,7 @@
           >
 
           <v-card-text class="py-0 pl-1" style="width: fit-content"
-            ><v-icon size="19" class="mr-1" style="margin-top: -3px" v-on="on"
+            ><v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
             >
             This form automatically includes height, weight and client profile
@@ -365,6 +365,9 @@ export default {
     };
   },
   methods: {
+    activePreviewMode() {
+      this.$emit("enable-preview");
+    },
     editField(field) {
       this.$refs.fieldModal.open(field, true);
     },

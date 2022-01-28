@@ -21,8 +21,6 @@
           :headers="headers"
           :items="items"
           :items-per-page="-1"
-          sort-by="created"
-          :sort-desc="true"
           no-data-text="This customer has no orders. Click 'Add New Order' to create one."
           hide-default-footer
         >
@@ -124,6 +122,9 @@ export default {
             (obj.garments = item.garmentCount);
           obj.notes = item.note;
           items.push(obj);
+        });
+        items.sort((a, b) => {
+          return new Date(b.created).getTime() - new Date(a.created).getTime();
         });
         return items;
       } else {
