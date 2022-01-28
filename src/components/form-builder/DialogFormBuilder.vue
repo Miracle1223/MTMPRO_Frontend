@@ -68,14 +68,14 @@
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
-                  <selected-fields-card
+                  <field-list
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
-                  ></selected-fields-card>
+                  ></field-list>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -100,14 +100,14 @@
               <v-container class="py-0">
                 <v-row v-if="isReady">
                   <!-- Selected Field Card -->
-                  <selected-fields-card
+                  <field-list
                     ref="mfcMeasurement"
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     :fields="measurementFields"
-                  ></selected-fields-card>
+                  ></field-list>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -149,7 +149,7 @@
 </template>
 
 <script>
-import SelectedFieldsCard from "@/components/form-builder/FieldList.vue";
+import FieldList from "@/components/form-builder/FieldList.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import bookendDesign from "@/utils/bookendDesign.json";
@@ -160,7 +160,7 @@ import { openSupportSite } from "@/utils/supportSite";
 
 export default {
   components: {
-    SelectedFieldsCard,
+    FieldList,
     EditMeasurementModal,
     EditDesignModal,
   },

@@ -3,7 +3,7 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="460"
+    max-width="400"
     scrollable
   >
     <v-card v-if="choosedTemplate && choosedTemplate.garmentType">
@@ -24,9 +24,7 @@
         >
           Apply Template
         </v-btn>
-        <v-btn text @click="cancel">
-          Cancel
-        </v-btn>
+        <v-btn text @click="cancel"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -35,15 +33,27 @@
 <script lang="ts">
 export default {
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     return {
       isOpen: false,
-      choosedTemplate: {}
+      choosedTemplate: {},
     };
   },
+  mounted() {
+    document.addEventListener("keydown", this.saveKey);
+  },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.saveKey);
+  },
   methods: {
+    saveKey(e) {
+      if (e.key == "Enter") {
+        e.preventDefault();
+        this.continueAddTemplateValues();
+      } else return;
+    },
     open(val) {
       this.choosedTemplate = {};
       this.isOpen = true;
@@ -55,8 +65,8 @@ export default {
     continueAddTemplateValues() {
       this.$emit("continueAddTemplateValues", this.choosedTemplate);
       this.cancel();
-    }
-  }
+    },
+  },
 };
 </script>
 

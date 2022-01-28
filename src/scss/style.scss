@@ -691,8 +691,8 @@ nav.v-navigation-drawer {
 .v-text-field {
   & > .v-input__control {
     & > .v-input__slot:after {
-      border-width: 0px 0 2px 0;
-      bottom: -2px;
+      border-bottom-width: 1px !important;
+      bottom: -2px !important;
     }
     & > .v-input__slot:before {
       border-color: rgba(0, 0, 0, 0.1) !important;
