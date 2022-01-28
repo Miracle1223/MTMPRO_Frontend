@@ -427,7 +427,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.no-image {
+.no-image::v-deep {
   position: absolute;
   left: 2px;
   opacity: 0.3;

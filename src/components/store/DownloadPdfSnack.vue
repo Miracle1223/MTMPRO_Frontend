@@ -1,32 +1,40 @@
 <template>
-  <v-snackbars
+  <v-snackbar
     :value="isOpen"
     transition="slide-y-reverse-transition"
     :timeout="timeout"
     class="d-flex"
+    color="rgba(0, 0, 0, 0.75)"
   >
-    <div class="d-flex justify-space-between">
-      <span class="d-flex align-center">Generating PDF</span>
-      <v-btn @click="close" depressed class="d-flex align-center">
+    <div class="d-flex align-center">
+      <v-progress-circular
+        class="d-flex mr-3"
+        indeterminate
+        color="green"
+        size="18"
+        width="2"
+      ></v-progress-circular>
+      <span class="d-flex">Your download will begin momentarily</span>
+      <!-- <v-btn @click="close" elevation="0" class="d-flex ml-auto" style="background: rgba(0,0,0,.3); margin-right: -10px">
         Hide
-      </v-btn>
+      </v-btn> -->
     </div>
-  </v-snackbars>
+  </v-snackbar>
 </template>
 
 <script lang="ts">
-import VSnackbars from "v-snackbars";
+// import VSnackbars from "v-snackbars";
 export default {
   props: {
     timeout: {
-      default: 10 * 7000 //7 seconds
-    }
+      default: 10 * 7000, //7 seconds
+    },
   },
-  components: { VSnackbars },
+  // components: { VSnackbars },
   data() {
     return {
       isOpen: false,
-      currentTime: 0
+      currentTime: 0,
     };
   },
   methods: {
@@ -54,8 +62,8 @@ export default {
           this.syncPbar();
         }
       }, 100);
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">
