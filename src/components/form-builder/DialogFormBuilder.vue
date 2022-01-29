@@ -144,7 +144,7 @@
         :garment="garment"
         :previewMode="previewMode"
         @closePreviewMode="closePreviewMode"
-        ref="addMeasurementsModal"
+        ref="editMeasurements"
       />
     </v-sheet>
   </v-dialog>
@@ -217,11 +217,23 @@ export default {
       }
     },
   },
+  // mounted() {
+  //   document.addEventListener("keydown", this.saveKey);
+  // },
+  // beforeDestroy() {
+  //   document.removeEventListener("keydown", this.saveKey);
+  // },
   methods: {
     openSupportSite,
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
+    // saveKey(e) {
+    //   if (e.ctrlKey && e.key == 's') {
+    //     e.preventDefault();
+    //     this.save();
+    //   }
+    // },
     close() {
       this.dialog = false;
     },
@@ -443,7 +455,7 @@ export default {
           this.garment[1].name = vm.garmentType;
         }
         setTimeout(() => {
-          vm.$refs.addMeasurementsModal.open();
+          vm.$refs.editMeasurements.open();
         }, 0);
       } else if (vm.tab === "design") {
         vm.fields = {
@@ -470,16 +482,6 @@ export default {
       this.previewMode = false;
     },
   },
-  // beforeDestroy() {
-  //   if (
-  //     this.measurementFields &&
-  //     this.measurementFields.length &&
-  //     this.designOptionFields &&
-  //     this.designOptionFields.length
-  //   ) {
-  //     this.save();
-  //   }
-  // },
 };
 </script>
 

@@ -7,6 +7,7 @@
     right
     stateless
     app
+    ref="editField"
   >
     <v-card flat class="pa-3 scrollable">
       <v-card-title class="title">{{
@@ -400,10 +401,10 @@ export default {
   },
   methods: {
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey) {
+      if (e.key == "s" && e.ctrlKey && this.isOpen) {
         e.preventDefault();
         this.save();
-      } else return;
+      }
     },
     open(field, isGlobalEdit) {
       if (field.id) {

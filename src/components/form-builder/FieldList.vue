@@ -365,6 +365,12 @@ export default {
     };
   },
   methods: {
+    saveKey(e) {
+      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+        e.preventDefault();
+        this.save();
+      }
+    },
     activePreviewMode() {
       this.$emit("enable-preview");
     },
