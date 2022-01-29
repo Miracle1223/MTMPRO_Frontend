@@ -127,8 +127,11 @@
                 class="photo img-optimize fabric pdffabric"
               />
             </div>
-            <div v-else style="font-size: 0.96rem; margin-top: 10px">
-              No fabric image available.
+            <div
+              v-else
+              class="photo-container fabric d-flex justify-center align-center"
+            >
+              <div style="font-size: 0.94rem; color: #999">No fabric image</div>
             </div>
           </v-col>
         </v-row></v-col
@@ -516,7 +519,7 @@
       <v-row>
         <!-- Design Photos -->
         <div
-          class="print-container w-100"
+          class="w-100 print-container"
           v-if="!loading && backBookendDesign.length"
         >
           <v-col
@@ -971,10 +974,8 @@
           </v-col>
         </div>
         <!-- Measurement Photos -->
-        <div
-          class="print-container w-100"
-          v-if="!loading && bookend_measurement_bottom.length"
-        >
+        <div class="print-container w-100">
+          <!--  v-if="!loading && bookend_measurement_bottom.length" -->
           <v-col
             class="col-12 col-md-6 col-sm-6 print-item"
             v-for="(n, index) in bookend_measurement_bottom"
@@ -1751,12 +1752,14 @@ body {
 .print-item {
   display: inline-block !important;
   vertical-align: top;
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
 .v-list-item {
   break-inside: avoid;
 }
-.print-photos {
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
+// .print-photos {
+//   break-inside: avoid;
+//   page-break-inside: avoid;
+// }
 </style>
