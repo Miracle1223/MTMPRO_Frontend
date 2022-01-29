@@ -20,7 +20,7 @@
           <v-divider class="ml-3 grey"></v-divider>
         </v-card-title>
         <v-row>
-          <v-col class="col-md-6 col-sm-6 col-xs-12">
+          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
             <v-list class="py-0">
               <!-- Hardcode List Items -->
               <v-list-item>
@@ -62,7 +62,7 @@
             </v-list>
           </v-col>
 
-          <v-col class="col-md-6 col-sm-6 col-xs-12">
+          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
             <v-list class="py-0">
               <!-- Dynamic List Items -->
               <v-list-item
@@ -84,7 +84,7 @@
         </v-row>
       </v-col>
 
-      <v-col class="col-md-6 col-sm-6 col-xs-12"
+      <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1"
         ><!-- FABRIC CARD -->
         <v-card-title class="px-0 pt-0 pb-3">
           Fabric
@@ -92,7 +92,7 @@
         </v-card-title>
         <v-row>
           <!-- FABRIC INFO -->
-          <v-col class="col-md-6 col-sm-6 col-xs-12">
+          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
             <v-list class="py-0">
               <v-list-item
                 v-for="(f, index) in bookend_design_top_garment_details"
@@ -154,7 +154,7 @@
               </v-card-title>
             </v-col>
             <v-col
-              class="col-12 col-sm-6 col-md-6 py-0"
+              class="col-12 col-sm-6 col-md-6 pt-0 pb-1"
               v-for="(cf, key) in designColumns"
               :key="key"
             >
@@ -355,7 +355,7 @@
               </v-row>
             </v-col>
             <v-col
-              class="col-12 col-sm-6 col-md-6 py-0"
+              class="col-12 col-sm-6 col-md-6 pt-0 pb-1"
               v-for="(cf, key) in measurementColumns"
               :key="key"
             >
@@ -576,7 +576,7 @@
                 </v-card-title>
               </v-col>
               <v-col
-                class="col-12 col-sm-6 col-md-6 py-0"
+                class="col-12 col-sm-6 col-md-6 pt-0 pb-1"
                 v-for="(cf, key) in garmentType.childField"
                 :key="key"
               >
