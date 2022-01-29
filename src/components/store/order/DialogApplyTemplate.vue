@@ -49,10 +49,9 @@ export default {
   },
   methods: {
     saveKey(e) {
-      if (e.key == "Enter") {
-        e.preventDefault();
+      if (e.key == "Enter" && this.isOpen) {
         this.continueAddTemplateValues();
-      } else return;
+      }
     },
     open(val) {
       this.choosedTemplate = {};
@@ -69,18 +68,4 @@ export default {
   },
 };
 </script>
-
-<style scoped lang="scss">
-.v-data-table::v-deep {
-  .v-data-table-header__sort-badge {
-    display: none;
-  }
-  tr {
-    cursor: pointer;
-    i {
-      font-size: 22px;
-    }
-  }
-}
-// }
-</style>
+<style scoped lang="scss"></style>
