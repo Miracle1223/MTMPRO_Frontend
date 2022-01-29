@@ -1,36 +1,32 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="500">
+  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="450">
     <v-card>
       <!-- if unlocked garments are using this form -->
 
       <template v-if="!deleteForm && activeData === 'Active Forms'">
-        <v-card-title>You cannot delete this form</v-card-title>
+        <v-card-title class="title">You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
-          You currently have unlocked garments that use this form. You must
+          There are currently unlocked garments that use this form. You must
           delete or lock all garments that use this form before it can be
           deleted.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn depressed large @click="close" class="px-12">
-            Got it
-          </v-btn>
+          <v-btn depressed @click="close"> Got it </v-btn>
         </v-card-actions>
       </template>
 
       <!-- if have active templates -->
 
       <template v-if="!deleteForm && activeData === 'Active Templates'">
-        <v-card-title>You cannot delete this form</v-card-title>
+        <v-card-title class="title">You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
-          You currently have templates that use fields in this form. You must
-          delete all templates that use this form before it can be deleted.
+          There are currently templates that use this form. You must delete all
+          templates that use this form before it can be deleted.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn depressed large @click="close" class="px-12">
-            Got it
-          </v-btn>
+          <v-btn depressed @click="close" class="px-12"> Got it </v-btn>
         </v-card-actions>
       </template>
 
@@ -44,9 +40,7 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text large @click="close" class="px-12">
-            Do not delete
-          </v-btn>
+          <v-btn text large @click="close" class="px-12"> Do not delete </v-btn>
           <v-btn
             dark
             depressed
@@ -69,14 +63,14 @@ export default {
     activator: String,
     deleteForm: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
       isOpen: false,
       dataForDelete: null,
-      activeData: null
+      activeData: null,
     };
   },
   methods: {
@@ -93,8 +87,8 @@ export default {
     removeItem() {
       this.$emit("deleteFormPermanently", this.dataForDelete);
       this.close();
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

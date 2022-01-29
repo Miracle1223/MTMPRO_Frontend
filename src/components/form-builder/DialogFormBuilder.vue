@@ -68,7 +68,7 @@
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
-                  <selected-fields-card
+                  <field-list
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
@@ -76,7 +76,7 @@
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
-                  ></selected-fields-card>
+                  ></field-list>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -101,7 +101,7 @@
               <v-container class="py-0">
                 <v-row v-if="isReady">
                   <!-- Selected Field Card -->
-                  <selected-fields-card
+                  <field-list
                     ref="mfcMeasurement"
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
@@ -109,7 +109,7 @@
                     @updateSortOrder="updateMeasurementOrder"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
-                  ></selected-fields-card>
+                  ></field-list>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -144,14 +144,14 @@
         :garment="garment"
         :previewMode="previewMode"
         @closePreviewMode="closePreviewMode"
-        ref="addMeasurementsModal"
+        ref="editMeasurements"
       />
     </v-sheet>
   </v-dialog>
 </template>
 
 <script>
-import SelectedFieldsCard from "@/components/form-builder/FieldList.vue";
+import FieldList from "@/components/form-builder/FieldList.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import bookendDesign from "@/utils/bookendDesign.json";
@@ -162,7 +162,7 @@ import { openSupportSite } from "@/utils/supportSite";
 
 export default {
   components: {
-    SelectedFieldsCard,
+    FieldList,
     EditMeasurementModal,
     EditDesignModal,
   },
@@ -217,11 +217,23 @@ export default {
       }
     },
   },
+  // mounted() {
+  //   document.addEventListener("keydown", this.saveKey);
+  // },
+  // beforeDestroy() {
+  //   document.removeEventListener("keydown", this.saveKey);
+  // },
   methods: {
     openSupportSite,
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
+    // saveKey(e) {
+    //   if (e.ctrlKey && e.key == 's') {
+    //     e.preventDefault();
+    //     this.save();
+    //   }
+    // },
     close() {
       this.dialog = false;
     },
@@ -443,7 +455,7 @@ export default {
           this.garment[1].name = vm.garmentType;
         }
         setTimeout(() => {
-          vm.$refs.addMeasurementsModal.open();
+          vm.$refs.editMeasurements.open();
         }, 0);
       } else if (vm.tab === "design") {
         vm.fields = {
@@ -470,16 +482,6 @@ export default {
       this.previewMode = false;
     },
   },
-  // beforeDestroy() {
-  //   if (
-  //     this.measurementFields &&
-  //     this.measurementFields.length &&
-  //     this.designOptionFields &&
-  //     this.designOptionFields.length
-  //   ) {
-  //     this.save();
-  //   }
-  // },
 };
 </script>
 

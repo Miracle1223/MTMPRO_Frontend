@@ -438,28 +438,7 @@ export default {
     window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
-    window.addEventListener("keydown", (event) => {
-      const vm = this;
-      if (event.keyCode == 40 && !vm.istaf) {
-        vm.nextItem();
-      } else if (event.keyCode == 38 && !vm.istaf) {
-        vm.previousItem();
-      } else if (event.key == "Enter" && !vm.istaf) {
-        vm.nextItem();
-      } else if (event.key == "Tab" && !vm.istaf) {
-        if (this.isOpen == true) {
-          //this causes all other events to stop
-          event.preventDefault();
-        } else if (event.key == "Tab") {
-          return true;
-        }
-        if (event.shiftKey) {
-          vm.previousItem();
-        } else {
-          vm.nextItem();
-        }
-      }
-    });
+    window.addEventListener("keydown", this.keyNav);
   },
   computed: {
     childFields() {
@@ -536,6 +515,29 @@ export default {
     },
   },
   methods: {
+    keyNav(event) {
+      const vm = this;
+      // if (!this.$refs.dialogappytemplate.isOpen) {
+      if (event.keyCode == 40 && !vm.istaf) {
+        vm.nextItem();
+      } else if (event.keyCode == 38 && !vm.istaf) {
+        vm.previousItem();
+      } else if (event.key == "Enter" && !vm.istaf) {
+        vm.nextItem();
+      } else if (event.key == "Tab" && !vm.istaf) {
+        if (this.isOpen == true) {
+          event.preventDefault();
+        } else if (event.key == "Tab") {
+          return true;
+        }
+        if (event.shiftKey) {
+          vm.previousItem();
+        } else {
+          vm.nextItem();
+        }
+      }
+      // }
+    },
     requiredShakeIcon(item) {
       //cfsubitem
       item.requiredShake = true;
