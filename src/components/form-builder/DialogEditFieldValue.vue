@@ -82,7 +82,8 @@ export default {
   },
   methods: {
     saveKey(e) {
-      if (e.key === "Enter" && this.option.value) {
+      if (e.key === "Enter" && this.option.value && this.isOpen) {
+        e.preventDefault();
         this.saveOption();
       } else return;
     },

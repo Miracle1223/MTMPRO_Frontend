@@ -183,9 +183,20 @@
                     <v-list-item-content
                       class="align-content-center field-name"
                     >
-                      <div>{{ item.name }}</div>
-                      <div class="mfCode" v-if="item.name && item.mfCode">
-                        {{ item.mfCode }}
+                      <div>
+                        <span
+                          class="d-inline"
+                          :class="{ 'mr-1': item.value && item.value.mfCode }"
+                        >
+                          {{ item.name }}
+                        </span>
+                        <span
+                          class="mfCode d-inline-block"
+                          :class="{ 'mr-1': item.name && item.mfCode }"
+                          v-if="item.name && item.mfCode"
+                        >
+                          {{ item.mfCode }}
+                        </span>
                       </div>
                     </v-list-item-content>
 
@@ -197,8 +208,8 @@
                     >
                       <div>
                         <span
-                          class="d-inline-block"
-                          :class="item.value && item.value.mfCode ? 'mr-2' : ''"
+                          class="d-inline"
+                          :class="{ 'mr-1': item.value && item.value.mfCode }"
                           >{{ item.value.value }}</span
                         >
                         <span
@@ -221,9 +232,20 @@
                             v-for="(item, index1) in item.value"
                             :key="index1"
                           >
-                            {{ item.value }}
-                            <div v-if="item && item.mfCode" class="mfCode">
-                              ({{ item.mfCode }})
+                            <div>
+                              <span
+                                class="d-inline"
+                                :class="{
+                                  'mr-1': item.value && item.value.mfCode,
+                                }"
+                                >{{ item.value }}</span
+                              >
+                              <span
+                                v-if="item && item.mfCode"
+                                class="mfCode d-inline-block"
+                              >
+                                {{ item.mfCode }}
+                              </span>
                             </div>
                           </li>
                         </ul>
@@ -235,9 +257,18 @@
                             v-for="(item, index1) in item.selectedItem"
                             :key="index1"
                           >
-                            {{ item.value }}
-                            <div v-if="item && item.mfCode" class="mfCode">
-                              ({{ item.mfCode }})
+                            <div>
+                              <span
+                                class="d-inline"
+                                :class="{ 'mr-1': item && item.mfCode }"
+                                >{{ item.value }}</span
+                              >
+                              <span
+                                v-if="item && item.mfCode"
+                                class="mfCode d-inline-block"
+                              >
+                                {{ item.mfCode }}
+                              </span>
                             </div>
                           </li>
                         </ul>
@@ -260,8 +291,19 @@
                     :class="{ highlighter: !item.value }"
                   >
                     <v-list-item-content class="align-self-start">
-                      <div class="field-name">{{ item.name }}</div>
-                      <div class="mfCode">{{ item.mfCode }}</div>
+                      <div>
+                        <span
+                          class="field-name d-inline"
+                          :class="{ 'mr-1': item.value && item.mfCode }"
+                          >{{ item.name }}</span
+                        >
+                        <span
+                          v-if="item.value && item.mfCode"
+                          class="mfCode d-inline-block"
+                        >
+                          {{ item.mfCode }}
+                        </span>
+                      </div>
                     </v-list-item-content>
                     <v-list-item-content
                       class="field-value align-self-start pt-0 text-area-content"
@@ -336,8 +378,8 @@
                     >
                       <div>
                         <span
-                          class="field-name d-inline-block"
-                          :class="item.value && item.mfCode ? 'mr-2' : ''"
+                          class="field-name d-inline"
+                          :class="{ 'mr-1': item.value && item.mfCode }"
                           >{{ item.name }}</span
                         >
                         <span
@@ -354,12 +396,18 @@
                       class="field-value"
                       v-if="item.inputType == 'SINGLE_SELECT'"
                     >
-                      <div>{{ item.value.value }}</div>
-                      <div
-                        v-if="item.value && item.value.mfCode"
-                        class="mfCode"
-                      >
-                        ({{ item.value.mfCode }})
+                      <div>
+                        <span
+                          class="d-inline"
+                          :class="{ 'mr-1': item.value && item.value.mfCode }"
+                          >{{ item.value.value }}</span
+                        >
+                        <span
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode d-inline-block"
+                        >
+                          {{ item.value.mfCode }}
+                        </span>
                       </div>
                     </v-list-item-content>
                     <!-- multi-select -->
@@ -373,9 +421,20 @@
                             v-for="(item, index1) in item.value"
                             :key="index1"
                           >
-                            {{ item.value }}
-                            <div v-if="item && item.mfCode" class="mfCode">
-                              ({{ item.mfCode }})
+                            <div>
+                              <span
+                                class="d-inline"
+                                :class="{
+                                  'mr-1': item.value && item.value.mfCode,
+                                }"
+                                >{{ item.value }}</span
+                              >
+                              <span
+                                v-if="item && item.mfCode"
+                                class="mfCode d-inline-block"
+                              >
+                                {{ item.mfCode }}
+                              </span>
                             </div>
                           </li>
                         </ul>
@@ -386,9 +445,20 @@
                             v-for="(item, index1) in item.selectedItem"
                             :key="index1"
                           >
-                            {{ item.value }}
-                            <div v-if="item && item.mfCode" class="mfCode">
-                              ({{ item.mfCode }})
+                            <div>
+                              <span
+                                class="d-inline"
+                                :class="{
+                                  'mr-1': item.value && item.value.mfCode,
+                                }"
+                                >{{ item.value }}</span
+                              >
+                              <span
+                                v-if="item && item.mfCode"
+                                class="mfCode d-inline-block"
+                              >
+                                {{ item.mfCode }}
+                              </span>
                             </div>
                           </li>
                         </ul>
