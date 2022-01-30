@@ -568,8 +568,8 @@ export default {
   }
 }
 .swatch {
-  margin: 2px 0;
-  border-radius: 5px !important;
+  margin: 1px 0;
+  // border-radius: 5px !important;
 }
 // .v-data-table::v-deep {
 //   td,

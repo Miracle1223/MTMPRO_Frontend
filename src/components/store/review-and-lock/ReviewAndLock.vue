@@ -69,7 +69,7 @@
         tabindex="-1"
         style="outline: none !important"
       >
-        <v-container fluid class="pt-9 pb-9" style="max-width: 1400px">
+        <v-container fluid class="pt-3 pb-9" style="max-width: 1400px">
           <v-card outlined class="pa-9">
             <!--TOP CARDS-->
             <v-row class="mb-1">
