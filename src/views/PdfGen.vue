@@ -1758,8 +1758,4 @@ body {
 .v-list-item {
   break-inside: avoid;
 }
-// .print-photos {
-//   break-inside: avoid;
-//   page-break-inside: avoid;
-// }
 </style>
