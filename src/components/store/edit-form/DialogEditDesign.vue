@@ -931,7 +931,7 @@ export default {
             vm.nextItem();
           }
         }
-      }
+      } else return;
     },
     requiredShakeIcon(item) {
       //cfsubitem
