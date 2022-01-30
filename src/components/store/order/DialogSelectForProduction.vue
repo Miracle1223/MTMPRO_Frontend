@@ -47,7 +47,7 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
-          @click:row="(item) => selectItem(item, 'Table')"
+          @click:row="item => selectItem(item, 'Table')"
         >
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="6">
@@ -108,7 +108,7 @@
               @click="selectItem(item, 'Checkbox')"
               :disabled="
                 !companyMails ||
-                !availableManufMails.includes(item.manufacturer.name)
+                  !availableManufMails.includes(item.manufacturer.name)
               "
             ></v-simple-checkbox>
           </template>
@@ -158,12 +158,12 @@ export default {
     orderId: Number,
     submitOrderData: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     customer: {
       type: Object,
-      default: () => {},
-    },
+      default: () => {}
+    }
   },
   data() {
     return {
@@ -178,23 +178,24 @@ export default {
           text: "",
           value: "fabric_source",
           sortable: false,
-          align: " d-none d-sm-table-cell",
+          align: " d-none d-sm-table-cell"
         },
         {
           text: "",
           value: "fabric_number",
           sortable: false,
-          align: " d-none d-sm-table-cell",
+          align: " d-none d-sm-table-cell"
         },
-        { text: "", value: "action", sortable: false, align: "right" },
+        { text: "", value: "action", sortable: false, align: "right" }
       ],
       headerCheckbox: [],
       toggleBtn: false,
       booleanForHeaderWatch: true,
       companyMails: null,
       manufMails: null,
+      carbonType: null,
       storeName: localStorage.getItem("storeName") || "",
-      availableManufMails: [],
+      availableManufMails: []
     };
   },
   methods: {
@@ -221,7 +222,7 @@ export default {
         this.availableManufMails.includes(param.manufacturer.name)
       ) {
         if (call === "Table") {
-          this.submitOrderData.forEach((el) => {
+          this.submitOrderData.forEach(el => {
             if (el.id === param.id) {
               el.action = !param.action;
               this.checkHeaderBox(el);
@@ -235,11 +236,11 @@ export default {
     async continueSending() {
       this.$refs.orderConfirmation.open();
       this.cancel();
-      const filteredArray = this.submitOrderData.filter((el) => el.action);
+      const filteredArray = this.submitOrderData.filter(el => el.action);
       let garments = [];
       let toEmails = [];
       let lockGarments = [];
-      filteredArray.forEach((el) => {
+      filteredArray.forEach(el => {
         let obj = {};
         obj["garmentId"] = el.id ? el.id : "--";
         obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
@@ -252,13 +253,13 @@ export default {
         lockGarments.push(obj.garmentId);
         garments.push(obj);
         const getEmail = this.manufMails.filter(
-          (ele) => ele.manu.id === el.manufacturer.id
+          ele => ele.manu.id === el.manufacturer.id
         );
         if (getEmail && getEmail.length) {
-          getEmail.forEach((mail) => {
+          getEmail.forEach(mail => {
             if (
               !toEmails.find(
-                (element) =>
+                element =>
                   element.manufId === mail.manu.id &&
                   element.email === mail.email
               )
@@ -271,28 +272,34 @@ export default {
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
-      for (const data of toEmails) {
-        let filteredGarments = [];
-        garments.forEach((garment) => {
-          if (garment.manufacturerID === data.manufId) {
-            filteredGarments.push(garment);
-          }
-        });
+      if (this.carbonType == "bcc") {
+        let toEmailsfiltered = [];
+        //bcc
+        for (const data of toEmails) {
+          let filteredGarments = [];
+          garments.forEach(garment => {
+            if (garment.manufacturerID === data.manufId) {
+              filteredGarments.push(garment);
+            }
+          });
+          toEmailsfiltered.push(data.email);
+        }
+
         const payload = {
           location: window.location.origin,
-          to: [`${data.email}`],
+          to: toEmailsfiltered,
           adminEmail: this.companyMails ? this.companyMails.email : "--",
           storeId: this.storeId,
           storeName: this.storeName,
           customerName: customerName,
           date: filters.filteredDate(currentDate),
-          garments: filteredGarments, //,
+          garments: filteredGarments //,
           //token: "Bearer " + this.$auth.accessToken,
           //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
         };
         const headers = {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + this.$auth.accessToken,
+          Authorization: "Bearer " + this.$auth.accessToken
         };
         try {
           this.updateGarmentStatus(garments);
@@ -308,28 +315,70 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: "error"
           };
           this.$root.openSnackbar(obj);
         }
-      }
+      } else
+        for (const data of toEmails) {
+          let filteredGarments = [];
+          garments.forEach(garment => {
+            if (garment.manufacturerID === data.manufId) {
+              filteredGarments.push(garment);
+            }
+          });
+          const payload = {
+            location: window.location.origin,
+            to: [`${data.email}`],
+            adminEmail: this.companyMails ? this.companyMails.email : "--",
+            storeId: this.storeId,
+            storeName: this.storeName,
+            customerName: customerName,
+            date: filters.filteredDate(currentDate),
+            garments: filteredGarments //,
+            //token: "Bearer " + this.$auth.accessToken,
+            //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
+          };
+          const headers = {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + this.$auth.accessToken
+          };
+          try {
+            this.updateGarmentStatus(garments);
+
+            // emit for multiple-lock
+            this.$emit("callMultipleLock", lockGarments);
+
+            await this.$http.post(
+              `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+              payload,
+              { headers: headers }
+            );
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error"
+            };
+            this.$root.openSnackbar(obj);
+          }
+        }
     },
     checkHeaderBox(param) {
       this.booleanForHeaderWatch = false;
       if (param.action) {
         const filteredArray = this.submitOrderData.filter(
-          (el) => param.manufacturer.id === el.manufacturer.id && !el.action
+          el => param.manufacturer.id === el.manufacturer.id && !el.action
         );
         if (!filteredArray.length) {
           this.headerCheckbox.push(param.manufacturer.name);
         }
       } else {
         const filteredArray = this.headerCheckbox.filter(
-          (el) => param.manufacturer.name === el
+          el => param.manufacturer.name === el
         );
         if (filteredArray.length) {
           const resultArray = this.headerCheckbox.filter(
-            (el) => param.manufacturer.name !== el
+            el => param.manufacturer.name !== el
           );
           this.headerCheckbox = resultArray;
         }
@@ -344,12 +393,15 @@ export default {
         const respo = await this.$http.get(
           `/manufacturers/email/${this.storeId}`
         );
+        console.log("emails!!!");
+        console.log(respo);
         this.companyMails = resp.data.length ? resp.data[0] : null;
         this.manufMails = respo.data.emails;
+        this.carbonType = respo.data.emails[0].carbonType;
         if (!this.storeName) {
           this.storeName = respo.data.storeData[0].name;
         }
-        this.manufMails.forEach((el) => {
+        this.manufMails.forEach(el => {
           if (!this.availableManufMails.includes(el.manu.name)) {
             this.availableManufMails.push(el.manu.name);
           }
@@ -357,14 +409,14 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: "error"
         };
         this.$root.openSnackbar(obj);
       }
     },
     async updateGarmentStatus(param) {
       let idArray = [];
-      param.forEach((el) => {
+      param.forEach(el => {
         idArray.push(el.garmentId);
       });
       try {
@@ -372,18 +424,18 @@ export default {
           productionStatus: "Submitted",
           submittedUser: this.$auth.user.sub,
           submittedDate: new Date(),
-          ids: idArray,
+          ids: idArray
         };
         await this.$http.post("/garment/prodStatus", payload);
         this.$emit("updateCard");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: "error"
         };
         this.$root.openSnackbar(obj);
       }
-    },
+    }
   },
   watch: {
     toggleBtn(val) {
@@ -391,21 +443,21 @@ export default {
     },
     headerCheckbox(newVal, oldVal) {
       if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
-        const removedManuf = oldVal.filter((i) => !newVal.includes(i));
-        this.submitOrderData.forEach((el) => {
+        const removedManuf = oldVal.filter(i => !newVal.includes(i));
+        this.submitOrderData.forEach(el => {
           if (el.manufacturer.name === removedManuf[0]) {
             el.action = false;
           }
         });
       } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
-        const addedManuf = newVal.filter((i) => !oldVal.includes(i));
-        this.submitOrderData.forEach((el) => {
+        const addedManuf = newVal.filter(i => !oldVal.includes(i));
+        this.submitOrderData.forEach(el => {
           if (el.manufacturer.name === addedManuf[0]) {
             el.action = true;
           }
         });
       }
-    },
+    }
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -414,15 +466,15 @@ export default {
       const vm = this;
       let filteredArray = [];
       if (this.submitOrderData && this.submitOrderData.length) {
-        filteredArray = this.submitOrderData.filter((el) => el.action);
+        filteredArray = this.submitOrderData.filter(el => el.action);
       }
       if (!filteredArray.length) {
         vm.toggleBtn = false;
       }
       return filteredArray.length;
-    },
+    }
   },
-  filters,
+  filters
 };
 </script>
 
