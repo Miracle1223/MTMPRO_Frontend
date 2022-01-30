@@ -735,7 +735,6 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .v-btn.v-btn--outlined:after {
   border-radius: inherit; //round corners of icon buttons
 }
-
 .v-btn > .v-btn__loader {
   //customize button loader
   transform: scale(0.75);
@@ -750,6 +749,10 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 }
 .theme--light.v-btn {
   color: rgba(0, 0, 0, 0.75);
+}
+.theme--dark.v-btn.v-btn--has-bg {
+  //dark depresseed button background
+  background-color: rgba(255, 255, 255, 0.1);
 }
 .v-btn {
   font-family: $body-font-family;

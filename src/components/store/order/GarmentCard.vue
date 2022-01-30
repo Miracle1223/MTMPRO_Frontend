@@ -71,7 +71,7 @@
                   >
                     <v-icon size="21">mdi-square-edit-outline</v-icon>
                   </v-btn> </template
-                >Garment Info</v-tooltip
+                >Edit Garment Info</v-tooltip
               >
             </template>
             <v-card>
@@ -187,10 +187,10 @@
                 @click.prevent="viewForm(garment)"
                 v-on="{ ...onTooltip }"
               >
-                <v-icon size="21">mdi-file-outline</v-icon>
+                <v-icon size="20">mdi-paperclip</v-icon>
               </v-btn>
             </template>
-            View Order
+            <span>Review Order</span>
           </v-tooltip>
           <v-menu
             left
