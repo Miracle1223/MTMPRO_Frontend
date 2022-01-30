@@ -51,7 +51,7 @@ export default {
     saveKey(e) {
       if (e.key == "Enter" && this.isOpen) {
         this.continueAddTemplateValues();
-      }
+      } else return;
     },
     open(val) {
       this.choosedTemplate = {};

@@ -369,7 +369,7 @@ export default {
       if (e.key == "s" && e.ctrlKey && this.isOpen) {
         e.preventDefault();
         this.save();
-      }
+      } else return;
     },
     activePreviewMode() {
       this.$emit("enable-preview");
