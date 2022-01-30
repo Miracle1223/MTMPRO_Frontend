@@ -274,9 +274,9 @@ export default {
       const currentDate = new Date().toISOString().substr(0, 10);
       if (this.carbonType == "bcc") {
         let toEmailsfiltered = [];
+        let filteredGarments = [];
         //bcc
         for (const data of toEmails) {
-          let filteredGarments = [];
           garments.forEach(garment => {
             if (garment.manufacturerID === data.manufId) {
               filteredGarments.push(garment);
@@ -319,7 +319,7 @@ export default {
           };
           this.$root.openSnackbar(obj);
         }
-      } else
+      } else {
         for (const data of toEmails) {
           let filteredGarments = [];
           garments.forEach(garment => {
@@ -362,6 +362,7 @@ export default {
             this.$root.openSnackbar(obj);
           }
         }
+      }
     },
     checkHeaderBox(param) {
       this.booleanForHeaderWatch = false;
