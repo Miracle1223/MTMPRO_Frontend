@@ -195,7 +195,8 @@ export default {
       manufMails: null,
       carbonType: null,
       storeName: localStorage.getItem("storeName") || "",
-      availableManufMails: []
+      availableManufMails: [],
+      availableManufIds: []
     };
   },
   methods: {
@@ -264,7 +265,11 @@ export default {
                   element.email === mail.email
               )
             ) {
-              toEmails.push({ email: mail.email, manufId: mail.manu.id });
+              toEmails.push({
+                email: mail.email,
+                manufId: mail.manu.id,
+                carbonType: mail.carbonType
+              });
             }
           });
         }
@@ -273,23 +278,33 @@ export default {
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
 
-      console.log("carbonType:" + this.carbonType);
-      if (this.carbonType === "cc") {
-        let toEmailsfiltered = [];
+      const uniqueManu = [...new Set(toEmails.map(item => item.manufId))]; // [ 'A', 'B']
+
+      for (const data of uniqueManu) {
         let filteredGarments = [];
-        //bcc
-        for (const data of toEmails) {
-          garments.forEach(garment => {
-            if (garment.manufacturerID === data.manufId) {
-              filteredGarments.push(garment);
-            }
-          });
-          toEmailsfiltered.push(data.email);
-        }
+        garments.forEach(garment => {
+          if (garment.manufacturerID === data) {
+            filteredGarments.push(garment);
+          }
+        });
+        let filteredToEmails = [];
+        let filteredOnlyEmails = [];
+        toEmails.forEach(mail => {
+          if (mail.manufId === data) {
+            filteredToEmails.push(mail);
+            filteredOnlyEmails.push(mail.email);
+          }
+        });
+
+        const checkBCC = obj => obj.carbonType === "bcc";
+
+        if (filteredToEmails.some(checkBCC)) this.carbonType = "bcc";
+        else this.carbonType = "cc";
 
         const payload = {
           location: window.location.origin,
-          to: toEmailsfiltered,
+          to: filteredOnlyEmails,
+          carbonType: this.carbonType,
           adminEmail: this.companyMails ? this.companyMails.email : "--",
           storeId: this.storeId,
           storeName: this.storeName,
@@ -320,49 +335,6 @@ export default {
             color: "error"
           };
           this.$root.openSnackbar(obj);
-        }
-      } else {
-        for (const data of toEmails) {
-          let filteredGarments = [];
-          garments.forEach(garment => {
-            if (garment.manufacturerID === data.manufId) {
-              filteredGarments.push(garment);
-            }
-          });
-          const payload = {
-            location: window.location.origin,
-            to: [`${data.email}`],
-            adminEmail: this.companyMails ? this.companyMails.email : "--",
-            storeId: this.storeId,
-            storeName: this.storeName,
-            customerName: customerName,
-            date: filters.filteredDate(currentDate),
-            garments: filteredGarments //,
-            //token: "Bearer " + this.$auth.accessToken,
-            //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
-          };
-          const headers = {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + this.$auth.accessToken
-          };
-          try {
-            this.updateGarmentStatus(garments);
-
-            // emit for multiple-lock
-            this.$emit("callMultipleLock", lockGarments);
-
-            await this.$http.post(
-              `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-              payload,
-              { headers: headers }
-            );
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error"
-            };
-            this.$root.openSnackbar(obj);
-          }
         }
       }
     },
@@ -400,13 +372,15 @@ export default {
         console.log(respo);
         this.companyMails = resp.data.length ? resp.data[0] : null;
         this.manufMails = respo.data.emails;
-        this.carbonType = respo.data.emails[0].carbonType;
         if (!this.storeName) {
           this.storeName = respo.data.storeData[0].name;
         }
         this.manufMails.forEach(el => {
           if (!this.availableManufMails.includes(el.manu.name)) {
             this.availableManufMails.push(el.manu.name);
+          }
+          if (!this.availableManufIds.includes(el.manu.id)) {
+            this.availableManufIds.push(el.manu.id);
           }
         });
       } catch (error) {
