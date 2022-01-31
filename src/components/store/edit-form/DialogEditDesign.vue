@@ -912,7 +912,10 @@ export default {
   methods: {
     keyNav(event) {
       const vm = this;
-      if (!this.$refs.dialogappytemplate.$el.isOpen) {
+      if (
+        this.$refs.dialogappytemplate &&
+        !this.$refs.dialogappytemplate.isOpen
+      ) {
         if (event.keyCode == 40 && !vm.istaf) {
           vm.nextItem();
         } else if (event.keyCode == 38 && !vm.istaf) {

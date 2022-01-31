@@ -119,7 +119,8 @@
                       </v-text-field>
                       <transition-group name="slide-x-transition" tag="div">
                         <v-text-field
-                          ref="newField"
+                          :autofocus="indexE === manufacturer.emails.length - 1"
+                          :ref="'newField'"
                           dense
                           outlined
                           v-for="(email, indexE) in manufacturer.emails"
@@ -185,7 +186,7 @@ export default {
       companyMail: "",
       tempManuf: [],
       rules: formInputRules,
-      manufacturers: []
+      manufacturers: [],
     };
   },
   async mounted() {
@@ -193,7 +194,7 @@ export default {
     await this.getManufacturers();
   },
   computed: {
-    ...mapGetters(["storeId"])
+    ...mapGetters(["storeId"]),
   },
   methods: {
     async saveCompanyMail() {
@@ -201,20 +202,20 @@ export default {
         try {
           const payload = {
             storeId: this.storeId,
-            email: this.companyMail
+            email: this.companyMail,
           };
           const resp = await this.$http.post("/stores/email", payload);
           if (resp.data && resp.data.store) {
             const obj = {
               message: `Response email for ${resp.data.store.name} updated`,
-              color: "success"
+              color: "success",
             };
             this.$root.openSnackbar(obj);
           }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
@@ -223,13 +224,13 @@ export default {
           const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
           const obj = {
             message: `${resp.data}`,
-            color: "success"
+            color: "success",
           };
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
@@ -257,7 +258,7 @@ export default {
             }
           }
           if (el.displayName && el.displayName.length) {
-            el.displayName.forEach(ele => {
+            el.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el["showName"] = ele.displayName ? ele.displayName : null;
               }
@@ -275,7 +276,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -289,7 +290,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -303,7 +304,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -331,7 +332,7 @@ export default {
         ) {
           addedMail.push({
             id: null,
-            email: this.manufacturers[index].fixedMail
+            email: this.manufacturers[index].fixedMail,
           });
         }
         if (
@@ -348,9 +349,9 @@ export default {
           this.manufacturers[index].emails[0] &&
           this.manufacturers[index].emails[0].email
         ) {
-          this.manufacturers[index].emails.forEach(el => {
+          this.manufacturers[index].emails.forEach((el) => {
             const foundMail = this.tempManuf[index].emails.filter(
-              ele => ele.email === el.email
+              (ele) => ele.email === el.email
             );
             if (!foundMail.length && el.email) {
               addedMail.push(el);
@@ -362,14 +363,14 @@ export default {
             manuId: this.manufacturers[index].id,
             email: addedMail,
             storeId: this.storeId,
-            carbonType: this.manufacturers[index].carbonType
+            carbonType: this.manufacturers[index].carbonType,
           };
           console.log(payload2);
           await this.$http.put("/manufacturers/email", payload2);
         }
         const obj = {
           message: `${this.manufacturers[index].name} details updated`,
-          color: "success"
+          color: "success",
         };
         this.$emit("updateData");
         this.getManufacturers();
@@ -377,12 +378,12 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>
