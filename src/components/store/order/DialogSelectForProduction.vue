@@ -272,7 +272,7 @@ export default {
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
-      if (this.carbonType == "bcc") {
+      if (this.carbonType == "cc") {
         let toEmailsfiltered = [];
         let filteredGarments = [];
         //bcc
