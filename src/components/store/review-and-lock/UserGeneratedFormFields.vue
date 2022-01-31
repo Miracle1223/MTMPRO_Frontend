@@ -1,11 +1,11 @@
 <template>
   <div>
-    <v-card-title class="px-0 pb-10">
-      <!-- <v-icon size="28" color="grey" class="pr-2">mdi-chevron-triple-right</v-icon> -->
-      {{ garmentType }}
-      <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
+    <v-card-title class="px-0 pt-3 pb-3">
+      {{ garmentType }}&nbsp;
+      <span v-html="section"></span>
+      <v-divider class="ml-3 grey"></v-divider>
     </v-card-title>
-    <v-row class="pb-10">
+    <v-row class="mb-1">
       <v-col
         class="col-12 col-sm-12 col-md-4"
         v-for="(cf, key) in columns"
@@ -19,7 +19,7 @@
                 (typeof item.selectedItem === 'object' &&
                   !Array.isArray(item.selectedItem) &&
                   !item.selectedItem.value) ||
-                (Array.isArray(item.selectedItem) && !item.selectedItem.length)
+                (Array.isArray(item.selectedItem) && !item.selectedItem.length),
             }"
             v-if="item.inputType !== 'TEXT'"
           >
@@ -37,7 +37,7 @@
               <div
                 v-if="
                   item.inputType === 'SINGLE_SELECT' ||
-                    item.inputType === 'MULTI_SELECT'
+                  item.inputType === 'MULTI_SELECT'
                 "
               >
                 <span class="text-caption grey--text">
@@ -51,8 +51,8 @@
               class="field-value"
               v-if="
                 item.inputType === 'ALPHA_NUM' ||
-                  item.inputType === 'NUMERIC' ||
-                  item.inputType === 'BOOLEAN'
+                item.inputType === 'NUMERIC' ||
+                item.inputType === 'BOOLEAN'
               "
               v-html="item.selectedItem"
             >
@@ -126,29 +126,33 @@
 // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
 import { filters } from "@/utils/utils";
 export default {
-  data: function() {
+  data: function () {
     return {
-      cols: 3
+      cols: 3,
     };
   },
   name: "",
   props: {
+    section: {
+      type: String,
+      default: "",
+    },
     childField: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     garmentType: {
       type: String,
-      default: ""
+      default: "",
     },
-    edit: {
-      type: Boolean,
-      default: true
-    },
+    // edit: {
+    //   type: Boolean,
+    //   default: true,
+    // },
     status: {
       type: String,
-      default: ""
-    }
+      default: "",
+    },
   },
   // components: {
   // 	EditPopupReviewLock,
@@ -157,7 +161,7 @@ export default {
     columns() {
       let columns = [];
       let mid = Math.ceil(this.childField.length / this.cols);
-      this.childField.forEach(field => {
+      this.childField.forEach((field) => {
         let selectedArray = [];
         if (
           field.selectedItem &&
@@ -165,12 +169,12 @@ export default {
           field.selectedItem.length
         ) {
           selectedArray = [];
-          field.selectedItem.forEach(element => {
+          field.selectedItem.forEach((element) => {
             if (!element.value) {
               const selectedVal = element.split("->");
               selectedArray.push({
                 value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
               });
             } else {
               selectedArray.push(element);
@@ -194,18 +198,18 @@ export default {
                   selectedVal[0] || selectedVal[0] === 0
                     ? field.options[selectedVal[0]].value
                     : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
               };
             } else {
               field.selectedItem = {
                 value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
               };
             }
           } else {
             field.selectedItem = {
               value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           }
         } else if (
@@ -217,7 +221,7 @@ export default {
             const selectedVal = field.selectedItem.split("->");
             let obj = {
               value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
             field.selectedItem = obj;
           }
@@ -227,7 +231,7 @@ export default {
         columns.push(this.childField.slice(col * mid, col * mid + mid));
       }
       return columns;
-    }
+    },
   },
   filters,
   methods: {
@@ -253,13 +257,13 @@ export default {
         const status = document.execCommand("copy");
         if (status) {
           const obj = {
-            message: "Copied"
+            message: "Copied",
           };
           this.$root.openSnackbar(obj);
         }
       } catch (err) {
         const obj = {
-          message: "Unable to Copy"
+          message: "Unable to Copy",
         };
         this.$root.openSnackbar(obj);
       }
@@ -270,18 +274,18 @@ export default {
     },
     handleUpdate() {
       this.$emit("update");
-    }
-  }
+    },
+  },
 };
 </script>
-<style lang="scss" scoped src="../../../scss/formreview.scss"></style>
+<style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
 .col {
   flex-grow: 1;
   display: flex;
   flex-direction: column;
 }
-.edit:hover {
-  cursor: pointer;
-}
+// .edit:hover {
+//   cursor: pointer;
+// }
 </style>

@@ -2,18 +2,21 @@
   <v-dialog
     v-model="dialog"
     :activator="activator"
-    max-width="1240"
     transition="dialog-bottom-transition"
     scrollable
-    :fullscreen="$vuetify.breakpoint.smAndDown"
+    fullscreen
   >
-    <v-card class="background">
+    <!--:fullscreen="$vuetify.breakpoint.smAndDown"
+      max-width="1240"
+ -->
+    <v-card class="grey darken-4">
       <!-- TOOLBAR -->
       <v-toolbar
-        :height="$vuetify.breakpoint.smAndUp ? 58 : ''"
+        height="46"
         :dense="$vuetify.breakpoint.xs"
+        color="grey darken-4"
       >
-        <v-toolbar-title class="ml-3 d-none d-sm-flex">
+        <v-toolbar-title class="ml-3 d-none d-sm-flex white--text">
           {{
             garment.form
               ? garment.form.manufacturer.showName
@@ -37,53 +40,26 @@
           <span class="ml-2">{{ garment.garmentNumber }}</span>
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <!-- mobile menu -->
-        <!-- <v-menu offset-y transition="slide-y-transition">
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              icon
-              plain
-              v-bind="attrs"
-              v-on="on"
-              class="mr-3 d-xs-flex d-sm-flex d-md-none"
-            >
-              <v-icon size="23">mdi-dots-horizontal</v-icon></v-btn
-            >
-          </template> -->
 
-        <!-- <v-list condensed>
-            <v-list-item class="pl-4 pr-10 menu-item" @click="print">
-              <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-download</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>Download PDF</v-list-item-title>
-            </v-list-item>
-            <v-list-item
-              @click="$refs.lockPromptModal.open()"
-              :disabled="disableLock || garment.garmentStatus === 'locked'"
-              class="pl-4 pr-10 menu-item"
-            >
-              <v-list-item-icon class="mr-3">
-                <v-icon size="22">mdi-lock</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>Lock Garment</v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu> -->
-        <v-btn depressed @click="print" class="mr-3" color="primary--text">
-          <v-icon left size="19">mdi-download</v-icon>
+        <v-btn
+          dark
+          depressed
+          @click="print"
+          class="mr-3"
+          color="grey--text text--lighten-3"
+        >
+          <v-icon left size="18">mdi-tray-arrow-down</v-icon>
           Download PDF
         </v-btn>
-        <!-- <v-btn
-            depressed
-            class="mr-3 primary--text"
-            @click="$refs.lockPromptModal.open()"
-            :disabled="disableLock || garment.garmentStatus === 'locked'"
-          >
-            <v-icon class="mr-3">mdi-lock</v-icon>Lock Garment
-          </v-btn> -->
         <v-btn color="primary" @click="close(), $emit('modalhide')">
           Close
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-3 white--text"
+            x-small
+            label
+            >ESC
+          </v-chip>
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
@@ -91,374 +67,297 @@
         ref="scrolldiv"
         class="scrollable custom-scroll pa-0"
         tabindex="-1"
-        style="outline:none !important"
+        style="outline: none !important"
       >
-        <v-container outlined class="pt-9">
-          <!--TOP CARDS-->
-          <v-row>
-            <v-col class="col-md-6 col-sm-12 col-xs-12">
-              <!-- ORDER INFO CARD -->
-              <v-card outlined class="pb-3 mb-9 rounded-lg">
-                <v-card-title class="headline pt-5 pb-7">
-                  Order Info
-                </v-card-title>
-                <v-card-text>
-                  <v-row>
-                    <v-col class="col-md-6 col-sm-6 col-xs-12">
-                      <v-list class="py-0">
-                        <!-- Hardcode List Items -->
-                        <v-list-item>
-                          <v-list-item-content class="field-name">
-                            Account</v-list-item-content
+        <v-container fluid class="pt-3 pb-9" style="max-width: 1400px">
+          <v-card outlined class="pa-9">
+            <!--TOP CARDS-->
+            <v-row class="mb-1">
+              <v-col class="col-md-6 col-sm-12 col-xs-12">
+                <!-- ORDER INFO CARD -->
+                <v-card-title class="px-0 pt-0 pb-3"
+                  >Order Info<v-divider class="ml-3 grey"></v-divider
+                ></v-card-title>
+                <v-row>
+                  <v-col class="col-md-6 col-sm-6 col-xs-12">
+                    <v-list class="py-0">
+                      <!-- Hardcode List Items -->
+                      <v-list-item>
+                        <v-list-item-content class="field-name">
+                          Account</v-list-item-content
+                        >
+                        <v-list-item-content class="field-value">
+                          {{ storeName }}
+                        </v-list-item-content>
+                        <!-- <v-list-item-action></v-list-item-action> -->
+                      </v-list-item>
+
+                      <v-list-item>
+                        <v-list-item-content class="field-name">
+                          Sales Rep
+                        </v-list-item-content>
+                        <v-list-item-content class="field-value">
+                          {{ order.storeUserFirstName }}
+                          <!-- {{ order.storeUserLastName }} -->
+                        </v-list-item-content>
+                        <!-- <v-list-item-action></v-list-item-action> -->
+                      </v-list-item>
+
+                      <v-list-item>
+                        <v-list-item-content class="field-name">
+                          Customer
+                        </v-list-item-content>
+                        <v-list-item-content
+                          class="field-value"
+                          v-if="ongoingCustomer"
+                        >
+                          {{ ongoingCustomer.firstName }}
+                          {{ ongoingCustomer.lastName }}
+                        </v-list-item-content>
+                        <!-- <v-list-item-action></v-list-item-action> -->
+                      </v-list-item>
+                      <v-list-item>
+                        <v-list-item-content class="field-name">
+                          Garment
+                        </v-list-item-content>
+                        <v-list-item-content class="field-value">
+                          <span v-if="garment.form && garment.form.garmentType">
+                            {{ garment.form.garmentType.name }}
+                          </span>
+                          <span
+                            v-else-if="
+                              garment.form && garment.form.compositeGarmentType
+                            "
                           >
-                          <v-list-item-content class="field-value">
-                            {{ storeName }}
-                          </v-list-item-content>
-                          <!-- <v-list-item-action></v-list-item-action> -->
-                        </v-list-item>
-
-                        <v-list-item>
-                          <v-list-item-content class="field-name">
-                            Sales Rep
-                          </v-list-item-content>
-                          <v-list-item-content class="field-value">
-                            {{ order.storeUserFirstName }}
-                            <!-- {{ order.storeUserLastName }} -->
-                          </v-list-item-content>
-                          <!-- <v-list-item-action></v-list-item-action> -->
-                        </v-list-item>
-
-                        <v-list-item>
-                          <v-list-item-content class="field-name">
-                            Customer
-                          </v-list-item-content>
-                          <v-list-item-content
-                            class="field-value"
-                            v-if="ongoingCustomer"
-                          >
-                            {{ ongoingCustomer.firstName }}
-                            {{ ongoingCustomer.lastName }}
-                          </v-list-item-content>
-                          <!-- <v-list-item-action></v-list-item-action> -->
-                        </v-list-item>
-                        <v-list-item>
-                          <v-list-item-content class="field-name">
-                            Garment
-                          </v-list-item-content>
-                          <v-list-item-content class="field-value">
-                            <span
-                              v-if="garment.form && garment.form.garmentType"
-                            >
-                              {{ garment.form.garmentType.name }}
-                            </span>
-                            <span
-                              v-else-if="
-                                garment.form &&
-                                  garment.form.compositeGarmentType
-                              "
-                            >
-                              {{ garment.form.compositeGarmentType.name }}
-                            </span>
-                            <span v-else>
-                              {{ garment.garmentTypeName }}
-                            </span>
-                          </v-list-item-content>
-                          <!-- <v-list-item-action></v-list-item-action> -->
-                        </v-list-item>
-                      </v-list>
-                    </v-col>
-                    <v-col class="col-md-6 col-sm-6 col-xs-12">
-                      <v-list class="py-0">
-                        <!-- Dynamic List Items -->
-                        <custom-list-item
-                          :items="designBookendGarmentInfoAndGeneralInfo"
-                          v-if="showCLI"
-                          @update="shakeCLI"
-                          :edit="edit"
-                        />
-                      </v-list>
-                    </v-col>
-                  </v-row>
-                </v-card-text> </v-card
-            ></v-col>
-            <v-col class="col-md-6 col-sm-12 col-xs-12"
-              ><!-- FABRIC CARD -->
-              <v-card outlined class="pb-3 mb-9 rounded-lg">
-                <v-card-title class="headline pt-5 pb-7">
-                  Fabric
-                </v-card-title>
-                <v-card-text>
-                  <v-row>
-                    <!-- FABRIC INFO -->
-                    <v-col class="col-md-6 col-sm-6 col-xs-12">
-                      <v-list class="py-0">
-                        <custom-list-item
-                          :items="fabricAndButton.childField"
-                          v-if="showCLI"
-                          @update="shakeCLI"
-                          :edit="edit"
-                        />
-                      </v-list>
-                    </v-col>
-                    <!-- FABRIC PHOTO -->
-                    <v-col class="col-md-6 col-sm-6 col-xs-12">
-                      <div
-                        v-if="
-                          fabricAndButton.img &&
-                            fabricAndButton.img.length &&
-                            fabricAndButton.img[0].selectedItem
-                        "
-                        class="photo-container fabric d-flex justify-center align-center"
-                        @click="imgSrc(fabricAndButton.img[0].selectedItem)"
-                      >
-                        <img
-                          :class="{ rotate: fabricRotate }"
-                          :src="imgSrc(fabricAndButton.img[0].selectedItem)"
-                          class="photo img-optimize rlfabric"
-                        />
-                      </div>
-                      <div v-else style="font-size:.9rem" class="grey--text">
-                        No fabric image available
-                      </div>
-                    </v-col>
-                  </v-row>
-                </v-card-text>
-              </v-card></v-col
-            >
-          </v-row>
-
-          <!-- GARMENT DETAILS FIELDS -->
-          <v-card outlined class="rounded-lg pb-3 mb-7">
-            <v-card-title class="headline pt-5 pb-7"
-              >Design Options</v-card-title
-            >
-            <v-card-text class="px-7">
-              <!-- Single Garment -->
-              <template
-                v-if="showCLI && garment.form && garment.form.garmentType"
-              >
-                <user-generated-form-fields
-                  :childField="userGeneratedFormFieldsDesign"
-                  :garmentType="garment.form.garmentType.name"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- Composite Garment -->
-              <template
-                v-if="showCLI && garment.form && !garment.form.garmentType"
-              >
-                <user-generated-form-fields
-                  v-for="(n, i) in userGeneratedFormFieldsDesign"
-                  :key="i"
-                  :childField="n.form"
-                  :garmentType="n.gType"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- Form Delete Garment -->
-              <!-- Single Garment -->
-              <template
-                v-if="
-                  showCLI && !garment.form && garment.garmentType === 'single'
-                "
-              >
-                <user-generated-form-fields
-                  :childField="userGeneratedFormFieldsDesign"
-                  :garmentType="garment.garmentTypeName"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- Composite Garment -->
-              <template
-                v-if="
-                  showCLI &&
-                    !garment.form &&
-                    garment.garmentType === 'composite'
-                "
-              >
-                <user-generated-form-fields
-                  v-for="(n, i) in userGeneratedFormFieldsDesign"
-                  :key="i"
-                  :childField="n.form"
-                  :garmentType="n.gType"
-                  @update="shakeCLI"
-                  :status="garment.garmentStatus"
-                  :edit="edit"
-                />
-              </template>
-
-              <!-- DESIGN PHOTOS -->
-              <template
-                v-if="
-                  backBookendDesign.length && backBookendDesign[0].selectedItem
-                "
-              >
-                <v-card-title class="px-0 pb-8">
-                  Design Photos
-                  <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
+                            {{ garment.form.compositeGarmentType.name }}
+                          </span>
+                          <span v-else>
+                            {{ garment.garmentTypeName }}
+                          </span>
+                        </v-list-item-content>
+                        <!-- <v-list-item-action></v-list-item-action> -->
+                      </v-list-item>
+                    </v-list>
+                  </v-col>
+                  <v-col class="col-md-6 col-sm-6 col-xs-12">
+                    <v-list class="py-0">
+                      <!-- Dynamic List Items -->
+                      <custom-list-item
+                        :items="designBookendGarmentInfoAndGeneralInfo"
+                      />
+                    </v-list>
+                  </v-col> </v-row
+              ></v-col>
+              <v-col class="col-md-6 col-sm-12 col-xs-12"
+                ><!-- FABRIC CARD -->
+                <v-card-title class="px-0 pt-0 pb-3"
+                  >Fabric
+                  <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
                 <v-row>
-                  <v-col
-                    class="col-12 col-md-6 col-sm-6"
-                    v-for="(n, index) in backBookendDesign"
-                    :key="index"
-                  >
+                  <!-- FABRIC INFO -->
+                  <v-col class="col-md-6 col-sm-6 col-xs-12">
+                    <v-list class="py-0">
+                      <custom-list-item :items="fabricAndButton.childField" />
+                    </v-list>
+                  </v-col>
+                  <!-- FABRIC PHOTO -->
+                  <v-col class="col-md-6 col-sm-6 col-xs-12">
                     <div
-                      class="photo-container d-flex align-center justify-center"
-                      v-if="n.selectedItem"
+                      v-if="
+                        fabricAndButton.img &&
+                        fabricAndButton.img.length &&
+                        fabricAndButton.img[0].selectedItem
+                      "
+                      class="photo-container fabric d-flex justify-center align-center"
+                      @click="imgSrc(fabricAndButton.img[0].selectedItem)"
                     >
-                      <!-- :class="{
-													expand: activeDesignImageIndex.includes(index),
-												}" -->
-                      <!-- @click="expandDesignImg(index)" -->
                       <img
-                        :class="{ rotate: n.isRotate }"
-                        :src="imgSrc(n.selectedItem)"
-                        class="photo d-flex"
+                        :class="{ rotate: fabricRotate }"
+                        :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                        class="photo img-optimize rlfabric"
                       />
+                    </div>
+                    <div v-else style="font-size: 0.9rem" class="grey--text">
+                      No fabric image available
                     </div>
                   </v-col>
                 </v-row>
-              </template>
-            </v-card-text>
-          </v-card>
+              </v-col>
+            </v-row>
 
-          <!--MEASUREMENTS-->
-          <v-card outlined class="rounded-lg pb-3 mb-7">
-            <v-card-title class="headline pt-5 pb-7">
-              <!-- <v-icon class="pr-3" size="30" color="grey darken-1"
-								>mdi-human-male-height</v-icon
-							> -->
-              Measurements
-            </v-card-title>
-            <!-- <v-card-title class="px-7">
-							Basic Info<v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider
-						></v-card-title> -->
-            <v-card-text class="px-7">
+            <!-- DESIGN FIELDS -->
+            <!-- Single Garment -->
+            <template v-if="garment.form && garment.form.garmentType">
+              <user-generated-form-fields
+                :childField="userGeneratedFormFieldsDesign"
+                :garmentType="garment.form.garmentType.name"
+                :status="garment.garmentStatus"
+                :section="section.design"
+              />
+            </template>
+
+            <!-- Composite Garment -->
+            <template v-if="garment.form && !garment.form.garmentType">
+              <user-generated-form-fields
+                v-for="(n, i) in userGeneratedFormFieldsDesign"
+                :key="i"
+                :childField="n.form"
+                :garmentType="n.gType"
+                :status="garment.garmentStatus"
+                :section="section.design"
+              />
+            </template>
+
+            <!-- Single Garment -->
+            <!-- <template
+              v-if="
+                showCLI && !garment.form && garment.garmentType === 'single'
+              "
+            >
+              <user-generated-form-fields
+                :childField="userGeneratedFormFieldsDesign"
+                :garmentType="garment.garmentTypeName"
+                @update="shakeCLI"
+                :edit="edit"
+                :status="garment.garmentStatus"
+                :section="section.design"
+              />
+            </template> -->
+
+            <!-- Composite Garment -->
+            <!-- <template
+              v-if="
+                showCLI && !garment.form && garment.garmentType === 'composite'
+              "
+            >
+              <user-generated-form-fields
+                v-for="(n, i) in userGeneratedFormFieldsDesign"
+                :key="i"
+                :childField="n.form"
+                :garmentType="n.gType"
+                @update="shakeCLI"
+                :status="garment.garmentStatus"
+                :edit="edit"
+                :section="section.design"
+              />
+            </template> -->
+
+            <!--MEASUREMENTS-->
+
+            <!-- Single Garment -->
+            <template v-if="garment.form && garment.form.garmentType">
+              <user-generated-form-fields
+                :childField="userGeneratedFormFieldsMeasurement"
+                :garmentType="garment.form.garmentType.name"
+                :status="garment.garmentStatus"
+                :section="section.measurements"
+              />
+            </template>
+
+            <!-- Composite Garment -->
+            <template v-if="garment.form && !garment.form.garmentType">
+              <user-generated-form-fields
+                v-for="(n, i) in userGeneratedFormFieldsMeasurement"
+                :key="i"
+                :childField="n.form"
+                :garmentType="n.gType"
+                :status="garment.garmentStatus"
+                :section="section.measurements"
+              />
+            </template>
+
+            <!-- Form Delete Garment -->
+            <!-- Single Garment -->
+            <!-- <template
+              v-if="
+                showCLI && !garment.form && garment.garmentType === 'single'
+              "
+            >
+              <user-generated-form-fields
+                :childField="userGeneratedFormFieldsMeasurement"
+                :garmentType="garment.garmentTypeName"
+                @update="shakeCLI"
+                :edit="edit"
+                :status="garment.garmentStatus"
+              />
+            </template> -->
+
+            <!-- Composite Garment -->
+            <!-- <template
+              v-if="
+                showCLI && !garment.form && garment.garmentType === 'composite'
+              "
+            >
+              <user-generated-form-fields
+                v-for="(n, i) in userGeneratedFormFieldsMeasurement"
+                :key="i"
+                :childField="n.form"
+                :garmentType="n.gType"
+                @update="shakeCLI"
+                :edit="edit"
+                :status="garment.garmentStatus"
+              />
+            </template> -->
+            <!-- DESIGN PHOTOS -->
+            <template
+              v-if="
+                backBookendDesign.length && backBookendDesign[0].selectedItem
+              "
+            >
               <v-row>
-                <v-col cols="col-12 col-md-4 col-sm-4 col-xs-12">
-                  <v-list>
-                    <custom-list-item
-                      :items="measurementsBookendBasicInfo"
-                      v-if="showCLI"
-                      @update="shakeCLI"
-                      :edit="edit"
+                <v-col
+                  class="col-12 col-md-6 col-sm-6"
+                  v-for="(n, index) in backBookendDesign"
+                  :key="index"
+                >
+                  <div
+                    class="photo-container d-flex align-center justify-center"
+                    v-if="n.selectedItem"
+                  >
+                    <!-- :class="{
+													expand: activeDesignImageIndex.includes(index),
+												}" -->
+                    <!-- @click="expandDesignImg(index)" -->
+                    <img
+                      :class="{ rotate: n.isRotate }"
+                      :src="imgSrc(n.selectedItem)"
+                      class="photo"
                     />
-                  </v-list>
+                  </div>
                 </v-col>
               </v-row>
-            </v-card-text>
-
-            <!-- MEASUREMENT FIELDS -->
-            <!-- Single Garment -->
-            <v-card-text class="px-7">
-              <template
-                v-if="showCLI && garment.form && garment.form.garmentType"
-              >
-                <user-generated-form-fields
-                  :childField="userGeneratedFormFieldsMeasurement"
-                  :garmentType="garment.form.garmentType.name"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- Composite Garment -->
-              <template
-                v-if="showCLI && garment.form && !garment.form.garmentType"
-              >
-                <user-generated-form-fields
-                  v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-                  :key="i"
-                  :childField="n.form"
-                  :garmentType="n.gType"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- Form Delete Garment -->
-              <!-- Single Garment -->
-              <template
-                v-if="
-                  showCLI && !garment.form && garment.garmentType === 'single'
-                "
-              >
-                <user-generated-form-fields
-                  :childField="userGeneratedFormFieldsMeasurement"
-                  :garmentType="garment.garmentTypeName"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- Composite Garment -->
-              <template
-                v-if="
-                  showCLI &&
-                    !garment.form &&
-                    garment.garmentType === 'composite'
-                "
-              >
-                <user-generated-form-fields
-                  v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-                  :key="i"
-                  :childField="n.form"
-                  :garmentType="n.gType"
-                  @update="shakeCLI"
-                  :edit="edit"
-                  :status="garment.garmentStatus"
-                />
-              </template>
-
-              <!-- MEASUREMENT PHOTOS -->
-              <template
-                v-if="
-                  backBookendMeasurements.length &&
-                    backBookendMeasurements[0].selectedItem
-                "
-              >
-                <v-card-title class="px-0 pb-8">
-                  Measurement Photos
-                  <v-divider class="ml-3 mr-n7 grey lighten-2"></v-divider>
-                </v-card-title>
-
-                <v-row>
-                  <v-col
-                    class="col-12 col-md-6 col-sm-6"
-                    v-for="(n, index) in backBookendMeasurements"
-                    :key="index"
+            </template>
+            <!-- MEASUREMENT PHOTOS -->
+            <template
+              v-if="
+                backBookendMeasurements.length &&
+                backBookendMeasurements[0].selectedItem
+              "
+            >
+              <v-row>
+                <v-col
+                  class="col-12 col-md-6 col-sm-6"
+                  v-for="(n, index) in backBookendMeasurements"
+                  :key="index"
+                >
+                  <div
+                    v-if="n.selectedItem"
+                    class="photo-container d-flex align-center justify-center"
                   >
-                    <div
-                      v-if="n.selectedItem"
-                      class="photo-container d-flex align-center justify-center"
-                    >
-                      <!-- @click="expandMeasurementImg(index)"
+                    <!-- @click="expandMeasurementImg(index)"
 											:class="{
 												expand: activeMeasurementImageIndex.includes(index),
 											}" -->
-                      <img
-                        :src="imgSrc(n.selectedItem)"
-                        :class="{ rotate: n.isRotate }"
-                        class="photo d-flex"
-                      />
-                    </div>
-                  </v-col>
-                </v-row>
-              </template>
-            </v-card-text>
+                    <img
+                      :src="imgSrc(n.selectedItem)"
+                      :class="{ rotate: n.isRotate }"
+                      class="photo d-flex"
+                    />
+                  </div>
+                </v-col>
+              </v-row>
+            </template>
           </v-card>
         </v-container>
       </v-card-text>
@@ -489,37 +388,41 @@ export default {
     activator: String,
     garment: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     fields: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     order: {
       type: Object,
-      default: () => {}
+      default: () => {},
     },
     gtfsData: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     viewReport: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     loading: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   components: {
     LockPromptModal,
     CustomListItem,
     UserGeneratedFormFields,
-    DownloadPdfSnack
+    DownloadPdfSnack,
   },
   data() {
     return {
+      section: {
+        design: "Design",
+        measurements: "Measurements",
+      },
       dialog: false,
       storeName: localStorage.getItem("storeName") || "",
       MMdata: [],
@@ -530,12 +433,10 @@ export default {
       backBookendMeasurements: [],
       backBookendDesign: [],
       fabricAndButton: {},
-      showCLI: true,
-      edit: true,
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
       fabricRotate: null,
-      disableLock: false
+      disableLock: false,
     };
   },
   computed: {
@@ -549,15 +450,15 @@ export default {
     },
     ...mapGetters({
       storeId: "storeId",
-      ongoingCustomer: "ongoingCustomer"
-    })
+      ongoingCustomer: "ongoingCustomer",
+    }),
   },
   methods: {
     //Expand Image
     expandDesignImg(index) {
       if (this.activeDesignImageIndex.includes(index)) {
         this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
-          el => el !== index
+          (el) => el !== index
         );
       } else {
         this.activeDesignImageIndex.push(index);
@@ -565,9 +466,8 @@ export default {
     },
     expandMeasurementImg(index) {
       if (this.activeMeasurementImageIndex.includes(index)) {
-        this.activeMeasurementImageIndex = this.activeMeasurementImageIndex.filter(
-          el => el !== index
-        );
+        this.activeMeasurementImageIndex =
+          this.activeMeasurementImageIndex.filter((el) => el !== index);
       } else {
         this.activeMeasurementImageIndex.push(index);
       }
@@ -665,7 +565,7 @@ export default {
       this.backBookendDesign = [];
       this.fabricAndButton = {};
       let childFields_FAB = [];
-      this.viewReport.forEach(el => {
+      this.viewReport.forEach((el) => {
         if (el.type === "MEASUREMENT") {
           if (el.inputType === "IMAGE") {
             el["field"] = {};
@@ -747,7 +647,7 @@ export default {
         }
       });
       if (this.backBookendDesign.length) {
-        this.backBookendDesign.forEach(async el => {
+        this.backBookendDesign.forEach(async (el) => {
           if (el.selectedItem) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
@@ -757,7 +657,7 @@ export default {
         });
       }
       if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async el => {
+        this.backBookendMeasurements.forEach(async (el) => {
           if (el.selectedItem) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isMRotate = await this.fitMeasurementImage(el.selectedItem);
@@ -770,10 +670,10 @@ export default {
         (this.garment.form && !this.garment.form.garmentType) ||
         (!this.garment.form && this.garment.garmentType === "composite")
       ) {
-        this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
-          (a, c) => {
+        this.userGeneratedFormFieldsMeasurement =
+          this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
             let te = a.findIndex(
-              el => el.garmentName === c.garmentName && el.gType === c.gType
+              (el) => el.garmentName === c.garmentName && el.gType === c.gType
             );
             if (te < 0) {
               c["form"] = [{ ...c }];
@@ -782,13 +682,11 @@ export default {
               a[te].form.push({ ...c });
             }
             return a;
-          },
-          []
-        );
-        this.userGeneratedFormFieldsDesign = this.userGeneratedFormFieldsDesign.reduce(
-          (a, c) => {
+          }, []);
+        this.userGeneratedFormFieldsDesign =
+          this.userGeneratedFormFieldsDesign.reduce((a, c) => {
             let te = a.findIndex(
-              el => el.garmentName === c.garmentName && el.gType === c.gType
+              (el) => el.garmentName === c.garmentName && el.gType === c.gType
             );
             if (te < 0) {
               c["form"] = [{ ...c }];
@@ -797,16 +695,14 @@ export default {
               a[te].form.push({ ...c });
             }
             return a;
-          },
-          []
-        );
+          }, []);
       }
       if (childFields_FAB && childFields_FAB.length) {
         this.fabricAndButton["childField"] = childFields_FAB.filter(
-          el => el.inputType !== "IMAGE"
+          (el) => el.inputType !== "IMAGE"
         );
         this.fabricAndButton["img"] = childFields_FAB.filter(
-          el => el.inputType === "IMAGE"
+          (el) => el.inputType === "IMAGE"
         );
         if (this.fabricAndButton.img[0].selectedItem) {
           this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
@@ -817,20 +713,21 @@ export default {
     },
     close() {
       this.dialog = false;
+      // this.$refs.scrolldiv.scrollTop = 0;
       // this.edit = true;
     },
-    shakeCLI(val) {
-      this.showCLI = false;
-      setTimeout(() => {
-        this.showCLI = true;
-      }, 500);
-    },
+    // shakeCLI(val) {
+    //   this.showCLI = false;
+    //   setTimeout(() => {
+    //     this.showCLI = true;
+    //   }, 500);
+    // },
     setItemGI() {
       if (this.garment && Object.keys(this.garment).length) {
         this.designBookendGarmentInfoAndGeneralInfo = [];
         let childFields_BDT = [];
         if (this.fields.garmentType) {
-          this.fields.garmentType.childFields.forEach(el => {
+          this.fields.garmentType.childFields.forEach((el) => {
             if (
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.header === "garment Info"
@@ -842,7 +739,7 @@ export default {
         // for composite garment
         if (this.fields.compositeGarmentType) {
           const { garmentTypeData } = this.fields.compositeGarmentType;
-          garmentTypeData[0].childFields.forEach(el => {
+          garmentTypeData[0].childFields.forEach((el) => {
             if (
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.header === "garment Info"
@@ -851,13 +748,15 @@ export default {
             }
           });
         }
-        childFields_BDT.map(el => {
-          const found = this.gtfsData.find(ele => ele.fieldId === el.id);
+        childFields_BDT.map((el) => {
+          const found = this.gtfsData.find((ele) => ele.fieldId === el.id);
           if (el.inputType === "MULTI_SELECT" && found) {
             const gtfselArray = found.value.split(",");
             let selectedArray = [];
             el.options.forEach((optionsel, i) => {
-              const valFound = gtfselArray.find(str => str === optionsel.value);
+              const valFound = gtfselArray.find(
+                (str) => str === optionsel.value
+              );
               if (valFound) {
                 selectedArray.push(i);
               }
@@ -867,7 +766,9 @@ export default {
             const gtfselArray = found.value.split();
             let selectedArray = [];
             el.options.forEach((optionsel, i) => {
-              const valFound = gtfselArray.find(str => str === optionsel.value);
+              const valFound = gtfselArray.find(
+                (str) => str === optionsel.value
+              );
               if (valFound) {
                 selectedArray.push(i);
               }
@@ -892,7 +793,7 @@ export default {
         let childFields_MBT = [];
         if (this.garment.availableMMBookend) {
           if (this.garment.garmentStatus === "locked") {
-            this.garment.lockedMeasurmentGtFs.map(el => {
+            this.garment.lockedMeasurmentGtFs.map((el) => {
               if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
                 el["field"]["selected"] = el.gtfs.value;
                 el["field"]["selectedItem"] = el.gtfs.value;
@@ -900,7 +801,7 @@ export default {
               }
             });
           } else {
-            this.garment.availableMMBookend.map(el => {
+            this.garment.availableMMBookend.map((el) => {
               if (
                 el.field.name === "Shoe Size" ||
                 el.field.name === "Height" ||
@@ -924,7 +825,7 @@ export default {
             garmentTypeData[0].availableMMBookend.length
           ) {
             if (this.garment.garmentStatus === "locked") {
-              this.garment.lockedMeasurmentGtFs.map(el => {
+              this.garment.lockedMeasurmentGtFs.map((el) => {
                 if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
                   el["field"]["selected"] = el.gtfs.value;
                   el["field"]["selectedItem"] = el.gtfs.value;
@@ -932,7 +833,7 @@ export default {
                 }
               });
             } else {
-              garmentTypeData[0].availableMMBookend.map(el => {
+              garmentTypeData[0].availableMMBookend.map((el) => {
                 if (
                   el.field.name === "Shoe Size" ||
                   el.field.name === "Height" ||
@@ -955,22 +856,22 @@ export default {
       this.userGeneratedFormFieldsDesign = [];
       let childFields_UGF = [];
       if (this.garment.form.garmentType) {
-        this.fields.garmentType.childFields.forEach(el => {
+        this.fields.garmentType.childFields.forEach((el) => {
           if (el.type === "MEASUREMENT" || el.type === "DESIGN_OPTION") {
             childFields_UGF.push(el);
           }
         });
         if (this.garment.garmentStatus === "locked") {
           const lockedMeasurements = this.garment.lockedMeasurmentGtFs.filter(
-            el => el.field.type === "MEASUREMENT"
+            (el) => el.field.type === "MEASUREMENT"
           );
           childFields_UGF = childFields_UGF.concat(lockedMeasurements);
         }
       }
       if (this.fields.compositeGarmentType) {
         let { garmentTypeData } = this.fields.compositeGarmentType;
-        garmentTypeData.forEach(element => {
-          element.childFields.forEach(el => {
+        garmentTypeData.forEach((element) => {
+          element.childFields.forEach((el) => {
             if (el.type === "MEASUREMENT" || el.type === "DESIGN_OPTION") {
               el["garmentName"] = element.value
                 ? element.value[0]
@@ -982,11 +883,11 @@ export default {
           if (this.garment.garmentStatus === "locked") {
             const lockedMeasurements = this.gtfsData
               .filter(
-                el =>
+                (el) =>
                   el.field.type === "MEASUREMENT" &&
                   el.field.parentGarmentType.id === element.id
               )
-              .map(el => {
+              .map((el) => {
                 el["garmentName"] = element.value
                   ? element.value[0]
                   : element.name;
@@ -997,22 +898,22 @@ export default {
           }
         });
       }
-      childFields_UGF.map(el => {
+      childFields_UGF.map((el) => {
         let found = {};
         if (
           this.garment.statusMeasurement === "MODIFIED" &&
           el.type === "MEASUREMENT"
         ) {
-          found = this.gtfsData.find(ele => ele.fieldId === el.id);
+          found = this.gtfsData.find((ele) => ele.fieldId === el.id);
         } else if (el.type === "MEASUREMENT") {
           let foundM = null;
           if (this.garment.garmentStatus === "locked") {
             foundM = this.garment.lockedMeasurmentGtFs.find(
-              f2el => f2el.field.id === el.id
+              (f2el) => f2el.field.id === el.id
             );
             foundM = JSON.parse(JSON.stringify(foundM));
           } else {
-            foundM = this.MMdata.find(f2el => f2el.field.id === el.id);
+            foundM = this.MMdata.find((f2el) => f2el.field.id === el.id);
           }
           found.field = foundM ? foundM.field : null;
           found = foundM ? foundM.gtfs : {};
@@ -1024,7 +925,7 @@ export default {
               el["selected"] = parseInt(unmuted);
             } else {
               el["selected"] = foundM.field.options.findIndex(
-                el => el.value === foundM.gtfs.value
+                (el) => el.value === foundM.gtfs.value
               );
               found["value"] = foundM.gtfs.value;
             }
@@ -1033,7 +934,7 @@ export default {
             const unmuted = foundM.gtfs.value;
             const result = foundM.field.options
               .filter((p, index) => selected.includes(index.toString()))
-              .map(el => el.value);
+              .map((el) => el.value);
             found["value"] = foundM.gtfs.value
               ? foundM.gtfs.value
               : result.toString();
@@ -1043,7 +944,7 @@ export default {
             found["value"] = foundM ? foundM.gtfs.value : null;
           }
         } else {
-          found = this.gtfsData.find(ele => ele.fieldId === el.id);
+          found = this.gtfsData.find((ele) => ele.fieldId === el.id);
           if (found === undefined) {
             found = {};
             found["field"] = el;
@@ -1056,7 +957,7 @@ export default {
             found.value
           ) {
             el["selected"] = found.field.options.findIndex(
-              el => el.value === found.value
+              (el) => el.value === found.value
             );
           } else if (
             found &&
@@ -1068,7 +969,7 @@ export default {
               .map((x, index) => {
                 if (selected.includes(x.value)) return index;
               })
-              .filter(el => el !== undefined);
+              .filter((el) => el !== undefined);
             el["selected"] = result;
           } else {
             found["selected"] = found && found.value ? found.value : "";
@@ -1081,19 +982,19 @@ export default {
         }
       });
       this.userGeneratedFormFieldsMeasurement = childFields_UGF.filter(
-        el => el.type === "MEASUREMENT"
+        (el) => el.type === "MEASUREMENT"
       );
       this.userGeneratedFormFieldsDesign = childFields_UGF.filter(
-        el => el.type === "DESIGN_OPTION"
+        (el) => el.type === "DESIGN_OPTION"
       );
-      this.userGeneratedFormFieldsMeasurement.forEach(el => {
+      this.userGeneratedFormFieldsMeasurement.forEach((el) => {
         if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
           const arrayValue = el.selectedItem.split(",");
           el.value = arrayValue;
           el.selectedItem = arrayValue;
         }
       });
-      this.userGeneratedFormFieldsDesign.forEach(el => {
+      this.userGeneratedFormFieldsDesign.forEach((el) => {
         if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
           let arrayValue;
           if (el.selectedItem.charAt(0) === "[") {
@@ -1107,10 +1008,10 @@ export default {
       });
       // for composite garment
       if (this.fields.compositeGarmentType) {
-        this.userGeneratedFormFieldsMeasurement = this.userGeneratedFormFieldsMeasurement.reduce(
-          (a, c) => {
+        this.userGeneratedFormFieldsMeasurement =
+          this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
             let te = a.findIndex(
-              el => el.garmentName === c.garmentName && el.gType === c.gType
+              (el) => el.garmentName === c.garmentName && el.gType === c.gType
             );
             if (te < 0) {
               c["form"] = [{ ...c }];
@@ -1119,13 +1020,11 @@ export default {
               a[te].form.push({ ...c });
             }
             return a;
-          },
-          []
-        );
-        this.userGeneratedFormFieldsDesign = this.userGeneratedFormFieldsDesign.reduce(
-          (a, c) => {
+          }, []);
+        this.userGeneratedFormFieldsDesign =
+          this.userGeneratedFormFieldsDesign.reduce((a, c) => {
             let te = a.findIndex(
-              el => el.garmentName === c.garmentName && el.gType === c.gType
+              (el) => el.garmentName === c.garmentName && el.gType === c.gType
             );
             if (te < 0) {
               c["form"] = [{ ...c }];
@@ -1134,9 +1033,7 @@ export default {
               a[te].form.push({ ...c });
             }
             return a;
-          },
-          []
-        );
+          }, []);
       }
     },
     setBackBookendMeasurements() {
@@ -1147,7 +1044,7 @@ export default {
           this.garment.availableMMBookend &&
           this.garment.garmentStatus !== "locked"
         ) {
-          this.garment.availableMMBookend.map(el => {
+          this.garment.availableMMBookend.map((el) => {
             if (el.field.inputType === "IMAGE") {
               el["field"]["selectedItem"] = el.gtfs.value;
               childFields_MBB.push(el.field);
@@ -1165,7 +1062,7 @@ export default {
             garmentTypeData[0].availableMMBookend &&
             garmentTypeData[0].availableMMBookend.length
           ) {
-            garmentTypeData[0].availableMMBookend.map(el => {
+            garmentTypeData[0].availableMMBookend.map((el) => {
               if (el.field.inputType === "IMAGE") {
                 el["field"]["selectedItem"] = el.gtfs.value;
                 childFields_MBB.push(el.field);
@@ -1176,7 +1073,7 @@ export default {
         this.backBookendMeasurements = childFields_MBB;
       }
       if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async el => {
+        this.backBookendMeasurements.forEach(async (el) => {
           if (el.selectedItem) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isMRotate = await this.fitMeasurementImage(el.selectedItem);
@@ -1195,13 +1092,13 @@ export default {
           if (childFields.length) {
             childFields_MBB = childFields
               .filter(
-                el =>
+                (el) =>
                   el.type === "BOOKEND_DESIGN_BOTTOM" &&
                   el.header === "design photos"
               )
-              .map(el => {
+              .map((el) => {
                 const foundVal = this.gtfsData.find(
-                  gel => gel.field.id === el.id
+                  (gel) => gel.field.id === el.id
                 );
                 el.selectedItem = foundVal ? foundVal.value : null;
                 return el;
@@ -1216,13 +1113,13 @@ export default {
           ) {
             childFields_MBB = garmentTypeData[0].childFields
               .filter(
-                el =>
+                (el) =>
                   el.type === "BOOKEND_DESIGN_BOTTOM" &&
                   el.header === "design photos"
               )
-              .map(el => {
+              .map((el) => {
                 const foundVal = this.gtfsData.find(
-                  gel => gel.field.id === el.id
+                  (gel) => gel.field.id === el.id
                 );
                 el.selectedItem = foundVal ? foundVal.value : null;
                 return el;
@@ -1233,7 +1130,7 @@ export default {
         this.backBookendDesign = childFields_MBB;
       }
       if (this.backBookendDesign) {
-        this.backBookendDesign.forEach(async el => {
+        this.backBookendDesign.forEach(async (el) => {
           if (el.selectedItem) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
@@ -1254,7 +1151,7 @@ export default {
         this.fabricAndButton = {};
         let childFields_FAB = [];
         if (this.fields.garmentType) {
-          this.fields.garmentType.childFields.forEach(el => {
+          this.fields.garmentType.childFields.forEach((el) => {
             if (
               el.type === "BOOKEND_DESIGN_TOP" &&
               (el.header === "fabric" || el.header === "button")
@@ -1266,7 +1163,7 @@ export default {
         // for composite garment
         if (this.fields.compositeGarmentType) {
           let { garmentTypeData } = this.fields.compositeGarmentType;
-          garmentTypeData[0].childFields.forEach(el => {
+          garmentTypeData[0].childFields.forEach((el) => {
             if (
               el.type === "BOOKEND_DESIGN_TOP" &&
               (el.header === "fabric" || el.header === "button")
@@ -1275,8 +1172,8 @@ export default {
             }
           });
         }
-        childFields_FAB.map(el => {
-          const found = this.gtfsData.find(ele => ele.fieldId === el.id);
+        childFields_FAB.map((el) => {
+          const found = this.gtfsData.find((ele) => ele.fieldId === el.id);
           if (found) {
             el["selected"] = found.value;
             el["selectedItem"] = found.value;
@@ -1286,10 +1183,10 @@ export default {
           }
         });
         this.fabricAndButton["childField"] = childFields_FAB.filter(
-          el => el.inputType !== "IMAGE"
+          (el) => el.inputType !== "IMAGE"
         );
         this.fabricAndButton["img"] = childFields_FAB.filter(
-          el => el.inputType === "IMAGE"
+          (el) => el.inputType === "IMAGE"
         );
         if (this.fabricAndButton.img[0].selectedItem) {
           this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
@@ -1303,13 +1200,17 @@ export default {
       const vm = this;
       let data = [];
       // for custom garments & non master measurements
+      /* vm.fields = field data, vm.gtfsData = gtfsData and vm.MMdata = measurement data from api
+
+       this if condition is for single garment, we get value from selectedItem
+      */
       if (vm.fields.garmentType && vm.gtfsData && vm.MMdata) {
-        vm.fields.garmentType.childFields.forEach(el => {
+        vm.fields.garmentType.childFields.forEach((el) => {
           let obj = {};
-          let foundId = vm.gtfsData.find(fel => fel.fieldId === el.id);
+          let foundId = vm.gtfsData.find((fel) => fel.fieldId === el.id);
           let foundId2 = null;
           if (!foundId) {
-            foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
+            foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
           }
           obj["value"] = "";
           if (el.inputType === "MULTI_SELECT") {
@@ -1346,8 +1247,11 @@ export default {
             : el.id;
           data.push(obj);
         });
+
+        // we are fetching top and bottom measurement bookend here
+
         if (vm.garment.availableMMBookend) {
-          vm.garment.availableMMBookend.forEach(el => {
+          vm.garment.availableMMBookend.forEach((el) => {
             let obj = {};
             obj["value"] = el.field.selectedItem
               ? el.field.selectedItem
@@ -1359,16 +1263,16 @@ export default {
           });
         }
       }
-      // for composite garment
+      // this is for composite garment
       if (vm.fields && vm.fields.compositeGarmentType) {
         let { garmentTypeData } = vm.fields.compositeGarmentType;
-        garmentTypeData.forEach(element => {
-          element.childFields.forEach(el => {
+        garmentTypeData.forEach((element) => {
+          element.childFields.forEach((el) => {
             let obj = {};
-            let foundId = vm.gtfsData.find(fel => fel.fieldId === el.id);
+            let foundId = vm.gtfsData.find((fel) => fel.fieldId === el.id);
             let foundId2 = null;
             if (!foundId) {
-              foundId2 = vm.MMdata.find(f2el => f2el.field.id === el.id);
+              foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
             }
             obj["parentGarmentType"] = el.parentGarmentType;
             obj["parentManufacturer"] = el.parentManufacturer;
@@ -1412,7 +1316,7 @@ export default {
         for (let val of data) {
           if (val.parentGarmentType && val.parentManufacturer) {
             const exist = multipleFieldsData.find(
-              el =>
+              (el) =>
                 el.name === val.name &&
                 el.parentGarmentType.id === val.parentGarmentType.id &&
                 el.parentManufacturer.id === val.parentManufacturer.id
@@ -1421,7 +1325,7 @@ export default {
               multipleFieldsData.push(val);
             }
           } else {
-            const exist = multipleFieldsData.find(el => el.name === val.name);
+            const exist = multipleFieldsData.find((el) => el.name === val.name);
             if (!exist) {
               multipleFieldsData.push(val);
             }
@@ -1433,7 +1337,7 @@ export default {
           vm.garment.form.compositeGarmentType.garmentTypeData
         ) {
           vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
-            el => {
+            (el) => {
               let obj = {};
               obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
               obj["fieldId"] = el.field.id;
@@ -1442,6 +1346,8 @@ export default {
           );
         }
       }
+
+      // here we are extracting other data for ui like single or composite garment, manufacturer name and id etc.
       if (vm.garment.form.garmentType) {
         let objs = { name: "", value: "", fieldId: "" };
         objs.name = "garmentTypeName";
@@ -1477,12 +1383,29 @@ export default {
         obj2.fieldId = 0;
         data.push(obj2);
       }
+
+      // we also need to send manufacturerdisplayname in payload
+      if (
+        vm.garment.form.manufacturer.showName &&
+        vm.garment.form.manufacturer.showName !==
+          vm.garment.form.manufacturer.name
+      ) {
+        let obj = { name: "", value: "", fieldId: "" };
+        obj.name = "manufacturerDisplayName";
+        obj.value = vm.garment.form.manufacturer.showName;
+        obj.fieldId = 0;
+        data.push(obj);
+      }
+
+      //created payload
       const payload = {
         data,
         garmentId: vm.garment.id,
-        customerId: vm.ongoingCustomer.id
+        customerId: vm.ongoingCustomer.id,
       };
-      payload.data.forEach(el => {
+
+      // here we are checking if all value are string or not, if not then we are stringifying here
+      payload.data.forEach((el) => {
         const typeOfData = typeof el.value;
         if (typeOfData === "object") {
           if (el.inputType && el.inputType === "SINGLE_SELECT") {
@@ -1495,21 +1418,13 @@ export default {
           }
         }
       });
-      if (
-        vm.garment.form.manufacturer.showName &&
-        vm.garment.form.manufacturer.showName !==
-          vm.garment.form.manufacturer.name
-      ) {
-        let obj = { name: "", value: "", fieldId: "" };
-        obj.name = "manufacturerDisplayName";
-        obj.value = vm.garment.form.manufacturer.showName;
-        obj.fieldId = 0;
-        data.push(obj);
-      }
+
       vm.disableLock = false;
       if (param !== "orderCard") {
         vm.$refs.lockPromptModal.close();
       }
+
+      //now we are calling lock api from different component and sending payload in that
       vm.$emit("done", payload);
     },
 
@@ -1523,7 +1438,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1622,7 +1537,7 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
     },
@@ -1632,12 +1547,12 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
-    }
-  }
+    },
+  },
 };
 </script>
-<style lang="scss" scoped src="../../../scss/formreview.scss"></style>
+<style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped></style>
