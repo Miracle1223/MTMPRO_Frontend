@@ -187,10 +187,10 @@
                 @click.prevent="viewForm(garment)"
                 v-on="{ ...onTooltip }"
               >
-                <v-icon size="20">mdi-file-outline</v-icon>
+                <v-icon size="18">mdi-file-multiple-outline</v-icon>
               </v-btn>
             </template>
-            <span>Review Order</span>
+            <span>View Order</span>
           </v-tooltip>
           <v-menu
             left

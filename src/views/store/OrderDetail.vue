@@ -17,6 +17,20 @@
           >mdi-slash-forward</v-icon
         >
         <span>Order</span>
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on }">
+            <v-icon
+              v-on="on"
+              size="15"
+              class="ml-2"
+              color="grey darken-1"
+              style="margin-top: -2px"
+              @click="copyLink"
+              >mdi-link-variant</v-icon
+            >
+          </template>
+          <span>Copy order link</span>
+        </v-tooltip>
       </v-container>
     </v-card-text>
     <v-container>
@@ -428,6 +442,30 @@ export default {
       fetchGarmentType: "customer/fetchGarmentType",
       handleImgUpload: "measurement/handleImgUpload",
     }),
+    copyLink() {
+      const el = document.createElement("textarea");
+      const snack = {
+        message: "Link copied to clipboard",
+        color: "info",
+      };
+      el.value = window.location.href;
+      el.setAttribute("readonly", "");
+      el.style.position = "absolute";
+      el.style.left = "-9999px";
+      document.body.appendChild(el);
+      const selected =
+        document.getSelection().rangeCount > 0
+          ? document.getSelection().getRangeAt(0)
+          : false;
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+      if (selected) {
+        document.getSelection().removeAllRanges();
+        document.getSelection().addRange(selected);
+      }
+      this.$root.openSnackbar(snack);
+    },
     focusNotes() {
       this.isFocused = true;
       setTimeout(() => {
