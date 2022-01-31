@@ -110,13 +110,12 @@
 }
 // Photos
 .photo-container {
-  height: 400px; //height of photo containers
+  height: 340px; //height of photo containers
   position: relative;
   border-radius: 6px;
   background-color: rgba(0, 0, 0, 0.022); //same as highlighter for consistency
   -webkit-print-color-adjust: exact !important;
   color-adjust: exact !important;
-  height: 350px;
   overflow: hidden;
   display: flex; //important
   justify-content: center;
@@ -132,6 +131,8 @@
     width: -webkit-fill-available;
 
     &.rotate {
+      height: 520px; //width bc rotated
+      width: auto;
       -webkit-transform: rotate(-90deg);
       -moz-transform: rotate(-90deg);
       -ms-transform: rotate(-90deg);
