@@ -552,9 +552,10 @@ export default {
         this.setFabricAndButton();
       }
       this.dialog = true;
-      setTimeout(() => {
+      this.$nextTick(() => {
+        this.$refs.scrolldiv.scrollTop = 0;
         this.$refs.scrolldiv.focus();
-      }, 200);
+      });
     },
     async showReport() {
       this.designBookendGarmentInfoAndGeneralInfo = [];
