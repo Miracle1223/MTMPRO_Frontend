@@ -280,7 +280,7 @@ $divider: #f1f1f1;
   position: absolute;
   left: calc(41.6666666667% - 188px);
   touch-action: manipulation; //disables zoom on double-tap
-  display: none;
+  display: block;
 
   &.v-btn:before,
   .v-btn--active:before {
@@ -288,12 +288,9 @@ $divider: #f1f1f1;
   }
   // fix sticky active issue
 }
-// @media (hover: hover) {
-// 	// .floating-btn {display: none;}
-// }
-// @media (hover: hover) and (pointer: fine) {
-// .floating-btn { display: block; }
-// }
+@media (hover: hover) {
+	.floating-btn {display: none;}
+}
 
 @media only screen and (max-width: 1536px) {
   .container-left,
