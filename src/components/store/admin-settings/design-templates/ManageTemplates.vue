@@ -3,8 +3,11 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Design Templates</v-card-title>
       <v-card-text>
-        Create templates to quickly design garments with preloaded options.
-        <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
+        Create templates to quickly design garments with preloaded options
+        <a
+          href="https://my.mtmpro.com/support-site#/76"
+          target="_blank"
+          class="ml-2"
           >Learn more</a
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>

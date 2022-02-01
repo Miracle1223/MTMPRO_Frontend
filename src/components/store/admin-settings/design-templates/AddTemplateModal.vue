@@ -59,7 +59,7 @@
                 solo
                 prepend-inner-icon="mdi-magnify"
                 v-model="search"
-                label="Search Garments"
+                label="Search"
                 clear-icon="pb-10"
                 hide-details
               ></v-text-field>
