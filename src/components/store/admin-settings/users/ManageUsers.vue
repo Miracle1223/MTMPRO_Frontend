@@ -46,8 +46,8 @@
           </v-avatar>
         </template>
         <template v-slot:[`item.access`]="{ item }">
-          <span v-if="item.isActive">Restricted</span>
-          <span v-else>Full</span>
+          <span v-if="item.isActive">Full</span>
+          <span v-else>Restricted</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
@@ -123,7 +123,8 @@ export default {
           } else {
             obj.type = "Other";
           }
-          obj["isActive"] = el.isActive ? true : false;
+          obj["isActive"] =
+            obj.type !== "Associate" ? true : el.isActive ? true : false;
           filteredData.push(obj);
         });
 
