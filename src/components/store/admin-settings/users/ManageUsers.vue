@@ -71,6 +71,7 @@
 import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
 import AddUser from "@/components/store/admin-settings/users/DialogAddUser";
 import { mapGetters } from "vuex";
+import { log } from "logrocket";
 export default {
   components: {
     UserModal,
@@ -122,7 +123,8 @@ export default {
           } else {
             obj.type = "Other";
           }
-          obj["isActive"] = el.isActive ? true : false;
+          obj["isActive"] =
+            obj.type !== "Associate" ? true : el.isActive ? true : false;
           filteredData.push(obj);
         });
 
