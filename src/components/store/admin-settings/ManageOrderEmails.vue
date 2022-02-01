@@ -119,7 +119,8 @@
                       </v-text-field>
                       <transition-group name="slide-x-transition" tag="div">
                         <v-text-field
-                          ref="newField"
+                          :autofocus="indexE === manufacturer.emails.length - 1"
+                          :ref="'newField'"
                           dense
                           outlined
                           v-for="(email, indexE) in manufacturer.emails"
@@ -250,6 +251,7 @@ export default {
           for (const [i, v] of emails.entries()) {
             if (i === 0) {
               el["fixedMail"] = v.email;
+              el["fixedMailId"] = v.id;
               el["isSetByGlobalAdmin"] = v.isPrimary;
               el["carbonType"] = v.carbonType;
             } else {
@@ -335,6 +337,15 @@ export default {
           });
         }
         if (
+          this.tempManuf[index].fixedMail !==
+          this.manufacturers[index].fixedMail
+        ) {
+          addedMail.push({
+            id: this.manufacturers[index].fixedMailId,
+            email: this.manufacturers[index].fixedMail,
+          });
+        }
+        if (
           !this.manufacturers[index].fixedMail &&
           this.manufacturers[index].emails[0] &&
           this.manufacturers[index].emails[0].email
@@ -343,6 +354,7 @@ export default {
             `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
           );
         }
+
         // rest of the mails except fixed mail (primary email)
         if (
           this.manufacturers[index].emails[0] &&
@@ -364,7 +376,6 @@ export default {
             storeId: this.storeId,
             carbonType: this.manufacturers[index].carbonType,
           };
-          console.log(payload2);
           await this.$http.put("/manufacturers/email", payload2);
         }
         const obj = {
