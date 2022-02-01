@@ -46,8 +46,8 @@
           </v-avatar>
         </template>
         <template v-slot:[`item.access`]="{ item }">
-          <span v-if="item.isActive">Full</span>
-          <span v-else>Restricted</span>
+          <span v-if="item.isActive">Restricted</span>
+          <span v-else>Full</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
@@ -71,6 +71,7 @@
 import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
 import AddUser from "@/components/store/admin-settings/users/DialogAddUser";
 import { mapGetters } from "vuex";
+import { log } from "logrocket";
 export default {
   components: {
     UserModal,

@@ -20,14 +20,14 @@
               <v-radio
                 label="Full access to all clients"
                 color="accent"
-                :value="true"
+                :value="false"
                 class="mb-4"
               >
               </v-radio>
               <v-radio
                 label="Restricted access to assigned clients and new clients added by this user"
                 color="accent"
-                :value="false"
+                :value="true"
               >
               </v-radio>
             </v-radio-group>
