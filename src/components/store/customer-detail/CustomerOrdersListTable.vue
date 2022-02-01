@@ -29,7 +29,7 @@
               <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
             <span class="ml-2 text--subtitle-1"
-              >{{ item.createdByFirstName }} {{ item.createdByFirstName }}</span
+              >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
             >
           </template>
           <template v-slot:[`item.notes`]="{ item }">
