@@ -46,7 +46,9 @@
           </v-avatar>
         </template>
         <template v-slot:[`item.access`]="{ item }">
-          <span v-if="item.isActive">Restricted</span>
+          <span v-if="item.isActive && item.type === 'Associate'"
+            >Restricted</span
+          >
           <span v-else>Full</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
