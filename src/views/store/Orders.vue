@@ -79,13 +79,14 @@
                   >mdi-open-in-new</v-icon
                 >
               </template>
-              <span> View in new tab </span>
+              <span> Open in new tab </span>
             </v-tooltip>
             <v-btn
               small
               depressed
               @click="navToOrderDetail(item.id, item.customer)"
               class="float-right primary--text"
+              :block="$vuetify.breakpoint.smAndDown"
             >
               View Order
             </v-btn>
@@ -119,7 +120,13 @@ export default {
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         { text: "Creator", value: "createdBy" },
-        { text: false, value: "action", sortable: false },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: "136px",
+        },
       ],
       orders: [],
       search: "",
@@ -212,12 +219,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 148px !important;
-  }
-}
 tbody tr {
   .hover-icon {
     opacity: 0;
