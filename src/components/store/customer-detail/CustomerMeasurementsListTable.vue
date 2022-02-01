@@ -1,0 +1,691 @@
+<template>
+  <div>
+    <v-card flat>
+      <v-card-text class="pb-2">
+        <!-- <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
+            Orders
+          </v-col> -->
+        <v-btn
+          color="primary"
+          id="add-orders-button"
+          @click="$refs.addOrderMeasurements.open()"
+          class="btn-xs-100 elevation-0"
+          data-tour-step="4"
+        >
+          <v-icon size="18" dark left>mdi-plus</v-icon>
+          Add Measurements
+        </v-btn>
+      </v-card-text>
+      <v-card-text class="pt-0">
+        <v-data-table
+          data-tour-step="8"
+          class="action-icon"
+          :headers="headers"
+          :items="items"
+          item-key="name+manufacturer.showName"
+          :sort-by="['manufacturer.showName', 'name']"
+          :sort-desc="[false, false]"
+          :loading="false"
+          no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
+          :items-per-page="-1"
+          hide-default-footer
+        >
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              depressed
+              @click="openEMModal([item])"
+              class="float-right primary--text"
+            >
+              <!-- <v-icon size="18" left>mdi-pencil</v-icon> -->
+              Edit Measurements
+            </v-btn>
+          </template>
+        </v-data-table>
+        <!-- dialogue / modal for selecting garment-type -->
+        <AddOrderMeasurementsModal
+          @continue="openEMModal"
+          :itemsForMeasurements="itemsForMeasurements"
+          ref="addOrderMeasurements"
+        />
+        <!-- full screen dialog for editing Master Measurements -->
+        <edit-measurement-modal
+          :loading="loadingEMModal"
+          :garment="childFields"
+          @done="addMasterMeasurements"
+          @beforeExit="saveIndividual"
+          :linearLoading="linearLoading"
+          ref="addMeasurementsModal"
+        />
+      </v-card-text>
+    </v-card>
+    <v-overlay :value="loadingEMModal">
+      <v-progress-circular
+        indeterminate
+        color="white"
+        size="50"
+        width="3"
+      ></v-progress-circular>
+    </v-overlay>
+  </div>
+</template>
+
+<script>
+import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
+import mBookendTop from "@/utils/mBookendTop.json";
+import mBookendBottom from "@/utils/mBookendBottom.json";
+import { mapActions, mapGetters, mapMutations } from "vuex";
+import mixin from "@/utils/mixin";
+
+const defaultForm = Object.freeze({
+  id: null,
+  firstName: null,
+  lastName: null,
+  storeId: null,
+  profilePicUrl: null,
+});
+
+export default {
+  name: "customerMeasurementsListTable",
+  mixins: [mixin],
+  components: {
+    AddOrderMeasurementsModal,
+    EditMeasurementModal,
+  },
+  props: {
+    garmentTypes: {
+      type: Array,
+      default: () => [],
+    },
+    tblData: {
+      type: Array,
+      default: () => [],
+    },
+  },
+  data() {
+    return {
+      form: Object.assign({}, defaultForm),
+      stores: null,
+      headers: [
+        { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Garments", value: "name" },
+        { value: "action", sortable: false },
+      ],
+      childFields: [],
+      loadingEMModal: false,
+      linearLoading: 0,
+    };
+  },
+  computed: {
+    ...mapGetters({
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId",
+    }),
+    itemsForMeasurements() {
+      const vm = this;
+      if (vm.garmentTypes && vm.garmentTypes.length) {
+        let output = [];
+        vm.garmentTypes.filter((element) => {
+          if (element.garmentType) {
+            output.push({
+              id: element.garmentType.id,
+              name: element.garmentType.name,
+              manufacturer: element.manufacturer,
+              form: element.garmentType.childFields,
+            });
+          }
+        });
+        output.forEach((el) => {
+          el["action"] = false;
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
+        return output;
+      } else {
+        return [];
+      }
+    },
+    items() {
+      let arr = [];
+      if (this.tblData && this.tblData.length) {
+        this.tblData.forEach((el) => {
+          let obj = {};
+          obj["form"] = el.parentGarmentType.childFields;
+          (obj["id"] = el.parentGarmentType.id),
+            (obj["manufacturer"] = el.manufacturer),
+            (obj["name"] = el.parentGarmentType.name),
+            arr.push(obj);
+        });
+        arr.forEach((el) => {
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
+        return arr;
+      } else {
+        return arr;
+      }
+    },
+  },
+  methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload",
+    }),
+    ...mapMutations({
+      updateCustomerToStore: "customer/SET_CUSTOMER",
+    }),
+    async openEMModal(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let formIds = [];
+      let childfieldsData = [];
+      try {
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        if (item.length) {
+          let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+          if (item.length === 1) {
+            FormData.data.forEach((el) => {
+              if (el && el.garmentType) {
+                if (
+                  el.garmentType.id == item[0].id &&
+                  item[0].manufacturer.id == el.manufacturer.id
+                ) {
+                  formIds.push(el.id);
+                  item[0]["garmentType"] = { id: el.garmentType.id };
+                }
+              }
+            });
+          } else {
+            FormData.data.forEach((el) => {
+              for (const data of item) {
+                if (el && el.garmentType) {
+                  if (
+                    el.garmentType.id == data.id &&
+                    data.manufacturer.id == el.manufacturer.id
+                  ) {
+                    formIds.push(el.id);
+                  }
+                }
+              }
+            });
+          }
+        }
+        const payload = {
+          storeId: JSON.stringify(this.storeId),
+          formIds: formIds,
+        };
+        childfieldsData = await vm.$http.post("forms/particular", payload);
+        if (item.length === 1) {
+          item[0].form = childfieldsData.data[0].garmentType.childFields;
+        } else {
+          childfieldsData.data.forEach((el) => {
+            for (const data of item) {
+              if (
+                el.garmentType.id == data.id &&
+                data.manufacturer.id == el.manufacturer.id
+              ) {
+                data.form = el.garmentType.childFields;
+              }
+            }
+          });
+        }
+        const mastermeasurement = resp.data;
+        if (item && item.length) {
+          item.forEach((element) => {
+            element.form = element.form
+              .filter((el) => el.type === "MEASUREMENT")
+              .map((ele) => {
+                const item = mastermeasurement.find(
+                  (elem) =>
+                    elem.gtfs.fieldId === ele.id &&
+                    elem.manufacturer.name === element.manufacturer.name
+                );
+                if (item) {
+                  const { inputType } = item.field;
+                  if (inputType === "MULTI_SELECT") {
+                    ele.selected = vm.setValueMultiselect(item);
+                    ele.gtfsId = item.gtfs.id;
+                  } else if (inputType === "SINGLE_SELECT") {
+                    ele.selected = vm.setValueSingleselect(item);
+                    ele.gtfsId = item.gtfs.id;
+                  } else {
+                    ele.selected = item.gtfs.value;
+                    ele.gtfsId = item.gtfs.id;
+                  }
+                }
+                return ele;
+              });
+          });
+          vm.childFields = item.filter((el) => el); // removes any empty value
+          mBookendTop.forEach((el) => {
+            el.form.map((mapel) => {
+              const { type, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                (elem) =>
+                  elem.field.type === type &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+                mapel["gtfsId"] = item.gtfs.id;
+                mapel["fieldId"] = item.field.id;
+                mapel["garmentType"] = item.garmentType;
+              } else {
+                mapel.selected = "";
+              }
+              return mapel;
+            });
+          });
+          mBookendBottom.forEach((el) => {
+            el.form.map((mapel) => {
+              const { type, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                (elem) =>
+                  elem.field.type === type &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+                mapel["gtfsId"] = item.gtfs.id;
+                mapel["fieldId"] = item.field.id;
+                mapel["garmentType"] = item.garmentType;
+              } else {
+                mapel.selected = "";
+              }
+              return mapel;
+            });
+          });
+          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          vm.loadingEMModal = false;
+          vm.$refs.addMeasurementsModal.open();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.loadingEMModal = false;
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveIndividual(item) {
+      const vm = this;
+      const formEl = item.val;
+      const itemEl = item.res;
+      vm.linearLoading++;
+      let payload = [];
+      const garmentTypeId = itemEl.garmentType
+        ? itemEl.garmentType.id
+        : itemEl.id
+        ? itemEl.id
+        : null;
+      const manufactureId = itemEl.manufacturer ? itemEl.manufacturer.id : null;
+      const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
+      const customerId = this.ongoingCustomer.id;
+      const typeOF = typeof formEl.selected;
+      let obj = {};
+      if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = formEl.selected.toString();
+      } else if (typeOF !== "number" && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = "";
+      }
+      if (
+        typeOF == "object" &&
+        formEl.selected &&
+        formEl.inputType === "IMAGE" &&
+        !formEl.bookendType
+      ) {
+        obj["fieldId"] = formEl.id;
+        let uploadedImage = await vm.handleImgUpload(formEl.selected);
+        obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+      } else if (
+        typeOF == "object" &&
+        formEl.inputType === "IMAGE" &&
+        !formEl.bookendType
+      ) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = "";
+      }
+      if (typeOF == "number" && formEl.selected >= 0 && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = formEl.selected.toString();
+      } else if (typeOF == "number" && !formEl.bookendType) {
+        obj["fieldId"] = formEl.id;
+        obj["value"] = "";
+      }
+      if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+        obj["fieldId"] = formEl.fieldId;
+        obj["value"] = formEl.selected.toString();
+      } else if (typeOF !== "number" && formEl.bookendType) {
+        obj["fieldId"] = formEl.fieldId;
+        obj["value"] = "";
+      }
+      if (
+        typeOF == "object" &&
+        formEl.selected &&
+        formEl.inputType === "IMAGE" &&
+        formEl.bookendType
+      ) {
+        obj["fieldId"] = formEl.fieldId;
+        let uploadedImage = await vm.handleImgUpload(formEl.selected);
+        obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+      } else if (
+        typeOF == "object" &&
+        formEl.inputType === "IMAGE" &&
+        formEl.bookendType
+      ) {
+        obj["fieldId"] = formEl.fieldId;
+        obj["value"] = "";
+      }
+      if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
+        obj["fieldId"] = formEl.fieldId;
+        obj["value"] = formEl.selected.toString();
+      } else if (typeOF == "number" && formEl.bookendType) {
+        obj["fieldId"] = formEl.fieldId;
+        obj["value"] = "";
+      }
+      if (Object.keys(obj).length) {
+        const pair = {
+          customerId: customerId,
+          manufactureId: manufactureId ? manufactureId : null,
+          garmentTypeId: garmentTypeId ? garmentTypeId : null,
+          gtfsId: gtfsId ? gtfsId : null,
+        };
+        payload.push({ ...pair, ...obj });
+      }
+      if (payload && payload.length) {
+        const param = {
+          customerId: payload[0].customerId,
+          update: [],
+          create: [],
+        };
+        if (payload[0].gtfsId) {
+          param.update[0] = {
+            gtfsId: payload[0].gtfsId,
+            value: payload[0].value,
+          };
+        } else {
+          param.create[0] = {
+            manufactureId: payload[0].manufactureId,
+            garmentTypeId: payload[0].garmentTypeId,
+            fieldId: payload[0].fieldId,
+            value: payload[0].value,
+          };
+        }
+        try {
+          const resp = await vm.$http.post("measurement/master/solo", param);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+      if (vm.linearLoading > 0) {
+        vm.linearLoading--;
+      }
+    },
+    async addMasterMeasurements(item) {
+      const vm = this;
+      vm.loadingEMModal = true;
+      let payload = [];
+      for (const itemEl of item) {
+        const garmentTypeId = itemEl.garmentType
+          ? itemEl.garmentType.id
+          : itemEl.id
+          ? itemEl.id
+          : null;
+        const manufactureId = itemEl.manufacturer
+          ? itemEl.manufacturer.id
+          : null;
+        const customerId = parseInt(vm.$router.currentRoute.params.id);
+        for (const formEl of itemEl.form) {
+          const typeOF = typeof formEl.selected;
+          let obj = {};
+          if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          } else if (typeOF !== "number" && !formEl.bookendType) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
+            obj["fieldId"] = formEl.id;
+            obj["value"] = "";
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
+            obj["fieldId"] = formEl.id;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          } else if (
+            typeOF == "object" &&
+            formEl.inputType === "IMAGE" &&
+            !formEl.bookendType
+          ) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
+            obj["fieldId"] = formEl.id;
+            obj["value"] = "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            !formEl.bookendType
+          ) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
+            obj["fieldId"] = formEl.id;
+            obj["value"] = formEl.selected.toString();
+          } else if (typeOF == "number" && !formEl.bookendType) {
+            if (formEl.gtfsId) {
+              obj["gtfsId"] = formEl.gtfsId;
+            }
+            obj["fieldId"] = formEl.id;
+            obj["value"] = "";
+          }
+          if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = null;
+            obj["value"] = formEl.selected.toString();
+          } else if (typeOF !== "number" && formEl.bookendType) {
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = null;
+            obj["value"] = "";
+          }
+          if (
+            typeOF == "object" &&
+            formEl.selected &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = null;
+            let uploadedImage = await vm.handleImgUpload(formEl.selected);
+            formEl["url"] = uploadedImage ? uploadedImage.imgUrl : "";
+            obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
+          } else if (
+            typeOF == "object" &&
+            formEl.inputType === "IMAGE" &&
+            formEl.bookendType
+          ) {
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = null;
+            obj["value"] = "";
+          }
+          if (
+            typeOF == "number" &&
+            formEl.selected >= 0 &&
+            formEl.bookendType
+          ) {
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = null;
+            obj["value"] = formEl.selected.toString();
+          } else if (typeOF == "number" && formEl.bookendType) {
+            obj["gtfsId"] = formEl.gtfsId;
+            obj["fieldId"] = null;
+            obj["value"] = "";
+          }
+          if (
+            formEl.inputType === "SINGLE_SELECT" &&
+            (formEl.selected || formEl.selected === 0)
+          ) {
+            obj.value = formEl.options[formEl.selected].mfCode
+              ? `${formEl.selected}->${formEl.options[formEl.selected].mfCode}`
+              : formEl.selected.toString();
+          } else if (
+            formEl.inputType === "MULTI_SELECT" &&
+            formEl.selected &&
+            formEl.selected.length
+          ) {
+            let value;
+            let selectedItem = [];
+            for (let i of formEl.selected) {
+              if (formEl.options[i] && formEl.options[i].mfCode) {
+                value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+              } else {
+                value = formEl.options[i] ? formEl.options[i].value : "";
+              }
+              selectedItem.push(value);
+            }
+            obj.value = selectedItem.toString();
+          }
+          if (Object.keys(obj).length) {
+            const pair = {
+              customerId: customerId,
+              manufactureId: manufactureId ? manufactureId : null,
+              garmentTypeId: garmentTypeId ? garmentTypeId : null,
+            };
+            payload.push({ ...pair, ...obj });
+          }
+          if (
+            formEl.inputType === "IMAGE" &&
+            formEl.name === "Photo 1 (Front)"
+          ) {
+            if (formEl.url) {
+              this.setCustomerImage(formEl.url);
+            } else {
+              this.setCustomerImage(formEl.selected);
+            }
+          }
+        }
+      }
+      if (payload && payload.length) {
+        const param = {
+          customerId: payload[0].customerId,
+          update: [],
+          create: [],
+        };
+        param.create = payload.filter(
+          (el) => el.gtfsId == null && el.gtfsId == undefined
+        );
+        param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
+        try {
+          const resp = await vm.$http.post("measurement/master", param);
+          const obj = {
+            message: "Measurements updated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$emit("updateOngoingCustomer");
+          vm.$refs.addMeasurementsModal.close();
+          vm.loadingEMModal = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loadingEMModal = false;
+        }
+      } else {
+        const obj = {
+          message: "Form is empty",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.addMeasurementsModal.close();
+        vm.loadingEMModal = false;
+      }
+    },
+
+    //set customer avatar using measurement first image
+    async setCustomerImage(imageUrl) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+      vm.form.storeId = vm.storeId;
+      vm.form.id = vm.ongoingCustomer.id;
+      vm.form.firstName = vm.ongoingCustomer.firstName;
+      vm.form.lastName = vm.ongoingCustomer.lastName;
+      vm.form.profilePicUrl = imageUrl;
+
+      try {
+        const resp = await vm.$http.put(
+          "/customers/" + vm.form.id,
+          vm.form,
+          options
+        );
+        this.updateCustomerToStore(resp);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+
+      vm.$emit("updateOngoingCustomer");
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped></style>

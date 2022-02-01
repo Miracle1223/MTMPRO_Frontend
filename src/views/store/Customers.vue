@@ -1,27 +1,37 @@
 <template>
   <v-container>
-    <v-card outlined flat>
-      <v-card-title class="headline pb-8">
-        Customers
-      </v-card-title>
+    <v-card flat>
+      <v-card-title class="headline pb-10"> Clients </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+        class="pb-0"
       >
         <v-btn
           color="primary"
-          @click="$refs.customerModal.open()"
+          @click="$refs.DialogCustomerInfo.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          class="elevation-0"
         >
-          <v-icon dark left size="18">mdi-plus</v-icon>Add Customer
+          <v-icon dark left size="17">mdi-plus</v-icon>Add Client
+        </v-btn>
+        <v-btn
+          color="primary"
+          outlined
+          @click="$refs.DialogCustomerQuickAdd.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+        >
+          <v-icon dark left size="18">mdi-expand-all-outline</v-icon>Quick Add
         </v-btn>
         <v-text-field
-          placeholder="Search Customers"
+          placeholder="Search Clients"
           v-model="search"
-          outlined
           hide-details
-          prepend-inner-icon="mdi-magnify"
           dense
+          solo
+          flat
+          prepend-inner-icon="mdi-magnify"
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>
@@ -31,14 +41,15 @@
           :headers="headers"
           :items="filteredCustomers"
           :items-per-page="10"
-          sort-by="lastOrderDate"
-          :sort-desc="true"
           :loading="false"
           no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
-            <router-link :to="'/customers/' + item.id + '?tab=orders'">
+            <router-link
+              class="hover-links"
+              :to="'/clients/' + item.id + '?tab=orders'"
+            >
               {{ item | name }}
             </router-link>
           </template>
@@ -47,7 +58,7 @@
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
-              <span style="margin-right: 3px;">{{ item.email }}</span>
+              {{ item.email }}
             </a>
           </template>
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
@@ -60,59 +71,42 @@
             <v-btn
               small
               depressed
-              :to="'/customers/' + item.id + '?tab=orders'"
+              :to="'/clients/' + item.id + '?tab=orders'"
               class="float-right primary--text"
             >
               <!-- <v-icon size="18" left>mdi-account</v-icon> -->
-              View Customer
+              View Profile
             </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
 
-    <CustomerModal ref="customerModal" @customerCreated="addNewCustomer" />
+    <DialogCustomerInfo
+      ref="DialogCustomerInfo"
+      @customerCreated="addNewCustomer"
+    />
+    <DialogCustomerQuickAdd
+      @reloadCustomers="fetchCustomer"
+      :storeId="storeId"
+      ref="DialogCustomerQuickAdd"
+    />
   </v-container>
 </template>
 
 <script>
-import CustomerModal from "@/components/store/CustomerModal";
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 
 export default {
   components: {
-    CustomerModal
+    DialogCustomerInfo,
+    DialogCustomerQuickAdd,
   },
   async created() {
-    const vm = this;
-    vm.setLoading(true);
-    try {
-      const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
-      vm.customers = resp.data;
-      vm.customers.forEach(el => {
-        if (el.lastOrderDate && el.lastOrderDate.length > 10) {
-          el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
-        }
-      });
-      if (resp.data.length) {
-        localStorage.setItem("storeName", resp.data[0].store.name);
-        window.dispatchEvent(
-          new CustomEvent("storeName-ls", {
-            detail: {
-              storage: localStorage.getItem("storeName")
-            }
-          })
-        );
-      }
-      vm.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error"
-      };
-      vm.$root.openSnackbar(obj);
-    }
+    await this.fetchCustomer();
   },
   data() {
     return {
@@ -123,8 +117,8 @@ export default {
         { text: "Last Order", value: "lastOrderDate", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
         { text: "Primary Number", value: "userPhone", sortable: false },
-        { value: "action", sortable: false }
-      ]
+        { value: "action", sortable: false },
+      ],
     };
   },
   computed: {
@@ -132,13 +126,13 @@ export default {
     filteredCustomers() {
       const vm = this;
       if (vm.search === "") {
-        return this.customers;
+        return vm.customers;
       }
       const lowerSearch = vm.search.toLowerCase();
       const fullName = lowerSearch.split(" ");
       const firstName = fullName[0];
       const lastName = fullName[fullName.length - 1];
-      return this.customers.filter(cust => {
+      return this.customers.filter((cust) => {
         return (
           cust.firstName.toLowerCase().includes(lowerSearch) ||
           cust.lastName.toLowerCase().includes(lowerSearch) ||
@@ -146,7 +140,7 @@ export default {
             cust.lastName.toLowerCase().includes(lastName))
         );
       });
-    }
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -161,13 +155,49 @@ export default {
         const obj = {
           message:
             "Please contact your company administrator to see your customers",
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
+    },
+    async fetchCustomer() {
+      const vm = this;
+      vm.setLoading(true);
+      try {
+        const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
+        vm.customers = resp.data;
+        vm.customers.forEach((el) => {
+          if (el.lastOrderDate && el.lastOrderDate.length > 10) {
+            el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
+          }
+        });
+        vm.customers.sort((a, b) => {
+          return (
+            new Date(b.lastOrderDate).getTime() -
+            new Date(a.lastOrderDate).getTime()
+          );
+        });
+        if (resp.data.length) {
+          localStorage.setItem("storeName", resp.data[0].store.name);
+          window.dispatchEvent(
+            new CustomEvent("storeName-ls", {
+              detail: {
+                storage: localStorage.getItem("storeName"),
+              },
+            })
+          );
+        }
+        vm.setLoading(false);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
-  filters
+  filters,
 };
 </script>
 
