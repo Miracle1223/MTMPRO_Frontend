@@ -3,8 +3,11 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Order Forms</v-card-title>
       <v-card-text>
-        Add and customize order forms for your garments and manufacturers.
-        <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
+        Add and customize order forms for your garments and manufacturers
+        <a
+          href="https://my.mtmpro.com/support-site#/103"
+          target="_blank"
+          class="ml-2"
           >Learn more</a
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>

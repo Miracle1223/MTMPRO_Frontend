@@ -3,10 +3,10 @@
     <v-card-title class="headline pb-4">Order Emails</v-card-title>
     <v-card-text>
       Select your preferences for sending orders by email through MTMPRO
-      <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
+      <!-- <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
         >Learn more</a
       >
-      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <v-spacer style="height: 20px"></v-spacer>
     <v-card-title class="title pb-2">
@@ -251,6 +251,7 @@ export default {
           for (const [i, v] of emails.entries()) {
             if (i === 0) {
               el["fixedMail"] = v.email;
+              el["fixedMailId"] = v.id;
               el["isSetByGlobalAdmin"] = v.isPrimary;
               el["carbonType"] = v.carbonType;
             } else {
@@ -336,6 +337,15 @@ export default {
           });
         }
         if (
+          this.tempManuf[index].fixedMail !==
+          this.manufacturers[index].fixedMail
+        ) {
+          addedMail.push({
+            id: this.manufacturers[index].fixedMailId,
+            email: this.manufacturers[index].fixedMail,
+          });
+        }
+        if (
           !this.manufacturers[index].fixedMail &&
           this.manufacturers[index].emails[0] &&
           this.manufacturers[index].emails[0].email
@@ -344,6 +354,7 @@ export default {
             `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
           );
         }
+
         // rest of the mails except fixed mail (primary email)
         if (
           this.manufacturers[index].emails[0] &&
@@ -365,7 +376,6 @@ export default {
             storeId: this.storeId,
             carbonType: this.manufacturers[index].carbonType,
           };
-          console.log(payload2);
           await this.$http.put("/manufacturers/email", payload2);
         }
         const obj = {
