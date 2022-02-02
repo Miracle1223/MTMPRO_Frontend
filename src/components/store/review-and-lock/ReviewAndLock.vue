@@ -1220,16 +1220,26 @@ export default {
             el.inputType === "SINGLE_SELECT" &&
             el.type === "MEASUREMENT"
           ) {
-            const getValue = el.selectedItem ? el.selectedItem.split("->") : "";
-            const letterNumber = /^[0-9]+$/;
-            if (getValue[0] && getValue[0].match(letterNumber)) {
-              obj.value = el.options[getValue[0]].mfCode
-                ? `${el.options[getValue[0]].value}->${
-                    el.options[getValue[0]].mfCode
-                  }`
-                : el.options[getValue[0]].value.toString();
+            //if el.selectedItem has value in object form havig value and mfCode
+            if (el.selectedItem.value) {
+              obj.value = el.selectedItem.mfCode
+                ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+                : el.selectedItem.value.toString();
             } else {
-              obj.value = el.selectedItem ? el.selectedItem : "";
+              // if el.selected item has value in string formate having value->mfcode
+              const getValue = el.selectedItem
+                ? el.selectedItem.split("->")
+                : "";
+              const letterNumber = /^[0-9]+$/;
+              if (getValue[0] && getValue[0].match(letterNumber)) {
+                obj.value = el.options[getValue[0]].mfCode
+                  ? `${el.options[getValue[0]].value}->${
+                      el.options[getValue[0]].mfCode
+                    }`
+                  : el.options[getValue[0]].value.toString();
+              } else {
+                obj.value = el.selectedItem ? el.selectedItem : "";
+              }
             }
           } else {
             obj.inputType = el.inputType;

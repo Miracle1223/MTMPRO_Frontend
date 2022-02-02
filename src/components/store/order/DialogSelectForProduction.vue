@@ -368,8 +368,7 @@ export default {
         const respo = await this.$http.get(
           `/manufacturers/email/${this.storeId}`
         );
-        console.log("emails!!!");
-        console.log(respo);
+
         this.companyMails = resp.data.length ? resp.data[0] : null;
         this.manufMails = respo.data.emails;
         if (!this.storeName) {
