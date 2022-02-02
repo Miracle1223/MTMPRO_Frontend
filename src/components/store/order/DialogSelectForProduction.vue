@@ -79,8 +79,13 @@
 
           <template v-slot:[`item.fabricImage`]="{ item }">
             <td>
-              <v-avatar tile size="60" color="grey" class="pr-1"
-                ><img :src="Image(item.garmentImage)" style="height: auto" />
+              <v-avatar
+                tile
+                size="60"
+                color="grey"
+                class="pr-1 swatch"
+                style="margin: 1px 0"
+                ><img :src="Image(item.garmentImage)" class="img-optimize" />
                 <v-icon size="27" class="no-image" v-if="!item.garmentImage"
                   >mdi-image-remove</v-icon
                 ></v-avatar
