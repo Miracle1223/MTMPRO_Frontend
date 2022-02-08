@@ -603,6 +603,7 @@ export default {
               }
             }
             if (el.inputType === "SINGLE_SELECT") {
+              console.log("606 ", el);
               el.selectedItem = el.selectedItem ? el.selectedItem : "";
             }
             this.userGeneratedFormFieldsMeasurement.push(el);
@@ -671,6 +672,7 @@ export default {
         (this.garment.form && !this.garment.form.garmentType) ||
         (!this.garment.form && this.garment.garmentType === "composite")
       ) {
+        console.log("674 ", this.userGeneratedFormFieldsMeasurement);
         this.userGeneratedFormFieldsMeasurement =
           this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
             let te = a.findIndex(
@@ -1035,6 +1037,7 @@ export default {
             }
             return a;
           }, []);
+        console.log("1038 ", this.userGeneratedFormFieldsMeasurement);
       }
     },
     setBackBookendMeasurements() {
