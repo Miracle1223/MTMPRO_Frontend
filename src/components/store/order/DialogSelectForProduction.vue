@@ -283,19 +283,19 @@ export default {
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
 
-      try {
-        // this.updateGarmentStatus(garments);
-        await this.$http.post(`garment/lock-multiple`, {
-          custId: this.customer.id,
-          garments: lockGarmentIds,
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+      // try {
+      //   // this.updateGarmentStatus(garments);
+      //   await this.$http.post(`garment/lock-multiple`, {
+      //     custId: this.customer.id,
+      //     garments: lockGarmentIds,
+      //   });
+      // } catch (error) {
+      //   const obj = {
+      //     message: `${error.response.statusText}`,
+      //     color: "error",
+      //   };
+      //   this.$root.openSnackbar(obj);
+      // }
 
       const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
 
@@ -341,7 +341,7 @@ export default {
           this.updateGarmentStatus(garments);
 
           // emit for multiple-lock
-          // this.$emit("callMultipleLock", lockGarments);
+          this.$emit("callMultipleLock", lockGarmentIds);
 
           await this.$http.post(
             `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
