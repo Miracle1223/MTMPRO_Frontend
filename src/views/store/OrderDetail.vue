@@ -275,7 +275,6 @@
               :key="index"
             >
               <order-card
-                :lockMultipleIds="lockMultipleIds"
                 :garment="garment"
                 :order="order"
                 :customerName="customerFullName"
@@ -304,7 +303,6 @@
         :customer="customer"
         :orderId="orderId"
         @updateCard="updateCard"
-        @callMultipleLock="callMultipleLock"
         ref="submitOrderModal"
       />
       <AddGarmentModal
@@ -415,7 +413,6 @@ export default {
         manufacturerDisplayName: null,
         manufacturerName: null,
       },
-      lockMultipleIds: [],
       extensions: [
         Link,
         Bold,
@@ -1271,6 +1268,7 @@ export default {
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_number"] = el.fabric_number;
           obj["garmentImage"] = el.garmentImage;
+          obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;
           obj["priority"] = el.priority;
           obj["action"] = false;
@@ -1325,9 +1323,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    callMultipleLock(ids) {
-      this.lockMultipleIds = ids;
-    },
+    // callMultipleLock(ids) {
+    //   this.lockMultipleIds = ids;
+    // },
   },
   filters,
 };

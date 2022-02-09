@@ -527,10 +527,10 @@ export default {
       type: Object,
       default: () => {},
     },
-    lockMultipleIds: {
-      type: Array,
-      default: () => [],
-    },
+    // lockMultipleIds: {
+    //   type: Array,
+    //   default: () => [],
+    // },
     customerName: String,
   },
   data() {
@@ -671,16 +671,16 @@ export default {
       }
     },
     // put watch on prop to call function for structured data & lock
-    lockMultipleIds(value) {
-      value.forEach((ids) => {
-        if (
-          ids === this.garment.id &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          this.lockGarment();
-        }
-      });
-    },
+    // lockMultipleIds(value) {
+    //   value.forEach((ids) => {
+    //     if (
+    //       ids === this.garment.id &&
+    //       this.garment.garmentStatus !== "locked"
+    //     ) {
+    //       this.lockGarment();
+    //     }
+    //   });
+    // },
   },
 
   methods: {
