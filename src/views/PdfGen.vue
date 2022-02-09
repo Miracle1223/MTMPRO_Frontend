@@ -142,8 +142,8 @@
     <template
       v-if="
         !loading &&
-          ((garment.form && garment.form.garmentType) ||
-            garment.garmentType === 'single')
+        ((garment.form && garment.form.garmentType) ||
+          garment.garmentType === 'single')
       "
     >
       <v-row>
@@ -171,7 +171,7 @@
                       highlighter:
                         !item.value ||
                         (item.inputType === 'SINGLE_SELECT' &&
-                          !item.value.value)
+                          !item.value.value),
                     }"
                   >
                     <!--Field Name-->
@@ -182,7 +182,7 @@
                         <span
                           class="d-inline"
                           :class="{
-                            'mfCode-margin': item.value && item.value.mfCode
+                            'mfCode-margin': item.value && item.value.mfCode,
                           }"
                         >
                           {{ item.name }}
@@ -207,7 +207,7 @@
                         <span
                           class="d-inline"
                           :class="{
-                            'mfCode-margin': item.value && item.value.mfCode
+                            'mfCode-margin': item.value && item.value.mfCode,
                           }"
                           >{{ item.value.value }}</span
                         >
@@ -235,7 +235,7 @@
                               <span
                                 class="d-inline"
                                 :class="{
-                                  'mr-1': item.value && item.value.mfCode
+                                  'mr-1': item.value && item.value.mfCode,
                                 }"
                                 >{{ item.value }}</span
                               >
@@ -260,7 +260,7 @@
                               <span
                                 class="d-inline"
                                 :class="{
-                                  'mfCode-margin': item && item.mfCode
+                                  'mfCode-margin': item && item.mfCode,
                                 }"
                                 >{{ item.value }}</span
                               >
@@ -296,7 +296,7 @@
                         <span
                           class="field-name d-inline"
                           :class="{
-                            'mfCode-margin': item.value && item.mfCode
+                            'mfCode-margin': item.value && item.mfCode,
                           }"
                           >{{ item.name }}</span
                         >
@@ -372,7 +372,7 @@
                       highlighter:
                         !item.value ||
                         (item.inputType === 'SINGLE_SELECT' &&
-                          !item.value.value)
+                          !item.value.value),
                     }"
                   >
                     <!--Field Name-->
@@ -383,7 +383,7 @@
                         <span
                           class="field-name d-inline"
                           :class="{
-                            'mfCode-margin': item.value && item.mfCode
+                            'mfCode-margin': item.value && item.mfCode,
                           }"
                           >{{ item.name }}</span
                         >
@@ -405,7 +405,7 @@
                         <span
                           class="d-inline"
                           :class="{
-                            'mfCode-margin': item.value && item.value.mfCode
+                            'mfCode-margin': item.value && item.value.mfCode,
                           }"
                           >{{ item.value.value }}</span
                         >
@@ -432,7 +432,7 @@
                               <span
                                 class="d-inline"
                                 :class="{
-                                  'mr-1': item.value && item.value.mfCode
+                                  'mr-1': item.value && item.value.mfCode,
                                 }"
                                 >{{ item.value }}</span
                               >
@@ -456,7 +456,7 @@
                               <span
                                 class="d-inline"
                                 :class="{
-                                  'mr-1': item.value && item.value.mfCode
+                                  'mr-1': item.value && item.value.mfCode,
                                 }"
                                 >{{ item.value }}</span
                               >
@@ -562,8 +562,8 @@
     <template
       v-if="
         !loading &&
-          ((garment.form && garment.form.compositeGarmentType) ||
-            garment.garmentType === 'composite')
+        ((garment.form && garment.form.compositeGarmentType) ||
+          garment.garmentType === 'composite')
       "
     >
       <!-- give this row v-for for each garment type in composite-->
@@ -592,7 +592,7 @@
                         highlighter:
                           !item.value ||
                           (item.inputType === 'SINGLE_SELECT' &&
-                            !item.value.value)
+                            !item.value.value),
                       }"
                     >
                       <!--Field Name-->
@@ -603,7 +603,7 @@
                           <span
                             class="d-inline"
                             :class="{
-                              'mfCode-margin': item.value && item.value.mfCode
+                              'mfCode-margin': item.value && item.value.mfCode,
                             }"
                           >
                             {{ item.name }}
@@ -611,7 +611,7 @@
                           <span
                             class="mfCode d-inline-block"
                             :class="{
-                              'mfCode-margin': item.name && item.mfCode
+                              'mfCode-margin': item.name && item.mfCode,
                             }"
                             v-if="item.name && item.mfCode"
                           >
@@ -630,7 +630,7 @@
                           <span
                             class="d-inline"
                             :class="{
-                              'mfCode-margin': item.value && item.value.mfCode
+                              'mfCode-margin': item.value && item.value.mfCode,
                             }"
                             >{{ item.value.value }}</span
                           >
@@ -658,7 +658,7 @@
                                 <span
                                   class="d-inline"
                                   :class="{
-                                    'mr-1': item.value && item.value.mfCode
+                                    'mr-1': item.value && item.value.mfCode,
                                   }"
                                   >{{ item.value }}</span
                                 >
@@ -683,7 +683,7 @@
                                 <span
                                   class="d-inline"
                                   :class="{
-                                    'mfCode-margin': item && item.mfCode
+                                    'mfCode-margin': item && item.mfCode,
                                   }"
                                   >{{ item.value }}</span
                                 >
@@ -719,7 +719,7 @@
                           <span
                             class="field-name d-inline"
                             :class="{
-                              'mfCode-margin': item.value && item.mfCode
+                              'mfCode-margin': item.value && item.mfCode,
                             }"
                             >{{ item.name }}</span
                           >
@@ -801,7 +801,7 @@
                         highlighter:
                           !item.value ||
                           (item.inputType === 'SINGLE_SELECT' &&
-                            !item.value.value)
+                            !item.value.value),
                       }"
                     >
                       <!--Field Name-->
@@ -812,7 +812,7 @@
                           <span
                             class="d-inline"
                             :class="{
-                              'mfCode-margin': item.value && item.value.mfCode
+                              'mfCode-margin': item.value && item.value.mfCode,
                             }"
                           >
                             {{ item.name }}
@@ -836,7 +836,7 @@
                           <span
                             class="d-inline"
                             :class="{
-                              'mfCode-margin': item.value && item.value.mfCode
+                              'mfCode-margin': item.value && item.value.mfCode,
                             }"
                             >{{ item.value.value }}</span
                           >
@@ -864,7 +864,7 @@
                                 <span
                                   class="d-inline"
                                   :class="{
-                                    'mr-1': item.value && item.value.mfCode
+                                    'mr-1': item.value && item.value.mfCode,
                                   }"
                                   >{{ item.value }}</span
                                 >
@@ -889,7 +889,7 @@
                                 <span
                                   class="d-inline"
                                   :class="{
-                                    'mfCode-margin': item && item.mfCode
+                                    'mfCode-margin': item && item.mfCode,
                                   }"
                                   >{{ item.value }}</span
                                 >
@@ -925,7 +925,7 @@
                           <span
                             class="field-name d-inline"
                             :class="{
-                              'mfCode-margin': item.value && item.mfCode
+                              'mfCode-margin': item.value && item.mfCode,
                             }"
                             >{{ item.name }}</span
                           >
@@ -1010,7 +1010,7 @@ export default {
       finishedRendering: false,
       cols: 2,
       mCols: 2,
-      fabricRotate: null
+      fabricRotate: null,
     };
   },
   created() {
@@ -1046,7 +1046,7 @@ export default {
           this.garment.form.manufacturer.displayName &&
           this.garment.form.manufacturer.displayName.length
         ) {
-          this.garment.form.manufacturer.displayName.forEach(ele => {
+          this.garment.form.manufacturer.displayName.forEach((ele) => {
             if (ele.storeId === this.store.id) {
               showName = ele.displayName;
             }
@@ -1068,10 +1068,10 @@ export default {
           "garment number",
           "priority",
           "expected by",
-          "last order"
+          "last order",
         ];
-        const BDT = this.lockedData.filter(el => allowed.includes(el.name));
-        BDT.forEach(val => {
+        const BDT = this.lockedData.filter((el) => allowed.includes(el.name));
+        BDT.forEach((val) => {
           if (val.name === "priority" && !val.value) {
             val.value = "Standard";
           } else if (val.name === "expected by" && val.value) {
@@ -1085,7 +1085,7 @@ export default {
     },
     fabricImage() {
       if (this.lockedData && this.lockedData.length) {
-        const BDT = this.lockedData.filter(el => el.name === "fabric image");
+        const BDT = this.lockedData.filter((el) => el.name === "fabric image");
         //update fabric image
         if (BDT[0].value) {
           BDT[0].value = this.UpdateFabricURL(BDT[0].value);
@@ -1102,10 +1102,10 @@ export default {
           "priority",
           "expected by",
           "fabric image",
-          "last order"
+          "last order",
         ];
         const BDT = this.lockedData.filter(
-          el => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"
+          (el) => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"
         );
         return BDT;
       } else {
@@ -1119,8 +1119,8 @@ export default {
         ((this.garment.form && this.garment.form.garmentType) ||
           this.garment.garmentType === "single")
       ) {
-        const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
-        UDT.forEach(el => {
+        const UDT = this.lockedData.filter((el) => el.type === "DESIGN_OPTION");
+        UDT.forEach((el) => {
           if (
             el.inputType === "MULTI_SELECT" &&
             el.value &&
@@ -1133,7 +1133,7 @@ export default {
                 const selectedVal = element.split("->");
                 selectedArray.push({
                   value: selectedVal[0],
-                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -1152,7 +1152,7 @@ export default {
               gtfselArray = el.value.split(",");
             }
             const selectedArray = [];
-            gtfselArray.forEach(element => {
+            gtfselArray.forEach((element) => {
               let selectedVal;
               if (typeof element !== "string") {
                 element = element.value;
@@ -1161,12 +1161,12 @@ export default {
                 selectedVal = element.split("->");
                 selectedArray.push({
                   value: selectedVal[0] ? selectedVal[0] : "",
-                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
                 });
               } else {
                 selectedArray.push({
                   value: element ? element : "",
-                  mfCode: ""
+                  mfCode: "",
                 });
               }
             });
@@ -1179,7 +1179,7 @@ export default {
             const selectedVal = el.value.split("->");
             el.value = {
               value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           } else if (
             el.inputType === "SINGLE_SELECT" &&
@@ -1190,7 +1190,7 @@ export default {
             const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal ? selectedVal[0] : "",
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
             el.value = obj;
           }
@@ -1214,7 +1214,7 @@ export default {
         design.forEach((el, index) => {
           compositeParentArray.push({
             design: [el],
-            measurement: [measurement[index]]
+            measurement: [measurement[index]],
           });
         });
       }
@@ -1227,8 +1227,8 @@ export default {
         ((this.garment.form && this.garment.form.compositeGarmentType) ||
           this.garment.garmentType === "composite")
       ) {
-        const UDT = this.lockedData.filter(el => el.type === "DESIGN_OPTION");
-        UDT.forEach(el => {
+        const UDT = this.lockedData.filter((el) => el.type === "DESIGN_OPTION");
+        UDT.forEach((el) => {
           if (
             el.inputType === "MULTI_SELECT" &&
             el.value &&
@@ -1241,7 +1241,7 @@ export default {
                 const selectedVal = element.split("->");
                 selectedArray.push({
                   value: selectedVal[0],
-                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -1260,7 +1260,7 @@ export default {
               gtfselArray = el.value.split(",");
             }
             const selectedArray = [];
-            gtfselArray.forEach(element => {
+            gtfselArray.forEach((element) => {
               let selectedVal;
               if (typeof element !== "string") {
                 element = element.value;
@@ -1269,12 +1269,12 @@ export default {
                 selectedVal = element.split("->");
                 selectedArray.push({
                   value: selectedVal[0] ? selectedVal[0] : "",
-                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
                 });
               } else {
                 selectedArray.push({
                   value: element ? element : "",
-                  mfCode: ""
+                  mfCode: "",
                 });
               }
             });
@@ -1287,7 +1287,7 @@ export default {
             const selectedVal = el.value.split("->");
             el.value = {
               value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           } else if (
             el.inputType === "SINGLE_SELECT" &&
@@ -1298,35 +1298,37 @@ export default {
             const selectedVal = el.value.split("->");
             let obj = {
               value: selectedVal ? selectedVal[0] : "",
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
             el.value = obj;
           }
         });
         let garmentType = [];
         if (this.garment.form) {
-          this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
-            garmentType.push({ gType: el.name });
-          });
+          this.garment.form.compositeGarmentType.garmentTypeData.forEach(
+            (el) => {
+              garmentType.push({ gType: el.name });
+            }
+          );
         } else {
-          UDT.forEach(el => {
+          UDT.forEach((el) => {
             const found = garmentType.filter(
-              f => f.gType === el.parentGarmentType.name
+              (f) => f.gType === el.parentGarmentType.name
             );
             if (found && !found.length) {
               garmentType.push({ gType: el.parentGarmentType.name });
             }
           });
         }
-        garmentType.forEach(ele => {
+        garmentType.forEach((ele) => {
           ele["childField"] = [];
-          UDT.forEach(el => {
+          UDT.forEach((el) => {
             if (el.parentGarmentType.name === ele.gType) {
               ele.childField.push(el);
             }
           });
         });
-        garmentType.forEach(el => {
+        garmentType.forEach((el) => {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
           for (let col = 0; col < this.cols; col++) {
@@ -1342,7 +1344,7 @@ export default {
     backBookendDesign() {
       if (this.lockedData && this.lockedData.length) {
         const BDB = this.lockedData.filter(
-          el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
+          (el) => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
         );
         return BDB;
       } else {
@@ -1352,7 +1354,7 @@ export default {
     bookend_measurement_top() {
       if (this.lockedData && this.lockedData.length) {
         const allowed = ["Height", "Weight"];
-        var BMT = this.lockedData.filter(el => allowed.includes(el.name));
+        var BMT = this.lockedData.filter((el) => allowed.includes(el.name));
         return BMT;
       } else {
         return [];
@@ -1360,14 +1362,14 @@ export default {
     },
     measurementColumns() {
       if (this.lockedData && this.lockedData.length) {
-        const allowed = ["Height", "Weight", "Shoe Size"];
+        const allowed = ["Height", "Weight"];
         const UMT = this.lockedData.filter(
-          el =>
+          (el) =>
             el.type === "MEASUREMENT" &&
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
-        UMT.forEach(el => {
+        UMT.forEach((el) => {
           if (
             el.inputType === "MULTI_SELECT" &&
             el.value &&
@@ -1380,7 +1382,7 @@ export default {
                 const selectedVal = element.split("->");
                 selectedArray.push({
                   value: selectedVal[0],
-                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -1393,11 +1395,11 @@ export default {
           ) {
             el.value = JSON.parse(el.value);
             const selectedArray = [];
-            el.value.forEach(element => {
+            el.value.forEach((element) => {
               const selectedVal = element.split("->");
               selectedArray.push({
                 value: selectedVal ? selectedVal[0] : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
               });
             });
             el.value = selectedArray;
@@ -1412,7 +1414,7 @@ export default {
                 selectedVal[0] || selectedVal[0] === 0
                   ? el.options[selectedVal[0]].value
                   : "",
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           } else if (
             el.inputType === "SINGLE_SELECT" &&
@@ -1423,7 +1425,7 @@ export default {
             const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
             el.value = obj;
           }
@@ -1445,14 +1447,14 @@ export default {
         ((this.garment.form && this.garment.form.compositeGarmentType) ||
           this.garment.garmentType === "composite")
       ) {
-        const allowed = ["Height", "Weight", "Shoe Size"];
+        const allowed = ["Height", "Weight"];
         const UMT = this.lockedData.filter(
-          el =>
+          (el) =>
             el.type === "MEASUREMENT" &&
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
-        UMT.forEach(el => {
+        UMT.forEach((el) => {
           if (
             el.inputType === "MULTI_SELECT" &&
             el.value &&
@@ -1465,7 +1467,7 @@ export default {
                 const selectedVal = element.split("->");
                 selectedArray.push({
                   value: selectedVal[0],
-                  mfCode: selectedVal[1] ? selectedVal[1] : ""
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -1478,11 +1480,11 @@ export default {
           ) {
             el.value = JSON.parse(el.value);
             const selectedArray = [];
-            el.value.forEach(element => {
+            el.value.forEach((element) => {
               const selectedVal = element.split("->");
               selectedArray.push({
                 value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : ""
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
               });
             });
             el.value = selectedArray;
@@ -1497,7 +1499,7 @@ export default {
                 selectedVal[0] || selectedVal[0] === 0
                   ? el.options[selectedVal[0]].value
                   : "",
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           } else if (
             el.inputType === "SINGLE_SELECT" &&
@@ -1508,35 +1510,37 @@ export default {
             const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : ""
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
             el.value = obj;
           }
         });
         let garmentType = [];
         if (this.garment.form) {
-          this.garment.form.compositeGarmentType.garmentTypeData.forEach(el => {
-            garmentType.push({ gType: el.name });
-          });
+          this.garment.form.compositeGarmentType.garmentTypeData.forEach(
+            (el) => {
+              garmentType.push({ gType: el.name });
+            }
+          );
         } else {
-          UMT.forEach(el => {
+          UMT.forEach((el) => {
             const found = garmentType.filter(
-              f => f.gType === el.parentGarmentType.name
+              (f) => f.gType === el.parentGarmentType.name
             );
             if (found && !found.length) {
               garmentType.push({ gType: el.parentGarmentType.name });
             }
           });
         }
-        garmentType.forEach(ele => {
+        garmentType.forEach((ele) => {
           ele["childField"] = [];
-          UMT.forEach(el => {
+          UMT.forEach((el) => {
             if (el.parentGarmentType.name === ele.gType) {
               ele.childField.push(el);
             }
           });
         });
-        garmentType.forEach(el => {
+        garmentType.forEach((el) => {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
           for (let col = 0; col < this.cols; col++) {
@@ -1552,14 +1556,14 @@ export default {
     bookend_measurement_bottom() {
       if (this.lockedData && this.lockedData.length) {
         const BMB = this.lockedData.filter(
-          el =>
+          (el) =>
             el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
         );
         return BMB;
       } else {
         return [];
       }
-    }
+    },
   },
   methods: {
     async fetchGarmentCards() {
@@ -1576,11 +1580,11 @@ export default {
         this.lockedData = resp.data.lockedData;
         if (this.lockedData && this.lockedData.length) {
           const BDB = this.lockedData.filter(
-            el => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
+            (el) => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
           );
           if (BDB.length) {
             await Promise.all(
-              BDB.map(async el => {
+              BDB.map(async (el) => {
                 if (el.value) {
                   el.value = await this.UpdateURL(el.value);
                   const isDRotate = await this.fitDesignImage(el.value);
@@ -1591,12 +1595,12 @@ export default {
             );
           }
           const BMB = this.lockedData.filter(
-            el =>
+            (el) =>
               el.type === "MEASUREMENT" && el.inputType === "IMAGE" && el.value
           );
           if (BMB.length) {
             await Promise.all(
-              BMB.map(async el => {
+              BMB.map(async (el) => {
                 if (el.value) {
                   el.value = await this.UpdateCustomerURL(el.value);
                   const isMRotate = await this.fitMeasurementImage(el.value);
@@ -1610,7 +1614,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       } finally {
@@ -1693,7 +1697,7 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
     },
@@ -1704,7 +1708,7 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
     },
@@ -1714,11 +1718,11 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position)
+        url.slice(position),
       ].join("");
       return output;
-    }
-  }
+    },
+  },
 };
 </script>
 

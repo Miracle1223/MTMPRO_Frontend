@@ -623,11 +623,7 @@ export default {
             el["field"]["selectedItem"] = el.value;
             el["selectedItem"] = el.value;
             this.backBookendMeasurements.push(el);
-          } else if (
-            el.name === "Shoe Size" ||
-            el.name === "Height" ||
-            el.name === "Weight"
-          ) {
+          } else if (el.name === "Height" || el.name === "Weight") {
             el["field"] = {};
             el["field"]["selected"] = el.value;
             el["field"]["selectedItem"] = el.value;
@@ -852,11 +848,7 @@ export default {
             });
           } else {
             this.garment.availableMMBookend.map((el) => {
-              if (
-                el.field.name === "Shoe Size" ||
-                el.field.name === "Height" ||
-                el.field.name === "Weight"
-              ) {
+              if (el.field.name === "Height" || el.field.name === "Weight") {
                 el["field"]["selected"] = el.gtfs.value;
                 el["field"]["selectedItem"] = el.gtfs.value;
                 childFields_MBT.push(el.field);
@@ -884,11 +876,7 @@ export default {
               });
             } else {
               garmentTypeData[0].availableMMBookend.map((el) => {
-                if (
-                  el.field.name === "Shoe Size" ||
-                  el.field.name === "Height" ||
-                  el.field.name === "Weight"
-                ) {
+                if (el.field.name === "Height" || el.field.name === "Weight") {
                   el["field"]["selected"] = el.gtfs.value;
                   el["field"]["selectedItem"] = el.gtfs.value;
                   childFields_MBT.push(el.field);
