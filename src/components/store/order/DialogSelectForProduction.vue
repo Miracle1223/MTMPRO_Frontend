@@ -289,6 +289,7 @@ export default {
       try {
         await this.$http.post(`garment/lock-multiple`, {
           custId: this.customer.id,
+          storeId: this.storeId,
           garments: lockGarmentIds,
         });
       } catch (error) {
