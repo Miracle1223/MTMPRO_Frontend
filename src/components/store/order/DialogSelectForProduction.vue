@@ -287,11 +287,13 @@ export default {
       const currentDate = new Date().toISOString().substr(0, 10);
 
       try {
-        await this.$http.post(`garment/lock-multiple`, {
-          custId: this.customer.id,
-          storeId: this.storeId,
-          garments: lockGarmentIds,
-        });
+        if (lockGarmentIds.length) {
+          await this.$http.post(`garment/lock-multiple`, {
+            custId: this.customer.id,
+            storeId: this.storeId,
+            garments: lockGarmentIds,
+          });
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
