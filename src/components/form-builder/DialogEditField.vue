@@ -250,8 +250,8 @@
                         <v-list-item-content>
                           <v-card-text class="pa-0 black--text">
                             <div>{{ opt.value }}</div>
-                            <div class="caption d-block" v-if="field.mfCode">
-                              {{ field.mfCode }}
+                            <div class="caption d-block">
+                              {{ opt.mfCode ? opt.mfCode : field.mfCode }}
                             </div>
                           </v-card-text>
                         </v-list-item-content>
