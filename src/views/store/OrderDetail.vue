@@ -191,10 +191,12 @@
                 :outlined="!isFocused"
                 :flat="isFocused"
                 :class="
-                  $vuetify.breakpoint.mdAndUp
+                  ($vuetify.breakpoint.mdAndUp
                     ? 'ml-4'
                     : $vuetify.breakpoint.sm
                     ? 'ml-0'
+                    : '') && !isFocused
+                    ? 'hover-card-outline'
                     : ''
                 "
                 style="min-height: 152px"

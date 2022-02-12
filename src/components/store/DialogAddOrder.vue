@@ -89,7 +89,7 @@ export default {
       let returnBoolean = true;
       if (this.customerId) {
         returnBoolean = false;
-      }
+      } else return;
       return returnBoolean;
     },
   },
