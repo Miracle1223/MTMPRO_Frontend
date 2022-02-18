@@ -201,7 +201,7 @@
             <template v-if="garment.form && !garment.form.garmentType">
               <user-generated-form-fields
                 v-for="(n, i) in userGeneratedFormFieldsDesign"
-                :key="i"
+                :key="'c' + i"
                 :childField="n.form"
                 :garmentType="n.gType"
                 :status="garment.garmentStatus"
@@ -259,7 +259,7 @@
             <template v-if="garment.form && !garment.form.garmentType">
               <user-generated-form-fields
                 v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-                :key="i"
+                :key="'b' + i"
                 :childField="n.form"
                 :garmentType="n.gType"
                 :status="garment.garmentStatus"
@@ -309,7 +309,7 @@
                 <v-col
                   class="col-12 col-md-6 col-sm-6"
                   v-for="(n, index) in backBookendDesign"
-                  :key="index"
+                  :key="'a' + index"
                 >
                   <div
                     class="photo-container d-flex align-center justify-center"

@@ -486,6 +486,7 @@ export default {
           garmentId: param.moved.element.id,
           movingStatus: movingStatus,
           cardOrder: param.moved.newIndex,
+          orderId: vm.orderId,
         };
         const resp = await vm.$http.post("/garment/change/order", payload);
       } catch (error) {
