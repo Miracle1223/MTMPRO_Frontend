@@ -189,15 +189,14 @@
                   <span>{{ item.createdByName }}</span>
                 </v-tooltip>
               </template>
-
-              <!-- status -->
               <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
                   label
                   color="blue"
-                  @click="$refs.garmentStatusTimeline.open()"
+                  :src="item.status"
+                  @click="$refs.garmentStatusTimeline.open(item.garmentId)"
                 >
                   Status Label
                 </v-chip>
@@ -257,8 +256,9 @@ export default {
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "User", value: "createdBy" },
+        { text: "Need By", value: "expectedBy" },
         { text: "Status", value: "status" },
+        { text: "Creator", value: "createdBy" },
         { text: false, value: "action", sortable: false }
       ],
       orders: [],
@@ -280,6 +280,7 @@ export default {
         this.orders.forEach(item => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
+          obj.garmentId = item.id;
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };

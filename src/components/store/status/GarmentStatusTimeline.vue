@@ -8,7 +8,7 @@
     stateless
   >
     <template v-slot:prepend>
-      <v-card-title class="d-flex justify-end" style="position:relative;">
+      <v-card-title class="d-flex justify-end" style="position: relative">
         <v-avatar tile size="48" class="rounded-lg"
           ><img src="../../../assets/imgs/dummy.jpg"
         /></v-avatar>
@@ -34,8 +34,9 @@
                 @click="
                   updateStatus = false;
                   textFocusStatus = true;
+                  addCard(status.name);
                 "
-                style="min-height:40px; height: 40px"
+                style="min-height: 40px; height: 40px"
                 class="d-flex align-center pl-5 pr-8"
               >
                 <v-list-item-icon class="mr-4">
@@ -75,7 +76,7 @@
                   updateStatus = false;
                   textFocusStatus = true;
                 "
-                style="min-height:40px; height: 40px"
+                style="min-height: 40px; height: 40px"
                 class="d-flex align-center"
               >
                 <v-list-item-icon class="mr-5">
@@ -95,7 +96,7 @@
           </v-col>
           <v-col md="4" v-for="status in statuses" :key="status">
             <v-sheet
-              class="rounded "
+              class="rounded"
               :outlined="status.isActive"
               color="primary"
             >
@@ -103,7 +104,12 @@
                 v-if="status.isActive"
                 size="26"
                 color="primary"
-                style="position: absolute; z-index: 999; margin-left: 15px; margin-top: 15px;"
+                style="
+                  position: absolute;
+                  z-index: 999;
+                  margin-left: 15px;
+                  margin-top: 15px;
+                "
                 >mdi-check-circle</v-icon
               >
               <v-card
@@ -113,7 +119,7 @@
                 "
                 :disabled="status.isActive"
                 outlined
-                style="min-height: 140px;"
+                style="min-height: 140px"
                 class="d-flex align-center justify-center"
               >
                 <div class="d-block">
@@ -126,13 +132,18 @@
                     >
                     <div
                       class="icon-bg d-flex"
-                      style="height:60px; width: 60px; border-radius: 50%; opacity: .12"
+                      style="
+                        height: 60px;
+                        width: 60px;
+                        border-radius: 50%;
+                        opacity: 0.12;
+                      "
                       :style="'background:' + status.color"
                     ></div>
                   </div>
                   <v-card-text
                     class="pb-0 font-weight-bold text-center"
-                    style="font-size: .92rem"
+                    style="font-size: 0.92rem"
                     >{{ status.name }}</v-card-text
                   >
                 </div>
@@ -142,20 +153,23 @@
         </v-row>
       </v-sheet>
     </template>
-    <template v-else>
-      <v-sheet class="pt-10 pl-2 pr-7">
+
+    <template>
+      <v-sheet v-if="workflowStatuses.length" class="pt-10 pl-2 pr-7">
         <v-timeline dense align-top>
           <!-- Status -->
-          <v-timeline-item class="mb-12">
+          <v-timeline-item
+            v-for="(workflowStatus, index) in workflowStatuses"
+            :key="index"
+            class="mb-12"
+          >
             <template v-slot:icon>
               <v-avatar class="elevation-2">
                 <img src="https://i.pravatar.cc/71" />
               </v-avatar>
             </template>
             <div class="status-overline d-flex align-center">
-              <div class="d-flex">
-                08/17/21 2:25pm
-              </div>
+              <div class="d-flex">{{ workflowStatus.createdDate }}</div>
               <!-- Timer -->
               <div class="d-flex ml-auto mt-n2">
                 <v-progress-circular
@@ -165,7 +179,7 @@
                   value="90"
                   color="grey darken-1"
                 >
-                  <span>4</span>
+                  <span>{{ diffDate(workflowStatus.createdDate) }}</span>
                 </v-progress-circular>
               </div>
             </div>
@@ -176,14 +190,18 @@
                 <v-icon
                   size="28"
                   color="white pr-3"
-                  style="position: absolute; opacity: .5"
+                  style="position: absolute; opacity: 0.5"
                   >mdi-package-variant-closed</v-icon
                 >
-                <div class="ml-9">Shipped</div>
+                <div class="ml-9">{{ workflowStatus.statusWorkflow }}</div>
               </v-card-text>
-              <v-card-text v-if="textFocusStatus" class="pa-0 white">
+              <v-card-text
+                v-if="workflowStatus.textFocusStatus"
+                class="pa-0 white"
+              >
                 <tiptap-vuetify
-                  style="caret-color: #424242 !important;"
+                  style="caret-color: #424242 !important"
+                  v-model="workflowStatus.note"
                   placeholder="Add a note..."
                   :extensions="extensions"
                 />
@@ -193,31 +211,30 @@
                     depressed
                     small
                     class="mb-3"
-                    @click="textFocusStatus = false"
+                    @click="workflowStatus.textFocusStatus = false"
                     >Save</v-btn
                   >
                   <v-btn
                     depressed
                     small
                     class="ml-2 mb-3"
-                    @click="textFocusStatus = false"
+                    @click="workflowStatus.textFocusStatus = false"
                     >Cancel</v-btn
                   >
                 </div>
               </v-card-text>
               <v-card-text
-                v-else-if="!textFocusStatus && noteAdded"
+                v-else-if="
+                  !workflowStatus.textFocusStatus && workflowStatus.noteAdded
+                "
                 class="white pb-2"
               >
-                <div class="pb-1">
-                  This is where the saved note is displayed. And here is some
-                  long text that should wrap. <a href="#">test link</a>
-                </div>
+                <div class="pb-1" v-html="workflowStatus.note"></div>
 
                 <v-btn
                   icon
                   color="grey darken-1"
-                  @click="textFocusStatus = true"
+                  @click="workflowStatus.textFocusStatus = true"
                   depressed
                   small
                   class="d-block"
@@ -225,8 +242,14 @@
                 >
               </v-card-text>
             </v-card>
-            <div v-if="!noteAdded" class="pt-2 pl-2">
-              <v-btn text class="primary--text" @click="addNote()"
+            <div v-if="!workflowStatus.noteAdded" class="pt-2 pl-2">
+              <v-btn
+                text
+                class="primary--text"
+                @click="
+                  workflowStatus.noteAdded = true;
+                  workflowStatus.textFocusStatus = true;
+                "
                 ><v-icon left>mdi-plus</v-icon>Add Note</v-btn
               >
             </div>
@@ -240,6 +263,7 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
+import moment from "moment";
 import {
   TiptapVuetify,
   Heading,
@@ -263,6 +287,9 @@ export default {
   components: {
     TiptapVuetify
   },
+  created() {
+    //    this.fetchAllWorkflowStatuses();
+  },
   data() {
     return {
       updateStatus: false,
@@ -270,6 +297,15 @@ export default {
       textFocusComment: false,
       noteAdded: false,
       isOpen: false,
+      workflowStatuses: [
+        {
+          statusWorkflow: "",
+          note: "",
+          noteAdded: false,
+          textFocusStatus: false,
+          createdDate: ""
+        }
+      ],
       statuses: [
         { name: "New", color: "#1ab04c", icon: "mdi-flare" },
         {
@@ -324,8 +360,56 @@ export default {
   mounted() {},
   computed: {},
   methods: {
-    open() {
+    addCard(statusWorkflow) {
+      this.workflowStatuses.push({
+        statusWorkflow: statusWorkflow,
+        note: "",
+        noteAdded: false,
+        textFocusStatus: false,
+        createdDate: moment(String(new Date())).format("MM/DD/YYYY hh:mma")
+      });
+    },
+    async saveCard() {
+      for (const statusWorkflow of this.workflowStatuses) {
+        try {
+          const resp = await this.$http.post(
+            "/garment/addGarmentsWorkflowHistory/" + parseInt(this.garmentId)
+          );
+          this.workflowStatuses = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      }
+    },
+    diffDate(date) {
+      const secondDate = new Date();
+      Math.round(Math.abs(+date - +secondDate) / 8.64e7);
+    },
+    async fetchAllWorkflowStatuses(garmentId) {
+      const vm = this;
+      vm.garmentId = garmentId;
+      try {
+        const resp = await vm.$http.get(
+          "/garment/garmentworkflowhistory/" + parseInt(garmentId)
+        );
+        vm.workflowStatuses = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        //     vm.setLoading(false);
+      }
+    },
+    open(garmentId) {
       this.isOpen = true;
+      this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
     addNote() {
