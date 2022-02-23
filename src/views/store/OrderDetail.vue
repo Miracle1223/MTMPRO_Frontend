@@ -1,72 +1,73 @@
 <template>
-  <v-container class="with-help-bar">
-    <v-row no-gutters>
-      <v-col v-if="customer">
+  <div>
+    <v-card-text class="py-2 breadcrumb justify-center">
+      <v-container class="py-0 pl-10" v-if="customer">
+        <router-link class="customer-name text--link" :to="'../../clients'"
+          >Clients</router-link
+        >
+        <v-icon size="16" class="mx-1" color="grey lighten-2"
+          >mdi-slash-forward</v-icon
+        >
         <router-link
-          :to="'../customers/' + customer.id + '?tab=orders'"
-          class="router-btn"
+          class="customer-name text--link"
+          :to="'../clients/' + customer.id + '?tab=orders'"
+          >{{ customer | name }}</router-link
         >
-          <v-btn depressed :ripple="false" plain>
-            <v-icon left size="18">
-              mdi-arrow-left
-            </v-icon>
-            <span> Back to {{ customer | name }}</span>
-          </v-btn>
-        </router-link> </v-col
-      ><v-spacer></v-spacer
-      ><v-col class="text-right">
-        <!-- <v-btn
-          plain
-          :ripple="false"
-          @click=""
+        <v-icon size="16" class="mx-1" color="grey lighten-2"
+          >mdi-slash-forward</v-icon
         >
-          <v-icon left size="18">
-            mdi-help-circle-outline
-          </v-icon>
-          Quick Tips
-        </v-btn> -->
-        <!-- <v-btn
-          plain
-          :ripple="false"
-          @click="openSupportSite('https://support.mtmpro.com/73')"
-        >
-          <v-icon left size="18">
-            mdi-play-circle-outline
-          </v-icon>
-          Demo
-        </v-btn> -->
-      </v-col>
-    </v-row>
-
-    <v-card outlined flat class="mb-8 py-1">
-      <v-card-text>
-        <v-row>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
-            <div
-              id="container"
-              class="d-flex flex-column flex-wrap"
-              style="height: 100%; width: 100%;"
+        <span>Order</span>
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on }">
+            <v-icon
+              v-on="on"
+              size="15"
+              class="ml-2"
+              color="grey darken-1"
+              style="margin-top: -2px"
+              @click="copyLink"
+              >mdi-link-variant</v-icon
             >
+          </template>
+          <span>Copy order link</span>
+        </v-tooltip>
+      </v-container>
+    </v-card-text>
+    <v-container>
+      <v-card flat class="mb-8">
+        <v-card-text>
+          <v-row>
+            <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
               <div
-                class="d-flex flex-row"
-                :class="$vuetify.breakpoint.xs ? 'mb-5' : 'mb-auto'"
-                style="width:100%"
+                id="container"
+                class="d-flex flex-column flex-wrap"
+                style="height: 100%; width: 100%"
               >
-                <!-- Title -->
-                <div>
-                  <v-card-title class="px-0 pt-0 pb-3 mt-n1 headline"
-                    >Order</v-card-title
-                  >
-                  <v-card-subtitle class="pa-0" v-if="customer"
-                    ><router-link
-                      class="subtitle-1 customer-name"
-                      :to="'../customers/' + customer.id + '?tab=orders'"
-                      >{{ customer | name }}</router-link
-                    ></v-card-subtitle
-                  >
-                </div>
-                <!-- Created by -->
                 <div
+                  class="d-flex flex-row"
+                  :class="$vuetify.breakpoint.xs ? 'mb-5' : ''"
+                  style="width: 100%"
+                >
+                  <!-- Title -->
+                  <div>
+                    <v-card-title class="px-0 pt-0 pb-2 headline"
+                      >Order</v-card-title
+                    >
+                    <v-card-title class="pa-0 mb-5 title">{{
+                      customer | name
+                    }}</v-card-title>
+                    <v-card-text class="pa-0 mb-2" v-if="customer">
+                      <span>
+                        By {{ order.storeUserFirstName }}
+                        {{ order.storeUserLastName }}
+                      </span>
+                      <span v-if="order && order.createdDate">
+                        {{ order.createdDate | filteredDate }}
+                      </span>
+                    </v-card-text>
+                  </div>
+                  <!-- Created by -->
+                  <!-- <div
                   :class="
                     $vuetify.breakpoint.xs
                       ? 'd-flex ml-auto'
@@ -96,228 +97,255 @@
                       </div>
                     </div>
                   </div>
+                </div> -->
                 </div>
-              </div>
 
-              <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
                 <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
-                  <v-btn
-                    class="primary"
-                    :class="
-                      $vuetify.breakpoint.xs
-                        ? 'd-block mb-3 w-100'
-                        : $vuetify.breakpoint.sm
-                        ? 'mr-2'
-                        : 'mr-3'
-                    "
-                    @click="$refs.addGarmentModal.open()"
-                  >
-                    <v-icon left size="19">mdi-plus</v-icon>
-                    <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
-                    >Garments
-                  </v-btn>
-                  <v-btn
-                    :class="$vuetify.breakpoint.xs ? 'd-block mb-3 w-100' : ''"
-                    color="primary"
-                    @click="$refs.addOrderMeasurements.open()"
-                    v-if="garForMeasurement.length"
-                  >
-                    <v-icon left size="19">mdi-human-male-height</v-icon>
-                    <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
-                    >Measurements
-                  </v-btn>
-
-                  <!-- Send to Production -->
-                  <v-btn
-                    v-if="
-                      garmentCards.length &&
-                        ($auth.isGlobalAdmin || $auth.isStoreAdmin)
-                    "
-                    :loading="loadingsubmitOrderModal"
-                    depressed
-                    class="responsive-button primary--text"
-                    @click="openSOModal"
-                    :block="$vuetify.breakpoint.xs"
-                    :class="
-                      $vuetify.breakpoint.mdAndUp
-                        ? 'ml-3 md-progress'
-                        : $vuetify.breakpoint.sm
-                        ? 'ml-2 sm-progress'
-                        : ''
-                    "
-                  >
-                    <v-icon
-                      :left="!$vuetify.breakpoint.sm"
-                      size="23"
+                  <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
+                    <v-btn
+                      class="primary"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'd-block mb-3 w-100'
+                          : $vuetify.breakpoint.sm
+                          ? 'mr-2'
+                          : 'mr-3'
+                      "
+                      @click="$refs.addGarmentModal.open()"
+                      elevation="0"
+                    >
+                      <v-icon left size="18">mdi-plus</v-icon>
+                      <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
+                      >Garments
+                    </v-btn>
+                    <v-btn
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'd-block mb-3 w-100'
+                          : $vuetify.breakpoint.sm
+                          ? 'mr-2'
+                          : 'mr-3'
+                      "
                       color="primary"
-                      >mdi-progress-check</v-icon
+                      @click="$refs.addOrderMeasurements.open()"
+                      v-if="garForMeasurement.length"
+                      elevation="0"
                     >
-                    <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
-                      >Select for Production</span
+                      <v-icon left size="19">mdi-human-male-height</v-icon>
+                      <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
+                      >Measurements
+                    </v-btn>
+
+                    <!-- Send to Production -->
+                    <v-btn
+                      v-if="
+                        garmentCards.length &&
+                        ($auth.isGlobalAdmin || $auth.isStoreAdmin)
+                      "
+                      :loading="loadingsubmitOrderModal"
+                      depressed
+                      class="responsive-button primary--text"
+                      @click="openSOModal"
+                      :block="$vuetify.breakpoint.xs"
+                      :class="
+                        $vuetify.breakpoint.mdAndUp
+                          ? 'md-progress'
+                          : $vuetify.breakpoint.sm
+                          ? 'sm-progress'
+                          : ''
+                      "
                     >
-                  </v-btn>
-                  <!--Delete Button-->
-                  <v-btn
-                    v-if="!garmentCards.length"
-                    text
-                    :small="$vuetify.breakpoint.xs"
-                    class="responsive-button error--text"
-                    :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
-                    @click="removeItem()"
-                  >
-                    <v-icon left color="error">mdi-trash-can-outline</v-icon>
-                    <span v-if="$vuetify.breakpoint.smAndUp"
-                      >Delete Empty Order</span
-                    ><span v-else>Delete</span>
-                  </v-btn>
+                      <!-- :disabled="!$auth.isGlobalAdmin" -->
+                      <v-icon
+                        :left="!$vuetify.breakpoint.sm"
+                        size="21"
+                        color="primary"
+                        >mdi-progress-check</v-icon
+                      >
+                      <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
+                        >Select for Production</span
+                      >
+                    </v-btn>
+                    <!--Delete Button-->
+                    <v-btn
+                      v-if="!garmentCards.length"
+                      :small="$vuetify.breakpoint.xs"
+                      class="responsive-button error--text"
+                      :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
+                      @click="removeItem()"
+                      text
+                    >
+                      <v-icon left color="error" size="18"
+                        >mdi-trash-can-outline</v-icon
+                      >
+                      <span v-if="$vuetify.breakpoint.smAndUp"
+                        >Delete Empty Order</span
+                      ><span v-else>Delete</span>
+                    </v-btn>
+                  </div>
                 </div>
               </div>
-            </div>
-          </v-col>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
-            <v-card
-              :outlined="!isFocused"
-              :flat="isFocused"
-              :class="
-                $vuetify.breakpoint.mdAndUp
-                  ? 'ml-4'
-                  : $vuetify.breakpoint.sm
-                  ? 'ml-0'
-                  : ''
-              "
-              style="min-height:150px"
-            >
-              <v-card-text
-                v-if="!isFocused"
-                @click="focusNotes()"
-                class="notes-text"
+            </v-col>
+            <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+              <v-card
+                :outlined="!isFocused"
+                :flat="isFocused"
+                :class="
+                  ($vuetify.breakpoint.mdAndUp
+                    ? 'ml-4'
+                    : $vuetify.breakpoint.sm
+                    ? 'ml-0'
+                    : '') && !isFocused
+                    ? 'hover-card-outline'
+                    : ''
+                "
+                style="min-height: 152px"
               >
-                <span v-html="notes ? notes : 'Add notes...'"></span>
-              </v-card-text>
-              <div v-if="isFocused">
-                <tiptap-vuetify
-                  :card-props="{ flat: true }"
-                  ref="tipTap"
-                  placeholder=""
-                  :extensions="extensions"
-                  :class="{ 'tiptap-focus': isFocused }"
-                  v-model="notes"
-                />
-                <div style="position: absolute; bottom: 10px; left: 12px">
-                  <v-btn small depressed color="primary" @click="saveNotes()">
-                    <v-icon left>mdi-check</v-icon>Done</v-btn
-                  >
+                <v-card-text
+                  v-if="!isFocused"
+                  @click="focusNotes()"
+                  class="notes-text"
+                >
+                  <span v-html="notes ? notes : 'Add notes...'"></span>
+                </v-card-text>
+                <div v-if="isFocused">
+                  <tiptap-vuetify
+                    :card-props="{ flat: true }"
+                    ref="tipTap"
+                    placeholder=""
+                    :extensions="extensions"
+                    :class="{ 'tiptap-focus': isFocused }"
+                    v-model="notes"
+                  />
+                  <div style="position: absolute; bottom: 10px; left: 12px">
+                    <v-btn small depressed color="primary" @click="saveNotes()">
+                      Done</v-btn
+                    >
+                  </div>
                 </div>
+              </v-card>
+            </v-col>
+
+            <!-- <v-col class="col-12 col-md-12 col-sm-12 col-xs-12">
+            Sending orders through MTMPRO is temporarily unavailable. This
+            feature will be available shortly.
+          </v-col> -->
+          </v-row>
+        </v-card-text>
+      </v-card>
+      <div>
+        <div class="card-container px-5" style="margin-bottom: 70px">
+          <!-- Empty card -->
+          <v-col
+            class="pa-0"
+            sm="6"
+            md="4"
+            v-if="!loadCards && !garmentCards.length"
+          >
+            <v-card
+              flat
+              class="empty-card d-flex align-center justify-center"
+              @click="$refs.addGarmentModal.open()"
+              :ripple="{ class: 'black--text' }"
+            >
+              <div class="d-block text-center">
+                <v-icon size="30" color="primary">mdi-plus</v-icon>
+                <v-card-text
+                  class="pt-0 primary--text"
+                  style="letter-spacing: 0.03rem"
+                  >Add Garments</v-card-text
+                >
               </div>
             </v-card>
           </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-    <div>
-      <div class="card-container my-3">
-        <v-col
-          class="pa-0"
-          sm="6"
-          md="4"
-          v-if="!loadCards && !garmentCards.length"
-        >
-          <div
-            class="empty-card d-flex align-center justify-center"
-            @click="$refs.addGarmentModal.open()"
+          <!-- tag="v-layout" -->
+          <draggable
+            v-model="garmentCards"
+            class="row wrap"
+            style="margin: -16px"
+            @change="changedOrder"
+            animation="200"
+            @start="drag = true"
+            @end="drag = false"
+            handle=".handle"
+            force-fallback="true"
           >
-            <div class="d-block text-center">
-              <v-icon size="45">mdi-plus</v-icon>
-              <v-card-title class="headline" style="font-weight:400"
-                >Add Garments</v-card-title
-              >
-            </div>
-          </div>
-        </v-col>
-        <!-- tag="v-layout" -->
-        <draggable
-          v-model="garmentCards"
-          class="row wrap"
-          style="margin: -16px"
-          @change="changedOrder"
-          animation="200"
-          @start="drag = true"
-          @end="drag = false"
-          handle=".handle"
-          force-fallback="true"
-        >
-          <v-col
-            class="col-md-4 col-sm-6 col-xs-12"
-            style="padding: 18px"
-            v-for="(garment, index) in garmentCards"
-            :key="index"
-          >
-            <order-card
-              :garment="garment"
-              :order="order"
-              @delete="deleteCard"
-              @closeEditDesign="fetchAllDetails"
-              @updateCard="updateCard"
-              @reviewed="handleReviewed"
-              @updateOngoingCustomer="handleUpdateOngoingCustomer"
-              @softreset="softreset"
-            />
-            <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
-          </v-col>
-          <v-col class="d-flex justify-center" v-if="loadCards">
-            <v-progress-circular
-              :size="50"
-              color="primary"
-              indeterminate
-            ></v-progress-circular>
-          </v-col>
-        </draggable>
+            <v-col
+              class="col-md-4 col-sm-6 col-xs-12"
+              style="padding: 18px"
+              v-for="(garment, index) in garmentCards"
+              :key="index"
+            >
+              <order-card
+                :garment="garment"
+                :order="order"
+                :customerName="customerFullName"
+                @delete="deleteCard"
+                @closeEditDesign="fetchAllDetails"
+                @updateCard="updateCard"
+                @reviewed="handleReviewed"
+                @updateOngoingCustomer="handleUpdateOngoingCustomer"
+                @softreset="softreset"
+              />
+              <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
+            </v-col>
+            <!-- <v-col class="d-flex justify-center" v-if="loadCards">
+              <v-progress-circular
+                :size="50"
+                color="primary"
+                indeterminate
+              ></v-progress-circular>
+            </v-col> -->
+          </draggable>
+        </div>
       </div>
-    </div>
-    <!-- submit orders modal -->
-    <SubmitOrderModal
-      :submitOrderData="submitOrderData"
-      :customer="customer"
-      @updateCard="updateCard"
-      ref="submitOrderModal"
-    />
-    <AddGarmentModal
-      @garments="addToGarments"
-      ref="addGarmentModal"
-      :order="order"
-    />
-    <!-- dialogue / modal for selecting garment-type -->
-    <AddOrderMeasurementsModal
-      :itemsForMeasurements="garForMeasurement"
-      :preselect="true"
-      @continue="openEMModal"
-      ref="addOrderMeasurements"
-    />
-    <!-- full screen dialog for editing Master Measurements -->
-    <edit-measurement-modal
-      :loading="loadingEMModal"
-      :garment="childFields"
-      @done="editMasterMeasurements"
-      @beforeExit="saveIndividual"
-      :linearLoading="linearLoading"
-      ref="addMeasurementsModal"
-    />
-  </v-container>
+      <!-- submit orders modal -->
+      <SubmitOrderModal
+        :submitOrderData="submitOrderData"
+        :customer="customer"
+        :orderId="orderId"
+        @updateCard="updateCard"
+        ref="submitOrderModal"
+      />
+      <AddGarmentModal
+        @garments="addToGarments"
+        ref="addGarmentModal"
+        :order="order"
+      />
+      <!-- dialogue / modal for selecting garment-type -->
+      <AddOrderMeasurementsModal
+        :itemsForMeasurements="garForMeasurement"
+        :preselect="true"
+        @continue="openEMModal"
+        ref="addOrderMeasurements"
+      />
+      <!-- full screen dialog for editing Master Measurements -->
+      <edit-measurement-modal
+        :loading="loadingEMModal"
+        :garment="childFields"
+        :customerName="customerFullName"
+        @done="editMasterMeasurements"
+        @beforeExit="saveIndividual"
+        :linearLoading="linearLoading"
+        ref="addMeasurementsModal"
+      />
+    </v-container>
+  </div>
 </template>
 
 <script>
 import draggable from "vuedraggable";
-import OrderCard from "@/components/store/OrderCard.vue";
-import AddGarmentModal from "@/components/store/AddGarmentsModal.vue";
-import AddOrderMeasurementsModal from "@/components/store/AddOrderMeasurementsModal.vue";
-import EditMeasurementModal from "@/components/store/edit-measurement/EditMeasurementModal";
+import OrderCard from "@/components/store/order/GarmentCard.vue";
+import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
+import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
-import SubmitOrderModal from "@/components/store/SubmitOrderModal.vue";
+import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
 import {
   TiptapVuetify,
   Heading,
@@ -334,7 +362,7 @@ import {
   Blockquote,
   HardBreak,
   HorizontalRule,
-  History
+  History,
 } from "tiptap-vuetify";
 
 export default {
@@ -347,7 +375,7 @@ export default {
     EditMeasurementModal,
     draggable,
     SubmitOrderModal,
-    TiptapVuetify
+    TiptapVuetify,
   },
   created() {
     this.fetchAllDetails();
@@ -357,7 +385,19 @@ export default {
   },
   data() {
     return {
+      headers: [
+        { text: "Garment", value: "created" },
+        { text: "Production", value: "manf" },
+        { text: "Order #", value: "garmentNumber" },
+        { text: "Fabric Source", value: "fabricName" },
+        { text: "Fabric #", value: "fabricNumber" },
+        { text: "Fabric", value: "fabric" },
+        { text: "Status", value: "status" },
+        { text: "Created by", value: "createdBy" },
+        { text: false, value: "action", sortable: false },
+      ],
       notes: null,
+      customerFullName: null,
       customer: null,
       order: {},
       garmentCards: [],
@@ -373,7 +413,7 @@ export default {
       lockedData: {
         garmentTypeName: null,
         manufacturerDisplayName: null,
-        manufacturerName: null
+        manufacturerName: null,
       },
       extensions: [
         Link,
@@ -382,15 +422,16 @@ export default {
         Strike,
         ListItem,
         BulletList,
-        OrderedList
-      ]
+        OrderedList,
+      ],
+      orderId: null,
     };
   },
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId"
-    })
+      storeId: "storeId",
+    }),
   },
   methods: {
     openSupportSite,
@@ -398,8 +439,32 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer",
       fetchGarmentType: "customer/fetchGarmentType",
-      handleImgUpload: "measurement/handleImgUpload"
+      handleImgUpload: "measurement/handleImgUpload",
     }),
+    copyLink() {
+      const el = document.createElement("textarea");
+      const snack = {
+        message: "Link copied to clipboard",
+        color: "info",
+      };
+      el.value = window.location.href;
+      el.setAttribute("readonly", "");
+      el.style.position = "absolute";
+      el.style.left = "-9999px";
+      document.body.appendChild(el);
+      const selected =
+        document.getSelection().rangeCount > 0
+          ? document.getSelection().getRangeAt(0)
+          : false;
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+      if (selected) {
+        document.getSelection().removeAllRanges();
+        document.getSelection().addRange(selected);
+      }
+      this.$root.openSnackbar(snack);
+    },
     focusNotes() {
       this.isFocused = true;
       setTimeout(() => {
@@ -420,13 +485,14 @@ export default {
         const payload = {
           garmentId: param.moved.element.id,
           movingStatus: movingStatus,
-          cardOrder: param.moved.newIndex
+          cardOrder: param.moved.newIndex,
+          orderId: vm.orderId,
         };
         const resp = await vm.$http.post("/garment/change/order", payload);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -439,14 +505,17 @@ export default {
           `/orders/api/${vm.$router.currentRoute.params.id}/${vm.storeId}`
         );
         vm.customer = resp.data.customer;
+        vm.customerFullName =
+          vm.customer.firstName + " " + vm.customer.lastName;
         vm.order = resp.data;
+        vm.orderId = vm.order.id;
         vm.notes = vm.order.note;
         vm.loadCards = false;
         return true;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.loadCards = false;
@@ -461,13 +530,13 @@ export default {
           `/garment/details/${this.storeId}/${vm.order.id}`
         );
         vm.garmentCards = resp.data;
-        vm.garmentCards.forEach(el => {
+        vm.garmentCards.forEach((el) => {
           if (
             el.form &&
             el.form.manufacturer.displayName &&
             el.form.manufacturer.displayName.length
           ) {
-            el.form.manufacturer.displayName.forEach(ele => {
+            el.form.manufacturer.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.form.manufacturer["showName"] = ele.displayName;
               }
@@ -494,7 +563,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -521,8 +590,8 @@ export default {
     },
     async fetchAllDetails() {
       this.setLoading(true);
-      const shouldConitnue = await this.fetchOrders();
-      if (shouldConitnue) {
+      const shouldContinue = await this.fetchOrders();
+      if (shouldContinue) {
         await this.fetchGarmentCards();
       }
       this.setLoading(false);
@@ -539,12 +608,12 @@ export default {
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
         if (vm.garmentCards && vm.garmentCards.length) {
-          vm.garmentCards.forEach(gCardEl => {
+          vm.garmentCards.forEach((gCardEl) => {
             if (
               gCardEl.garmentStatus !== "locked" &&
               gCardEl.form.garmentType
             ) {
-              resp.data.forEach(ogCustEl => {
+              resp.data.forEach((ogCustEl) => {
                 if (
                   ogCustEl.parentGarmentType !== null &&
                   ogCustEl.manufacturer !== null &&
@@ -560,7 +629,7 @@ export default {
                   availableMMBookend.push(ogCustEl);
                   const uniqueData = availableMMBookend.filter(
                     (elem, index, self) =>
-                      self.findIndex(t => t.id == elem.id) === index
+                      self.findIndex((t) => t.id == elem.id) === index
                   );
                   gCardEl["availableMMBookend"] = uniqueData;
                 }
@@ -572,8 +641,8 @@ export default {
               gCardEl.form.compositeGarmentType
             ) {
               gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
-                iterator => {
-                  resp.data.forEach(ogCustEl => {
+                (iterator) => {
+                  resp.data.forEach((ogCustEl) => {
                     if (
                       ogCustEl.parentGarmentType &&
                       ogCustEl.manufacturer &&
@@ -590,7 +659,7 @@ export default {
                       availableMMBookend.push(ogCustEl);
                       const uniqueData = availableMMBookend.filter(
                         (elem, index, self) =>
-                          self.findIndex(t => t.id == elem.id) === index
+                          self.findIndex((t) => t.id == elem.id) === index
                       );
                       iterator["availableMMBookend"] = uniqueData;
                     }
@@ -603,7 +672,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -614,11 +683,11 @@ export default {
     async setGarForMeasurements() {
       if (this.garmentCards && this.garmentCards.length) {
         const res = this.garmentCards
-          .filter(el => el.garmentStatus === "unlocked")
+          .filter((el) => el.garmentStatus === "unlocked")
           .reduce((a, c, i, array) => {
             if (c.form && c.form.garmentType) {
               let te = a.findIndex(
-                el =>
+                (el) =>
                   el.form.manufacturer.name === c.form.manufacturer.name &&
                   el.form.garmentType.name === c.form.garmentType.name
               );
@@ -642,7 +711,7 @@ export default {
                 return a;
               }
             } else {
-              c.form.compositeGarmentType.garmentTypeData.forEach(element => {
+              c.form.compositeGarmentType.garmentTypeData.forEach((element) => {
                 let obj = {};
                 const { name } = c.form.manufacturer || {};
                 (obj.id = element.garmentType
@@ -667,7 +736,7 @@ export default {
           }, []);
         const finalres = res.reduce((a, c) => {
           let te = a.findIndex(
-            el =>
+            (el) =>
               el.form.manufacturer.name === c.form.manufacturer.name &&
               el.form.garmentType.name === c.form.garmentType.name
           );
@@ -695,7 +764,7 @@ export default {
           let childfieldsData = await vm.$http.get(
             `/forms?storeId=${vm.storeId}`
           );
-          childfieldsData.data.forEach(el => {
+          childfieldsData.data.forEach((el) => {
             for (let val of item) {
               if (el.garmentType && el.manufacturer && val.form.garmentType) {
                 if (
@@ -711,10 +780,10 @@ export default {
         }
         const payload = {
           storeId: JSON.stringify(this.storeId),
-          formIds: formIds
+          formIds: formIds,
         };
         childfieldsData = await vm.$http.post("forms/particular", payload);
-        childfieldsData.data.forEach(el => {
+        childfieldsData.data.forEach((el) => {
           for (const data of item) {
             if (
               el.garmentType.id == data.id &&
@@ -726,12 +795,12 @@ export default {
         });
         const mastermeasurement = resp.data;
         if (item && item.length) {
-          item.forEach(element => {
+          item.forEach((element) => {
             element.form = element.form
-              .filter(el => el.type === "MEASUREMENT")
-              .map(ele => {
+              .filter((el) => el.type === "MEASUREMENT")
+              .map((ele) => {
                 const item = mastermeasurement.find(
-                  elem =>
+                  (elem) =>
                     elem.gtfs.fieldId === ele.id &&
                     elem.manufacturer.name === element.manufacturer.name
                 );
@@ -751,12 +820,12 @@ export default {
                 return ele;
               });
           });
-          vm.childFields = item.filter(el => el); // removes any empty value
-          mBookendTop.forEach(el => {
-            el.form.map(mapel => {
+          vm.childFields = item.filter((el) => el); // removes any empty value
+          mBookendTop.forEach((el) => {
+            el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
-                elem =>
+                (elem) =>
                   elem.field.type === type &&
                   elem.field.inputType === inputType &&
                   elem.field.name === name
@@ -772,11 +841,11 @@ export default {
               return mapel;
             });
           });
-          mBookendBottom.forEach(el => {
-            el.form.map(mapel => {
+          mBookendBottom.forEach((el) => {
+            el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
-                elem =>
+                (elem) =>
                   elem.field.type === type &&
                   elem.field.inputType === inputType &&
                   elem.field.name === name
@@ -798,7 +867,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -908,7 +977,7 @@ export default {
           customerId: customerId,
           manufactureId: manufactureId ? manufactureId : null,
           garmentTypeId: garmentTypeId ? garmentTypeId : null,
-          gtfsId: gtfsId ? gtfsId : null
+          gtfsId: gtfsId ? gtfsId : null,
         };
         payload.push({ ...pair, ...obj });
       }
@@ -916,19 +985,19 @@ export default {
         const param = {
           customerId: payload[0].customerId,
           update: [],
-          create: []
+          create: [],
         };
         if (payload[0].gtfsId) {
           param.update[0] = {
             gtfsId: payload[0].gtfsId,
-            value: payload[0].value
+            value: payload[0].value,
           };
         } else {
           param.create[0] = {
             manufactureId: payload[0].manufactureId,
             garmentTypeId: payload[0].garmentTypeId,
             fieldId: payload[0].fieldId,
-            value: payload[0].value
+            value: payload[0].value,
           };
         }
         try {
@@ -936,7 +1005,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -1094,7 +1163,7 @@ export default {
             const pair = {
               customerId: customerId,
               manufactureId: manufactureId,
-              garmentTypeId: garmentTypeId
+              garmentTypeId: garmentTypeId,
             };
             payload.push({ ...pair, ...obj });
           }
@@ -1105,17 +1174,17 @@ export default {
           status: "AVAILABLE",
           customerId: payload[0].customerId,
           update: [],
-          create: []
+          create: [],
         };
         param.create = payload.filter(
-          el => el.gtfsId == null && el.gtfsId == undefined
+          (el) => el.gtfsId == null && el.gtfsId == undefined
         );
-        param.update = payload.filter(el => el.gtfsId || el.gtfsId === "");
+        param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
           const obj = {
             message: "Measurements updated",
-            color: "info"
+            color: "info",
           };
           vm.$root.openSnackbar(obj);
           vm.handleUpdateOngoingCustomer();
@@ -1124,7 +1193,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
@@ -1132,7 +1201,7 @@ export default {
       } else {
         const obj = {
           message: "Form is empty",
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
         vm.handleUpdateOngoingCustomer();
@@ -1152,14 +1221,14 @@ export default {
         );
         const obj = {
           message: `${resp.data}`,
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
-        vm.$router.push(`/customers/${vm.customer.id}?tab=orders`);
+        vm.$router.push(`/clients/${vm.customer.id}?tab=orders`);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       } finally {
@@ -1179,7 +1248,7 @@ export default {
         const resp = await vm.$http.get(
           `/garment/details/${this.storeId}/${vm.order.id}`
         );
-        resp.data.forEach(el => {
+        resp.data.forEach((el) => {
           let obj = {};
           if (el.form) {
             obj["garmentTypeName"] = el.form.garmentType
@@ -1194,7 +1263,7 @@ export default {
             obj["manufacturer"] = {
               name: el.manufacturerName,
               id: el.manufacturerId,
-              showDisplayName: el.manufacturerDisplayName
+              showDisplayName: el.manufacturerDisplayName,
             };
           }
           obj["id"] = el.id;
@@ -1202,17 +1271,18 @@ export default {
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_number"] = el.fabric_number;
           obj["garmentImage"] = el.garmentImage;
+          obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;
           obj["priority"] = el.priority;
           obj["action"] = false;
           this.submitOrderData.push(obj);
         });
-        this.submitOrderData.forEach(el => {
+        this.submitOrderData.forEach((el) => {
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length
           ) {
-            el.manufacturer.displayName.forEach(ele => {
+            el.manufacturer.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
                 el.manufacturer["showDisplayName"] = ele.displayName
                   ? ele.displayName
@@ -1224,7 +1294,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1232,30 +1302,35 @@ export default {
     async saveNotes() {
       const vm = this;
       vm.isFocused = false;
-      if (vm.notes[3] === "<") {
+      if (vm.notes && vm.notes[3] === "<" && vm.notes[4] === "/") {
         vm.notes = null;
       }
       const payload = {
         orderId: vm.order.id,
-        note: vm.notes
+        note: vm.notes,
       };
       try {
+        // if (this.notesChange) {
         const resp = await vm.$http.post("/orders/note", payload);
         const obj = {
           message: `${resp.data}`,
-          color: "info"
+          color: "info",
         };
         vm.$root.openSnackbar(obj);
+        // }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
-    }
+    },
+    // callMultipleLock(ids) {
+    //   this.lockMultipleIds = ids;
+    // },
   },
-  filters
+  filters,
 };
 </script>
 
@@ -1269,16 +1344,12 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 54px !important; //90
+    min-height: 56px !important; //90
     margin: 6px 12px 42px !important;
   }
 }
 .notes-text {
   cursor: text;
-  min-height: inherit;
-  p {
-    margin-bottom: 0 !important;
-  }
 }
 .sm-progress::v-deep {
   padding: 0px !important;
@@ -1297,13 +1368,13 @@ export default {
     }
   }
 }
-.v-card__subtitle::v-deep a.customer-name {
-  color: rgba(0, 0, 0, 0.6);
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
-  }
-}
+// .v-card__subtitle::v-deep a.customer-name {
+//   color: rgba(0, 0, 0, 0.6);
+//   text-decoration: none;
+//   &:hover {
+//     text-decoration: underline;
+//   }
+// }
 .sortable-drag,
 .sortable-chosen {
   opacity: 1 !important;
@@ -1311,10 +1382,8 @@ export default {
   z-index: 999;
 
   > .v-card {
-    -webkit-box-shadow: 0 0 0 1px var(--v-primary-base),
-      0px 3px 8px -1px rgb(0 0 0 / 50%);
-    box-shadow: 0 0 0 1px var(--v-primary-base),
-      0px 3px 8px -1px rgb(0 0 0 / 50%) !important;
+    -webkit-box-shadow: 0px 8px 20px -1px rgba(0, 0, 0, 0.3);
+    box-shadow: 0px 8px 20px -1px rgba(0, 0, 0, 0.3) !important;
     border: 1px solid var(--v-primary-base);
   }
 }
@@ -1331,39 +1400,41 @@ export default {
     display: block;
     width: 100%;
     height: 100%;
-    background-color: rgba(113, 150, 206, 0.1) !important;
+    min-height: 260px;
     border-radius: $border-radius-root;
     padding: 12px;
   }
 }
 
 .empty-card {
-  height: 300px;
-  border: 2px dashed hsla(0, 0%, 84%, 0.7);
-  border-radius: 5px;
+  height: 260px;
+  border: 1px dashed #000;
+  border-radius: 3px;
   cursor: pointer;
-  // transition: all 0.3s ease;
-  .v-icon {
-    color: #ccc;
-    -webkit-transition: none !important;
-    -moz-transition: none !important;
-    -o-transition: none !important;
-    transition: none !important;
-  }
-  div {
-    color: #bbb;
-  }
+  background: rgba(0, 0, 0, 0.014);
+  transition: all 0.2s ease;
+
+  // .v-icon {
+  // color: rgba(0,0,0,.014);
+  //   -webkit-transition: none !important;
+  //   -moz-transition: none !important;
+  //   -o-transition: none !important;
+  //   transition: all 0.3s ease;
+  // }
+  // div {
+  //   color: #999;
+  // }
 
   &:hover {
-    border-color: hsla(0, 0%, 0%, 0.2);
-    background: rgba(0, 0, 0, 0.015);
+    // border-color: hsla(0, 0%, 0%, 0.2);
+    background: rgba(0, 0, 0, 0.04);
 
-    .v-icon {
-      color: #999;
-    }
-    div {
-      color: #999;
-    }
+    // .v-icon {
+    //   color: rgba(0,0,0,.1);
+    // }
+    // div {
+    //   color: #888;
+    // }
   }
   // &:hover i {
   //   transform: scale(1.2);

@@ -33,20 +33,20 @@
 </template>
 
 <script lang="ts">
-import EditDesignSelectField from "@/components/store/edit-design/EditDesignSelectField.vue";
-import EditDesignMultipleSelectField from "@/components/store/edit-design/EditDesignMultipleSelectField.vue";
-import EditDesignSingleLineTextField from "@/components/store/edit-design/EditDesignSingleLineTextField.vue";
-import EditDesignTextArea from "@/components/store/edit-design/EditDesignTextArea.vue";
-import EditDesignSelectBoolean from "@/components/store/edit-design/EditDesignSelectBoolean.vue";
-import EditDesignSelectNumeric from "@/components/store/edit-design/EditDesignSelectNumeric.vue";
-import EditDesignSelectDate from "@/components/store/edit-design/EditDesignSelectDate.vue";
+import EditDesignSelectField from "@/components/store/edit-form/EditDesignSelectField.vue";
+import EditDesignMultipleSelectField from "@/components/store/edit-form/EditDesignMultipleSelectField.vue";
+import EditDesignSingleLineTextField from "@/components/store/edit-form/EditDesignSingleLineTextField.vue";
+import EditDesignTextArea from "@/components/store/edit-form/EditDesignTextArea.vue";
+import EditDesignSelectBoolean from "@/components/store/edit-form/EditDesignSelectBoolean.vue";
+import EditDesignSelectNumeric from "@/components/store/edit-form/EditDesignSelectNumeric.vue";
+import EditDesignSelectDate from "@/components/store/edit-form/EditDesignSelectDate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 export default {
   name: "EditDesignModal",
   mixins: [mixin],
   props: {
-    activator: String
+    activator: String,
   },
   components: {
     EditDesignSelectField,
@@ -55,14 +55,14 @@ export default {
     EditDesignTextArea,
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
-    EditDesignSelectDate
+    EditDesignSelectDate,
   },
   data() {
     return {
       isOpen: false,
       isComponent: "EditDesignSelectField",
       handleDoneLoading: false,
-      item: null
+      item: null,
     };
   },
   methods: {
@@ -98,14 +98,14 @@ export default {
               .map((x, index) => {
                 if (gtfselArray.includes(index)) return x.value;
               })
-              .filter(el => el !== undefined);
+              .filter((el) => el !== undefined);
             this.$set(this.item, "selectedItem", res.toString());
           } else {
             this.$set(this.item, "selectedItem", null);
           }
         } else {
           val.options.forEach((optionsel, i) => {
-            const valFound = gtfselArray.find(str => str === optionsel.value);
+            const valFound = gtfselArray.find((str) => str === optionsel.value);
             if (valFound) {
               selectedArray.push(i);
             }
@@ -152,9 +152,9 @@ export default {
           this.isComponent = null;
           break;
       }
-    }
+    },
   },
-  filters
+  filters,
 };
 </script>
 <style scoped lang="scss">

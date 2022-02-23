@@ -16,9 +16,10 @@ const localRoutes = [
   {
     path: "/",
     name: "home",
+    redirect: "/home",
     // component: Landing,
     // beforeEnter: checkLoginGuard
-    beforeEnter: authGuard
+    beforeEnter: authGuard,
     // redirect: to => {
 
     // }
@@ -27,7 +28,7 @@ const localRoutes = [
     path: "/profile",
     name: "profile",
     component: Profile,
-    beforeEnter: authGuard
+    beforeEnter: authGuard,
   },
 
   {
@@ -35,14 +36,14 @@ const localRoutes = [
     name: "StoreManagement",
     component: StoreManagement,
     beforeEnter: multiguard([authGuard, adminGuard]),
-    props: true
+    props: true,
   },
 
   {
     path: "/unauthorized",
     name: "unauthorized",
-    component: Unauthorized
-  }
+    component: Unauthorized,
+  },
 ];
 
 const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
@@ -54,21 +55,21 @@ const newR = [
   {
     path: "/",
     component: InternalApp,
-    children: routes
+    children: routes,
   },
   {
     path: "/pdf-gen",
-    component: PdfGen
+    component: PdfGen,
   },
   {
     path: "/support-site",
-    beforeEnter: multiguard([authGuard, supportSiteGuard])
-  }
+    beforeEnter: multiguard([authGuard, supportSiteGuard]),
+  },
 ];
 const router = new VueRouter({
   mode: "history",
   base: process.env.BASE_URL,
-  routes: newR
+  routes: newR,
 });
 
 export default router;

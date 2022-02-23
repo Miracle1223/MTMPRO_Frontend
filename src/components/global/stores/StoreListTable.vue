@@ -2,12 +2,10 @@
   <v-card outlined>
     <v-card-title class="headline">
       <v-row>
-        <v-col>
-          Stores
-        </v-col>
+        <v-col> Stores </v-col>
         <v-col class="text-end">
           <v-btn id="create-store-button" color="primary">
-            <v-icon left>mdi-plus</v-icon>New Store</v-btn
+            <v-icon left size="17">mdi-plus</v-icon>New Store</v-btn
           >
         </v-col></v-row
       >
@@ -47,9 +45,7 @@
               dark
               @click="navToStore(item)"
             >
-              <v-icon small left dark>
-                mdi-open-in-new
-              </v-icon>
+              <v-icon small left dark> mdi-open-in-new </v-icon>
               Manage
             </v-btn>
           </div>
@@ -75,7 +71,7 @@ import mixin from "@/utils/mixin";
 export default {
   mixins: [mixin],
   components: {
-    CreateStoreModal
+    CreateStoreModal,
   },
   data() {
     return {
@@ -86,11 +82,11 @@ export default {
         // { text: "City", value: "city" },
         // { text: "State", value: "state" },
         { value: "edit", sortable: false },
-        { value: "action", sortable: false }
+        { value: "action", sortable: false },
       ],
       search: "",
       editedIndex: -1,
-      editingManu: null
+      editingManu: null,
     };
   },
   async created() {
@@ -101,7 +97,7 @@ export default {
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error"
+        color: "error",
       };
       vm.$root.openSnackbar(obj);
     }
@@ -114,7 +110,7 @@ export default {
     navToStore(store) {
       this.setStoreId(store.id);
       localStorage.setItem("storeIdLocal", store.id);
-      this.$router.push("customers");
+      this.$router.push("clients");
     },
     storeUpdated(manu) {
       Object.assign(this.stores[this.editedIndex], manu);
@@ -123,8 +119,8 @@ export default {
       this.editedIndex = this.stores.indexOf(param);
       const editingManu = Object.assign({}, param);
       this.$refs.modal.open(editingManu);
-    }
-  }
+    },
+  },
 };
 </script>
 

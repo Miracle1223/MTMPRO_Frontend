@@ -43,12 +43,12 @@ export default {
   props: {
     items: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     edit: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
   components: {
     // EditPopupReviewLock
@@ -77,28 +77,28 @@ export default {
         const status = document.execCommand("copy");
         if (status) {
           const obj = {
-            message: "Copied"
+            message: "Copied",
           };
           this.$root.openSnackbar(obj);
         }
       } catch (err) {
         const obj = {
-          message: "Unable to Copy"
+          message: "Unable to Copy",
         };
         this.$root.openSnackbar(obj);
       }
       document.body.removeChild(tempInput);
-    }
+    },
     // editItem(item) {
     //   this.$refs.editPopupReviewLock.open(item);
     // },
     // handleUpdate() {
     //   this.$emit("update");
     // }
-  }
+  },
 };
 </script>
-<style lang="scss" scoped src="../../../scss/formreview.scss"></style>
+<style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
 .edit:hover {
   cursor: pointer;

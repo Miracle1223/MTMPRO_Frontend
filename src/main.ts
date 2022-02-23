@@ -18,7 +18,7 @@ Vue.use(VueHtmlToPaper);
 
 Vue.use(TiptapVuetifyPlugin, {
   vuetify,
-  iconsGroup: "md"
+  iconsGroup: "md",
 });
 
 import { Auth0Plugin } from "./auth";
@@ -45,7 +45,7 @@ Vue.use(Auth0Plugin, {
         } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
             // next({ name: "store-dashboard" });
-            return router.push({ name: "store-dashboard" });
+            return router.push({ name: "home" });
           }
         }
         return router.push(appState.targetUrl);
@@ -53,7 +53,7 @@ Vue.use(Auth0Plugin, {
     }
     // if no appstate, do nothing
     return router.push(window.location.pathname);
-  }
+  },
 });
 
 Vue.config.productionTip = false;
@@ -62,17 +62,17 @@ new Vue({
   router,
   store,
   vuetify,
-  render: h => h(App),
+  render: (h) => h(App),
   created() {
-    this.$http.interceptors.request.use(config => {
+    this.$http.interceptors.request.use((config) => {
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;
     });
     this.$http.interceptors.response.use(
-      response => {
+      (response) => {
         return response;
       },
-      async error => {
+      async (error) => {
         const status = error.response ? error.response.status : null;
         if (status === 401 && this.$auth.isAuthenticated) {
           this.$auth.accessToken = await this.$auth.getTokenSilently();
@@ -110,6 +110,6 @@ new Vue({
     },
     openPrompt(obj) {
       this.$children[0].$children[0].$children[0].openPrompt(obj);
-    }
-  }
+    },
+  },
 }).$mount("#app");
