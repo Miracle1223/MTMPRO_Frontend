@@ -3,9 +3,7 @@
     <v-card>
       <v-card-title class="headline">
         <v-row>
-          <v-col>
-            Manage Garment Types
-          </v-col>
+          <v-col> Manage Garment Types </v-col>
           <v-spacer></v-spacer>
           <v-col class="text-end">
             <v-btn id="new-garment-type" color="primary">
@@ -84,23 +82,23 @@ import ManageTemplate from "@/components/form-builder/DialogFormBuilder.vue";
 import { mapActions } from "vuex";
 export default {
   props: {
-    to: String
+    to: String,
   },
   components: {
     CreateGarmentTypeModal,
-    ManageTemplate
+    ManageTemplate,
   },
   data() {
     return {
       headers: [
         { text: "S No", value: "sNo" },
         { text: "Garment Type", value: "name" },
-        { text: "", value: "action" }
+        { text: "", value: "action" },
       ],
       search: "",
       garmentTypes: null,
       manufacturer: null,
-      garmentType: null
+      garmentType: null,
     };
   },
   async created() {
@@ -111,7 +109,7 @@ export default {
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error"
+        color: "error",
       };
       vm.$root.openSnackbar(obj);
     }
@@ -131,8 +129,8 @@ export default {
       this.garmentTypes.forEach((element, index) => {
         element["sNo"] = ++index;
       });
-    }
-  }
+    },
+  },
 };
 </script>
 

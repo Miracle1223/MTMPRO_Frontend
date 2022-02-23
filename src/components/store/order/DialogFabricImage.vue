@@ -29,7 +29,7 @@
           </div>
         </div>
 
-        <div style="height:125px">
+        <div style="height: 125px">
           <!-- SELECT OPTIONS -->
           <v-scroll-y-reverse-transition leave-absolute>
             <v-row class="pt-2" v-if="!url && !showWebcam">
@@ -169,9 +169,7 @@
         >
           Save
         </v-btn>
-        <v-btn text @click="cancel()">
-          Cancel
-        </v-btn>
+        <v-btn text @click="cancel()"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -187,11 +185,11 @@ export default {
   props: {
     garment: {
       type: Object,
-      default: () => {}
-    }
+      default: () => {},
+    },
   },
   components: {
-    WebCam
+    WebCam,
   },
   data() {
     return {
@@ -206,7 +204,7 @@ export default {
       camera: null,
       deviceId: null,
       devices: [],
-      loading: false
+      loading: false,
     };
   },
   mounted() {
@@ -223,7 +221,7 @@ export default {
         this.camera = first.deviceId;
         this.deviceId = first.deviceId;
       }
-    }
+    },
   },
   methods: {
     checkCamera() {
@@ -242,7 +240,7 @@ export default {
         canEnumerate = true;
       }
       if (canEnumerate) {
-        navigator.mediaDevices.enumerateDevices().then(deviceInfos => {
+        navigator.mediaDevices.enumerateDevices().then((deviceInfos) => {
           for (let i = 0; i !== deviceInfos.length; i++) {
             let deviceInfo = deviceInfos[i];
             if (deviceInfo.kind === "videoinput") {
@@ -345,7 +343,7 @@ export default {
           `/garment/form/${this.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
         );
         if (data.garmentType) {
-          data.garmentType.childFields.forEach(el => {
+          data.garmentType.childFields.forEach((el) => {
             if (
               el.name === "fabric image" &&
               el.type === "BOOKEND_DESIGN_TOP"
@@ -355,7 +353,7 @@ export default {
           });
         } else if (data.compositeGarmentType) {
           data.compositeGarmentType.garmentTypeData[0].childFields.forEach(
-            el => {
+            (el) => {
               if (
                 el.name === "fabric image" &&
                 el.type === "BOOKEND_DESIGN_TOP"
@@ -373,7 +371,7 @@ export default {
         gstatus: "NONE",
         garmentId: this.garment.id,
         create: [],
-        update: []
+        update: [],
       };
       payload.create.push(obj);
       try {
@@ -382,7 +380,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -394,8 +392,8 @@ export default {
         const vm = this;
         const options = {
           headers: {
-            "Content-Type": "multipart/form-data"
-          }
+            "Content-Type": "multipart/form-data",
+          },
         };
         try {
           const formData = new FormData();
@@ -408,14 +406,14 @@ export default {
           if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
             const obj = {
               message: "Image has been uploaded",
-              color: "info"
+              color: "info",
             };
             vm.$root.openSnackbar(obj);
             return resp.data;
           } else {
             const obj = {
               message: "Error uploading image",
-              color: "error"
+              color: "error",
             };
             vm.$root.openSnackbar(obj);
             return false;
@@ -424,18 +422,18 @@ export default {
           const obj = {
             message:
               "Error: Image exceeds the maximum file size of 7 megabytes",
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
       } else {
         return false;
       }
-    }
+    },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" })
-  }
+    ...mapGetters({ storeId: "storeId" }),
+  },
 };
 </script>
 <style lang="scss" scoped>

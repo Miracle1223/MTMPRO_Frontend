@@ -1,0 +1,420 @@
+<template>
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
+    <v-card>
+      <v-card-title class="pb-1">Add New Forms</v-card-title>
+      <v-stepper
+        class="pb-5"
+        v-model="formStep"
+        vertical
+        style="box-shadow: none;"
+      >
+        <v-stepper-step dark step="1" :complete="formStep > 1">
+          Select a manufacturer
+        </v-stepper-step>
+        <v-stepper-content step="1">
+          <div class="pa-3">
+            <v-autocomplete
+              @blur.prevent
+              style="max-width: 600px"
+              outlined
+              prepend-inner-icon="mdi-magnify"
+              clearable
+              :items="sortedArray"
+              item-text="name"
+              item-value="id"
+              label="Type to find any manufacturer"
+              v-model="manufacturerId"
+              @change="garmentTypeId = []"
+              :search-input.sync="searchInput"
+              append-icon=""
+              :hide-no-data="!searchInput || searchInput === manufacturerName"
+              :rules="[
+                () =>
+                  !(manfAlreadyExist && manufacturerId) ||
+                  'This manufacturer already has all forms loaded'
+              ]"
+            >
+              <template v-slot:no-data>
+                <v-list-item>
+                  <v-list-item-content>
+                    <v-list-item-title>
+                      Manufacturer not found
+                      <span class="float-right">
+                        <a
+                          href="#"
+                          @click="
+                            openSupportSite('https://support.mtmpro.com/26')
+                          "
+                          >Request to add a manufacturer</a
+                        >
+                        <v-icon size="16" color="grey" class="ml-1"
+                          >mdi-open-in-new</v-icon
+                        >
+                      </span>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </template>
+              <template v-slot:item="data">
+                <template>
+                  <v-list-item-content>
+                    <v-list-item-title
+                      >{{ data.item.showName }}
+                      <v-chip
+                        small
+                        label
+                        color="success"
+                        class="float-right"
+                        v-if="data.item.hasManagedForms"
+                      >
+                        Verified Partner
+                      </v-chip></v-list-item-title
+                    >
+                  </v-list-item-content>
+                </template>
+              </template>
+            </v-autocomplete>
+            <!-- 
+<div class="mb-5">
+            <v-row><v-col class="col-md-4">
+            <v-card elevation="2" ><div class="d-flex px-3 pb-3 pt-2">
+            <v-avatar
+              size="50"
+              color="blue"
+              class="mr-3 mt-1"
+            >
+              <img src="https://www.kadencewp.com/wp-content/uploads/2020/10/alogo-2.png" alt="alt">
+            </v-avatar><div><div class="caption font-weight-bold">Canvas Apparel Group</div>      
+            <div class="caption hover-links"><a href="http://www.canvasapparelgroup.com" target="_blank">canvasapparelgroup.com</a>              <v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              ></div>
+            <div><v-btn color="primary" outlined small class="mt-3">Load Forms</v-btn></div>  </div>  
+
+            </div>
+
+          </v-card>
+          </v-col></v-row></div> -->
+
+            <div class="mb-8 d-flex align-end">
+              <v-btn
+                color="primary"
+                :disabled="
+                  manufacturerId == null ||
+                    manufacturerId == '' ||
+                    manfAlreadyExist
+                "
+                @click="formStep = 2"
+                class="mr-3"
+              >
+                <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+                Continue
+              </v-btn>
+              <v-btn
+                text
+                class="mr-2"
+                @click="
+                  reset();
+                  resetManf();
+                "
+              >
+                Cancel
+              </v-btn>
+            </div>
+          </div>
+        </v-stepper-content>
+        <v-stepper-step step="2">
+          <span v-if="manufacturerId"
+            >Select garments for {{ manufacturerName }}</span
+          >
+          <span v-else>Select garments</span>
+        </v-stepper-step>
+        <v-stepper-content step="2">
+          <v-row class="garmentlist d-block" v-if="!isVerified">
+            <v-col
+              col="12"
+              v-for="(gt, index) in garmentTypes"
+              :key="index"
+              class="py-0"
+            >
+              <v-list-item class="d-inline-block">
+                <v-checkbox
+                  v-if="alreadyExist(gt)"
+                  v-model="selected"
+                  :label="gt.name"
+                  :disabled="!manufacturerId || alreadyExist(gt)"
+                  hide-details
+                ></v-checkbox>
+                <v-checkbox
+                  v-else
+                  v-model="garmentTypeId"
+                  :value="gt.id"
+                  :label="gt.name"
+                  hide-details
+                ></v-checkbox>
+              </v-list-item>
+            </v-col>
+          </v-row>
+          <v-card-subtitle class="pt-8 pb-10" v-if="!isVerified">
+            <v-row
+              ><v-col>
+                *Two- and three-piece suit forms are automatically generated
+                based on Coat, Pant, and Vest forms.</v-col
+              ></v-row
+            ></v-card-subtitle
+          >
+          <v-card-subtitle class="pt-2 pb-10" v-if="isVerified">
+            <v-row
+              ><v-col>
+                MTMPRO will automatically load all of the necessary forms for
+                this manufacturer. Click "Add Forms" to continue.</v-col
+              ></v-row
+            ></v-card-subtitle
+          >
+          <div class="pb-3">
+            <v-btn
+              color="primary"
+              @click="createForm"
+              :loading="creating"
+              class="mr-3"
+              :disabled="
+                !manufacturerId || (!isVerified && !garmentTypeId.length)
+              "
+            >
+              Add Forms
+            </v-btn>
+            <v-btn text @click="formStep = 1">
+              Back
+            </v-btn>
+          </div>
+        </v-stepper-content>
+      </v-stepper>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+import { openSupportSite } from "@/utils/supportSite.js";
+import { mapGetters } from "vuex";
+import Axios from "axios";
+import { formInputRules } from "@/utils/utils.js";
+export default {
+  props: {
+    activator: String,
+    existingforms: {
+      type: Array
+    }
+  },
+  data() {
+    return {
+      formStep: 1,
+      steps: 2,
+      dialog: false,
+      manufacturers: [],
+      garmentTypes: [],
+      manufacturerId: null,
+      manufacturerName: null,
+      garmentTypeId: [],
+      creating: false,
+      rules: formInputRules,
+      loading: false,
+      selected: true,
+      searchInput: "",
+      isGlobalAdmin: false,
+      isVerified: false,
+      existingVerifiedManufacturer: [],
+      manfAlreadyExist: false
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    sortedArray() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+      // const hasSpace = /\s/g.test(this.searchInput);
+      // if (this.searchInput && !hasSpace) {
+      this.manufacturers.forEach(el => {
+        el["showName"] = "";
+        if (el.displayName && el.displayName.length) {
+          el.displayName.forEach(ele => {
+            el.showName = ele.displayName;
+          });
+        } else {
+          el.showName = el.name;
+        }
+        if (!el.showName) {
+          el.showName = el.name;
+        }
+      });
+      if (this.searchInput) {
+        searchResult = this.manufacturers.filter(
+          word =>
+            word.showName
+              .toLowerCase()
+              .indexOf(this.searchInput.toLowerCase()) > -1
+        );
+      }
+      return searchResult.slice(0, 4).sort(compare);
+    }
+  },
+  methods: {
+    openSupportSite,
+    open() {
+      this.dialog = true;
+      this.existingforms.forEach(element => {
+        if (
+          element.manufacturer.hasManagedForms &&
+          !this.existingVerifiedManufacturer.includes(element.manufacturer.name)
+        ) {
+          this.existingVerifiedManufacturer.push(element.manufacturer.name);
+        }
+      });
+    },
+    resetManf() {
+      this.manufacturerId = null;
+      this.manufacturerName = null;
+      this.isVerified = false;
+    },
+    reset() {
+      this.manufacturers = [];
+      this.garmentTypes = [];
+      this.dialog = false;
+      this.manufacturerId = null;
+      this.garmentTypeId = [];
+      this.manufacturerName = null;
+      this.isVerified = false;
+    },
+    async createForm() {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      };
+      let data;
+      if (this.$auth.isGlobalAdmin) {
+        this.isGlobalAdmin = true;
+      }
+
+      if (this.isVerified) {
+        data = {
+          hasManagedForms: this.isVerified,
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId
+        };
+      } else {
+        data = {
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId
+        };
+      }
+
+      // const resp = await vm.$http.post("/forms", data, options);
+      vm.creating = true;
+      try {
+        const resp = await vm.$http.post("/forms", data);
+        vm.$emit("newForm", resp.data);
+        vm.creating = false;
+        vm.reset();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+        vm.reset();
+        vm.creating = false;
+      }
+      this.formStep = 1;
+    },
+    alreadyExist(gt) {
+      const vm = this;
+      const foundGarment = vm.existingforms.find(el => {
+        if (
+          el.garmentType.id === gt.id &&
+          el.manufacturer.id === vm.manufacturerId
+        ) {
+          return el;
+        }
+      });
+      if (
+        foundGarment &&
+        foundGarment.manufacturer &&
+        vm.manufacturerId === foundGarment.manufacturer.id
+      ) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  },
+  watch: {
+    manufacturerId(value) {
+      if (value) {
+        const manufacturer = this.manufacturers.filter(el => el.id === value);
+        this.manufacturerName = manufacturer[0].name;
+        this.isVerified = manufacturer[0].hasManagedForms;
+        this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
+          this.manufacturerName
+        );
+      } else {
+        this.manufacturerName = null;
+        this.isVerified = false;
+      }
+    },
+    dialog: {
+      async handler(open) {
+        const vm = this;
+        if (open) {
+          vm.loading = true;
+          const gtReq = vm.$http.get(`/garment-types`);
+          let manuReq;
+          if (this.$auth.isGlobalAdmin) {
+            manuReq = vm.$http.get(`/manufacturers`);
+          } else {
+            manuReq = vm.$http.get(
+              `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
+            );
+          }
+          Axios.all([gtReq, manuReq])
+            .then(
+              Axios.spread((gtResp, manuResp) => {
+                vm.manufacturers = manuResp.data;
+                vm.garmentTypes = gtResp.data.filter(el => !el.garmentTypeData);
+              })
+            )
+            .catch(errors => {
+              for (let err of errors) {
+                const obj = {
+                  message: err,
+                  color: "error"
+                };
+                vm.$root.openSnackbar(obj);
+              }
+            })
+            .finally(() => {
+              vm.loading = false;
+            });
+        }
+      }
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+.garmentlist {
+  -webkit-columns: 3;
+  -moz-columns: 3;
+  columns: 3;
+  -webkit-column-gap: 0;
+  -moz-column-gap: 0;
+  column-gap: 0;
+}
+.v-list-item::v-deep {
+  height: 35px;
+}
+</style>
