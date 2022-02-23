@@ -326,7 +326,7 @@
       center
       transition="slide-y-reverse-transition"
     >
-      <template v-slot:action="{ close, index, message, id }">
+      <template v-slot:action="{ close }">
         <v-btn text @click="close()" class="d-none">Close</v-btn>
       </template>
     </v-snackbars>
