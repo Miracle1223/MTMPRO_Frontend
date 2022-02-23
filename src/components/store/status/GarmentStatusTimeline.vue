@@ -13,7 +13,7 @@
           ><img src="../../../assets/imgs/dummy.jpg"
         /></v-avatar>
         <div class="mr-auto ml-3">
-          2 Piece Suit
+          {{ garmentType }}
           <div class="d-block text-subtitle-2 grey--text">Trinity</div>
         </div>
         <template v-if="updateStatus"
@@ -165,7 +165,7 @@
           >
             <template v-slot:icon>
               <v-avatar class="elevation-2">
-                <img src="https://i.pravatar.cc/71" />
+                <img v-bind:src="createdBy" />
               </v-avatar>
             </template>
             <div class="status-overline d-flex align-center">
@@ -176,10 +176,10 @@
                   rotate="270"
                   size="30"
                   width="3"
-                  value="90"
+                  value="daysPassed"
                   color="grey darken-1"
                 >
-                  <span>{{ diffDate(workflowStatus.createdDate) }}</span>
+                  <span>{{ workflowStatus.daysPassed }}</span>
                 </v-progress-circular>
               </div>
             </div>
@@ -297,15 +297,8 @@ export default {
       textFocusComment: false,
       noteAdded: false,
       isOpen: false,
-      workflowStatuses: [
-        {
-          statusWorkflow: "",
-          note: "",
-          noteAdded: false,
-          textFocusStatus: false,
-          createdDate: ""
-        }
-      ],
+      garmentType: "",
+      workflowStatuses: [],
       statuses: [
         { name: "New", color: "#1ab04c", icon: "mdi-flare" },
         {
@@ -366,14 +359,25 @@ export default {
         note: "",
         noteAdded: false,
         textFocusStatus: false,
-        createdDate: moment(String(new Date())).format("MM/DD/YYYY hh:mma")
+        createdDate: moment(String(new Date())).format("MM/DD/YYYY hh:mma"),
+        daysPassed: diffDate(new Date()),
+        originalDate: new Date()
       });
     },
     async saveCard() {
       for (const statusWorkflow of this.workflowStatuses) {
         try {
           const resp = await this.$http.post(
-            "/garment/addGarmentsWorkflowHistory/" + parseInt(this.garmentId)
+            "/garment/garmentworkflowhistory/" +
+              statusWorkflow.note +
+              "/" +
+              this.createdBy +
+              "/" +
+              statusWorkflow.statusWorkflow +
+              "/" +
+              statusWorkflow.originalDate.toISOString() +
+              "/" +
+              parseInt(this.garmentId)
           );
           this.workflowStatuses = resp.data;
         } catch (error) {
@@ -384,10 +388,20 @@ export default {
           this.$root.openSnackbar(obj);
         }
       }
-    },
-    diffDate(date) {
-      const secondDate = new Date();
-      Math.round(Math.abs(+date - +secondDate) / 8.64e7);
+      try {
+        const resp = await this.$http.put(
+          "/garment/garmentworkflow/" +
+            this.lastStatusWorkflow +
+            "/" +
+            parseInt(this.garmentId)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async fetchAllWorkflowStatuses(garmentId) {
       const vm = this;
@@ -407,8 +421,11 @@ export default {
         //     vm.setLoading(false);
       }
     },
-    open(garmentId) {
+    open(garmentId, submittedUser, createdBy, garmentType) {
       this.isOpen = true;
+      this.submittedUser = submittedUser;
+      this.createdBy = createdBy;
+      this.garmentType = garmentType;
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
@@ -418,6 +435,10 @@ export default {
     }
   }
 };
+function diffDate(arg0: Date) {
+  const secondDate = new Date();
+  return Math.round(Math.abs(+arg0 - +secondDate) / 8.64e7);
+}
 </script>
 <style scoped lang="scss">
 // nav::v-deep .v-navigation-drawer__content {

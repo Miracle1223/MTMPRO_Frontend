@@ -196,9 +196,16 @@
                   label
                   color="blue"
                   :src="item.status"
-                  @click="$refs.garmentStatusTimeline.open(item.garmentId)"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      item.garmentId,
+                      item.submittedUser,
+                      item.createdBy,
+                      item.garmentType
+                    )
+                  "
                 >
-                  Status Label
+                  {{ item.status }}
                 </v-chip>
               </template>
 
@@ -281,6 +288,8 @@ export default {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
           obj.garmentId = item.id;
+          obj.submittedUser = item.submittedUser;
+          obj.status = item.statusWorkflow;
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };
