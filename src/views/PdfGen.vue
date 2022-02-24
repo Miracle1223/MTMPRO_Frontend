@@ -619,6 +619,7 @@
                           </span>
                         </div>
                       </v-list-item-content>
+
                       <!--Field Value-->
                       <!-- single select -->
                       <v-list-item-content
@@ -671,6 +672,7 @@
                             </li>
                           </ul>
                         </div>
+
                         <div v-else>
                           <ul>
                             <li

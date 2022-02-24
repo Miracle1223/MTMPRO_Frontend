@@ -26,21 +26,21 @@ export default {
   props: {
     saveText: {
       default: "Create",
-      type: String,
+      type: String
     },
     loading: {
       default: false,
-      type: Boolean,
+      type: Boolean
     },
     btnColor: {
       default: "primary",
-      type: String,
+      type: String
     },
     disableBtn: {
       default: false,
-      type: Boolean,
-    },
-  },
+      type: Boolean
+    }
+  }
 };
 </script>
 
