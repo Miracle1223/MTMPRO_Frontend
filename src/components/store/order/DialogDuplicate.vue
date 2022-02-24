@@ -55,7 +55,7 @@ export default {
     return {
       selectedItems: 1,
       isOpen: false,
-      infoForDuplicate: null,
+      infoForDuplicate: null
     };
   },
   computed: {
@@ -65,7 +65,7 @@ export default {
       } else {
         return false;
       }
-    },
+    }
   },
   methods: {
     open(data) {
@@ -80,12 +80,12 @@ export default {
     confirmDuplicate() {
       const payload = {
         data: this.infoForDuplicate,
-        noOfItems: this.selectedItems,
+        noOfItems: this.selectedItems
       };
       this.$emit("duplicateGarments", payload);
       this.close();
-    },
-  },
+    }
+  }
 };
 </script>
 

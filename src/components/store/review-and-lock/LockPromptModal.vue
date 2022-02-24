@@ -26,7 +26,9 @@
           <v-icon size="16" left>mdi-lock</v-icon>
           Lock
         </v-btn>
-        <v-btn text @click="close()" class="px-4"> Cancel </v-btn>
+        <v-btn text @click="close()" class="px-4">
+          Cancel
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -35,11 +37,11 @@
 <script lang="ts">
 export default {
   props: {
-    activator: String,
+    activator: String
   },
   data() {
     return {
-      isOpen: false,
+      isOpen: false
     };
   },
   methods: {
@@ -54,8 +56,8 @@ export default {
     confirmLock() {
       this.$emit("lock-confirm");
       this.isOpen = false;
-    },
-  },
+    }
+  }
 };
 </script>
 <style scoped lang="scss"></style>
