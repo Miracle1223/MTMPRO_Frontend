@@ -1087,10 +1087,10 @@ export default {
       if (this.lockedData && this.lockedData.length) {
         const BDT = this.lockedData.filter((el) => el.name === "fabric image");
         //update fabric image
-        if (BDT[0].value) {
+        if (BDT[0] && BDT[0].value) {
           BDT[0].value = this.UpdateFabricURL(BDT[0].value);
         }
-        return BDT[0].value;
+        return BDT[0] ? BDT[0].value : "";
       } else {
         return "";
       }
@@ -1121,30 +1121,7 @@ export default {
       ) {
         const UDT = this.lockedData.filter((el) => el.type === "DESIGN_OPTION");
         UDT.forEach((el) => {
-          if (
-            el.inputType === "MULTI_SELECT" &&
-            el.value &&
-            this.garment.garmentStatus !== "locked"
-          ) {
-            const arrayValue = el.value.split(",");
-            const selectedArray = [];
-            if (arrayValue && arrayValue.length) {
-              for (const element of arrayValue) {
-                const selectedVal = element.split("->");
-                selectedArray.push({
-                  value: selectedVal[0],
-                  mfCode: selectedVal[1] ? selectedVal[1] : "",
-                });
-              }
-              el.selectedItem = selectedArray;
-            }
-            el.value = arrayValue;
-            // el.selectedItem = arrayValue;
-          } else if (
-            el.inputType === "MULTI_SELECT" &&
-            el.value &&
-            this.garment.garmentStatus === "locked"
-          ) {
+          if (el.inputType === "MULTI_SELECT" && el.value) {
             let gtfselArray;
             if (el.value.charAt(0) === "[") {
               gtfselArray = JSON.parse(el.value);
@@ -1170,7 +1147,11 @@ export default {
                 });
               }
             });
-            el.value = selectedArray;
+            if (this.garment.garmentStatus !== "locked") {
+              el.selectedItem = selectedArray;
+            } else {
+              el.value = selectedArray;
+            }
           }
           if (
             el.inputType === "SINGLE_SELECT" &&
@@ -1410,10 +1391,7 @@ export default {
           ) {
             const selectedVal = el.value.split("->");
             el.value = {
-              value:
-                selectedVal[0] || selectedVal[0] === 0
-                  ? el.options[selectedVal[0]].value
-                  : "",
+              value: selectedVal[0] ? selectedVal[0] : "",
               mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           } else if (
@@ -1495,10 +1473,7 @@ export default {
           ) {
             const selectedVal = el.value.split("->");
             el.value = {
-              value:
-                selectedVal[0] || selectedVal[0] === 0
-                  ? el.options[selectedVal[0]].value
-                  : "",
+              value: selectedVal[0] ? selectedVal[0] : "",
               mfCode: selectedVal[1] ? selectedVal[1] : "",
             };
           } else if (
