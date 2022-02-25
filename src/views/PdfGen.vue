@@ -1385,6 +1385,7 @@ export default {
             });
             el.value = selectedArray;
           }
+          const typeOF = typeof el.value;
           if (
             el.inputType === "SINGLE_SELECT" &&
             this.garment.garmentStatus !== "locked"
@@ -1397,7 +1398,8 @@ export default {
           } else if (
             el.inputType === "SINGLE_SELECT" &&
             el.value &&
-            this.garment.garmentStatus === "locked"
+            this.garment.garmentStatus === "locked" &&
+            typeOF !== "object"
           ) {
             // el.value = JSON.parse(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
@@ -1467,6 +1469,7 @@ export default {
             });
             el.value = selectedArray;
           }
+          const typeOF = typeof el.value;
           if (
             el.inputType === "SINGLE_SELECT" &&
             this.garment.garmentStatus !== "locked"
@@ -1479,7 +1482,8 @@ export default {
           } else if (
             el.inputType === "SINGLE_SELECT" &&
             el.value &&
-            this.garment.garmentStatus === "locked"
+            this.garment.garmentStatus === "locked" &&
+            typeOF !== "object"
           ) {
             // el.value = JSON.parse(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
