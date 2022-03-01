@@ -125,9 +125,14 @@ html {
 // ELEMENTS
 
 // Hover card outline
-.hover-card-outline {
+
+.hover-card-outline{
+transition: all .3s ease;
+&:hover {
   border: thin solid rgba(0, 0, 0, 1) !important;
 }
+}
+
 //table loading
 .v-progress-linear__buffer {
   height: 3px !important;

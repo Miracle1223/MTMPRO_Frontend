@@ -191,10 +191,12 @@
                 :outlined="!isFocused"
                 :flat="isFocused"
                 :class="
-                  $vuetify.breakpoint.mdAndUp
+                  ($vuetify.breakpoint.mdAndUp
                     ? 'ml-4'
                     : $vuetify.breakpoint.sm
                     ? 'ml-0'
+                    : '') && !isFocused
+                    ? 'hover-card-outline'
                     : ''
                 "
                 style="min-height: 152px"
@@ -275,7 +277,6 @@
               :key="index"
             >
               <order-card
-                :lockMultipleIds="lockMultipleIds"
                 :garment="garment"
                 :order="order"
                 :customerName="customerFullName"
@@ -304,7 +305,6 @@
         :customer="customer"
         :orderId="orderId"
         @updateCard="updateCard"
-        @callMultipleLock="callMultipleLock"
         ref="submitOrderModal"
       />
       <AddGarmentModal
@@ -415,7 +415,6 @@ export default {
         manufacturerDisplayName: null,
         manufacturerName: null,
       },
-      lockMultipleIds: [],
       extensions: [
         Link,
         Bold,
@@ -487,6 +486,7 @@ export default {
           garmentId: param.moved.element.id,
           movingStatus: movingStatus,
           cardOrder: param.moved.newIndex,
+          orderId: vm.orderId,
         };
         const resp = await vm.$http.post("/garment/change/order", payload);
       } catch (error) {
@@ -1140,8 +1140,10 @@ export default {
             (formEl.selected || formEl.selected === 0)
           ) {
             obj.value = formEl.options[formEl.selected].mfCode
-              ? `${formEl.selected}->${formEl.options[formEl.selected].mfCode}`
-              : formEl.selected.toString();
+              ? `${formEl.options[formEl.selected].value}->${
+                  formEl.options[formEl.selected].mfCode
+                }`
+              : formEl.options[formEl.selected].value.toString();
           } else if (
             formEl.inputType === "MULTI_SELECT" &&
             formEl.selected &&
@@ -1271,6 +1273,7 @@ export default {
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_number"] = el.fabric_number;
           obj["garmentImage"] = el.garmentImage;
+          obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;
           obj["priority"] = el.priority;
           obj["action"] = false;
@@ -1325,9 +1328,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    callMultipleLock(ids) {
-      this.lockMultipleIds = ids;
-    },
+    // callMultipleLock(ids) {
+    //   this.lockMultipleIds = ids;
+    // },
   },
   filters,
 };

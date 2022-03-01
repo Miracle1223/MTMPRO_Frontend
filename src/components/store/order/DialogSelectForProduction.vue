@@ -245,7 +245,7 @@ export default {
       const filteredArray = this.submitOrderData.filter((el) => el.action);
       let garments = [];
       let toEmails = [];
-      let lockGarments = [];
+      let lockGarmentIds = [];
       filteredArray.forEach((el) => {
         let obj = {};
         obj["garmentId"] = el.id ? el.id : "--";
@@ -256,7 +256,10 @@ export default {
         obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
         obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
         obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
-        lockGarments.push(obj.garmentId);
+        // send only unlocked garment to lock
+        if (el.garmentStatus !== "locked") {
+          lockGarmentIds.push(obj.garmentId);
+        }
         garments.push(obj);
         const getEmail = this.manufMails.filter(
           (ele) => ele.manu.id === el.manufacturer.id
@@ -282,6 +285,22 @@ export default {
       const customerName =
         this.customer.firstName + " " + this.customer.lastName;
       const currentDate = new Date().toISOString().substr(0, 10);
+
+      try {
+        if (lockGarmentIds.length) {
+          await this.$http.post(`garment/lock-multiple`, {
+            custId: this.customer.id,
+            storeId: this.storeId,
+            garments: lockGarmentIds,
+          });
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
 
       const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
 
@@ -327,7 +346,7 @@ export default {
           this.updateGarmentStatus(garments);
 
           // emit for multiple-lock
-          this.$emit("callMultipleLock", lockGarments);
+          // this.$emit("callMultipleLock", lockGarmentIds);
 
           await this.$http.post(
             `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,

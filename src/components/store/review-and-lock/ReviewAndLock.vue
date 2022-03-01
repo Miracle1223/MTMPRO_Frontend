@@ -201,7 +201,7 @@
             <template v-if="garment.form && !garment.form.garmentType">
               <user-generated-form-fields
                 v-for="(n, i) in userGeneratedFormFieldsDesign"
-                :key="i"
+                :key="'c' + i"
                 :childField="n.form"
                 :garmentType="n.gType"
                 :status="garment.garmentStatus"
@@ -259,7 +259,7 @@
             <template v-if="garment.form && !garment.form.garmentType">
               <user-generated-form-fields
                 v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-                :key="i"
+                :key="'b' + i"
                 :childField="n.form"
                 :garmentType="n.gType"
                 :status="garment.garmentStatus"
@@ -309,7 +309,7 @@
                 <v-col
                   class="col-12 col-md-6 col-sm-6"
                   v-for="(n, index) in backBookendDesign"
-                  :key="index"
+                  :key="'a' + index"
                 >
                   <div
                     class="photo-container d-flex align-center justify-center"
@@ -573,11 +573,7 @@ export default {
             el["field"]["selectedItem"] = el.value;
             el["selectedItem"] = el.value;
             this.backBookendMeasurements.push(el);
-          } else if (
-            el.name === "Shoe Size" ||
-            el.name === "Height" ||
-            el.name === "Weight"
-          ) {
+          } else if (el.name === "Height" || el.name === "Weight") {
             el["field"] = {};
             el["field"]["selected"] = el.value;
             el["field"]["selectedItem"] = el.value;
@@ -803,11 +799,7 @@ export default {
             });
           } else {
             this.garment.availableMMBookend.map((el) => {
-              if (
-                el.field.name === "Shoe Size" ||
-                el.field.name === "Height" ||
-                el.field.name === "Weight"
-              ) {
+              if (el.field.name === "Height" || el.field.name === "Weight") {
                 el["field"]["selected"] = el.gtfs.value;
                 el["field"]["selectedItem"] = el.gtfs.value;
                 childFields_MBT.push(el.field);
@@ -835,11 +827,7 @@ export default {
               });
             } else {
               garmentTypeData[0].availableMMBookend.map((el) => {
-                if (
-                  el.field.name === "Shoe Size" ||
-                  el.field.name === "Height" ||
-                  el.field.name === "Weight"
-                ) {
+                if (el.field.name === "Height" || el.field.name === "Weight") {
                   el["field"]["selected"] = el.gtfs.value;
                   el["field"]["selectedItem"] = el.gtfs.value;
                   childFields_MBT.push(el.field);
