@@ -12,7 +12,7 @@
           <v-card class="mr-3" outlined flat>
             <v-tab href="#forms"> Order Forms </v-tab>
             <v-tab href="#template"> Design Templates </v-tab>
-            <v-tab href="#email"> Order Emails </v-tab>
+            <v-tab href="#email"> Email Orders </v-tab>
             <!-- <v-tab href="#workflow">
           <v-icon left size="23">
             mdi-timeline-check

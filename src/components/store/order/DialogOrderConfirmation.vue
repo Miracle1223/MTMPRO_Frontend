@@ -52,10 +52,10 @@ export default {
       this.isOpen = true;
       setTimeout(() => {
         this.loader = false;
-      }, 3000);
+      }, 5000);
       setTimeout(() => {
         this.close();
-      }, 6500);
+      }, 8000);
     },
     close() {
       this.isOpen = false;
