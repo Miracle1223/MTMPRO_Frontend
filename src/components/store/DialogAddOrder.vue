@@ -93,28 +93,10 @@ export default {
       return returnBoolean;
     },
   },
-  created() {
-    window.addEventListener("keydown", this.selectKey);
-  },
-  beforeDestroy() {
-    window.removeEventListener("keydown", this.selectKey);
-  },
   methods: {
     clearCustomer() {
       this.searchInput = "";
       this.checkToDisable = false;
-    },
-    selectKey() {
-      const originalOnKeyDown = this.$refs.customerName.onKeyDown;
-      this.$refs.customerName.onKeyDown = (e) => {
-        if (e.key == "Enter" && !this.checkToDisable) {
-          void 0;
-        } else {
-          originalOnKeyDown(e);
-        }
-      };
-      this.$refs.saveButton.$el.focus();
-      // this.readyToSave = true;
     },
     open() {
       this.getCustomers();
