@@ -595,7 +595,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     },
     checkIos() {
