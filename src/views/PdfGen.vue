@@ -1458,16 +1458,31 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
-            const selectedArray = [];
-            el.value.forEach((element) => {
-              const selectedVal = element.split("->");
-              selectedArray.push({
-                value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
+            if (el.value.charAt(0) === "[") {
+              el.value = JSON.parse(el.value);
+              const selectedArray = [];
+              el.value.forEach((element) => {
+                const selectedVal = element.split("->");
+                selectedArray.push({
+                  value: selectedVal[0],
+                  mfCode: selectedVal[1] ? selectedVal[1] : "",
+                });
               });
-            });
-            el.value = selectedArray;
+              el.value = selectedArray;
+            } else {
+              const arrayValue = el.value.split(",");
+              const selectedArray = [];
+              if (arrayValue && arrayValue.length) {
+                for (const element of arrayValue) {
+                  const selectedVal = element.split("->");
+                  selectedArray.push({
+                    value: selectedVal[0],
+                    mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  });
+                }
+                el.value = selectedArray;
+              }
+            }
           }
           const typeOF = typeof el.value;
           if (
