@@ -42,6 +42,15 @@
             <div></div>
           </div>
         </v-card-text>
+        <!-- <v-card-title class="title pt-2 pb-1">Order Submission</v-card-title>
+        <v-card-text
+          ><v-switch
+            dense
+            inset
+            label="User can submit orders to manufacturers through MTMPRO"
+            color="grey darken-4"
+          ></v-switch
+        ></v-card-text> -->
       </div>
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>
