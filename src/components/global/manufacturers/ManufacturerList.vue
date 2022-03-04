@@ -2,9 +2,7 @@
   <v-card>
     <v-card-title class="headline">
       <v-row>
-        <v-col>
-          Manufacturers
-        </v-col>
+        <v-col> Manufacturers </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
           <v-btn id="create-manufacturer-button" color="primary"
@@ -50,10 +48,18 @@
           v-slot:[`item.action`]="{ item }"
           v-if="this.$auth.isGlobalAdmin"
         >
+          <v-icon
+            class="pr-2"
+            size="20"
+            color="grey lighten-1"
+            v-if="item.ActiveStatus"
+            >mdi-check-circle
+          </v-icon>
+          <v-icon size="20" v-else color="success" class="pr-2"
+            >mdi-checkbox-blank-circle-outline
+          </v-icon>
           <v-btn @click="editManu(item)" small depressed>
-            <v-icon left>
-              mdi-pencil
-            </v-icon>
+            <v-icon left> mdi-pencil </v-icon>
             Edit
           </v-btn>
         </template>
