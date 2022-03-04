@@ -463,6 +463,7 @@ export default Vue.extend({
       });
       localStorage.removeItem("storeIdLocal");
       localStorage.removeItem("storeName");
+      localStorage.removeItem("orderId");
     },
     openSnackbar(obj) {
       const vm = this;

@@ -58,7 +58,7 @@
             <v-btn
               small
               depressed
-              @click="navToOrderDetail(item.id)"
+              @click="navToOrderDetail(item)"
               class="primary--text float-right"
             >
               View Order
@@ -121,6 +121,7 @@ export default {
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garmentCount);
           obj.notes = item.note;
+          obj.aliasId = item.aliasId;
           items.push(obj);
         });
         items.sort((a, b) => {
@@ -158,7 +159,7 @@ export default {
           orderDate: createdDate,
         });
         if (resp.status === 201) {
-          vm.navToOrderDetail(resp.data.id);
+          vm.navToOrderDetail(resp.data);
         }
         vm.isloadingCO = false;
       } catch (error) {
@@ -170,8 +171,9 @@ export default {
         vm.isloadingCO = false;
       }
     },
-    navToOrderDetail(id) {
-      this.$router.push(`/orders/${id}`);
+    navToOrderDetail(order) {
+      localStorage.setItem("orderId", order.id);
+      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
     },
     formatDate(date) {
       if (!date) return null;

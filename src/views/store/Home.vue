@@ -522,6 +522,7 @@ export default {
           obj.createdByImg = item.storeUserPicture;
           obj.createdByName =
             item.storeUserFirstName + " " + item.storeUserLastName;
+          obj.aliasId = item.aliasId;
           items.push(obj);
         });
       }
@@ -585,7 +586,8 @@ export default {
               : ""),
             (obj.garmentNumber = el.garmentNumber ? el.garmentNumber : ""),
             (obj.orderId = el.order.id),
-            this.unSubmittedData.push(obj);
+            (obj.aliasId = el.order.aliasId);
+          this.unSubmittedData.push(obj);
         });
         this.unSubmittedData.sort((a, b) => {
           return new Date(b.created).getTime() - new Date(a.created).getTime();
@@ -624,11 +626,12 @@ export default {
       }
     },
     async routeToOrderPage(param) {
+      localStorage.setItem("orderId", param.orderId);
       if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
-        this.$router.push(`/orders/${param.orderId}`);
+        this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
       } else {
         await this.fetchCustomer({ customerId: param.customerId });
-        this.$router.push(`/orders/${param.orderId}`);
+        this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
       }
     },
     routeToCustomerPage(cust) {

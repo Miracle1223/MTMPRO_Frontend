@@ -277,7 +277,7 @@
               :small="$vuetify.breakpoint.smAndUp"
               :block="$vuetify.breakpoint.xs"
               depressed
-              @click="navToOrderDetail(item.order.id, item.customer_id)"
+              @click="navToOrderDetail(item.order, item.customer_id)"
               class="float-right primary--text"
             >
               View Order
@@ -523,16 +523,17 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async navToOrderDetail(id, customer_id) {
+    async navToOrderDetail(order, customer_id) {
+      localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
         this.ongoingCustomer.id === customer_id
       ) {
-        this.$router.push(`/orders/${id}`);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       } else {
         await this.fetchCustomer({ customerId: customer_id });
-        this.$router.push(`/orders/${id}`);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       }
     },
     UpdateFabricURL(url) {
