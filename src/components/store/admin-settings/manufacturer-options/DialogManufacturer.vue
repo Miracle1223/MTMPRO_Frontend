@@ -4,10 +4,13 @@
     v-model="isOpen"
     :activator="activator"
     persistent
-    max-width="500"
+    max-width="600"
   >
     <v-card ref="options">
-      <v-card-title class="title large">{{ manufacturer.name }}</v-card-title>
+      <v-card-title class="title large"
+        >{{ manufacturer.name }} Options</v-card-title
+      >
+      <v-divider></v-divider>
       <div class="scrollable">
         <v-card-title class="title pb-3">Custom Display Name</v-card-title>
         <v-card-text class="pt-0">
@@ -21,14 +24,43 @@
             v-model="displayName"
             label="Display Name"
             outlined
+            style="width: 50%"
+          ></v-text-field>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-title class="title pb-3"
+          >Automatic Order Numbering</v-card-title
+        >
+        <v-card-text class="pt-0">
+          <div class="pb-0">
+            Automatically add a unique order number to any garment created for
+            {{ manufacturer.name }}. Order numbers can still be edited if
+            needed.
+          </div>
+          <v-switch
+            dense
+            inset
+            color="grey darken-4"
+            label="Automatic order numbers"
+            v-model="autoNumber"
+          ></v-switch>
+          <div class="pt-4 pb-4">
+            Add a custom prefix to the automatic order numbers. For example, a
+            prefix of ABC will create an order number of ABCxxx-x
+          </div>
+          <v-text-field
+            dense
+            label="Order Number Prefix"
+            outlined
+            style="width: 50%"
           ></v-text-field>
         </v-card-text>
       </div>
 
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>
-        <v-btn elevation="0" color="primary" @click="saveDisplayName">
-          Save
+        <v-btn elevation="0" color="primary px-4" @click="saveDisplayName">
+          Save Options
         </v-btn>
         <v-btn text @click="close()"> Cancel </v-btn>
       </v-card-actions>
@@ -49,6 +81,7 @@ export default {
       isOpen: false,
       manufacturer: {},
       displayName: "",
+      autoNumber: false,
     };
   },
   methods: {
