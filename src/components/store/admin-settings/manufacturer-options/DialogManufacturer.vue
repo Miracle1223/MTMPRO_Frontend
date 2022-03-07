@@ -28,35 +28,36 @@
           ></v-text-field>
         </v-card-text>
         <v-card-title class="title pt-0 pb-3"
-          >Automatic Order Numbers</v-card-title
+          >Automatic Garment Numbers</v-card-title
         >
         <v-card-text class="pt-0">
           <div class="pb-0">
-            MTMPRO can automatically generate a unique order number for each new
-            {{ manufacturer.name }} garment. Order numbers can be edited after
+            MTMPRO can automatically generate a unique garment number for each
+            new
+            {{ manufacturer.name }} garment. Garment numbers can be edited after
             they are generated.
           </div>
           <v-radio-group dense hide-details class="pt-0">
             <v-radio
               value="true"
-              label="Automatically generate an order number for each new garment"
+              label="Automatically generate an garment number for each new garment"
               color="black"
             >
             </v-radio>
             <v-radio
               value="false"
-              label="Leave order numbers blank and edit manually"
+              label="Leave garment numbers blank and edit manually"
               color="black"
             >
             </v-radio>
           </v-radio-group>
           <div class="pt-4 pb-5">
-            Add a custom prefix to your order numbers. For example, a prefix of
-            ABC will create an order number of ABCxxxx
+            Add a custom prefix to your garment numbers. For example, a prefix
+            of ABC will create a garment number of ABCxxxx
           </div>
           <v-text-field
             dense
-            label="Order Number Prefix"
+            label="Garment Number Prefix"
             outlined
             style="width: 50%"
           ></v-text-field>
