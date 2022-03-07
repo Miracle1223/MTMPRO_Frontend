@@ -10,11 +10,11 @@
       <v-card-title class="title large"
         >{{ manufacturer.name }} Options</v-card-title
       >
-      <v-divider></v-divider>
+      <!-- <v-divider></v-divider> -->
       <div class="scrollable">
         <v-card-title class="title pb-3">Custom Display Name</v-card-title>
         <v-card-text class="pt-0">
-          <div class="pb-7">
+          <div class="pb-5">
             Setting a custom display name will replace the name '{{
               manufacturer.name
             }}' everywhere in MTMPRO.
@@ -27,26 +27,32 @@
             style="width: 50%"
           ></v-text-field>
         </v-card-text>
-        <v-divider></v-divider>
-        <v-card-title class="title pb-3"
-          >Automatic Order Numbering</v-card-title
+        <v-card-title class="title pt-0 pb-3"
+          >Automatic Order Numbers</v-card-title
         >
         <v-card-text class="pt-0">
           <div class="pb-0">
-            Automatically add a unique order number to any garment created for
-            {{ manufacturer.name }}. Order numbers can still be edited if
-            needed.
+            MTMPRO can automatically generate a unique order number for each new
+            {{ manufacturer.name }} garment. Order numbers can be edited after
+            they are generated.
           </div>
-          <v-switch
-            dense
-            inset
-            color="grey darken-4"
-            label="Automatic order numbers"
-            v-model="autoNumber"
-          ></v-switch>
-          <div class="pt-4 pb-4">
-            Add a custom prefix to the automatic order numbers. For example, a
-            prefix of ABC will create an order number of ABCxxx-x
+          <v-radio-group dense hide-details class="pt-0">
+            <v-radio
+              value="true"
+              label="Automatically generate an order number for each new garment"
+              color="black"
+            >
+            </v-radio>
+            <v-radio
+              value="false"
+              label="Leave order numbers blank and edit manually"
+              color="black"
+            >
+            </v-radio>
+          </v-radio-group>
+          <div class="pt-4 pb-5">
+            Add a custom prefix to your order numbers. For example, a prefix of
+            ABC will create an order number of ABCxxxx
           </div>
           <v-text-field
             dense
