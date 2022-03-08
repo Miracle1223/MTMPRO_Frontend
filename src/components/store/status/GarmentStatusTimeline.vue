@@ -34,7 +34,7 @@
                 @click="
                   updateStatus = false;
                   textFocusStatus = true;
-                  addCard(status.name);
+                  addCard(status.name, status.color, status.icon);
                 "
                 style="min-height: 40px; height: 40px"
                 class="d-flex align-center pl-5 pr-8"
@@ -57,7 +57,14 @@
               </v-list-item>
             </v-list>
           </v-menu>
-          <v-btn color="primary" class="ml-3" @click="isOpen = false" depressed
+          <v-btn
+            color="primary"
+            class="ml-3"
+            @click="
+              saveCard();
+              isOpen = false;
+            "
+            depressed
             >Done</v-btn
           >
         </template>
@@ -183,7 +190,7 @@
                 </v-progress-circular>
               </div>
             </div>
-            <v-card color="#56a8b3">
+            <v-card :color="workflowStatus.statusColor">
               <v-card-text
                 class="white--text py-3 font-weight-bold d-flex align-center"
               >
@@ -191,7 +198,7 @@
                   size="28"
                   color="white pr-3"
                   style="position: absolute; opacity: 0.5"
-                  >mdi-package-variant-closed</v-icon
+                  >{{ workflowStatus.statusIcon }}</v-icon
                 >
                 <div class="ml-9">{{ workflowStatus.statusWorkflow }}</div>
               </v-card-text>
@@ -299,6 +306,7 @@ export default {
       isOpen: false,
       garmentType: "",
       workflowStatuses: [],
+      lastStatusWorkflow: "",
       statuses: [
         { name: "New", color: "#1ab04c", icon: "mdi-flare" },
         {
@@ -353,10 +361,13 @@ export default {
   mounted() {},
   computed: {},
   methods: {
-    addCard(statusWorkflow) {
+    addCard(statusWorkflow, statusColor, statusIcon) {
       this.workflowStatuses.push({
         statusWorkflow: statusWorkflow,
         note: "",
+        historyId: 0,
+        statusColor: statusColor,
+        statusIcon: statusIcon,
         noteAdded: false,
         textFocusStatus: false,
         createdDate: moment(String(new Date())).format("MM/DD/YYYY hh:mma"),
@@ -365,21 +376,35 @@ export default {
       });
     },
     async saveCard() {
-      for (const statusWorkflow of this.workflowStatuses) {
+      if (this.workflowStatuses.length > 0) {
+        for (const statusWorkflow of this.workflowStatuses) {
+          try {
+            const resp = await this.$http.post(
+              "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
+              {
+                note: statusWorkflow.note,
+                createdBy: statusWorkflow.createdBy,
+                historyId: statusWorkflow.historyId,
+                statusWorkflow: statusWorkflow.statusWorkflow,
+                originalDate: statusWorkflow.originalDate.toISOString()
+              }
+            );
+            this.lastStatusWorkflow = statusWorkflow.statusWorkflow;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error"
+            };
+            this.$root.openSnackbar(obj);
+          }
+        }
         try {
-          const resp = await this.$http.post(
-            "/garment/garmentworkflowhistory/" +
-              statusWorkflow.note +
-              "/" +
-              this.createdBy +
-              "/" +
-              statusWorkflow.statusWorkflow +
-              "/" +
-              statusWorkflow.originalDate.toISOString() +
+          const resp = await this.$http.put(
+            "/garment/garmentworkflow/" +
+              this.lastStatusWorkflow +
               "/" +
               parseInt(this.garmentId)
           );
-          this.workflowStatuses = resp.data;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -388,29 +413,35 @@ export default {
           this.$root.openSnackbar(obj);
         }
       }
-      try {
-        const resp = await this.$http.put(
-          "/garment/garmentworkflow/" +
-            this.lastStatusWorkflow +
-            "/" +
-            parseInt(this.garmentId)
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error"
-        };
-        this.$root.openSnackbar(obj);
-      }
     },
     async fetchAllWorkflowStatuses(garmentId) {
       const vm = this;
+      this.workflowStatuses = [];
       vm.garmentId = garmentId;
       try {
         const resp = await vm.$http.get(
           "/garment/garmentworkflowhistory/" + parseInt(garmentId)
         );
-        vm.workflowStatuses = resp.data;
+
+        for (const workflowStatus of resp.data) {
+          let status = this.statuses.find(
+            o => o.name === workflowStatus.statusWorkflow
+          );
+          this.workflowStatuses.push({
+            statusWorkflow: workflowStatus.statusWorkflow,
+            note: workflowStatus.note,
+            historyId: workflowStatus.id,
+            statusColor: status.color,
+            statusIcon: status.icon,
+            noteAdded: workflowStatus.note ? true : false,
+            textFocusStatus: false,
+            createdDate: moment(
+              String(new Date(workflowStatus.createdDate))
+            ).format("MM/DD/YYYY hh:mma"),
+            daysPassed: diffDate(new Date(workflowStatus.createdDate)),
+            originalDate: new Date(workflowStatus.createdDate)
+          });
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -426,10 +457,11 @@ export default {
       this.submittedUser = submittedUser;
       this.createdBy = createdBy;
       this.garmentType = garmentType;
+      this.lastStatusWorkflow = "";
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
-    addNote() {
+    addNote(note) {
       this.noteAdded = true;
       this.textFocusStatus = true;
     }

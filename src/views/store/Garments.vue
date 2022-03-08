@@ -23,11 +23,11 @@
                         <v-icon
                           v-on="on"
                           color="grey lighten-1"
-                          style="margin-top:2px"
+                          style="margin-top: 2px"
                           >mdi-information-outline</v-icon
                         >
                       </template>
-                      <span style="line-height:1.3rem">
+                      <span style="line-height: 1.3rem">
                         Search by:
                         <ul>
                           <li>Customer Name</li>
@@ -190,11 +190,26 @@
                 </v-tooltip>
               </template>
               <template v-slot:[`item.status`]="{ item }">
-                <v-chip
+                <v-icon
+                  size="20"
+                  style="position: relative"
+                  :color="item.statuses.color"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      item.garmentId,
+                      item.submittedUser,
+                      item.createdBy,
+                      item.garmentType
+                    )
+                  "
+                  >{{ item.statuses.icon }}</v-icon
+                >
+                <!--             <v-chip
                   outlined
                   small
                   label
                   color="blue"
+                  :style="'background:' + item.statuses.color"
                   :src="item.status"
                   @click="
                     $refs.garmentStatusTimeline.open(
@@ -206,7 +221,7 @@
                   "
                 >
                   {{ item.status }}
-                </v-chip>
+                </v-chip> !-->
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
@@ -276,7 +291,47 @@ export default {
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
-      UserFilter: true
+      UserFilter: true,
+      statuses: [
+        { name: "New", color: "#1ab04c", icon: "mdi-flare" },
+        {
+          name: "Pending Fabric",
+          color: "#d68100",
+          icon: "mdi-select-inverse"
+        }, //mdi-select-inverse
+        {
+          name: "Production",
+          color: "#226eba",
+          icon: "mdi-content-cut"
+        },
+        {
+          name: "Rush Production",
+          color: "#226eba",
+          icon: "mdi-timer-outline"
+        },
+        {
+          name: "Shipped",
+          color: "#56a8b3",
+          icon: "mdi-package-variant-closed",
+          isActive: true
+        },
+        { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
+        {
+          name: "Ready for Fitting",
+          color: "#009c84",
+          icon: "mdi-account-check"
+        },
+        { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
+        {
+          name: "Alterations Complete",
+          color: "#cca539",
+          icon: "mdi-calendar-check"
+        },
+        { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
+        { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
+        { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
+        { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" }
+      ]
     };
   },
   computed: {
@@ -290,6 +345,9 @@ export default {
           obj.garmentId = item.id;
           obj.submittedUser = item.submittedUser;
           obj.status = item.statusWorkflow;
+          obj.statuses = this.statuses.find(
+            o => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+          );
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };
