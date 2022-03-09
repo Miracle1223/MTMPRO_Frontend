@@ -32,10 +32,11 @@ export default {
     setValueSingleselect(item) {
       const { value } = item.gtfs;
       const { options } = item.field;
+      let val = value.split("->");
       let index = null;
       if (options.length) {
         options.forEach((el) => {
-          if (el.value === value) {
+          if (el.value === val[0]) {
             index = el.displayOrder;
           }
         });
