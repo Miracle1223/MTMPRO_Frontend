@@ -107,7 +107,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Status -->
-                <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
                     outlined
                     v-model="value"
@@ -117,7 +117,7 @@
                     dense
                     prepend-inner-icon="mdi-timeline-text-outline"
                   ></v-select
-                ></v-col> -->
+                ></v-col>
                 <!-- Creator -->
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
@@ -332,19 +332,19 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <!-- <GarmentStatusTimeline ref="garmentStatusTimeline" /> -->
+    <GarmentStatusTimeline ref="garmentStatusTimeline" />
   </v-container>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
-// import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 export default {
   name: "Garments",
-  // components: {
-  //   GarmentStatusTimeline
-  // },
+  components: {
+    GarmentStatusTimeline
+  },
   created() {
     this.fetchAllOrders();
     this.getStoreUsers();
@@ -363,9 +363,9 @@ export default {
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
-        // { text: "Status", value: "status" },
+        { text: "Status", value: "status" },
         { text: "Creator", value: "createdBy" },
-        { text: false, value: "action", sortable: false },
+        { text: false, value: "action", sortable: false }
       ],
       orders: [],
       users: [],
@@ -416,7 +416,7 @@ export default {
         { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
         { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" }
       ],
-      selected: [],
+      selected: []
     };
   },
   computed: {
@@ -424,7 +424,7 @@ export default {
     items() {
       let items = [];
       if (this.orders.length || this.selected.length) {
-        this.orders.forEach((item) => {
+        this.orders.forEach(item => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
           obj.garmentId = item.id;
@@ -457,7 +457,7 @@ export default {
         });
         if (this.selectedUserId) {
           let filteredItem = [];
-          items.forEach((element) => {
+          items.forEach(element => {
             if (element.storeUserId === this.selectedUserId) {
               filteredItem.push(element);
             }
@@ -469,17 +469,17 @@ export default {
           let filtercheckboxItems = [];
           if (this.selected.indexOf("Not Submitted") > -1) {
             filtercheckboxItems = items.filter(
-              (el) => el.productionStatus !== "Submitted"
+              el => el.productionStatus !== "Submitted"
             );
             items = filtercheckboxItems;
           }
           if (this.selected.indexOf("Rush") > -1) {
-            filtercheckboxItems = items.filter((el) => el.priority === "rush");
+            filtercheckboxItems = items.filter(el => el.priority === "rush");
             items = filtercheckboxItems;
           }
           if (this.selected.indexOf("Unlocked") > -1) {
             filtercheckboxItems = items.filter(
-              (el) => el.garmentStatus !== "locked"
+              el => el.garmentStatus !== "locked"
             );
             items = filtercheckboxItems;
           }
@@ -490,7 +490,7 @@ export default {
             let d1 = new Date(this.dates[0]);
 
             let filterArray = [];
-            items.forEach((element) => {
+            items.forEach(element => {
               const fDate = this.normalDate(element.created);
               const orderDate = new Date(fDate);
               if (orderDate.getTime() == d1.getTime()) {
@@ -507,7 +507,7 @@ export default {
               d2 = temp;
             }
             let filterArray = [];
-            items.forEach((element) => {
+            items.forEach(element => {
               const fDate = this.normalDate(element.created);
               const orderDate = new Date(fDate);
               if (
@@ -527,12 +527,12 @@ export default {
       } else {
         return items;
       }
-    },
+    }
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer",
+      fetchCustomer: "customer/fetchCustomer"
     }),
     normalDate(date) {
       if (!date) return null;
@@ -543,7 +543,7 @@ export default {
       const vm = this;
       vm.$refs.expectedBymenu.save(dateValues);
 
-      const newValues = dateValues.map((date) => {
+      const newValues = dateValues.map(date => {
         const [year, month, day] = date.split("-");
         const formattedYear = year.substr(-2);
         return `${month}/${day}/${formattedYear}`;
@@ -571,7 +571,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: "error"
         };
         vm.$root.openSnackbar(obj);
       } finally {
@@ -584,7 +584,7 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
         let filteredData = [];
-        resp.data.forEach((el) => {
+        resp.data.forEach(el => {
           if (el.user_id === this.$auth.user.sub) {
             this.UserFilter = el.isActive;
           }
@@ -598,7 +598,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: "error"
         };
         vm.$root.openSnackbar(obj);
       }
@@ -622,11 +622,11 @@ export default {
       const output = [
         url.slice(0, position),
         dynamicWidth,
-        url.slice(position),
+        url.slice(position)
       ].join("");
       return output;
-    },
-  },
+    }
+  }
 };
 </script>
 
