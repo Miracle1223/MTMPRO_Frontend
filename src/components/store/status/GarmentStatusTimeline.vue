@@ -10,7 +10,7 @@
     <template v-slot:prepend>
       <v-card-title class="d-flex justify-end" style="position: relative">
         <v-avatar tile size="48" class="rounded-lg"
-          ><img src="../../../assets/imgs/dummy.jpg"
+          ><img src="../../../assets/imgs/load_ico.png"
         /></v-avatar>
         <div class="mr-auto ml-3">
           {{ garmentType }}
