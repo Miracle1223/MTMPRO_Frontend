@@ -1,0 +1,581 @@
+<template>
+  <v-navigation-drawer
+    v-model="isOpen"
+    :activator="activator"
+    width="500"
+    class="elevation-10 custom-scroll"
+    app
+    stateless
+  >
+    <template v-slot:prepend>
+      <v-card-title class="d-flex justify-end" style="position: relative">
+        <v-avatar tile size="48" class="rounded-lg"
+          ><img src="../../../assets/imgs/dummy.jpg"
+        /></v-avatar>
+        <div class="mr-auto ml-3">
+          {{ garmentType }}
+          <div class="d-block text-subtitle-2 grey--text">Trinity</div>
+        </div>
+        <template v-if="updateStatus"
+          ><v-btn text @click="updateStatus = !updateStatus">
+            Go Back</v-btn
+          ></template
+        ><template v-else>
+          <v-menu left offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn outlined v-bind="attrs" v-on="on">
+                Status <v-icon right>mdi-menu-down</v-icon></v-btn
+              >
+            </template>
+            <v-list dense>
+              <v-list-item
+                v-for="status in statuses"
+                :key="status"
+                @click="
+                  updateStatus = false;
+                  textFocusStatus = true;
+                  addCard(status.name, status.color, status.icon);
+                "
+                style="min-height: 40px; height: 40px"
+                class="d-flex align-center pl-5 pr-8"
+              >
+                <v-list-item-icon class="mr-4">
+                  <v-icon v-if="status.isActive" size="24" color="primary"
+                    >mdi-check</v-icon
+                  >
+                </v-list-item-icon>
+                <v-list-item-icon class="mr-3">
+                  <div class="d-flex align-center justify-center">
+                    <v-icon size="22" :color="status.color">
+                      {{ status.icon }}
+                    </v-icon>
+                  </div>
+                </v-list-item-icon>
+                <v-list-item-content style="font-size: 1.02rem"
+                  >{{ status.name }}
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+          <v-btn
+            color="primary"
+            class="ml-3"
+            @click="
+              saveCard();
+              isOpen = false;
+            "
+            depressed
+            >Done</v-btn
+          >
+        </template>
+      </v-card-title>
+    </template>
+
+    <template v-if="updateStatus">
+      <v-sheet class="pa-7">
+        <v-row>
+          <v-col md="12">
+            <v-list dense>
+              <v-list-item
+                v-for="status in statuses"
+                :key="status"
+                @click="
+                  updateStatus = false;
+                  textFocusStatus = true;
+                "
+                style="min-height: 40px; height: 40px"
+                class="d-flex align-center"
+              >
+                <v-list-item-icon class="mr-5">
+                  <div class="d-flex align-center justify-center">
+                    <v-icon size="25" :color="status.color">{{
+                      status.icon
+                    }}</v-icon>
+                  </div>
+                </v-list-item-icon>
+                <v-list-item-content
+                  style="font-size: 1.1rem"
+                  class="d-flex align-center"
+                  >{{ status.name }}
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-col>
+          <v-col md="4" v-for="status in statuses" :key="status">
+            <v-sheet
+              class="rounded"
+              :outlined="status.isActive"
+              color="primary"
+            >
+              <v-icon
+                v-if="status.isActive"
+                size="26"
+                color="primary"
+                style="
+                  position: absolute;
+                  z-index: 999;
+                  margin-left: 15px;
+                  margin-top: 15px;
+                "
+                >mdi-check-circle</v-icon
+              >
+              <v-card
+                @click="
+                  updateStatus = false;
+                  textFocusStatus = true;
+                "
+                :disabled="status.isActive"
+                outlined
+                style="min-height: 140px"
+                class="d-flex align-center justify-center"
+              >
+                <div class="d-block">
+                  <div class="d-flex align-center justify-center">
+                    <v-icon
+                      size="34"
+                      style="position: absolute"
+                      :color="status.color"
+                      >{{ status.icon }}</v-icon
+                    >
+                    <div
+                      class="icon-bg d-flex"
+                      style="
+                        height: 60px;
+                        width: 60px;
+                        border-radius: 50%;
+                        opacity: 0.12;
+                      "
+                      :style="'background:' + status.color"
+                    ></div>
+                  </div>
+                  <v-card-text
+                    class="pb-0 font-weight-bold text-center"
+                    style="font-size: 0.92rem"
+                    >{{ status.name }}</v-card-text
+                  >
+                </div>
+              </v-card>
+            </v-sheet>
+          </v-col>
+        </v-row>
+      </v-sheet>
+    </template>
+
+    <template>
+      <v-sheet v-if="workflowStatuses.length" class="pt-10 pl-2 pr-7">
+        <v-timeline dense align-top>
+          <!-- Status -->
+          <v-timeline-item
+            v-for="(workflowStatus, index) in workflowStatuses"
+            :key="index"
+            class="mb-12"
+          >
+            <template v-slot:icon>
+              <v-avatar class="elevation-2">
+                <img v-bind:src="createdBy" />
+              </v-avatar>
+            </template>
+            <div class="status-overline d-flex align-center">
+              <div class="d-flex">{{ workflowStatus.createdDate }}</div>
+              <!-- Timer -->
+              <div class="d-flex ml-auto mt-n2">
+                <v-progress-circular
+                  rotate="270"
+                  size="30"
+                  width="3"
+                  value="daysPassed"
+                  color="grey darken-1"
+                >
+                  <span>{{ workflowStatus.daysPassed }}</span>
+                </v-progress-circular>
+              </div>
+            </div>
+            <v-card :color="workflowStatus.statusColor">
+              <v-card-text
+                class="white--text py-3 font-weight-bold d-flex align-center"
+              >
+                <v-icon
+                  size="28"
+                  color="white pr-3"
+                  style="position: absolute; opacity: 0.5"
+                  >{{ workflowStatus.statusIcon }}</v-icon
+                >
+                <div class="ml-9">{{ workflowStatus.statusWorkflow }}</div>
+              </v-card-text>
+              <v-card-text
+                v-if="workflowStatus.textFocusStatus"
+                class="pa-0 white"
+              >
+                <tiptap-vuetify
+                  style="caret-color: #424242 !important"
+                  v-model="workflowStatus.note"
+                  placeholder="Add a note..."
+                  :extensions="extensions"
+                />
+                <div class="pl-6">
+                  <v-btn
+                    color="primary"
+                    depressed
+                    small
+                    class="mb-3"
+                    @click="workflowStatus.textFocusStatus = false"
+                    >Save</v-btn
+                  >
+                  <v-btn
+                    depressed
+                    small
+                    class="ml-2 mb-3"
+                    @click="workflowStatus.textFocusStatus = false"
+                    >Cancel</v-btn
+                  >
+                </div>
+              </v-card-text>
+              <v-card-text
+                v-else-if="
+                  !workflowStatus.textFocusStatus && workflowStatus.noteAdded
+                "
+                class="white pb-2"
+              >
+                <div class="pb-1" v-html="workflowStatus.note"></div>
+
+                <v-btn
+                  icon
+                  color="grey darken-1"
+                  @click="workflowStatus.textFocusStatus = true"
+                  depressed
+                  small
+                  class="d-block"
+                  ><v-icon size="18">mdi-pencil</v-icon></v-btn
+                >
+              </v-card-text>
+            </v-card>
+            <div v-if="!workflowStatus.noteAdded" class="pt-2 pl-2">
+              <v-btn
+                text
+                class="primary--text"
+                @click="
+                  workflowStatus.noteAdded = true;
+                  workflowStatus.textFocusStatus = true;
+                "
+                ><v-icon left>mdi-plus</v-icon>Add Note</v-btn
+              >
+            </div>
+          </v-timeline-item>
+        </v-timeline>
+      </v-sheet>
+    </template>
+  </v-navigation-drawer>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+import { filters } from "@/utils/utils";
+import moment from "moment";
+import {
+  TiptapVuetify,
+  Heading,
+  Bold,
+  Italic,
+  Strike,
+  Underline,
+  Code,
+  Paragraph,
+  BulletList,
+  OrderedList,
+  ListItem,
+  Link,
+  Blockquote,
+  HardBreak,
+  HorizontalRule,
+  History
+} from "tiptap-vuetify";
+
+export default {
+  components: {
+    TiptapVuetify
+  },
+  created() {
+    //    this.fetchAllWorkflowStatuses();
+  },
+  data() {
+    return {
+      updateStatus: false,
+      textFocusStatus: false,
+      textFocusComment: false,
+      noteAdded: false,
+      isOpen: false,
+      garmentType: "",
+      workflowStatuses: [],
+      lastStatusWorkflow: "",
+      statuses: [
+        { name: "New", color: "#1ab04c", icon: "mdi-flare" },
+        {
+          name: "Pending Fabric",
+          color: "#d68100",
+          icon: "mdi-select-inverse"
+        }, //mdi-select-inverse
+        {
+          name: "Production",
+          color: "#226eba",
+          icon: "mdi-content-cut"
+        },
+        {
+          name: "Rush Production",
+          color: "#226eba",
+          icon: "mdi-timer-outline"
+        },
+        {
+          name: "Shipped",
+          color: "#56a8b3",
+          icon: "mdi-package-variant-closed",
+          isActive: true
+        },
+        { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
+        {
+          name: "Ready for Fitting",
+          color: "#009c84",
+          icon: "mdi-account-check"
+        },
+        { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
+        {
+          name: "Alterations Complete",
+          color: "#cca539",
+          icon: "mdi-calendar-check"
+        },
+        { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
+        { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
+        { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
+        { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" }
+      ],
+      extensions: [
+        Link,
+        Bold,
+        Underline,
+        ListItem,
+        BulletList,
+        OrderedList,
+        History
+      ]
+    };
+  },
+  mounted() {},
+  computed: {},
+  methods: {
+    addCard(statusWorkflow, statusColor, statusIcon) {
+      this.workflowStatuses.push({
+        statusWorkflow: statusWorkflow,
+        note: "",
+        historyId: 0,
+        statusColor: statusColor,
+        statusIcon: statusIcon,
+        noteAdded: false,
+        textFocusStatus: false,
+        createdDate: moment(String(new Date())).format("MM/DD/YYYY hh:mma"),
+        daysPassed: diffDate(new Date()),
+        originalDate: new Date()
+      });
+    },
+    async saveCard() {
+      if (this.workflowStatuses.length > 0) {
+        for (const statusWorkflow of this.workflowStatuses) {
+          try {
+            const resp = await this.$http.post(
+              "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
+              {
+                note: statusWorkflow.note,
+                createdBy: statusWorkflow.createdBy,
+                historyId: statusWorkflow.historyId,
+                statusWorkflow: statusWorkflow.statusWorkflow,
+                originalDate: statusWorkflow.originalDate.toISOString()
+              }
+            );
+            this.lastStatusWorkflow = statusWorkflow.statusWorkflow;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error"
+            };
+            this.$root.openSnackbar(obj);
+          }
+        }
+        try {
+          const resp = await this.$http.put(
+            "/garment/garmentworkflow/" +
+              this.lastStatusWorkflow +
+              "/" +
+              parseInt(this.garmentId)
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error"
+          };
+          this.$root.openSnackbar(obj);
+        }
+      }
+    },
+    async fetchAllWorkflowStatuses(garmentId) {
+      const vm = this;
+      this.workflowStatuses = [];
+      vm.garmentId = garmentId;
+      try {
+        const resp = await vm.$http.get(
+          "/garment/garmentworkflowhistory/" + parseInt(garmentId)
+        );
+
+        for (const workflowStatus of resp.data) {
+          let status = this.statuses.find(
+            o => o.name === workflowStatus.statusWorkflow
+          );
+          this.workflowStatuses.push({
+            statusWorkflow: workflowStatus.statusWorkflow,
+            note: workflowStatus.note,
+            historyId: workflowStatus.id,
+            statusColor: status.color,
+            statusIcon: status.icon,
+            noteAdded: workflowStatus.note ? true : false,
+            textFocusStatus: false,
+            createdDate: moment(
+              String(new Date(workflowStatus.createdDate))
+            ).format("MM/DD/YYYY hh:mma"),
+            daysPassed: diffDate(new Date(workflowStatus.createdDate)),
+            originalDate: new Date(workflowStatus.createdDate)
+          });
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error"
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        //     vm.setLoading(false);
+      }
+    },
+    open(garmentId, submittedUser, createdBy, garmentType) {
+      this.isOpen = true;
+      this.submittedUser = submittedUser;
+      this.createdBy = createdBy;
+      this.garmentType = garmentType;
+      this.lastStatusWorkflow = "";
+      this.fetchAllWorkflowStatuses(garmentId);
+    },
+    closeModal() {},
+    addNote(note) {
+      this.noteAdded = true;
+      this.textFocusStatus = true;
+    }
+  }
+};
+function diffDate(arg0: Date) {
+  const secondDate = new Date();
+  return Math.round(Math.abs(+arg0 - +secondDate) / 8.64e7);
+}
+</script>
+<style scoped lang="scss">
+// nav::v-deep .v-navigation-drawer__content {
+//     background: var(--v-background-base);
+// }
+.active {
+  background: rgba(129, 169, 216, 0.12);
+}
+.status-overline {
+  position: absolute;
+  margin: -30px 0 0 24px !important;
+  color: #aaa;
+  font-size: 0.9rem;
+  width: calc(100% - 48px);
+}
+.v-progress-circular::v-deep {
+  .v-progress-circular__info {
+    font-size: 0.7rem;
+    font-weight: 400;
+  }
+}
+.tiptap-vuetify-editor::v-deep {
+  border: none;
+  .v-card {
+    box-shadow: none;
+  }
+  .ProseMirror {
+    min-height: 50px;
+  }
+}
+.v-tabs::v-deep .v-tabs-bar {
+  height: 70px;
+}
+.v-tab::v-deep {
+  padding-top: 8px;
+}
+.dup-panel::v-deep {
+  .dup-row:not(:first-of-type) {
+    border-top: 1px solid #eee;
+  }
+  .v-expansion-panel-content__wrap {
+    padding: 0;
+  }
+}
+nav::v-deep {
+  .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
+  .v-navigation-drawer__content {
+    overflow-y: scroll;
+  }
+}
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+  > .v-expansion-panel--active {
+  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+}
+.v-expansion-panel-header--active::v-deep {
+  min-height: 48px;
+  transition: all 0.3s ease;
+  background-color: var(--v-secondary-base);
+  color: white;
+  i {
+    color: white !important;
+  }
+  &:before {
+    opacity: 0 !important;
+  }
+}
+.manf-panel::v-deep {
+  .manf-row {
+    border-top: 1px solid #eee;
+  }
+  > .v-expansion-panel-content__wrap {
+    padding: 0 !important;
+  }
+}
+.custom-text-field {
+  width: 40px;
+  min-height: 39px;
+  background: #d3d3d33d;
+  border-radius: 3px;
+  border: 1px solid #d3d3d33d;
+  &:focus {
+    outline: none;
+  }
+}
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+  > .v-expansion-panel--next-active
+  .v-expansion-panel-header {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+//:not(.v-item--active)
+.v-expansion-panel:before {
+  -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
+}
+@media only screen and (max-width: 600px) {
+  .v-dialog__content::v-deep .v-dialog {
+    min-height: 100vh !important;
+    min-width: 100% !important;
+  }
+}
+</style>
