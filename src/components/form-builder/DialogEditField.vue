@@ -1,0 +1,617 @@
+<template>
+  <v-navigation-drawer
+    v-model="isOpen"
+    width="600"
+    class="elevation-10"
+    temporary
+    right
+    stateless
+    app
+    ref="editField"
+  >
+    <v-card flat class="pa-3 scrollable">
+      <v-card-title class="title">{{
+        editing ? "Edit Field" : "Add Field"
+      }}</v-card-title>
+      <v-card-text>
+        <v-row>
+          <!-- Field Name -->
+          <v-col class="col-12 col-md-7"
+            ><form autocomplete="off">
+              <v-text-field
+                ref="firstField"
+                @keydown.enter.prevent
+                :autofocus="!field.name"
+                v-model="field.name"
+                label="Field Name*"
+                color="primary"
+                hide-details
+                class="mb-7"
+                tabindex="1"
+                required
+              ></v-text-field></form
+          ></v-col>
+          <!-- manufacturer code for field -->
+          <v-col class="cols-12 cols-md-5"
+            ><form autocomplete="off">
+              <v-tooltip slot="append" bottom max-width="200">
+                <template v-slot:activator="{ on }">
+                  <v-text-field
+                    @keydown.enter.prevent
+                    label="Manufacturer Code"
+                    v-model="field.mfCode"
+                    color="primary"
+                    hide-details
+                    class="mb-7"
+                    tabindex="2"
+                  >
+                    <v-icon
+                      v-on="on"
+                      slot="append"
+                      size="17"
+                      color="grey"
+                      style="margin-top: 4px"
+                      >mdi-information-outline</v-icon
+                    >
+                  </v-text-field>
+                </template>
+                <span
+                  >Optional code or info that is displayed next to the field
+                  name when printing and submitting orders</span
+                >
+              </v-tooltip>
+            </form></v-col
+          >
+        </v-row>
+        <!-- Field Type -->
+        <v-select
+          dense
+          v-model="field.inputType"
+          :items="inputTypes"
+          item-text="name"
+          item-value="type"
+          label="Field Type*"
+          class="field-type"
+          hide-details
+          tabindex="3"
+          :menu-props="{
+            offsetY: true,
+            nudgeBottom: 3,
+          }"
+        ></v-select>
+
+        <!-- Required Switch -->
+        <div class="mt-4" style="max-width: fit-content">
+          <v-switch
+            class="ma-0"
+            color="error"
+            v-model="field.required"
+            dense
+            inset
+            hide-details=""
+            tabindex="4"
+          >
+            <template v-slot:label>
+              <div>
+                Required
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      v-on="on"
+                      class="ml-2"
+                      size="17"
+                      color="grey"
+                      style="margin-top: -1px"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span>Notifies the user if the field is empty</span>
+                </v-tooltip>
+              </div>
+            </template>
+          </v-switch>
+        </div>
+
+        <div class="mt-5" style="position: relative; height: 210px">
+          <transition :name="!editing ? 'fade-up1' : ''" mode="in-out">
+            <div
+              v-if="
+                field.inputType === 'SINGLE_SELECT' ||
+                field.inputType === 'MULTI_SELECT'
+              "
+              style="position: absolute; width: 100%"
+            >
+              <v-card-title class="title pt-9 px-0"
+                >Manage Options</v-card-title
+              >
+              <div @keydown.enter="addOption">
+                <v-row>
+                  <v-col class="col-12 col-md-7">
+                    <!-- Field Options -->
+                    <form autocomplete="off">
+                      <v-text-field
+                        @keydown.enter.prevent
+                        label="Option Name"
+                        v-model="option.name"
+                        tabindex="5"
+                        hide-details
+                      ></v-text-field>
+                    </form>
+                  </v-col>
+                  <!-- mfCode for Options-->
+                  <v-col class="col-12 col-md-5"
+                    ><form autocomplete="off">
+                      <v-tooltip slot="append" bottom max-width="200">
+                        <template v-slot:activator="{ on }">
+                          <v-text-field
+                            @keydown.enter.prevent
+                            label="Manufacturer Code"
+                            v-model="option.mfCode"
+                            hide-details
+                            tabindex="6"
+                          >
+                            <v-icon
+                              v-on="on"
+                              slot="append"
+                              size="17"
+                              color="grey"
+                              style="margin-top: 4px"
+                              >mdi-information-outline</v-icon
+                            >
+                          </v-text-field>
+                        </template>
+                        <span
+                          >Optional code or info that is displayed next to the
+                          selected option(s) when printing and submitting
+                          orders</span
+                        >
+                      </v-tooltip>
+                    </form></v-col
+                  >
+                </v-row>
+                <!-- Add Option Button -->
+                <v-btn
+                  tabindex="7"
+                  class="mt-3"
+                  elevation="0"
+                  primary
+                  color="primary"
+                  :disabled="!option.name"
+                  @click="addOption"
+                  >Add Option
+                  <v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint ml-2"
+                    :class="
+                      !option.name
+                        ? 'grey--text text--lighten-1'
+                        : 'white--text'
+                    "
+                    x-small
+                    label
+                    style="padding-left: 8px; padding-right: 8px"
+                    >Enter
+                  </v-chip>
+                </v-btn>
+              </div>
+            </div>
+          </transition>
+        </div>
+
+        <transition :name="!editing ? 'fade-up2' : ''">
+          <div
+            v-if="
+              field.inputType === 'SINGLE_SELECT' ||
+              field.inputType === 'MULTI_SELECT'
+            "
+          >
+            <v-card outlined flat>
+              <v-list
+                class="mh-100 oh-auto pt-0 pb-0"
+                style="overflow: visible"
+              >
+                <v-list-item
+                  v-if="field.options.length === 0"
+                  disabled
+                  class="option"
+                  style="border-bottom: none"
+                >
+                  <v-list-item-content>
+                    <v-list-item-title
+                      v-text="'Please add an option'"
+                    ></v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+
+                <draggable
+                  :list="field.options"
+                  animation="200"
+                  :options="{ animation: 200, scroll: true }"
+                  @start="drag = true"
+                  @end="drag = false"
+                  handle=".handle"
+                  force-fallback="true"
+                >
+                  <transition-group name="field" tag="div">
+                    <template v-for="(opt, i) in field.options">
+                      <v-list-item :key="i" class="d-flex align-center">
+                        <v-list-item-icon
+                          class="d-flex"
+                          @mousedown="dragItem = true"
+                          @mouseup="dragItem = false"
+                          @mouseleave="dragItem = false"
+                        >
+                          <v-icon class="handle move" size="20"
+                            >mdi-drag-horizontal-variant</v-icon
+                          >
+                        </v-list-item-icon>
+
+                        <!-- Option Name -->
+                        <v-list-item-content>
+                          <v-card-text class="pa-0 black--text">
+                            <div>{{ opt.value }}</div>
+                            <div class="caption d-block">
+                              {{ opt.mfCode ? opt.mfCode : field.mfCode }}
+                            </div>
+                          </v-card-text>
+                        </v-list-item-content>
+                        <v-list-item-icon
+                          class="field-buttons"
+                          v-if="$vuetify.breakpoint.smAndUp"
+                          style="min-width: 114px; margin-top: 11px"
+                          ><div v-if="!dragItem && !drag">
+                            <v-btn
+                              class="mr-2 primary--text"
+                              @click="editOption(opt)"
+                              small
+                              depressed
+                              tabindex="8"
+                            >
+                              <v-icon left size="15">mdi-pencil</v-icon>
+                              Edit Option
+                            </v-btn>
+                            <v-btn icon small @click="removeOption(i)">
+                              <v-icon size="16" color="error">
+                                mdi-trash-can-outline
+                              </v-icon>
+                            </v-btn>
+                          </div>
+                        </v-list-item-icon>
+                      </v-list-item>
+                    </template>
+                  </transition-group>
+                </draggable>
+                <!-- </v-list-item-group> -->
+              </v-list>
+            </v-card>
+          </div>
+        </transition>
+      </v-card-text>
+    </v-card>
+    <template v-slot:append>
+      <v-sheet
+        class="w-100 py-2"
+        style="z-index: 1; background: #f7f7f7"
+        :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
+      >
+        <v-card-actions
+          :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex pl-8'"
+        >
+          <v-btn
+            tabindex="9"
+            color="primary"
+            elevation="0"
+            @click="save"
+            :loading="loading"
+            :disabled="!isValid || loading"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
+          >
+            <span v-if="editing">Save</span><span v-else>Save</span>
+            <v-chip
+              v-if="$vuetify.breakpoint.mdAndUp"
+              class="keyboard-hint ml-3"
+              :class="
+                !isValid || loading
+                  ? 'grey--text text--lighten-1'
+                  : 'white--text'
+              "
+              x-small
+              label
+              >CTRL + S
+            </v-chip>
+          </v-btn>
+          <v-btn
+            tabindex="10"
+            @keydown.tab="$refs.firstField.focus()"
+            text
+            @click="cancel"
+            :class="$vuetify.breakpoint.xs ? 'px-4 ml-2 d-flex' : 'ml-2'"
+          >
+            Cancel
+          </v-btn>
+        </v-card-actions>
+      </v-sheet>
+    </template>
+    <edit-option-modal
+      activator="#edit-option-button"
+      @optionUpdated="optionUpdated"
+      ref="optionModal"
+    ></edit-option-modal>
+  </v-navigation-drawer>
+</template>
+
+<script lang="ts">
+import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
+import draggable from "vuedraggable";
+import { mapGetters } from "vuex";
+import { log } from "logrocket";
+export default {
+  components: {
+    draggable,
+    EditOptionModal,
+  },
+  props: {
+    editField: Object,
+  },
+  data() {
+    return {
+      drag: false,
+      dragItem: false,
+      isOpen: false,
+      field: { name: "", inputType: null, options: [] },
+      inputTypes: [
+        {
+          name: "Number",
+          type: "NUMERIC",
+        },
+        {
+          name: "Select Single",
+          type: "SINGLE_SELECT",
+        },
+        {
+          name: "Select Multiple",
+          type: "MULTI_SELECT",
+        },
+        // {
+        //   name: "Checkbox",
+        //   type: "BOOLEAN"
+        // },
+        {
+          name: "Text Single-Line ",
+          type: "ALPHA_NUM",
+        },
+        {
+          name: "Text Multiple-Lines",
+          type: "TEXT",
+        },
+      ],
+      option: {
+        name: "",
+        mfCode: "",
+      },
+      editing: false,
+      loading: false,
+    };
+  },
+  mounted() {
+    document.addEventListener("keydown", this.saveKey);
+  },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.saveKey);
+  },
+  methods: {
+    saveKey(e) {
+      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+        e.preventDefault();
+        this.save();
+      } else return;
+    },
+    open(field, isGlobalEdit) {
+      if (field.id) {
+        this.editing = true;
+      }
+      if (this.editing && !isGlobalEdit && field.isGlobal) {
+        this.editingGlobal = true;
+        field.globalFieldId === field.id;
+        field.id = null;
+      }
+      this.field = Object.assign({}, field);
+      this.isOpen = true;
+    },
+    addOption() {
+      if (this.option.name === "") {
+        return;
+      }
+      this.field.options.push({
+        value: this.option.name,
+        mfCode: this.option.mfCode,
+      });
+      this.option = {
+        name: "",
+        mfCode: "",
+      };
+    },
+    editOption(param) {
+      this.$refs.optionModal.open(param);
+    },
+    optionUpdated(option) {
+      if (option.id) {
+        this.field.options.forEach((ele) => {
+          if (ele.id === option.id) {
+            ele.value = option.value;
+          }
+        });
+      }
+    },
+    removeOption(i) {
+      this.field.options.splice(i, 1);
+    },
+    async save() {
+      const vm = this;
+      vm.loading = true;
+      const options = {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+      if (vm.editing) {
+        vm.field.options = vm.field.options
+          ? vm.field.options.map((o, i) => {
+              o.displayOrder = i;
+              return o;
+            })
+          : null;
+
+        vm.field.parentGarmentTypeId = vm.field.parentGarmentType
+          ? vm.field.parentGarmentType.id
+          : null;
+        if (vm.$route.name === "admin-settings") {
+          vm.field.storeId = vm.storeId;
+          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+        }
+        try {
+          const resp = await vm.$http.put(
+            "/field/" + vm.field.id,
+            vm.field,
+            options
+          );
+          vm.$emit("fieldUpdated", resp.data);
+          const obj = {
+            message: "Field updated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loading = false;
+        }
+      } else {
+        this.field.options = this.field.options.map((o, i) => {
+          o.displayOrder = i;
+          return o;
+        });
+        const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+        vm.field.globalStatus = true;
+        vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+        if (vm.$route.name === "admin-settings") {
+          vm.field.storeId = vm.storeId;
+          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+          vm.field.globalStatus = false;
+        }
+        try {
+          const resp = await vm.$http.post("/field", vm.field, options);
+          const obj = {
+            message: "Field created",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$emit("fieldCreated", resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          vm.loading = false;
+        }
+      }
+      this.isOpen = false;
+      this.resetModal();
+    },
+    cancel() {
+      this.isOpen = false;
+      this.resetModal();
+      // this.field = null;
+    },
+    resetModal() {
+      this.option = {};
+      this.isOpen = false;
+      this.editing = false;
+      this.field.inputType = null;
+    },
+  },
+  computed: {
+    ...mapGetters({
+      parentGarInfo: "parentGarInfo",
+      storeId: "storeId",
+    }),
+    isValid() {
+      return (
+        this.field.name &&
+        this.field.inputType &&
+        (this.field.inputType === "SINGLE_SELECT" ||
+        this.field.inputType === "MULTI_SELECT"
+          ? this.field.options.length > 0
+          : true)
+      );
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
+<style lang="scss" scoped>
+.field-type::v-deep .v-select__selection--comma {
+  padding-bottom: 4px !important;
+}
+nav::v-deep {
+  will-change: auto;
+  .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
+}
+// .add-option.v-btn--disabled {
+//   opacity: 1;
+// }
+// @media only screen and (max-width: 960px) {
+//   .v-dialog__content::v-deep .v-dialog {
+//     min-height: 100vh !important;
+//     min-width: 100% !important;
+//   }
+// }
+
+.keyboard-hint::v-deep {
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+//transitions
+
+.fade-up1-enter-active,
+.fade-up1-leave-active,
+.fade-up2-enter-active,
+.fade-up2-leave-active {
+  transition: all 0.7s ease;
+}
+.fade-up1-enter-active {
+  transition-delay: 0s;
+  position: absolute;
+  width: 100%;
+}
+.fade-up2-enter-active {
+  transition-delay: 0.3s;
+  position: relative;
+  width: 100%;
+}
+.fade-up1-enter,
+.fade-up2-enter {
+  opacity: 0;
+  margin-top: 30px;
+}
+.fade-up1-enter-to,
+.fade-up2-enter-to {
+  opacity: 1;
+  margin-top: 0;
+}
+.fade-up1-leave-to,
+.fade-up2-leave-to {
+  opacity: 0;
+  margin-top: 20px;
+}
+</style>

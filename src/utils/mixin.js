@@ -13,23 +13,25 @@ export default {
       let splitedValue = [];
       if (value && isNaN(value[0])) {
         const splitedValueByComma = value.split(",");
-        splitedValueByComma.forEach(element => {
+        splitedValueByComma.forEach((element) => {
           if (element) {
             let val = element.split("->");
             const FindItem = item.field.options.filter(
-              el => val[0] === el.value
+              (el) => val[0] === el.value
             );
             splitedValue.push(FindItem[0].displayOrder);
           }
         });
+      } else if (value === "") {
+        return splitedValue;
       } else if (value || value == 0) {
-        splitedValue = value.split(",").map(el => parseInt(el));
+        splitedValue = value.split(",").map((el) => parseInt(el));
       }
       return splitedValue;
     },
     setValueSingleselect(item) {
       const { value } = item.gtfs;
-      const splitedValue = value.split().map(el => parseInt(el));
+      const splitedValue = value.split().map((el) => parseInt(el));
       return splitedValue[0];
     },
     arraysEqual(a, b) {
@@ -42,17 +44,17 @@ export default {
     setStoreNameGlobalAdmin(item) {
       if (item && item.length) {
         const storeId = this.$auth.user["https://api.mtmpro.com/storeId"];
-        const store = item.find(el => el.id === storeId);
+        const store = item.find((el) => el.id === storeId);
         localStorage.setItem("storeName", store.name);
         window.dispatchEvent(
           new CustomEvent("storeName-ls", {
             detail: {
-              storage: localStorage.getItem("storeName")
-            }
+              storage: localStorage.getItem("storeName"),
+            },
           })
         );
       }
-    }
+    },
   },
   beforeDestroy() {
     const item = this.item ? this.item : null;
@@ -98,5 +100,5 @@ export default {
         // do nothing
       }
     }
-  }
+  },
 };
