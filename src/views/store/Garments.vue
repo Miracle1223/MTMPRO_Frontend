@@ -258,7 +258,10 @@
                   item.garmentId,
                   item.submittedUser,
                   item.createdBy,
-                  item.garmentType
+                  item.garmentType,
+                  item.fabric.fabricImage,
+                  item.garmentNumber,
+                  item.form && item.form.manufacturer && item.form.manufacturer.name
                 )
               "
               >{{ item.statuses.icon }}</v-icon
@@ -453,6 +456,7 @@ export default {
           obj.garmentStatus = item.garmentStatus;
           obj.priority = item.priority;
           obj.productionStatus = item.productionStatus;
+          obj.form = item.form;
           items.push(obj);
         });
         if (this.selectedUserId) {

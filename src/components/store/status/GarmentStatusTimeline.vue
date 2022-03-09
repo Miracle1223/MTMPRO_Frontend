@@ -9,12 +9,30 @@
   >
     <template v-slot:prepend>
       <v-card-title class="d-flex justify-end" style="position: relative">
-        <v-avatar tile size="48" class="rounded-lg"
-          ><img src="../../../assets/imgs/load_ico.png"
+        <v-avatar
+          tile
+          size="48"
+          class="swatch"
+          v-if="fabricImage"
+          v-on="on"
+          v-bind="attrs"
+        >
+          <img :src="UpdateFabricURL(fabricImage)" />
+        </v-avatar>
+        <v-avatar
+          tile
+          size="48"
+          color="grey lighten-2"
+          class="swatch"
+          v-else
+          ><img class="img-optimize"
         /></v-avatar>
         <div class="mr-auto ml-3">
           {{ garmentType }}
-          <div class="d-block text-subtitle-2 grey--text">Trinity</div>
+          <div class="d-block text-subtitle-2 grey--text">{{ manufacturer }}</div>
+        </div>
+        <div class="mr-auto">
+          {{ garmentNumber }}
         </div>
         <template v-if="updateStatus"
           ><v-btn text @click="updateStatus = !updateStatus">
@@ -312,6 +330,9 @@ export default {
       noteAdded: false,
       isOpen: false,
       garmentType: "",
+      fabricImage: "",
+      manufacturer: "",
+      garmentNumber: "",
       workflowStatuses: [],
       lastStatusWorkflow: "",
       statuses: [
@@ -459,11 +480,14 @@ export default {
         //     vm.setLoading(false);
       }
     },
-    open(garmentId, submittedUser, createdBy, garmentType) {
+    open(garmentId, submittedUser, createdBy, garmentType, fabricImage, garmentNumber, manufacturer) {
       this.isOpen = true;
       this.submittedUser = submittedUser;
       this.createdBy = createdBy;
       this.garmentType = garmentType;
+      this.fabricImage = fabricImage;
+      this.garmentNumber = garmentNumber;
+      this.manufacturer = manufacturer;
       this.lastStatusWorkflow = "";
       this.fetchAllWorkflowStatuses(garmentId);
     },
@@ -472,6 +496,16 @@ export default {
       this.noteAdded = true;
       this.textFocusStatus = true;
     },
+    UpdateFabricURL(url) {
+      const dynamicWidth = "w_200,f_auto,q_auto:eco,e_sharpen/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position)
+      ].join("");
+      return output;
+    }
   },
 };
 function diffDate(arg0: Date) {
