@@ -31,8 +31,21 @@ export default {
     },
     setValueSingleselect(item) {
       const { value } = item.gtfs;
-      const splitedValue = value.split().map((el) => parseInt(el));
-      return splitedValue[0];
+      const { options } = item.field;
+      let index = null;
+      if (options.length) {
+        options.forEach((el) => {
+          if (el.value === value) {
+            index = el.displayOrder;
+          }
+        });
+      }
+      if (index === 0 || index) {
+        return index;
+      } else {
+        const splitedValue = value.split().map((el) => parseInt(el));
+        return splitedValue[0];
+      }
     },
     arraysEqual(a, b) {
       if (a == null || b == null) return false;
