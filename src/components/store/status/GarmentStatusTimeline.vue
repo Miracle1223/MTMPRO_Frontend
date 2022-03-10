@@ -420,7 +420,7 @@ export default {
         statusIcon: statusIcon,
         noteAdded: false,
         textFocusStatus: false,
-        createdDate: moment(String(new Date())).format("MM/DD/YYYY hh:mma"),
+        createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
         daysPassed: diffDate(new Date()),
         originalDate: new Date(),
       });
@@ -551,11 +551,9 @@ function diffDate(arg0: Date) {
   background: rgba(129, 169, 216, 0.12);
 }
 .status-overline {
-  position: absolute;
-  margin: -30px 0 0 24px !important;
-  color: rgb(54, 54, 54);
-  font-size: 0.9rem;
-  width: calc(100% - 48px);
+  margin: -30px 0 4px 24px !important;
+  color: #909090;
+  font-size: 0.85rem;
 }
 .v-progress-circular::v-deep {
   .v-progress-circular__info {
