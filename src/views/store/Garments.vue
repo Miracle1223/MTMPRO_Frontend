@@ -389,6 +389,7 @@ export default {
         { name: "In Production", color: "#333333", icon: "mdi-circle-small" },
         { name: "Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
         { name: "Received at Store", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Fitting Scheduled", color: "#333333", icon: "mdi-circle-small" },
         { name: "Second Fitting Shipped to Mfr", color: "#333333", icon: "mdi-circle-small" },
         { name: "Second Fitting in Production", color: "#333333", icon: "mdi-circle-small" },
         { name: "Second Fitting Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
