@@ -253,6 +253,7 @@
               size="20"
               style="position: relative"
               :color="item.statuses.color"
+              v-if="item.statuses"
               @click="
                 $refs.garmentStatusTimeline.open(
                   item.garmentId,
@@ -261,31 +262,30 @@
                   item.garmentType,
                   item.fabric.fabricImage,
                   item.garmentNumber,
-                  item.form &&
-                    item.form.manufacturer &&
-                    item.form.manufacturer.name
+                  item.form && item.form.manufacturer && item.form.manufacturer.name
                 )
               "
-              >{{ item.statuses.icon }}</v-icon
-            >
-            <!--             <v-chip
+              >{{ item.statuses.icon }}</v-icon>
+            <v-chip
               outlined
               small
               label
               color="blue"
-              :style="'background:' + item.statuses.color"
-              :src="item.status"
+              v-if="item.statuses"
               @click="
                 $refs.garmentStatusTimeline.open(
                   item.garmentId,
                   item.submittedUser,
                   item.createdBy,
-                  item.garmentType
+                  item.garmentType,
+                  item.fabric.fabricImage,
+                  item.garmentNumber,
+                  item.form && item.form.manufacturer && item.form.manufacturer.name
                 )
               "
             >
-              {{ item.status }}
-            </v-chip> !-->
+              {{ item.statuses.name }}
+            </v-chip>
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
@@ -337,7 +337,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <GarmentStatusTimeline ref="garmentStatusTimeline" />
+    <GarmentStatusTimeline ref="garmentStatusTimeline" @fetch-data="fetchData" />
   </v-container>
 </template>
 
@@ -382,44 +382,25 @@ export default {
       expectedBymenu: false,
       UserFilter: true,
       statuses: [
-        { name: "New", color: "#1ab04c", icon: "mdi-flare" },
-        {
-          name: "Pending Fabric",
-          color: "#d68100",
-          icon: "mdi-select-inverse",
-        }, //mdi-select-inverse
-        {
-          name: "Production",
-          color: "#226eba",
-          icon: "mdi-content-cut",
-        },
-        {
-          name: "Rush Production",
-          color: "#226eba",
-          icon: "mdi-timer-outline",
-        },
-        {
-          name: "Shipped",
-          color: "#56a8b3",
-          icon: "mdi-package-variant-closed",
-          isActive: true,
-        },
-        { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
-        {
-          name: "Ready for Fitting",
-          color: "#009c84",
-          icon: "mdi-account-check",
-        },
-        { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
-        {
-          name: "Alterations Complete",
-          color: "#cca539",
-          icon: "mdi-calendar-check",
-        },
-        { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
-        { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
-        { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
-        { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" },
+        { name: "New", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Order Submitted", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Fabric Ordered", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Fabric Shipped", color: "#333333", icon: "mdi-circle-small" },
+        { name: "In Production", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Received at Store", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting Shipped to Mfr", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting in Production", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting Received at Store", color: "#333333", icon: "mdi-circle-small" },
+        { name: "In Alterations", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Alterations Complete", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Shipped to Client", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Delivered to Client", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Problem", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Question", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Hold", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Cancelled", color: "#333333", icon: "mdi-circle-small" },
       ],
       selected: [],
     };
@@ -431,7 +412,7 @@ export default {
       if (this.orders.length || this.selected.length) {
         this.orders.forEach((item) => {
           let obj = {};
-          (obj.order = item.order), (obj.created = item.order.orderDate);
+          (obj.order = item.order), (obj.created = this.normalDate1(item.order.orderDate));
           obj.garmentId = item.id;
           obj.submittedUser = item.submittedUser;
           obj.status = item.statusWorkflow;
@@ -545,6 +526,17 @@ export default {
       const [month, day, year] = date.split("/");
       return `${year}-${month}-${day}`;
     },
+    normalDate1(date) {
+      if (!date) return null;
+      let [month, day, year] = date.split("/");
+      let removeZero = (str) => str[0] == '0' ? str.substring(1) : str
+      
+      month = removeZero(month)
+      day = removeZero(day)
+      year = year.substr(-2)
+
+      return `${month}/${day}/${year}`;
+    },
     getDateRange(dateValues) {
       const vm = this;
       vm.$refs.expectedBymenu.save(dateValues);
@@ -632,7 +624,11 @@ export default {
       ].join("");
       return output;
     },
-  },
+    fetchData() {
+      this.fetchAllOrders();
+      this.getStoreUsers();
+    }
+  }
 };
 </script>
 
