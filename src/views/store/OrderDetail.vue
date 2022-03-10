@@ -10,7 +10,7 @@
         >
         <router-link
           class="customer-name text--link"
-          :to="'../clients/' + customer.id + '?tab=orders'"
+          :to="'../../clients/' + customer.id + '?tab=orders'"
           >{{ customer | name }}</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
