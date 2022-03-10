@@ -10,7 +10,7 @@
         >
         <router-link
           class="customer-name text--link"
-          :to="'../clients/' + customer.id + '?tab=orders'"
+          :to="'../../clients/' + customer.id + '?tab=orders'"
           >{{ customer | name }}</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
@@ -140,7 +140,7 @@
                     <v-btn
                       v-if="
                         garmentCards.length &&
-                        ($auth.isGlobalAdmin || $auth.isStoreAdmin)
+                        ($auth.isGlobalAdmin || $auth.isStoreAdmin || order.isOrderSubmission)
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
@@ -500,10 +500,10 @@ export default {
     async fetchOrders() {
       const vm = this;
       vm.loadCards = true;
+
+      const orderId = parseInt(localStorage.getItem("orderId"));
       try {
-        const resp = await vm.$http.get(
-          `/orders/api/${vm.$router.currentRoute.params.id}/${vm.storeId}`
-        );
+        const resp = await vm.$http.get(`/orders/api/${orderId}/${vm.storeId}`);
         vm.customer = resp.data.customer;
         vm.customerFullName =
           vm.customer.firstName + " " + vm.customer.lastName;
@@ -1217,10 +1217,9 @@ export default {
     async removeItem() {
       const vm = this;
       this.setLoading(true);
+      const orderId = parseInt(localStorage.getItem("orderId"));
       try {
-        const resp = await vm.$http.delete(
-          `/orders/${vm.$router.currentRoute.params.id}`
-        );
+        const resp = await vm.$http.delete(`/orders/${orderId}`);
         const obj = {
           message: `${resp.data}`,
           color: "info",

@@ -151,7 +151,7 @@ export default {
         this.loading = false;
         this.cancel();
         if (resp.status === 201) {
-          this.navToOrderDetail(resp.data.id);
+          this.navToOrderDetail(resp.data);
         }
       } catch (error) {
         const obj = {
@@ -162,8 +162,9 @@ export default {
       }
     },
 
-    navToOrderDetail(id) {
-      this.$router.push(`/orders/${id}`);
+    navToOrderDetail(order) {
+      localStorage.setItem("orderId", order.id);
+      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
     },
 
     formatDate(date) {

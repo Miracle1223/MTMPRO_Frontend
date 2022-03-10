@@ -4,14 +4,17 @@
     v-model="isOpen"
     :activator="activator"
     persistent
-    max-width="500"
+    max-width="600"
   >
     <v-card ref="options">
-      <v-card-title class="title large">{{ manufacturer.name }}</v-card-title>
+      <v-card-title class="title large"
+        >{{ manufacturer.name }} Options</v-card-title
+      >
+      <!-- <v-divider></v-divider> -->
       <div class="scrollable">
         <v-card-title class="title pb-3">Custom Display Name</v-card-title>
         <v-card-text class="pt-0">
-          <div class="pb-7">
+          <div class="pb-5">
             Setting a custom display name will replace the name '{{
               manufacturer.name
             }}' everywhere in MTMPRO.
@@ -21,14 +24,51 @@
             v-model="displayName"
             label="Display Name"
             outlined
+            style="width: 50%"
           ></v-text-field>
         </v-card-text>
+        <!-- Garment Numbers -->
+        <!-- <v-card-title class="title pt-0 pb-3"
+          >Automatic Garment Numbers</v-card-title
+        >
+        <v-card-text class="pt-0">
+          <div class="pb-0">
+            MTMPRO can automatically generate a unique garment number for each
+            new
+            {{ manufacturer.name }} garment. Garment numbers can be edited after
+            they are generated.
+          </div>
+          <v-radio-group dense hide-details class="pt-0">
+            <v-radio
+              value="true"
+              label="Automatically generate an garment number for each new garment"
+              color="black"
+            >
+            </v-radio>
+            <v-radio
+              value="false"
+              label="Leave garment numbers blank and edit manually"
+              color="black"
+            >
+            </v-radio>
+          </v-radio-group>
+          <div class="pt-4 pb-5">
+            Add a custom prefix to your garment numbers. For example, a prefix
+            of ABC will create a garment number of ABCxxxx
+          </div>
+          <v-text-field
+            dense
+            label="Garment Number Prefix"
+            outlined
+            style="width: 50%"
+          ></v-text-field>
+        </v-card-text> -->
       </div>
 
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>
-        <v-btn elevation="0" color="primary" @click="saveDisplayName">
-          Save
+        <v-btn elevation="0" color="primary px-4" @click="saveDisplayName">
+          Save Options
         </v-btn>
         <v-btn text @click="close()"> Cancel </v-btn>
       </v-card-actions>
@@ -49,6 +89,7 @@ export default {
       isOpen: false,
       manufacturer: {},
       displayName: "",
+      autoNumber: false,
     };
   },
   methods: {

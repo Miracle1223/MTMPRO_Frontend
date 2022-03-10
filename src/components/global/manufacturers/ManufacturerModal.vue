@@ -49,6 +49,14 @@
             :false-value="false"
             label="Gobal"
           ></v-switch>
+          <v-switch
+            class="mt-5"
+            color="primary"
+            v-model="form.ActiveStatus"
+            :true-value="true"
+            :false-value="false"
+            label="Active"
+          ></v-switch>
 
           <div v-show="!form.isGlobal" class="py-0">
             <v-autocomplete
@@ -65,9 +73,7 @@
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn depressed @click="resetForm">
-            Cancel
-          </v-btn>
+          <v-btn depressed @click="resetForm"> Cancel </v-btn>
           <v-btn
             color="primary"
             @click="editing ? saveManufacturer() : createManufacturer()"
@@ -219,6 +225,7 @@ export default {
             [x: string]: any;
             manuId?: any;
             storeId?: null;
+            //            ActiveStatus?: any;
             email?: any;
             name?: any;
           };
@@ -227,6 +234,7 @@ export default {
             formData = {
               manuId: vm.form.id,
               storeId: null,
+              //              ActiveStatus: vm.form.ActiveStatus,
               email: this.emailArray,
               name: this.form.name
             };
@@ -234,6 +242,7 @@ export default {
             formData = {
               manuId: vm.form.id,
               storeId: null,
+              //              ActiveStatus: vm.form.ActiveStatus,
               email: this.emailArray
             };
           }

@@ -90,6 +90,7 @@ export default {
       ],
       users: [],
       access: null,
+      apiusers: []
     };
   },
   mounted() {
@@ -101,6 +102,8 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
         let filteredData = [];
+        this.apiusers = resp.data;
+
         resp.data.forEach((el) => {
           let obj = {};
           obj["name"] =
@@ -127,6 +130,7 @@ export default {
           }
           obj["isActive"] =
             obj.type !== "Associate" ? true : el.isActive ? true : false;
+          obj.isOrderSubmission = el.isOrderSubmission;
           filteredData.push(obj);
         });
 

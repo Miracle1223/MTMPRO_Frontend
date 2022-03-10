@@ -75,7 +75,7 @@
                   class="mr-2 hover-icon"
                   size="17"
                   color="grey"
-                  @click="navToOrderDetailNewTab(item.id, item.customer)"
+                  @click="navToOrderDetailNewTab(item, item.customer)"
                   >mdi-open-in-new</v-icon
                 >
               </template>
@@ -84,7 +84,7 @@
             <v-btn
               small
               depressed
-              @click="navToOrderDetail(item.id, item.customer)"
+              @click="navToOrderDetail(item, item.customer)"
               class="float-right primary--text"
               :block="$vuetify.breakpoint.smAndDown"
             >
@@ -150,6 +150,7 @@ export default {
           obj.city = item.customer.city;
           obj.customer = item.customer;
           obj.createdBy = item.storeUserPicture;
+          obj.aliasId = item.aliasId;
           // obj.createdByName =
           //   item.storeUserFirstName + " " + item.storeUserLastName;
           obj.createdByFirstName = item.storeUserFirstName;
@@ -189,20 +190,24 @@ export default {
         vm.setLoading(false);
       }
     },
-    async navToOrderDetail(id, customer) {
+    async navToOrderDetail(order, customer) {
+      localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
         this.ongoingCustomer.id === customer.id
       ) {
-        this.$router.push(`/orders/${id}`);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       } else {
         await this.fetchCustomer({ customerId: customer.id });
-        this.$router.push(`/orders/${id}`);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       }
     },
-    async navToOrderDetailNewTab(id, customer) {
-      const ntLink = this.$router.resolve(`/orders/${id}`);
+    async navToOrderDetailNewTab(order, customer) {
+      localStorage.setItem("orderId", order.id);
+      const ntLink = this.$router.resolve(
+        `/orders/${this.storeId}/${order.aliasId}`
+      );
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
