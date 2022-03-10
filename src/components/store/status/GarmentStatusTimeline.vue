@@ -61,33 +61,31 @@
               >
             </template>
             <v-list dense>
-              <v-list-item
-                v-for="status in statuses"
-                :key="status"
-                @click="
-                  updateStatus = false;
-                  textFocusStatus = true;
-                  addCard(status.name, status.color, status.icon);
-                "
-                style="min-height: 40px; height: 40px"
-                class="d-flex align-center pl-5 pr-8"
-              >
-                <!-- <v-list-item-icon class="mr-4">
-                  <v-icon v-if="status.isActive" size="24" color="primary"
-                    >mdi-check</v-icon
-                  >
-                </v-list-item-icon> -->
-                <v-list-item-icon class="mr-3">
-                  <div class="d-flex align-center justify-center">
-                    <v-icon size="22" :color="status.color">
-                      {{ status.icon }}
-                    </v-icon>
-                  </div>
-                </v-list-item-icon>
-                <v-list-item-content style="font-size: 1.02rem"
-                  >{{ status.name }}
-                </v-list-item-content>
-              </v-list-item>
+              <template v-for="(status, i) in statuses">
+                <v-list-item :key="i"
+                  @click="
+                    updateStatus = false;
+                    textFocusStatus = true;
+                    addCard(status.name, status.color, status.icon);
+                  "
+                  style="min-height: 40px; height: 40px"
+                  class="d-flex align-center">
+                  <v-list-item-icon class="mr-5">
+                    <div class="d-flex align-center justify-center">
+                      <v-icon size="25" :color="status.color">{{
+                        status.icon
+                      }}</v-icon>
+                    </div>
+                  </v-list-item-icon>
+                  <v-list-item-content
+                    style="font-size: 1.1rem"
+                    class="d-flex align-center"
+                    >{{ status.name }}
+                  </v-list-item-content>
+                </v-list-item>
+
+                <v-divider v-if="status.name == 'Delivered to Client'" :key="`${i}-divider`" class="my-2"></v-divider>
+              </template>
             </v-list>
           </v-menu></template
         >
@@ -100,8 +98,8 @@
           <v-col md="12">
             <v-list dense>
               <v-list-item
-                v-for="status in statuses"
-                :key="status"
+                v-for="(status, i) in statuses"
+                :key="i"
                 @click="
                   updateStatus = false;
                   textFocusStatus = true;
@@ -122,9 +120,13 @@
                   >{{ status.name }}
                 </v-list-item-content>
               </v-list-item>
+
+
+              <v-divider v-if="status.name == 'Delivered to Client'"></v-divider>
+              SDFSDF -->
             </v-list>
           </v-col>
-          <v-col md="4" v-for="status in statuses" :key="status">
+          <v-col md="4" v-for="(status, i) in statuses" :key="i">
             <v-sheet
               class="rounded"
               :outlined="status.isActive"
@@ -357,45 +359,68 @@ export default {
       garmentNumber: "",
       workflowStatuses: [],
       lastStatusWorkflow: "",
+      activator: false,
+      // statuses: [
+      //   { name: "New", color: "#1ab04c", icon: "mdi-flare" },
+      //   {
+      //     name: "Pending Fabric",
+      //     color: "#d68100",
+      //     icon: "mdi-select-inverse",
+      //   }, //mdi-select-inverse
+      //   {
+      //     name: "Production",
+      //     color: "#226eba",
+      //     icon: "mdi-content-cut",
+      //   },
+      //   {
+      //     name: "Rush Production",
+      //     color: "#226eba",
+      //     icon: "mdi-timer-outline",
+      //   },
+      //   {
+      //     name: "Shipped",
+      //     color: "#56a8b3",
+      //     icon: "mdi-package-variant-closed",
+      //     isActive: true,
+      //   },
+      //   { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
+      //   {
+      //     name: "Ready for Fitting",
+      //     color: "#009c84",
+      //     icon: "mdi-account-check",
+      //   },
+      //   { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
+      //   {
+      //     name: "Alterations Complete",
+      //     color: "#cca539",
+      //     icon: "mdi-calendar-check",
+      //   },
+      //   { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
+      //   { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
+      //   { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
+      //   { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" },
+      // ],
       statuses: [
-        { name: "New", color: "#1ab04c", icon: "mdi-flare" },
-        {
-          name: "Pending Fabric",
-          color: "#d68100",
-          icon: "mdi-select-inverse",
-        }, //mdi-select-inverse
-        {
-          name: "Production",
-          color: "#226eba",
-          icon: "mdi-content-cut",
-        },
-        {
-          name: "Rush Production",
-          color: "#226eba",
-          icon: "mdi-timer-outline",
-        },
-        {
-          name: "Shipped",
-          color: "#56a8b3",
-          icon: "mdi-package-variant-closed",
-          isActive: true,
-        },
-        { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
-        {
-          name: "Ready for Fitting",
-          color: "#009c84",
-          icon: "mdi-account-check",
-        },
-        { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
-        {
-          name: "Alterations Complete",
-          color: "#cca539",
-          icon: "mdi-calendar-check",
-        },
-        { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
-        { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
-        { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
-        { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" },
+        { name: "New", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Order Submitted", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Fabric Ordered", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Fabric Shipped", color: "#333333", icon: "mdi-circle-small" },
+        { name: "In Production", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Received at Store", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Fitting Scheduled", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting Shipped to Mfr", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting in Production", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Second Fitting Received at Store", color: "#333333", icon: "mdi-circle-small" },
+        { name: "In Alterations", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Alterations Complete", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Shipped to Client", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Delivered to Client", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Problem", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Question", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Hold", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Cancelled", color: "#333333", icon: "mdi-circle-small" },
       ],
       extensions: [
         Link,
@@ -439,7 +464,6 @@ export default {
                 originalDate: statusWorkflow.originalDate.toISOString(),
               }
             );
-            this.lastStatusWorkflow = statusWorkflow.statusWorkflow;
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
@@ -448,6 +472,7 @@ export default {
             this.$root.openSnackbar(obj);
           }
         }
+        this.lastStatusWorkflow = this.workflowStatuses[0].statusWorkflow;
         try {
           const resp = await this.$http.put(
             "/garment/garmentworkflow/" +
@@ -463,6 +488,7 @@ export default {
           this.$root.openSnackbar(obj);
         }
       }
+      this.$emit('fetch-data')
     },
     async fetchAllWorkflowStatuses(garmentId) {
       const vm = this;
@@ -476,7 +502,8 @@ export default {
         for (const workflowStatus of resp.data) {
           let status = this.statuses.find(
             (o) => o.name === workflowStatus.statusWorkflow
-          );
+          ) || {}
+          
           this.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
             note: workflowStatus.note,
