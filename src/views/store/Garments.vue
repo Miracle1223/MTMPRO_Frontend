@@ -107,7 +107,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Status -->
-                <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
+                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
                     outlined
                     v-model="value"
@@ -117,7 +117,7 @@
                     dense
                     prepend-inner-icon="mdi-timeline-text-outline"
                   ></v-select
-                ></v-col> -->
+                ></v-col>
                 <!-- Creator -->
                 <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
                   <v-select
@@ -248,7 +248,7 @@
               </div>
             </div>
           </template>
-          <!-- <template v-slot:[`item.status`]="{ item }">
+          <template v-slot:[`item.status`]="{ item }">
             <v-icon
               size="20"
               style="position: relative"
@@ -261,12 +261,14 @@
                   item.garmentType,
                   item.fabric.fabricImage,
                   item.garmentNumber,
-                  item.form && item.form.manufacturer && item.form.manufacturer.name
+                  item.form &&
+                    item.form.manufacturer &&
+                    item.form.manufacturer.name
                 )
               "
               >{{ item.statuses.icon }}</v-icon
-            > -->
-          <!--             <v-chip
+            >
+            <!--             <v-chip
               outlined
               small
               label
@@ -284,7 +286,7 @@
             >
               {{ item.status }}
             </v-chip> !-->
-          <!-- </template> -->
+          </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
@@ -366,7 +368,7 @@ export default {
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
-        // { text: "Status", value: "status" },
+        { text: "Status", value: "status" },
         { text: "Creator", value: "createdBy" },
         { text: false, value: "action", sortable: false },
       ],
