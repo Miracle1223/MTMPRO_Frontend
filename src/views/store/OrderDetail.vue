@@ -140,7 +140,7 @@
                     <v-btn
                       v-if="
                         garmentCards.length &&
-                        ($auth.isGlobalAdmin || $auth.isStoreAdmin)
+                        ($auth.isGlobalAdmin || $auth.isStoreAdmin || order.isOrderSubmission)
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
@@ -500,6 +500,7 @@ export default {
     async fetchOrders() {
       const vm = this;
       vm.loadCards = true;
+
       const orderId = parseInt(localStorage.getItem("orderId"));
       try {
         const resp = await vm.$http.get(`/orders/api/${orderId}/${vm.storeId}`);

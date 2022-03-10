@@ -42,22 +42,22 @@
             <div></div>
           </div>
         </v-card-text>
-        <!-- <v-card-title class="title pt-2 pb-1">Order Submission</v-card-title>
+        <v-card-title class="title pt-2 pb-1">Order Submission</v-card-title>
         <v-card-text
           ><v-switch
             dense
             inset
             label="User can submit orders to manufacturers through MTMPRO"
             color="grey darken-4"
+            v-model="isOrderSubmission"
           ></v-switch
-        ></v-card-text> -->
+        ></v-card-text>
       </div>
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
           elevation="0"
-          :disabled="userTypeAdmin"
           @click="togglePermission"
         >
           Save
@@ -75,6 +75,7 @@ export default {
       isOpen: false,
       data: null,
       value: false,
+      isOrderSubmission: false,
       userTypeAdmin: true,
     };
   },
@@ -92,6 +93,7 @@ export default {
       } else {
         this.value = false;
       }
+      this.isOrderSubmission = param.isOrderSubmission;
     },
     close() {
       this.data = null;
@@ -100,6 +102,7 @@ export default {
     async togglePermission() {
       const payload = {
         status: this.value,
+        isOrderSubmission: this.isOrderSubmission
       };
       try {
         const resp = await this.$http.post(
