@@ -6,7 +6,7 @@
         <!-- <v-row>
           <v-col class="col-12 col-md-4 col-sm-4 col-xs-12">
             <div class="d-flex align-center">
-              
+
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
                   <v-btn
@@ -248,6 +248,43 @@
               </div>
             </div>
           </template>
+          <!-- <template v-slot:[`item.status`]="{ item }">
+            <v-icon
+              size="20"
+              style="position: relative"
+              :color="item.statuses.color"
+              @click="
+                $refs.garmentStatusTimeline.open(
+                  item.garmentId,
+                  item.submittedUser,
+                  item.createdBy,
+                  item.garmentType,
+                  item.fabric.fabricImage,
+                  item.garmentNumber,
+                  item.form && item.form.manufacturer && item.form.manufacturer.name
+                )
+              "
+              >{{ item.statuses.icon }}</v-icon
+            > -->
+          <!--             <v-chip
+              outlined
+              small
+              label
+              color="blue"
+              :style="'background:' + item.statuses.color"
+              :src="item.status"
+              @click="
+                $refs.garmentStatusTimeline.open(
+                  item.garmentId,
+                  item.submittedUser,
+                  item.createdBy,
+                  item.garmentType
+                )
+              "
+            >
+              {{ item.status }}
+            </v-chip> !-->
+          <!-- </template> -->
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
@@ -277,7 +314,7 @@
               :small="$vuetify.breakpoint.smAndUp"
               :block="$vuetify.breakpoint.xs"
               depressed
-              @click="navToOrderDetail(item.order.id, item.customer_id)"
+              @click="navToOrderDetail(item.order, item.customer_id)"
               class="float-right primary--text"
             >
               View Order
@@ -298,19 +335,19 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <!-- <GarmentStatusTimeline ref="garmentStatusTimeline" /> -->
+    <GarmentStatusTimeline ref="garmentStatusTimeline" />
   </v-container>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
-// import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 export default {
   name: "Garments",
-  // components: {
-  //   GarmentStatusTimeline
-  // },
+  components: {
+    GarmentStatusTimeline,
+  },
   created() {
     this.fetchAllOrders();
     this.getStoreUsers();
@@ -342,6 +379,46 @@ export default {
       selectedUserId: "",
       expectedBymenu: false,
       UserFilter: true,
+      statuses: [
+        { name: "New", color: "#1ab04c", icon: "mdi-flare" },
+        {
+          name: "Pending Fabric",
+          color: "#d68100",
+          icon: "mdi-select-inverse",
+        }, //mdi-select-inverse
+        {
+          name: "Production",
+          color: "#226eba",
+          icon: "mdi-content-cut",
+        },
+        {
+          name: "Rush Production",
+          color: "#226eba",
+          icon: "mdi-timer-outline",
+        },
+        {
+          name: "Shipped",
+          color: "#56a8b3",
+          icon: "mdi-package-variant-closed",
+          isActive: true,
+        },
+        { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
+        {
+          name: "Ready for Fitting",
+          color: "#009c84",
+          icon: "mdi-account-check",
+        },
+        { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
+        {
+          name: "Alterations Complete",
+          color: "#cca539",
+          icon: "mdi-calendar-check",
+        },
+        { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
+        { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
+        { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
+        { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" },
+      ],
       selected: [],
     };
   },
@@ -353,6 +430,12 @@ export default {
         this.orders.forEach((item) => {
           let obj = {};
           (obj.order = item.order), (obj.created = item.order.orderDate);
+          obj.garmentId = item.id;
+          obj.submittedUser = item.submittedUser;
+          obj.status = item.statusWorkflow;
+          obj.statuses = this.statuses.find(
+            (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+          );
           obj.fabricName = item.fabric_source;
           obj.fabricNumber = item.fabric_number;
           obj.fabric = { fabricImage: item.garmentImage };
@@ -373,6 +456,7 @@ export default {
           obj.garmentStatus = item.garmentStatus;
           obj.priority = item.priority;
           obj.productionStatus = item.productionStatus;
+          obj.form = item.form;
           items.push(obj);
         });
         if (this.selectedUserId) {
@@ -523,16 +607,17 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async navToOrderDetail(id, customer_id) {
+    async navToOrderDetail(order, customer_id) {
+      localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
         this.ongoingCustomer.id === customer_id
       ) {
-        this.$router.push(`/orders/${id}`);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       } else {
         await this.fetchCustomer({ customerId: customer_id });
-        this.$router.push(`/orders/${id}`);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       }
     },
     UpdateFabricURL(url) {

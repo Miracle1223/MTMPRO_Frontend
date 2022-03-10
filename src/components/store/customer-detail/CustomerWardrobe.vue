@@ -146,11 +146,12 @@ export default {
   },
   methods: {
     async routeToOrderPage(param) {
+      localStorage.setItem("orderId", param.order.id);
       if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
-        this.$router.push(`/orders/${param.order.id}`);
+        this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
       } else {
         await this.fetchCustomer({ customerId: param.order.customer.id });
-        this.$router.push(`/orders/${param.order.id}`);
+        this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
       }
     },
     Image(val) {

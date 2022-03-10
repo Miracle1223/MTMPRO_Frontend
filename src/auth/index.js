@@ -55,6 +55,7 @@ export const useAuth0 = ({
 
         this.user = await this.auth0Client.getUser();
         this.isAuthenticated = true;
+
       },
       /** Handles the callback when logging in using a redirect */
       async handleRedirectCallback() {

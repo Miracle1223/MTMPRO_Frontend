@@ -150,7 +150,7 @@ export default {
     addNewCustomer(cust) {
       if (!cust.isUserDeActive) {
         this.customers.push(cust);
-        this.$router.push("/customers/" + cust.id + "?tab=orders");
+        this.$router.push("/clients/" + cust.id + "?tab=orders");
       } else {
         const obj = {
           message:

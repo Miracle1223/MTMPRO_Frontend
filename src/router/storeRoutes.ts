@@ -44,7 +44,7 @@ export const storeRoutes = [
   //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
   // },
   {
-    path: "/orders/:id",
+    path: "/orders/:storeid/:aliasid",
     name: "orders-details",
     component: OrderDetail,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
