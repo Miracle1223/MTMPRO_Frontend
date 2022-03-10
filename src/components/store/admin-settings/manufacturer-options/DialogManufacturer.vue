@@ -28,7 +28,7 @@
           ></v-text-field>
         </v-card-text>
         <!-- Garment Numbers -->
-        <!-- <v-card-title class="title pt-0 pb-3"
+        <v-card-title class="title pt-0 pb-3"
           >Automatic Garment Numbers</v-card-title
         >
         <v-card-text class="pt-0">
@@ -62,7 +62,7 @@
             outlined
             style="width: 50%"
           ></v-text-field>
-        </v-card-text> -->
+        </v-card-text>
       </div>
 
       <v-card-actions class="pb-5">
