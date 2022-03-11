@@ -193,11 +193,10 @@
           <transition-group
             name="fade-transition"
             tag="div"
-            :key="workflowStatus"
           >
             <v-timeline-item
-              v-for="workflowStatus in workflowStatuses"
-              :key="workflowStatus"
+              v-for="(workflowStatus, i) in workflowStatuses"
+              :key="i"
               class="mb-10"
             >
               <template v-slot:icon>
