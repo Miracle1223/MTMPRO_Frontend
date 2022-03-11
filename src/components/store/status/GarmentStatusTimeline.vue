@@ -421,11 +421,7 @@ export default {
         },
         { name: "Fabric Shipped", color: "#333333", icon: "mdi-cube-send" },
         { name: "In Production", color: "#333333", icon: "mdi-content-cut" },
-        {
-          name: "In Rush Production",
-          color: "#333333",
-          icon: "mdi-clock-alert-outline",
-        },
+        { name: "In Rush Production", color: "#333333", icon: "mdi-clock-alert-outline" },
         { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
         {
           name: "Received at Store",
@@ -571,7 +567,7 @@ export default {
         for (const workflowStatus of resp.data) {
           let status =
             this.statuses.find(
-              (o) => o.name === workflowStatus.statusWorkflow
+              (o) => o.name.toUpperCase() === workflowStatus.statusWorkflow.toUpperCase()
             ) || {};
 
           this.workflowStatuses.push({
