@@ -555,6 +555,7 @@ export default {
             vm.$root.openSnackbar(obj);
           }
         }
+        
         if (formItems[0].quantity && formItems[0].quantity.length) {
           await vm.$http.post("/garment", formItems[0]);
         }

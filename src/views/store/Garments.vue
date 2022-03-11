@@ -270,7 +270,7 @@
               outlined
               small
               label
-              color="blue"
+              :color="item.statuses.color"
               v-if="item.statuses"
               @click="
                 $refs.garmentStatusTimeline.open(
@@ -383,10 +383,11 @@ export default {
       UserFilter: true,
       statuses: [
         { name: "New", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Order Submitted", color: "#333333", icon: "mdi-circle-small" },
+        { name: "Garment Submitted", color: "#333333", icon: "mdi-circle-small" },
         { name: "Fabric Ordered", color: "#333333", icon: "mdi-circle-small" },
         { name: "Fabric Shipped", color: "#333333", icon: "mdi-circle-small" },
         { name: "In Production", color: "#333333", icon: "mdi-circle-small" },
+        { name: "In Rush Production", color: "#333333", icon: "mdi-clock-alert-outline" },
         { name: "Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
         { name: "Received at Store", color: "#333333", icon: "mdi-circle-small" },
         { name: "Fitting Scheduled", color: "#333333", icon: "mdi-circle-small" },
