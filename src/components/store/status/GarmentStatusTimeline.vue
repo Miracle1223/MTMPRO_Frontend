@@ -407,7 +407,7 @@ export default {
       statuses: [
         { name: "New", color: "#333333", icon: "mdi-hexagram" },
         {
-          name: "Order Submitted",
+          name: "Garment Submitted",
           color: "#333333",
           icon: "mdi-email-check-outline",
         },
