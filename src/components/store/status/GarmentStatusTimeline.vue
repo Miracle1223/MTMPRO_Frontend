@@ -126,9 +126,8 @@
                 </v-list-item-content>
               </v-list-item>
 
-              <v-divider
-                v-if="status.name == 'Delivered to Client'"
-              ></v-divider>
+
+              <v-divider v-if="status.name == 'Delivered to Client'"></v-divider>
             </v-list>
           </v-col>
           <v-col md="4" v-for="(status, i) in statuses" :key="i">
@@ -200,11 +199,10 @@
           <transition-group
             name="fade-transition"
             tag="div"
-            :key="workflowStatus"
           >
             <v-timeline-item
-              v-for="workflowStatus in workflowStatuses"
-              :key="workflowStatus"
+              v-for="(workflowStatus, i) in workflowStatuses"
+              :key="i"
               class="mb-10"
             >
               <template v-slot:icon>
@@ -292,9 +290,9 @@
                     >
                   </v-card-text>
                 </v-card>
-                <v-btn icon small class="ml-1 d-flex align-self-center"
-                  ><v-icon size="16">mdi-trash-can-outline</v-icon></v-btn
-                >
+                <v-btn icon small class="ml-1 d-flex align-self-center" @click="onClickDelete(workflowStatus)">
+                  <v-icon size="16">mdi-trash-can-outline</v-icon>
+                </v-btn>
               </div>
               <div
                 v-if="!workflowStatus.noteAdded"
@@ -316,6 +314,7 @@
           </transition-group>
         </v-timeline>
       </v-sheet>
+      <dialog-delete-status ref="deleteModal" @remove="removeStatus"></dialog-delete-status>
     </template>
   </v-navigation-drawer>
 </template>
@@ -342,10 +341,11 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
 
 export default {
   components: {
-    TiptapVuetify,
+    TiptapVuetify, DialogDeleteStatus
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -363,6 +363,7 @@ export default {
       garmentNumber: "",
       workflowStatuses: [],
       lastStatusWorkflow: "",
+      currentStatus: null,
       activator: false,
       // statuses: [
       //   { name: "New", color: "#1ab04c", icon: "mdi-flare" },
@@ -500,7 +501,9 @@ export default {
     },
     async saveCard() {
       if (this.workflowStatuses.length > 0) {
-        for (const statusWorkflow of this.workflowStatuses) {
+        for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
+          const statusWorkflow = this.workflowStatuses[i];
+          
           try {
             const resp = await this.$http.post(
               "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
@@ -520,21 +523,21 @@ export default {
             this.$root.openSnackbar(obj);
           }
         }
-        this.lastStatusWorkflow = this.workflowStatuses[0].statusWorkflow;
-        try {
-          const resp = await this.$http.put(
-            "/garment/garmentworkflow/" +
-              this.lastStatusWorkflow +
-              "/" +
-              parseInt(this.garmentId)
-          );
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-        }
+      }
+      this.lastStatusWorkflow = this.workflowStatuses.length > 0 ? this.workflowStatuses[0].statusWorkflow : 'New';
+      try {
+        const resp = await this.$http.put(
+          "/garment/garmentworkflow/" +
+            this.lastStatusWorkflow +
+            "/" +
+            parseInt(this.garmentId)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
       this.$emit("fetch-data");
     },
@@ -612,6 +615,46 @@ export default {
       ].join("");
       return output;
     },
+    openPrompt() {
+      this.$refs.deleteModal.open();
+    },
+    onClickDelete(status) {
+      this.currentStatus = status
+      this.openPrompt()
+    },
+    removeStatus() {
+      if (!this.currentStatus) {
+        return
+      }
+
+      let index = this.workflowStatuses.indexOf(this.currentStatus)
+      if (index != -1) {
+        let deleted = this.workflowStatuses.splice(index, 1)[0]
+        if (deleted.historyId) {
+          this.deleteWorkflowStatus(deleted.historyId)
+        }
+      }
+
+      this.$refs.deleteModal.cancel()
+    },
+    async deleteWorkflowStatus(historyId) {
+      try {
+        const resp = await this.$http.delete(
+          "/garment/garmentworkflowhistory/" + parseInt(this.garmentId) + "/" + historyId
+        );
+        const obj = {
+          message: "Workflow status removed",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    }
   },
 };
 function diffDate(arg0: Date) {
