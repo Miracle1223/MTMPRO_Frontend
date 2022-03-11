@@ -54,46 +54,10 @@
             Go Back</v-btn
           ></template
         ><template v-else>
-          <v-menu left offset-y transition="slide-y-transition">
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn outlined block v-bind="attrs" v-on="on">
-                Update Status <v-icon right>mdi-menu-down</v-icon></v-btn
-              >
-            </template>
-            <v-list dense>
-              <template v-for="(status, i) in statuses">
-                <v-list-item
-                  :key="i"
-                  @click="
-                    updateStatus = false;
-                    textFocusStatus = true;
-                    addCard(status.name, status.color, status.icon);
-                  "
-                  style="min-height: 40px; height: 40px"
-                  class="d-flex align-center"
-                >
-                  <v-list-item-icon class="mr-5">
-                    <div class="d-flex align-center justify-center">
-                      <v-icon size="22" :color="status.color">{{
-                        status.icon
-                      }}</v-icon>
-                    </div>
-                  </v-list-item-icon>
-                  <v-list-item-content
-                    class="d-flex align-center"
-                    style="font-size: 0.9rem"
-                    >{{ status.name }}
-                  </v-list-item-content>
-                </v-list-item>
-
-                <v-divider
-                  v-if="status.name == 'Delivered to Client'"
-                  :key="`${i}-divider`"
-                  class="my-2"
-                ></v-divider>
-              </template>
-            </v-list> </v-menu
-        ></template>
+          <v-btn outlined block @click="selectStatus = !selectStatus">
+            Update Status <v-icon right>mdi-menu-down</v-icon></v-btn
+          >
+        </template>
       </div>
     </template>
 
@@ -191,9 +155,44 @@
       </v-sheet>
     </template>
 
-    <template> </template>
+    <!-- Show Select List -->
+    <template v-if="selectStatus">
+      <v-list dense>
+        <template v-for="(status, i) in statuses">
+          <v-list-item
+            :key="i"
+            @click="
+              updateStatus = false;
+              textFocusStatus = true;
+              addCard(status.name, status.color, status.icon);
+            "
+            style="min-height: 40px; height: 40px"
+            class="d-flex align-center"
+          >
+            <v-list-item-icon class="mr-5">
+              <div class="d-flex align-center justify-center">
+                <v-icon size="22" :color="status.color">{{
+                  status.icon
+                }}</v-icon>
+              </div>
+            </v-list-item-icon>
+            <v-list-item-content
+              class="d-flex align-center"
+              style="font-size: 0.9rem"
+              >{{ status.name }}
+            </v-list-item-content>
+          </v-list-item>
 
-    <template>
+          <v-divider
+            v-if="status.name == 'Delivered to Client'"
+            :key="`${i}-divider`"
+            class="my-2"
+          ></v-divider>
+        </template>
+      </v-list>
+    </template>
+
+    <template v-else>
       <v-sheet v-if="workflowStatuses.length" class="pt-10 pl-2 pr-7">
         <v-timeline dense align-top>
           <!-- Status -->
@@ -278,18 +277,9 @@
                       workflowStatus.noteAdded
                     "
                     class="white pb-2"
+                    @click="focusStatusNote()"
                   >
                     <div class="pb-1" v-html="workflowStatus.note"></div>
-
-                    <v-btn
-                      icon
-                      color="grey darken-1"
-                      @click="workflowStatus.textFocusStatus = true"
-                      depressed
-                      small
-                      class="d-block"
-                      ><v-icon size="18">mdi-pencil</v-icon></v-btn
-                    >
                   </v-card-text>
                 </v-card>
                 <v-btn icon small class="ml-1 d-flex align-self-center"
@@ -352,6 +342,7 @@ export default {
   },
   data() {
     return {
+      selectStatus: false,
       updateStatus: false,
       textFocusStatus: false,
       textFocusComment: false,
@@ -418,6 +409,11 @@ export default {
         },
         { name: "Fabric Shipped", color: "#333333", icon: "mdi-cube-send" },
         { name: "In Production", color: "#333333", icon: "mdi-content-cut" },
+        {
+          name: "In Rush Production",
+          color: "#333333",
+          icon: "mdi-clock-alert-outline",
+        },
         { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
         {
           name: "Received at Store",
@@ -484,6 +480,14 @@ export default {
   mounted() {},
   computed: {},
   methods: {
+    focusStatusNote() {
+      this.workflowStatus.textFocusStatus = true;
+      setTimeout(() => {
+        const el = this.$refs.tipTap.$el.querySelector(".ProseMirror");
+        // el.classList.add("ProseMirror-focused");
+        el.focus();
+      }, 100);
+    },
     addCard(statusWorkflow, statusColor, statusIcon) {
       this.workflowStatuses.unshift({
         statusWorkflow: statusWorkflow,
