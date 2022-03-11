@@ -55,7 +55,9 @@
           ></template
         ><template v-else>
           <v-btn outlined block @click="selectStatus = !selectStatus">
-            Update Status <v-icon right>mdi-menu-down</v-icon></v-btn
+            Update Status
+            <v-icon right v-if="selectStatus">mdi-menu-up </v-icon>
+            <v-icon right v-else>mdi-menu-down </v-icon></v-btn
           >
         </template>
       </div>
@@ -90,8 +92,9 @@
                 </v-list-item-content>
               </v-list-item>
 
-
-              <v-divider v-if="status.name == 'Delivered to Client'"></v-divider>
+              <v-divider
+                v-if="status.name == 'Delivered to Client'"
+              ></v-divider>
             </v-list>
           </v-col>
           <v-col md="4" v-for="(status, i) in statuses" :key="i">
@@ -155,64 +158,62 @@
     </template>
 
     <!-- Show Select List -->
-    <template v-if="selectStatus">
-      <v-list dense>
-        <template v-for="(status, i) in statuses">
-          <v-list-item
-            :key="i"
-            @click="
-              updateStatus = false;
-              textFocusStatus = true;
-              addCard(status.name, status.color, status.icon);
-            "
-            style="min-height: 40px; height: 40px"
-            class="d-flex align-center"
-          >
-            <v-list-item-icon class="mr-5">
-              <div class="d-flex align-center justify-center">
-                <v-icon size="22" :color="status.color">{{
-                  status.icon
-                }}</v-icon>
-              </div>
-            </v-list-item-icon>
-            <v-list-item-content
-              class="d-flex align-center"
-              style="font-size: 0.9rem"
-              >{{ status.name }}
-            </v-list-item-content>
-          </v-list-item>
-
-          <v-divider
-            v-if="status.name == 'Delivered to Client'"
-            :key="`${i}-divider`"
-            class="my-2"
-          ></v-divider>
-        </template>
-      </v-list>
-    </template>
-
-    <template v-else>
-      <v-sheet v-if="workflowStatuses.length" class="pt-10 pl-2 pr-7">
-        <v-timeline dense align-top>
-          <!-- Status -->
-          <transition-group
-            name="fade-transition"
-            tag="div"
-          >
-            <v-timeline-item
-              v-for="(workflowStatus, i) in workflowStatuses"
+    <v-fade-transition mode="in-out">
+      <template v-if="selectStatus">
+        <v-list dense>
+          <template v-for="(status, i) in statuses">
+            <v-list-item
               :key="i"
-              class="mb-10"
+              @click="
+                selectStatus = !selectStatus;
+                updateStatus = false;
+                textFocusStatus = true;
+                addCard(status.name, status.color, status.icon);
+              "
+              style="min-height: 40px; height: 40px"
+              class="d-flex align-center pl-9"
             >
-              <template v-slot:icon>
-                <v-avatar class="elevation-0" size="36">
-                  <img v-bind:src="createdBy" />
-                </v-avatar>
-              </template>
-              <div class="status-overline d-flex align-center">
-                <div class="d-flex">{{ workflowStatus.createdDate }}</div>
-                <!-- Timer -->
-                <!-- <div class="d-flex ml-auto mt-n2">
+              <v-list-item-icon class="mr-5">
+                <div class="d-flex align-center justify-center">
+                  <v-icon size="22" :color="status.color">{{
+                    status.icon
+                  }}</v-icon>
+                </div>
+              </v-list-item-icon>
+              <v-list-item-content
+                class="d-flex align-center"
+                style="font-size: 0.9rem"
+                >{{ status.name }}
+              </v-list-item-content>
+            </v-list-item>
+
+            <v-divider
+              v-if="status.name == 'Delivered to Client'"
+              :key="`${i}-divider`"
+              class="my-2"
+            ></v-divider>
+          </template>
+        </v-list>
+      </template>
+      <template v-else>
+        <v-sheet v-if="workflowStatuses.length" class="pt-10 pl-2 pr-7">
+          <v-timeline dense align-top>
+            <!-- Status -->
+            <transition-group name="fade-transition" tag="div">
+              <v-timeline-item
+                v-for="(workflowStatus, i) in workflowStatuses"
+                :key="i"
+                class="mb-10"
+              >
+                <template v-slot:icon>
+                  <v-avatar class="elevation-0" size="36">
+                    <img v-bind:src="createdBy" />
+                  </v-avatar>
+                </template>
+                <div class="status-overline d-flex align-center">
+                  <div class="d-flex">{{ workflowStatus.createdDate }}</div>
+                  <!-- Timer -->
+                  <!-- <div class="d-flex ml-auto mt-n2">
                   <v-progress-circular
                     rotate="270"
                     size="30"
@@ -223,89 +224,98 @@
                     <span>{{ workflowStatus.daysPassed }}</span>
                   </v-progress-circular>
                 </div> -->
-              </div>
-              <div class="d-flex flex-row">
-                <v-card
-                  :color="workflowStatus.statusColor"
-                  elevation="3"
-                  style="flex: auto"
-                >
-                  <v-card-text class="white--text py-2 align-center d-flex">
-                    <div>{{ workflowStatus.statusWorkflow }}</div>
-                    <v-spacer></v-spacer>
+                </div>
+                <div class="d-flex flex-row">
+                  <v-card
+                    :color="workflowStatus.statusColor"
+                    elevation="3"
+                    style="flex: auto"
+                  >
+                    <v-card-text class="white--text py-2 align-center d-flex">
+                      <div>{{ workflowStatus.statusWorkflow }}</div>
+                      <v-spacer></v-spacer>
 
-                    <div class="d-inline">
-                      {{ workflowStatus.daysPassed }} days
-                    </div>
-                    <v-icon color="white" class="status-icon">{{
-                      workflowStatus.statusIcon
-                    }}</v-icon>
-                  </v-card-text>
-                  <v-card-text
-                    v-if="workflowStatus.textFocusStatus"
-                    class="pa-0 white"
+                      <div class="d-inline">
+                        {{ workflowStatus.daysPassed }} days
+                      </div>
+                      <v-icon color="white" class="status-icon">{{
+                        workflowStatus.statusIcon
+                      }}</v-icon>
+                    </v-card-text>
+                    <v-card-text
+                      v-if="workflowStatus.textFocusStatus"
+                      class="pa-0 white"
+                    >
+                      <tiptap-vuetify
+                        style="caret-color: #424242 !important"
+                        v-model="workflowStatus.note"
+                        placeholder="Add a note..."
+                        :extensions="extensions"
+                      />
+                      <div class="pl-6">
+                        <v-btn
+                          color="primary"
+                          depressed
+                          small
+                          class="mb-3"
+                          @click="workflowStatus.textFocusStatus = false"
+                          >Save</v-btn
+                        >
+                        <v-btn
+                          depressed
+                          small
+                          class="ml-2 mb-3"
+                          @click="workflowStatus.textFocusStatus = false"
+                          >Cancel</v-btn
+                        >
+                      </div>
+                    </v-card-text>
+                    <v-card-text
+                      v-else-if="
+                        !workflowStatus.textFocusStatus &&
+                        workflowStatus.noteAdded
+                      "
+                      class="white pb-2"
+                      @click="focusStatusNote()"
+                    >
+                      <div class="pb-1" v-html="workflowStatus.note"></div>
+                    </v-card-text>
+                  </v-card>
+                  <v-btn
+                    icon
+                    small
+                    class="ml-1 d-flex align-self-center"
+                    @click="onClickDelete(workflowStatus)"
                   >
-                    <tiptap-vuetify
-                      style="caret-color: #424242 !important"
-                      v-model="workflowStatus.note"
-                      placeholder="Add a note..."
-                      :extensions="extensions"
-                    />
-                    <div class="pl-6">
-                      <v-btn
-                        color="primary"
-                        depressed
-                        small
-                        class="mb-3"
-                        @click="workflowStatus.textFocusStatus = false"
-                        >Save</v-btn
-                      >
-                      <v-btn
-                        depressed
-                        small
-                        class="ml-2 mb-3"
-                        @click="workflowStatus.textFocusStatus = false"
-                        >Cancel</v-btn
-                      >
-                    </div>
-                  </v-card-text>
-                  <v-card-text
-                    v-else-if="
-                      !workflowStatus.textFocusStatus &&
-                      workflowStatus.noteAdded
-                    "
-                    class="white pb-2"
-                    @click="focusStatusNote()"
-                  >
-                    <div class="pb-1" v-html="workflowStatus.note"></div>
-                  </v-card-text>
-                </v-card>
-                <v-btn icon small class="ml-1 d-flex align-self-center" @click="onClickDelete(workflowStatus)">
-                  <v-icon size="16">mdi-trash-can-outline</v-icon>
-                </v-btn>
-              </div>
-              <div
-                v-if="!workflowStatus.noteAdded"
-                class="pt-2 pl-5 d-inline-block"
-              >
-                <v-btn
-                  @click="
-                    workflowStatus.noteAdded = true;
-                    workflowStatus.textFocusStatus = true;
-                  "
-                  small
-                  depressed
-                  class="textprimary--text"
-                  >Add Note</v-btn
+                    <v-icon size="16">mdi-trash-can-outline</v-icon>
+                  </v-btn>
+                </div>
+                <div
+                  v-if="!workflowStatus.noteAdded"
+                  class="pt-2 pl-5 d-inline-block"
                 >
-              </div>
-              <v-spacer></v-spacer>
-            </v-timeline-item>
-          </transition-group>
-        </v-timeline>
-      </v-sheet>
-      <dialog-delete-status ref="deleteModal" @remove="removeStatus"></dialog-delete-status>
-    </template>
+                  <v-btn
+                    @click="
+                      workflowStatus.noteAdded = true;
+                      workflowStatus.textFocusStatus = true;
+                    "
+                    small
+                    depressed
+                    class="textprimary--text"
+                    >Add Note</v-btn
+                  >
+                </div>
+                <v-spacer></v-spacer>
+              </v-timeline-item>
+            </transition-group>
+          </v-timeline>
+        </v-sheet>
+        <dialog-delete-status
+          ref="deleteModal"
+          @remove="removeStatus"
+        ></dialog-delete-status>
+      </template>
+    </v-fade-transition>
   </v-navigation-drawer>
 </template>
 
@@ -335,7 +345,8 @@ import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
 
 export default {
   components: {
-    TiptapVuetify, DialogDeleteStatus
+    TiptapVuetify,
+    DialogDeleteStatus,
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -507,7 +518,7 @@ export default {
       if (this.workflowStatuses.length > 0) {
         for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
           const statusWorkflow = this.workflowStatuses[i];
-          
+
           try {
             const resp = await this.$http.post(
               "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
@@ -528,7 +539,10 @@ export default {
           }
         }
       }
-      this.lastStatusWorkflow = this.workflowStatuses.length > 0 ? this.workflowStatuses[0].statusWorkflow : 'New';
+      this.lastStatusWorkflow =
+        this.workflowStatuses.length > 0
+          ? this.workflowStatuses[0].statusWorkflow
+          : "New";
       try {
         const resp = await this.$http.put(
           "/garment/garmentworkflow/" +
@@ -623,28 +637,31 @@ export default {
       this.$refs.deleteModal.open();
     },
     onClickDelete(status) {
-      this.currentStatus = status
-      this.openPrompt()
+      this.currentStatus = status;
+      this.openPrompt();
     },
     removeStatus() {
       if (!this.currentStatus) {
-        return
+        return;
       }
 
-      let index = this.workflowStatuses.indexOf(this.currentStatus)
+      let index = this.workflowStatuses.indexOf(this.currentStatus);
       if (index != -1) {
-        let deleted = this.workflowStatuses.splice(index, 1)[0]
+        let deleted = this.workflowStatuses.splice(index, 1)[0];
         if (deleted.historyId) {
-          this.deleteWorkflowStatus(deleted.historyId)
+          this.deleteWorkflowStatus(deleted.historyId);
         }
       }
 
-      this.$refs.deleteModal.cancel()
+      this.$refs.deleteModal.cancel();
     },
     async deleteWorkflowStatus(historyId) {
       try {
         const resp = await this.$http.delete(
-          "/garment/garmentworkflowhistory/" + parseInt(this.garmentId) + "/" + historyId
+          "/garment/garmentworkflowhistory/" +
+            parseInt(this.garmentId) +
+            "/" +
+            historyId
         );
         const obj = {
           message: "Workflow status removed",
@@ -658,7 +675,7 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
-    }
+    },
   },
 };
 function diffDate(arg0: Date) {
@@ -670,7 +687,10 @@ function diffDate(arg0: Date) {
 // nav::v-deep .v-navigation-drawer__content {
 //     background: var(--v-background-base);
 // }
-
+.fade-enter-active,
+.fade-leave-active {
+  transition-delay: all 1000ms;
+}
 .status-icon {
   position: absolute;
   right: 76px;
