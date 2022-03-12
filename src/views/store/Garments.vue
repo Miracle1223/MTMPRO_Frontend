@@ -218,7 +218,7 @@
                   <template v-slot:activator="{ on, attrs }">
                     <v-avatar
                       tile
-                      size="50"
+                      size="42"
                       class="swatch"
                       v-if="item.fabric.fabricImage"
                       v-on="on"
@@ -228,7 +228,7 @@
                     </v-avatar>
                     <v-avatar
                       tile
-                      size="50"
+                      size="42"
                       color="grey lighten-2"
                       class="swatch"
                       v-else
@@ -262,10 +262,13 @@
                   item.garmentType,
                   item.fabric.fabricImage,
                   item.garmentNumber,
-                  item.form && item.form.manufacturer && item.form.manufacturer.name
+                  item.form &&
+                    item.form.manufacturer &&
+                    item.form.manufacturer.name
                 )
               "
-              >{{ item.statuses.icon }}</v-icon>
+              >{{ item.statuses.icon }}</v-icon
+            >
             <v-chip
               outlined
               small
@@ -280,7 +283,9 @@
                   item.garmentType,
                   item.fabric.fabricImage,
                   item.garmentNumber,
-                  item.form && item.form.manufacturer && item.form.manufacturer.name
+                  item.form &&
+                    item.form.manufacturer &&
+                    item.form.manufacturer.name
                 )
               "
             >
@@ -337,7 +342,10 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <GarmentStatusTimeline ref="garmentStatusTimeline" @fetch-data="fetchData" />
+    <GarmentStatusTimeline
+      ref="garmentStatusTimeline"
+      @fetch-data="fetchData"
+    />
   </v-container>
 </template>
 
@@ -383,22 +391,70 @@ export default {
       UserFilter: true,
       statuses: [
         { name: "New", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Garment Submitted", color: "#333333", icon: "mdi-circle-small" },
+        {
+          name: "Garment Submitted",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
         { name: "Fabric Ordered", color: "#333333", icon: "mdi-circle-small" },
         { name: "Fabric Shipped", color: "#333333", icon: "mdi-circle-small" },
         { name: "In Production", color: "#333333", icon: "mdi-circle-small" },
-        { name: "In Rush Production", color: "#333333", icon: "mdi-clock-alert-outline" },
-        { name: "Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Received at Store", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Fitting Scheduled", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Second Fitting Shipped to Mfr", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Second Fitting in Production", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Second Fitting Shipped from Mfr", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Second Fitting Received at Store", color: "#333333", icon: "mdi-circle-small" },
+        {
+          name: "In Rush Production",
+          color: "#333333",
+          icon: "mdi-clock-alert-outline",
+        },
+        {
+          name: "Shipped from Mfr",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Received at Store",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Fitting Scheduled",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Second Fitting Shipped to Mfr",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Second Fitting in Production",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Second Fitting Shipped from Mfr",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Second Fitting Received at Store",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
         { name: "In Alterations", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Alterations Complete", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Shipped to Client", color: "#333333", icon: "mdi-circle-small" },
-        { name: "Delivered to Client", color: "#333333", icon: "mdi-circle-small" },
+        {
+          name: "Alterations Complete",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Shipped to Client",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
+        {
+          name: "Delivered to Client",
+          color: "#333333",
+          icon: "mdi-circle-small",
+        },
         { name: "Problem", color: "#333333", icon: "mdi-circle-small" },
         { name: "Question", color: "#333333", icon: "mdi-circle-small" },
         { name: "Hold", color: "#333333", icon: "mdi-circle-small" },
@@ -414,7 +470,8 @@ export default {
       if (this.orders.length || this.selected.length) {
         this.orders.forEach((item) => {
           let obj = {};
-          (obj.order = item.order), (obj.created = this.normalDate1(item.order.orderDate));
+          (obj.order = item.order),
+            (obj.created = this.normalDate1(item.order.orderDate));
           obj.garmentId = item.id;
           obj.submittedUser = item.submittedUser;
           obj.status = item.statusWorkflow;
@@ -531,11 +588,11 @@ export default {
     normalDate1(date) {
       if (!date) return null;
       let [month, day, year] = date.split("/");
-      let removeZero = (str) => str[0] == '0' ? str.substring(1) : str
-      
-      month = removeZero(month)
-      day = removeZero(day)
-      year = year.substr(-2)
+      let removeZero = (str) => (str[0] == "0" ? str.substring(1) : str);
+
+      month = removeZero(month);
+      day = removeZero(day);
+      year = year.substr(-2);
 
       return `${month}/${day}/${year}`;
     },
@@ -629,8 +686,8 @@ export default {
     fetchData() {
       this.fetchAllOrders();
       this.getStoreUsers();
-    }
-  }
+    },
+  },
 };
 </script>
 
