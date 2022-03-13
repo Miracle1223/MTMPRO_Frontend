@@ -15,8 +15,6 @@
           size="48"
           class="swatch rounded"
           v-if="fabricImage"
-          v-on="on"
-          v-bind="attrs"
         >
           <img :src="UpdateFabricURL(fabricImage)" />
         </v-avatar>
