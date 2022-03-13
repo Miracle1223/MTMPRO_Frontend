@@ -5,7 +5,7 @@
     width="500"
     class="elevation-10 custom-scroll"
     app
-    stateless
+    temporary
   >
     <!-- Prepend top area -->
     <template v-slot:prepend>
@@ -552,10 +552,26 @@ function diffDate(arg0: Date) {
   right: 0;
   top: 0;
 }
-.v-timeline-item::v-deep .v-timeline-item__body {
-  margin-top: 6px;
-  .v-card {
-    width: calc(100% - 34px);
+.v-timeline::v-deep {
+  &:before {
+    height: calc(100% - 50px);
+    top: auto;
+    width: 1px;
+  }
+}
+.v-timeline-item::v-deep {
+  .v-timeline-item__dot {
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    height: 36px;
+    width: 36px;
+  }
+  .v-timeline-item__body {
+    margin-top: 5px;
+
+    .v-card {
+      width: calc(100% - 34px);
+    }
   }
 }
 .status-icon {
