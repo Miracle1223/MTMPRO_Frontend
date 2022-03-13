@@ -1,39 +1,39 @@
-const isNotNullish = function(v) {
+const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
-const isNullish = function(v) {
+const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
-const isSelectedMS = function(v) {
+const isSelectedMS = function (v) {
   const { options, selected } = v;
   const result = options
     .filter((f, index) => selected.includes(index))
-    .map(el => el.value);
+    .map((el) => el.value);
   if (result && result.length) {
     return result.join(", ");
   } else {
     return "";
   }
 };
-const isSelectedSS = function(v) {
+const isSelectedSS = function (v) {
   const { options, selected } = v;
   if (selected || selected === 0) {
     return options[selected] ? options[selected].value : "";
   }
 };
-const isSelectedMSPDF = function(v) {
+const isSelectedMSPDF = function (v) {
   const { options, value } = v;
   const result = options
     .filter((f, index) => value.includes(index))
-    .map(el => el.value);
+    .map((el) => el.value);
   if (result && result.length) {
     return result.join(", ");
   } else {
     return "";
   }
 };
-const isSelectedSSPDF = function(v) {
+const isSelectedSSPDF = function (v) {
   if (v.options) {
     const { options, value } = v;
     return options[value].value;
@@ -49,38 +49,39 @@ const inputTypeMap = {
   SINGLE_SELECT: "Single Select",
   MULTI_SELECT: "Multi Select",
   BOOLEAN: "Checkbox",
-  IMAGE: "Image"
+  IMAGE: "Image",
 };
 
 const formInputRules = {
-  required: val =>
+  required: (val) =>
     ((val && val.toString()) || "").length > 0 || "This field is required",
-  imgRequired: val => Boolean(val && val.name) || "Image required",
-  phone: value => {
+  imgRequired: (val) => Boolean(val && val.name) || "Image required",
+  phone: (value) => {
     if (value === "" || !value) return true;
     const pattern = /^\D?(\d{3})\D?\D?(\d{3})\D?(\d{4})$/;
     return pattern.test(value) || "Invalid phone number";
   },
-  email: value => {
+  email: (value) => {
     if (value === "" || !value) return true;
-    const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    const pattern = 
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     return pattern.test(value) || "Invalid e-mail.";
   },
-  zip: value => {
+  zip: (value) => {
     if (value === "" || !value) return true;
     const pattern = /^\d{5}$/;
     return pattern.test(value) || "Invalid ZIP Code";
   },
-  website: value => {
+  website: (value) => {
     if (value === "" || !value) return true;
     //eslint-disable-next-line
     const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
     return pattern.test(value) || "Invalid url";
   },
-  minpwd: value => {
+  minpwd: (value) => {
     if (value === "" || !value) return true;
     return (value && value.length >= 6) || "Min 6 characters";
-  }
+  },
 };
 
 const filters = {
@@ -209,7 +210,7 @@ const filters = {
       returnVal = value.value;
       return returnVal;
     }
-  }
+  },
 };
 
 const stateAbbrs = [
@@ -271,7 +272,7 @@ const stateAbbrs = [
   "WA",
   "WV",
   "WI",
-  "WY"
+  "WY",
 ];
 
 export {
@@ -280,5 +281,5 @@ export {
   inputTypeMap,
   formInputRules,
   filters,
-  stateAbbrs
+  stateAbbrs,
 };

@@ -308,7 +308,20 @@
           label
           color="blue"
           class="ml-6"
-          >{{ 'Submitted' }} &nbsp; <span>{{  }} days</span>
+          @click="
+            $refs.garmentStatusTimeline.open(
+              garment.id,
+              garment.submittedUser,
+              garment.createdBy,
+              garment.garmentType,
+              garment.garmentImage,
+              garment.garmentNumber,
+              garment.form &&
+                garment.form.manufacturer &&
+                garment.form.manufacturer.name
+            )
+          "
+          >{{ 'Submitted' }} &nbsp; <span>({{ diffDate(garment.status_date) }} days)</span>
         </v-chip>
         <v-chip
           v-else
@@ -317,7 +330,20 @@
           label
           :color="getColor(garment.statusWorkflow)"
           class="ml-6"
-          >{{ garment.statusWorkflow }}
+          @click="
+            $refs.garmentStatusTimeline.open(
+              garment.id,
+              garment.submittedUser,
+              garment.createdBy,
+              garment.garmentType,
+              garment.garmentImage,
+              garment.garmentNumber,
+              garment.form &&
+                garment.form.manufacturer &&
+                garment.form.manufacturer.name
+            )
+          "
+          >{{ garment.statusWorkflow }} &nbsp; <span>({{ diffDate(garment.status_date) }} days)</span>
         </v-chip>
         <!-- Rush Status -->
         <v-chip
@@ -474,6 +500,10 @@
           ref="duplicateModal"
           @duplicateGarments="duplicateGarments"
         />
+        <GarmentStatusTimeline
+          ref="garmentStatusTimeline"
+          @fetch-data="fetchData"
+        />
       </v-card>
     </template>
   </v-hover>
@@ -495,6 +525,7 @@ import { mapActions, mapGetters, mapMutations } from "vuex";
 import { filters } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
+import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -517,6 +548,7 @@ export default {
     LockPromptModal,
     DuplicateModal,
     DownloadPdfSnack,
+    GarmentStatusTimeline
   },
   props: {
     garment: {
@@ -561,24 +593,28 @@ export default {
       priority: false,
       hoverFabric: false,
       statuses: [
-        { name: "New", color: "#333333", icon: "mdi-hexagram" },
+        { name: "New", color: "#4b7c77", icon: "mdi-hexagram" },
         {
           name: "Garment Submitted",
-          color: "#333333",
+          color: "#353f54",
           icon: "mdi-email-check-outline",
         },
         {
           name: "Fabric Ordered",
-          color: "#333333",
+          color: "#363f57",
           icon: "mdi-clipboard-check-outline",
         },
-        { name: "Fabric Shipped", color: "#333333", icon: "mdi-cube-send" },
-        { name: "In Production", color: "#333333", icon: "mdi-content-cut" },
-        { name: "In Rush Production", color: "#333333", icon: "mdi-clock-alert-outline" },
+        { name: "Fabric Shipped", color: "#363f57", icon: "mdi-cube-send" },
+        { name: "In Production", color: "#596679", icon: "mdi-content-cut" },
+        {
+          name: "In Rush Production",
+          color: "#672635",
+          icon: "mdi-clock-alert-outline",
+        },
         { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
         {
           name: "Received at Store",
-          color: "#333333",
+          color: "#25363e",
           icon: "mdi-package-variant",
         },
         {
@@ -603,10 +639,10 @@ export default {
         },
         {
           name: "Second Fitting Received at Store",
-          color: "#333333",
+          color: "#516658",
           icon: "mdi-package-variant",
         },
-        { name: "In Alterations", color: "#333333", icon: "mdi-tag-text" },
+        { name: "In Alterations", color: "#887227", icon: "mdi-tag-outline" },
         {
           name: "Alterations Complete",
           color: "#333333",
@@ -1785,6 +1821,17 @@ export default {
       }
 
       return status.color
+    },
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0
+      }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
+    fetchData() {
+      this.$emit('updateCard');
     }
   },
   filters,
