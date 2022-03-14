@@ -23,7 +23,7 @@ export const nullStoreGuard = (to, from, next) => {
   }
 
   // Watch for the accessTokenClaims to be defined to check role
-  authService.$watch("accessTokenClaims", atc => {
+  authService.$watch("accessTokenClaims", (atc) => {
     if (atc !== null) {
       return fn();
     }

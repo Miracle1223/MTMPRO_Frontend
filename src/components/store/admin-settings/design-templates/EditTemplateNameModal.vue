@@ -23,16 +23,16 @@ import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
-    ModalButtons
+    ModalButtons,
   },
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     return {
       isOpen: false,
       editingdata: {},
-      templateName: ""
+      templateName: "",
     };
   },
   methods: {
@@ -48,27 +48,27 @@ export default {
       if (this.templateName !== this.editingdata.name) {
         const payload = {
           name: this.templateName,
-          id: this.editingdata.id
+          id: this.editingdata.id,
         };
         try {
           await this.$http.put("/template", payload);
           const obj = {
             message: "Template Name updated",
-            color: "success"
+            color: "success",
           };
           this.$emit("updateData");
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         }
       }
       this.close();
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>
