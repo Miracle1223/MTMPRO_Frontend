@@ -18,16 +18,16 @@ export default {
   props: {
     title: {
       type: String,
-      default: "Woah!"
+      default: "Woah!",
     },
     message: {
       type: String,
-      default: "—check it out!"
-    }
+      default: "—check it out!",
+    },
   },
   data() {
     return {
-      dialog: false
+      dialog: false,
     };
   },
   methods: {
@@ -36,7 +36,7 @@ export default {
     },
     close() {
       this.dialog = false;
-    }
-  }
+    },
+  },
 };
 </script>

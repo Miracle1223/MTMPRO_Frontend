@@ -4,8 +4,8 @@ const actions = {
   async handleImgUpload({ commit }, imagetobeuploaded) {
     const options = {
       headers: {
-        "Content-Type": "multipart/form-data"
-      }
+        "Content-Type": "multipart/form-data",
+      },
     };
     try {
       const formData = new FormData();
@@ -14,14 +14,14 @@ const actions = {
       if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
         const obj = {
           message: "Image has been uploaded",
-          color: "info"
+          color: "info",
         };
         commit("snackbar/showMessage", obj, { root: true });
         return resp.data;
       } else {
         const obj = {
           message: "Error uploading image",
-          color: "error"
+          color: "error",
         };
         commit("snackbar/showMessage", obj, { root: true });
         return false;
@@ -29,14 +29,14 @@ const actions = {
     } catch (error) {
       const obj = {
         message: "Error: Image exceeds the maximum file size of 7 megabytes",
-        color: "error"
+        color: "error",
       };
       commit("snackbar/showMessage", obj, { root: true });
     }
-  }
+  },
 };
 
 export default {
   namespaced: true,
-  actions
+  actions,
 };

@@ -18,7 +18,7 @@ export const authGuard = (to, from, next) => {
   }
 
   // Watch for the loading property to change before we check isAuthenticated
-  authService.$watch("authLoading", loading => {
+  authService.$watch("authLoading", (loading) => {
     if (loading === false) {
       return fn();
     }

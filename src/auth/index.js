@@ -35,7 +35,7 @@ export const useAuth0 = ({
         accessTokenClaims: null,
         auth0Client: null,
         popupOpen: false,
-        error: null
+        error: null,
       };
     },
     methods: {
@@ -55,7 +55,6 @@ export const useAuth0 = ({
 
         this.user = await this.auth0Client.getUser();
         this.isAuthenticated = true;
-
       },
       /** Handles the callback when logging in using a redirect */
       async handleRedirectCallback() {
@@ -96,7 +95,7 @@ export const useAuth0 = ({
       /** Logs the user out and removes their session on the authorization server */
       logout(o) {
         return this.auth0Client.logout(o);
-      }
+      },
     },
     /** Use this lifecycle method to instantiate the SDK client */
     async created() {
@@ -108,7 +107,7 @@ export const useAuth0 = ({
         scope:
           "openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata",
         redirect_uri: redirectUri,
-        leeway: 500
+        leeway: 500,
         // max_age: 30 //seconds
       });
       try {
@@ -162,7 +161,7 @@ export const useAuth0 = ({
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproStoreUser");
-      }
+      },
     },
     watch: {
       isStoreAdmin(val) {
@@ -178,8 +177,8 @@ export const useAuth0 = ({
             this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/storeId`]
           );
         }
-      }
-    }
+      },
+    },
   });
 
   return instance;
@@ -189,5 +188,5 @@ export const useAuth0 = ({
 export const Auth0Plugin = {
   install(Vue, options) {
     Vue.prototype.$auth = useAuth0(options);
-  }
+  },
 };
