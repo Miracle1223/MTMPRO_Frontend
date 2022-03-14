@@ -6,21 +6,28 @@
       app
       permanent
       clipped
-      outlined
+      style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
     >
       <v-card flat>
-        <v-card-title class="title">Filters</v-card-title>
-        <v-card-text class="px-3">
+        <v-card-text
+          class="pl-4 pb-1"
+          style="
+            font-size: 0.8rem;
+            letter-spacing: 0.12rem;
+            text-transform: uppercase;
+          "
+          >Filters</v-card-text
+        >
+        <v-card-text class="px-3 pt-0 pb-0">
           <!-- Search -->
           <v-tooltip bottom>
             <template v-slot:activator="{ on }">
               <v-text-field
-                class="mb-3"
+                class="mb-2"
                 outlined
                 placeholder="Search"
                 v-model="search"
                 hide-details
-                prepend-inner-icon="mdi-magnify"
                 dense
                 clearable
                 v-on="on"
@@ -49,12 +56,11 @@
             <template v-slot:activator="{ on }">
               <v-text-field
                 outlined
-                class="mb-3"
+                class="mb-2"
                 clearable
                 dense
                 v-model="dateRangeText"
                 placeholder="Date Range"
-                prepend-inner-icon="mdi-calendar"
                 readonly
                 hide-details
                 @click:clear="clearInput()"
@@ -92,7 +98,7 @@
             dense
             clearable
             :menu-props="{ offsetY: true }"
-            prepend-inner-icon="mdi-account-search"
+            class="mb-2"
           ></v-select>
 
           <!-- Checkbox -->
@@ -104,6 +110,7 @@
             color="primary"
             inset
             hide-details
+            class="mt-0"
           >
             <template v-slot:label>
               Not submitted
@@ -124,6 +131,7 @@
             hide-details
             label="Rush"
             value="Rush"
+            class="mt-0 pt-0"
           ></v-checkbox>
           <v-checkbox
             v-model="selected"
@@ -134,32 +142,41 @@
             hide-details
             label="Unlocked"
             value="Unlocked"
+            class="mt-0 pt-0"
           ></v-checkbox>
         </v-card-text>
-        <v-card-title class="title">Status</v-card-title>
-        <v-card-text>
+        <v-card-text
+          class="pl-4 pb-1"
+          style="
+            font-size: 0.8rem;
+            letter-spacing: 0.12rem;
+            text-transform: uppercase;
+          "
+          >Status</v-card-text
+        >
+        <v-card-text class="px-3 pt-0">
           <v-checkbox
+            class="mt-0 pt-0"
             dense
             flat
             color="primary"
             inset
             hide-details
-            label="Unlocked"
-            value="Unlocked"
+            label="Status"
           ></v-checkbox>
         </v-card-text>
       </v-card>
     </v-navigation-drawer>
     <v-container>
       <v-card flat>
-        <!-- <v-card-title class="headline pb-7">Garments</v-card-title>         -->
+        <v-card-title class="headline pb-7">Garments</v-card-title>
         <v-card-text class="pt-0">
           <v-data-table
             :headers="header"
             :items="items"
             :items-per-page="25"
             :search="search"
-            class="elevation-0"
+            flat
             no-data-text="No Data"
           >
             <template v-slot:expanded-item="{ headers, item }">
@@ -209,7 +226,7 @@
             </template>
             <template v-slot:[`item.status`]="{ item }">
               <v-chip
-                outlined
+                dark
                 small
                 label
                 :color="item.statuses.color"
@@ -228,17 +245,14 @@
                   )
                 "
               >
-                <!-- <v-icon
-              left
-              size="16"
-              :color="item.statuses.color"
-              v-if="item.statuses"
-              
-              >{{ item.statuses.icon }}</v-icon
-            > -->
-                <span :style="'color:' + item.statuses.color">
-                  {{ item.statuses.name }}</span
+                <v-icon
+                  left
+                  size="14"
+                  style="opacity: 0.5"
+                  v-if="item.statuses"
+                  >{{ item.statuses.icon }}</v-icon
                 >
+                <span> {{ item.statuses.name }}</span>
               </v-chip>
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
@@ -269,6 +283,15 @@
                 </template>
                 <v-card>
                   <v-list dense>
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="navToOrderDetail(item.order, item.customer_id)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-file-document-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Preview Garment</v-list-item-title>
+                    </v-list-item>
                     <v-list-item
                       class="pl-4 pr-10"
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -340,6 +363,7 @@ export default {
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
         { text: "Status", value: "status" },
+        { text: "Days in Status", value: "garment.status_date" },
         { text: false, value: "action", sortable: false, width: 26 },
       ],
       orders: [],
