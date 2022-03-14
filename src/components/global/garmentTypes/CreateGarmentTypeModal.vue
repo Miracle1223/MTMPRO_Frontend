@@ -69,7 +69,7 @@
             @click="resetForm"
             :class="{
               'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
+              'w-30': $vuetify.breakpoint.smAndDown,
             }"
           >
             Cancel
@@ -80,12 +80,10 @@
             :disabled="creatingGarmentType"
             :class="{
               'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown
+              'w-30': $vuetify.breakpoint.smAndDown,
             }"
           >
-            <template v-if="!creatingGarmentType">
-              Submit
-            </template>
+            <template v-if="!creatingGarmentType">Submit</template>
             <v-progress-circular
               v-if="creatingGarmentType"
               indeterminate
@@ -110,8 +108,8 @@ export default {
     activator: String,
     garmentTypes: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     const defaultForm = Object.freeze({
@@ -119,7 +117,7 @@ export default {
       image: null,
       gType: "single",
       gTypeItems: ["single", "composite"],
-      selected: []
+      selected: [],
     });
     return {
       dialog: false,
@@ -130,7 +128,7 @@ export default {
       snackbar: false,
       snackbarColor: null,
       timeout: 4000,
-      createStatus: ""
+      createStatus: "",
     };
   },
   methods: {
@@ -147,8 +145,8 @@ export default {
         vm.creatingGarmentType = true;
         const options = {
           headers: {
-            "Content-Type": "multipart/form-data"
-          }
+            "Content-Type": "multipart/form-data",
+          },
         };
         var formData = new FormData();
         formData.append("name", vm.form.name);
@@ -163,7 +161,7 @@ export default {
           } else {
             const obj = {
               message: "minimum two and maximum three should be selected",
-              color: "blue"
+              color: "blue",
             };
             this.$root.openSnackbar(obj);
             vm.creatingGarmentType = false;
@@ -174,7 +172,7 @@ export default {
           const resp = await vm.$http.post(`${endpoint}`, formData, options);
           const obj = {
             message: "Garment type created!",
-            color: "success"
+            color: "success",
           };
           vm.$root.openSnackbar(obj);
 
@@ -184,7 +182,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -195,19 +193,19 @@ export default {
       if (e.length > 3) {
         const obj = {
           message: "minimum two and maximum three should be selected",
-          color: "blue"
+          color: "blue",
         };
         this.$root.openSnackbar(obj);
         e.pop();
       }
-    }
+    },
   },
   computed: {
     items() {
       // return this.garmentTypes.filter(el => el.name).map(el => el.name)
-      return this.garmentTypes.filter(el => el.name);
-    }
-  }
+      return this.garmentTypes.filter((el) => el.name);
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

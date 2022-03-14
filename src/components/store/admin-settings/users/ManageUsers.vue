@@ -90,7 +90,7 @@ export default {
       ],
       users: [],
       access: null,
-      apiusers: []
+      apiusers: [],
     };
   },
   mounted() {

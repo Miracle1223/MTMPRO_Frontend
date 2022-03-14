@@ -6,7 +6,7 @@
         class="pb-5"
         v-model="formStep"
         vertical
-        style="box-shadow: none;"
+        style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
           Select a manufacturer
@@ -134,9 +134,7 @@
             >
               Add Forms
             </v-btn>
-            <v-btn text large @click="formStep = 1">
-              Back
-            </v-btn>
+            <v-btn text large @click="formStep = 1">Back</v-btn>
           </div>
         </v-stepper-content>
       </v-stepper>
@@ -153,8 +151,8 @@ export default {
   props: {
     activator: String,
     existingforms: {
-      type: Array
-    }
+      type: Array,
+    },
   },
   data() {
     return {
@@ -171,7 +169,7 @@ export default {
       loading: false,
       selected: true,
       searchInput: "",
-      isGlobalAdmin: false
+      isGlobalAdmin: false,
     };
   },
   computed: {
@@ -187,12 +185,12 @@ export default {
       // if (this.searchInput && !hasSpace) {
       if (this.searchInput) {
         searchResult = this.manufacturers.filter(
-          word =>
+          (word) =>
             word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
       return searchResult.sort(compare);
-    }
+    },
   },
   methods: {
     openSupportSite,
@@ -215,12 +213,12 @@ export default {
       const vm = this;
       const options = {
         headers: {
-          "Content-Type": "multipart/form-data"
-        }
+          "Content-Type": "multipart/form-data",
+        },
       };
       const data = {
         manufacturerId: vm.manufacturerId,
-        garmentTypeId: vm.garmentTypeId
+        garmentTypeId: vm.garmentTypeId,
       };
 
       // const resp = await vm.$http.post("/forms", data, options);
@@ -233,7 +231,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
         vm.reset();
@@ -243,7 +241,7 @@ export default {
     },
     alreadyExist(gt) {
       const vm = this;
-      const foundGarment = vm.existingforms.find(el => {
+      const foundGarment = vm.existingforms.find((el) => {
         if (
           el.garmentType.id === gt.id &&
           el.manufacturer.id === vm.manufacturerId
@@ -260,12 +258,12 @@ export default {
       } else {
         return false;
       }
-    }
+    },
   },
   watch: {
     manufacturerId(value) {
       if (value) {
-        const manufacturer = this.manufacturers.filter(el => el.id === value);
+        const manufacturer = this.manufacturers.filter((el) => el.id === value);
         this.manufacturerName = manufacturer[0].name;
       } else {
         this.manufacturerName = null;
@@ -282,14 +280,16 @@ export default {
             .then(
               Axios.spread((gtResp, manuResp) => {
                 vm.manufacturers = manuResp.data;
-                vm.garmentTypes = gtResp.data.filter(el => !el.garmentTypeData);
+                vm.garmentTypes = gtResp.data.filter(
+                  (el) => !el.garmentTypeData
+                );
               })
             )
-            .catch(errors => {
+            .catch((errors) => {
               for (let err of errors) {
                 const obj = {
                   message: err,
-                  color: "error"
+                  color: "error",
                 };
                 vm.$root.openSnackbar(obj);
               }
@@ -298,9 +298,9 @@ export default {
               vm.loading = false;
             });
         }
-      }
-    }
-  }
+      },
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>

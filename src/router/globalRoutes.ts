@@ -19,24 +19,24 @@ export const globalRoutes = [
     path: "/stores",
     name: "manage-stores",
     component: Stores,
-    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
   {
     path: "/manufacturers",
     name: "manufacturers",
     component: ManageManufacturers,
-    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
   {
     path: "/garment-types",
     name: "garment-types",
     component: ManageGarmentTypes,
-    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
   {
     path: "/managed-forms",
     name: "managed-forms",
     component: ManagedForms,
-    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard])
-  }
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
+  },
 ];

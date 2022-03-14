@@ -4,14 +4,14 @@ export default {
       // refresh variables
       refreshing: false,
       registration: null,
-      updateExists: false
+      updateExists: false,
     };
   },
 
   created() {
     // Listen for our custom event from the SW registration
     document.addEventListener("swUpdated", this.updateAvailable, {
-      once: true
+      once: true,
     });
 
     // Prevent multiple refreshes
@@ -40,6 +40,6 @@ export default {
       if (!this.registration || !this.registration.waiting) return;
       // send message to SW to skip the waiting and activate the new SW
       this.registration.waiting.postMessage({ type: "SKIP_WAITING" });
-    }
-  }
+    },
+  },
 };

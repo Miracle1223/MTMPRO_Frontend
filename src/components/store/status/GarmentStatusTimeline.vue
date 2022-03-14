@@ -10,12 +10,7 @@
     <!-- Prepend top area -->
     <template v-slot:prepend>
       <v-card-title class="d-flex w-100">
-        <v-avatar
-          tile
-          size="48"
-          class="swatch rounded"
-          v-if="fabricImage"
-        >
+        <v-avatar tile size="48" class="swatch rounded" v-if="fabricImage">
           <img :src="UpdateFabricURL(fabricImage)" />
         </v-avatar>
         <v-avatar

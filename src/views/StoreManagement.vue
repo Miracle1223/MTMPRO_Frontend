@@ -12,11 +12,11 @@
 <script lang="ts">
 export default {
   props: {
-    id: String
+    id: String,
   },
   data() {
     return {
-      store: null
+      store: null,
     };
   },
   async created() {
@@ -27,11 +27,11 @@ export default {
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error"
+        color: "error",
       };
       vm.$root.openSnackbar(obj);
     }
-  }
+  },
 };
 </script>
 

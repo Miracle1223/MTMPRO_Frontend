@@ -140,7 +140,9 @@
                     <v-btn
                       v-if="
                         garmentCards.length &&
-                        ($auth.isGlobalAdmin || $auth.isStoreAdmin || order.isOrderSubmission)
+                        ($auth.isGlobalAdmin ||
+                          $auth.isStoreAdmin ||
+                          order.isOrderSubmission)
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
