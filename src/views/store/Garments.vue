@@ -176,6 +176,7 @@
             :items="items"
             :items-per-page="25"
             :search="search"
+            :custom-sort="customSort"
             flat
             no-data-text="No Data"
           >
@@ -268,6 +269,9 @@
                 </template>
                 <span>{{ item.createdByName }}</span>
               </v-tooltip>
+            </template>
+            <template v-slot:[`item.status_date`]="{ item }">
+              {{ diffDate(item.status_date) }}
             </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
@@ -365,7 +369,7 @@ export default {
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
         { text: "Status", value: "status" },
-        { text: "Days in Status", value: "garment.status_date" },
+        { text: "Days in Status", value: "status_date", align: "center" },
         { text: false, value: "action", sortable: false, width: 26 },
       ],
       orders: [],
@@ -400,7 +404,7 @@ export default {
           obj.fabric = { fabricImage: item.garmentImage };
           obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
           obj.customer_id = item.order.customer.id;
-          obj.expectedBy = item.expected_by;
+          obj.expectedBy = this.normalDate1(item.expected_by);
           obj.garmentType = item.form
             ? item.form.garmentType
               ? item.form.garmentType.name
@@ -416,6 +420,7 @@ export default {
           obj.priority = item.priority;
           obj.productionStatus = item.productionStatus;
           obj.form = item.form;
+          obj.status_date = item.status_date;
           items.push(obj);
         });
         if (this.selectedUserId) {
@@ -603,6 +608,38 @@ export default {
     fetchData() {
       this.fetchAllOrders();
       this.getStoreUsers();
+    },
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0;
+      }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
+    customSort(items, index, isDesc) {
+      if (index[0] != "status_date") {
+        items.sort((a, b) => {
+          if (isDesc[0]) {
+            return a[index] < b[index] ? -1 : 1;
+          } else {
+            return b[index] < a[index] ? -1 : 1;
+          }
+        });
+      } else {
+        items.sort((a, b) => {
+          let da = this.diffDate(a[index]),
+            db = this.diffDate(b[index]);
+
+          if (isDesc[0]) {
+            return da < db ? -1 : 1;
+          } else {
+            return db < da ? -1 : 1;
+          }
+        });
+      }
+
+      return items;
     },
   },
 };
