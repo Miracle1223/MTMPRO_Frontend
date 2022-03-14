@@ -396,6 +396,7 @@ export default {
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
+      console.log("calc");
       let items = [];
       if (
         this.orders.length ||
@@ -417,38 +418,7 @@ export default {
           })
           .forEach((item) => {
             let obj = {};
-            (obj.order = item.order),
-              (obj.created = this.normalDate1(item.order.orderDate));
-            obj.garmentId = item.id;
-            obj.submittedUser = item.submittedUser;
-            obj.status = item.statusWorkflow;
-            obj.statuses = this.garmentStatuses.find(
-              (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-            );
-            obj.fabricName = item.fabric_source;
-            obj.fabricNumber = item.fabric_number;
-            obj.fabric = { fabricImage: item.garmentImage };
-            obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-            obj.customer_id = item.order.customer.id;
-            obj.expectedBy = this.normalDate1(item.expected_by);
-            obj.garmentType = item.form
-              ? item.form.garmentType
-                ? item.form.garmentType.name
-                : item.form.compositeGarmentType.name
-              : item.garmentTypeName;
-            obj.customer =
-              item.order.customer.firstName +
-              " " +
-              item.order.customer.lastName;
-            obj.storeUserId = item.order ? item.order.storeUserId : "";
-            obj.createdBy = item.storeUserPicture;
-            obj.createdByName =
-              item.storeUserFirstName + " " + item.storeUserLastName;
-            obj.garmentStatus = item.garmentStatus;
-            obj.priority = item.priority;
-            obj.productionStatus = item.productionStatus;
-            obj.form = item.form;
-            obj.status_date = item.status_date;
+            this.updateGarment(obj, item);
             items.push(obj);
           });
         if (this.selectedUserId) {
@@ -585,6 +555,24 @@ export default {
         vm.setLoading(false);
       }
     },
+    async fetchOrder(garmentId) {
+      const vm = this;
+      // vm.setLoading(true);
+      try {
+        const resp = await vm.$http.get(
+          "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
+        );
+        this.replaceGarment(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        // vm.setLoading(false);
+      }
+    },
     //Get store user data
     async getStoreUsers() {
       const vm = this;
@@ -633,9 +621,8 @@ export default {
       ].join("");
       return output;
     },
-    fetchData() {
-      this.fetchAllOrders();
-      this.getStoreUsers();
+    fetchData(garmentId) {
+      this.fetchOrder(garmentId);
     },
     diffDate(arg0) {
       if (!arg0) {
@@ -668,6 +655,49 @@ export default {
       }
 
       return items;
+    },
+    replaceGarment(garment) {
+      let order = this.orders.find((order) => order.id == garment.id);
+
+      if (!order) {
+        return false;
+      }
+
+      Object.keys(order).forEach((key) => {
+        order[key] = garment[key];
+      });
+    },
+    updateGarment(obj, item) {
+      obj.order = item.order;
+      obj.created = this.normalDate1(item.order.orderDate);
+      obj.garmentId = item.id;
+      obj.submittedUser = item.submittedUser;
+      obj.status = item.statusWorkflow;
+      obj.statuses = this.garmentStatuses.find(
+        (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+      );
+      obj.fabricName = item.fabric_source;
+      obj.fabricNumber = item.fabric_number;
+      obj.fabric = { fabricImage: item.garmentImage };
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.customer_id = item.order.customer.id;
+      obj.expectedBy = this.normalDate1(item.expected_by);
+      obj.garmentType = item.form
+        ? item.form.garmentType
+          ? item.form.garmentType.name
+          : item.form.compositeGarmentType.name
+        : item.garmentTypeName;
+      obj.customer =
+        item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.createdBy = item.storeUserPicture;
+      obj.createdByName =
+        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.garmentStatus = item.garmentStatus;
+      obj.priority = item.priority;
+      obj.productionStatus = item.productionStatus;
+      obj.form = item.form;
+      obj.status_date = item.status_date;
     },
   },
 };

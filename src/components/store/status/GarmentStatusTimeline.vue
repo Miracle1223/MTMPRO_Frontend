@@ -343,7 +343,7 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
-      this.$emit("fetch-data");
+      this.$emit("fetch-data", this.garmentId);
     },
     async fetchAllWorkflowStatuses(garmentId) {
       const vm = this;
