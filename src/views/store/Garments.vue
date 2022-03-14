@@ -313,7 +313,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+import { garmentStatuses } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 export default {
   name: "Garments",
@@ -351,77 +351,6 @@ export default {
       selectedUserId: "",
       expectedBymenu: false,
       UserFilter: true,
-      statuses: [
-        { name: "New", color: "#4b7c77", icon: "mdi-hexagram" },
-        {
-          name: "Garment Submitted",
-          color: "#353f54",
-          icon: "mdi-email-check-outline",
-        },
-        {
-          name: "Fabric Ordered",
-          color: "#363f57",
-          icon: "mdi-clipboard-check-outline",
-        },
-        { name: "Fabric Shipped", color: "#363f57", icon: "mdi-cube-send" },
-        { name: "In Production", color: "#596679", icon: "mdi-content-cut" },
-        {
-          name: "In Rush Production",
-          color: "#672635",
-          icon: "mdi-clock-alert-outline",
-        },
-        { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
-        {
-          name: "Received at Store",
-          color: "#25363e",
-          icon: "mdi-package-variant",
-        },
-        {
-          name: "Fitting Scheduled",
-          color: "#333333",
-          icon: "mdi-calendar-star",
-        },
-        {
-          name: "Second Fitting Shipped to Mfr",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Second Fitting in Production",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Second Fitting Shipped from Mfr",
-          color: "#333333",
-          icon: "mdi-package-variant-closed",
-        },
-        {
-          name: "Second Fitting Received at Store",
-          color: "#516658",
-          icon: "mdi-package-variant",
-        },
-        { name: "In Alterations", color: "#887227", icon: "mdi-tag-outline" },
-        {
-          name: "Alterations Complete",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Shipped to Client",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Delivered to Client",
-          color: "#333333",
-          icon: "mdi-check-bold",
-        },
-        { name: "Problem", color: "#333333", icon: "mdi-alert" },
-        { name: "Question", color: "#333333", icon: "mdi-help-rhombus" },
-        { name: "Hold", color: "#333333", icon: "mdi-pause" },
-        { name: "Cancelled", color: "#333333", icon: "mdi-cancel" },
-      ],
       selected: [],
     };
   },
@@ -437,7 +366,7 @@ export default {
           obj.garmentId = item.id;
           obj.submittedUser = item.submittedUser;
           obj.status = item.statusWorkflow;
-          obj.statuses = this.statuses.find(
+          obj.statuses = garmentStatuses.find(
             (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
           );
           obj.fabricName = item.fabric_source;

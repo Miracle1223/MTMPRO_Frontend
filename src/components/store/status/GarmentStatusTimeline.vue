@@ -54,7 +54,7 @@
     <!-- Select List -->
     <div v-show="selectStatus">
       <v-list dense>
-        <template v-for="(status, i) in statuses">
+        <template v-for="(status, i) in garmentStatuses">
           <v-list-item
             :key="i"
             @click="
@@ -93,8 +93,8 @@
           <!-- Status -->
           <transition-group name="fade-transition" tag="div">
             <v-timeline-item
-              v-for="workflowStatus in workflowStatuses"
-              :key="workflowStatus.statusWorkflow"
+              v-for="(workflowStatus, i) in workflowStatuses"
+              :key="'workflow' + i"
               class="mb-9"
             >
               <template v-slot:icon>
@@ -229,6 +229,7 @@ import {
   History,
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
+import { garmentStatuses } from "@/utils/utils";
 
 export default {
   components: {
@@ -253,77 +254,6 @@ export default {
       lastStatusWorkflow: "",
       currentStatus: null,
       activator: false,
-      statuses: [
-        { name: "New", color: "#4b7c77", icon: "mdi-hexagram" },
-        {
-          name: "Garment Submitted",
-          color: "#353f54",
-          icon: "mdi-email-check-outline",
-        },
-        {
-          name: "Fabric Ordered",
-          color: "#363f57",
-          icon: "mdi-clipboard-check-outline",
-        },
-        { name: "Fabric Shipped", color: "#363f57", icon: "mdi-cube-send" },
-        { name: "In Production", color: "#596679", icon: "mdi-content-cut" },
-        {
-          name: "In Rush Production",
-          color: "#672635",
-          icon: "mdi-clock-alert-outline",
-        },
-        { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
-        {
-          name: "Received at Store",
-          color: "#25363e",
-          icon: "mdi-package-variant",
-        },
-        {
-          name: "Fitting Scheduled",
-          color: "#333333",
-          icon: "mdi-calendar-star",
-        },
-        {
-          name: "Second Fitting Shipped to Mfr",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Second Fitting in Production",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Second Fitting Shipped from Mfr",
-          color: "#333333",
-          icon: "mdi-package-variant-closed",
-        },
-        {
-          name: "Second Fitting Received at Store",
-          color: "#516658",
-          icon: "mdi-package-variant",
-        },
-        { name: "In Alterations", color: "#887227", icon: "mdi-tag-outline" },
-        {
-          name: "Alterations Complete",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Shipped to Client",
-          color: "#333333",
-          icon: "mdi-circle-small",
-        },
-        {
-          name: "Delivered to Client",
-          color: "#333333",
-          icon: "mdi-check-bold",
-        },
-        { name: "Problem", color: "#333333", icon: "mdi-alert" },
-        { name: "Question", color: "#333333", icon: "mdi-help-rhombus" },
-        { name: "Hold", color: "#333333", icon: "mdi-pause" },
-        { name: "Cancelled", color: "#333333", icon: "mdi-cancel" },
-      ],
       extensions: [
         Link,
         Bold,
@@ -333,6 +263,7 @@ export default {
         OrderedList,
         History,
       ],
+      garmentStatuses,
     };
   },
   mounted() {},
@@ -424,12 +355,11 @@ export default {
         );
 
         for (const workflowStatus of resp.data) {
-          let status =
-            this.statuses.find(
-              (o) =>
-                o.name.toUpperCase() ===
-                workflowStatus.statusWorkflow.toUpperCase()
-            ) || {};
+          let status = this.garmentStatuses.find(
+            (o) =>
+              o.name.toUpperCase() ===
+              workflowStatus.statusWorkflow.toUpperCase()
+          );
 
           this.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
