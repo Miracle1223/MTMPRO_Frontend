@@ -125,7 +125,7 @@
                           outlined
                           v-for="(email, indexE) in manufacturer.emails"
                           v-on:keydown.enter.prevent
-                          :key="indexE"
+                          :key="email + indexE"
                           v-model="email.email"
                           class="recipient-email"
                           placeholder="Recipient Email"

@@ -2,7 +2,7 @@ import { http } from "@/plugins/http";
 
 const state = {
   customer: {},
-  garmentTypes: []
+  garmentTypes: [],
 };
 
 const getters = {
@@ -11,7 +11,7 @@ const getters = {
   },
   getGarmentTypes(state) {
     return state.garmentTypes;
-  }
+  },
 };
 
 const actions = {
@@ -29,7 +29,7 @@ const actions = {
     } catch (error) {
       const obj = {
         message: "Customer not found",
-        color: "error"
+        color: "error",
       };
       commit("snackbar/showMessage", obj, { root: true });
       return error;
@@ -43,12 +43,12 @@ const actions = {
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error"
+        color: "error",
       };
       commit("snackbar/showMessage", obj, { root: true });
       return error;
     }
-  }
+  },
 };
 
 const mutations = {
@@ -57,12 +57,12 @@ const mutations = {
   },
   SET_GARMENT_TYPES(state, data) {
     state.garmentTypes = data;
-  }
+  },
 };
 export default {
   namespaced: true,
   state,
   getters,
   actions,
-  mutations
+  mutations,
 };

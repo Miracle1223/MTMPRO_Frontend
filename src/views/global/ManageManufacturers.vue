@@ -12,8 +12,8 @@
 import ManufacturerList from "@/components/global/manufacturers/ManufacturerList.vue";
 export default {
   components: {
-    ManufacturerList
-  }
+    ManufacturerList,
+  },
 };
 </script>
 

@@ -1,9 +1,7 @@
 <template>
   <v-container>
     <v-row>
-      <v-col>
-        Unauthorized
-      </v-col>
+      <v-col>Unauthorized</v-col>
     </v-row>
   </v-container>
 </template>

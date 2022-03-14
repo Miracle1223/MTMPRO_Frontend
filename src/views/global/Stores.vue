@@ -13,8 +13,8 @@ import StoreListTable from "@/components/global/stores/StoreListTable.vue";
 
 export default {
   components: {
-    StoreListTable
-  }
+    StoreListTable,
+  },
 };
 </script>
 

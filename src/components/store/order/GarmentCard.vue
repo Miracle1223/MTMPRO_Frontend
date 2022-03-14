@@ -302,7 +302,10 @@
 
         <!-- <v-divider class="mt-0"></v-divider> -->
         <v-chip
-          v-if="garment.productionStatus === 'Submitted' || garment.statusWorkflow == 'Garment Submitted'"
+          v-if="
+            garment.productionStatus === 'Submitted' ||
+            garment.statusWorkflow == 'Garment Submitted'
+          "
           small
           outlined
           label
@@ -321,7 +324,8 @@
                 garment.form.manufacturer.name
             )
           "
-          >{{ 'Submitted' }} &nbsp; <span>({{ diffDate(garment.status_date) }} days)</span>
+          >{{ "Submitted" }} &nbsp;
+          <span>({{ diffDate(garment.status_date) }} days)</span>
         </v-chip>
         <v-chip
           v-else
@@ -343,7 +347,8 @@
                 garment.form.manufacturer.name
             )
           "
-          >{{ garment.statusWorkflow }} &nbsp; <span>({{ diffDate(garment.status_date) }} days)</span>
+          >{{ garment.statusWorkflow }} &nbsp;
+          <span>({{ diffDate(garment.status_date) }} days)</span>
         </v-chip>
         <!-- Rush Status -->
         <v-chip
@@ -548,7 +553,7 @@ export default {
     LockPromptModal,
     DuplicateModal,
     DownloadPdfSnack,
-    GarmentStatusTimeline
+    GarmentStatusTimeline,
   },
   props: {
     garment: {
@@ -759,7 +764,7 @@ export default {
         isready = true;
       }
       return isready;
-    }
+    },
   },
 
   watch: {
@@ -1814,25 +1819,27 @@ export default {
       vm.$emit("updateCard");
     },
     getColor(workflowStatus) {
-      let status = this.statuses.find(status => status.name.toUpperCase() == workflowStatus.toUpperCase())
+      let status = this.statuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
 
       if (!status) {
-        return '#333333'
+        return "#333333";
       }
 
-      return status.color
+      return status.color;
     },
     diffDate(arg0) {
       if (!arg0) {
-        return 0
+        return 0;
       }
       const firstDate = new Date(arg0);
       const secondDate = new Date();
       return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
     },
     fetchData() {
-      this.$emit('updateCard');
-    }
+      this.$emit("updateCard");
+    },
   },
   filters,
 };
