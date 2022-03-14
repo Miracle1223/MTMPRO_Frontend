@@ -299,7 +299,7 @@
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
-                    <v-list-item class="pl-4 pr-10">
+                    <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
@@ -343,6 +343,19 @@
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
       />
+      <!-- full screen dialog for Review And Lock -->
+      <review-and-lock
+        :loading="loadingRLModal"
+        :garment="garment"
+        :fields="fields"
+        :gtfsData="gtfsData"
+        :order="order"
+        :viewReport="viewReport"
+        @done="handleReviewAndLock"
+        @closeDownloadModal="closeDownloadModal"
+        ref="reviewAndLock"
+        @modalhide="$emit('softreset')"
+      />
     </v-container>
   </div>
 </template>
@@ -351,10 +364,13 @@
 import { mapGetters, mapActions } from "vuex";
 import { garmentStatuses } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
+
 export default {
   name: "Garments",
   components: {
     GarmentStatusTimeline,
+    ReviewAndLock,
   },
   created() {
     this.fetchAllOrders();
@@ -391,12 +407,23 @@ export default {
       selected: [],
       selectedStatuses: [],
       garmentStatuses,
+      ReviewLockParam: {
+        openModal: true,
+        action: "",
+      },
+      garment: {
+        lockedData: {},
+        order: {},
+      },
+      fields: {},
+      loadingRLModal: false,
+      gtfsData: [],
+      viewReport: [],
     };
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
-      console.log("calc");
       let items = [];
       if (
         this.orders.length ||
@@ -494,10 +521,18 @@ export default {
         return items;
       }
     },
+    order() {
+      if (this.garment) {
+        return this.garment.order;
+      }
+
+      return {};
+    },
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
+      fetchGarmentType: "customer/fetchGarmentType",
       fetchCustomer: "customer/fetchCustomer",
     }),
     normalDate(date) {
@@ -668,6 +703,7 @@ export default {
       });
     },
     updateGarment(obj, item) {
+      obj.id = item.id;
       obj.order = item.order;
       obj.created = this.normalDate1(item.order.orderDate);
       obj.garmentId = item.id;
@@ -699,6 +735,198 @@ export default {
       obj.form = item.form;
       obj.status_date = item.status_date;
     },
+    viewForm(param) {
+      this.ReviewLockParam = {
+        openModal: true,
+        action: "viewForm",
+      };
+      this.garment = param;
+      this.openReviewLock(param);
+    },
+    async openReviewLock(item) {
+      const vm = this;
+      if (vm.garment.garmentStatus === "locked") {
+        const manufacturerID = {
+          id: "",
+        };
+        if (item.form && item.form.manufacturer) {
+          manufacturerID.id = item.form.manufacturer.id;
+        } else {
+          manufacturerID.id = item.manufacturerId;
+        }
+        const data = await vm.getFieldsData(manufacturerID);
+        vm.viewReport = data;
+      } else {
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        vm.fields = data;
+        const gtfs = await vm.getGTFS();
+        vm.gtfsData = gtfs;
+      }
+      if (vm.ReviewLockParam.openModal) {
+        await this.handleUpdateOngoingCustomer(item.customer_id);
+        setTimeout(() => {
+          vm.$refs.reviewAndLock.open();
+        }, 0);
+      } else {
+        if (vm.ReviewLockParam.action === "download") {
+          vm.$refs.downloadPdfSnack.open();
+          vm.$refs.reviewAndLock.print("orderCard"); //HERE
+        } else if (vm.ReviewLockParam.action === "lock") {
+          await vm.$refs.reviewAndLock.setBackBookendDesign();
+          await vm.$refs.reviewAndLock.setItemGI();
+          await vm.$refs.reviewAndLock.setFabricAndButton();
+          await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+          await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+          await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+          setTimeout(() => {
+            vm.$refs.reviewAndLock.lockGarment("orderCard");
+          }, 0);
+        }
+      }
+    },
+    async getFieldsData(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async getGTFS() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async handleReviewAndLock(payload) {
+      const vm = this;
+      vm.loadingRLModal = true;
+      try {
+        const resp = await vm.$http.post("garment/lock", payload);
+        const obj = {
+          message: "Garment locked",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.reviewAndLock.close();
+        vm.$emit("reviewed");
+        vm.$set(vm.garment, ["garmentStatus"], "locked");
+        vm.loadingRLModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingRLModal = false;
+      }
+    },
+    closeDownloadModal() {
+      this.$refs.downloadPdfSnack.close();
+    },
+    async handleUpdateOngoingCustomer(customerId) {
+      await this.fetchCustomer({ customerId });
+      // await this.fetchGarmentType();
+      // this.setAvailableMM(customerId);
+      // this.setGarForMeasurements(customerId);
+    },
+    // async setAvailableMM(customerId) {
+    //   const vm = this;
+    //   vm.hardreload = false;
+    //   let availableMMBookend = [];
+    //   try {
+    //     const resp = await vm.$http.get(
+    //       `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+    //     );
+    //     if (vm.garmentCards && vm.garmentCards.length) {
+    //       vm.garmentCards.forEach((gCardEl) => {
+    //         if (
+    //           gCardEl.garmentStatus !== "locked" &&
+    //           gCardEl.form.garmentType
+    //         ) {
+    //           resp.data.forEach((ogCustEl) => {
+    //             if (
+    //               ogCustEl.parentGarmentType !== null &&
+    //               ogCustEl.manufacturer !== null &&
+    //               ogCustEl.parentGarmentType.name.toLowerCase() ===
+    //                 gCardEl.form.garmentType.name.toLowerCase() &&
+    //               ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+    //             ) {
+    //               gCardEl["availableMM"] = ogCustEl;
+    //             } else if (
+    //               !ogCustEl.parentGarmentType &&
+    //               !ogCustEl.manufacturer
+    //             ) {
+    //               availableMMBookend.push(ogCustEl);
+    //               const uniqueData = availableMMBookend.filter(
+    //                 (elem, index, self) =>
+    //                   self.findIndex((t) => t.id == elem.id) === index
+    //               );
+    //               gCardEl["availableMMBookend"] = uniqueData;
+    //             }
+    //           });
+    //         }
+    //         // composite garment
+    //         if (
+    //           gCardEl.garmentStatus !== "locked" &&
+    //           gCardEl.form.compositeGarmentType
+    //         ) {
+    //           gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+    //             (iterator) => {
+    //               resp.data.forEach((ogCustEl) => {
+    //                 if (
+    //                   ogCustEl.parentGarmentType &&
+    //                   ogCustEl.manufacturer &&
+    //                   ogCustEl.parentGarmentType.name.toLowerCase() ===
+    //                     iterator.name.toLowerCase() &&
+    //                   ogCustEl.manufacturer.name ===
+    //                     gCardEl.form.manufacturer.name
+    //                 ) {
+    //                   iterator["availableMM"] = ogCustEl;
+    //                 } else if (
+    //                   !ogCustEl.parentGarmentType &&
+    //                   !ogCustEl.manufacturer
+    //                 ) {
+    //                   availableMMBookend.push(ogCustEl);
+    //                   const uniqueData = availableMMBookend.filter(
+    //                     (elem, index, self) =>
+    //                       self.findIndex((t) => t.id == elem.id) === index
+    //                   );
+    //                   iterator["availableMMBookend"] = uniqueData;
+    //                 }
+    //               });
+    //             }
+    //           );
+    //         }
+    //       });
+    //     }
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    //   setTimeout(() => {
+    //     vm.hardreload = true;
+    //   }, 100);
+    // },
   },
 };
 </script>
