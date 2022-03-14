@@ -436,7 +436,9 @@
             )
           "
         >
-          <v-icon left size="14" style="opacity: 0.5">ICON</v-icon>
+          <v-icon left size="14" style="opacity: 0.5">
+            {{ getIcon(garment.statusWorkflow) }}
+          </v-icon>
           <span>{{ garment.statusWorkflow }}</span>
         </v-chip>
         <span class="ml-2 grey--text" style="font-size: 0.85rem"
@@ -1858,6 +1860,17 @@ export default {
       }
 
       return status.color;
+    },
+    getIcon(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+
+      if (!status) {
+        return "";
+      }
+
+      return status.icon;
     },
     diffDate(arg0) {
       if (!arg0) {
