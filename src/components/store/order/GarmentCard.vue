@@ -388,8 +388,7 @@
           </v-fade-transition>
           {{ garment.garmentNumber }}
         </v-card-text>
-
-        <!-- <v-divider class="mt-0"></v-divider> -->
+        <!-- Status Chip -->
         <v-chip
           v-if="
             garment.productionStatus === 'Submitted' ||
@@ -419,8 +418,8 @@
         <v-chip
           v-else
           small
-          outlined
           label
+          dark
           :color="getColor(garment.statusWorkflow)"
           class="ml-6"
           @click="
@@ -436,9 +435,14 @@
                 garment.form.manufacturer.name
             )
           "
-          >{{ garment.statusWorkflow }} &nbsp;
-          <span>({{ diffDate(garment.status_date) }} days)</span>
+        >
+          <v-icon left size="14" style="opacity: 0.5">ICON</v-icon>
+          <span>{{ garment.statusWorkflow }}</span>
         </v-chip>
+        <span class="ml-2 grey--text" style="font-size: 0.85rem"
+          >{{ diffDate(garment.status_date) }} days</span
+        >
+
         <!-- Rush Status -->
         <v-chip
           v-if="garment.priority === 'rush'"
