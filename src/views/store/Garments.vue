@@ -156,14 +156,21 @@
         >
         <v-card-text class="px-3 pt-0">
           <v-checkbox
+            v-for="(status, i) in garmentStatuses"
+            :key="i"
             class="mt-0 pt-0"
             dense
             flat
-            color="primary"
+            :color="status.color"
             inset
             hide-details
-            label="Status"
-          ></v-checkbox>
+            :value="status.name"
+            v-model="selectedStatuses"
+          >
+            <template v-slot:label>
+              <span :style="{ color: status.color }">{{ status.name }}</span>
+            </template>
+          </v-checkbox>
         </v-card-text>
       </v-card>
     </v-navigation-drawer>
@@ -382,47 +389,68 @@ export default {
       expectedBymenu: false,
       UserFilter: true,
       selected: [],
+      selectedStatuses: [],
+      garmentStatuses,
     };
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
       let items = [];
-      if (this.orders.length || this.selected.length) {
-        this.orders.forEach((item) => {
-          let obj = {};
-          (obj.order = item.order),
-            (obj.created = this.normalDate1(item.order.orderDate));
-          obj.garmentId = item.id;
-          obj.submittedUser = item.submittedUser;
-          obj.status = item.statusWorkflow;
-          obj.statuses = garmentStatuses.find(
-            (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-          );
-          obj.fabricName = item.fabric_source;
-          obj.fabricNumber = item.fabric_number;
-          obj.fabric = { fabricImage: item.garmentImage };
-          obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-          obj.customer_id = item.order.customer.id;
-          obj.expectedBy = this.normalDate1(item.expected_by);
-          obj.garmentType = item.form
-            ? item.form.garmentType
-              ? item.form.garmentType.name
-              : item.form.compositeGarmentType.name
-            : item.garmentTypeName;
-          obj.customer =
-            item.order.customer.firstName + " " + item.order.customer.lastName;
-          obj.storeUserId = item.order ? item.order.storeUserId : "";
-          obj.createdBy = item.storeUserPicture;
-          obj.createdByName =
-            item.storeUserFirstName + " " + item.storeUserLastName;
-          obj.garmentStatus = item.garmentStatus;
-          obj.priority = item.priority;
-          obj.productionStatus = item.productionStatus;
-          obj.form = item.form;
-          obj.status_date = item.status_date;
-          items.push(obj);
-        });
+      if (
+        this.orders.length ||
+        this.selected.length ||
+        this.selectedStatuses.length
+      ) {
+        this.orders
+          .filter((item) => {
+            if (!this.selectedStatuses.length) {
+              return true;
+            }
+            if (
+              this.selectedStatuses.length &&
+              this.selectedStatuses.indexOf(item.statusWorkflow) != -1
+            ) {
+              return true;
+            }
+            return false;
+          })
+          .forEach((item) => {
+            let obj = {};
+            (obj.order = item.order),
+              (obj.created = this.normalDate1(item.order.orderDate));
+            obj.garmentId = item.id;
+            obj.submittedUser = item.submittedUser;
+            obj.status = item.statusWorkflow;
+            obj.statuses = this.garmentStatuses.find(
+              (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+            );
+            obj.fabricName = item.fabric_source;
+            obj.fabricNumber = item.fabric_number;
+            obj.fabric = { fabricImage: item.garmentImage };
+            obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+            obj.customer_id = item.order.customer.id;
+            obj.expectedBy = this.normalDate1(item.expected_by);
+            obj.garmentType = item.form
+              ? item.form.garmentType
+                ? item.form.garmentType.name
+                : item.form.compositeGarmentType.name
+              : item.garmentTypeName;
+            obj.customer =
+              item.order.customer.firstName +
+              " " +
+              item.order.customer.lastName;
+            obj.storeUserId = item.order ? item.order.storeUserId : "";
+            obj.createdBy = item.storeUserPicture;
+            obj.createdByName =
+              item.storeUserFirstName + " " + item.storeUserLastName;
+            obj.garmentStatus = item.garmentStatus;
+            obj.priority = item.priority;
+            obj.productionStatus = item.productionStatus;
+            obj.form = item.form;
+            obj.status_date = item.status_date;
+            items.push(obj);
+          });
         if (this.selectedUserId) {
           let filteredItem = [];
           items.forEach((element) => {
