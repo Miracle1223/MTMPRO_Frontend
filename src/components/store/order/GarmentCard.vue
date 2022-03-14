@@ -279,7 +279,7 @@
                 <v-icon size="20">mdi-file-document-outline</v-icon>
               </v-btn>
             </template>
-            <span>Preview Garment</span>
+            <span>Review Garment</span>
           </v-tooltip>
           <v-menu
             left

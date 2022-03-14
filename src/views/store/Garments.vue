@@ -270,7 +270,12 @@
               </v-tooltip>
             </template>
             <template v-slot:[`item.action`]="{ item }">
-              <v-menu offset-x left transition="slide-x-reverse-transition">
+              <v-menu
+                offset-x
+                left
+                transition="slide-x-reverse-transition"
+                nudge-top="4"
+              >
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
                     icon
@@ -282,15 +287,12 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense>
-                    <v-list-item
-                      class="pl-4 pr-10"
-                      @click="navToOrderDetail(item.order, item.customer_id)"
-                    >
+                  <v-list dense class="py-0">
+                    <v-list-item class="pl-4 pr-10">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Preview Garment</v-list-item-title>
+                      <v-list-item-title>Review Garment</v-list-item-title>
                     </v-list-item>
                     <v-list-item
                       class="pl-4 pr-10"
