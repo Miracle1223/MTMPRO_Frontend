@@ -11,7 +11,7 @@ function evaluateGuards(guards, to, from, next) {
     return;
   }
 
-  nextGuard(to, from, nextArg => {
+  nextGuard(to, from, (nextArg) => {
     if (isUndefined(nextArg)) {
       evaluateGuards(guardsLeft, to, from, next);
       return;
@@ -21,7 +21,7 @@ function evaluateGuards(guards, to, from, next) {
   });
 }
 
-export const multiguard = function(guards) {
+export const multiguard = function (guards) {
   return (to, from, next) => {
     return evaluateGuards(guards, to, from, next);
   };

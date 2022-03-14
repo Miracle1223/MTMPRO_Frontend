@@ -93,19 +93,19 @@ const defaultForm = Object.freeze({
   name: "",
   image: null,
   isGlobal: true,
-  storeId: []
+  storeId: [],
 });
 export default {
   props: {
     activator: String,
     emails: {
       type: Array,
-      default: () => []
+      default: () => [],
     },
     selectedStores: {
       type: Array,
-      default: () => []
-    }
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -117,7 +117,7 @@ export default {
       savingManufacturer: false,
       emailArray: [],
       fixedMail: "",
-      manufName: ""
+      manufName: "",
     };
   },
   async created() {
@@ -129,7 +129,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -181,7 +181,7 @@ export default {
         const formData = {
           name: vm.form.name,
           storeId: null,
-          isGlobal: vm.form.isGlobal
+          isGlobal: vm.form.isGlobal,
         };
         if (this.fixedMail) {
           formData["email"] = this.fixedMail;
@@ -193,7 +193,7 @@ export default {
           const resp = await vm.$http.post("/manufacturers", formData);
           const obj = {
             message: "Manufacturer created!",
-            color: "success"
+            color: "success",
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.form.resetValidation();
@@ -203,7 +203,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -236,14 +236,14 @@ export default {
               storeId: null,
               //              ActiveStatus: vm.form.ActiveStatus,
               email: this.emailArray,
-              name: this.form.name
+              name: this.form.name,
             };
           } else {
             formData = {
               manuId: vm.form.id,
               storeId: null,
               //              ActiveStatus: vm.form.ActiveStatus,
-              email: this.emailArray
+              email: this.emailArray,
             };
           }
           if (!this.form.isGlobal) {
@@ -259,13 +259,13 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
         vm.savingManufacturer = false;
       }
-    }
+    },
   },
   computed: {
     rules() {
@@ -281,10 +281,10 @@ export default {
             : vm.form.storeId
             ? true
             : "Store required";
-        }
+        },
       };
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

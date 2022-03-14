@@ -83,20 +83,20 @@ import ManufacturerModal from "@/components/global/manufacturers/ManufacturerMod
 
 export default {
   components: {
-    ManufacturerModal
+    ManufacturerModal,
   },
   data() {
     return {
       manufacturers: null,
       headers: [
         { text: "Name", value: "name" },
-        { text: "", value: "action", align: "right" }
+        { text: "", value: "action", align: "right" },
       ],
       search: "",
       editedIndex: -1,
       editingManu: null,
       emails: null,
-      allSotres: null
+      allSotres: null,
     };
   },
   async created() {
@@ -112,7 +112,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
@@ -127,7 +127,7 @@ export default {
         displayName: manu.displayName,
         imgUrl: manu.imgUrl,
         isGlobal: manu.isGlobal,
-        storeId: manu.store ? manu.store.id : null
+        storeId: manu.store ? manu.store.id : null,
       };
       Object.assign(this.manufacturers[this.editedIndex], manuObj);
       this.getData();
@@ -147,7 +147,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
@@ -161,12 +161,12 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error"
+          color: "error",
         };
         this.$root.openSnackbar(obj);
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
