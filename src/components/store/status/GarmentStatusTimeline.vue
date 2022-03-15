@@ -54,7 +54,7 @@
     <!-- Select List -->
     <div v-show="selectStatus">
       <v-list dense>
-        <template v-for="(status, i) in garmentStatuses">
+        <template v-for="(status, i) in statuses">
           <v-list-item
             :key="i"
             @click="
@@ -268,11 +268,39 @@ export default {
         History,
       ],
       garmentStatuses,
+      statuses: [],
     };
   },
-  mounted() {},
-  computed: {},
+  mounted() {
+    this.fetchStatuses();
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
   methods: {
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses.filter((item) => {
+          let status = resp.data.find(
+            (st) => st.name.toUpperCase() == item.name.toUpperCase()
+          );
+
+          if (status && !status.isVisible) {
+            return false;
+          }
+
+          return true;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     focusStatusNote() {
       this.workflowStatus.textFocusStatus = true;
       setTimeout(() => {
