@@ -10,17 +10,12 @@
           :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
         >
           <v-card class="mr-3" outlined flat>
-            <v-tab href="#forms"> Order Forms </v-tab>
-            <v-tab href="#template"> Design Templates </v-tab>
-            <v-tab href="#email"> Email Orders </v-tab>
-            <!-- <v-tab href="#workflow">
-          <v-icon left size="23">
-            mdi-timeline-check
-          </v-icon>
-          Garment Status
-        </v-tab> -->
+            <v-tab href="#forms">Order Forms</v-tab>
+            <v-tab href="#email">Order Emails</v-tab>
+            <v-tab href="#template">Style Templates</v-tab>
+            <v-tab href="#manufacturers">Manfacturer Options</v-tab>
+            <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#users"> Users </v-tab>
-            <v-tab href="#manufacturers"> Manfacturer Options </v-tab>
           </v-card>
           <v-tabs-items :value="tab">
             <v-tab-item
@@ -56,6 +51,14 @@
               <Manufacturers ref="manufacturer"></Manufacturers>
             </v-tab-item>
             <v-tab-item
+              value="status"
+              class="mb-10"
+              transition="fade-up"
+              reverse-transition="fade-up"
+            >
+              <Status ref="status"></Status>
+            </v-tab-item>
+            <v-tab-item
               value="users"
               class="mb-10"
               transition="fade-up"
@@ -75,6 +78,7 @@ import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOptions";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
+import Status from "@/components/store/admin-settings/ManageStatus";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import { openSupportSite } from "@/utils/supportSite";
 
@@ -85,6 +89,7 @@ export default {
     Manufacturers,
     ManageTemplates,
     ManageOrderEmails,
+    Status,
     Users,
   },
   data() {
@@ -95,7 +100,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 1200);
+    }, 1500);
   },
   computed: {
     tab: {
