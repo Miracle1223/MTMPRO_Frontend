@@ -301,6 +301,7 @@ export default {
           createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
           daysPassed: diffDate(new Date()),
           originalDate: new Date(),
+          isManualAction: true,
         });
       }, 300);
     },
@@ -318,6 +319,7 @@ export default {
                 historyId: statusWorkflow.historyId,
                 statusWorkflow: statusWorkflow.statusWorkflow,
                 originalDate: statusWorkflow.originalDate.toISOString(),
+                isManualAction: statusWorkflow.isManualAction,
               }
             );
           } catch (error) {

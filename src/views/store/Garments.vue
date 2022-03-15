@@ -698,8 +698,19 @@ export default {
         return false;
       }
 
+      let skippedAttrs = [
+        "storeUserEmail",
+        "storeUserFirstName",
+        "storeUserLastName",
+        "storeUserName",
+        "storeUserNickName",
+        "storeUserPicture",
+      ];
+
       Object.keys(order).forEach((key) => {
-        order[key] = garment[key];
+        if (skippedAttrs.indexOf(key) == -1) {
+          order[key] = garment[key];
+        }
       });
     },
     updateGarment(obj, item) {
