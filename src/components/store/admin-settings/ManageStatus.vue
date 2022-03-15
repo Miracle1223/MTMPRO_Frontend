@@ -27,24 +27,30 @@
           <v-list-item-content> Garment Submitted </v-list-item-content>
           <v-list-item-action-text>Visible</v-list-item-action-text>
         </v-list-item>
-        <v-list-item>
-          <v-list-item-icon class="mr-3"
-            ><v-icon :color="!defaultTrue ? 'grey' : ''"
-              >mdi-emoticon-cool</v-icon
-            ></v-list-item-icon
-          >
+        <v-list-item v-for="(status, i) in statuses" :key="i">
+          <v-list-item-icon class="mr-3">
+            <v-icon :color="!status.isVisible ? 'grey' : status.color">
+              {{ status.icon }}
+            </v-icon>
+          </v-list-item-icon>
           <v-list-item-content>
-            <div :class="{ 'grey--text': !defaultTrue }">Status Name</div>
+            <div
+              :class="{ 'grey--text': !status.isVisible }"
+              :style="{ color: status.color }"
+            >
+              {{ status.name }}
+            </div>
           </v-list-item-content>
-          <v-list-item-action
-            ><v-switch
+          <v-list-item-action>
+            <v-switch
               dense
               inset
               color="black"
               label="Visible"
-              v-model="defaultTrue"
-            ></v-switch
-          ></v-list-item-action>
+              v-model="status.isVisible"
+              @change="onChangeSetting(status)"
+            ></v-switch>
+          </v-list-item-action>
         </v-list-item>
       </v-list>
     </v-card-text>
@@ -52,15 +58,70 @@
 </template>
 
 <script lang="ts">
+import { garmentStatuses } from "@/utils/utils";
+import { mapGetters } from "vuex";
+
 export default {
   components: {},
   data() {
     return {
-      defaultTrue: true,
+      statuses: [],
+      garmentStatuses,
     };
   },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  created() {
+    for (let i = 2; i < this.garmentStatuses.length; i++) {
+      let obj = { ...this.garmentStatuses[i] };
+      obj.isVisible = true;
+
+      this.statuses.push(obj);
+    }
+
+    this.fetchStatuses();
+  },
   methods: {
-    someMethod() {},
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        resp.data.forEach((item) => {
+          let index = this.statuses.findIndex(
+            (status) => status.name.toUpperCase() == item.name.toUpperCase()
+          );
+          if (index != -1) {
+            this.statuses[index].isVisible = item.isVisible;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async onChangeSetting(status) {
+      try {
+        const payload = {
+          name: status.name,
+          isVisible: status.isVisible,
+          storeId: this.storeId,
+        };
+        const resp = await this.$http.post(
+          "/stores/statuses/" + this.storeId,
+          payload
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>

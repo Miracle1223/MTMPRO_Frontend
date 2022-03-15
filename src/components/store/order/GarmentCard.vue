@@ -412,8 +412,7 @@
                 garment.form.manufacturer.name
             )
           "
-          >{{ "Submitted" }} &nbsp;
-          <span>({{ diffDate(garment.status_date) }} days)</span>
+          >{{ "Submitted" }}
         </v-chip>
         <v-chip
           v-else

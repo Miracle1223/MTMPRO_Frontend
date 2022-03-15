@@ -54,7 +54,7 @@
     <!-- Select List -->
     <div v-show="selectStatus">
       <v-list dense>
-        <template v-for="(status, i) in garmentStatuses">
+        <template v-for="(status, i) in statuses">
           <v-list-item
             :key="i"
             @click="
@@ -124,8 +124,12 @@
                 small
                 class="delete-button"
                 @click="onClickDelete(workflowStatus)"
+                v-if="workflowStatus.isManualAction"
               >
                 <v-icon size="16">mdi-trash-can-outline</v-icon>
+              </v-btn>
+              <v-btn absolute icon small class="delete-button" v-else>
+                <v-icon size="16">mdi-lightning-bolt</v-icon>
               </v-btn>
               <!-- timeline card -->
               <v-card :color="workflowStatus.statusColor" elevation="3">
@@ -264,11 +268,39 @@ export default {
         History,
       ],
       garmentStatuses,
+      statuses: [],
     };
   },
-  mounted() {},
-  computed: {},
+  mounted() {
+    this.fetchStatuses();
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
   methods: {
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses.filter((item) => {
+          let status = resp.data.find(
+            (st) => st.name.toUpperCase() == item.name.toUpperCase()
+          );
+
+          if (status && !status.isVisible) {
+            return false;
+          }
+
+          return true;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     focusStatusNote() {
       this.workflowStatus.textFocusStatus = true;
       setTimeout(() => {
@@ -297,6 +329,7 @@ export default {
           createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
           daysPassed: diffDate(new Date()),
           originalDate: new Date(),
+          isManualAction: true,
         });
       }, 300);
     },
@@ -314,6 +347,7 @@ export default {
                 historyId: statusWorkflow.historyId,
                 statusWorkflow: statusWorkflow.statusWorkflow,
                 originalDate: statusWorkflow.originalDate.toISOString(),
+                isManualAction: statusWorkflow.isManualAction,
               }
             );
           } catch (error) {
@@ -374,6 +408,7 @@ export default {
             ).format("MM/DD/YYYY hh:mma"),
             daysPassed: diffDate(new Date(workflowStatus.createdDate)),
             originalDate: new Date(workflowStatus.createdDate),
+            isManualAction: workflowStatus.isManualAction,
           });
         }
       } catch (error) {

@@ -156,7 +156,7 @@
         >
         <v-card-text class="px-3 pt-0">
           <v-checkbox
-            v-for="(status, i) in garmentStatuses"
+            v-for="(status, i) in statuses"
             :key="i"
             class="mt-0 pt-0"
             dense
@@ -372,9 +372,11 @@ export default {
     GarmentStatusTimeline,
     ReviewAndLock,
   },
-  created() {
+  async created() {
+    await this.fetchStatuses();
     this.fetchAllOrders();
     this.getStoreUsers();
+    // this.initStatuses();
   },
   data() {
     return {
@@ -407,6 +409,7 @@ export default {
       selected: [],
       selectedStatuses: [],
       garmentStatuses,
+      statuses: [],
       ReviewLockParam: {
         openModal: true,
         action: "",
@@ -428,10 +431,20 @@ export default {
       if (
         this.orders.length ||
         this.selected.length ||
-        this.selectedStatuses.length
+        this.selectedStatuses.length ||
+        this.statuses.length
       ) {
         this.orders
           .filter((item) => {
+            if (
+              !this.statuses.find(
+                (status) =>
+                  status.name.toUpperCase() == item.statusWorkflow.toUpperCase()
+              )
+            ) {
+              return false;
+            }
+
             if (!this.selectedStatuses.length) {
               return true;
             }
@@ -572,6 +585,34 @@ export default {
       vm.dateRangeText = "";
       vm.dates = [];
     },
+    initStatuses() {
+      this.garmentStatuses.forEach((item) => {
+        this.statuses.push({ ...item });
+      });
+    },
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses.filter((item) => {
+          let status = resp.data.find(
+            (st) => st.name.toUpperCase() == item.name.toUpperCase()
+          );
+
+          if (status && !status.isVisible) {
+            return false;
+          }
+
+          return true;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async fetchAllOrders() {
       const vm = this;
       vm.setLoading(true);
@@ -698,8 +739,19 @@ export default {
         return false;
       }
 
+      let skippedAttrs = [
+        "storeUserEmail",
+        "storeUserFirstName",
+        "storeUserLastName",
+        "storeUserName",
+        "storeUserNickName",
+        "storeUserPicture",
+      ];
+
       Object.keys(order).forEach((key) => {
-        order[key] = garment[key];
+        if (skippedAttrs.indexOf(key) == -1) {
+          order[key] = garment[key];
+        }
       });
     },
     updateGarment(obj, item) {
