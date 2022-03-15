@@ -124,8 +124,12 @@
                 small
                 class="delete-button"
                 @click="onClickDelete(workflowStatus)"
+                v-if="workflowStatus.isManualAction"
               >
                 <v-icon size="16">mdi-trash-can-outline</v-icon>
+              </v-btn>
+              <v-btn absolute icon small class="delete-button" v-else>
+                <v-icon size="16">mdi-lightning-bolt</v-icon>
               </v-btn>
               <!-- timeline card -->
               <v-card :color="workflowStatus.statusColor" elevation="3">
@@ -374,6 +378,7 @@ export default {
             ).format("MM/DD/YYYY hh:mma"),
             daysPassed: diffDate(new Date(workflowStatus.createdDate)),
             originalDate: new Date(workflowStatus.createdDate),
+            isManualAction: workflowStatus.isManualAction,
           });
         }
       } catch (error) {
