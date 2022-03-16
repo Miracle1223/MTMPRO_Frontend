@@ -38,15 +38,20 @@
             {{ manufacturer.name }} garment. Garment numbers can be edited after
             they are generated.
           </div>
-          <v-radio-group dense hide-details class="pt-0">
+          <v-radio-group
+            dense
+            hide-details
+            class="pt-0"
+            v-model="manufacturer.isAutomatic"
+          >
             <v-radio
-              value="true"
+              :value="true"
               label="Automatically generate an garment number for each new garment"
               color="black"
             >
             </v-radio>
             <v-radio
-              value="false"
+              :value="false"
               label="Leave garment numbers blank and edit manually"
               color="black"
             >
@@ -61,6 +66,7 @@
             label="Garment Number Prefix"
             outlined
             style="width: 50%"
+            v-model="manufacturer.prefix"
           ></v-text-field>
         </v-card-text>
       </div>
@@ -132,6 +138,9 @@ export default {
           };
           await this.$http.put("/manufacturers", payload);
         }
+
+        await this.updateManufacturer();
+
         const obj = {
           message: `${this.manufacturer.name} Display Name updated`,
           color: "success",
@@ -146,6 +155,16 @@ export default {
         this.$root.openSnackbar(obj);
       }
       this.close();
+    },
+    updateManufacturer() {
+      const payload = {
+        isAutomatic: this.manufacturer.isAutomatic,
+        prefix: this.manufacturer.prefix,
+      };
+      return this.$http.put(
+        "/manufacturers/update/" + this.manufacturer.id,
+        payload
+      );
     },
   },
   computed: {
