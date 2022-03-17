@@ -91,10 +91,11 @@
                     <v-text-field
                       v-model="garmentNumber"
                       label="Garment #"
-                      clearable
+                      :clearable="!garment.form.manufacturer.isAutomatic"
                       hide-details
                       tabindex="1"
                       :autofocus="!garmentNumber"
+                      :readonly="garment.form.manufacturer.isAutomatic"
                     ></v-text-field>
                     <v-text-field
                       clearable
