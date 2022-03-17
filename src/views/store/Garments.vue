@@ -168,7 +168,9 @@
             v-model="selectedStatuses"
           >
             <template v-slot:label>
-              <span :style="{ color: status.color }">{{ status.name }}</span>
+              <span :style="{ color: status.color }">
+                {{ status.name }} &nbsp; ({{ status.count }})
+              </span>
             </template>
           </v-checkbox>
         </v-card-text>
@@ -376,7 +378,6 @@ export default {
     await this.fetchStatuses();
     this.fetchAllOrders();
     this.getStoreUsers();
-    // this.initStatuses();
   },
   data() {
     return {
@@ -585,26 +586,27 @@ export default {
       vm.dateRangeText = "";
       vm.dates = [];
     },
-    initStatuses() {
-      this.garmentStatuses.forEach((item) => {
-        this.statuses.push({ ...item });
-      });
-    },
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
 
-        this.statuses = this.garmentStatuses.filter((item) => {
-          let status = resp.data.find(
-            (st) => st.name.toUpperCase() == item.name.toUpperCase()
-          );
+        this.statuses = this.garmentStatuses
+          .filter((item) => {
+            let status = resp.data.find(
+              (st) => st.name.toUpperCase() == item.name.toUpperCase()
+            );
 
-          if (status && !status.isVisible) {
-            return false;
-          }
+            if (status && !status.isVisible) {
+              return false;
+            }
 
-          return true;
-        });
+            return true;
+          })
+          .map((item) => {
+            const obj = { ...item };
+            obj.count = 0;
+            return obj;
+          });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -621,6 +623,7 @@ export default {
           "/garment/store/" + parseInt(vm.storeId)
         );
         vm.orders = resp.data;
+        this.getCountsPerStatus();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -753,6 +756,7 @@ export default {
           order[key] = garment[key];
         }
       });
+      this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
       obj.id = item.id;
@@ -897,6 +901,18 @@ export default {
       // await this.fetchGarmentType();
       // this.setAvailableMM(customerId);
       // this.setGarForMeasurements(customerId);
+    },
+    getCountsPerStatus() {
+      this.statuses.forEach((status) => {
+        let count = this.orders.reduce((cnt, order) => {
+          return (
+            cnt +
+            (order.statusWorkflow.toUpperCase() == status.name.toUpperCase())
+          );
+        }, 0);
+
+        status.count = count;
+      });
     },
     // async setAvailableMM(customerId) {
     //   const vm = this;
