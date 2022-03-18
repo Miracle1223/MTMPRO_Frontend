@@ -251,7 +251,7 @@
                     item.garmentNumber,
                     item.form &&
                       item.form.manufacturer &&
-                      item.form.manufacturer.name
+                      item.form.manufacturer.showName
                   )
                 "
               >
@@ -451,7 +451,10 @@ export default {
             }
             if (
               this.selectedStatuses.length &&
-              this.selectedStatuses.indexOf(item.statusWorkflow) != -1
+              this.selectedStatuses.find(
+                (status) =>
+                  status.toUpperCase() == item.statusWorkflow.toUpperCase()
+              )
             ) {
               return true;
             }
@@ -623,6 +626,7 @@ export default {
           "/garment/store/" + parseInt(vm.storeId)
         );
         vm.orders = resp.data;
+        this.updateManufactureShowName();
         this.getCountsPerStatus();
       } catch (error) {
         const obj = {
@@ -912,6 +916,23 @@ export default {
         }, 0);
 
         status.count = count;
+      });
+    },
+    updateManufactureShowName() {
+      this.orders.forEach((el) => {
+        if (
+          el.form &&
+          el.form.manufacturer.displayName &&
+          el.form.manufacturer.displayName.length
+        ) {
+          el.form.manufacturer.displayName.forEach((ele) => {
+            if (ele.storeId === this.storeId) {
+              el.form.manufacturer["showName"] = ele.displayName;
+            }
+          });
+        } else if (el.form && el.form.manufacturer) {
+          el.form.manufacturer["showName"] = el.form.manufacturer.name;
+        }
       });
     },
     // async setAvailableMM(customerId) {

@@ -258,6 +258,7 @@ export default {
       fabricImage: "",
       manufacturer: "",
       garmentNumber: "",
+      createdBy: "",
       workflowStatuses: [],
       lastStatusWorkflow: "",
       currentStatus: null,

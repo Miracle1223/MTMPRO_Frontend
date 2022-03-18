@@ -91,11 +91,10 @@
                     <v-text-field
                       v-model="garmentNumber"
                       label="Garment #"
-                      :clearable="!garment.form.manufacturer.isAutomatic"
                       hide-details
                       tabindex="1"
+                      clearable
                       :autofocus="!garmentNumber"
-                      :readonly="garment.form.manufacturer.isAutomatic"
                     ></v-text-field>
                     <v-text-field
                       clearable
@@ -391,10 +390,7 @@
         </v-card-text>
         <!-- Status Chip -->
         <v-chip
-          v-if="
-            garment.productionStatus === 'Submitted' ||
-            garment.statusWorkflow == 'Garment Submitted'
-          "
+          v-if="garment.statusWorkflow == 'Garment Submitted'"
           small
           outlined
           label
@@ -410,7 +406,7 @@
               garment.garmentNumber,
               garment.form &&
                 garment.form.manufacturer &&
-                garment.form.manufacturer.name
+                garment.form.manufacturer.showName
             )
           "
           >{{ "Submitted" }}
@@ -432,7 +428,7 @@
               garment.garmentNumber,
               garment.form &&
                 garment.form.manufacturer &&
-                garment.form.manufacturer.name
+                garment.form.manufacturer.showName
             )
           "
         >

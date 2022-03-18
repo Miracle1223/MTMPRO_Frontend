@@ -533,6 +533,13 @@ export default {
         );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
+          el.createdBy = el.storeUserPicture;
+          el.garmentType = el.form
+            ? el.form.garmentType
+              ? el.form.garmentType.name
+              : el.form.compositeGarmentType.name
+            : el.garmentTypeName;
+
           if (
             el.form &&
             el.form.manufacturer.displayName &&
