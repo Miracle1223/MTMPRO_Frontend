@@ -391,10 +391,7 @@
         </v-card-text>
         <!-- Status Chip -->
         <v-chip
-          v-if="
-            garment.productionStatus === 'Submitted' ||
-            garment.statusWorkflow == 'Garment Submitted'
-          "
+          v-if="garment.statusWorkflow == 'Garment Submitted'"
           small
           outlined
           label

@@ -451,7 +451,10 @@ export default {
             }
             if (
               this.selectedStatuses.length &&
-              this.selectedStatuses.indexOf(item.statusWorkflow) != -1
+              this.selectedStatuses.find(
+                (status) =>
+                  status.toUpperCase() == item.statusWorkflow.toUpperCase()
+              )
             ) {
               return true;
             }
