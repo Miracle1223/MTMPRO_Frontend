@@ -118,19 +118,21 @@
               </div> -->
               </div>
               <!-- delete button -->
-              <v-btn
-                absolute
-                icon
-                small
-                class="delete-button"
-                @click="onClickDelete(workflowStatus)"
-                v-if="workflowStatus.isManualAction"
-              >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
-              </v-btn>
-              <v-btn absolute icon small class="delete-button" v-else>
-                <v-icon size="16">mdi-lightning-bolt</v-icon>
-              </v-btn>
+              <div v-if="workflowStatus.isManualAction" class="status-action">
+                <v-btn icon small @click="onClickDelete(workflowStatus)">
+                  <v-icon size="16">mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </div>
+              <div v-else class="status-action" style="right: 4px">
+                <v-tooltip slot="append" top max-width="160">
+                  <template v-slot:activator="{ on }">
+                    <v-icon size="20" color="orange" v-on="on"
+                      >mdi-lightning-bolt</v-icon
+                    >
+                  </template>
+                  <span>System generated status</span>
+                </v-tooltip>
+              </div>
               <!-- timeline card -->
               <v-card :color="workflowStatus.statusColor" elevation="3">
                 <v-card-text class="white--text py-2 align-center d-flex">
@@ -172,6 +174,7 @@
                     >
                   </div>
                 </v-card-text>
+                <!-- Display Finished Note -->
                 <v-card-text
                   v-else-if="
                     !workflowStatus.textFocusStatus && workflowStatus.noteAdded
@@ -182,6 +185,7 @@
                   <div class="pb-1" v-html="workflowStatus.note"></div>
                 </v-card-text>
               </v-card>
+              <!-- Show if note is null -->
               <div
                 v-if="!workflowStatus.noteAdded"
                 class="pt-2 pl-5 d-inline-block"
@@ -506,9 +510,10 @@ function diffDate(arg0: Date) {
 }
 </script>
 <style scoped lang="scss">
-.delete-button {
+.status-action {
+  position: absolute;
   right: 0;
-  top: 0;
+  top: -3px;
 }
 .v-timeline::v-deep {
   &:before {
