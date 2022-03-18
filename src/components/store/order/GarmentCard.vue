@@ -93,6 +93,7 @@
                       label="Garment #"
                       hide-details
                       tabindex="1"
+                      clearable
                       :autofocus="!garmentNumber"
                     ></v-text-field>
                     <v-text-field
@@ -405,7 +406,7 @@
               garment.garmentNumber,
               garment.form &&
                 garment.form.manufacturer &&
-                garment.form.manufacturer.name
+                garment.form.manufacturer.showName
             )
           "
           >{{ "Submitted" }}
@@ -427,7 +428,7 @@
               garment.garmentNumber,
               garment.form &&
                 garment.form.manufacturer &&
-                garment.form.manufacturer.name
+                garment.form.manufacturer.showName
             )
           "
         >
