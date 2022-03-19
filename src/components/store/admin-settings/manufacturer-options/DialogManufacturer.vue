@@ -5,6 +5,7 @@
     :activator="activator"
     persistent
     max-width="600"
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card ref="options">
       <v-card-title class="title large"
@@ -57,17 +58,34 @@
             >
             </v-radio>
           </v-radio-group>
-          <div class="pt-4 pb-5">
-            Add a custom prefix to your garment numbers. For example, a prefix
-            of ABC will create a garment number of ABCxxxx
-          </div>
-          <v-text-field
-            dense
-            label="Garment Number Prefix"
-            outlined
-            style="width: 50%"
-            v-model="manufacturer.prefix"
-          ></v-text-field>
+          <v-scroll-x-transition>
+            <div :style="manufacturer.isAutomatic ? '' : 'opacity: .6'">
+              <div class="pt-4 pb-5">
+                Add a custom prefix to your garment numbers. For example, a
+                prefix of ABC will create a garment number of ABC-xxxx
+              </div>
+              <v-text-field
+                v-if="manufacturer.isAutomatic"
+                dense
+                label="Garment Number Prefix"
+                outlined
+                style="width: 50%"
+                v-model="manufacturer.prefix"
+                hide-details
+              >
+              </v-text-field>
+              <v-text-field
+                v-else
+                dense
+                label="Garment Number Prefix"
+                outlined
+                style="width: 50%"
+                hide-details
+                disabled
+              >
+              </v-text-field>
+            </div>
+          </v-scroll-x-transition>
         </v-card-text>
       </div>
 

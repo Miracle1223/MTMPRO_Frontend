@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-navigation-drawer
-      width="230"
+      width="250"
       class="custom-scroll"
       app
       permanent
@@ -9,16 +9,7 @@
       style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
     >
       <v-card flat>
-        <v-card-text
-          class="pl-4 pb-1"
-          style="
-            font-size: 0.8rem;
-            letter-spacing: 0.12rem;
-            text-transform: uppercase;
-          "
-          >Filters</v-card-text
-        >
-        <v-card-text class="px-3 pt-0 pb-0">
+        <v-card-text class="px-3 pt-3 pb-0">
           <!-- Search -->
           <v-tooltip bottom>
             <template v-slot:activator="{ on }">
@@ -26,6 +17,7 @@
                 class="mb-2"
                 outlined
                 placeholder="Search"
+                prepend-inner-icon="mdi-magnify"
                 v-model="search"
                 hide-details
                 dense
@@ -44,135 +36,166 @@
               </ul></span
             >
           </v-tooltip>
-          <!-- Created Date -->
 
-          <v-menu
-            ref="expectedBymenu"
-            v-model="expectedBymenu"
-            :close-on-content-click="false"
-            :return-value.sync="dates"
-            transition="slide-y"
-          >
-            <template v-slot:activator="{ on }">
-              <v-text-field
-                outlined
-                class="mb-2"
-                clearable
-                dense
-                v-model="dateRangeText"
-                placeholder="Date Range"
-                readonly
-                hide-details
-                @click:clear="clearInput()"
-                v-on="on"
-              >
-              </v-text-field>
-            </template>
-            <v-date-picker range color="accent" v-model="dates" no-title>
-              <v-card-actions class="text-right">
-                <v-btn
-                  depressed
-                  small
+          <v-expansion-panels flat>
+            <v-expansion-panel active-class="">
+              <v-expansion-panel-header class="px-0 py-2">
+                Status
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="px-0">
+                <!-- status filters -->
+                <div
+                  v-for="(status, i) in statuses"
+                  style="padding: 1px 0"
+                  :key="i"
+                >
+                  <v-checkbox
+                    class="mt-0 pt-0 status-check"
+                    dense
+                    flat
+                    :color="status.color"
+                    inset
+                    hide-details
+                    :value="status.name"
+                    v-model="selectedStatuses"
+                  >
+                    <template v-slot:label>
+                      <v-icon size="15" class="mr-2 ml-n1">{{
+                        status.icon
+                      }}</v-icon>
+                      <span
+                        class="status-filter-name"
+                        :style="{ color: status.color }"
+                      >
+                        {{ status.name }}</span
+                      >
+                      <span class="status-count d-flex ml-auto">{{
+                        status.count
+                      }}</span>
+                    </template>
+                  </v-checkbox>
+                  <v-divider
+                    v-if="status.name == 'Delivered to Client'"
+                    :key="`${i}-divider`"
+                    style="margin: 4px 0"
+                  ></v-divider>
+                </div>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+
+            <v-expansion-panel active-class="">
+              <v-expansion-panel-header>
+                More Filters
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="px-0">
+                <!-- Created Date -->
+                <v-menu
+                  ref="expectedBymenu"
+                  v-model="expectedBymenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="dates"
+                  transition="slide-y"
+                >
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      outlined
+                      class="mb-2"
+                      clearable
+                      dense
+                      v-model="dateRangeText"
+                      placeholder="Date Range"
+                      readonly
+                      hide-details
+                      @click:clear="clearInput()"
+                      v-on="on"
+                    >
+                    </v-text-field>
+                  </template>
+                  <v-date-picker range color="accent" v-model="dates" no-title>
+                    <v-card-actions class="text-right">
+                      <v-btn
+                        depressed
+                        small
+                        color="primary"
+                        @click="getDateRange(dates)"
+                        >OK</v-btn
+                      >
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="cancelDateRange()"
+                        small
+                        >Cancel</v-btn
+                      >
+                    </v-card-actions>
+                  </v-date-picker>
+                </v-menu>
+
+                <!-- User Dropdown -->
+                <v-select
+                  outlined
+                  v-if="
+                    !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
+                  "
+                  :items="users"
+                  item-text="name"
+                  item-value="id"
+                  v-model="selectedUserId"
+                  autocomplete
+                  placeholder="User"
+                  hide-details
+                  dense
+                  clearable
+                  :menu-props="{ offsetY: true }"
+                  class="mb-2"
+                ></v-select>
+
+                <!-- Checkbox -->
+                <v-checkbox
+                  v-model="selected"
+                  value="Not Submitted"
+                  dense
+                  flat
                   color="primary"
-                  @click="getDateRange(dates)"
-                  >OK</v-btn
+                  inset
+                  hide-details
+                  class="mt-0"
                 >
-                <v-btn text color="primary" @click="cancelDateRange()" small
-                  >Cancel</v-btn
-                >
-              </v-card-actions>
-            </v-date-picker>
-          </v-menu>
-
-          <!-- User Dropdown -->
-          <v-select
-            outlined
-            v-if="!UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin"
-            :items="users"
-            item-text="name"
-            item-value="id"
-            v-model="selectedUserId"
-            autocomplete
-            placeholder="User"
-            hide-details
-            dense
-            clearable
-            :menu-props="{ offsetY: true }"
-            class="mb-2"
-          ></v-select>
-
-          <!-- Checkbox -->
-          <v-checkbox
-            v-model="selected"
-            value="Not Submitted"
-            dense
-            flat
-            color="primary"
-            inset
-            hide-details
-            class="mt-0"
-          >
-            <template v-slot:label>
-              Not submitted
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-icon v-on="on">mdi-information-outline</v-icon>
-                </template>
-                <span>Tooltip</span>
-              </v-tooltip>
-            </template>
-          </v-checkbox>
-          <v-checkbox
-            v-model="selected"
-            dense
-            flat
-            color="primary"
-            inset
-            hide-details
-            label="Rush"
-            value="Rush"
-            class="mt-0 pt-0"
-          ></v-checkbox>
-          <v-checkbox
-            v-model="selected"
-            dense
-            flat
-            color="primary"
-            inset
-            hide-details
-            label="Unlocked"
-            value="Unlocked"
-            class="mt-0 pt-0"
-          ></v-checkbox>
-        </v-card-text>
-        <v-card-text
-          class="pl-4 pb-1"
-          style="
-            font-size: 0.8rem;
-            letter-spacing: 0.12rem;
-            text-transform: uppercase;
-          "
-          >Status</v-card-text
-        >
-        <v-card-text class="px-3 pt-0">
-          <v-checkbox
-            v-for="(status, i) in statuses"
-            :key="i"
-            class="mt-0 pt-0"
-            dense
-            flat
-            :color="status.color"
-            inset
-            hide-details
-            :value="status.name"
-            v-model="selectedStatuses"
-          >
-            <template v-slot:label>
-              <span :style="{ color: status.color }">
-                {{ status.name }} &nbsp; ({{ status.count }})
-              </span>
-            </template>
-          </v-checkbox>
+                  <template v-slot:label>
+                    Not submitted
+                    <v-tooltip bottom>
+                      <template v-slot:activator="{ on }">
+                        <v-icon v-on="on">mdi-information-outline</v-icon>
+                      </template>
+                      <span>Tooltip</span>
+                    </v-tooltip>
+                  </template>
+                </v-checkbox>
+                <v-checkbox
+                  v-model="selected"
+                  dense
+                  flat
+                  color="primary"
+                  inset
+                  hide-details
+                  label="Rush"
+                  value="Rush"
+                  class="mt-0 pt-0"
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="selected"
+                  dense
+                  flat
+                  color="primary"
+                  inset
+                  hide-details
+                  label="Unlocked"
+                  value="Unlocked"
+                  class="mt-0 pt-0"
+                ></v-checkbox>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
         </v-card-text>
       </v-card>
     </v-navigation-drawer>
@@ -262,6 +285,18 @@
                   v-if="item.statuses"
                   >{{ item.statuses.icon }}</v-icon
                 >
+                <v-icon
+                  size="13"
+                  style="
+                    position: absolute;
+                    margin-left: 3px;
+                    margin-top: -4px;
+                    opacity: 0.6;
+                  "
+                  v-if="item.statuses.prependIcon"
+                >
+                  {{ item.statuses.prependIcon }}
+                </v-icon>
                 <span> {{ item.statuses.name }}</span>
               </v-chip>
             </template>
@@ -1021,6 +1056,29 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-expansion-panel-content::v-deep {
+  .v-expansion-panel-content__wrap {
+    padding: 0;
+  }
+}
+.status-check::v-deep i.mdi-checkbox-blank-outline {
+  opacity: 0.3;
+}
+.status-filter-name {
+  max-width: 140px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.status-count {
+  font-size: 0.8rem;
+  padding: 1px 5px;
+  background: #f3f3f3;
+  border-radius: 5px;
+  color: black;
+  margin-left: 6px;
+}
+
 .v-input.v-text-field {
   background: white;
 }
