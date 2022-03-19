@@ -13,8 +13,8 @@
             <v-tab href="#forms">Order Forms</v-tab>
             <v-tab href="#email">Order Emails</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
-            <v-tab href="#manufacturers">Manfacturer Options</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
+            <v-tab href="#manufacturers">Manfacturer Options</v-tab>
             <v-tab href="#users"> Users </v-tab>
           </v-card>
           <v-tabs-items :value="tab">

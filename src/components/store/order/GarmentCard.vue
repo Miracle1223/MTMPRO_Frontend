@@ -18,18 +18,6 @@
           @mouseover="hoverFabric = true"
           @mouseleave="hoverFabric = false"
         >
-          <!-- Capture Photo -->
-          <v-btn
-            v-if="!hasImage && garment.garmentStatus !== 'locked'"
-            small
-            text
-            class="primary--text"
-            style="position: absolute; right: 10px; top: 10px"
-            @click="openFabricImage()"
-          >
-            <v-icon size="16">mdi-plus</v-icon> Photo
-          </v-btn>
-
           <!-- Drag Handle -->
           <span class="handle"
             ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
@@ -49,6 +37,106 @@
         </v-img>
         <!-- <v-divider class="grey lighten-3"></v-divider> -->
         <div style="position: absolute; right: 14px; margin-top: 9px">
+          <!-- Fabric Info  -->
+          <v-menu
+            v-model="fabricInfoMenu"
+            :close-on-content-click="false"
+            :close-on-click="false"
+            offset-x
+            left
+            min-width="250"
+            transition="slide-y-reverse-transition"
+            :nudge-top="110"
+            flat
+          >
+            <template v-slot:activator="{ on: onFabricMenu }">
+              <v-tooltip bottom nudge-top="10">
+                <template v-slot:activator="{ on: onTooltip }">
+                  <v-btn
+                    v-on="{ ...onFabricMenu, ...onTooltip }"
+                    icon
+                    plain
+                    small
+                    class="mr-1"
+                    :disabled="garment.garmentStatus == 'locked'"
+                  >
+                    <v-icon size="21" style="margin-top: -2px; margin-left: 2px"
+                      >mdi-select-multiple</v-icon
+                    >
+                  </v-btn> </template
+                >Edit Fabric</v-tooltip
+              >
+            </template>
+            <!-- Fabric Info Menu -->
+            <v-card>
+              <div
+                @keyup.enter="updateFabricInfo()"
+                tabindex="0"
+                id="updateFabricInfo"
+                ref="updateFabricDiv"
+              >
+                <v-card-text>
+                  <form autocomplete="off">
+                    <v-btn
+                      v-if="garment.garmentStatus !== 'locked'"
+                      outlined
+                      block
+                      class="primary--text"
+                      @click="openFabricImage()"
+                    >
+                      <span v-if="!hasImage">
+                        <v-icon size="16">mdi-plus</v-icon> Photo
+                      </span>
+                      <span v-else>Update Photo</span>
+                    </v-btn>
+                    <v-text-field
+                      label="Fabric Source"
+                      clearable
+                      hide-details
+                      tabindex="3"
+                    ></v-text-field>
+                    <v-text-field
+                      label="Fabric Number"
+                      clearable
+                      hide-details
+                      tabindex="4"
+                    ></v-text-field>
+                    <v-text-field
+                      label="Description"
+                      clearable
+                      hide-details
+                      tabindex="4"
+                    ></v-text-field>
+                    <v-text-field
+                      label="Quantity"
+                      clearable
+                      hide-details
+                      tabindex="4"
+                    ></v-text-field>
+                  </form>
+                </v-card-text>
+              </div>
+              <v-card-actions class="pt-2 px-6 pb-4">
+                <v-btn
+                  @click="updateFabricInfo"
+                  @submit="updateFabricInfo"
+                  color="primary"
+                  :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
+                  elevation="0"
+                >
+                  Save
+                  <v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint ml-4 white text white--text"
+                    small
+                    label
+                    >Enter
+                  </v-chip>
+                </v-btn>
+                <v-btn @click="closeFabricInfo" text> Cancel </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-menu>
           <!-- Garment Info -->
           <v-menu
             v-model="garmentInfoMenu"
@@ -77,6 +165,7 @@
                 >Edit Info</v-tooltip
               >
             </template>
+
             <!-- Garment Info Menu -->
             <v-card>
               <!-- <v-card-title class="pb-0 title">Garment Info</v-card-title> -->
@@ -169,103 +258,7 @@
               </div>
             </v-card>
           </v-menu>
-          <!-- Fabric Info  -->
-          <!-- <v-menu
-            v-model="fabricInfoMenu"
-            :close-on-content-click="false"
-            :close-on-click="false"
-            offset-x
-            left
-            min-width="250"
-            transition="slide-y-reverse-transition"
-            nudge-top="110"
-            flat
-          >
-            <template v-slot:activator="{ on: onFabricMenu }">
-              <v-tooltip bottom nudge-top="10">
-                <template v-slot:activator="{ on: onTooltip }">
-                <v-btn
-                    v-on="{ ...onFabricMenu, ...onTooltip }"
-                    icon
-                    plain
-                    small
-                    class="mr-1"
-                  >
-                    <v-icon size="21">mdi-select-multiple</v-icon>
-                  </v-btn>
-              </template
-                >Edit Fabric</v-tooltip
-              >
-            </template> -->
-          <!-- Fabric Info Menu -->
-          <!-- <v-card>
-              <div
-                @keyup.enter="updateFabricInfo()"
-                tabindex="0"
-                id="updateFabricInfo"
-                ref="updateFabricDiv"
-              >
-                <v-card-text>
-                  <form autocomplete="off">
-                    <v-btn
-            
-            outlined
-            block
-            class="primary--text"
-            @click="openFabricImage()"
-          >
-            <v-icon size="16">mdi-plus</v-icon> Photo
-          </v-btn>
-                    <v-autocomplete
-                      label="Fabric Source"
-                      clearable
-                      hide-details
-                      tabindex="3"
 
-                    ></v-autocomplete>
-                    <v-text-field
-                      label="Fabric Number"
-                      clearable
-                      hide-details
-                      tabindex="4"
-
-                    ></v-text-field>
-                    <v-text-field
-                      label="Description"
-                      clearable
-                      hide-details
-                      tabindex="4"
-                      
-                    ></v-text-field>
-                    <v-text-field
-                      label="Quantity"
-                      clearable
-                      hide-details
-                      tabindex="4"
-                    ></v-text-field>
-                  </form>
-                </v-card-text></div>
-                <v-card-actions class="pt-2 px-6 pb-4">
-                  <v-btn
-                    @click="updateFabricInfo"
-                    @submit="updateFabricInfo"
-                    color="primary"
-                    :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
-                    elevation="0"
-                  >
-                    Save
-                    <v-chip
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      class="keyboard-hint ml-4 white text white--text"
-                      small
-                      label
-                      >Enter
-                    </v-chip>
-                  </v-btn>
-                  <v-btn @click="closeFabricInfo" text> Cancel </v-btn>
-                </v-card-actions>
-            </v-card>
-         </v-menu> -->
           <!-- Preview Garment -->
           <v-tooltip bottom nudge-top="10">
             <template v-slot:activator="{ on: onTooltip }">
@@ -437,9 +430,9 @@
           </v-icon>
           <span>{{ garment.statusWorkflow }}</span>
         </v-chip>
-        <span class="ml-2 grey--text" style="font-size: 0.85rem"
+        <!-- <span class="ml-2 grey--text" style="font-size: 0.85rem"
           >{{ diffDate(garment.status_date) }} days</span
-        >
+        > -->
 
         <!-- Rush Status -->
         <v-chip

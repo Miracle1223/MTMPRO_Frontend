@@ -18,7 +18,7 @@
             ><v-icon>mdi-hexagram</v-icon></v-list-item-icon
           >
           <v-list-item-content> New </v-list-item-content>
-          <v-list-item-action-text>Visible</v-list-item-action-text>
+          <v-list-item-content class="justify-end">Visible</v-list-item-content>
         </v-list-item>
         <v-list-item>
           <v-list-item-icon class="mr-3"
@@ -29,6 +29,14 @@
         </v-list-item>
         <v-list-item v-for="(status, i) in statuses" :key="i">
           <v-list-item-icon class="mr-3">
+            <v-icon
+              size="16"
+              style="position: absolute; margin-left: 14px"
+              v-if="status.prependIcon"
+              :color="!status.isVisible ? 'grey' : status.color"
+            >
+              {{ status.prependIcon }}
+            </v-icon>
             <v-icon :color="!status.isVisible ? 'grey' : status.color">
               {{ status.icon }}
             </v-icon>
@@ -114,6 +122,19 @@ export default {
           "/stores/statuses/" + this.storeId,
           payload
         );
+        if (status.isVisible) {
+          const visible = {
+            message: "'" + status.name + "' visible",
+            color: "info",
+          };
+          this.$root.openSnackbar(visible);
+        } else {
+          const hidden = {
+            message: "'" + status.name + "' hidden",
+            color: "info",
+          };
+          this.$root.openSnackbar(hidden);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
