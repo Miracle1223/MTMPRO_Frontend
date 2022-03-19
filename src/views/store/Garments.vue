@@ -37,9 +37,9 @@
             >
           </v-tooltip>
 
-          <v-expansion-panels flat>
-            <v-expansion-panel active-class="">
-              <v-expansion-panel-header class="px-0 py-2">
+          <v-expansion-panels :value="panel">
+            <v-expansion-panel>
+              <v-expansion-panel-header class="px-1 py-0">
                 Status
               </v-expansion-panel-header>
               <v-expansion-panel-content class="px-0">
@@ -48,6 +48,7 @@
                   v-for="(status, i) in statuses"
                   style="padding: 1px 0"
                   :key="i"
+                  class="hover-check"
                 >
                   <v-checkbox
                     class="mt-0 pt-0 status-check"
@@ -60,9 +61,12 @@
                     v-model="selectedStatuses"
                   >
                     <template v-slot:label>
-                      <v-icon size="15" class="mr-2 ml-n1">{{
-                        status.icon
-                      }}</v-icon>
+                      <v-icon
+                        size="16"
+                        class="mr-2 ml-n1"
+                        :color="status.color"
+                        >{{ status.icon }}</v-icon
+                      >
                       <span
                         class="status-filter-name"
                         :style="{ color: status.color }"
@@ -83,8 +87,8 @@
               </v-expansion-panel-content>
             </v-expansion-panel>
 
-            <v-expansion-panel active-class="">
-              <v-expansion-panel-header>
+            <v-expansion-panel>
+              <v-expansion-panel-header class="px-1 py-0">
                 More Filters
               </v-expansion-panel-header>
               <v-expansion-panel-content class="px-0">
@@ -199,14 +203,14 @@
         </v-card-text>
       </v-card>
     </v-navigation-drawer>
-    <v-container>
+    <v-container class="pt-2">
       <v-card flat>
-        <v-card-title class="headline pb-7">Garments</v-card-title>
-        <v-card-text class="pt-0">
+        <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
+        <v-card-text class="py-0">
           <v-data-table
             :headers="header"
             :items="items"
-            :items-per-page="25"
+            :items-per-page="12"
             :search="search"
             :custom-sort="customSort"
             flat
@@ -336,21 +340,23 @@
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="navToOrderDetail(item.order, item.customer_id)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-folder-move-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Go to Order</v-list-item-title>
+                    </v-list-item>
+
                     <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Review Garment</v-list-item-title>
                     </v-list-item>
-                    <v-list-item
-                      class="pl-4 pr-10"
-                      @click="navToOrderDetail(item.order, item.customer_id)"
-                    >
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-folder-open-outline</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>Go to Order</v-list-item-title>
-                    </v-list-item>
+
                     <v-list-item class="pl-4 pr-10">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-tray-arrow-down</v-icon>
@@ -416,8 +422,8 @@ export default {
   },
   data() {
     return {
+      panel: [0],
       modelPlaceholder: null,
-      showFilters: false,
       header: [
         { text: "Date", value: "created" },
         { text: "User", value: "createdBy" },
@@ -1056,13 +1062,39 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-expansion-panel::v-deep {
+  &:not(.v-expansion-panel--active) {
+    border-bottom: none !important;
+  }
+  &:before {
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+  }
+}
+.v-expansion-panel-header--active::v-deep {
+  background-color: #fff;
+  color: #333;
+  i {
+    color: #333 !important;
+  }
+}
 .v-expansion-panel-content::v-deep {
   .v-expansion-panel-content__wrap {
     padding: 0;
   }
 }
+.filter-accordion-active {
+  background-color: #fff;
+}
 .status-check::v-deep i.mdi-checkbox-blank-outline {
   opacity: 0.3;
+}
+
+.hover-check {
+  border-radius: 5px;
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
 }
 .status-filter-name {
   max-width: 140px;
@@ -1073,7 +1105,7 @@ export default {
 .status-count {
   font-size: 0.8rem;
   padding: 1px 5px;
-  background: #f3f3f3;
+  background: rgba(0, 0, 0, 0.04);
   border-radius: 5px;
   color: black;
   margin-left: 6px;
