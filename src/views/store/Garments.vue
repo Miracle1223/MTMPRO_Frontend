@@ -723,7 +723,7 @@ export default {
       }
     },
     async navToOrderDetail(order, customer_id) {
-      localStorage.setItem("orderId", order.id);
+      // localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
