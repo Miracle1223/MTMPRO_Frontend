@@ -626,7 +626,7 @@ export default {
       }
     },
     async routeToOrderPage(param) {
-      localStorage.setItem("orderId", param.orderId);
+      // localStorage.setItem("orderId", param.orderId);
       if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
         this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
       } else {
