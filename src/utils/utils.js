@@ -351,6 +351,25 @@ const garmentStatuses = [
   { name: "Cancelled", color: "#333333", icon: "mdi-cancel" },
 ];
 
+const updateDisplayName = (el, storeId) => {
+  if (
+    el.form &&
+    el.form.manufacturer.displayName &&
+    el.form.manufacturer.displayName.length
+  ) {
+    el.form.manufacturer.displayName.forEach((ele) => {
+      if (ele.storeId === storeId) {
+        el.form.manufacturer["showName"] = ele.displayName;
+      }
+    });
+  } else if (el.form && el.form.manufacturer) {
+    el.form.manufacturer["showName"] = el.form.manufacturer.name;
+  }
+  if (el.form && !el.form.manufacturer.showName) {
+    el.form.manufacturer["showName"] = el.form.manufacturer.name;
+  }
+};
+
 export {
   isNotNullish,
   isNullish,
@@ -359,4 +378,5 @@ export {
   filters,
   stateAbbrs,
   garmentStatuses,
+  updateDisplayName,
 };

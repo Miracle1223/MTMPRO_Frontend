@@ -405,7 +405,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, updateDisplayName } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 
@@ -723,7 +723,7 @@ export default {
       }
     },
     async navToOrderDetail(order, customer_id) {
-      // localStorage.setItem("orderId", order.id);
+      localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
@@ -835,6 +835,7 @@ export default {
       obj.productionStatus = item.productionStatus;
       obj.form = item.form;
       obj.status_date = item.status_date;
+      obj.showName = item.showName;
     },
     viewForm(param) {
       this.ReviewLockParam = {
@@ -961,19 +962,7 @@ export default {
     },
     updateManufactureShowName() {
       this.orders.forEach((el) => {
-        if (
-          el.form &&
-          el.form.manufacturer.displayName &&
-          el.form.manufacturer.displayName.length
-        ) {
-          el.form.manufacturer.displayName.forEach((ele) => {
-            if (ele.storeId === this.storeId) {
-              el.form.manufacturer["showName"] = ele.displayName;
-            }
-          });
-        } else if (el.form && el.form.manufacturer) {
-          el.form.manufacturer["showName"] = el.form.manufacturer.name;
-        }
+        updateDisplayName(el, this.storeId);
       });
     },
     // async setAvailableMM(customerId) {
