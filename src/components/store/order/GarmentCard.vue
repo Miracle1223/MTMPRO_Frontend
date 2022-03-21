@@ -383,29 +383,6 @@
         </v-card-text>
         <!-- Status Chip -->
         <v-chip
-          v-if="garment.statusWorkflow == 'Garment Submitted'"
-          small
-          outlined
-          label
-          color="blue"
-          class="ml-6"
-          @click="
-            $refs.garmentStatusTimeline.open(
-              garment.id,
-              garment.submittedUser,
-              garment.createdBy,
-              garment.garmentType,
-              garment.garmentImage,
-              garment.garmentNumber,
-              garment.form &&
-                garment.form.manufacturer &&
-                garment.form.manufacturer.showName
-            )
-          "
-          >{{ "Submitted" }}
-        </v-chip>
-        <v-chip
-          v-else
           small
           label
           dark
