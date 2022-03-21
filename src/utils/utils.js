@@ -153,9 +153,27 @@ const filters = {
   },
   twoformatyear(date) {
     if (!date) return null;
-    const [month, day, year] = date.split("/");
-    const formatedyear = year.toString().substr(-2);
-    return `${parseInt(month)}/${parseInt(day)}/${formatedyear}`;
+    try {
+      const [month, day, year] = date.split("/");
+      const formatedyear = year.toString().substr(-2);
+      return `${parseInt(month)}/${parseInt(day)}/${formatedyear}`;
+    } catch (e) {
+      console.log(e.message);
+    }
+  },
+  twoformatyear1(date) {
+    if (!date || typeof date != "object") {
+      return null;
+    }
+    try {
+      const year = `${date.getFullYear()}`;
+      const month = `${date.getMonth() + 1}`;
+      const day = `${date.getDate()}`;
+      const formatedyear = year.toString().substr(-2);
+      return `${month}/${day}/${formatedyear}`;
+    } catch (e) {
+      console.log(e.message);
+    }
   },
   isSelected(value) {
     const { inputType } = value || {};
