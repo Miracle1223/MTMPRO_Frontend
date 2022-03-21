@@ -543,8 +543,9 @@ export default {
 
             let filterArray = [];
             items.forEach((element) => {
-              const fDate = this.normalDate(element.created);
+              const fDate = this.normalDate(element.created_org);
               const orderDate = new Date(fDate);
+
               if (orderDate.getTime() == d1.getTime()) {
                 filterArray.push(element);
               }
@@ -560,7 +561,7 @@ export default {
             }
             let filterArray = [];
             items.forEach((element) => {
-              const fDate = this.normalDate(element.created);
+              const fDate = this.normalDate(element.created_org);
               const orderDate = new Date(fDate);
               if (
                 orderDate.getTime() >= d1.getTime() &&
@@ -797,6 +798,7 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.created = filters.normalDate1(item.order.orderDate);
+      obj.created_org = item.order.orderDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
