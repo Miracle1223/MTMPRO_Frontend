@@ -124,17 +124,56 @@ const filters = {
     const formatedyear = y.toString().substr(-2);
     return `${m}/${d}/${formatedyear}`;
   },
+  filteredDate1(date) {
+    if (isNullish(date)) return "--";
+    if (date === "") return "";
+    const a = date.split("T")[0];
+    const d = a.split("-")[2];
+    const m = a.split("-")[1];
+    const y = a.split("-")[0];
+    const formatedyear = y.toString().substr(-2);
+    return `${parseInt(m)}/${parseInt(d)}/${formatedyear}`;
+  },
   normalDate(date) {
     if (!date) return null;
     const [month, day, year] = date.split("/");
     const formatedyear = year.toString().substr(-2);
     return `${formatedyear}-${month}-${day}`;
   },
+  normalDate1(date) {
+    if (!date) return null;
+    let [month, day, year] = date.split("/");
+    let removeZero = (str) => (str[0] == "0" ? str.substring(1) : str);
+
+    month = removeZero(month);
+    day = removeZero(day);
+    year = year.substr(-2);
+
+    return `${month}/${day}/${year}`;
+  },
   twoformatyear(date) {
     if (!date) return null;
-    const [month, day, year] = date.split("/");
-    const formatedyear = year.toString().substr(-2);
-    return `${month}/${day}/${formatedyear}`;
+    try {
+      const [month, day, year] = date.split("/");
+      const formatedyear = year.toString().substr(-2);
+      return `${parseInt(month)}/${parseInt(day)}/${formatedyear}`;
+    } catch (e) {
+      console.log(e.message);
+    }
+  },
+  twoformatyear1(date) {
+    if (!date || typeof date != "object") {
+      return null;
+    }
+    try {
+      const year = `${date.getFullYear()}`;
+      const month = `${date.getMonth() + 1}`;
+      const day = `${date.getDate()}`;
+      const formatedyear = year.toString().substr(-2);
+      return `${month}/${day}/${formatedyear}`;
+    } catch (e) {
+      console.log(e.message);
+    }
   },
   isSelected(value) {
     const { inputType } = value || {};

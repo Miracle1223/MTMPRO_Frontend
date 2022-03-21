@@ -37,7 +37,7 @@
             >
           </v-tooltip>
 
-          <v-expansion-panels :value="panel">
+          <v-expansion-panels multiple v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
                 Status
@@ -408,6 +408,7 @@ import { mapGetters, mapActions } from "vuex";
 import { garmentStatuses, updateDisplayName } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
+import { filters } from "@/utils/utils";
 
 export default {
   name: "Garments",
@@ -520,7 +521,8 @@ export default {
           let filtercheckboxItems = [];
           if (this.selected.indexOf("Not Submitted") > -1) {
             filtercheckboxItems = items.filter(
-              (el) => el.productionStatus !== "Submitted"
+              // (el) => el.productionStatus !== "Submitted"
+              (el) => el.status !== "Garment Submitted"
             );
             items = filtercheckboxItems;
           }
@@ -542,8 +544,9 @@ export default {
 
             let filterArray = [];
             items.forEach((element) => {
-              const fDate = this.normalDate(element.created);
+              const fDate = this.normalDate(element.created_org);
               const orderDate = new Date(fDate);
+
               if (orderDate.getTime() == d1.getTime()) {
                 filterArray.push(element);
               }
@@ -559,7 +562,7 @@ export default {
             }
             let filterArray = [];
             items.forEach((element) => {
-              const fDate = this.normalDate(element.created);
+              const fDate = this.normalDate(element.created_org);
               const orderDate = new Date(fDate);
               if (
                 orderDate.getTime() >= d1.getTime() &&
@@ -597,17 +600,6 @@ export default {
       if (!date) return null;
       const [month, day, year] = date.split("/");
       return `${year}-${month}-${day}`;
-    },
-    normalDate1(date) {
-      if (!date) return null;
-      let [month, day, year] = date.split("/");
-      let removeZero = (str) => (str[0] == "0" ? str.substring(1) : str);
-
-      month = removeZero(month);
-      day = removeZero(day);
-      year = year.substr(-2);
-
-      return `${month}/${day}/${year}`;
     },
     getDateRange(dateValues) {
       const vm = this;
@@ -806,7 +798,8 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
-      obj.created = this.normalDate1(item.order.orderDate);
+      obj.created = filters.normalDate1(item.order.orderDate);
+      obj.created_org = item.order.orderDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
@@ -818,7 +811,7 @@ export default {
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
-      obj.expectedBy = this.normalDate1(item.expected_by);
+      obj.expectedBy = filters.normalDate1(item.expected_by);
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
@@ -965,87 +958,159 @@ export default {
         updateDisplayName(el, this.storeId);
       });
     },
-    // async setAvailableMM(customerId) {
-    //   const vm = this;
-    //   vm.hardreload = false;
-    //   let availableMMBookend = [];
-    //   try {
-    //     const resp = await vm.$http.get(
-    //       `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
-    //     );
-    //     if (vm.garmentCards && vm.garmentCards.length) {
-    //       vm.garmentCards.forEach((gCardEl) => {
-    //         if (
-    //           gCardEl.garmentStatus !== "locked" &&
-    //           gCardEl.form.garmentType
-    //         ) {
-    //           resp.data.forEach((ogCustEl) => {
-    //             if (
-    //               ogCustEl.parentGarmentType !== null &&
-    //               ogCustEl.manufacturer !== null &&
-    //               ogCustEl.parentGarmentType.name.toLowerCase() ===
-    //                 gCardEl.form.garmentType.name.toLowerCase() &&
-    //               ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
-    //             ) {
-    //               gCardEl["availableMM"] = ogCustEl;
-    //             } else if (
-    //               !ogCustEl.parentGarmentType &&
-    //               !ogCustEl.manufacturer
-    //             ) {
-    //               availableMMBookend.push(ogCustEl);
-    //               const uniqueData = availableMMBookend.filter(
-    //                 (elem, index, self) =>
-    //                   self.findIndex((t) => t.id == elem.id) === index
-    //               );
-    //               gCardEl["availableMMBookend"] = uniqueData;
-    //             }
-    //           });
-    //         }
-    //         // composite garment
-    //         if (
-    //           gCardEl.garmentStatus !== "locked" &&
-    //           gCardEl.form.compositeGarmentType
-    //         ) {
-    //           gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
-    //             (iterator) => {
-    //               resp.data.forEach((ogCustEl) => {
-    //                 if (
-    //                   ogCustEl.parentGarmentType &&
-    //                   ogCustEl.manufacturer &&
-    //                   ogCustEl.parentGarmentType.name.toLowerCase() ===
-    //                     iterator.name.toLowerCase() &&
-    //                   ogCustEl.manufacturer.name ===
-    //                     gCardEl.form.manufacturer.name
-    //                 ) {
-    //                   iterator["availableMM"] = ogCustEl;
-    //                 } else if (
-    //                   !ogCustEl.parentGarmentType &&
-    //                   !ogCustEl.manufacturer
-    //                 ) {
-    //                   availableMMBookend.push(ogCustEl);
-    //                   const uniqueData = availableMMBookend.filter(
-    //                     (elem, index, self) =>
-    //                       self.findIndex((t) => t.id == elem.id) === index
-    //                   );
-    //                   iterator["availableMMBookend"] = uniqueData;
-    //                 }
-    //               });
-    //             }
-    //           );
-    //         }
-    //       });
-    //     }
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    //   setTimeout(() => {
-    //     vm.hardreload = true;
-    //   }, 100);
-    // },
+    async setAvailableMM(customerId) {
+      const vm = this;
+      vm.hardreload = false;
+      let availableMMBookend = [];
+      try {
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        if (vm.garmentCards && vm.garmentCards.length) {
+          vm.garmentCards.forEach((gCardEl) => {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.garmentType
+            ) {
+              resp.data.forEach((ogCustEl) => {
+                if (
+                  ogCustEl.parentGarmentType !== null &&
+                  ogCustEl.manufacturer !== null &&
+                  ogCustEl.parentGarmentType.name.toLowerCase() ===
+                    gCardEl.form.garmentType.name.toLowerCase() &&
+                  ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+                ) {
+                  gCardEl["availableMM"] = ogCustEl;
+                } else if (
+                  !ogCustEl.parentGarmentType &&
+                  !ogCustEl.manufacturer
+                ) {
+                  availableMMBookend.push(ogCustEl);
+                  const uniqueData = availableMMBookend.filter(
+                    (elem, index, self) =>
+                      self.findIndex((t) => t.id == elem.id) === index
+                  );
+                  gCardEl["availableMMBookend"] = uniqueData;
+                }
+              });
+            }
+            // composite garment
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.compositeGarmentType
+            ) {
+              gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+                (iterator) => {
+                  resp.data.forEach((ogCustEl) => {
+                    if (
+                      ogCustEl.parentGarmentType &&
+                      ogCustEl.manufacturer &&
+                      ogCustEl.parentGarmentType.name.toLowerCase() ===
+                        iterator.name.toLowerCase() &&
+                      ogCustEl.manufacturer.name ===
+                        gCardEl.form.manufacturer.name
+                    ) {
+                      iterator["availableMM"] = ogCustEl;
+                    } else if (
+                      !ogCustEl.parentGarmentType &&
+                      !ogCustEl.manufacturer
+                    ) {
+                      availableMMBookend.push(ogCustEl);
+                      const uniqueData = availableMMBookend.filter(
+                        (elem, index, self) =>
+                          self.findIndex((t) => t.id == elem.id) === index
+                      );
+                      iterator["availableMMBookend"] = uniqueData;
+                    }
+                  });
+                }
+              );
+            }
+          });
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      setTimeout(() => {
+        vm.hardreload = true;
+      }, 100);
+    },
+    async setGarForMeasurements() {
+      if (this.garmentCards && this.garmentCards.length) {
+        const res = this.garmentCards
+          .filter((el) => el.garmentStatus === "unlocked")
+          .reduce((a, c, i, array) => {
+            if (c.form && c.form.garmentType) {
+              let te = a.findIndex(
+                (el) =>
+                  el.form.manufacturer.name === c.form.manufacturer.name &&
+                  el.form.garmentType.name === c.form.garmentType.name
+              );
+              if (te >= 0) {
+                return a;
+              } else {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                obj.value = [name];
+                array[i].value = [name];
+                (obj.id = c.form.garmentType.id), (obj["action"] = false);
+                obj.name = c.form.garmentType.name;
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...c.form.garmentType };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...c.form.garmentType });
+                a.push(obj);
+                return a;
+              }
+            } else {
+              c.form.compositeGarmentType.garmentTypeData.forEach((element) => {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                (obj.id = element.garmentType
+                  ? element.garmentType.id
+                  : element.id),
+                  (obj["action"] = false);
+                obj.value = [name];
+                obj.name = element.name;
+                element.value = [name];
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...element };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...element });
+                a.push(obj);
+                return a;
+              });
+              return a;
+            }
+          }, []);
+        const finalres = res.reduce((a, c) => {
+          let te = a.findIndex(
+            (el) =>
+              el.form.manufacturer.name === c.form.manufacturer.name &&
+              el.form.garmentType.name === c.form.garmentType.name
+          );
+          if (te >= 0) {
+            return a;
+          } else {
+            a.push(c);
+            return a;
+          }
+        }, []);
+        return (this.garForMeasurement = finalres);
+      } else {
+        return (this.garForMeasurement = []);
+      }
+    },
   },
 };
 </script>
