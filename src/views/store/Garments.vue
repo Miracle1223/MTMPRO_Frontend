@@ -521,7 +521,8 @@ export default {
           let filtercheckboxItems = [];
           if (this.selected.indexOf("Not Submitted") > -1) {
             filtercheckboxItems = items.filter(
-              (el) => el.productionStatus !== "Submitted"
+              // (el) => el.productionStatus !== "Submitted"
+              (el) => el.status !== "Garment Submitted"
             );
             items = filtercheckboxItems;
           }
