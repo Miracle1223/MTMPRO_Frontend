@@ -408,6 +408,7 @@ import { mapGetters, mapActions } from "vuex";
 import { garmentStatuses, updateDisplayName } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
+import { filters } from "@/utils/utils";
 
 export default {
   name: "Garments",
@@ -597,17 +598,6 @@ export default {
       if (!date) return null;
       const [month, day, year] = date.split("/");
       return `${year}-${month}-${day}`;
-    },
-    normalDate1(date) {
-      if (!date) return null;
-      let [month, day, year] = date.split("/");
-      let removeZero = (str) => (str[0] == "0" ? str.substring(1) : str);
-
-      month = removeZero(month);
-      day = removeZero(day);
-      year = year.substr(-2);
-
-      return `${month}/${day}/${year}`;
     },
     getDateRange(dateValues) {
       const vm = this;
@@ -806,7 +796,7 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
-      obj.created = this.normalDate1(item.order.orderDate);
+      obj.created = filters.normalDate1(item.order.orderDate);
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
@@ -818,7 +808,7 @@ export default {
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
-      obj.expectedBy = this.normalDate1(item.expected_by);
+      obj.expectedBy = filters.normalDate1(item.expected_by);
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name

@@ -168,7 +168,7 @@ export default {
         vm.customers = resp.data;
         vm.customers.forEach((el) => {
           if (el.lastOrderDate && el.lastOrderDate.length > 10) {
-            el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
+            el.lastOrderDate = filters.filteredDate1(el.lastOrderDate);
           }
         });
         vm.customers.sort((a, b) => {
