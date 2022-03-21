@@ -37,7 +37,7 @@
             >
           </v-tooltip>
 
-          <v-expansion-panels :value="panel">
+          <v-expansion-panels multiple v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
                 Status
