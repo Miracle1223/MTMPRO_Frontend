@@ -151,6 +151,7 @@
                   class="pa-0 white"
                 >
                   <tiptap-vuetify
+                    ref="tipTap"
                     style="caret-color: #424242 !important"
                     v-model="workflowStatus.note"
                     placeholder="Add a note..."
