@@ -409,6 +409,10 @@ const updateDisplayName = (el, storeId) => {
   }
 };
 
+const isEmptyNote = (note) => {
+  return !note || note == "<p></p>";
+};
+
 export {
   isNotNullish,
   isNullish,
@@ -418,4 +422,5 @@ export {
   stateAbbrs,
   garmentStatuses,
   updateDisplayName,
+  isEmptyNote,
 };

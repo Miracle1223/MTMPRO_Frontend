@@ -94,7 +94,7 @@
           <transition-group name="fade-transition" tag="div">
             <v-timeline-item
               v-for="(workflowStatus, i) in workflowStatuses"
-              :key="'workflow' + i"
+              :key="workflowStatus.transitionKey"
               class="mb-9"
             >
               <template v-slot:icon>
@@ -151,7 +151,7 @@
                   class="pa-0 white"
                 >
                   <tiptap-vuetify
-                    ref="tipTap"
+                    :ref="'tipTap' + i"
                     style="caret-color: #424242 !important"
                     v-model="workflowStatus.note"
                     placeholder="Add a note..."
@@ -178,23 +178,27 @@
                 <!-- Display Finished Note -->
                 <v-card-text
                   v-else-if="
-                    !workflowStatus.textFocusStatus && workflowStatus.noteAdded
+                    !workflowStatus.textFocusStatus &&
+                    !isEmptyNote(workflowStatus.note)
                   "
                   class="white pb-2"
-                  @click="focusStatusNote()"
+                  @click="focusStatusNote(workflowStatus, i)"
                 >
                   <div class="pb-1" v-html="workflowStatus.note"></div>
                 </v-card-text>
               </v-card>
               <!-- Show if note is null -->
               <div
-                v-if="!workflowStatus.noteAdded"
+                v-if="
+                  !workflowStatus.textFocusStatus &&
+                  isEmptyNote(workflowStatus.note)
+                "
                 class="pt-2 pl-5 d-inline-block"
               >
                 <v-btn
                   @click="
                     workflowStatus.noteAdded = true;
-                    workflowStatus.textFocusStatus = true;
+                    focusStatusNote(workflowStatus, i);
                   "
                   small
                   depressed
@@ -217,7 +221,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, isEmptyNote } from "@/utils/utils";
 import moment from "moment";
 import {
   TiptapVuetify,
@@ -251,9 +255,9 @@ export default {
   data() {
     return {
       selectStatus: false,
-      textFocusStatus: false,
+      // textFocusStatus: false,
       textFocusComment: false,
-      noteAdded: false,
+      // noteAdded: false,
       isOpen: false,
       garmentType: "",
       fabricImage: "",
@@ -284,6 +288,7 @@ export default {
     ...mapGetters(["storeId"]),
   },
   methods: {
+    isEmptyNote,
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
@@ -307,13 +312,12 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    focusStatusNote() {
-      this.workflowStatus.textFocusStatus = true;
-      setTimeout(() => {
-        const el = this.$refs.tipTap.$el.querySelector(".ProseMirror");
-        // el.classList.add("ProseMirror-focused");
-        el.focus();
-      }, 100);
+    focusStatusNote(workflowStatus, i) {
+      workflowStatus.textFocusStatus = true;
+      this.$nextTick(() => {
+        const editor = this.$refs["tipTap" + i][0].editor;
+        editor.focus();
+      });
     },
     selectUpdateStatus() {
       var scrollContainer = this.$el.querySelector(
@@ -336,6 +340,9 @@ export default {
           daysPassed: diffDate(new Date()),
           originalDate: new Date(),
           isManualAction: true,
+          transitionKey:
+            moment(String(new Date())).format("M/D/YY h:mma") +
+            `-${this.workflowStatuses.length + 1}`,
         });
       }, 300);
     },
@@ -415,6 +422,12 @@ export default {
             daysPassed: diffDate(new Date(workflowStatus.createdDate)),
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,
+            transitionKey:
+              moment(String(new Date(workflowStatus.createdDate))).format(
+                "MM/DD/YYYY hh:mma"
+              ) +
+              "-" +
+              workflowStatus.id,
           });
         }
       } catch (error) {
@@ -447,10 +460,10 @@ export default {
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
-    addNote(note) {
-      this.noteAdded = true;
-      this.textFocusStatus = true;
-    },
+    // addNote(note) {
+    //   this.noteAdded = true;
+    //   this.textFocusStatus = true;
+    // },
     UpdateFabricURL(url) {
       const dynamicWidth = "w_200,f_auto,q_auto:eco,e_sharpen/";
       const position = url.indexOf("upload/") + 7;
