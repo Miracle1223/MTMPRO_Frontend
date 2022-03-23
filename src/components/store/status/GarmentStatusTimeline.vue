@@ -6,6 +6,7 @@
     class="elevation-10 custom-scroll"
     app
     temporary
+    stateless
   >
     <!-- Prepend top area -->
     <template v-slot:prepend>
@@ -33,17 +34,23 @@
         </div>
 
         <v-btn
-          icon
+          depressed
+          color="primary"
           class="ml-auto align-self-start"
           @click="
             saveCard();
             isOpen = false;
           "
-          ><v-icon>mdi-close</v-icon></v-btn
+          >Done</v-btn
         >
       </v-card-title>
       <div class="px-7 pb-3">
-        <v-btn outlined block @click="selectStatus = !selectStatus">
+        <v-btn
+          outlined
+          block
+          @click="selectStatus = !selectStatus"
+          v-ripple="{ class: 'primary--text' }"
+        >
           Update Status
           <v-icon right v-if="selectStatus">mdi-menu-up </v-icon>
           <v-icon right v-else>mdi-menu-down </v-icon></v-btn
@@ -52,39 +59,41 @@
     </template>
 
     <!-- Select List -->
-    <div v-show="selectStatus">
-      <v-list dense>
-        <template v-for="(status, i) in statuses">
-          <v-list-item
-            :key="i"
-            @click="
-              selectUpdateStatus();
-              addCard(status.name, status.color, status.icon);
-            "
-            style="min-height: 40px; height: 40px"
-            class="d-flex align-center pl-9"
-          >
-            <v-list-item-icon class="mr-5">
-              <div class="d-flex align-center justify-center">
-                <v-icon size="22" :color="status.color">{{
-                  status.icon
-                }}</v-icon>
-              </div>
-            </v-list-item-icon>
-            <v-list-item-content
-              class="d-flex align-center"
-              style="font-size: 0.9rem"
-              >{{ status.name }}
-            </v-list-item-content>
-          </v-list-item>
-          <v-divider
-            v-if="status.name == 'Delivered to Client'"
-            :key="`${i}-divider`"
-            class="my-2"
-          ></v-divider>
-        </template>
-      </v-list>
-    </div>
+    <v-slide-y-transition mode="in-out" leave-absolute>
+      <div v-show="selectStatus">
+        <v-list dense>
+          <template v-for="(status, i) in statuses">
+            <v-list-item
+              :key="i"
+              @click="
+                selectUpdateStatus();
+                addCard(status.name, status.color, status.icon);
+              "
+              style="min-height: 40px; height: 40px"
+              class="d-flex align-center pl-9"
+            >
+              <v-list-item-icon class="mr-5">
+                <div class="d-flex align-center justify-center">
+                  <v-icon size="22" :color="status.color">{{
+                    status.icon
+                  }}</v-icon>
+                </div>
+              </v-list-item-icon>
+              <v-list-item-content
+                class="d-flex align-center"
+                style="font-size: 0.9rem"
+                >{{ status.name }}
+              </v-list-item-content>
+            </v-list-item>
+            <v-divider
+              v-if="status.name == 'Delivered to Client'"
+              :key="`${i}-divider`"
+              class="my-2"
+            ></v-divider>
+          </template>
+        </v-list>
+      </div>
+    </v-slide-y-transition>
 
     <!-- Timeline -->
     <div v-show="!selectStatus" ref="timeline">
@@ -134,7 +143,11 @@
                 </v-tooltip>
               </div>
               <!-- timeline card -->
-              <v-card :color="workflowStatus.statusColor" elevation="3">
+              <v-card
+                :color="workflowStatus.statusColor"
+                elevation="3"
+                class="status-card"
+              >
                 <v-card-text class="white--text py-2 align-center d-flex">
                   <div>{{ workflowStatus.statusWorkflow }}</div>
                   <v-spacer></v-spacer>
@@ -182,9 +195,13 @@
                     !isEmptyNote(workflowStatus.note)
                   "
                   class="white pb-2"
+                  style="cursor: pointer"
                   @click="focusStatusNote(workflowStatus, i)"
                 >
-                  <div class="pb-1" v-html="workflowStatus.note"></div>
+                  <div
+                    class="notes-text pb-2"
+                    v-html="workflowStatus.note"
+                  ></div>
                 </v-card-text>
               </v-card>
               <!-- Show if note is null -->
@@ -547,7 +564,7 @@ function diffDate(arg0: Date) {
   .v-timeline-item__body {
     margin-top: 5px;
 
-    .v-card {
+    .status-card {
       width: calc(100% - 34px);
     }
   }
@@ -560,6 +577,16 @@ function diffDate(arg0: Date) {
 }
 .active {
   background: rgba(129, 169, 216, 0.12);
+}
+.tiptap-vuetify-editor::v-deep {
+  .tiptap-vuetify-editor__toolbar .v-toolbar {
+    padding: 0 5px;
+  }
+  .v-btn--icon.v-size--small .v-icon {
+    height: 20px;
+    font-size: 20px;
+    width: 20px;
+  }
 }
 .status-overline {
   margin: -30px 0 4px 24px !important;
@@ -578,7 +605,8 @@ function diffDate(arg0: Date) {
     box-shadow: none;
   }
   .ProseMirror {
-    min-height: 50px;
+    min-height: 34px;
+    margin-top: 10px !important;
   }
 }
 .v-tabs::v-deep .v-tabs-bar {
