@@ -381,7 +381,7 @@ const garmentStatuses = [
   },
   {
     name: "Delivered to Client",
-    color: "#333333",
+    color: "#397652",
     icon: "mdi-check-bold",
   },
   { name: "Problem", color: "#82041a", icon: "mdi-alert" },
