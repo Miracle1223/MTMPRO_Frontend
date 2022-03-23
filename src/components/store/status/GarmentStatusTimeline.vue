@@ -93,8 +93,8 @@
           <!-- Status -->
           <transition-group name="fade-transition" tag="div">
             <v-timeline-item
-              v-for="(workflowStatus, i) in workflowStatuses"
-              :key="'workflow' + i"
+              v-for="workflowStatus in workflowStatuses"
+              :key="workflowStatus.createdDate"
               class="mb-9"
             >
               <template v-slot:icon>
