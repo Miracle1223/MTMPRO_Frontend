@@ -461,6 +461,7 @@ export default {
         lockedData: {},
         order: {},
       },
+      order: {},
       fields: {},
       loadingRLModal: false,
       gtfsData: [],
@@ -582,13 +583,6 @@ export default {
         return items;
       }
     },
-    order() {
-      if (this.garment) {
-        return this.garment.order;
-      }
-
-      return {};
-    },
   },
   methods: {
     ...mapActions({
@@ -671,7 +665,7 @@ export default {
         vm.setLoading(false);
       }
     },
-    async fetchOrder(garmentId) {
+    async fetchGarment(garmentId) {
       const vm = this;
       // vm.setLoading(true);
       try {
@@ -715,7 +709,7 @@ export default {
       }
     },
     async navToOrderDetail(order, customer_id) {
-      localStorage.setItem("orderId", order.id);
+      // localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
@@ -738,7 +732,7 @@ export default {
       return output;
     },
     fetchData(garmentId) {
-      this.fetchOrder(garmentId);
+      this.fetchGarment(garmentId);
     },
     diffDate(arg0) {
       if (!arg0) {
@@ -829,6 +823,7 @@ export default {
       obj.form = item.form;
       obj.status_date = item.status_date;
       obj.showName = item.showName;
+      obj.storeUserFirstName = item.storeUserFirstName;
     },
     viewForm(param) {
       this.ReviewLockParam = {
@@ -857,6 +852,11 @@ export default {
         const gtfs = await vm.getGTFS();
         vm.gtfsData = gtfs;
       }
+
+      vm.order = {
+        storeUserFirstName: item.storeUserFirstName,
+      };
+
       if (vm.ReviewLockParam.openModal) {
         await this.handleUpdateOngoingCustomer(item.customer_id);
         setTimeout(() => {
@@ -937,8 +937,8 @@ export default {
     },
     async handleUpdateOngoingCustomer(customerId) {
       await this.fetchCustomer({ customerId });
+      await this.setAvailableMM(customerId);
       // await this.fetchGarmentType();
-      // this.setAvailableMM(customerId);
       // this.setGarForMeasurements(customerId);
     },
     getCountsPerStatus() {
@@ -966,8 +966,8 @@ export default {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
         );
-        if (vm.garmentCards && vm.garmentCards.length) {
-          vm.garmentCards.forEach((gCardEl) => {
+        if (vm.garment) {
+          const setData = (gCardEl) => {
             if (
               gCardEl.garmentStatus !== "locked" &&
               gCardEl.form.garmentType
@@ -1026,7 +1026,9 @@ export default {
                 }
               );
             }
-          });
+          };
+
+          setData(vm.garment);
         }
       } catch (error) {
         const obj = {
