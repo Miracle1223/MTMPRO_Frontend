@@ -54,7 +54,9 @@
               </v-icon>
             </v-list-item-icon>
             <v-list-item-content>{{ status.name }}</v-list-item-content>
-            <v-list-item-content class="justify-end">Visible</v-list-item-content>
+            <v-list-item-content class="justify-end">
+              Visible
+            </v-list-item-content>
           </template>
         </v-list-item>
       </v-list>
