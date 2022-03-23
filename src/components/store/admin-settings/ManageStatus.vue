@@ -13,47 +13,49 @@
     </v-card-text>
     <v-card-text class="pt-3">
       <v-list outlined max-width="550">
-        <v-list-item v-for="(item, i) in importantStatuses" :key="i">
-          <v-list-item-icon class="mr-3">
-            <v-icon :color="getStatusObj(item).color">
-              {{ getStatusObj(item).icon }}
-            </v-icon>
-          </v-list-item-icon>
-          <v-list-item-content>{{ item }}</v-list-item-content>
-          <v-list-item-content class="justify-end">Visible</v-list-item-content>
-        </v-list-item>
         <v-list-item v-for="(status, i) in statuses" :key="i">
-          <v-list-item-icon class="mr-3">
-            <v-icon
-              size="16"
-              style="position: absolute; margin-left: 14px"
-              v-if="status.prependIcon"
-              :color="!status.isVisible ? 'grey' : status.color"
-            >
-              {{ status.prependIcon }}
-            </v-icon>
-            <v-icon :color="!status.isVisible ? 'grey' : status.color">
-              {{ status.icon }}
-            </v-icon>
-          </v-list-item-icon>
-          <v-list-item-content>
-            <div
-              :class="{ 'grey--text': !status.isVisible }"
-              :style="{ color: status.color }"
-            >
-              {{ status.name }}
-            </div>
-          </v-list-item-content>
-          <v-list-item-action>
-            <v-switch
-              dense
-              inset
-              color="black"
-              label="Visible"
-              v-model="status.isVisible"
-              @change="onChangeSetting(status)"
-            ></v-switch>
-          </v-list-item-action>
+          <template v-if="status.isVisible != 2">
+            <v-list-item-icon class="mr-3">
+              <v-icon
+                size="16"
+                style="position: absolute; margin-left: 14px"
+                v-if="status.prependIcon"
+                :color="!status.isVisible ? 'grey' : status.color"
+              >
+                {{ status.prependIcon }}
+              </v-icon>
+              <v-icon :color="!status.isVisible ? 'grey' : status.color">
+                {{ status.icon }}
+              </v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <div
+                :class="{ 'grey--text': !status.isVisible }"
+                :style="{ color: status.color }"
+              >
+                {{ status.name }}
+              </div>
+            </v-list-item-content>
+            <v-list-item-action>
+              <v-switch
+                dense
+                inset
+                color="black"
+                label="Visible"
+                v-model="status.isVisible"
+                @change="onChangeSetting(status)"
+              ></v-switch>
+            </v-list-item-action>
+          </template>
+          <template v-else>
+            <v-list-item-icon class="mr-3">
+              <v-icon :color="status.color">
+                {{ status.icon }}
+              </v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>{{ status.name }}</v-list-item-content>
+            <v-list-item-content class="justify-end">Visible</v-list-item-content>
+          </template>
         </v-list-item>
       </v-list>
     </v-card-text>
@@ -78,15 +80,16 @@ export default {
   },
   created() {
     this.garmentStatuses.forEach((garmentStatus) => {
-      if (
-        this.importantStatuses.find(
-          (status) => status.toUpperCase() == garmentStatus.name.toUpperCase()
-        )
-      ) {
-        return;
-      }
       let obj = { ...garmentStatus };
       obj.isVisible = true;
+
+      if (
+        this.importantStatuses.find(
+          (status) => status.toUpperCase() == obj.name.toUpperCase()
+        )
+      ) {
+        obj.isVisible = 2;
+      }
 
       this.statuses.push(obj);
     });
@@ -94,13 +97,6 @@ export default {
     this.fetchStatuses();
   },
   methods: {
-    getStatusObj(statusName) {
-      let status = this.garmentStatuses.find(
-        (status) => status.name.toUpperCase() == statusName.toUpperCase()
-      );
-
-      return status || { color: "#333333", icon: "mdi-hexagram" };
-    },
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
@@ -109,7 +105,7 @@ export default {
           let index = this.statuses.findIndex(
             (status) => status.name.toUpperCase() == item.name.toUpperCase()
           );
-          if (index != -1) {
+          if (index != -1 && this.statuses[index].isVisible != 2) {
             this.statuses[index].isVisible = item.isVisible;
           }
         });
