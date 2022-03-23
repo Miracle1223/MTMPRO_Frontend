@@ -384,10 +384,17 @@ const garmentStatuses = [
     color: "#397652",
     icon: "mdi-check-bold",
   },
-  { name: "Problem", color: "#82041a", icon: "mdi-alert" },
-  { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
+  { name: "Issue", color: "#82041a", icon: "mdi-alert" },
+  // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#333333", icon: "mdi-cancel" },
+];
+
+const importantStatuses = [
+  "New",
+  "Garment Submitted",
+  "Issue",
+  "Delivered to Client",
 ];
 
 const updateDisplayName = (el, storeId) => {
@@ -421,6 +428,7 @@ export {
   filters,
   stateAbbrs,
   garmentStatuses,
+  importantStatuses,
   updateDisplayName,
   isEmptyNote,
 };

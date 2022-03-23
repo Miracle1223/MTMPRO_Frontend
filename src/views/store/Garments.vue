@@ -357,7 +357,7 @@
                       <v-list-item-title>Review Garment</v-list-item-title>
                     </v-list-item>
 
-                    <v-list-item class="pl-4 pr-10">
+                    <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-tray-arrow-down</v-icon>
                       </v-list-item-icon>
@@ -386,6 +386,7 @@
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
       />
+      <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
       <!-- full screen dialog for Review And Lock -->
       <review-and-lock
         :loading="loadingRLModal"
@@ -405,16 +406,22 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { garmentStatuses, updateDisplayName } from "@/utils/utils";
+import {
+  garmentStatuses,
+  updateDisplayName,
+  importantStatuses,
+  filters,
+} from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
-import { filters } from "@/utils/utils";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 
 export default {
   name: "Garments",
   components: {
     GarmentStatusTimeline,
     ReviewAndLock,
+    DownloadPdfSnack,
   },
   async created() {
     await this.fetchStatuses();
@@ -452,6 +459,7 @@ export default {
       selected: [],
       selectedStatuses: [],
       garmentStatuses,
+      importantStatuses,
       statuses: [],
       ReviewLockParam: {
         openModal: true,
@@ -622,6 +630,14 @@ export default {
 
         this.statuses = this.garmentStatuses
           .filter((item) => {
+            if (
+              this.importantStatuses.find(
+                (status) => status.toUpperCase() == item.name.toUpperCase()
+              )
+            ) {
+              return true;
+            }
+
             let status = resp.data.find(
               (st) => st.name.toUpperCase() == item.name.toUpperCase()
             );
@@ -833,8 +849,18 @@ export default {
       this.garment = param;
       this.openReviewLock(param);
     },
+    downloadPdf(param) {
+      this.ReviewLockParam = {
+        openModal: false,
+        action: "download",
+      };
+      this.garment = param;
+      this.openReviewLock(param);
+    },
     async openReviewLock(item) {
       const vm = this;
+
+      await this.handleUpdateOngoingCustomer(item.customer_id);
       if (vm.garment.garmentStatus === "locked") {
         const manufacturerID = {
           id: "",
@@ -858,7 +884,6 @@ export default {
       };
 
       if (vm.ReviewLockParam.openModal) {
-        await this.handleUpdateOngoingCustomer(item.customer_id);
         setTimeout(() => {
           vm.$refs.reviewAndLock.open();
         }, 0);
