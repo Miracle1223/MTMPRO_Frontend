@@ -405,10 +405,14 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { garmentStatuses, updateDisplayName } from "@/utils/utils";
+import {
+  garmentStatuses,
+  updateDisplayName,
+  importantStatuses,
+  filters,
+} from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
-import { filters } from "@/utils/utils";
 
 export default {
   name: "Garments",
@@ -452,6 +456,7 @@ export default {
       selected: [],
       selectedStatuses: [],
       garmentStatuses,
+      importantStatuses,
       statuses: [],
       ReviewLockParam: {
         openModal: true,
@@ -622,6 +627,14 @@ export default {
 
         this.statuses = this.garmentStatuses
           .filter((item) => {
+            if (
+              this.importantStatuses.find(
+                (status) => status.toUpperCase() == item.name.toUpperCase()
+              )
+            ) {
+              return true;
+            }
+
             let status = resp.data.find(
               (st) => st.name.toUpperCase() == item.name.toUpperCase()
             );

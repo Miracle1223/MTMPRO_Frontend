@@ -13,19 +13,14 @@
     </v-card-text>
     <v-card-text class="pt-3">
       <v-list outlined max-width="550">
-        <v-list-item>
-          <v-list-item-icon class="mr-3"
-            ><v-icon>mdi-hexagram</v-icon></v-list-item-icon
-          >
-          <v-list-item-content> New </v-list-item-content>
+        <v-list-item v-for="(item, i) in importantStatuses" :key="i">
+          <v-list-item-icon class="mr-3">
+            <v-icon :color="getStatusObj(item).color">
+              {{ getStatusObj(item).icon }}
+            </v-icon>
+          </v-list-item-icon>
+          <v-list-item-content>{{ item }}</v-list-item-content>
           <v-list-item-content class="justify-end">Visible</v-list-item-content>
-        </v-list-item>
-        <v-list-item>
-          <v-list-item-icon class="mr-3"
-            ><v-icon>mdi-email-check-outline</v-icon></v-list-item-icon
-          >
-          <v-list-item-content> Garment Submitted </v-list-item-content>
-          <v-list-item-action-text>Visible</v-list-item-action-text>
         </v-list-item>
         <v-list-item v-for="(status, i) in statuses" :key="i">
           <v-list-item-icon class="mr-3">
@@ -66,7 +61,7 @@
 </template>
 
 <script lang="ts">
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, importantStatuses } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
 export default {
@@ -75,22 +70,37 @@ export default {
     return {
       statuses: [],
       garmentStatuses,
+      importantStatuses,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   created() {
-    for (let i = 2; i < this.garmentStatuses.length; i++) {
-      let obj = { ...this.garmentStatuses[i] };
+    this.garmentStatuses.forEach((garmentStatus) => {
+      if (
+        this.importantStatuses.find(
+          (status) => status.toUpperCase() == garmentStatus.name.toUpperCase()
+        )
+      ) {
+        return;
+      }
+      let obj = { ...garmentStatus };
       obj.isVisible = true;
 
       this.statuses.push(obj);
-    }
+    });
 
     this.fetchStatuses();
   },
   methods: {
+    getStatusObj(statusName) {
+      let status = this.garmentStatuses.find(
+        (status) => status.name.toUpperCase() == statusName.toUpperCase()
+      );
+
+      return status || { color: "#333333", icon: "mdi-hexagram" };
+    },
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
