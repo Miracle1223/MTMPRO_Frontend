@@ -35,6 +35,24 @@ const actions = {
       return error;
     }
   },
+  async fetchCustomerWithNoLoading({ rootState, dispatch, commit }, payload) {
+    const { customerId } = payload;
+    try {
+      const resp = await http.get(
+        `/customers/api/${customerId}/${rootState.storeId}`
+      );
+      commit("SET_CUSTOMER", resp.data);
+      dispatch("setOngoingCustomer", resp.data, { root: true });
+      return resp;
+    } catch (error) {
+      const obj = {
+        message: "Customer not found",
+        color: "error",
+      };
+      commit("snackbar/showMessage", obj, { root: true });
+      return error;
+    }
+  },
   async fetchGarmentType({ rootState, dispatch, commit }) {
     try {
       const resp = await http.get(`/forms?storeId=${rootState.storeId}`);
