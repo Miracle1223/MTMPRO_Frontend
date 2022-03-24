@@ -64,6 +64,7 @@
         </div>
       </v-col></v-row
     >
+
     <v-row class="mt-3">
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined class="hover-card-outline">
@@ -82,7 +83,7 @@
               :mobile-breakpoint="200"
             >
               <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip bottom>
+                <v-tooltip top>
                   <template v-slot:activator="{ on }">
                     <v-avatar size="28" v-on="on">
                       <img
@@ -97,7 +98,7 @@
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
-                <v-btn @click="routeToOrderPage(item)" icon small class="mr-n1">
+                <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
@@ -112,7 +113,7 @@
             <v-col md="12" sm="12">
               <v-card-title class="title"
                 >Garments Not Submitted
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       v-on="on"
@@ -139,7 +140,7 @@
               no-data-text="No unsubmitted garments"
               :mobile-breakpoint="200"
               sort-by="created"
-              :sort-desc="false"
+              :sort-desc="true"
             >
               <!-- :item-class="itemRowHighlight" -->
               <template v-slot:[`item.created`]="{ item }">
@@ -147,13 +148,7 @@
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
-                <v-btn
-                  @click="routeToOrderPage(item)"
-                  icon
-                  small
-                  class="mr-n1"
-                  style="margin-right: -6px"
-                >
+                <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
@@ -168,7 +163,7 @@
             <v-col md="8" sm="8">
               <v-card-title class="title"
                 >Rush Garments
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       size="17"
@@ -220,13 +215,7 @@
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
-                <v-btn
-                  @click="routeToOrderPage(item)"
-                  icon
-                  small
-                  class="mr-n1"
-                  style="margin-right: -6px"
-                >
+                <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
@@ -241,7 +230,7 @@
             <v-col md="8" sm="8">
               <v-card-title class="title"
                 >Expected Arrivals
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       size="17"
@@ -297,8 +286,8 @@
         </v-card>
       </v-col>
 
-      <v-col class="col-sm-12 col-md-6">
-        <!-- Upcoming Birthdays -->
+      <!-- <v-col class="col-sm-12 col-md-6">
+        Upcoming Birthdays
         <v-card outlined class="hover-card-outline">
           <v-row no-gutters>
             <v-col md="8" sm="8">
@@ -338,6 +327,7 @@
           </v-card-text>
         </v-card>
       </v-col>
+      -->
 
       <!-- Issues -->
       <v-col class="col-sm-12 col-md-6">
@@ -346,7 +336,7 @@
             <v-col md="8" sm="8">
               <v-card-title class="title"
                 >Issues
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       size="17"
@@ -410,6 +400,7 @@
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
+import { garmentStatuses } from "@/utils/utils";
 import { mapGetters, mapActions } from "vuex";
 export default {
   components: {
@@ -466,6 +457,7 @@ export default {
   },
   data() {
     return {
+      garmentStatuses,
       showInstallMessage: null,
       timeOfDay: null,
       expectedData: null,
@@ -475,11 +467,13 @@ export default {
         { text: "Next 30 days", value: "next" },
         { text: "Last 30 days", value: "last" },
       ],
+      headersStatuses: [{ text: "Status", value: "garmentStatus.name" }],
       headersrecentOrders: [
-        { text: "Created", value: "created" },
-        { text: "Customer", value: "user" },
+        { text: "Date", value: "created" },
+        { text: "User", value: "createdBy" },
+        { text: "Client", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "Creator", value: "createdBy" },
+
         {
           text: "",
           value: "action",
@@ -489,10 +483,10 @@ export default {
         },
       ],
       headersUnsubmitted: [
-        { text: "Created", value: "created" },
+        { text: "Date", value: "created" },
         { text: "Client", value: "Customer" },
-        { text: "Garment", value: "garmentTypeName" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "",
           value: "action",
@@ -502,10 +496,11 @@ export default {
         },
       ],
       headersrushArrivals: [
+        { text: "Date", value: "created" },
         { text: "Need By", value: "expected_by" },
         { text: "Client", value: "Customer" },
-        { text: "Garment", value: "garmentTypeName" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "",
           value: "action",
@@ -633,23 +628,23 @@ export default {
       }
       return items;
     },
-    birthdaysCust() {
-      let items = [];
-      if (this.birthdaysCustDays === "next") {
-        items = this.expectedData ? this.expectedData.customer30 : [];
-      } else {
-        items = this.expectedData ? this.expectedData.customerBefore30 : [];
-      }
-      let updatedArray = [];
-      items.forEach((el) => {
-        let obj = {};
-        obj.id = el.id;
-        obj.dob = filters.dobWithoutYr(el.dob);
-        obj.customer = filters.name(el);
-        updatedArray.push(obj);
-      });
-      return updatedArray;
-    },
+    // birthdaysCust() {
+    //   let items = [];
+    //   if (this.birthdaysCustDays === "next") {
+    //     items = this.expectedData ? this.expectedData.customer30 : [];
+    //   } else {
+    //     items = this.expectedData ? this.expectedData.customerBefore30 : [];
+    //   }
+    //   let updatedArray = [];
+    //   items.forEach((el) => {
+    //     let obj = {};
+    //     obj.id = el.id;
+    //     obj.dob = filters.dobWithoutYr(el.dob);
+    //     obj.customer = filters.name(el);
+    //     updatedArray.push(obj);
+    //   });
+    //   return updatedArray;
+    // },
     issuedGarments() {
       return this.expectedData ? this.expectedData.issuedGarments : [];
     },
