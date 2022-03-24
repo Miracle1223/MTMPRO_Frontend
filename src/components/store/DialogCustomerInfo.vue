@@ -35,19 +35,19 @@
                   tabindex="1"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" sm="6" md="6">
+              <!-- <v-col class="py-0" cols="12" sm="5" md="5">
                 <v-text-field
                   autocomplete="new-password"
                   dense
                   data-private
                   v-model="form.middleName"
-                  label="Middle Name or Initial"
+                  label="Middle Name"
                   hide-details
                   class="pb-5"
                   tabindex="2"
                 ></v-text-field>
-              </v-col>
-              <v-col class="py-0" cols="12" sm="12" md="12">
+              </v-col> -->
+              <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
                   hide-details
                   class="pb-5"
@@ -81,7 +81,7 @@
                 ></v-text-field>
               </v-col>
               <!--DOB-->
-              <v-col class="py-0 col-12 col-md-6">
+              <!-- <v-col class="py-0 col-12 col-md-6">
                 <v-text-field
                   id="date"
                   v-model="form.dob"
@@ -91,53 +91,11 @@
                   hint="MM/DD/YYYY"
                   tabindex="6"
                 ></v-text-field>
-                <!-- <v-menu
-                  clearable
-                  ref="dobmenu"
-                  v-model="dobmenu"
-                  :close-on-content-click="false"
-                  :return-value.sync="form.dob"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="290px"
-                >
-                  <template v-slot:activator="{ on }">
-                    <v-text-field
-                      dense
-                      autocomplete="new-password"
-                      data-private
-                      v-model="form.dob"
-                      label="Date of Birth"
-                      prepend-icon="mdi-calendar-star"
-                      readonly
-                      v-on="on"
-                      clearable
-                    ></v-text-field>
-                  </template> -->
-                <!-- <v-date-picker
-                    ref="picker"
-                    v-model="defaultFormatDate"
-                    color="accent"
-                    no-title
-                    scrollable
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="dobmenu = false"
-                      >Cancel</v-btn
-                    >
-                    <v-btn
-                      depressed
-                      color="primary"
-                      @click="$refs.dobmenu.save(form.dob)"
-                      >OK</v-btn
-                    >
-                  </v-date-picker> -->
-                <!-- </v-menu> -->
-              </v-col>
+              </v-col>-->
 
               <!-- Contact Info -->
               <v-col cols="12">
-                <v-card-title class="pl-0 pb-6 title"
+                <v-card-title class="pl-0 pb-2 title"
                   >Contact Info</v-card-title
                 >
               </v-col>
@@ -244,7 +202,7 @@
                 </v-col>-->
 
               <v-col cols="12">
-                <v-card-title class="pl-0 pb-6 title">Address</v-card-title>
+                <v-card-title class="pl-0 pb-2 title">Address</v-card-title>
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
