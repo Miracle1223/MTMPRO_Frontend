@@ -15,7 +15,7 @@ export const storeRoutes = [
   {
     path: "/home",
     name: "home",
-    component: Dashboard,
+    component: () => import("../views/store/Home.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {

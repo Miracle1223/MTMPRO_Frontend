@@ -861,23 +861,23 @@ export default {
       const vm = this;
 
       await this.handleUpdateOngoingCustomer(item.customer_id);
-      // if (vm.garment.garmentStatus === "locked") {
-      //   const manufacturerID = {
-      //     id: "",
-      //   };
-      //   if (item.form && item.form.manufacturer) {
-      //     manufacturerID.id = item.form.manufacturer.id;
-      //   } else {
-      //     manufacturerID.id = item.manufacturerId;
-      //   }
-      //   const data = await vm.getFieldsData(manufacturerID);
-      //   vm.viewReport = data;
-      // } else {
-      //   const data = await vm.getFieldsData(item.form.manufacturer);
-      //   vm.fields = data;
-      //   const gtfs = await vm.getGTFS();
-      //   vm.gtfsData = gtfs;
-      // }
+      if (vm.garment.garmentStatus === "locked") {
+        const manufacturerID = {
+          id: "",
+        };
+        if (item.form && item.form.manufacturer) {
+          manufacturerID.id = item.form.manufacturer.id;
+        } else {
+          manufacturerID.id = item.manufacturerId;
+        }
+        const data = await vm.getFieldsData(manufacturerID);
+        vm.viewReport = data;
+      } else {
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        vm.fields = data;
+        const gtfs = await vm.getGTFS();
+        vm.gtfsData = gtfs;
+      }
 
       vm.order = {
         storeUserFirstName: item.storeUserFirstName,
