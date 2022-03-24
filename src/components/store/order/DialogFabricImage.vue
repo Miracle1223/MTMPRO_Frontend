@@ -32,7 +32,7 @@
         <div style="height: 125px">
           <!-- SELECT OPTIONS -->
           <v-scroll-y-reverse-transition leave-absolute>
-            <v-row class="pt-2" v-if="!url && !showWebcam">
+            <v-row class="pt-2" v-if="!showWebcam">
               <!-- 'Use Camera' if camera is working -->
               <v-col v-if="hasCameraWorking" class="col-md-12 col-sm-12 pb-0">
                 <v-btn
@@ -319,6 +319,9 @@ export default {
     },
     open() {
       this.isOpen = true;
+      if (this.garment.garmentImage) {
+        this.url = this.garment.garmentImage;
+      }
     },
     cancel() {
       this.imageName = "";
@@ -367,8 +370,8 @@ export default {
         obj.fieldId = this.garment.garmentImageId;
       }
       const payload = {
-        status: "NONE",
-        gstatus: "NONE",
+        status: "DRAFT",
+        gstatus: "DRAFT",
         garmentId: this.garment.id,
         create: [],
         update: [],
