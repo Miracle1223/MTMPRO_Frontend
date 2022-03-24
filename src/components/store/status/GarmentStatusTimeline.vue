@@ -44,7 +44,7 @@
           >Done</v-btn
         >
       </v-card-title>
-      <div class="px-7 pb-3">
+      <div class="px-6 pb-3">
         <v-btn
           outlined
           block
