@@ -94,24 +94,31 @@
                       clearable
                       hide-details
                       tabindex="3"
+                      v-model="fabric.fabric_source"
                     ></v-text-field>
                     <v-text-field
                       label="Fabric Number"
                       clearable
                       hide-details
                       tabindex="4"
+                      v-model="fabric.fabric_number"
                     ></v-text-field>
                     <v-text-field
                       label="Description"
                       clearable
                       hide-details
                       tabindex="4"
+                      v-model="fabric.fabric_description"
                     ></v-text-field>
                     <v-text-field
                       label="Quantity"
                       clearable
                       hide-details
                       tabindex="4"
+                      v-model="fabric.fabric_length"
+                      v-on:keypress="isNumber($event)"
+                      inputmode="decimal"
+                      pattern="[0-9]*"
                     ></v-text-field>
                   </form>
                 </v-card-text>
@@ -660,6 +667,13 @@ export default {
       defaultFormatDate: "",
       priority: false,
       hoverFabric: false,
+      fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: "",
+      },
     };
   },
   computed: {
@@ -770,6 +784,14 @@ export default {
         this.$refs.expectedBymenu.save(val);
       }
     },
+    fabricInfoMenu(val) {
+      if (val) {
+        this.fabric.fabric_source = this.garment.fabric_source;
+        this.fabric.fabric_number = this.garment.fabric_number;
+        this.fabric.fabric_description = this.garment.fabric_description;
+        this.fabric.fabric_length = this.garment.fabric_length;
+      }
+    },
     // put watch on prop to call function for structured data & lock
     // lockMultipleIds(value) {
     //   value.forEach((ids) => {
@@ -790,6 +812,20 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46 &&
+        charCode !== 45
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
     openFabricImage() {
       this.$refs.fabricImageModal.open();
     },
@@ -851,8 +887,49 @@ export default {
       }
       vm.closeGarmentInfo();
     },
-    updateFabricInfo() {
-      return;
+    async updateFabricInfo() {
+      const payload = {
+        status: this.garment.garmentStatus,
+        data: [
+          {
+            garmentId: this.garment.id,
+            name: "source",
+            value: this.fabric.fabric_source,
+          },
+          {
+            garmentId: this.garment.id,
+            name: "fabric number",
+            value: this.fabric.fabric_number,
+          },
+          {
+            garmentId: this.garment.id,
+            name: "description",
+            value: this.fabric.fabric_description,
+          },
+          {
+            garmentId: this.garment.id,
+            name: "fabric length",
+            value: this.fabric.fabric_length,
+          },
+        ],
+      };
+
+      try {
+        await this.$http.post("garment/designFields/fabric", payload);
+        const obj = {
+          message: "Fabric info updated",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+        this.closeFabricInfo();
+        this.$emit("updateCard");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async removeItem() {
       const vm = this;
