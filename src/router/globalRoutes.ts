@@ -18,7 +18,7 @@ export const globalRoutes = [
   {
     path: "/stores",
     name: "manage-stores",
-    component: Stores,
+    component: () => import("@/views/global/Stores.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
   {
