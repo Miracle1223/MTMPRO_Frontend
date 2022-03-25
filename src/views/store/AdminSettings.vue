@@ -100,7 +100,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
-    }, 1500);
+    }, 1000);
   },
   computed: {
     tab: {

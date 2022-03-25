@@ -81,6 +81,10 @@
               :items-per-page="5"
               no-data-text="No recent orders"
               :mobile-breakpoint="200"
+              :footer-props="{
+                prevIcon: 'mdi-arrow-left',
+                nextIcon: 'mdi-arrow-right',
+              }"
             >
               <template v-slot:[`item.createdBy`]="{ item }">
                 <v-tooltip top>
@@ -101,6 +105,64 @@
                 <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
+              </template>
+            </v-data-table>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <!-- Issues -->
+      <v-col class="col-sm-12 col-md-6">
+        <v-card outlined class="hover-card-outline">
+          <v-row no-gutters>
+            <v-col md="8" sm="8">
+              <v-card-title class="title"
+                >Issues
+                <v-tooltip top max-width="200">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      size="17"
+                      color="grey"
+                      class="ml-2"
+                      style="margin-top: 3px"
+                      v-on="on"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span>Garments with an issue status</span>
+                </v-tooltip>
+              </v-card-title>
+            </v-col>
+          </v-row>
+          <v-card-text class="pt-0">
+            <v-data-table
+              :headers="headersissues"
+              :items="issuedGarments"
+              :items-per-page="5"
+              no-data-text="No issues"
+              :mobile-breakpoint="200"
+              sort-by="expected_by"
+              :sort-desc="false"
+              :footer-props="{
+                prevIcon: 'mdi-arrow-left',
+                nextIcon: 'mdi-arrow-right',
+              }"
+            >
+              <template v-slot:[`item.expected_by`]="{ item }">
+                <span>{{ item.expected_by | twoformatyear }}</span>
+              </template>
+              <template v-slot:[`item.action`]="{ item }">
+                <v-btn @click="routeToOrderPageForIssued(item)" icon small>
+                  <v-icon size="22">mdi-chevron-right</v-icon>
+                </v-btn>
+              </template>
+              <template v-slot:[`item.status_date`]="{ item }">
+                <span>{{ diffDate(item.status_date) }}</span>
+              </template>
+              <template v-slot:[`item.note`]="{ item }">
+                <div
+                  v-html="item.note"
+                  class="flex justify-center note-text"
+                ></div>
               </template>
             </v-data-table>
           </v-card-text>
@@ -328,66 +390,8 @@
         </v-card>
       </v-col>
       -->
-
-      <!-- Issues -->
-      <v-col class="col-sm-12 col-md-6">
-        <v-card outlined class="hover-card-outline">
-          <v-row no-gutters>
-            <v-col md="8" sm="8">
-              <v-card-title class="title"
-                >Issues
-                <v-tooltip top max-width="200">
-                  <template v-slot:activator="{ on }">
-                    <v-icon
-                      size="17"
-                      color="grey"
-                      class="ml-2"
-                      style="margin-top: 3px"
-                      v-on="on"
-                      >mdi-information-outline</v-icon
-                    >
-                  </template>
-                  <span>Garments with an issue status</span>
-                </v-tooltip>
-              </v-card-title>
-            </v-col>
-          </v-row>
-          <v-card-text class="pt-0">
-            <v-data-table
-              :headers="headersissues"
-              :items="issuedGarments"
-              :items-per-page="5"
-              no-data-text="No issues"
-              :mobile-breakpoint="200"
-              sort-by="expected_by"
-              :sort-desc="false"
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
-            >
-              <template v-slot:[`item.expected_by`]="{ item }">
-                <span>{{ item.expected_by | twoformatyear }}</span>
-              </template>
-              <template v-slot:[`item.action`]="{ item }">
-                <v-btn @click="routeToOrderPageForIssued(item)" icon>
-                  <v-icon size="22">mdi-chevron-right</v-icon>
-                </v-btn>
-              </template>
-              <template v-slot:[`item.status_date`]="{ item }">
-                <span>{{ diffDate(item.status_date) }}</span>
-              </template>
-              <template v-slot:[`item.note`]="{ item }">
-                <div
-                  v-html="item.note"
-                  class="flex justify-center note-text"
-                ></div>
-              </template>
-            </v-data-table>
-          </v-card-text>
-        </v-card>
-      </v-col>
     </v-row>
+    <DialogWelcome ref="welcome" />
     <DialogCustomerInfo
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
@@ -398,6 +402,7 @@
 
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import DialogWelcome from "@/components/store/DialogWelcome";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
 import { garmentStatuses } from "@/utils/utils";
@@ -406,6 +411,7 @@ export default {
   components: {
     DialogCustomerInfo,
     DialogAddOrder,
+    DialogWelcome,
   },
   async created() {
     this.setLoading(true);
@@ -457,6 +463,7 @@ export default {
   },
   data() {
     return {
+      showWelcome: false,
       garmentStatuses,
       showInstallMessage: null,
       timeOfDay: null,
@@ -537,7 +544,7 @@ export default {
         { text: "Age", value: "status_date" },
         { text: "Client", value: "customer" },
         { text: "Type", value: "garmentTypeName" },
-        { text: "Note", value: "note" },
+        { text: "Note", value: "note", width: "250px" },
         {
           text: "",
           value: "action",
@@ -551,7 +558,12 @@ export default {
       birthdaysCustDays: "next",
     };
   },
+
   async mounted() {
+    if (this.$route.params.path == "welcome") {
+      console.log("hi!");
+      this.$refs.welcome.open();
+    }
     await this.calcTimeOfDay();
     await this.checkIos();
     await this.getUnSubmittedGarments();

@@ -23,17 +23,19 @@
             ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
           <!-- Fabric Info -->
-          <div
-            v-if="garment.fabric_source || garment.fabric_source"
-            class="fabric-gradient d-flex align-self-end"
-          >
-            <v-card-text class="fabric-text px-6 py-0">
-              <span v-if="garment.fabric_source || garment.fabric_number"
-                >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
-              >
-              <span v-else>No fabric info</span>
-            </v-card-text>
-          </div>
+          <v-slide-y-reverse-transition>
+            <div
+              v-if="garment.fabric_source || garment.fabric_source"
+              class="fabric-gradient d-flex align-self-end"
+            >
+              <v-card-text class="fabric-text px-6 py-0">
+                <span v-if="garment.fabric_source || garment.fabric_number"
+                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
+                >
+                <span v-else>No fabric info</span>
+              </v-card-text>
+            </div>
+          </v-slide-y-reverse-transition>
         </v-img>
         <!-- <v-divider class="grey lighten-3"></v-divider> -->
         <div style="position: absolute; right: 14px; margin-top: 9px">
