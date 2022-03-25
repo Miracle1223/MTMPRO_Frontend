@@ -133,15 +133,19 @@
               </v-card-title>
             </v-col>
           </v-row>
-          <v-card-text class="pt-0">
+          <v-card-text
+            class="pt-0 scrollable custom-scroll"
+            style="height: 302px"
+          >
             <v-data-table
               :headers="headersissues"
               :items="issuedGarments"
-              :items-per-page="5"
+              disable-pagination
               no-data-text="No issues"
               :mobile-breakpoint="200"
               sort-by="expected_by"
               :sort-desc="false"
+              hide-default-footer
               :footer-props="{
                 prevIcon: 'mdi-arrow-left',
                 nextIcon: 'mdi-arrow-right',
@@ -160,6 +164,7 @@
               </template>
               <template v-slot:[`item.note`]="{ item }">
                 <div
+                  style=""
                   v-html="item.note"
                   class="flex justify-center note-text"
                 ></div>
@@ -529,22 +534,11 @@ export default {
           width: "40px",
         },
       ],
-      headersbirthdaysCust: [
-        { text: "Birthday", value: "dob" },
-        { text: "Client", value: "customer" },
-        {
-          text: "",
-          value: "action",
-          align: "right",
-          sortable: false,
-          width: "40px",
-        },
-      ],
       headersissues: [
         { text: "Age", value: "status_date" },
         { text: "Client", value: "customer" },
         { text: "Type", value: "garmentTypeName" },
-        { text: "Note", value: "note", width: "250px" },
+        { text: "Note", value: "note", width: "230px" },
         {
           text: "",
           value: "action",
