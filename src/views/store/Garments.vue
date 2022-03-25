@@ -596,6 +596,7 @@ export default {
     ...mapActions({
       setLoading: "setLoading",
       fetchGarmentType: "customer/fetchGarmentType",
+      fetchCustomer: "customer/fetchCustomer",
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
     }),
     normalDate(date) {
@@ -733,7 +734,7 @@ export default {
       ) {
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       } else {
-        await this.fetchCustomer({ customerId: customer_id });
+        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       }
     },
