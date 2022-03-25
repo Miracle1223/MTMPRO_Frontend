@@ -1,327 +1,374 @@
 <template>
-  <v-container>
-    <v-card flat>
-      <v-card-title class="headline pb-7">Garments</v-card-title>
-      <v-card-text class="pb-0">
-        <!-- <v-row>
-          <v-col class="col-12 col-md-4 col-sm-4 col-xs-12">
-            <div class="d-flex align-center">
+  <div>
+    <v-navigation-drawer
+      width="250"
+      class="custom-scroll"
+      app
+      permanent
+      clipped
+      style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
+    >
+      <v-card flat>
+        <v-card-text class="px-3 pt-3 pb-0">
+          <!-- Search -->
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on }">
+              <v-text-field
+                class="mb-2"
+                outlined
+                placeholder="Search"
+                prepend-inner-icon="mdi-magnify"
+                v-model="search"
+                hide-details
+                dense
+                clearable
+                v-on="on"
+              ></v-text-field>
+            </template>
+            <span style="line-height: 1.3rem">
+              Search by:
+              <ul>
+                <li>Customer Name</li>
+                <li>Garment Type</li>
+                <li>Garment #</li>
+                <li>Fabric Source</li>
+                <li>Fabric #</li>
+              </ul></span
+            >
+          </v-tooltip>
 
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-btn
-                    elevation="0"
-                    class="primary--text"
-                    icon
-                    outlined
-                    v-on="on"
-                    @click="showFilters = !showFilters"
-                    ><v-icon size="19">mdi-filter-variant</v-icon></v-btn
-                  ></template
-                ><span>Filters</span>
-              </v-tooltip>
-            </div>
-          </v-col>
-        </v-row> -->
-        <!-- Filters -->
-        <v-slide-y-transition>
-          <v-card flat class="mt-2 mb-3 background">
-            <v-card-text>
-              <v-row class="mx-n5">
-                <!-- Search -->
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12"
-                  ><v-tooltip bottom>
-                    <template v-slot:activator="{ on }">
-                      <v-text-field
-                        outlined
-                        :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-2'"
-                        placeholder="Search Garments"
-                        v-model="search"
-                        hide-details
-                        prepend-inner-icon="mdi-magnify"
-                        dense
-                        clearable
-                        v-on="on"
-                      ></v-text-field>
-                    </template>
-                    <span style="line-height: 1.3rem">
-                      Search by:
-                      <ul>
-                        <li>Customer Name</li>
-                        <li>Garment Type</li>
-                        <li>Garment #</li>
-                        <li>Fabric Source</li>
-                        <li>Fabric #</li>
-                      </ul></span
-                    >
-                  </v-tooltip></v-col
+          <v-expansion-panels multiple v-model="panel">
+            <v-expansion-panel>
+              <v-expansion-panel-header class="px-1 py-0">
+                Status
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="px-0">
+                <!-- status filters -->
+                <div
+                  v-for="(status, i) in statuses"
+                  style="padding: 1px 0"
+                  :key="i"
+                  class="hover-check"
                 >
-                <!-- Created Date -->
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-menu
-                    ref="expectedBymenu"
-                    v-model="expectedBymenu"
-                    :close-on-content-click="false"
-                    :return-value.sync="dates"
-                    transition="slide-y"
-                  >
-                    <template v-slot:activator="{ on }">
-                      <v-text-field
-                        outlined
-                        :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
-                        clearable
-                        dense
-                        v-model="dateRangeText"
-                        placeholder="Date Range"
-                        prepend-inner-icon="mdi-calendar"
-                        readonly
-                        hide-details
-                        @click:clear="clearInput()"
-                        v-on="on"
-                      >
-                      </v-text-field>
-                    </template>
-                    <v-date-picker
-                      range
-                      color="accent"
-                      v-model="dates"
-                      no-title
-                    >
-                      <v-card-actions class="text-right">
-                        <v-btn
-                          depressed
-                          small
-                          color="primary"
-                          @click="getDateRange(dates)"
-                          >OK</v-btn
-                        >
-                        <v-btn
-                          text
-                          color="primary"
-                          @click="cancelDateRange()"
-                          small
-                          >Cancel</v-btn
-                        >
-                      </v-card-actions>
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
-                <!-- Status -->
-                <!-- <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-select
-                    outlined
-                    v-model="value"
-                    autocomplete
-                    placeholder="Status"
-                    hide-details
-                    dense
-                    prepend-inner-icon="mdi-timeline-text-outline"
-                  ></v-select
-                ></v-col> -->
-                <!-- Creator -->
-                <v-col class="col-12 col-md-3 col-sm-3 col-xs-12">
-                  <v-select
-                    outlined
-                    v-if="
-                      !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
-                    "
-                    :items="users"
-                    item-text="name"
-                    item-value="id"
-                    v-model="selectedUserId"
-                    autocomplete
-                    placeholder="Creator"
-                    hide-details
-                    dense
-                    clearable
-                    :menu-props="{ offsetY: true }"
-                    prepend-inner-icon="mdi-account-search"
-                    :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-2'"
-                  ></v-select>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
                   <v-checkbox
-                    v-model="selected"
-                    value="Not Submitted"
+                    class="mt-0 pt-0 status-check"
                     dense
                     flat
-                    color="primary"
+                    :color="status.color"
                     inset
                     hide-details
+                    :value="status.name"
+                    v-model="selectedStatuses"
                   >
                     <template v-slot:label>
-                      Not submitted
-                      <!-- <v-tooltip bottom>
-                        <template v-slot:activator="{ on }">
-                          <v-icon v-on="on">mdi-information-outline</v-icon>
-                        </template>
-                        <span>Tooltip</span>
-                      </v-tooltip> -->
+                      <v-icon
+                        size="16"
+                        class="mr-2 ml-n1"
+                        :color="status.color"
+                        >{{ status.icon }}</v-icon
+                      >
+                      <span
+                        class="status-filter-name"
+                        :style="{ color: status.color }"
+                      >
+                        {{ status.name }}</span
+                      >
+                      <span class="status-count d-flex ml-auto">{{
+                        status.count
+                      }}</span>
                     </template>
                   </v-checkbox>
-                </v-col>
-                <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
-                  <v-checkbox
-                    v-model="selected"
-                    class="d-flex"
-                    dense
-                    flat
-                    color="primary"
-                    inset
-                    hide-details
-                    label="Rush"
-                    value="Rush"
-                  ></v-checkbox>
-                </v-col>
-                <v-col class="col-12 col-md-2 col-sm-2 col-xs-6">
-                  <v-checkbox
-                    v-model="selected"
-                    class="d-flex"
-                    dense
-                    flat
-                    color="primary"
-                    inset
-                    hide-details
-                    label="Unlocked"
-                    value="Unlocked"
-                  ></v-checkbox>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </v-slide-y-transition>
-      </v-card-text>
+                  <v-divider
+                    v-if="status.name == 'Delivered to Client'"
+                    :key="`${i}-divider`"
+                    style="margin: 4px 0"
+                  ></v-divider>
+                </div>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
 
-      <v-card-text class="pt-2">
-        <v-data-table
-          :headers="header"
-          :items="items"
-          :items-per-page="10"
-          :search="search"
-          class="elevation-0"
-          no-data-text="No Data"
-        >
-          <template v-slot:expanded-item="{ headers, item }">
-            <td :colspan="headers.length">More info about {{ item.name }}</td>
-          </template>
-          <template v-slot:[`item.fabric`]="{ item }">
-            <div class="d-flex align-center">
-              <div>
+            <v-expansion-panel>
+              <v-expansion-panel-header class="px-1 py-0">
+                More Filters
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="px-0">
+                <!-- Created Date -->
                 <v-menu
-                  offset-x
-                  open-on-hover
-                  nudge-top="96"
-                  transition="slide-x-transition"
+                  ref="expectedBymenu"
+                  v-model="expectedBymenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="dates"
+                  transition="slide-y"
                 >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-avatar
-                      tile
-                      size="50"
-                      class="swatch"
-                      v-if="item.fabric.fabricImage"
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      outlined
+                      class="mb-2"
+                      clearable
+                      dense
+                      v-model="dateRangeText"
+                      placeholder="Date Range"
+                      readonly
+                      hide-details
+                      @click:clear="clearInput()"
                       v-on="on"
-                      v-bind="attrs"
                     >
-                      <img :src="UpdateFabricURL(item.fabric.fabricImage)" />
-                    </v-avatar>
-                    <v-avatar
-                      tile
-                      size="50"
-                      color="grey lighten-2"
-                      class="swatch"
-                      v-else
-                      ><img class="img-optimize"
-                    /></v-avatar>
+                    </v-text-field>
                   </template>
-                  <v-card
-                    height="230"
-                    width="230"
-                    :img="item.fabric.fabricImage"
-                  ></v-card>
+                  <v-date-picker range color="accent" v-model="dates" no-title>
+                    <v-card-actions class="text-right">
+                      <v-btn
+                        depressed
+                        small
+                        color="primary"
+                        @click="getDateRange(dates)"
+                        >OK</v-btn
+                      >
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="cancelDateRange()"
+                        small
+                        >Cancel</v-btn
+                      >
+                    </v-card-actions>
+                  </v-date-picker>
                 </v-menu>
-              </div>
-              <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
-                <div>{{ item.fabricName }}</div>
-                <div>{{ item.fabricNumber }}</div>
-              </div>
-            </div>
-          </template>
-          <!-- <template v-slot:[`item.status`]="{ item }">
-            <v-icon
-              size="20"
-              style="position: relative"
-              :color="item.statuses.color"
-              @click="
-                $refs.garmentStatusTimeline.open(
-                  item.garmentId,
-                  item.submittedUser,
-                  item.createdBy,
-                  item.garmentType,
-                  item.fabric.fabricImage,
-                  item.garmentNumber,
-                  item.form && item.form.manufacturer && item.form.manufacturer.name
-                )
-              "
-              >{{ item.statuses.icon }}</v-icon
-            > -->
-          <!--             <v-chip
-              outlined
-              small
-              label
-              color="blue"
-              :style="'background:' + item.statuses.color"
-              :src="item.status"
-              @click="
-                $refs.garmentStatusTimeline.open(
-                  item.garmentId,
-                  item.submittedUser,
-                  item.createdBy,
-                  item.garmentType
-                )
-              "
-            >
-              {{ item.status }}
-            </v-chip> !-->
-          <!-- </template> -->
-          <template v-slot:[`item.createdBy`]="{ item }">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-avatar size="30" v-on="on">
-                  <img
-                    alt="Avatar"
-                    :src="item.createdBy"
-                    class="img-optimize user"
-                  />
-                </v-avatar>
-              </template>
-              <span>{{ item.createdByName }}</span>
-            </v-tooltip>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
-            <!-- <v-btn icon>
-                  <v-icon size="22">mdi-dots-vertical</v-icon>
-                </v-btn> -->
-            <!-- <v-btn
-                  @click="navToOrderDetail(item.order.id, item.customer)"
-                  icon
-                  class="float-right"
-                >
-                  <v-icon size="22">mdi-chevron-right</v-icon>
-                </v-btn> -->
-            <v-btn
-              :small="$vuetify.breakpoint.smAndUp"
-              :block="$vuetify.breakpoint.xs"
-              depressed
-              @click="navToOrderDetail(item.order, item.customer_id)"
-              class="float-right primary--text"
-            >
-              View Order
-            </v-btn>
-          </template>
 
-          <!-- <template v-slot:[`item.status`]="{ item }">
+                <!-- User Dropdown -->
+                <v-select
+                  outlined
+                  v-if="
+                    !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
+                  "
+                  :items="users"
+                  item-text="name"
+                  item-value="id"
+                  v-model="selectedUserId"
+                  autocomplete
+                  placeholder="User"
+                  hide-details
+                  dense
+                  clearable
+                  :menu-props="{ offsetY: true }"
+                  class="mb-2"
+                ></v-select>
+
+                <!-- Checkbox -->
+                <v-checkbox
+                  v-model="selected"
+                  value="Not Submitted"
+                  dense
+                  flat
+                  color="primary"
+                  inset
+                  hide-details
+                  class="mt-0"
+                >
+                  <template v-slot:label>
+                    Not submitted
+                    <v-tooltip bottom>
+                      <template v-slot:activator="{ on }">
+                        <v-icon v-on="on">mdi-information-outline</v-icon>
+                      </template>
+                      <span>Tooltip</span>
+                    </v-tooltip>
+                  </template>
+                </v-checkbox>
+                <v-checkbox
+                  v-model="selected"
+                  dense
+                  flat
+                  color="primary"
+                  inset
+                  hide-details
+                  label="Rush"
+                  value="Rush"
+                  class="mt-0 pt-0"
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="selected"
+                  dense
+                  flat
+                  color="primary"
+                  inset
+                  hide-details
+                  label="Unlocked"
+                  value="Unlocked"
+                  class="mt-0 pt-0"
+                ></v-checkbox>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
+        </v-card-text>
+      </v-card>
+    </v-navigation-drawer>
+    <v-container class="pt-2">
+      <v-card flat>
+        <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
+        <v-card-text class="py-0">
+          <v-data-table
+            :headers="header"
+            :items="items"
+            :items-per-page="12"
+            :search="search"
+            :custom-sort="customSort"
+            flat
+            no-data-text="No Data"
+          >
+            <template v-slot:expanded-item="{ headers, item }">
+              <td :colspan="headers.length">More info about {{ item.name }}</td>
+            </template>
+            <template v-slot:[`item.fabric`]="{ item }">
+              <div class="d-flex align-center">
+                <div>
+                  <v-menu
+                    offset-x
+                    open-on-hover
+                    nudge-top="96"
+                    transition="slide-x-transition"
+                  >
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-avatar
+                        tile
+                        size="42"
+                        class="swatch"
+                        v-if="item.fabric.fabricImage"
+                        v-on="on"
+                        v-bind="attrs"
+                      >
+                        <img :src="UpdateFabricURL(item.fabric.fabricImage)" />
+                      </v-avatar>
+                      <v-avatar
+                        tile
+                        size="42"
+                        color="grey lighten-2"
+                        class="swatch"
+                        v-else
+                        ><img class="img-optimize"
+                      /></v-avatar>
+                    </template>
+                    <v-card
+                      height="230"
+                      width="230"
+                      :img="item.fabric.fabricImage"
+                    ></v-card>
+                  </v-menu>
+                </div>
+                <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
+                  <div>{{ item.fabricName }}</div>
+                  <div>{{ item.fabricNumber }}</div>
+                </div>
+              </div>
+            </template>
+            <template v-slot:[`item.status`]="{ item }">
+              <v-chip
+                dark
+                small
+                label
+                :color="item.statuses.color"
+                v-if="item.statuses"
+                @click="
+                  $refs.garmentStatusTimeline.open(
+                    item.garmentId,
+                    item.submittedUser,
+                    item.createdBy,
+                    item.garmentType,
+                    item.fabric.fabricImage,
+                    item.garmentNumber,
+                    item.form &&
+                      item.form.manufacturer &&
+                      item.form.manufacturer.showName
+                  )
+                "
+              >
+                <v-icon
+                  left
+                  size="14"
+                  style="opacity: 0.5"
+                  v-if="item.statuses"
+                  >{{ item.statuses.icon }}</v-icon
+                >
+                <v-icon
+                  size="13"
+                  style="
+                    position: absolute;
+                    margin-left: 3px;
+                    margin-top: -4px;
+                    opacity: 0.6;
+                  "
+                  v-if="item.statuses.prependIcon"
+                >
+                  {{ item.statuses.prependIcon }}
+                </v-icon>
+                <span> {{ item.statuses.name }}</span>
+              </v-chip>
+            </template>
+            <template v-slot:[`item.createdBy`]="{ item }">
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-avatar size="28" v-on="on">
+                    <img
+                      alt="Avatar"
+                      :src="item.createdBy"
+                      class="img-optimize user"
+                    />
+                  </v-avatar>
+                </template>
+                <span>{{ item.createdByName }}</span>
+              </v-tooltip>
+            </template>
+            <template v-slot:[`item.status_date`]="{ item }">
+              {{ diffDate(item.status_date) }}
+            </template>
+            <template v-slot:[`item.action`]="{ item }">
+              <v-menu
+                offset-x
+                left
+                transition="slide-x-reverse-transition"
+                nudge-top="4"
+              >
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn
+                    icon
+                    :small="$vuetify.breakpoint.smAndUp"
+                    class="float-right"
+                    v-on="onMenu"
+                  >
+                    <v-icon size="20">mdi-dots-vertical</v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-list dense class="py-0">
+                    <v-list-item
+                      class="pl-4 pr-10"
+                      @click="navToOrderDetail(item.order, item.customer_id)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-folder-move-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Go to Order</v-list-item-title>
+                    </v-list-item>
+
+                    <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-file-document-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Review Garment</v-list-item-title>
+                    </v-list-item>
+
+                    <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Download PDF</v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </v-card>
+              </v-menu>
+            </template>
+
+            <!-- <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
@@ -332,33 +379,63 @@
                   Status Label
                 </v-chip>
               </template> -->
-        </v-data-table>
-      </v-card-text>
-    </v-card>
-    <GarmentStatusTimeline ref="garmentStatusTimeline" />
-  </v-container>
+          </v-data-table>
+        </v-card-text>
+      </v-card>
+      <GarmentStatusTimeline
+        ref="garmentStatusTimeline"
+        @fetch-data="fetchData"
+      />
+      <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
+      <!-- full screen dialog for Review And Lock -->
+      <review-and-lock
+        :loading="loadingRLModal"
+        :garment="garment"
+        :fields="fields"
+        :gtfsData="gtfsData"
+        :order="order"
+        :viewReport="viewReport"
+        @done="handleReviewAndLock"
+        @closeDownloadModal="closeDownloadModal"
+        ref="reviewAndLock"
+        @modalhide="$emit('softreset')"
+      />
+    </v-container>
+  </div>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+import {
+  garmentStatuses,
+  updateDisplayName,
+  importantStatuses,
+  filters,
+} from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
+
 export default {
   name: "Garments",
   components: {
     GarmentStatusTimeline,
+    ReviewAndLock,
+    DownloadPdfSnack,
   },
-  created() {
+  async created() {
+    await this.fetchStatuses();
     this.fetchAllOrders();
     this.getStoreUsers();
   },
   data() {
     return {
+      panel: [0],
       modelPlaceholder: null,
-      showFilters: false,
       header: [
         { text: "Date", value: "created" },
-        { text: "Customer", value: "customer" },
+        { text: "User", value: "createdBy" },
+        { text: "Client Name", value: "customer" },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber" },
@@ -366,9 +443,9 @@ export default {
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
-        // { text: "Status", value: "status" },
-        { text: "Creator", value: "createdBy" },
-        { text: false, value: "action", sortable: false },
+        { text: "Status", value: "status" },
+        { text: "Days in Status", value: "status_date", align: "center" },
+        { text: false, value: "action", sortable: false, width: 26 },
       ],
       orders: [],
       users: [],
@@ -379,86 +456,66 @@ export default {
       selectedUserId: "",
       expectedBymenu: false,
       UserFilter: true,
-      statuses: [
-        { name: "New", color: "#1ab04c", icon: "mdi-flare" },
-        {
-          name: "Pending Fabric",
-          color: "#d68100",
-          icon: "mdi-select-inverse",
-        }, //mdi-select-inverse
-        {
-          name: "Production",
-          color: "#226eba",
-          icon: "mdi-content-cut",
-        },
-        {
-          name: "Rush Production",
-          color: "#226eba",
-          icon: "mdi-timer-outline",
-        },
-        {
-          name: "Shipped",
-          color: "#56a8b3",
-          icon: "mdi-package-variant-closed",
-          isActive: true,
-        },
-        { name: "Received", color: "#009c84", icon: "mdi-package-variant" },
-        {
-          name: "Ready for Fitting",
-          color: "#009c84",
-          icon: "mdi-account-check",
-        },
-        { name: "Alterations", color: "#c6c172", icon: "mdi-tag-text" },
-        {
-          name: "Alterations Complete",
-          color: "#cca539",
-          icon: "mdi-calendar-check",
-        },
-        { name: "Delivered/Shipped", color: "#555", icon: "mdi-check-all" },
-        { name: "Hold", color: "#e68a4c", icon: "mdi-pause" },
-        { name: "Issue", color: "#B71C1C", icon: "mdi-alert" },
-        { name: "Cancelled", color: "#bbb", icon: "mdi-cancel" },
-      ],
       selected: [],
+      selectedStatuses: [],
+      garmentStatuses,
+      importantStatuses,
+      statuses: [],
+      ReviewLockParam: {
+        openModal: true,
+        action: "",
+      },
+      garment: {
+        lockedData: {},
+        order: {},
+      },
+      order: {},
+      fields: {},
+      loadingRLModal: false,
+      gtfsData: [],
+      viewReport: [],
     };
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     items() {
       let items = [];
-      if (this.orders.length || this.selected.length) {
-        this.orders.forEach((item) => {
-          let obj = {};
-          (obj.order = item.order), (obj.created = item.order.orderDate);
-          obj.garmentId = item.id;
-          obj.submittedUser = item.submittedUser;
-          obj.status = item.statusWorkflow;
-          obj.statuses = this.statuses.find(
-            (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-          );
-          obj.fabricName = item.fabric_source;
-          obj.fabricNumber = item.fabric_number;
-          obj.fabric = { fabricImage: item.garmentImage };
-          obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-          obj.customer_id = item.order.customer.id;
-          obj.expectedBy = item.expected_by;
-          obj.garmentType = item.form
-            ? item.form.garmentType
-              ? item.form.garmentType.name
-              : item.form.compositeGarmentType.name
-            : item.garmentTypeName;
-          obj.customer =
-            item.order.customer.firstName + " " + item.order.customer.lastName;
-          obj.storeUserId = item.order ? item.order.storeUserId : "";
-          obj.createdBy = item.storeUserPicture;
-          obj.createdByName =
-            item.storeUserFirstName + " " + item.storeUserLastName;
-          obj.garmentStatus = item.garmentStatus;
-          obj.priority = item.priority;
-          obj.productionStatus = item.productionStatus;
-          obj.form = item.form;
-          items.push(obj);
-        });
+      if (
+        this.orders.length ||
+        this.selected.length ||
+        this.selectedStatuses.length ||
+        this.statuses.length
+      ) {
+        this.orders
+          .filter((item) => {
+            if (
+              !this.statuses.find(
+                (status) =>
+                  status.name.toUpperCase() == item.statusWorkflow.toUpperCase()
+              )
+            ) {
+              return false;
+            }
+
+            if (!this.selectedStatuses.length) {
+              return true;
+            }
+            if (
+              this.selectedStatuses.length &&
+              this.selectedStatuses.find(
+                (status) =>
+                  status.toUpperCase() == item.statusWorkflow.toUpperCase()
+              )
+            ) {
+              return true;
+            }
+            return false;
+          })
+          .forEach((item) => {
+            let obj = {};
+            this.updateGarment(obj, item);
+            items.push(obj);
+          });
         if (this.selectedUserId) {
           let filteredItem = [];
           items.forEach((element) => {
@@ -473,7 +530,8 @@ export default {
           let filtercheckboxItems = [];
           if (this.selected.indexOf("Not Submitted") > -1) {
             filtercheckboxItems = items.filter(
-              (el) => el.productionStatus !== "Submitted"
+              // (el) => el.productionStatus !== "Submitted"
+              (el) => el.status !== "Garment Submitted"
             );
             items = filtercheckboxItems;
           }
@@ -495,8 +553,9 @@ export default {
 
             let filterArray = [];
             items.forEach((element) => {
-              const fDate = this.normalDate(element.created);
+              const fDate = this.normalDate(element.created_org);
               const orderDate = new Date(fDate);
+
               if (orderDate.getTime() == d1.getTime()) {
                 filterArray.push(element);
               }
@@ -512,7 +571,7 @@ export default {
             }
             let filterArray = [];
             items.forEach((element) => {
-              const fDate = this.normalDate(element.created);
+              const fDate = this.normalDate(element.created_org);
               const orderDate = new Date(fDate);
               if (
                 orderDate.getTime() >= d1.getTime() &&
@@ -536,7 +595,8 @@ export default {
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer",
+      fetchGarmentType: "customer/fetchGarmentType",
+      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
     }),
     normalDate(date) {
       if (!date) return null;
@@ -564,6 +624,43 @@ export default {
       vm.dateRangeText = "";
       vm.dates = [];
     },
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses
+          .filter((item) => {
+            if (
+              this.importantStatuses.find(
+                (status) => status.toUpperCase() == item.name.toUpperCase()
+              )
+            ) {
+              return true;
+            }
+
+            let status = resp.data.find(
+              (st) => st.name.toUpperCase() == item.name.toUpperCase()
+            );
+
+            if (status && !status.isVisible) {
+              return false;
+            }
+
+            return true;
+          })
+          .map((item) => {
+            const obj = { ...item };
+            obj.count = 0;
+            return obj;
+          });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async fetchAllOrders() {
       const vm = this;
       vm.setLoading(true);
@@ -572,6 +669,8 @@ export default {
           "/garment/store/" + parseInt(vm.storeId)
         );
         vm.orders = resp.data;
+        this.updateManufactureShowName();
+        this.getCountsPerStatus();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -580,6 +679,24 @@ export default {
         vm.$root.openSnackbar(obj);
       } finally {
         vm.setLoading(false);
+      }
+    },
+    async fetchGarment(garmentId) {
+      const vm = this;
+      // vm.setLoading(true);
+      try {
+        const resp = await vm.$http.get(
+          "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
+        );
+        this.replaceGarment(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        // vm.setLoading(false);
       }
     },
     //Get store user data
@@ -608,7 +725,7 @@ export default {
       }
     },
     async navToOrderDetail(order, customer_id) {
-      localStorage.setItem("orderId", order.id);
+      // localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
@@ -630,11 +747,452 @@ export default {
       ].join("");
       return output;
     },
+    fetchData(garmentId) {
+      this.fetchGarment(garmentId);
+    },
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0;
+      }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
+    customSort(items, index, isDesc) {
+      if (index[0] != "status_date") {
+        items.sort((a, b) => {
+          if (isDesc[0]) {
+            return a[index] < b[index] ? -1 : 1;
+          } else {
+            return b[index] < a[index] ? -1 : 1;
+          }
+        });
+      } else {
+        items.sort((a, b) => {
+          let da = this.diffDate(a[index]),
+            db = this.diffDate(b[index]);
+
+          if (isDesc[0]) {
+            return da < db ? -1 : 1;
+          } else {
+            return db < da ? -1 : 1;
+          }
+        });
+      }
+
+      return items;
+    },
+    replaceGarment(garment) {
+      let order = this.orders.find((order) => order.id == garment.id);
+
+      if (!order) {
+        return false;
+      }
+
+      let skippedAttrs = [
+        "storeUserEmail",
+        "storeUserFirstName",
+        "storeUserLastName",
+        "storeUserName",
+        "storeUserNickName",
+        "storeUserPicture",
+      ];
+
+      Object.keys(order).forEach((key) => {
+        if (skippedAttrs.indexOf(key) == -1) {
+          order[key] = garment[key];
+        }
+      });
+      this.getCountsPerStatus();
+    },
+    updateGarment(obj, item) {
+      obj.id = item.id;
+      obj.order = item.order;
+      obj.created = filters.normalDate1(item.order.orderDate);
+      obj.created_org = item.order.orderDate;
+      obj.garmentId = item.id;
+      obj.submittedUser = item.submittedUser;
+      obj.status = item.statusWorkflow;
+      obj.statuses = this.garmentStatuses.find(
+        (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+      );
+      obj.fabricName = item.fabric_source;
+      obj.fabricNumber = item.fabric_number;
+      obj.fabric = { fabricImage: item.garmentImage };
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.customer_id = item.order.customer.id;
+      obj.expectedBy = filters.normalDate1(item.expected_by);
+      obj.garmentType = item.form
+        ? item.form.garmentType
+          ? item.form.garmentType.name
+          : item.form.compositeGarmentType.name
+        : item.garmentTypeName;
+      obj.customer =
+        item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.createdBy = item.storeUserPicture;
+      obj.createdByName =
+        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.garmentStatus = item.garmentStatus;
+      obj.priority = item.priority;
+      obj.productionStatus = item.productionStatus;
+      obj.form = item.form;
+      obj.status_date = item.status_date;
+      obj.showName = item.showName;
+      obj.storeUserFirstName = item.storeUserFirstName;
+    },
+    viewForm(param) {
+      this.ReviewLockParam = {
+        openModal: true,
+        action: "viewForm",
+      };
+      this.garment = param;
+      this.openReviewLock(param);
+    },
+    downloadPdf(param) {
+      this.ReviewLockParam = {
+        openModal: false,
+        action: "download",
+      };
+      this.garment = param;
+      this.openReviewLock(param);
+    },
+    async openReviewLock(item) {
+      const vm = this;
+
+      await this.handleUpdateOngoingCustomer(item.customer_id);
+      if (vm.garment.garmentStatus === "locked") {
+        const manufacturerID = {
+          id: "",
+        };
+        if (item.form && item.form.manufacturer) {
+          manufacturerID.id = item.form.manufacturer.id;
+        } else {
+          manufacturerID.id = item.manufacturerId;
+        }
+        const data = await vm.getFieldsData(manufacturerID);
+        vm.viewReport = data;
+      } else {
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        vm.fields = data;
+        const gtfs = await vm.getGTFS();
+        vm.gtfsData = gtfs;
+      }
+
+      vm.order = {
+        storeUserFirstName: item.storeUserFirstName,
+      };
+
+      if (vm.ReviewLockParam.openModal) {
+        setTimeout(() => {
+          vm.$refs.reviewAndLock.open();
+        }, 0);
+      } else {
+        if (vm.ReviewLockParam.action === "download") {
+          vm.$refs.downloadPdfSnack.open();
+          vm.$refs.reviewAndLock.print("orderCard"); //HERE
+        } else if (vm.ReviewLockParam.action === "lock") {
+          await vm.$refs.reviewAndLock.setBackBookendDesign();
+          await vm.$refs.reviewAndLock.setItemGI();
+          await vm.$refs.reviewAndLock.setFabricAndButton();
+          await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+          await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+          await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+          setTimeout(() => {
+            vm.$refs.reviewAndLock.lockGarment("orderCard");
+          }, 0);
+        }
+      }
+    },
+    async getFieldsData(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async getGTFS() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async handleReviewAndLock(payload) {
+      const vm = this;
+      vm.loadingRLModal = true;
+      try {
+        const resp = await vm.$http.post("garment/lock", payload);
+        const obj = {
+          message: "Garment locked",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.reviewAndLock.close();
+        vm.$emit("reviewed");
+        vm.$set(vm.garment, ["garmentStatus"], "locked");
+        vm.loadingRLModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingRLModal = false;
+      }
+    },
+    closeDownloadModal() {
+      this.$refs.downloadPdfSnack.close();
+    },
+    async handleUpdateOngoingCustomer(customerId) {
+      await this.fetchCustomerWithNoLoading({ customerId });
+      await this.setAvailableMM(customerId);
+
+      // await this.fetchGarmentType();
+      // this.setGarForMeasurements(customerId);
+    },
+    getCountsPerStatus() {
+      this.statuses.forEach((status) => {
+        let count = this.orders.reduce((cnt, order) => {
+          return (
+            cnt +
+            (order.statusWorkflow.toUpperCase() == status.name.toUpperCase())
+          );
+        }, 0);
+
+        status.count = count;
+      });
+    },
+    updateManufactureShowName() {
+      this.orders.forEach((el) => {
+        updateDisplayName(el, this.storeId);
+      });
+    },
+    async setAvailableMM(customerId) {
+      const vm = this;
+      vm.hardreload = false;
+      let availableMMBookend = [];
+      try {
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        if (vm.garment) {
+          const setData = (gCardEl) => {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.garmentType
+            ) {
+              resp.data.forEach((ogCustEl) => {
+                if (
+                  ogCustEl.parentGarmentType !== null &&
+                  ogCustEl.manufacturer !== null &&
+                  ogCustEl.parentGarmentType.name.toLowerCase() ===
+                    gCardEl.form.garmentType.name.toLowerCase() &&
+                  ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+                ) {
+                  gCardEl["availableMM"] = ogCustEl;
+                } else if (
+                  !ogCustEl.parentGarmentType &&
+                  !ogCustEl.manufacturer
+                ) {
+                  availableMMBookend.push(ogCustEl);
+                  const uniqueData = availableMMBookend.filter(
+                    (elem, index, self) =>
+                      self.findIndex((t) => t.id == elem.id) === index
+                  );
+                  gCardEl["availableMMBookend"] = uniqueData;
+                }
+              });
+            }
+            // composite garment
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.compositeGarmentType
+            ) {
+              gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+                (iterator) => {
+                  resp.data.forEach((ogCustEl) => {
+                    if (
+                      ogCustEl.parentGarmentType &&
+                      ogCustEl.manufacturer &&
+                      ogCustEl.parentGarmentType.name.toLowerCase() ===
+                        iterator.name.toLowerCase() &&
+                      ogCustEl.manufacturer.name ===
+                        gCardEl.form.manufacturer.name
+                    ) {
+                      iterator["availableMM"] = ogCustEl;
+                    } else if (
+                      !ogCustEl.parentGarmentType &&
+                      !ogCustEl.manufacturer
+                    ) {
+                      availableMMBookend.push(ogCustEl);
+                      const uniqueData = availableMMBookend.filter(
+                        (elem, index, self) =>
+                          self.findIndex((t) => t.id == elem.id) === index
+                      );
+                      iterator["availableMMBookend"] = uniqueData;
+                    }
+                  });
+                }
+              );
+            }
+          };
+
+          setData(vm.garment);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      setTimeout(() => {
+        vm.hardreload = true;
+      }, 100);
+    },
+    async setGarForMeasurements() {
+      if (this.garmentCards && this.garmentCards.length) {
+        const res = this.garmentCards
+          .filter((el) => el.garmentStatus === "unlocked")
+          .reduce((a, c, i, array) => {
+            if (c.form && c.form.garmentType) {
+              let te = a.findIndex(
+                (el) =>
+                  el.form.manufacturer.name === c.form.manufacturer.name &&
+                  el.form.garmentType.name === c.form.garmentType.name
+              );
+              if (te >= 0) {
+                return a;
+              } else {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                obj.value = [name];
+                array[i].value = [name];
+                (obj.id = c.form.garmentType.id), (obj["action"] = false);
+                obj.name = c.form.garmentType.name;
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...c.form.garmentType };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...c.form.garmentType });
+                a.push(obj);
+                return a;
+              }
+            } else {
+              c.form.compositeGarmentType.garmentTypeData.forEach((element) => {
+                let obj = {};
+                const { name } = c.form.manufacturer || {};
+                (obj.id = element.garmentType
+                  ? element.garmentType.id
+                  : element.id),
+                  (obj["action"] = false);
+                obj.value = [name];
+                obj.name = element.name;
+                element.value = [name];
+                obj.form = {};
+                obj["form"]["garmentType"] = { ...element };
+                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
+                obj["form"]["id"] = c.form.id;
+                (obj.manufacturer = { ...c.form.manufacturer }),
+                  (obj.garmentId = c.id),
+                  (obj.garmentType = { ...element });
+                a.push(obj);
+                return a;
+              });
+              return a;
+            }
+          }, []);
+        const finalres = res.reduce((a, c) => {
+          let te = a.findIndex(
+            (el) =>
+              el.form.manufacturer.name === c.form.manufacturer.name &&
+              el.form.garmentType.name === c.form.garmentType.name
+          );
+          if (te >= 0) {
+            return a;
+          } else {
+            a.push(c);
+            return a;
+          }
+        }, []);
+        return (this.garForMeasurement = finalres);
+      } else {
+        return (this.garForMeasurement = []);
+      }
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
+.v-expansion-panel::v-deep {
+  &:not(.v-expansion-panel--active) {
+    border-bottom: none !important;
+  }
+  &:before {
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+  }
+}
+.v-expansion-panel-header--active::v-deep {
+  background-color: #fff;
+  color: #333;
+  i {
+    color: #333 !important;
+  }
+}
+.v-expansion-panel-content::v-deep {
+  .v-expansion-panel-content__wrap {
+    padding: 0;
+  }
+}
+.filter-accordion-active {
+  background-color: #fff;
+}
+.status-check::v-deep i.mdi-checkbox-blank-outline {
+  opacity: 0.3;
+}
+
+.hover-check {
+  border-radius: 5px;
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+}
+.status-filter-name {
+  max-width: 140px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.status-count {
+  font-size: 0.8rem;
+  padding: 1px 5px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 5px;
+  color: black;
+  margin-left: 6px;
+}
+
 .v-input.v-text-field {
   background: white;
 }

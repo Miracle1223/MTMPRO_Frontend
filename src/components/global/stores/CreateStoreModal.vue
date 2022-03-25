@@ -102,10 +102,10 @@ import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules, stateAbbrs } from "@/utils/utils";
 export default {
   components: {
-    ModalButtons
+    ModalButtons,
   },
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     const defaultForm = Object.freeze({
@@ -113,7 +113,7 @@ export default {
       address: "",
       state: "",
       zip: "",
-      expirationDate: ""
+      expirationDate: "",
     });
     return {
       isOpen: false,
@@ -128,7 +128,7 @@ export default {
       createStatus: "",
       states: stateAbbrs,
       expiringDateMenu: false,
-      defaultFormatDate: ""
+      defaultFormatDate: "",
     };
   },
   watch: {
@@ -139,7 +139,7 @@ export default {
       if (!val) {
         this.defaultFormatDate = "";
       }
-    }
+    },
   },
   methods: {
     open(editingManu) {
@@ -163,14 +163,14 @@ export default {
         }
         const options = {
           headers: {
-            "Content-Type": "application/json"
-          }
+            "Content-Type": "application/json",
+          },
         };
         try {
           const resp = await vm.$http.post("/stores", vm.form, options);
           const obj = {
             message: "Store created",
-            color: "info"
+            color: "info",
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.form.reset();
@@ -179,7 +179,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -192,8 +192,8 @@ export default {
         vm.crudStore = true;
         const options = {
           headers: {
-            "Content-Type": "application/json"
-          }
+            "Content-Type": "application/json",
+          },
         };
         try {
           const formData = {
@@ -205,12 +205,12 @@ export default {
             zip: vm.form.zip,
             expirationDate: vm.form.expirationDate
               ? vm.form.expirationDate
-              : "not available"
+              : "not available",
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
             message: "Store updated",
-            color: "info"
+            color: "info",
           };
           vm.$root.openSnackbar(obj);
           vm.$refs.form.reset();
@@ -220,7 +220,7 @@ export default {
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error"
+            color: "error",
           };
           vm.$root.openSnackbar(obj);
         }
@@ -231,8 +231,8 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

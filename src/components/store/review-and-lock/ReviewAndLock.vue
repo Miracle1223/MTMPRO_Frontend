@@ -186,86 +186,66 @@
               </v-col>
             </v-row>
 
-            <!-- DESIGN FIELDS -->
             <!-- Single Garment -->
-            <template v-if="garment.form && garment.form.garmentType">
-              <user-generated-form-fields
-                :childField="userGeneratedFormFieldsDesign"
-                :garmentType="garment.form.garmentType.name"
-                :status="garment.garmentStatus"
-                :section="section.design"
-              />
-            </template>
+
+            <v-row>
+              <v-col class="col-12 col-sm-7 col-md-7">
+                <!-- DESIGN FIELDS -->
+                <template v-if="garment.form && garment.form.garmentType">
+                  <user-generated-form-fields
+                    :childField="userGeneratedFormFieldsDesign"
+                    :garmentType="garment.form.garmentType.name"
+                    :status="garment.garmentStatus"
+                    :section="section.design"
+                  />
+                </template>
+              </v-col>
+              <v-col class="col-12 col-sm-5 col-md-5">
+                <!--MEASUREMENTS-->
+                <template v-if="garment.form && garment.form.garmentType">
+                  <user-generated-form-fields
+                    :childField="userGeneratedFormFieldsMeasurement"
+                    :garmentType="garment.form.garmentType.name"
+                    :status="garment.garmentStatus"
+                    :section="section.measurements"
+                  />
+                </template>
+              </v-col>
+            </v-row>
 
             <!-- Composite Garment -->
-            <template v-if="garment.form && !garment.form.garmentType">
-              <user-generated-form-fields
-                v-for="(n, i) in userGeneratedFormFieldsDesign"
-                :key="'c' + i"
-                :childField="n.form"
-                :garmentType="n.gType"
-                :status="garment.garmentStatus"
-                :section="section.design"
-              />
-            </template>
 
-            <!-- Single Garment -->
-            <!-- <template
-              v-if="
-                showCLI && !garment.form && garment.garmentType === 'single'
-              "
+            <v-row
+              v-for="(parentArray, indx) in structureComposite"
+              :key="indx"
             >
-              <user-generated-form-fields
-                :childField="userGeneratedFormFieldsDesign"
-                :garmentType="garment.garmentTypeName"
-                @update="shakeCLI"
-                :edit="edit"
-                :status="garment.garmentStatus"
-                :section="section.design"
-              />
-            </template> -->
-
-            <!-- Composite Garment -->
-            <!-- <template
-              v-if="
-                showCLI && !garment.form && garment.garmentType === 'composite'
-              "
-            >
-              <user-generated-form-fields
-                v-for="(n, i) in userGeneratedFormFieldsDesign"
-                :key="i"
-                :childField="n.form"
-                :garmentType="n.gType"
-                @update="shakeCLI"
-                :status="garment.garmentStatus"
-                :edit="edit"
-                :section="section.design"
-              />
-            </template> -->
-
-            <!--MEASUREMENTS-->
-
-            <!-- Single Garment -->
-            <template v-if="garment.form && garment.form.garmentType">
-              <user-generated-form-fields
-                :childField="userGeneratedFormFieldsMeasurement"
-                :garmentType="garment.form.garmentType.name"
-                :status="garment.garmentStatus"
-                :section="section.measurements"
-              />
-            </template>
-
-            <!-- Composite Garment -->
-            <template v-if="garment.form && !garment.form.garmentType">
-              <user-generated-form-fields
-                v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-                :key="'b' + i"
-                :childField="n.form"
-                :garmentType="n.gType"
-                :status="garment.garmentStatus"
-                :section="section.measurements"
-              />
-            </template>
+              <v-col class="col-12 col-sm-7 col-md-7">
+                <!-- DESIGN FIELDS -->
+                <template v-if="garment.form && !garment.form.garmentType">
+                  <user-generated-form-fields
+                    v-for="(n, i) in parentArray.design"
+                    :key="'c' + i"
+                    :childField="n.form"
+                    :garmentType="n.gType"
+                    :status="garment.garmentStatus"
+                    :section="section.design"
+                  />
+                </template>
+              </v-col>
+              <v-col class="col-12 col-sm-5 col-md-5">
+                <!--MEASUREMENTS-->
+                <template v-if="garment.form && !garment.form.garmentType">
+                  <user-generated-form-fields
+                    v-for="(n, i) in parentArray.measurement"
+                    :key="'b' + i"
+                    :childField="n.form"
+                    :garmentType="n.gType"
+                    :status="garment.garmentStatus"
+                    :section="section.measurements"
+                  />
+                </template>
+              </v-col>
+            </v-row>
 
             <!-- Form Delete Garment -->
             <!-- Single Garment -->
@@ -440,13 +420,31 @@ export default {
     };
   },
   computed: {
-    columns() {
-      let columns = [];
-      let mid = Math.ceil(this.childField.length / this.cols);
-      for (let col = 0; col < this.cols; col++) {
-        columns.push(this.childField.slice(col * mid, col * mid + mid));
+    //computed property to construct new structure UI for composite garments merging 2 arrays
+    structureComposite() {
+      let compositeParentArray = [];
+      if (
+        this.garment.form &&
+        !this.garment.form.garmentType &&
+        this.userGeneratedFormFieldsDesign &&
+        this.userGeneratedFormFieldsMeasurement
+      ) {
+        const design = this.userGeneratedFormFieldsDesign;
+        const measurement = this.userGeneratedFormFieldsMeasurement;
+        design.forEach((el) => {
+          let findGarmentmatch = measurement.filter(
+            (ele) => ele.gType === el.gType
+          );
+          compositeParentArray.push({
+            design: [el],
+            measurement: findGarmentmatch,
+          });
+        });
+        if (this.garment.garmentStatus === "locked" && design.length !== 3) {
+          compositeParentArray.reverse();
+        }
       }
-      return columns;
+      return compositeParentArray;
     },
     ...mapGetters({
       storeId: "storeId",

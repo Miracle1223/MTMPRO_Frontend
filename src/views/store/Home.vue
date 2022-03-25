@@ -64,6 +64,7 @@
         </div>
       </v-col></v-row
     >
+
     <v-row class="mt-3">
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined class="hover-card-outline">
@@ -80,9 +81,13 @@
               :items-per-page="5"
               no-data-text="No recent orders"
               :mobile-breakpoint="200"
+              :footer-props="{
+                prevIcon: 'mdi-arrow-left',
+                nextIcon: 'mdi-arrow-right',
+              }"
             >
               <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip bottom>
+                <v-tooltip top>
                   <template v-slot:activator="{ on }">
                     <v-avatar size="28" v-on="on">
                       <img
@@ -97,9 +102,67 @@
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
-                <v-btn @click="routeToOrderPage(item)" icon small class="mr-n1">
+                <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
+              </template>
+            </v-data-table>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <!-- Issues -->
+      <v-col class="col-sm-12 col-md-6">
+        <v-card outlined class="hover-card-outline">
+          <v-row no-gutters>
+            <v-col md="8" sm="8">
+              <v-card-title class="title"
+                >Issues
+                <v-tooltip top max-width="200">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      size="17"
+                      color="grey"
+                      class="ml-2"
+                      style="margin-top: 3px"
+                      v-on="on"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span>Garments with an issue status</span>
+                </v-tooltip>
+              </v-card-title>
+            </v-col>
+          </v-row>
+          <v-card-text class="pt-0">
+            <v-data-table
+              :headers="headersissues"
+              :items="issuedGarments"
+              :items-per-page="5"
+              no-data-text="No issues"
+              :mobile-breakpoint="200"
+              sort-by="expected_by"
+              :sort-desc="false"
+              :footer-props="{
+                prevIcon: 'mdi-arrow-left',
+                nextIcon: 'mdi-arrow-right',
+              }"
+            >
+              <template v-slot:[`item.expected_by`]="{ item }">
+                <span>{{ item.expected_by | twoformatyear }}</span>
+              </template>
+              <template v-slot:[`item.action`]="{ item }">
+                <v-btn @click="routeToOrderPageForIssued(item)" icon small>
+                  <v-icon size="22">mdi-chevron-right</v-icon>
+                </v-btn>
+              </template>
+              <template v-slot:[`item.status_date`]="{ item }">
+                <span>{{ diffDate(item.status_date) }}</span>
+              </template>
+              <template v-slot:[`item.note`]="{ item }">
+                <div
+                  v-html="item.note"
+                  class="flex justify-center note-text"
+                ></div>
               </template>
             </v-data-table>
           </v-card-text>
@@ -112,7 +175,7 @@
             <v-col md="12" sm="12">
               <v-card-title class="title"
                 >Garments Not Submitted
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       v-on="on"
@@ -139,7 +202,7 @@
               no-data-text="No unsubmitted garments"
               :mobile-breakpoint="200"
               sort-by="created"
-              :sort-desc="false"
+              :sort-desc="true"
             >
               <!-- :item-class="itemRowHighlight" -->
               <template v-slot:[`item.created`]="{ item }">
@@ -147,13 +210,7 @@
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
-                <v-btn
-                  @click="routeToOrderPage(item)"
-                  icon
-                  small
-                  class="mr-n1"
-                  style="margin-right: -6px"
-                >
+                <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
@@ -168,7 +225,7 @@
             <v-col md="8" sm="8">
               <v-card-title class="title"
                 >Rush Garments
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       size="17"
@@ -220,13 +277,7 @@
               </template>
 
               <template v-slot:[`item.action`]="{ item }">
-                <v-btn
-                  @click="routeToOrderPage(item)"
-                  icon
-                  small
-                  class="mr-n1"
-                  style="margin-right: -6px"
-                >
+                <v-btn @click="routeToOrderPage(item)" icon small>
                   <v-icon size="20">mdi-chevron-right</v-icon>
                 </v-btn>
               </template>
@@ -241,7 +292,7 @@
             <v-col md="8" sm="8">
               <v-card-title class="title"
                 >Expected Arrivals
-                <v-tooltip bottom max-width="200">
+                <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
                       size="17"
@@ -297,8 +348,8 @@
         </v-card>
       </v-col>
 
-      <v-col class="col-sm-12 col-md-6">
-        <!-- Upcoming Birthdays -->
+      <!-- <v-col class="col-sm-12 col-md-6">
+        Upcoming Birthdays
         <v-card outlined class="hover-card-outline">
           <v-row no-gutters>
             <v-col md="8" sm="8">
@@ -338,7 +389,9 @@
           </v-card-text>
         </v-card>
       </v-col>
+      -->
     </v-row>
+    <DialogWelcome ref="welcome" />
     <DialogCustomerInfo
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
@@ -349,13 +402,16 @@
 
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import DialogWelcome from "@/components/store/DialogWelcome";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
+import { garmentStatuses } from "@/utils/utils";
 import { mapGetters, mapActions } from "vuex";
 export default {
   components: {
     DialogCustomerInfo,
     DialogAddOrder,
+    DialogWelcome,
   },
   async created() {
     this.setLoading(true);
@@ -380,6 +436,21 @@ export default {
             })
           );
         }
+
+        this.expectedData.issuedGarments.forEach((garment) => {
+          garment.customer =
+            garment.order.customer.firstName +
+            " " +
+            garment.order.customer.lastName;
+          garment.garmentTypeName = garment.form
+            ? garment.form.garmentType
+              ? garment.form.garmentType.name
+              : garment.form.compositeGarmentType.name
+            : garment.garmentTypeName;
+        });
+        this.expectedData.issuedGarments.sort((g1, g2) => {
+          return new Date(g2.status_date) - new Date(g1.status_date);
+        });
       }
       this.setLoading(false);
     } catch (error) {
@@ -392,6 +463,8 @@ export default {
   },
   data() {
     return {
+      showWelcome: false,
+      garmentStatuses,
       showInstallMessage: null,
       timeOfDay: null,
       expectedData: null,
@@ -401,11 +474,13 @@ export default {
         { text: "Next 30 days", value: "next" },
         { text: "Last 30 days", value: "last" },
       ],
+      headersStatuses: [{ text: "Status", value: "garmentStatus.name" }],
       headersrecentOrders: [
-        { text: "Created", value: "created" },
-        { text: "Customer", value: "user" },
+        { text: "Date", value: "created" },
+        { text: "User", value: "createdBy" },
+        { text: "Client", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "Creator", value: "createdBy" },
+
         {
           text: "",
           value: "action",
@@ -415,10 +490,10 @@ export default {
         },
       ],
       headersUnsubmitted: [
-        { text: "Created", value: "created" },
+        { text: "Date", value: "created" },
         { text: "Client", value: "Customer" },
-        { text: "Garment", value: "garmentTypeName" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "",
           value: "action",
@@ -428,10 +503,11 @@ export default {
         },
       ],
       headersrushArrivals: [
+        // { text: "Date", value: "created" },
         { text: "Need By", value: "expected_by" },
         { text: "Client", value: "Customer" },
-        { text: "Garment", value: "garmentTypeName" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "",
           value: "action",
@@ -464,12 +540,30 @@ export default {
           width: "40px",
         },
       ],
+      headersissues: [
+        { text: "Age", value: "status_date" },
+        { text: "Client", value: "customer" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Note", value: "note", width: "250px" },
+        {
+          text: "",
+          value: "action",
+          align: "right",
+          sortable: false,
+          width: "40px",
+        },
+      ],
       rushArrivalsDays: "next",
       expectedArrivalsDays: "next",
       birthdaysCustDays: "next",
     };
   },
+
   async mounted() {
+    if (this.$route.params.path == "welcome") {
+      console.log("hi!");
+      this.$refs.welcome.open();
+    }
     await this.calcTimeOfDay();
     await this.checkIos();
     await this.getUnSubmittedGarments();
@@ -546,22 +640,25 @@ export default {
       }
       return items;
     },
-    birthdaysCust() {
-      let items = [];
-      if (this.birthdaysCustDays === "next") {
-        items = this.expectedData ? this.expectedData.customer30 : [];
-      } else {
-        items = this.expectedData ? this.expectedData.customerBefore30 : [];
-      }
-      let updatedArray = [];
-      items.forEach((el) => {
-        let obj = {};
-        obj.id = el.id;
-        obj.dob = filters.dobWithoutYr(el.dob);
-        obj.customer = filters.name(el);
-        updatedArray.push(obj);
-      });
-      return updatedArray;
+    // birthdaysCust() {
+    //   let items = [];
+    //   if (this.birthdaysCustDays === "next") {
+    //     items = this.expectedData ? this.expectedData.customer30 : [];
+    //   } else {
+    //     items = this.expectedData ? this.expectedData.customerBefore30 : [];
+    //   }
+    //   let updatedArray = [];
+    //   items.forEach((el) => {
+    //     let obj = {};
+    //     obj.id = el.id;
+    //     obj.dob = filters.dobWithoutYr(el.dob);
+    //     obj.customer = filters.name(el);
+    //     updatedArray.push(obj);
+    //   });
+    //   return updatedArray;
+    // },
+    issuedGarments() {
+      return this.expectedData ? this.expectedData.issuedGarments : [];
     },
   },
   methods: {
@@ -569,7 +666,14 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
     }),
-
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0;
+      }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
     // get last 30 days unsumbitted garments
     async getUnSubmittedGarments() {
       try {
@@ -626,12 +730,21 @@ export default {
       }
     },
     async routeToOrderPage(param) {
-      localStorage.setItem("orderId", param.orderId);
+      // localStorage.setItem("orderId", param.orderId);
       if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
         this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
       } else {
         await this.fetchCustomer({ customerId: param.customerId });
         this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
+      }
+    },
+    async routeToOrderPageForIssued(param) {
+      // localStorage.setItem("orderId", param.orderId);
+      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
+        this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
+      } else {
+        await this.fetchCustomer({ customerId: param.order.customer.id });
+        this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
       }
     },
     routeToCustomerPage(cust) {
@@ -695,6 +808,10 @@ export default {
     .highlightRow:hover {
       background: #fcefef !important;
     }
+  }
+
+  .note-text p {
+    margin: 0;
   }
 }
 .v-input::v-deep .v-select__selection--comma {

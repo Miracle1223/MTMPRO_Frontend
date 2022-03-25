@@ -18,46 +18,144 @@
           @mouseover="hoverFabric = true"
           @mouseleave="hoverFabric = false"
         >
-          <!-- Capture Photo -->
-          <v-btn
-            v-if="!hasImage && garment.garmentStatus !== 'locked'"
-            small
-            text
-            class="primary--text"
-            style="position: absolute; right: 10px; top: 10px"
-            @click="openFabricImage()"
-          >
-            <v-icon size="16">mdi-plus</v-icon> Photo
-          </v-btn>
-
           <!-- Drag Handle -->
           <span class="handle"
             ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
           <!-- Fabric Info -->
-          <div
-            v-if="garment.fabric_source || garment.fabric_source"
-            class="fabric-gradient d-flex align-self-end"
-          >
-            <v-card-text class="fabric-text px-6 py-0">
-              <span v-if="garment.fabric_source || garment.fabric_number"
-                >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
-              >
-              <span v-else>No fabric info</span>
-            </v-card-text>
-          </div>
+          <v-slide-y-reverse-transition>
+            <div
+              v-if="garment.fabric_source || garment.fabric_source"
+              class="fabric-gradient d-flex align-self-end"
+            >
+              <v-card-text class="fabric-text px-6 py-0">
+                <span v-if="garment.fabric_source || garment.fabric_number"
+                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
+                >
+                <span v-else>No fabric info</span>
+              </v-card-text>
+            </div>
+          </v-slide-y-reverse-transition>
         </v-img>
         <!-- <v-divider class="grey lighten-3"></v-divider> -->
-        <div style="position: absolute; right: 16px; margin-top: 9px">
+        <div style="position: absolute; right: 14px; margin-top: 9px">
+          <!-- Fabric Info  -->
+          <v-menu
+            v-model="fabricInfoMenu"
+            :close-on-content-click="false"
+            :close-on-click="false"
+            offset-x
+            left
+            min-width="250"
+            transition="slide-y-reverse-transition"
+            :nudge-top="110"
+            flat
+          >
+            <template v-slot:activator="{ on: onFabricMenu }">
+              <v-tooltip bottom nudge-top="10">
+                <template v-slot:activator="{ on: onTooltip }">
+                  <v-btn
+                    v-on="{ ...onFabricMenu, ...onTooltip }"
+                    icon
+                    plain
+                    small
+                    class="mr-1"
+                    :disabled="garment.garmentStatus == 'locked'"
+                  >
+                    <v-icon size="21" style="margin-top: -2px; margin-left: 2px"
+                      >mdi-select-multiple</v-icon
+                    >
+                  </v-btn> </template
+                >Edit Fabric</v-tooltip
+              >
+            </template>
+            <!-- Fabric Info Menu -->
+            <v-card>
+              <div
+                @keyup.enter="updateFabricInfo()"
+                tabindex="0"
+                id="updateFabricInfo"
+                ref="updateFabricDiv"
+              >
+                <v-card-text>
+                  <form autocomplete="off">
+                    <v-btn
+                      v-if="garment.garmentStatus !== 'locked'"
+                      outlined
+                      block
+                      class="primary--text"
+                      @click="openFabricImage()"
+                    >
+                      <span v-if="!hasImage">
+                        <v-icon size="16">mdi-plus</v-icon> Photo
+                      </span>
+                      <span v-else>Update Photo</span>
+                    </v-btn>
+                    <v-text-field
+                      label="Fabric Source"
+                      clearable
+                      hide-details
+                      tabindex="3"
+                      v-model="fabric.fabric_source"
+                    ></v-text-field>
+                    <v-text-field
+                      label="Fabric Number"
+                      clearable
+                      hide-details
+                      tabindex="4"
+                      v-model="fabric.fabric_number"
+                    ></v-text-field>
+                    <v-text-field
+                      label="Description"
+                      clearable
+                      hide-details
+                      tabindex="4"
+                      v-model="fabric.fabric_description"
+                    ></v-text-field>
+                    <v-text-field
+                      label="Quantity"
+                      clearable
+                      hide-details
+                      tabindex="4"
+                      v-model="fabric.fabric_length"
+                      v-on:keypress="isNumber($event)"
+                      inputmode="decimal"
+                      pattern="[0-9]*"
+                    ></v-text-field>
+                  </form>
+                </v-card-text>
+              </div>
+              <v-card-actions class="pt-2 px-6 pb-4">
+                <v-btn
+                  @click="updateFabricInfo"
+                  @submit="updateFabricInfo"
+                  color="primary"
+                  :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
+                  elevation="0"
+                >
+                  Save
+                  <v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint ml-4 white text white--text"
+                    small
+                    label
+                    >Enter
+                  </v-chip>
+                </v-btn>
+                <v-btn @click="closeFabricInfo" text> Cancel </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-menu>
+          <!-- Garment Info -->
           <v-menu
             v-model="garmentInfoMenu"
             :close-on-content-click="false"
             :close-on-click="false"
             offset-x
             left
-            min-width="280"
+            min-width="250"
             transition="slide-y-reverse-transition"
-            nudge-top="110"
+            nudge-top="90"
             flat
           >
             <template v-slot:activator="{ on: onMenu }">
@@ -68,28 +166,32 @@
                     icon
                     @click="getGarmentIds"
                     plain
+                    small
+                    class="mr-1"
                   >
-                    <v-icon size="21">mdi-square-edit-outline</v-icon>
+                    <v-icon size="21">mdi-pencil-box-outline</v-icon>
                   </v-btn> </template
-                >Edit Garment Info</v-tooltip
+                >Edit Info</v-tooltip
               >
             </template>
+
+            <!-- Garment Info Menu -->
             <v-card>
-              <v-card-title class="pb-0 title">Garment Info</v-card-title>
+              <!-- <v-card-title class="pb-0 title">Garment Info</v-card-title> -->
               <div
                 @keyup.enter="updateGarmentInfo()"
                 tabindex="0"
                 id="updateGarmentInfo"
                 ref="updateGarmentDiv"
               >
-                <v-card-text class="py-0">
+                <v-card-text class="pb-1">
                   <form autocomplete="off">
                     <v-text-field
                       v-model="garmentNumber"
                       label="Garment #"
-                      clearable
                       hide-details
                       tabindex="1"
+                      clearable
                       :autofocus="!garmentNumber"
                     ></v-text-field>
                     <v-text-field
@@ -109,10 +211,10 @@
                       offset-y
                     >
                       <template v-slot:activator="{ on }">
+                        <!-- prepend-inner-icon="mdi-calendar-star" -->
                         <v-text-field
                           v-model="expectedBy"
                           label="Need By"
-                          prepend-inner-icon="mdi-calendar-star"
                           readonly
                           v-on="on"
                           clearable
@@ -130,20 +232,6 @@
                         class="pb-3"
                         @input="$refs.updateGarmentDiv.focus()"
                       >
-                        <!-- <v-card-actions>
-                        <v-btn
-                          depressed
-                          color="primary"
-                          @click="$refs.expectedBymenu.save(expectedBy)"
-                          >OK</v-btn
-                        >
-                        <v-btn
-                          text
-                          color="primary"
-                          @click="expectedBymenu = false"
-                          >Cancel</v-btn
-                        >
-                      </v-card-actions> -->
                       </v-date-picker>
                     </v-menu>
                     <v-checkbox
@@ -179,18 +267,21 @@
               </div>
             </v-card>
           </v-menu>
+
+          <!-- Preview Garment -->
           <v-tooltip bottom nudge-top="10">
             <template v-slot:activator="{ on: onTooltip }">
               <v-btn
                 icon
                 plain
+                small
                 @click.prevent="viewForm(garment)"
                 v-on="{ ...onTooltip }"
               >
-                <v-icon size="18">mdi-file-multiple-outline</v-icon>
+                <v-icon size="20">mdi-file-document-outline</v-icon>
               </v-btn>
             </template>
-            <span>View Order</span>
+            <span>Review Garment</span>
           </v-tooltip>
           <v-menu
             left
@@ -199,8 +290,8 @@
             close-delay="200"
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-btn icon v-bind="attrs" v-on="on" plain>
-                <v-icon size="21">mdi-menu</v-icon></v-btn
+              <v-btn icon v-bind="attrs" v-on="on" plain small>
+                <v-icon size="20">mdi-dots-vertical</v-icon></v-btn
               >
             </template>
             <v-list v-if="!loadingEDModal" dense>
@@ -267,7 +358,7 @@
         </div>
 
         <!--Garment Type-->
-        <v-card-title class="title pt-3 pb-1">
+        <v-card-title class="title pt-3 pb-2">
           <span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -299,26 +390,36 @@
           </v-fade-transition>
           {{ garment.garmentNumber }}
         </v-card-text>
+        <!-- Status Chip -->
+        <v-chip
+          small
+          label
+          dark
+          :color="getColor(garment.statusWorkflow)"
+          class="ml-6"
+          @click="
+            $refs.garmentStatusTimeline.open(
+              garment.id,
+              garment.submittedUser,
+              garment.createdBy,
+              garment.garmentType,
+              garment.garmentImage,
+              garment.garmentNumber,
+              garment.form &&
+                garment.form.manufacturer &&
+                garment.form.manufacturer.showName
+            )
+          "
+        >
+          <v-icon left size="14" style="opacity: 0.5">
+            {{ getIcon(garment.statusWorkflow) }}
+          </v-icon>
+          <span>{{ garment.statusWorkflow }}</span>
+        </v-chip>
+        <!-- <span class="ml-2 grey--text" style="font-size: 0.85rem"
+          >{{ diffDate(garment.status_date) }} days</span
+        > -->
 
-        <!-- <v-divider class="mt-0"></v-divider> -->
-        <v-chip
-          v-if="garment.productionStatus === 'Submitted'"
-          small
-          outlined
-          label
-          color="blue"
-          class="ml-6 status-chip"
-          >{{ garment.productionStatus }}
-        </v-chip>
-        <v-chip
-          v-else
-          small
-          outlined
-          label
-          color="green"
-          class="ml-6 status-chip"
-          >New
-        </v-chip>
         <!-- Rush Status -->
         <v-chip
           v-if="garment.priority === 'rush'"
@@ -326,7 +427,7 @@
           outlined
           label
           color="error"
-          class="ml-1 status-chip"
+          class="ml-1"
           >Rush {{ garment.expected_by | twoformatyear }}
         </v-chip>
 
@@ -363,7 +464,7 @@
               <v-icon size="20" v-else color="success" class="pr-2"
                 >mdi-check-circle
               </v-icon>
-              Design Details
+              Style
               <v-fade-transition>
                 <v-icon
                   size="16"
@@ -474,6 +575,10 @@
           ref="duplicateModal"
           @duplicateGarments="duplicateGarments"
         />
+        <GarmentStatusTimeline
+          ref="garmentStatusTimeline"
+          @fetch-data="fetchData"
+        />
       </v-card>
     </template>
   </v-hover>
@@ -495,6 +600,8 @@ import { mapActions, mapGetters, mapMutations } from "vuex";
 import { filters } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
+import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import { garmentStatuses } from "@/utils/utils";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -517,6 +624,7 @@ export default {
     LockPromptModal,
     DuplicateModal,
     DownloadPdfSnack,
+    GarmentStatusTimeline,
   },
   props: {
     garment: {
@@ -552,6 +660,7 @@ export default {
       },
       templates: [],
       garmentInfoMenu: false,
+      fabricInfoMenu: false,
       garmentInfoData: {},
       garmentNumber: "",
       previousOrder: "",
@@ -560,6 +669,13 @@ export default {
       defaultFormatDate: "",
       priority: false,
       hoverFabric: false,
+      fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: "",
+      },
     };
   },
   computed: {
@@ -670,6 +786,14 @@ export default {
         this.$refs.expectedBymenu.save(val);
       }
     },
+    fabricInfoMenu(val) {
+      if (val) {
+        this.fabric.fabric_source = this.garment.fabric_source;
+        this.fabric.fabric_number = this.garment.fabric_number;
+        this.fabric.fabric_description = this.garment.fabric_description;
+        this.fabric.fabric_length = this.garment.fabric_length;
+      }
+    },
     // put watch on prop to call function for structured data & lock
     // lockMultipleIds(value) {
     //   value.forEach((ids) => {
@@ -690,11 +814,28 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46 &&
+        charCode !== 45
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
     openFabricImage() {
       this.$refs.fabricImageModal.open();
     },
     closeGarmentInfo() {
       this.garmentInfoMenu = false;
+    },
+    closeFabricInfo() {
+      this.fabricInfoMenu = false;
     },
     async updateGarmentInfo() {
       const vm = this;
@@ -747,6 +888,50 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.closeGarmentInfo();
+    },
+    async updateFabricInfo() {
+      const payload = {
+        status: this.garment.garmentStatus,
+        data: [
+          {
+            garmentId: this.garment.id,
+            name: "source",
+            value: this.fabric.fabric_source,
+          },
+          {
+            garmentId: this.garment.id,
+            name: "fabric number",
+            value: this.fabric.fabric_number,
+          },
+          {
+            garmentId: this.garment.id,
+            name: "description",
+            value: this.fabric.fabric_description,
+          },
+          {
+            garmentId: this.garment.id,
+            name: "fabric length",
+            value: this.fabric.fabric_length,
+          },
+        ],
+      };
+
+      try {
+        await this.$http.post("garment/designFields/fabric", payload);
+        const obj = {
+          message: "Fabric info updated",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+        this.closeFabricInfo();
+        this.$emit("updateCard");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async removeItem() {
       const vm = this;
@@ -1710,6 +1895,39 @@ export default {
       }
       vm.$emit("updateCard");
     },
+    getColor(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+
+      if (!status) {
+        return "#333333";
+      }
+
+      return status.color;
+    },
+    getIcon(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+
+      if (!status) {
+        return "";
+      }
+
+      return status.icon;
+    },
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0;
+      }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
+    fetchData() {
+      this.$emit("updateCard");
+    },
   },
   filters,
 };
@@ -1728,7 +1946,8 @@ export default {
   position: absolute;
   bottom: 0;
 }
-#updateGarmentInfo:focus {
+#updateGarmentInfo:focus,
+#updateFabricInfo:focus {
   outline: none;
 }
 .keyboard-hint::v-deep {

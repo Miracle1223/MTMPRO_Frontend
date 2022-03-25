@@ -41,11 +41,11 @@ export default {
   data() {
     return {
       isOpen: false,
-      deferredPrompt: null
+      deferredPrompt: null,
     };
   },
   created() {
-    window.addEventListener("beforeinstallprompt", e => {
+    window.addEventListener("beforeinstallprompt", (e) => {
       //Stop default mini bar from appearing for shortcut
       // e.preventDefault();
       if (Cookies.get("add-to-home-screen") === undefined) {
@@ -74,8 +74,8 @@ export default {
     downloadApp() {
       this.close();
       this.deferredPrompt.prompt();
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

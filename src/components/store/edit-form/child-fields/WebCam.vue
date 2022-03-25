@@ -52,29 +52,29 @@ export default {
       isLoading: false,
       source: null,
       camerasListEmitted: false,
-      cameras: []
+      cameras: [],
     };
   },
   props: {
     selectFirstDevice: {
       type: Boolean,
-      default: false
+      default: false,
     },
     deviceId: {
       type: String,
-      default: null
+      default: null,
     },
     playsinline: {
       type: Boolean,
-      default: true
+      default: true,
     },
     resolution: {
       type: Object,
       default: null,
-      validator: value => {
+      validator: (value) => {
         return value.height && value.width;
-      }
-    }
+      },
+    },
   },
   mounted() {
     this.setupMedia();
@@ -82,7 +82,7 @@ export default {
   watch: {
     deviceId(id) {
       this.changeCamera(id);
-    }
+    },
   },
   methods: {
     toggleCamera() {
@@ -101,18 +101,18 @@ export default {
 
       const constraints = (window.constraints = {
         audio: false,
-        video: true
+        video: true,
       });
 
       navigator.mediaDevices
         .getUserMedia(constraints)
-        .then(stream => {
+        .then((stream) => {
           this.isLoading = false;
           if (this.$refs.camera) {
             this.$refs.camera.srcObject = stream;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           this.isLoading = false;
           alert("Maybe the browser didn't support or there is some errors.");
         });
@@ -120,7 +120,7 @@ export default {
     stopCameraStream() {
       if (this.$refs.camera && "srcObject" in this.$refs.camera) {
         let tracks = this.$refs.camera.srcObject.getTracks();
-        tracks.forEach(track => {
+        tracks.forEach((track) => {
           track.stop();
         });
       }
@@ -166,7 +166,7 @@ export default {
     loadCameras() {
       navigator.mediaDevices
         .enumerateDevices()
-        .then(deviceInfos => {
+        .then((deviceInfos) => {
           for (let i = 0; i !== deviceInfos.length; i++) {
             let deviceInfo = deviceInfos[i];
             if (deviceInfo.kind === "videoinput") {
@@ -184,10 +184,10 @@ export default {
             this.camerasListEmitted = true;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           const obj = {
             message: "notsupported",
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         });
@@ -202,20 +202,20 @@ export default {
       }
       navigator.mediaDevices
         .getUserMedia(constraints)
-        .then(stream => {
+        .then((stream) => {
           //Make sure to stop this MediaStream
           if (stream) {
             let tracks = stream.getTracks();
-            tracks.forEach(track => {
+            tracks.forEach((track) => {
               track.stop();
             });
             this.loadCameras();
           }
         })
-        .catch(error => {
+        .catch((error) => {
           const obj = {
             message: "error",
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         });
@@ -234,11 +234,11 @@ export default {
 
       navigator.mediaDevices
         .getUserMedia(constraints)
-        .then(stream => this.loadSrcStream(stream))
-        .catch(error => {
+        .then((stream) => this.loadSrcStream(stream))
+        .catch((error) => {
           const obj = {
             message: "error",
-            color: "error"
+            color: "error",
           };
           this.$root.openSnackbar(obj);
         });
@@ -279,21 +279,18 @@ export default {
         byteString = atob(dataURI.split(",")[1]);
       else byteString = unescape(dataURI.split(",")[1]);
       // separate out the mime component
-      var mimeString = dataURI
-        .split(",")[0]
-        .split(":")[1]
-        .split(";")[0];
+      var mimeString = dataURI.split(",")[0].split(":")[1].split(";")[0];
       // write the bytes of the string to a typed array
       var ia = new Uint8Array(byteString.length);
       for (var i = 0; i < byteString.length; i++) {
         ia[i] = byteString.charCodeAt(i);
       }
       return new File([ia], "webCamImage.jpeg", { type: mimeString });
-    }
+    },
   },
   beforeDestroy() {
     this.stopCameraStream();
-  }
+  },
 };
 </script>
 

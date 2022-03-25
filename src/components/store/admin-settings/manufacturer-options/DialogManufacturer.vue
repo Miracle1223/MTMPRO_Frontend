@@ -5,6 +5,7 @@
     :activator="activator"
     persistent
     max-width="600"
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card ref="options">
       <v-card-title class="title large"
@@ -28,7 +29,7 @@
           ></v-text-field>
         </v-card-text>
         <!-- Garment Numbers -->
-        <!-- <v-card-title class="title pt-0 pb-3"
+        <v-card-title class="title pt-0 pb-3"
           >Automatic Garment Numbers</v-card-title
         >
         <v-card-text class="pt-0">
@@ -38,31 +39,54 @@
             {{ manufacturer.name }} garment. Garment numbers can be edited after
             they are generated.
           </div>
-          <v-radio-group dense hide-details class="pt-0">
+          <v-radio-group
+            dense
+            hide-details
+            class="pt-0"
+            v-model="manufacturer.isAutomatic"
+          >
             <v-radio
-              value="true"
+              :value="true"
               label="Automatically generate an garment number for each new garment"
               color="black"
             >
             </v-radio>
             <v-radio
-              value="false"
+              :value="false"
               label="Leave garment numbers blank and edit manually"
               color="black"
             >
             </v-radio>
           </v-radio-group>
-          <div class="pt-4 pb-5">
-            Add a custom prefix to your garment numbers. For example, a prefix
-            of ABC will create a garment number of ABCxxxx
-          </div>
-          <v-text-field
-            dense
-            label="Garment Number Prefix"
-            outlined
-            style="width: 50%"
-          ></v-text-field>
-        </v-card-text> -->
+          <v-scroll-x-transition>
+            <div :style="manufacturer.isAutomatic ? '' : 'opacity: .6'">
+              <div class="pt-4 pb-5">
+                Add a custom prefix to your garment numbers. For example, a
+                prefix of ABC will create a garment number of ABC-xxxx
+              </div>
+              <v-text-field
+                v-if="manufacturer.isAutomatic"
+                dense
+                label="Garment Number Prefix"
+                outlined
+                style="width: 50%"
+                v-model="manufacturer.prefix"
+                hide-details
+              >
+              </v-text-field>
+              <v-text-field
+                v-else
+                dense
+                label="Garment Number Prefix"
+                outlined
+                style="width: 50%"
+                hide-details
+                disabled
+              >
+              </v-text-field>
+            </div>
+          </v-scroll-x-transition>
+        </v-card-text>
       </div>
 
       <v-card-actions class="pb-5">
@@ -132,6 +156,9 @@ export default {
           };
           await this.$http.put("/manufacturers", payload);
         }
+
+        await this.updateManufacturer();
+
         const obj = {
           message: `${this.manufacturer.name} Display Name updated`,
           color: "success",
@@ -146,6 +173,16 @@ export default {
         this.$root.openSnackbar(obj);
       }
       this.close();
+    },
+    updateManufacturer() {
+      const payload = {
+        isAutomatic: this.manufacturer.isAutomatic,
+        prefix: this.manufacturer.prefix,
+      };
+      return this.$http.put(
+        "/manufacturers/update/" + this.manufacturer.id,
+        payload
+      );
     },
   },
   computed: {

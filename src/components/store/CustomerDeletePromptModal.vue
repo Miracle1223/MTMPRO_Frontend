@@ -63,23 +63,23 @@ export default {
     activator: String,
     isLoading: {
       type: Boolean,
-      default: false
+      default: false,
     },
     headerText: {
       type: String,
-      default: "Delete this item?"
+      default: "Delete this item?",
     },
     bodyText: {
       type: String,
-      default: "This action cannot be undone."
-    }
+      default: "This action cannot be undone.",
+    },
   },
   data() {
     return {
       isOpen: false,
       promptContact: false,
       promptOrders: false,
-      promptMeasurements: false
+      promptMeasurements: false,
     };
   },
   methods: {
@@ -96,8 +96,8 @@ export default {
     },
     removeItem() {
       this.$emit("delete");
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

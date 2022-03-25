@@ -163,7 +163,7 @@ export default {
     },
 
     navToOrderDetail(order) {
-      localStorage.setItem("orderId", order.id);
+      // localStorage.setItem("orderId", order.id);
       this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
     },
 

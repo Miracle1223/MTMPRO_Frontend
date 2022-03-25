@@ -28,11 +28,11 @@
 <script lang="ts">
 export default {
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     return {
-      isOpen: false
+      isOpen: false,
     };
   },
   methods: {
@@ -45,8 +45,8 @@ export default {
     onClick(val) {
       this.$emit("click", val);
       this.close();
-    }
-  }
+    },
+  },
 };
 </script>
 <style scoped lang="scss"></style>

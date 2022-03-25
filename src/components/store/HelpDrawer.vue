@@ -24,7 +24,7 @@
         </v-card-title>
       </v-card>
     </template>
-    <div ref="scrolldiv" tabindex="-1" style="outline:none !important">
+    <div ref="scrolldiv" tabindex="-1" style="outline: none !important">
       <v-card
         flat
         class="scrollable rounded-2"
@@ -141,11 +141,11 @@
 <script>
 export default {
   props: {
-    activator: String
+    activator: String,
   },
   data() {
     return {
-      isOpen: false
+      isOpen: false,
     };
   },
   methods: {
@@ -157,8 +157,8 @@ export default {
     },
     close() {
       this.isOpen = false;
-    }
-  }
+    },
+  },
 };
 </script>
 

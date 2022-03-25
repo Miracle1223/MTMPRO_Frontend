@@ -191,7 +191,7 @@ export default {
       }
     },
     async navToOrderDetail(order, customer) {
-      localStorage.setItem("orderId", order.id);
+      // localStorage.setItem("orderId", order.id);
       if (
         this.ongoingCustomer &&
         Object.keys(this.ongoingCustomer).length &&
@@ -204,7 +204,7 @@ export default {
       }
     },
     async navToOrderDetailNewTab(order, customer) {
-      localStorage.setItem("orderId", order.id);
+      // localStorage.setItem("orderId", order.id);
       const ntLink = this.$router.resolve(
         `/orders/${this.storeId}/${order.aliasId}`
       );

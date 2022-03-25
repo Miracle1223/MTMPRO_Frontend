@@ -16,7 +16,7 @@ export default new Vuex.Store({
 
     ongoingCustomer: null,
 
-    parentGarInfo: null
+    parentGarInfo: null,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -30,7 +30,7 @@ export default new Vuex.Store({
     },
     setParentGarInfo(state, info) {
       state.parentGarInfo = info;
-    }
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -44,18 +44,18 @@ export default new Vuex.Store({
     },
     setParentGarInfo(context, item) {
       context.commit("setParentGarInfo", item);
-    }
+    },
   },
   getters: {
-    isLoading: state => state.loading,
-    storeId: state => state.storeId,
-    ongoingCustomer: state => state.ongoingCustomer,
-    parentGarInfo: state => state.parentGarInfo
+    isLoading: (state) => state.loading,
+    storeId: (state) => state.storeId,
+    ongoingCustomer: (state) => state.ongoingCustomer,
+    parentGarInfo: (state) => state.parentGarInfo,
   },
   modules: {
     customer,
     snackbar,
-    measurement
-  }
+    measurement,
+  },
   //   plugins: [logrocketPlugin]
 });
