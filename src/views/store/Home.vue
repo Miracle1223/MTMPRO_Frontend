@@ -503,7 +503,7 @@ export default {
         },
       ],
       headersrushArrivals: [
-        { text: "Date", value: "created" },
+        // { text: "Date", value: "created" },
         { text: "Need By", value: "expected_by" },
         { text: "Client", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
