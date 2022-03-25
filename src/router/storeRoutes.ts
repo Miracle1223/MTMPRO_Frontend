@@ -68,10 +68,10 @@ export const storeRoutes = [
     component: () => import("../views/store/AdminSettings.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
-  // {
-  //   path: "/:path?",
-  //   name: "/",
-  //   component: () => import("../views/store/Home.vue"),
-  //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-  // },
+  {
+    path: "/:path?",
+    name: "/",
+    component: () => import("../views/store/Home.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
 ];
