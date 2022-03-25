@@ -535,8 +535,8 @@ nav.v-navigation-drawer {
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
 .v-data-table > .v-data-table__wrapper > table > thead > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td {
-  font-size: 0.82rem;
-  height: 40px;
+  font-size: 0.82rem !important;
+  height: 40px !important;
 }
 //empty table text
 .v-data-table__empty-wrapper {
