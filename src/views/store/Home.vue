@@ -391,6 +391,7 @@
       </v-col>
       -->
     </v-row>
+    <DialogWelcome ref="welcome" />
     <DialogCustomerInfo
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
@@ -401,6 +402,7 @@
 
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
+import DialogWelcome from "@/components/store/DialogWelcome";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
 import { garmentStatuses } from "@/utils/utils";
@@ -409,6 +411,7 @@ export default {
   components: {
     DialogCustomerInfo,
     DialogAddOrder,
+    DialogWelcome,
   },
   async created() {
     this.setLoading(true);
@@ -460,6 +463,7 @@ export default {
   },
   data() {
     return {
+      showWelcome: false,
       garmentStatuses,
       showInstallMessage: null,
       timeOfDay: null,
@@ -554,7 +558,12 @@ export default {
       birthdaysCustDays: "next",
     };
   },
+
   async mounted() {
+    if (this.$route.params.path == "welcome") {
+      console.log("hi!");
+      this.$refs.welcome.open();
+    }
     await this.calcTimeOfDay();
     await this.checkIos();
     await this.getUnSubmittedGarments();

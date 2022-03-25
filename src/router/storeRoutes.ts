@@ -18,6 +18,19 @@ export const storeRoutes = [
     component: () => import("../views/store/Home.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
+
+  // {
+  //   path: "/tour",
+  //   name: "tour",
+  //   component: Tour,
+  //   // children: [
+  //   //   {
+  //   //     path: "/",
+  //   //     component: Tour,
+  //   //     name: "Tour",
+  //   //   },
+  //   // ],
+  // },
   {
     path: "/clients",
     name: "Customers",
@@ -37,12 +50,6 @@ export const storeRoutes = [
     component: Orders,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
-  // {
-  //   path: "/garments",
-  //   name: "garments",
-  //   component: Garments,
-  //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
-  // },
   {
     path: "/orders/:storeid/:aliasid",
     name: "orders-details",
@@ -55,16 +62,16 @@ export const storeRoutes = [
     component: Garments,
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
-  // {
-  //   path: "/manage-forms",
-  //   name: "manage-forms",
-  //   component: Forms,
-  //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard])
-  // },
   {
     path: "/admin-settings",
     name: "admin-settings",
     component: AdminSettings,
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
+    path: "/:path?",
+    name: "/",
+    component: () => import("../views/store/Home.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
 ];
