@@ -53,13 +53,13 @@ import { supportSiteGuard } from "@/utils/supportSite";
 // import SupportSiteComponent from "./SupportSiteComponent.vue";
 const newR = [
   {
+    path: "/pdf-gen",
+    component: () => import("@/views/PdfGen.vue"),
+  },
+  {
     path: "/",
     component: () => import("@/views/InternalApp.vue"),
     children: routes,
-  },
-  {
-    path: "/pdf-gen",
-    component: () => import("@/views/PdfGen.vue"),
   },
   {
     path: "/support-site",
