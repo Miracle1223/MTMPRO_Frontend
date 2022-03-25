@@ -74,6 +74,7 @@
           </v-card-title>
           <v-card-text>
             <v-data-table
+              dense
               :headers="headersrecentOrders"
               sort-by="created"
               :sort-desc="true"
@@ -201,6 +202,7 @@
           </v-row>
           <v-card-text class="pt-0">
             <v-data-table
+              dense
               :items="unSubmittedData"
               :headers="headersUnsubmitted"
               :items-per-page="5"
@@ -208,6 +210,10 @@
               :mobile-breakpoint="200"
               sort-by="created"
               :sort-desc="true"
+              :footer-props="{
+                prevIcon: 'mdi-arrow-left',
+                nextIcon: 'mdi-arrow-right',
+              }"
             >
               <!-- :item-class="itemRowHighlight" -->
               <template v-slot:[`item.created`]="{ item }">
@@ -264,6 +270,7 @@
           </v-row>
           <v-card-text class="pt-0">
             <v-data-table
+              dense
               :headers="headersrushArrivals"
               :items="rushArrivals"
               sort-by="expected_by"
@@ -328,6 +335,7 @@
           </v-row>
           <v-card-text class="pt-0">
             <v-data-table
+              dense
               :headers="headersexpectedArrivals"
               :items="expectedArrivals"
               :items-per-page="5"
