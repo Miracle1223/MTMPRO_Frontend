@@ -546,7 +546,6 @@ export default Vue.extend({
   components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars },
 });
 </script>
-<style lang="scss" src="../../scss/style.scss"></style>
 <style lang="scss" scoped>
 .primary-menu::v-deep {
   i {
