@@ -1,8 +1,8 @@
 // import Dashboard from "../views/global/Dashboard.vue";
-import Stores from "@/views/global/Stores.vue";
-import ManageManufacturers from "@/views/global/ManageManufacturers.vue";
-import ManageGarmentTypes from "@/views/global/ManageGarmentTypes.vue";
-import ManagedForms from "@/views/global/ManagedForms.vue";
+// import Stores from "@/views/global/Stores.vue";
+// import ManageManufacturers from "@/views/global/ManageManufacturers.vue";
+// import ManageGarmentTypes from "@/views/global/ManageGarmentTypes.vue";
+// import ManagedForms from "@/views/global/ManagedForms.vue";
 import { globalAdminGuard } from "../auth/globalAdminGuard";
 import { authGuard } from "../auth/authGuard";
 import { resetStoreIdGuard } from "../auth/resetStoreIdGuard";
@@ -24,19 +24,19 @@ export const globalRoutes = [
   {
     path: "/manufacturers",
     name: "manufacturers",
-    component: ManageManufacturers,
+    component: () => import("@/views/global/ManageManufacturers.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
   {
     path: "/garment-types",
     name: "garment-types",
-    component: ManageGarmentTypes,
+    component: () => import("@/views/global/ManageGarmentTypes.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
   {
     path: "/managed-forms",
     name: "managed-forms",
-    component: ManagedForms,
+    component: () => import("@/views/global/ManagedForms.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
 ];
