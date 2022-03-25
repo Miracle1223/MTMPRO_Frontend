@@ -54,7 +54,7 @@
             </router-link>
           </template>
           <template v-slot:[`item.lastOrderDate`]="{ item }">
-            <span>{{ item.lastOrderDate | twoformatyear }}</span>
+            <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
@@ -168,10 +168,18 @@ export default {
         vm.customers = resp.data;
         vm.customers.forEach((el) => {
           if (el.lastOrderDate && el.lastOrderDate.length > 10) {
-            el.lastOrderDate = filters.filteredDate(el.lastOrderDate);
+            el.lastOrderDate = el.lastOrderDate.substring(0, 10);
+          }
+          if (el.lastOrderDate) {
+            el.lastOrderDate = new Date(el.lastOrderDate);
           }
         });
         vm.customers.sort((a, b) => {
+          if (!a.lastOrderDate) {
+            return 1;
+          } else if (!b.lastOrderDate) {
+            return -1;
+          }
           return (
             new Date(b.lastOrderDate).getTime() -
             new Date(a.lastOrderDate).getTime()
@@ -187,6 +195,7 @@ export default {
             })
           );
         }
+
         vm.setLoading(false);
       } catch (error) {
         const obj = {

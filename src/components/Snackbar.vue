@@ -11,7 +11,7 @@ export default {
     return {
       show: false,
       message: "",
-      color: ""
+      color: "",
     };
   },
 
@@ -23,6 +23,6 @@ export default {
         this.show = true;
       }
     });
-  }
+  },
 };
 </script>

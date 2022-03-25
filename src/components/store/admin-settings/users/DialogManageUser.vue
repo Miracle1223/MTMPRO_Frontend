@@ -55,11 +55,7 @@
       </div>
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>
-        <v-btn
-          color="primary"
-          elevation="0"
-          @click="togglePermission"
-        >
+        <v-btn color="primary" elevation="0" @click="togglePermission">
           Save
         </v-btn>
         <v-btn text @click="close()"> Cancel </v-btn>
@@ -102,7 +98,7 @@ export default {
     async togglePermission() {
       const payload = {
         status: this.value,
-        isOrderSubmission: this.isOrderSubmission
+        isOrderSubmission: this.isOrderSubmission,
       };
       try {
         const resp = await this.$http.post(

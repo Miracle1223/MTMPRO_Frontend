@@ -140,7 +140,9 @@
                     <v-btn
                       v-if="
                         garmentCards.length &&
-                        ($auth.isGlobalAdmin || $auth.isStoreAdmin || order.isOrderSubmission)
+                        ($auth.isGlobalAdmin ||
+                          $auth.isStoreAdmin ||
+                          order.isOrderSubmission)
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
@@ -501,9 +503,11 @@ export default {
       const vm = this;
       vm.loadCards = true;
 
-      const orderId = parseInt(localStorage.getItem("orderId"));
+      // const orderId = parseInt(localStorage.getItem("orderId"));
       try {
-        const resp = await vm.$http.get(`/orders/api/${orderId}/${vm.storeId}`);
+        const resp = await vm.$http.get(
+          `/orders/alias/${vm.$route.params.aliasid}/${vm.storeId}`
+        );
         vm.customer = resp.data.customer;
         vm.customerFullName =
           vm.customer.firstName + " " + vm.customer.lastName;
@@ -531,6 +535,13 @@ export default {
         );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
+          el.createdBy = el.storeUserPicture;
+          el.garmentType = el.form
+            ? el.form.garmentType
+              ? el.form.garmentType.name
+              : el.form.compositeGarmentType.name
+            : el.garmentTypeName;
+
           if (
             el.form &&
             el.form.manufacturer.displayName &&
@@ -1217,9 +1228,11 @@ export default {
     async removeItem() {
       const vm = this;
       this.setLoading(true);
-      const orderId = parseInt(localStorage.getItem("orderId"));
+      // const orderId = parseInt(localStorage.getItem("orderId"));
       try {
-        const resp = await vm.$http.delete(`/orders/${orderId}`);
+        const resp = await vm.$http.delete(
+          `/orders/alias/${vm.$route.params.aliasid}/${vm.storeId}`
+        );
         const obj = {
           message: `${resp.data}`,
           color: "info",

@@ -1,7 +1,7 @@
 @import './utils.scss';
 
 //GLOBALS
-$border-radius-root: 3px; //3px
+$border-radius-root: 4px; //3px
 $body-font-family: 'Lato', sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
@@ -15,7 +15,7 @@ $toolbar-elevation: 0 !default; //4 default
 $navigation-drawer-border-width: 0px !default;
 
 //BUTTONS
-$btn-border-radius: 3px;
+$btn-border-radius: 4px;
 $btn-font-weight: 400;
 $btn-letter-spacing: .03rem;
 $btn-text-transform: none !default;
@@ -36,7 +36,7 @@ $tooltip-padding: 4px 8px !default;
 
 //CARDS
 //card titles
-$card-border-radius: 3px;
+$card-border-radius: 4px;
 $card-title-font-size: 1.2rem; //title size
 $card-title-font-weight: 400; //title weight
 $card-title-letter-spacing: normal;
