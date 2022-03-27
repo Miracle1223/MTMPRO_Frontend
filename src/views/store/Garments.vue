@@ -208,15 +208,23 @@
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="py-0">
           <div class="pt-3 pb-5 d-flex align-center">
-            <div class="d-flex mr-4">2 garments selected</div>
+            <div class="d-flex mr-4">
+              {{ selectedGarments.length }} garments selected
+            </div>
             <div class="d-flex">
-              <v-btn depressed color="primary" @click="updateStatus()"
-                >Update Status</v-btn
+              <v-btn
+                depressed
+                color="primary"
+                @click="updateStatus()"
+                :disabled="!selectedGarments.length"
               >
+                Update Status
+              </v-btn>
             </div>
           </div>
 
           <v-data-table
+            v-model="selectedGarments"
             class="status-check"
             show-select
             :headers="header"
@@ -394,7 +402,11 @@
           </v-data-table>
         </v-card-text>
       </v-card>
-      <DialogUpdateStatus ref="dialogUpdateStatus" />
+      <DialogUpdateStatus
+        ref="dialogUpdateStatus"
+        :selectedGarments="selectedGarments"
+        @update-garments="fetchGarments"
+      />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
@@ -495,6 +507,7 @@ export default {
       loadingRLModal: false,
       gtfsData: [],
       viewReport: [],
+      selectedGarments: [],
     };
   },
   computed: {
@@ -714,6 +727,30 @@ export default {
           "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
         );
         this.replaceGarment(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        // vm.setLoading(false);
+      }
+    },
+    async fetchGarments(garmentIds) {
+      const vm = this;
+      // vm.setLoading(true);
+      try {
+        const resp = await vm.$http.post(
+          "/garment/store/" + parseInt(vm.storeId),
+          {
+            ids: garmentIds,
+          }
+        );
+
+        resp.data.forEach((garment) => {
+          this.replaceGarment(garment);
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
