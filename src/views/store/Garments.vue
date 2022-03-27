@@ -740,6 +740,7 @@ export default {
     async fetchGarments(garmentIds) {
       const vm = this;
       // vm.setLoading(true);
+      this.selectedGarments = [];
       try {
         const resp = await vm.$http.post(
           "/garment/store/" + parseInt(vm.storeId),
