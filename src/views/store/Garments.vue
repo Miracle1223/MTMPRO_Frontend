@@ -61,12 +61,12 @@
                     v-model="selectedStatuses"
                   >
                     <template v-slot:label>
-                      <v-icon
+                      <!-- <v-icon
                         size="16"
                         class="mr-2 ml-n1"
                         :color="status.color"
                         >{{ status.icon }}</v-icon
-                      >
+                      > -->
                       <span
                         class="status-filter-name"
                         :style="{ color: status.color }"
@@ -207,10 +207,21 @@
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="py-0">
+          <div class="pt-3 pb-5 d-flex align-center">
+            <div class="d-flex mr-4">2 garments selected</div>
+            <div class="d-flex">
+              <v-btn depressed color="primary" @click="updateStatus()"
+                >Update Status</v-btn
+              >
+            </div>
+          </div>
+
           <v-data-table
+            class="status-check"
+            show-select
             :headers="header"
             :items="items"
-            :items-per-page="12"
+            :items-per-page="10"
             :search="search"
             :custom-sort="customSort"
             flat
@@ -263,6 +274,7 @@
             </template>
             <template v-slot:[`item.status`]="{ item }">
               <v-chip
+                class="px-2"
                 dark
                 small
                 label
@@ -283,7 +295,7 @@
                 "
               >
                 <v-icon
-                  left
+                  class="mr-1"
                   size="14"
                   style="opacity: 0.5"
                   v-if="item.statuses"
@@ -382,6 +394,7 @@
           </v-data-table>
         </v-card-text>
       </v-card>
+      <DialogUpdateStatus ref="dialogUpdateStatus" />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
@@ -413,6 +426,7 @@ import {
   filters,
 } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 
@@ -420,6 +434,7 @@ export default {
   name: "Garments",
   components: {
     GarmentStatusTimeline,
+    DialogUpdateStatus,
     ReviewAndLock,
     DownloadPdfSnack,
   },
@@ -430,11 +445,12 @@ export default {
   },
   data() {
     return {
+      selectGarments: false,
       panel: [0],
       modelPlaceholder: null,
       header: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
+        // { text: "User", value: "createdBy" },
         { text: "Client Name", value: "customer" },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
@@ -444,7 +460,12 @@ export default {
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
         { text: "Status", value: "status" },
-        { text: "Days in Status", value: "status_date", align: "center" },
+        {
+          text: "Days in Status",
+          value: "status_date",
+          align: "center",
+          width: 30,
+        },
         { text: false, value: "action", sortable: false, width: 26 },
       ],
       orders: [],
@@ -593,6 +614,9 @@ export default {
     },
   },
   methods: {
+    updateStatus() {
+      this.$refs.dialogUpdateStatus.open();
+    },
     ...mapActions({
       setLoading: "setLoading",
       fetchGarmentType: "customer/fetchGarmentType",
@@ -1169,8 +1193,13 @@ export default {
 .filter-accordion-active {
   background-color: #fff;
 }
-.status-check::v-deep i.mdi-checkbox-blank-outline {
-  opacity: 0.3;
+.status-check::v-deep {
+  .v-input--selection-controls__ripple:before {
+    content: none !important;
+  }
+  i.mdi-checkbox-blank-outline {
+    opacity: 0.3;
+  }
 }
 
 .hover-check {
@@ -1208,6 +1237,20 @@ export default {
       color: inherit;
       background-color: grey !important;
       border-color: var(--v-accent-base) !important;
+    }
+  }
+}
+.v-data-table::v-deep {
+  tr {
+    td:first-child,
+    th:first-child {
+      max-width: 30px;
+      .v-input--selection-controls__ripple {
+        height: 24px;
+        width: 24px;
+        left: -7px;
+        top: -7px;
+      }
     }
   }
 }
