@@ -1519,9 +1519,10 @@ export default {
         } else {
           UMT.forEach((el) => {
             const found = garmentType.filter(
-              (f) => f.gType === el.parentGarmentType.name
+              (f) =>
+                el.parentGarmentType && f.gType === el.parentGarmentType.name
             );
-            if (found && !found.length) {
+            if (found && !found.length && el.parentGarmentType) {
               garmentType.push({ gType: el.parentGarmentType.name });
             }
           });
@@ -1529,7 +1530,10 @@ export default {
         garmentType.forEach((ele) => {
           ele["childField"] = [];
           UMT.forEach((el) => {
-            if (el.parentGarmentType.name === ele.gType) {
+            if (
+              el.parentGarmentType &&
+              el.parentGarmentType.name === ele.gType
+            ) {
               ele.childField.push(el);
             }
           });
