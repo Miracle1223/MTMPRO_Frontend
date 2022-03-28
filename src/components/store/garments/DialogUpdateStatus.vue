@@ -9,7 +9,7 @@
           autofocus
           outlined
           dense
-          :items="garmentStatuses"
+          :items="statuses"
           item-text="name"
           item-value="name"
           v-model="status"
@@ -75,7 +75,8 @@ import {
   ListItem,
   Link,
 } from "tiptap-vuetify";
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, importantStatuses } from "@/utils/utils";
+import { mapGetters } from "vuex";
 
 export default {
   components: {
@@ -93,11 +94,18 @@ export default {
       note: "",
       status: "",
       garmentStatuses,
+      importantStatuses,
+      statuses: [],
     };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
   },
   methods: {
     open() {
       this.isOpen = true;
+      this.statuses = [];
+      this.fetchStatuses();
     },
     cancel() {
       this.isOpen = false;
@@ -133,6 +141,44 @@ export default {
         this.cancel();
         this.$emit("update-garments", ids);
       } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses
+          .filter((item) => {
+            if (
+              this.importantStatuses.find(
+                (status) => status.toUpperCase() == item.name.toUpperCase()
+              )
+            ) {
+              return true;
+            }
+
+            let status = resp.data.find(
+              (st) => st.name.toUpperCase() == item.name.toUpperCase()
+            );
+
+            if (status && !status.isVisible) {
+              return false;
+            }
+
+            return true;
+          })
+          .map((item) => {
+            const obj = { ...item };
+            obj.count = 0;
+            return obj;
+          });
+      } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
