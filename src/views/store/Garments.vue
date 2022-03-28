@@ -40,7 +40,7 @@
           <v-expansion-panels multiple v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
-                Status
+                Filter Status
               </v-expansion-panel-header>
               <v-expansion-panel-content class="px-0">
                 <!-- status filters -->
@@ -207,7 +207,7 @@
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="py-0">
-          <div class="pt-3 pb-5 d-flex align-center">
+          <div class="pt-3 d-flex align-center">
             <div class="d-flex mr-4">
               {{ selectedGarments.length }} garments selected
             </div>

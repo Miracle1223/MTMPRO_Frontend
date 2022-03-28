@@ -579,6 +579,7 @@ function diffDate(arg0: Date) {
   background: rgba(129, 169, 216, 0.12);
 }
 .tiptap-vuetify-editor::v-deep {
+  border: none;
   .tiptap-vuetify-editor__toolbar .v-toolbar {
     padding: 0 5px;
   }
@@ -586,6 +587,13 @@ function diffDate(arg0: Date) {
     height: 20px;
     font-size: 20px;
     width: 20px;
+  }
+  .v-card {
+    box-shadow: none;
+  }
+  .ProseMirror {
+    min-height: 34px;
+    margin-top: 10px !important;
   }
 }
 .status-overline {
@@ -597,16 +605,6 @@ function diffDate(arg0: Date) {
   .v-progress-circular__info {
     font-size: 0.7rem;
     font-weight: 400;
-  }
-}
-.tiptap-vuetify-editor::v-deep {
-  border: none;
-  .v-card {
-    box-shadow: none;
-  }
-  .ProseMirror {
-    min-height: 34px;
-    margin-top: 10px !important;
   }
 }
 .v-tabs::v-deep .v-tabs-bar {
