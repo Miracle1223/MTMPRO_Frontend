@@ -72,7 +72,12 @@ export default {
   },
   methods: {
     async ManageManf(data) {
+      data.prefix = "";
+      data.isAutomatic = true;
       await this.getEmails(data.id);
+      let { prefix, isAutomatic } = await this.getManufacturerPrefixes(data.id);
+      data.prefix = prefix;
+      data.isAutomatic = isAutomatic;
       this.$refs.manageManfModal.open(data);
     },
     newManufacturerCreated(manu) {
@@ -129,6 +134,22 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async getManufacturerPrefixes(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/prefix/${this.storeId}/${manuId}`
+        );
+
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+      return null;
     },
   },
   computed: {
