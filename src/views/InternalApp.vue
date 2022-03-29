@@ -416,6 +416,11 @@ export default Vue.extend({
         path: "/managed-forms",
         icon: "mdi-form-dropdown",
       },
+      {
+        title: "Fabric Sources",
+        path: "/fabric-sources",
+        icon: "mdi-tshirt-v-outline",
+      },
     ],
     storeLinks: [
       {
