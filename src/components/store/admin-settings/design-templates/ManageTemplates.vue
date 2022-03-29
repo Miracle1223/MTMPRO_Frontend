@@ -1,9 +1,9 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Design Templates</v-card-title>
+      <v-card-title class="headline pb-4">Style Templates</v-card-title>
       <v-card-text>
-        Create templates to quickly design garments with preloaded options
+        Create templates to quickly apply garments styles with preloaded options
         <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
