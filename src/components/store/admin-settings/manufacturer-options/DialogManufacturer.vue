@@ -160,7 +160,7 @@ export default {
         await this.updateManufacturer();
 
         const obj = {
-          message: `${this.manufacturer.name} Display Name updated`,
+          message: `${this.manufacturer.name} options saved`,
           color: "success",
         };
         this.$emit("updateData");

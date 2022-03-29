@@ -95,9 +95,9 @@
 
               <!-- Contact Info -->
               <v-col cols="12">
-                <v-card-title class="pl-0 pb-2 title"
+                <!-- <v-card-title class="pl-0 pb-2 title"
                   >Contact Info</v-card-title
-                >
+                > -->
               </v-col>
 
               <!--Primary No.-->
@@ -106,7 +106,7 @@
                   dense
                   data-private
                   autocomplete="new-password"
-                  prepend-inner-icon="phone"
+                  prepend-icon="mdi-phone-outline"
                   label="Primary Phone"
                   v-model="form.phonePrimary"
                   @change="
@@ -133,7 +133,7 @@
                   dense
                   data-private
                   autocomplete="new-password"
-                  prepend-inner-icon="phone"
+                  prepend-icon="mdi-phone-outline"
                   label="Secondary Phone"
                   v-model="form.phoneSecondary"
                   @change="
@@ -160,7 +160,7 @@
                   dense
                   data-private
                   autocomplete="new-password"
-                  prepend-inner-icon="email"
+                  prepend-icon="mdi-email-outline"
                   label="Email"
                   v-model="form.email"
                   :rules="[rules.email]"
@@ -169,7 +169,7 @@
               </v-col>
 
               <!--Web presence-->
-              <v-col class="py-0" cols="12" md="12">
+              <!-- <v-col class="py-0" cols="12" md="12">
                 <v-text-field
                   dense
                   data-private
@@ -190,7 +190,7 @@
                   v-model="form.linkedinUrl"
                   tabindex="13"
                 ></v-text-field>
-              </v-col>
+              </v-col> -->
               <!--Address-->
               <!-- Third address line not needed
                 <v-col class="py-0" cols="12">
@@ -202,7 +202,7 @@
                 </v-col>-->
 
               <v-col cols="12">
-                <v-card-title class="pl-0 pb-2 title">Address</v-card-title>
+                <!-- <v-card-title class="pl-0 pb-2 title">Address</v-card-title> -->
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field
@@ -388,25 +388,7 @@ export default {
     saving: false,
     isOpen: false,
     phoneType: ["Mobile", "Work", "Home", "Other"],
-    extensions: [
-      Link,
-      Bold,
-      Underline,
-      Strike,
-      ListItem,
-      BulletList,
-      OrderedList,
-      [
-        Heading,
-        {
-          options: {
-            levels: [1, 2, 3],
-          },
-        },
-      ],
-      HorizontalRule,
-      HardBreak,
-    ],
+    extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
     dobmenu: false,
     defaultFormatDate: "",
   }),

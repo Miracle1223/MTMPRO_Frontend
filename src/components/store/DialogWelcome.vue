@@ -27,19 +27,6 @@
         <div class="mt-10">
           <v-hover v-slot:default="{ hover }">
             <v-btn
-              large
-              block
-              depressed
-              @click="goHome()"
-              class="d-flex justify-start"
-              ><v-icon left>mdi-home</v-icon>Go to the dashboard
-              <v-slide-x-transition>
-                <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
-              </v-slide-x-transition>
-            </v-btn>
-          </v-hover>
-          <v-hover v-slot:default="{ hover }">
-            <v-btn
               v-if="
                 $auth.isStoreAdmin || $auth.isGlobalAdmin || $auth.isStoreOwner
               "
@@ -67,6 +54,20 @@
               </v-slide-x-transition></v-btn
             ></v-hover
           >
+
+          <v-hover v-slot:default="{ hover }">
+            <v-btn
+              large
+              block
+              depressed
+              @click="goHome()"
+              class="d-flex justify-start"
+              ><v-icon left>mdi-home</v-icon>Go to the dashboard
+              <v-slide-x-transition>
+                <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
+              </v-slide-x-transition>
+            </v-btn>
+          </v-hover>
         </div>
       </v-card-text>
     </v-card>
