@@ -105,6 +105,8 @@ export default {
     open() {
       this.isOpen = true;
       this.statuses = [];
+      this.status = "";
+      this.note = "";
       this.fetchStatuses();
     },
     cancel() {
