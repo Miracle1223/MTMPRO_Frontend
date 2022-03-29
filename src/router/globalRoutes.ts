@@ -39,4 +39,10 @@ export const globalRoutes = [
     component: () => import("@/views/global/ManagedForms.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
+  {
+    path: "/fabric-sources",
+    name: "fabric-sources",
+    component: () => import("@/views/global/FabricSources.vue"),
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
+  },
 ];

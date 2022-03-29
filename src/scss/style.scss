@@ -476,16 +476,26 @@ nav.v-navigation-drawer {
 }
 
 // Tiptap
-.tiptap-vuetify-editor__toolbar > header.v-sheet.v-toolbar {
-  border-top-left-radius: 5px;
-  border-top-right-radius: 5px;
-}
 .tiptap-vuetify-editor {
   border-radius: 5px;
   border: 2px solid;
   border-color: transparent;
+.v-card {
+    box-shadow: none !important;
+    outline: 1px #999 solid;
+  }
   &.tiptap-focus {
     border-color: var(--v-primary-base);
+  }
+  .tiptap-vuetify-editor__toolbar header.v-sheet.v-toolbar {
+    padding: 0 5px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+  .v-btn--icon.v-size--small .v-icon {
+    height: 20px;
+    font-size: 20px;
+    width: 20px;
   }
 }
 .tiptap-vuetify-editor__content p {
@@ -621,6 +631,8 @@ nav.v-navigation-drawer {
   > .v-input__slot {
   background-color: #f7f7f7;
 }
+// adjust padding on dense fields
+.v-text-field.v-input--dense:not(.v-text-field--outlined) input{padding:4px 0 2px}
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;

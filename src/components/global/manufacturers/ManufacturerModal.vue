@@ -49,14 +49,14 @@
             :false-value="false"
             label="Gobal"
           ></v-switch>
-          <v-switch
+          <!-- <v-switch
             class="mt-5"
             color="primary"
             v-model="form.ActiveStatus"
             :true-value="true"
             :false-value="false"
             label="Active"
-          ></v-switch>
+          ></v-switch> -->
 
           <div v-show="!form.isGlobal" class="py-0">
             <v-autocomplete

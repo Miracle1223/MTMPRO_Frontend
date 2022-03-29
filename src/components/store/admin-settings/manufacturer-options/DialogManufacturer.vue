@@ -160,7 +160,7 @@ export default {
         await this.updateManufacturer();
 
         const obj = {
-          message: `${this.manufacturer.name} Display Name updated`,
+          message: `${this.manufacturer.name} options saved`,
           color: "success",
         };
         this.$emit("updateData");
@@ -178,6 +178,7 @@ export default {
       const payload = {
         isAutomatic: this.manufacturer.isAutomatic,
         prefix: this.manufacturer.prefix,
+        storeId: this.storeId,
       };
       return this.$http.put(
         "/manufacturers/update/" + this.manufacturer.id,

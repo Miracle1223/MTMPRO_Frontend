@@ -105,6 +105,8 @@ export default {
     open() {
       this.isOpen = true;
       this.statuses = [];
+      this.status = "";
+      this.note = "";
       this.fetchStatuses();
     },
     cancel() {
@@ -195,14 +197,6 @@ export default {
 }
 
 .tiptap-vuetify-editor::v-deep {
-  .tiptap-vuetify-editor__toolbar .v-toolbar {
-    padding: 0 5px;
-  }
-  .v-btn--icon.v-size--small .v-icon {
-    height: 20px;
-    font-size: 20px;
-    width: 20px;
-  }
   .v-card {
     box-shadow: none;
     outline: 1px #999 solid;
