@@ -16,6 +16,7 @@
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#manufacturers">Manfacturer Options</v-tab>
             <v-tab href="#users"> Users </v-tab>
+            <!-- <v-tab href="#fabric-source">Fabric Sources</v-tab> -->
           </v-card>
           <v-tabs-items :value="tab">
             <v-tab-item
@@ -66,6 +67,14 @@
             >
               <Users ref="users"></Users>
             </v-tab-item>
+            <v-tab-item
+              value="fabric-source"
+              class="mb-10"
+              transition="fade-up"
+              reverse-transition="fade-up"
+            >
+              <manage-fabric-source ref="fabricSource"></manage-fabric-source>
+            </v-tab-item>
           </v-tabs-items>
         </v-tabs>
       </v-card-text>
@@ -80,6 +89,7 @@ import ManageTemplates from "@/components/store/admin-settings/design-templates/
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
+import ManageFabricSource from "@/components/store/admin-settings/ManageFabricSource";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -91,6 +101,7 @@ export default {
     ManageOrderEmails,
     Status,
     Users,
+    ManageFabricSource,
   },
   data() {
     return {
