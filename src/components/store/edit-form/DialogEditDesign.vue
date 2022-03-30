@@ -508,6 +508,7 @@ import EditDesignUploadPhoto from "@/components/store/edit-form/child-fields/Upl
 import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/Boolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
+import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
@@ -553,6 +554,7 @@ export default {
     EditDesignSelectNumeric,
     EditDesignSelectDate,
     DialogApplyTemplate,
+    EditDesignFabricSourceInput,
   },
   data() {
     return {
@@ -603,6 +605,7 @@ export default {
     isOpen(isOpened) {
       if (isOpened) {
         this.preventDocScroll();
+        this.fetchFabricSourceInfo();
       } else {
         this.resetDocScroll();
       }
@@ -1009,35 +1012,38 @@ export default {
     },
     setComponent() {
       this.showComponent = false;
-      switch (this.selectedChildElement.inputType) {
-        case "BOOLEAN":
-          this.isComponent = "EditDesignSelectBoolean";
-          break;
-        case "MULTI_SELECT":
-          this.isComponent = "EditDesignMultipleSelectField";
-          break;
-        case "SINGLE_SELECT":
-          this.isComponent = "EditDesignSelectField";
-          break;
-        case "TEXT":
-          this.isComponent = "EditDesignTextArea";
-          break;
-        case "DATE":
-          this.isComponent = "EditDesignSelectDate";
-          break;
-        case "ALPHA_NUM":
-          this.isComponent = "EditDesignSingleLineTextField";
-          break;
-        case "IMAGE":
-          this.isComponent = "EditDesignUploadPhoto";
-          break;
-        case "NUMERIC":
-          this.isComponent = "EditDesignSelectNumeric";
-          break;
-
-        default:
-          this.isComponent = null;
-          break;
+      if (this.selectedChildElement.name == "source") {
+        this.isComponent = "EditDesignFabricSourceInput";
+      } else {
+        switch (this.selectedChildElement.inputType) {
+          case "BOOLEAN":
+            this.isComponent = "EditDesignSelectBoolean";
+            break;
+          case "MULTI_SELECT":
+            this.isComponent = "EditDesignMultipleSelectField";
+            break;
+          case "SINGLE_SELECT":
+            this.isComponent = "EditDesignSelectField";
+            break;
+          case "TEXT":
+            this.isComponent = "EditDesignTextArea";
+            break;
+          case "DATE":
+            this.isComponent = "EditDesignSelectDate";
+            break;
+          case "ALPHA_NUM":
+            this.isComponent = "EditDesignSingleLineTextField";
+            break;
+          case "IMAGE":
+            this.isComponent = "EditDesignUploadPhoto";
+            break;
+          case "NUMERIC":
+            this.isComponent = "EditDesignSelectNumeric";
+            break;
+          default:
+            this.isComponent = null;
+            break;
+        }
       }
       setTimeout(() => {
         this.showComponent = true;
@@ -1750,6 +1756,47 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.handleDoneLoading = false;
+    },
+    async fetchFabricSourceInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/fabric-source/${this.garment.id}`
+        );
+
+        if (vm.fields.garmentType) {
+          vm.fields.garmentType.childFields.some((field) => {
+            if (field.name == "source") {
+              field.selected = resp.data.id;
+              field.selected_name = resp.data.name;
+              return true;
+            }
+
+            return false;
+          });
+        } else if (
+          vm.fields.compositeGarmentType &&
+          vm.fields.compositeGarmentType.garmentTypeData
+        ) {
+          vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
+            (field) => {
+              if (field.name == "source") {
+                field.selected = resp.data.id;
+                field.selected_name = resp.data.name;
+                return true;
+              }
+
+              return false;
+            }
+          );
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

@@ -19,7 +19,7 @@
         <v-btn
           color="primary"
           id="new-form"
-          @click="$refs.createModal.open()"
+          @click="$refs.chooseModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
@@ -27,7 +27,7 @@
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Fabric Source
         </v-btn>
         <v-text-field
-          placeholder="Search Forms"
+          placeholder="Search Fabric Source"
           v-model="search"
           solo
           flat
@@ -37,202 +37,92 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>
-      <v-card-text class="pt-0">
+
+      <v-card-text class="pt-3">
         <v-data-table
-          hide-default-header
           :headers="headers"
-          :items="datafortable"
-          :loading="false"
-          no-data-text="'There are currently no forms. Click the 'Add Forms' button to get started.'"
-          :search="search"
+          :items="fabricSources ? fabricSources : []"
           :items-per-page="-1"
+          sort-by="name"
+          :loading="fabricSources === null"
+          no-data-text="No fabric sources for this store."
+          :mobile-breakpoint="200"
+          :search="search"
           hide-default-footer
-          group-by="manufacturer.name"
-          :group-desc="false"
-          sort-by="garmentName"
         >
-          <template v-slot:[`group.header`]="{ group }">
-            <td>
-              <span class="font-weight-bold">{{ group }}</span>
-              <!-- <v-switch dense style="position:absolute; display:inline-block; left:180px; margin-top:-4px" v-model="value" label="Active">Active</v-switch></td> -->
-            </td>
-
-            <td></td>
-          </template>
-
-          <template v-slot:[`item.garmentName`]="{ item }">
-            <span v-if="item.garmentType"> {{ item.garmentType.name }}</span>
-            <span v-else>
-              {{ item.compositeGarmentType.name }}
-              <span
-                >(<span
-                  v-for="(gar, index) in item.compositeGarmentType
-                    .garmentTypeData"
-                  :key="index"
-                  >{{ gar.name
-                  }}<span
-                    v-if="
-                      index !==
-                      item.compositeGarmentType.garmentTypeData.length - 1
-                    "
-                    >,&nbsp;</span
-                  > </span
-                >)</span
-              >
-              <v-tooltip bottom max-width="300">
-                <template v-slot:activator="{ on }">
-                  <v-icon
-                    size="19"
-                    class="ml-2"
-                    style="margin-top: -3px"
-                    v-on="on"
-                    v-if="!item.manufacturer.hasManagedForms"
-                    >mdi-information-outline</v-icon
-                  >
-                </template>
-                This form is automatically generated from individual garments by
-                this manufacturer.
-              </v-tooltip>
-            </span>
-          </template>
           <template v-slot:[`item.action`]="{ item }">
-            <div v-if="item.garmentType && !item.manufacturer.hasManagedForms">
-              <v-btn
-                :small="$vuetify.breakpoint.smAndUp"
-                depressed
-                :disabled="item.manufacturer.hasManagedForms ? true : false"
-                v-if="item.garmentType"
-                @click.stop="manageDefaultTemplate(item.garmentType, item)"
-                id="delete-form"
-                class="mr-2 primary--text"
-              >
-                <v-icon size="15" left color="primary">mdi-cog</v-icon>
-                Customize Form
-              </v-btn>
-              <v-btn
-                small
-                v-if="item.garmentType"
-                @click="checkDelete(item)"
-                id="delete-form"
-                color="error"
-                icon
-              >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
-              </v-btn>
-            </div>
-            <div
-              v-else-if="item.manufacturer.hasManagedForms"
-              class="float-right grey--text font-italic"
+            <!-- <v-btn
+              small
+              depressed
+              id="manage-manufacturer-displayName"
+              class="float-right primary--text"
             >
-              Automatic
-            </div>
+              <v-icon size="15" class="mr-2">mdi-cog</v-icon>
+              Manage
+            </v-btn> -->
+            <v-btn
+              small
+              @click="deleteSelectedFabricSource(item)"
+              color="error"
+              icon
+            >
+              <v-icon size="16">mdi-trash-can-outline</v-icon>
+            </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
 
-    <create-form-modal
-      @newForm="addNewForm"
-      ref="createModal"
-      :existingforms="forms"
-    ></create-form-modal>
-
-    <delete-form-modal
-      activator="#delete-form"
-      ref="deleteFormModal"
-      :deleteForm="deleteForm"
-      @deleteFormPermanently="deleteFormPermanently"
-    ></delete-form-modal>
-
-    <form-builder
-      :manufacturer="manufacturer"
-      :garmentType="garmentType"
-      ref="mt"
+    <select-fabric-source-modal
+      ref="chooseModal"
+      @selected="fetchSelectedFabricSources"
+    >
+    </select-fabric-source-modal>
+    <dialog-delete-item
+      :item="'fabric source'"
+      :isLoading="loadingRemove"
+      @remove="doRemoveSelectedFabricSource()"
+      ref="removeModal"
     />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal";
-import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
-import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
+import SelectFabricSourceModal from "@/components/store/admin-settings/SelectFabricSourceModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+
 export default {
   components: {
-    CreateFormModal,
-    FormBuilder,
-    DeleteFormModal,
+    SelectFabricSourceModal,
+    DialogDeleteItem,
   },
   async created() {
-    await this.fetchForms();
+    await this.fetchSelectedFabricSources();
   },
   data() {
     return {
-      forms: [],
-      formsfortable: [],
+      fabricSources: [],
       headers: [
-        { text: "", value: "garmentName", sortable: false, width: "100%" },
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-          align: "right",
-          width: "150px",
-        },
+        { text: "Fabric Source", value: "name" },
+        { value: "action", align: "right", sortable: false },
       ],
       search: "",
-      deleteForm: false,
-      manufacturer: null,
-      garmentType: null,
+      loadingRemove: false,
+      curFabricSource: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
-    datafortable() {
-      this.formsfortable.forEach((el) => {
-        if (el.garmentType) {
-          el.garmentName = el.garmentType.name;
-        } else {
-          el.garmentName = el.compositeGarmentType.name;
-        }
-      });
-      return this.formsfortable;
-    },
   },
   methods: {
     ...mapActions(["setLoading"]),
-    async crudForm(param, operation) {
-      const payload = {
-        formId: "",
-        twoPieceId: [],
-        threePieceId: [],
-      };
-      this.formsfortable.forEach((el) => {
-        if (
-          (param.id === el.id &&
-            param.manufacturer.id === el.manufacturer.id) ||
-          (el.compositeGarmentType &&
-            param.manufacturer.id === el.manufacturer.id)
-        ) {
-          if (el.compositeGarmentType) {
-            const parentLength = el.compositeGarmentType.garmentTypeData.length;
-            el.compositeGarmentType.garmentTypeData.forEach((ele) => {
-              if (ele.id === param.garmentType.id) {
-                if (parentLength === 2) {
-                  payload.twoPieceId.push(el.id);
-                } else {
-                  payload.threePieceId.push(el.id);
-                }
-              }
-            });
-          } else {
-            payload.formId = el.id;
-          }
-        }
-      });
+    async fetchSelectedFabricSources() {
       try {
-        const resp = await this.$http.post(`/forms/${operation}`, payload);
-        return resp;
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        this.fabricSources = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -241,60 +131,23 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    addNewForm(item) {
-      item.forEach((item) => {
-        this.forms.push(item);
-        this.formsfortable.push(item);
-      });
-      const list = this.forms.map((el) => el.manufacturer.name);
-      const dupl = list.reduce((list, item, index, array) => {
-        if (
-          array.indexOf(item, index + 1) !== -1 &&
-          list.indexOf(item) === -1
-        ) {
-          list.push(item);
-        }
-        return list;
-      }, []);
-      if (dupl && dupl.length) {
-        this.fetchForms();
-      }
+    deleteSelectedFabricSource(item) {
+      this.curFabricSource = item;
+      this.$refs.removeModal.open();
+      return;
     },
-    manageDefaultTemplate(gt, item) {
-      this.garmentType = item.garmentName;
-      this.manufacturer = item.manufacturer;
-      this.$refs.mt.open(gt, item);
-    },
-    async checkDelete(param) {
-      this.deleteForm = false;
-      const data = await this.crudForm(param, "check");
-      let response = null;
-      if (data.data === "Success") {
-        this.deleteForm = true;
-      } else if (data.data === "Active Forms") {
-        response = data.data;
-      } else if (data.data === "Active Templates") {
-        response = data.data;
-      }
-      this.$refs.deleteFormModal.open(param, response);
-    },
-    async deleteFormPermanently(param) {
-      const data = await this.crudForm(param, "delete");
-      const obj = {
-        message: `${data.data}`,
-        color: "success",
-      };
-      this.$root.openSnackbar(obj);
-      await this.fetchForms();
-    },
-    async fetchForms() {
+    async doRemoveSelectedFabricSource() {
       const vm = this;
-      vm.setLoading(true);
+      vm.loadingRemove = true;
       try {
-        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-        vm.forms = resp.data.filter((el) => el.garmentType);
-        vm.formsfortable = resp.data;
-        vm.setLoading(false);
+        const resp = await vm.$http.delete(
+          `/fabric-sources/delete/${vm.storeId}/${vm.curFabricSource.id}`
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -302,6 +155,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+      await vm.fetchSelectedFabricSources();
     },
   },
 };
