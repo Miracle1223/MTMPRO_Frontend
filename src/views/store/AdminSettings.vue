@@ -16,7 +16,7 @@
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#manufacturers">Manfacturer Options</v-tab>
             <v-tab href="#users"> Users </v-tab>
-            <!-- <v-tab href="#fabric-source">Fabric Sources</v-tab> -->
+            <v-tab href="#fabric-source">Fabric Sources</v-tab>
           </v-card>
           <v-tabs-items :value="tab">
             <v-tab-item
