@@ -179,6 +179,10 @@ const filters = {
     const { inputType } = value || {};
     let returnVal = "";
     let stripedVal = "";
+    if (value.name == "source") {
+      return value.selected_name;
+    }
+
     if (value && value.selected) {
       switch (inputType) {
         case "BOOLEAN":

@@ -16,16 +16,16 @@
         class="pb-5"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
-        <!-- <v-btn
+        <v-btn
           color="primary"
           id="new-form"
-          @click="$refs.createModal.open()"
+          @click="$refs.chooseModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Fabric Source
-        </v-btn> -->
+        </v-btn>
         <v-text-field
           placeholder="Search Fabric Source"
           v-model="search"
@@ -51,30 +51,54 @@
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn
+            <!-- <v-btn
               small
               depressed
               id="manage-manufacturer-displayName"
               class="float-right primary--text"
             >
               <v-icon size="15" class="mr-2">mdi-cog</v-icon>
-              <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
               Manage
+            </v-btn> -->
+            <v-btn
+              small
+              @click="deleteSelectedFabricSource(item)"
+              color="error"
+              icon
+            >
+              <v-icon size="16">mdi-trash-can-outline</v-icon>
             </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
+
+    <select-fabric-source-modal
+      ref="chooseModal"
+      @selected="fetchSelectedFabricSources"
+    >
+    </select-fabric-source-modal>
+    <dialog-delete-item
+      :item="'fabric source'"
+      :isLoading="loadingRemove"
+      @remove="doRemoveSelectedFabricSource()"
+      ref="removeModal"
+    />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
+import SelectFabricSourceModal from "@/components/store/admin-settings/SelectFabricSourceModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {
-  components: {},
+  components: {
+    SelectFabricSourceModal,
+    DialogDeleteItem,
+  },
   async created() {
-    await this.fetchFabricSources();
+    await this.fetchSelectedFabricSources();
   },
   data() {
     return {
@@ -84,6 +108,8 @@ export default {
         { value: "action", align: "right", sortable: false },
       ],
       search: "",
+      loadingRemove: false,
+      curFabricSource: null,
     };
   },
   computed: {
@@ -91,10 +117,10 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
-    async fetchFabricSources() {
+    async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(
-          `/fabric-sources/store/${this.storeId}`
+          `/fabric-sources/select/${this.storeId}`
         );
         this.fabricSources = resp.data;
       } catch (error) {
@@ -104,6 +130,34 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    deleteSelectedFabricSource(item) {
+      this.curFabricSource = item;
+      this.$refs.removeModal.open();
+      return;
+    },
+    async doRemoveSelectedFabricSource() {
+      const vm = this;
+      vm.loadingRemove = true;
+      try {
+        const resp = await vm.$http.delete(
+          `/fabric-sources/delete/${vm.storeId}/${vm.curFabricSource.id}`
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+      await vm.fetchSelectedFabricSources();
     },
   },
 };
