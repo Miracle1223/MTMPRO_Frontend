@@ -47,6 +47,7 @@
           :loading="fabricSources === null"
           no-data-text="No fabric sources for this store."
           :mobile-breakpoint="200"
+          :search="search"
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
