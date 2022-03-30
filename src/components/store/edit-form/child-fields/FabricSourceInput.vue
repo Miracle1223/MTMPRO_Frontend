@@ -1,26 +1,16 @@
 <template>
   <div>
     <form autocomplete="off">
-      <v-autocomplete
-        class="pb-2"
-        prepend-inner-icon="mdi-magnify"
-        clearable
-        @click:clear="resetFabricSource()"
+      <v-select
         :items="fabricSources"
         item-text="name"
         item-value="id"
-        label="Type a fabric source name"
+        label="Select fabric source"
         v-model="fabricSourceId"
+        standard
+        dense
       >
-        <template v-slot:no-data>
-          <v-list-item>
-            <v-list-item-title v-if="fabricSources && fabricSources.length">
-              Type a fabric source name
-            </v-list-item-title>
-            <v-list-item-title v-else>No Data Available</v-list-item-title>
-          </v-list-item>
-        </template>
-      </v-autocomplete>
+      </v-select>
     </form>
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
@@ -59,7 +49,7 @@ export default {
     ...mapGetters(["storeId"]),
   },
   async mounted() {
-    await this.fetchFabricSources();
+    await this.fetchSelectedFabricSources();
     this.fabricSourceId = this.item.selected;
   },
   watch: {
@@ -88,10 +78,10 @@ export default {
     resetFabricSource() {
       this.fabricSourceId = 0;
     },
-    async fetchFabricSources() {
+    async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(
-          `/fabric-sources/store/${this.storeId}`
+          `/fabric-sources/select/${this.storeId}`
         );
         this.fabricSources = resp.data;
       } catch (error) {
