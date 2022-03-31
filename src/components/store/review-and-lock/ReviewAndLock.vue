@@ -158,7 +158,11 @@
                   <!-- FABRIC INFO -->
                   <v-col class="col-md-6 col-sm-6 col-xs-12">
                     <v-list class="py-0">
-                      <custom-list-item :items="fabricAndButton.childField" />
+                      <custom-list-item
+                        :items="fabricAndButton.childField"
+                        :fabricSources="fabricSources"
+                        :garmentId="garment.id"
+                      />
                     </v-list>
                   </v-col>
                   <!-- FABRIC PHOTO -->
@@ -415,6 +419,7 @@ export default {
       fabricAndButton: {},
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
+      fabricSources: [],
       fabricRotate: null,
       disableLock: false,
     };
@@ -450,6 +455,9 @@ export default {
       storeId: "storeId",
       ongoingCustomer: "ongoingCustomer",
     }),
+  },
+  mounted() {
+    this.fetchSelectedFabricSources();
   },
   methods: {
     //Expand Image
@@ -1547,6 +1555,20 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    async fetchSelectedFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
 };

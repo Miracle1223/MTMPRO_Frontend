@@ -86,6 +86,11 @@ const formInputRules = {
 
 const filters = {
   emptify(v) {
+    if (v.name == "source") {
+      console.log(v.selectedItem);
+      return v.selectedItem;
+    }
+
     if (v.name === "priority" && !v.selectedItem) {
       return "Standard";
     } else {
