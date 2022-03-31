@@ -425,12 +425,12 @@ export default {
   async created() {
     this.setLoading(true);
     try {
-      const respStore = await this.$http.get(
-        `/garment/storeGarments/${this.storeId}`
-      );
-      const respOrders = await this.$http.get(
+      const reqStore = this.$http.get(`/garment/storeGarments/${this.storeId}`);
+      const reqOrders = this.$http.get(
         "/orders/store/" + parseInt(this.storeId) + "?limit=14"
       );
+      const [respStore, respOrders] = await Promise.all([reqStore, reqOrders]);
+
       this.orders = respOrders.data;
       this.expectedData = respStore.data;
       if (respStore.data.storeData) {
