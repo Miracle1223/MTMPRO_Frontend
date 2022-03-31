@@ -162,6 +162,7 @@
                         :items="fabricAndButton.childField"
                         :fabricSources="fabricSources"
                         :garmentId="garment.id"
+                        ref="fabricInfo"
                       />
                     </v-list>
                   </v-col>
@@ -545,6 +546,7 @@ export default {
       }
     },
     open() {
+      const vm = this;
       this.fabricRotate = null;
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
@@ -558,6 +560,9 @@ export default {
         this.setFabricAndButton();
       }
       this.dialog = true;
+      if (this.$refs.fabricInfo) {
+        this.$refs.fabricInfo.updateFabricInfo();
+      }
       this.$nextTick(() => {
         this.$refs.scrolldiv.scrollTop = 0;
         this.$refs.scrolldiv.focus();
