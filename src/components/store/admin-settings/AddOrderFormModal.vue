@@ -116,26 +116,41 @@
               </template>
             </v-autocomplete>
           </div>
-          <!-- 
-<div class="mb-5">
-            <v-row><v-col class="col-md-4">
-            <v-card elevation="2" ><div class="d-flex px-3 pb-3 pt-2">
-            <v-avatar
-              size="50"
-              color="blue"
-              class="mr-3 mt-1"
+
+          <div class="mb-5">
+            <v-row
+              ><v-col class="col-md-5">
+                <v-card elevation="2"
+                  ><div class="d-flex px-3 pb-3 pt-2">
+                    <v-avatar size="50" color="blue" class="mr-3 mt-1">
+                      <img
+                        src="https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/228397977_1573094543029796_7515549502173837145_n.png?_nc_cat=107&ccb=1-5&_nc_sid=09cbfe&_nc_ohc=BKbiVrFAZOIAX8Ux2mr&_nc_ht=scontent-iad3-2.xx&oh=00_AT8ioCBAcl9zrtvtqvjbKtBfNlJrkSe1oY1nBTPbvbyxSg&oe=624408D6"
+                        alt="alt"
+                      />
+                    </v-avatar>
+                    <div>
+                      <div class="caption font-weight-bold">Kapra Fabrics</div>
+                      <div class="caption hover-links">
+                        <a
+                          href="http://www.canvasapparelgroup.com"
+                          target="_blank"
+                          >kaprafabrics.com</a
+                        >
+                        <v-icon size="16" color="grey" class="ml-1"
+                          >mdi-open-in-new</v-icon
+                        >
+                      </div>
+                      <div>
+                        <v-btn color="primary" outlined small class="mt-3"
+                          >Load Source</v-btn
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </v-card>
+              </v-col></v-row
             >
-              <img src="https://www.kadencewp.com/wp-content/uploads/2020/10/alogo-2.png" alt="alt">
-            </v-avatar><div><div class="caption font-weight-bold">Canvas Apparel Group</div>      
-            <div class="caption hover-links"><a href="http://www.canvasapparelgroup.com" target="_blank">canvasapparelgroup.com</a>              <v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              ></div>
-            <div><v-btn color="primary" outlined small class="mt-3">Load Forms</v-btn></div>  </div>  
-
-            </div>
-
-          </v-card>
-          </v-col></v-row></div> -->
+          </div>
 
           <div class="mb-5">
             <v-btn
