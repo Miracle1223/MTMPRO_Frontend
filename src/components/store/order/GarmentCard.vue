@@ -91,13 +91,15 @@
                       </span>
                       <span v-else>Update Photo</span>
                     </v-btn>
-                    <v-text-field
+                    <v-autocomplete
                       label="Fabric Source"
+                      :items="fabricSources"
+                      item-text="name"
+                      item-value="id"
+                      v-model="fabric.fabric_source"
                       clearable
                       hide-details
-                      tabindex="3"
-                      v-model="fabric.fabric_source"
-                    ></v-text-field>
+                    ></v-autocomplete>
                     <v-text-field
                       label="Fabric Number"
                       clearable
@@ -635,6 +637,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    fabricSources: {
+      type: Array,
+      default: () => [],
+    },
     // lockMultipleIds: {
     //   type: Array,
     //   default: () => [],
@@ -788,10 +794,11 @@ export default {
     },
     fabricInfoMenu(val) {
       if (val) {
-        this.fabric.fabric_source = this.garment.fabric_source;
+        // this.fabric.fabric_source = this.garment.fabric_source;
         this.fabric.fabric_number = this.garment.fabric_number;
         this.fabric.fabric_description = this.garment.fabric_description;
         this.fabric.fabric_length = this.garment.fabric_length;
+        this.fetchFabricSourceInfo();
       }
     },
     // put watch on prop to call function for structured data & lock
@@ -1927,6 +1934,25 @@ export default {
     },
     fetchData() {
       this.$emit("updateCard");
+    },
+    async fetchFabricSourceInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/fabric-source/${this.garment.id}`
+        );
+        if (resp.data) {
+          this.fabric.fabric_source = resp.data.id;
+        } else {
+          this.fabric.fabric_source = 0;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,
