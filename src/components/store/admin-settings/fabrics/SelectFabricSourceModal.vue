@@ -16,13 +16,13 @@
           </v-autocomplete>
           <div>
             Fabric quantities are measured in:
-            <v-radio-group dense class="mt-1">
+            <v-radio-group dense class="mt-1" v-model="unit">
+              <v-radio label="Yards" color="grey darken-4" :value="0"></v-radio>
               <v-radio
-                label="Yards"
+                label="Meters"
                 color="grey darken-4"
-                value="true"
+                :value="1"
               ></v-radio>
-              <v-radio label="Meters" color="grey darken-4"></v-radio>
             </v-radio-group>
           </div>
         </v-form>
@@ -69,6 +69,7 @@ export default {
       savingFabricSource: false,
       valid: false,
       fabricSourceId: 0,
+      unit: 1,
     };
   },
   computed: {
@@ -95,8 +96,10 @@ export default {
       }
     },
     resetForm() {
+      this.savingFabricSource = false;
       this.fabricSources = [];
-      this.$refs.form.reset();
+      this.fabricSourceId = 0;
+      this.unit = 1;
     },
     async selectFabricSource() {
       const vm = this;
@@ -104,8 +107,10 @@ export default {
         const payload = {
           storeId: this.storeId,
           fabricSourceId: this.fabricSourceId,
+          unit: this.unit,
         };
         try {
+          this.savingFabricSource = true;
           const resp = await vm.$http.post(`/fabric-sources/select`, payload);
           if (resp.data == "failed") {
             const obj = {

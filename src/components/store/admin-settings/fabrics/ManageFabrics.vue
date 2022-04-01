@@ -52,16 +52,20 @@
           :search="search"
           hide-default-footer
         >
+          <template v-slot:[`item.unit`]="{ item }">
+            {{ item.unit ? "Meters" : "Yards" }}
+          </template>
           <template v-slot:[`item.action`]="{ item }">
-            <!-- <v-btn
+            <v-btn
               small
               depressed
               id="manage-manufacturer-displayName"
-              class="float-right primary--text"
+              class="mr-2 primary--text"
+              @click="editUnit(item)"
             >
-              <v-icon size="15" class="mr-2">mdi-cog</v-icon>
-              Manage
-            </v-btn> -->
+              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
+              Edit Unit
+            </v-btn>
             <v-btn
               small
               @click="deleteSelectedFabricSource(item)"
@@ -93,6 +97,10 @@
       @selected="fetchSelectedFabricSources"
     >
     </select-fabric-source-modal>
+    <edit-unit-modal
+      ref="editUnitModal"
+      @updated="fetchSelectedFabricSources"
+    ></edit-unit-modal>
     <dialog-delete-item
       :item="'fabric source'"
       :isLoading="loadingRemove"
@@ -106,11 +114,13 @@
 import { mapActions, mapGetters } from "vuex";
 import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
 
 export default {
   components: {
     SelectFabricSourceModal,
     DialogDeleteItem,
+    EditUnitModal,
   },
   async created() {
     await this.fetchSelectedFabricSources();
@@ -120,6 +130,7 @@ export default {
       fabricSources: [],
       headers: [
         { text: "Fabric Source", value: "name" },
+        { text: "Unit", value: "unit" },
         { value: "action", align: "right", sortable: false },
       ],
       search: "",
@@ -150,6 +161,9 @@ export default {
       this.curFabricSource = item;
       this.$refs.removeModal.open();
       return;
+    },
+    editUnit(item) {
+      this.$refs.editUnitModal.open(item);
     },
     async doRemoveSelectedFabricSource() {
       const vm = this;
