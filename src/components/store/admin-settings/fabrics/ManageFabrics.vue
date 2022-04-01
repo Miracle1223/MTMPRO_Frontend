@@ -52,16 +52,20 @@
           :search="search"
           hide-default-footer
         >
+          <template v-slot:[`item.unit`]="{ item }">
+            {{ item.unit ? "Meters" : "Yards" }}
+          </template>
           <template v-slot:[`item.action`]="{ item }">
-            <!-- <v-btn
+            <v-btn
               small
               depressed
               id="manage-manufacturer-displayName"
-              class="float-right primary--text"
+              class="mr-2 primary--text"
+              @click="editUnit(item)"
             >
-              <v-icon size="15" class="mr-2">mdi-cog</v-icon>
-              Manage
-            </v-btn> -->
+              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
+              Edit Unit
+            </v-btn>
             <v-btn
               small
               @click="deleteSelectedFabricSource(item)"
@@ -79,12 +83,65 @@
           Add a default fabric quantity for any garment type
         </div>
         <div class="pb-7">
-          <v-btn depressed color="primary">
-            <v-icon left size="17" dark>mdi-plus</v-icon>
-            Add Default Quantity</v-btn
+          <v-btn
+            depressed
+            color="primary"
+            @click="$refs.defaultQuantityModal.open()"
           >
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add Default Quantity
+          </v-btn>
         </div>
-        <div>table goes here</div>
+        <v-card-text class="pt-0">
+          <v-data-table
+            :headers="headers1"
+            :items="dataforTable"
+            :loading="false"
+            no-data-text="There are currently no templates. Click 'Add Template' to get started."
+            :search="search"
+            :items-per-page="-1"
+            hide-default-footer
+            group-by="manufacturer.name"
+            :group-desc="false"
+            :sort-by="['garmentName', 'name']"
+            :sort-desc="[false, false]"
+          >
+            <template v-slot:[`group.header`]="{ group }">
+              <td class="font-weight-bold">{{ group }}</td>
+              <td></td>
+              <td></td>
+            </template>
+
+            <template v-slot:[`item.garmentName`]="{ item }">
+              <span> {{ item.garmentType.name }}</span>
+            </template>
+
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn
+                small
+                depressed
+                class="mr-2 primary--text"
+                @click="RenameTemplate(item)"
+                :loading="btnloader === item.id"
+              >
+                <v-icon size="15" class="mr-2" color="primary">
+                  mdi-pencil
+                </v-icon>
+                Edit
+              </v-btn>
+              <v-btn
+                small
+                v-if="item.garmentType"
+                @click="deleteTemplate(item)"
+                color="error"
+                icon
+              >
+                <v-icon size="16">mdi-trash-can-outline</v-icon>
+                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+              </v-btn>
+            </template>
+          </v-data-table>
+        </v-card-text>
       </v-card-text>
     </v-card>
 
@@ -93,11 +150,20 @@
       @selected="fetchSelectedFabricSources"
     >
     </select-fabric-source-modal>
+    <edit-unit-modal
+      ref="editUnitModal"
+      @updated="fetchSelectedFabricSources"
+    ></edit-unit-modal>
     <dialog-delete-item
       :item="'fabric source'"
       :isLoading="loadingRemove"
       @remove="doRemoveSelectedFabricSource()"
       ref="removeModal"
+    />
+    <AddDefaultQuantityModal
+      @continue="AddTemplate"
+      :garmentTypesForStore="garmentTypesForStore"
+      ref="defaultQuantityModal"
     />
   </div>
 </template>
@@ -106,29 +172,56 @@
 import { mapActions, mapGetters } from "vuex";
 import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
+import AddDefaultQuantityModal from "@/components/store/admin-settings/fabrics/AddDefaultQuantityModal.vue";
 
 export default {
   components: {
     SelectFabricSourceModal,
     DialogDeleteItem,
+    EditUnitModal,
+    AddDefaultQuantityModal,
   },
   async created() {
     await this.fetchSelectedFabricSources();
+    await this.fetchForms();
+    await this.fetchTemplates();
   },
   data() {
     return {
       fabricSources: [],
       headers: [
         { text: "Fabric Source", value: "name" },
+        { text: "Unit", value: "unit" },
         { value: "action", align: "right", sortable: false },
+      ],
+      headers1: [
+        { text: "Garment", value: "garmentName", width: "50%" },
+        { text: "Default Quantity", value: "name", width: "50%" },
+        { value: "action", sortable: false, align: "right", width: "270px" },
       ],
       search: "",
       loadingRemove: false,
+      btnloader: false,
       curFabricSource: null,
+      forms: [],
+      items: [],
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    garmentTypesForStore() {
+      this.forms.forEach((el) => {
+        el.garmentName = el.garmentType.name;
+      });
+      return this.forms;
+    },
+    dataforTable() {
+      this.items.forEach((el) => {
+        el.garmentName = el.garmentType.name;
+      });
+      return this.items;
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -150,6 +243,9 @@ export default {
       this.curFabricSource = item;
       this.$refs.removeModal.open();
       return;
+    },
+    editUnit(item) {
+      this.$refs.editUnitModal.open(item);
     },
     async doRemoveSelectedFabricSource() {
       const vm = this;
@@ -173,6 +269,157 @@ export default {
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
       await vm.fetchSelectedFabricSources();
+    },
+    async fetchForms() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
+        vm.forms = resp.data.filter((el) => el.garmentType);
+        vm.forms.forEach((el) => {
+          el["action"] = false;
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchTemplates() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
+        vm.items = resp.data;
+        vm.items.forEach((el) => {
+          if (
+            el.manufacturer.displayName &&
+            el.manufacturer.displayName.length
+          ) {
+            el.manufacturer.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el.manufacturer["showName"] = ele.displayName;
+              }
+            });
+          } else {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+          if (!el.manufacturer.showName) {
+            el.manufacturer["showName"] = el.manufacturer.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    AddTemplate(val) {
+      let newTemplate;
+      this.items = val.response;
+      this.items.forEach((el) => {
+        if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
+          el.manufacturer.displayName.forEach((ele) => {
+            if (ele.storeId === this.storeId) {
+              el.manufacturer["showName"] = ele.displayName;
+            }
+          });
+        } else {
+          el.manufacturer["showName"] = el.manufacturer.name;
+        }
+        if (!el.manufacturer.showName) {
+          el.manufacturer["showName"] = el.manufacturer.name;
+        }
+        if (el.name === val.templateName) {
+          newTemplate = JSON.parse(JSON.stringify(el));
+        }
+      });
+      this.EditTemplate(newTemplate);
+    },
+    async EditTemplate(val) {
+      const vm = this;
+      vm.btnloader = val.id;
+      vm.templateMode = true;
+      vm.fields = {
+        compositeGarmentType: null,
+        garmentType: {
+          name: null,
+          childFields: [],
+        },
+      };
+      vm.templateDetail = val;
+      try {
+        const resp = await vm.$http.get(`/template/single/${val.id}`);
+        let childFields = [];
+        if (resp && resp.data && resp.data.length) {
+          resp.data.forEach((el) => {
+            el.field["selected"] = el.value;
+            el.field.id = el.id;
+            el.field["templateDetail"] = el.templateDetail;
+            childFields.push(el.field);
+          });
+          childFields.map((mapel) => {
+            if (mapel.inputType === "MULTI_SELECT") {
+              const selArray = mapel.selected.split(",");
+              let selectedArray = [];
+              mapel.options.forEach((optionsel, i) => {
+                const valFound = selArray.find(
+                  (str) => str === optionsel.value
+                );
+                if (valFound) {
+                  selectedArray.push(i);
+                }
+              });
+              mapel["selected"] = selectedArray;
+            } else if (mapel.inputType === "SINGLE_SELECT") {
+              const selArray = mapel.selected.split();
+              let selectedArray = [];
+              mapel.options.forEach((optionsel, i) => {
+                const valFound = selArray.find(
+                  (str) => str === optionsel.value
+                );
+                if (valFound) {
+                  selectedArray.push(i);
+                }
+              });
+              mapel["selected"] = selectedArray[0];
+            }
+            return mapel;
+          });
+        } else {
+          vm.btnloader = false;
+          return;
+        }
+        vm.fields.garmentType.childFields = childFields;
+        vm.fields.garmentType.name = val.garmentType.name;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.btnloader = false;
+      setTimeout(() => {
+        vm.$refs.editManageTemplates.open();
+      }, 0);
     },
   },
 };

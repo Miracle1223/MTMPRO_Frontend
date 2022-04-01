@@ -99,6 +99,7 @@
                       v-model="fabric.fabric_source"
                       clearable
                       hide-details
+                      @change="handleFabricSourceChange"
                     ></v-autocomplete>
                     <v-text-field
                       label="Fabric Number"
@@ -121,16 +122,30 @@
                         v-on:keypress="isNumber($event)"
                         inputmode="decimal"
                         pattern="[0-9]*"
-                        suffix="yards"
+                        :suffix="fabric.fabric_unit ? 'meters' : 'yards'"
                         style="max-width: 138px"
                       >
                       </v-text-field>
-                      <v-btn x-small icon depressed outlined class="ml-4 my-1"
-                        ><v-icon>mdi-plus</v-icon></v-btn
+                      <v-btn
+                        x-small
+                        icon
+                        depressed
+                        outlined
+                        class="ml-4 my-1"
+                        @click="handleClickPlus"
                       >
-                      <v-btn x-small icon depressed outlined class="ml-2 my-1"
-                        ><v-icon>mdi-minus</v-icon></v-btn
+                        <v-icon>mdi-plus</v-icon>
+                      </v-btn>
+                      <v-btn
+                        x-small
+                        icon
+                        depressed
+                        outlined
+                        class="ml-2 my-1"
+                        @click="handleClickMinus"
                       >
+                        <v-icon>mdi-minus</v-icon>
+                      </v-btn>
                     </div>
                   </form>
                 </v-card-text>
@@ -688,7 +703,8 @@ export default {
         fabric_source: "",
         fabric_number: "",
         fabric_description: "",
-        fabric_length: "",
+        fabric_length: 0,
+        fabric_unit: 0,
       },
     };
   },
@@ -1951,6 +1967,7 @@ export default {
         );
         if (resp.data) {
           this.fabric.fabric_source = resp.data.id;
+          this.fabric.fabric_unit = resp.data.fabric_unit;
         } else {
           this.fabric.fabric_source = 0;
         }
@@ -1961,6 +1978,43 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleFabricSourceChange() {
+      let fabricSource = this.fabricSources.find(
+        (fs) => fs.id == this.fabric.fabric_source
+      );
+
+      if (fabricSource) {
+        this.fabric.fabric_unit = fabricSource.unit;
+      }
+    },
+    formatFabricLength(fabric_length, dec) {
+      let v = parseFloat(fabric_length);
+      let m = dec ? -1 : 1;
+      v = isNaN(v) ? 0 : v;
+      let newV = parseFloat(
+        v + m * (this.fabric.fabric_unit ? 0.1 : 0.25)
+      ).toFixed(this.fabric.fabric_unit ? 1 : 2);
+      if (newV < 0) {
+        return fabric_length;
+      }
+      if (parseInt(newV) == newV) {
+        return parseInt(newV);
+      } else {
+        return newV;
+      }
+    },
+    handleClickPlus() {
+      this.fabric.fabric_length = this.formatFabricLength(
+        this.fabric.fabric_length,
+        false
+      );
+    },
+    handleClickMinus() {
+      this.fabric.fabric_length = this.formatFabricLength(
+        this.fabric.fabric_length,
+        true
+      );
     },
   },
   filters,
