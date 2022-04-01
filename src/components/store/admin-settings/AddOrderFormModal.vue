@@ -117,7 +117,7 @@
             </v-autocomplete>
           </div>
 
-          <div class="mb-5">
+          <!-- <div class="mb-5">
             <v-row
               ><v-col class="col-md-5">
                 <v-card elevation="2"
@@ -150,7 +150,7 @@
                 </v-card>
               </v-col></v-row
             >
-          </div>
+          </div> -->
 
           <div class="mb-5">
             <v-btn
