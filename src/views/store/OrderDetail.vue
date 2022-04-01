@@ -282,6 +282,7 @@
                 :garment="garment"
                 :order="order"
                 :customerName="customerFullName"
+                :fabricSources="fabricSources"
                 @delete="deleteCard"
                 @closeEditDesign="fetchAllDetails"
                 @updateCard="updateCard"
@@ -384,6 +385,7 @@ export default {
   },
   mounted() {
     window.scroll(0, 0);
+    this.fetchSelectedFabricSources();
   },
   data() {
     return {
@@ -427,6 +429,7 @@ export default {
         OrderedList,
       ],
       orderId: null,
+      fabricSources: [],
     };
   },
   computed: {
@@ -1338,6 +1341,20 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchSelectedFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     // callMultipleLock(ids) {

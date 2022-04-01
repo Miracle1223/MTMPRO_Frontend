@@ -86,6 +86,10 @@ const formInputRules = {
 
 const filters = {
   emptify(v) {
+    if (v.name == "source") {
+      return v.selectedItem;
+    }
+
     if (v.name === "priority" && !v.selectedItem) {
       return "Standard";
     } else {
@@ -179,6 +183,10 @@ const filters = {
     const { inputType } = value || {};
     let returnVal = "";
     let stripedVal = "";
+    if (value.name == "source") {
+      return value.selected_name;
+    }
+
     if (value && value.selected) {
       switch (inputType) {
         case "BOOLEAN":
