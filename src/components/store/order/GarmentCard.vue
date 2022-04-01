@@ -102,28 +102,36 @@
                     ></v-autocomplete>
                     <v-text-field
                       label="Fabric Number"
-                      clearable
                       hide-details
                       tabindex="4"
                       v-model="fabric.fabric_number"
                     ></v-text-field>
                     <v-text-field
                       label="Description"
-                      clearable
                       hide-details
                       tabindex="4"
                       v-model="fabric.fabric_description"
                     ></v-text-field>
-                    <v-text-field
-                      label="Quantity"
-                      clearable
-                      hide-details
-                      tabindex="4"
-                      v-model="fabric.fabric_length"
-                      v-on:keypress="isNumber($event)"
-                      inputmode="decimal"
-                      pattern="[0-9]*"
-                    ></v-text-field>
+                    <div class="d-flex align-end">
+                      <v-text-field
+                        label="Quantity"
+                        hide-details
+                        tabindex="4"
+                        v-model="fabric.fabric_length"
+                        v-on:keypress="isNumber($event)"
+                        inputmode="decimal"
+                        pattern="[0-9]*"
+                        suffix="yards"
+                        style="max-width: 138px"
+                      >
+                      </v-text-field>
+                      <v-btn x-small icon depressed outlined class="ml-4 my-1"
+                        ><v-icon>mdi-plus</v-icon></v-btn
+                      >
+                      <v-btn x-small icon depressed outlined class="ml-2 my-1"
+                        ><v-icon>mdi-minus</v-icon></v-btn
+                      >
+                    </div>
                   </form>
                 </v-card-text>
               </div>

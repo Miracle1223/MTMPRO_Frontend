@@ -1,9 +1,10 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabric Sources</v-card-title>
+      <v-card-title class="headline pb-4">Manage Fabrics</v-card-title>
+
       <v-card-text>
-        Add and customize fabric sources for your garments and manufacturers
+        Manage fabric stuff!
         <a
           href="https://my.mtmpro.com/support-site#/103"
           target="_blank"
@@ -12,6 +13,7 @@
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
       </v-card-text>
+      <v-card-title class="title">Fabric Sources</v-card-title>
       <v-card-text
         class="pb-5"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
@@ -24,7 +26,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Fabric Source
+          <v-icon left size="17" dark>mdi-plus</v-icon>Fabric Source
         </v-btn>
         <v-text-field
           placeholder="Search Fabric Source"
@@ -71,6 +73,19 @@
           </template>
         </v-data-table>
       </v-card-text>
+      <v-card-title class="title pb-0">Default Fabric Quantities</v-card-title>
+      <v-card-text class="pt-0">
+        <div class="pb-7">
+          Add a default fabric quantity for any garment type
+        </div>
+        <div class="pb-7">
+          <v-btn depressed color="primary">
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add Default Quantity</v-btn
+          >
+        </div>
+        <div>table goes here</div>
+      </v-card-text>
     </v-card>
 
     <select-fabric-source-modal
@@ -89,7 +104,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import SelectFabricSourceModal from "@/components/store/admin-settings/SelectFabricSourceModal";
+import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {

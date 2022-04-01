@@ -73,7 +73,7 @@
               transition="fade-up"
               reverse-transition="fade-up"
             >
-              <manage-fabric-source ref="fabricSource"></manage-fabric-source>
+              <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
           </v-tabs-items>
         </v-tabs>
@@ -89,7 +89,7 @@ import ManageTemplates from "@/components/store/admin-settings/design-templates/
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
-import ManageFabricSource from "@/components/store/admin-settings/ManageFabricSource";
+import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -101,7 +101,7 @@ export default {
     ManageOrderEmails,
     Status,
     Users,
-    ManageFabricSource,
+    ManageFabrics,
   },
   data() {
     return {

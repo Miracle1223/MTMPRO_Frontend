@@ -1,10 +1,10 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="headline">Select Fabric Source</v-card-title>
-      <v-card-text>
+      <v-card-title>Add Fabric Source</v-card-title>
+      <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-select
+          <v-autocomplete
             :items="fabricSources"
             item-text="name"
             item-value="id"
@@ -13,28 +13,40 @@
             outlined
             dense
           >
-          </v-select>
+          </v-autocomplete>
+          <div>
+            Fabric quantities are measured in:
+            <v-radio-group dense class="mt-1">
+              <v-radio
+                label="Yards"
+                color="grey darken-4"
+                value="true"
+              ></v-radio>
+              <v-radio label="Meters" color="grey darken-4"></v-radio>
+            </v-radio-group>
+          </div>
         </v-form>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-            depressed
-            @click="
-              resetForm();
-              dialog = false;
-            "
-          >
-            Cancel
-          </v-btn>
-          <v-btn
-            color="primary"
-            @click="selectFabricSource()"
-            :loading="savingFabricSource"
-          >
-            Save
-          </v-btn>
-        </v-card-actions>
       </v-card-text>
+      <v-card-actions class="pt-0">
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          depressed
+          @click="selectFabricSource()"
+          :loading="savingFabricSource"
+        >
+          Save
+        </v-btn>
+        <v-btn
+          depressed
+          @click="
+            resetForm();
+            dialog = false;
+          "
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
