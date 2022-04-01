@@ -454,6 +454,7 @@
                   v-if="showComponent"
                   :is="isComponent"
                   :item="selectedChildElement"
+                  :unit="fabric_unit"
                   @update="updateItem"
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
@@ -509,6 +510,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/B
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
+import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
@@ -555,6 +557,7 @@ export default {
     EditDesignSelectDate,
     DialogApplyTemplate,
     EditDesignFabricSourceInput,
+    EditDesignSingleLineTextFieldUnit,
   },
   data() {
     return {
@@ -575,6 +578,7 @@ export default {
       searchTemplates: "",
       useTemplate: false,
       displaySearchHint: true,
+      fabric_unit: 0,
       searchTermsJacket: ["Button", "Lapel", "Lining", "Pocket", "Vent"],
       searchTermsPants: ["Bottom", "Loops", "Pleat", "Pocket"],
       searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
@@ -1014,6 +1018,8 @@ export default {
       this.showComponent = false;
       if (this.selectedChildElement.name == "source") {
         this.isComponent = "EditDesignFabricSourceInput";
+      } else if (this.selectedChildElement.name == "fabric length") {
+        this.isComponent = "EditDesignSingleLineTextFieldUnit";
       } else {
         switch (this.selectedChildElement.inputType) {
           case "BOOLEAN":
@@ -1050,6 +1056,10 @@ export default {
       }, 0);
     },
     updateItem(val) {
+      console.log(val);
+      if (val && val.fabricSource) {
+        this.fabric_unit = val.unit;
+      }
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {
@@ -1764,15 +1774,19 @@ export default {
           `/garment/fabric-source/${this.garment.id}`
         );
 
+        this.fabric_unit = resp.data.fabric_unit;
+
         if (vm.fields.garmentType) {
-          vm.fields.garmentType.childFields.some((field) => {
+          vm.fields.garmentType.childFields.forEach((field) => {
             if (field.name == "source") {
               field.selected = resp.data.id;
               field.selected_name = resp.data.name;
-              return true;
+              return;
             }
-
-            return false;
+            if (field.name == "fabric length") {
+              field.fabric_unit = this.fabric_unit;
+              return;
+            }
           });
         } else if (
           vm.fields.compositeGarmentType &&

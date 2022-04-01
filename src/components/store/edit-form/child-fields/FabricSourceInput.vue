@@ -90,7 +90,16 @@ export default {
         this.fabricSourceId
       );
       updatedVal["selected"] = this.fabricSourceId;
-      this.$emit("update", updatedVal);
+      let fabricSource = this.fabricSources.find(
+        (fab) => fab.id == this.fabricSourceId
+      );
+      if (!fabricSource) {
+        return "";
+      }
+      this.$emit("update", {
+        fabricSource: true,
+        ...fabricSource,
+      });
     },
     resetFabricSource() {
       this.fabricSourceId = 0;
