@@ -1056,7 +1056,6 @@ export default {
       }, 0);
     },
     updateItem(val) {
-      console.log(val);
       if (val && val.fabricSource) {
         this.fabric_unit = val.unit;
       }
