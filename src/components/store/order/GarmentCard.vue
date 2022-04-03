@@ -622,7 +622,7 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal"
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, formatFabricLength } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
@@ -1988,31 +1988,17 @@ export default {
         this.fabric.fabric_unit = fabricSource.unit;
       }
     },
-    formatFabricLength(fabric_length, dec) {
-      let v = parseFloat(fabric_length);
-      let m = dec ? -1 : 1;
-      v = isNaN(v) ? 0 : v;
-      let newV = parseFloat(
-        v + m * (this.fabric.fabric_unit ? 0.1 : 0.25)
-      ).toFixed(this.fabric.fabric_unit ? 1 : 2);
-      if (newV < 0) {
-        return fabric_length;
-      }
-      if (parseInt(newV) == newV) {
-        return parseInt(newV);
-      } else {
-        return newV;
-      }
-    },
     handleClickPlus() {
-      this.fabric.fabric_length = this.formatFabricLength(
+      this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
+        this.fabric.fabric_unit,
         false
       );
     },
     handleClickMinus() {
-      this.fabric.fabric_length = this.formatFabricLength(
+      this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
+        this.fabric.fabric_unit,
         true
       );
     },
