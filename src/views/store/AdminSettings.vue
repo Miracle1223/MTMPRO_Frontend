@@ -13,10 +13,10 @@
             <v-tab href="#forms">Order Forms</v-tab>
             <v-tab href="#email">Order Emails</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
-            <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#manufacturers">Manfacturer Options</v-tab>
+            <v-tab href="#fabrics">Fabrics</v-tab>
+            <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#users"> Users </v-tab>
-            <v-tab href="#fabric-source">Fabric Sources</v-tab>
           </v-card>
           <v-tabs-items :value="tab">
             <v-tab-item
@@ -68,7 +68,7 @@
               <Users ref="users"></Users>
             </v-tab-item>
             <v-tab-item
-              value="fabric-source"
+              value="fabrics"
               class="mb-10"
               transition="fade-up"
               reverse-transition="fade-up"

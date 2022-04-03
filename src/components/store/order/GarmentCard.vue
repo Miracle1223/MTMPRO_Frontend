@@ -97,24 +97,34 @@
                       item-text="name"
                       item-value="id"
                       v-model="fabric.fabric_source"
-                      clearable
                       hide-details
                       ref="fabricSourceInput"
                       @change="handleFabricSourceChange"
-                    ></v-autocomplete>
+                      append-icon=""
+                      tabindex="1"
+                    >
+                      <template v-slot:no-data>
+                        <v-list-item>
+                          <v-list-item-title>No Status</v-list-item-title>
+                        </v-list-item>
+                      </template>
+                    </v-autocomplete>
                     <v-text-field
                       label="Fabric Number"
                       hide-details
-                      tabindex="4"
+                      tabindex="2"
                       v-model="fabric.fabric_number"
                     ></v-text-field>
                     <v-text-field
                       label="Description"
                       hide-details
-                      tabindex="4"
+                      tabindex="3"
                       v-model="fabric.fabric_description"
                     ></v-text-field>
-                    <div class="d-flex align-end">
+                    <div
+                      class="d-flex align-end"
+                      v-show="fabric.fabric_source != ''"
+                    >
                       <v-text-field
                         label="Quantity"
                         hide-details
@@ -127,6 +137,7 @@
                         style="max-width: 138px"
                       >
                       </v-text-field>
+
                       <v-btn
                         x-small
                         icon
@@ -134,6 +145,7 @@
                         outlined
                         class="ml-4 my-1"
                         @click="handleClickPlus"
+                        tabindex="6"
                       >
                         <v-icon>mdi-plus</v-icon>
                       </v-btn>
@@ -144,6 +156,7 @@
                         outlined
                         class="ml-2 my-1"
                         @click="handleClickMinus"
+                        tabindex="5"
                       >
                         <v-icon>mdi-minus</v-icon>
                       </v-btn>
@@ -628,7 +641,6 @@ import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import { garmentStatuses } from "@/utils/utils";
-
 const defaultForm = Object.freeze({
   id: null,
   firstName: null,
@@ -636,7 +648,6 @@ const defaultForm = Object.freeze({
   storeId: null,
   profilePicUrl: null,
 });
-
 export default {
   name: "OrderCard",
   mixins: [mixin],
@@ -805,7 +816,6 @@ export default {
       return isready;
     },
   },
-
   watch: {
     defaultFormatDate(value) {
       this.expectedBy = this.formatDate(value);
@@ -838,7 +848,6 @@ export default {
     //   });
     // },
   },
-
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",
@@ -953,7 +962,6 @@ export default {
           },
         ],
       };
-
       try {
         await this.$http.post("garment/designFields/fabric", payload);
         const obj = {
@@ -1093,7 +1101,6 @@ export default {
                       filteredArr.push(getVal[0]);
                     });
                   }
-
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = filteredArr.find(
@@ -1155,7 +1162,6 @@ export default {
                         filteredArr.push(getVal[0]);
                       });
                     }
-
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = filteredArr.find(
@@ -1330,7 +1336,6 @@ export default {
         }
         obj["value"] = selectedItem.toString();
       }
-
       if (Object.keys(obj).length) {
         const pair = {
           customerId: customerId,
@@ -1440,7 +1445,6 @@ export default {
             obj["fieldId"] = formEl.id;
             obj["value"] = "";
           }
-
           if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
@@ -1450,7 +1454,6 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
-
           if (
             typeOF == "object" &&
             formEl.selected &&
@@ -1471,7 +1474,6 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
-
           if (
             typeOF == "number" &&
             formEl.selected >= 0 &&
@@ -1816,7 +1818,6 @@ export default {
       };
       this.openReviewLock(param);
     },
-
     //set customer avatar using measurement first image
     async setCustomerImage(imageUrl) {
       const vm = this;
@@ -1830,7 +1831,6 @@ export default {
       vm.form.firstName = vm.ongoingCustomer.firstName;
       vm.form.lastName = vm.ongoingCustomer.lastName;
       vm.form.profilePicUrl = imageUrl;
-
       try {
         const resp = await vm.$http.put(
           "/customers/" + vm.form.id,
@@ -1845,7 +1845,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-
       vm.$emit("updateOngoingCustomer");
     },
     downloadPdf(param) {
@@ -1937,22 +1936,18 @@ export default {
       let status = garmentStatuses.find(
         (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
       );
-
       if (!status) {
         return "#333333";
       }
-
       return status.color;
     },
     getIcon(workflowStatus) {
       let status = garmentStatuses.find(
         (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
       );
-
       if (!status) {
         return "";
       }
-
       return status.icon;
     },
     diffDate(arg0) {
@@ -1990,12 +1985,11 @@ export default {
       let fabricSource = this.fabricSources.find(
         (fs) => fs.id == this.fabric.fabric_source
       );
-
       if (fabricSource) {
         this.fabric.fabric_unit = fabricSource.unit;
         this.fabric.fabric_length = this.garment.form.default_quantity;
       } else {
-        this.fabric.fabric_length = 0;
+        this.fabric.fabric_length = "";
       }
     },
     handleClickPlus() {
@@ -2041,6 +2035,19 @@ export default {
 // .form-button {
 //   border: 1px #f0f0f0 solid;
 // }
+
+.v-autocomplete__content {
+  .v-list::v-deep {
+    .v-list-item {
+      min-height: 38px;
+      .v-list-item__title {
+        padding: 0;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
 .v-list-item::v-deep {
   max-height: 48px;
 }
