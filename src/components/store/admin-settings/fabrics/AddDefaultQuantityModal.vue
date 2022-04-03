@@ -34,9 +34,9 @@
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
-          <v-card-text class="px-0 pt-0"
-            >Which garment would you like to create a template for?</v-card-text
-          >
+          <v-card-text class="px-0 pt-0">
+            Which garment would you like to create a default quantity?
+          </v-card-text>
           <v-data-table
             :search="search"
             class="action-icon"
@@ -99,7 +99,7 @@
               v-on:keypress="isNumber($event)"
               pattern="[0-9]*"
               placeholder="Default Quantity"
-              v-model="templateName"
+              v-model="defaultQuantity"
             ></v-text-field>
           </div>
           <div class="mb-5">
@@ -107,8 +107,8 @@
               color="primary"
               elevation="0"
               class="mr-2"
-              @click="formStep = 3"
-              :disabled="templateName == ''"
+              @click="addDefaultQuantity"
+              :disabled="defaultQuantity == ''"
             >
               Add
             </v-btn>
@@ -135,7 +135,7 @@ export default {
       search: "",
       formStep: 1,
       steps: 3,
-      templateName: "",
+      defaultQuantity: "",
       isOpen: false,
       isLoading: true,
       allowSpaces: [],
@@ -178,25 +178,20 @@ export default {
       this.allowSpaces = [];
       this.disableBtn = false;
       this.formStep = 1;
-      this.templateName = "";
+      this.defaultQuantity = "";
     },
-    async continueAddTemplate() {
+    async addDefaultQuantity() {
       const vm = this;
       vm.disableBtn = true;
       const item = vm.allowSpaces[0];
       const payload = {
-        name: vm.templateName,
-        storeId: item.store.id,
-        manufacturerId: item.manufacturer.id,
-        garmentTypeId: item.garmentType.id,
+        formId: item.id,
+        defaultQuantity: this.defaultQuantity,
       };
       try {
-        const resp = await vm.$http.post("/template", payload);
+        const resp = await vm.$http.post("/forms/default-quantity", payload);
         if (resp.data && resp.data.length) {
-          vm.$emit("continue", {
-            templateName: vm.templateName,
-            response: resp.data,
-          });
+          vm.$emit("updated");
         }
       } catch (error) {
         const obj = {

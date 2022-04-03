@@ -94,26 +94,20 @@
         </div>
         <v-card-text class="pt-0">
           <v-data-table
-            :headers="headers1"
+            :headers="headersForDefaultQuantity"
             :items="dataforTable"
             :loading="false"
             no-data-text="There are currently no templates. Click 'Add Template' to get started."
             :search="search"
             :items-per-page="-1"
             hide-default-footer
-            group-by="manufacturer.name"
-            :group-desc="false"
-            :sort-by="['garmentName', 'name']"
-            :sort-desc="[false, false]"
+            :sort-by="['garmentName']"
+            :sort-desc="[false]"
           >
             <template v-slot:[`group.header`]="{ group }">
               <td class="font-weight-bold">{{ group }}</td>
               <td></td>
               <td></td>
-            </template>
-
-            <template v-slot:[`item.garmentName`]="{ item }">
-              <span> {{ item.garmentType.name }}</span>
             </template>
 
             <template v-slot:[`item.action`]="{ item }">
@@ -132,7 +126,7 @@
               <v-btn
                 small
                 v-if="item.garmentType"
-                @click="deleteTemplate(item)"
+                @click="deleteSelectedDefaultQuantity(item)"
                 color="error"
                 icon
               >
@@ -160,8 +154,14 @@
       @remove="doRemoveSelectedFabricSource()"
       ref="removeModal"
     />
+    <dialog-delete-item
+      :item="'default quantity'"
+      :isLoading="loadingRemove"
+      @remove="doRemoveDefaultQuantity()"
+      ref="removeModalForDQ"
+    />
     <AddDefaultQuantityModal
-      @continue="AddTemplate"
+      @updated="fetchForms"
       :garmentTypesForStore="garmentTypesForStore"
       ref="defaultQuantityModal"
     />
@@ -185,7 +185,6 @@ export default {
   async created() {
     await this.fetchSelectedFabricSources();
     await this.fetchForms();
-    await this.fetchTemplates();
   },
   data() {
     return {
@@ -195,15 +194,21 @@ export default {
         { text: "Unit", value: "unit" },
         { value: "action", align: "right", sortable: false },
       ],
-      headers1: [
-        { text: "Garment", value: "garmentName", width: "50%" },
-        { text: "Default Quantity", value: "name", width: "50%" },
+      headersForDefaultQuantity: [
+        {
+          text: "Manufacturer Name",
+          value: "manufacturer.showName",
+          width: "40%",
+        },
+        { text: "Garment", value: "garmentName", width: "30%" },
+        { text: "Default Quantity", value: "default_quantity", width: "30%" },
         { value: "action", sortable: false, align: "right", width: "270px" },
       ],
       search: "",
       loadingRemove: false,
       btnloader: false,
       curFabricSource: null,
+      curDefaultQuantity: null,
       forms: [],
       items: [],
     };
@@ -217,10 +222,12 @@ export default {
       return this.forms;
     },
     dataforTable() {
-      this.items.forEach((el) => {
+      this.forms.forEach((el) => {
         el.garmentName = el.garmentType.name;
       });
-      return this.items;
+      return this.forms.filter((el) => {
+        return el.default_quantity != -1;
+      });
     },
   },
   methods: {
@@ -242,6 +249,11 @@ export default {
     deleteSelectedFabricSource(item) {
       this.curFabricSource = item;
       this.$refs.removeModal.open();
+      return;
+    },
+    deleteSelectedDefaultQuantity(item) {
+      this.curDefaultQuantity = item;
+      this.$refs.removeModalForDQ.open();
       return;
     },
     editUnit(item) {
@@ -269,6 +281,29 @@ export default {
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
       await vm.fetchSelectedFabricSources();
+    },
+    async doRemoveDefaultQuantity() {
+      const vm = this;
+      vm.loadingRemove = true;
+      try {
+        const resp = await vm.$http.delete(
+          `/forms/default-quantity/${vm.curDefaultQuantity.id}`
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModalForDQ.cancel();
+      await vm.fetchForms();
     },
     async fetchForms() {
       const vm = this;
@@ -300,126 +335,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-    },
-    async fetchTemplates() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
-        vm.items = resp.data;
-        vm.items.forEach((el) => {
-          if (
-            el.manufacturer.displayName &&
-            el.manufacturer.displayName.length
-          ) {
-            el.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el.manufacturer["showName"] = ele.displayName;
-              }
-            });
-          } else {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-          if (!el.manufacturer.showName) {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    AddTemplate(val) {
-      let newTemplate;
-      this.items = val.response;
-      this.items.forEach((el) => {
-        if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
-          el.manufacturer.displayName.forEach((ele) => {
-            if (ele.storeId === this.storeId) {
-              el.manufacturer["showName"] = ele.displayName;
-            }
-          });
-        } else {
-          el.manufacturer["showName"] = el.manufacturer.name;
-        }
-        if (!el.manufacturer.showName) {
-          el.manufacturer["showName"] = el.manufacturer.name;
-        }
-        if (el.name === val.templateName) {
-          newTemplate = JSON.parse(JSON.stringify(el));
-        }
-      });
-      this.EditTemplate(newTemplate);
-    },
-    async EditTemplate(val) {
-      const vm = this;
-      vm.btnloader = val.id;
-      vm.templateMode = true;
-      vm.fields = {
-        compositeGarmentType: null,
-        garmentType: {
-          name: null,
-          childFields: [],
-        },
-      };
-      vm.templateDetail = val;
-      try {
-        const resp = await vm.$http.get(`/template/single/${val.id}`);
-        let childFields = [];
-        if (resp && resp.data && resp.data.length) {
-          resp.data.forEach((el) => {
-            el.field["selected"] = el.value;
-            el.field.id = el.id;
-            el.field["templateDetail"] = el.templateDetail;
-            childFields.push(el.field);
-          });
-          childFields.map((mapel) => {
-            if (mapel.inputType === "MULTI_SELECT") {
-              const selArray = mapel.selected.split(",");
-              let selectedArray = [];
-              mapel.options.forEach((optionsel, i) => {
-                const valFound = selArray.find(
-                  (str) => str === optionsel.value
-                );
-                if (valFound) {
-                  selectedArray.push(i);
-                }
-              });
-              mapel["selected"] = selectedArray;
-            } else if (mapel.inputType === "SINGLE_SELECT") {
-              const selArray = mapel.selected.split();
-              let selectedArray = [];
-              mapel.options.forEach((optionsel, i) => {
-                const valFound = selArray.find(
-                  (str) => str === optionsel.value
-                );
-                if (valFound) {
-                  selectedArray.push(i);
-                }
-              });
-              mapel["selected"] = selectedArray[0];
-            }
-            return mapel;
-          });
-        } else {
-          vm.btnloader = false;
-          return;
-        }
-        vm.fields.garmentType.childFields = childFields;
-        vm.fields.garmentType.name = val.garmentType.name;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.btnloader = false;
-      setTimeout(() => {
-        vm.$refs.editManageTemplates.open();
-      }, 0);
     },
   },
 };
