@@ -103,6 +103,10 @@ export default {
     },
     resetFabricSource() {
       this.fabricSourceId = 0;
+      this.index = -1;
+      this.$emit("update", {
+        fabricSource: false,
+      });
     },
     async fetchSelectedFabricSources() {
       try {

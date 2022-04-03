@@ -428,6 +428,25 @@ const isEmptyNote = (note) => {
   return !note || note == "<p></p>";
 };
 
+const formatFabricLength = (fabric_length, fabric_unit, dec) => {
+  let v = parseFloat(fabric_length);
+  let m = dec ? -1 : 1;
+  v = isNaN(v) ? 0 : v;
+  let newV = parseFloat(v + m * (fabric_unit ? 0.1 : 0.125)).toFixed(
+    fabric_unit ? 1 : 3
+  );
+
+  newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
+  if (newV < 0) {
+    return fabric_length;
+  }
+  if (parseInt(newV) == newV) {
+    return parseInt(newV);
+  } else {
+    return newV;
+  }
+};
+
 export {
   isNotNullish,
   isNullish,
@@ -439,4 +458,5 @@ export {
   importantStatuses,
   updateDisplayName,
   isEmptyNote,
+  formatFabricLength,
 };
