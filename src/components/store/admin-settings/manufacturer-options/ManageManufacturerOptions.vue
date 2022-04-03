@@ -2,14 +2,14 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Manufacturer Options</v-card-title>
     <v-card-text class="pb-3">
-      Add and edit display names for your manufacturers
-      <a
+      Manage display names and automatic order numbering for your manufacturers
+      <!-- <a
         href="https://my.mtmpro.com/support-site#/109"
         target="_blank"
         class="ml-2"
         >Learn more</a
-      >
-      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      > -->
+      <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <v-card-text class="pt-3">
       <v-data-table
