@@ -115,7 +115,7 @@
                 small
                 depressed
                 class="mr-2 primary--text"
-                @click="RenameTemplate(item)"
+                @click="editDefaultQuantity(item)"
                 :loading="btnloader === item.id"
               >
                 <v-icon size="15" class="mr-2" color="primary">
@@ -160,10 +160,14 @@
       @remove="doRemoveDefaultQuantity()"
       ref="removeModalForDQ"
     />
-    <AddDefaultQuantityModal
+    <add-default-quantity-modal
       @updated="fetchForms"
       :garmentTypesForStore="garmentTypesForStore"
       ref="defaultQuantityModal"
+    />
+    <edit-default-quantity-modal
+      ref="editDefaultQuantityModal"
+      @updated="fetchForms"
     />
   </div>
 </template>
@@ -173,6 +177,7 @@ import { mapActions, mapGetters } from "vuex";
 import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
+import EditDefaultQuantityModal from "@/components/store/admin-settings/fabrics/EditDefaultQuantityModal.vue";
 import AddDefaultQuantityModal from "@/components/store/admin-settings/fabrics/AddDefaultQuantityModal.vue";
 
 export default {
@@ -181,6 +186,7 @@ export default {
     DialogDeleteItem,
     EditUnitModal,
     AddDefaultQuantityModal,
+    EditDefaultQuantityModal,
   },
   async created() {
     await this.fetchSelectedFabricSources();
@@ -258,6 +264,9 @@ export default {
     },
     editUnit(item) {
       this.$refs.editUnitModal.open(item);
+    },
+    editDefaultQuantity(item) {
+      this.$refs.editDefaultQuantityModal.open(item);
     },
     async doRemoveSelectedFabricSource() {
       const vm = this;
