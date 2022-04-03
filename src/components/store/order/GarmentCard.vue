@@ -1993,6 +1993,9 @@ export default {
 
       if (fabricSource) {
         this.fabric.fabric_unit = fabricSource.unit;
+        this.fabric.fabric_length = this.garment.form.default_quantity;
+      } else {
+        this.fabric.fabric_length = 0;
       }
     },
     handleClickPlus() {

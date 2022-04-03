@@ -1059,6 +1059,15 @@ export default {
       if (val && val.fabricSource) {
         this.fabric_unit = val.unit;
       }
+      this.childFields[0].form.forEach((el) => {
+        if (el.name == "fabric length") {
+          if (val.fabricSource) {
+            el.selected = this.garment.form.default_quantity;
+          } else {
+            el.selected = 0;
+          }
+        }
+      });
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {
