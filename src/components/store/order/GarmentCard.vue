@@ -72,7 +72,7 @@
             <!-- Fabric Info Menu -->
             <v-card>
               <div
-                @keyup.enter="updateFabricInfo()"
+                @keyup.enter="updateFabricInfo(true)"
                 tabindex="0"
                 id="updateFabricInfo"
                 ref="updateFabricDiv"
@@ -99,6 +99,7 @@
                       v-model="fabric.fabric_source"
                       clearable
                       hide-details
+                      ref="fabricSourceInput"
                       @change="handleFabricSourceChange"
                     ></v-autocomplete>
                     <v-text-field
@@ -920,7 +921,13 @@ export default {
       }
       vm.closeGarmentInfo();
     },
-    async updateFabricInfo() {
+    async updateFabricInfo(enterKey = false) {
+      if (
+        enterKey &&
+        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
+      ) {
+        return;
+      }
       const payload = {
         status: this.garment.garmentStatus,
         data: [
