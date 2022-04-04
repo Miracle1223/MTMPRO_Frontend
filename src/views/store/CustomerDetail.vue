@@ -199,6 +199,8 @@
         @tag-added="onTagAdded"
         @tag-removed="onTagRemoved"
         typeahead-hide-discard
+        @keyup="lowercase"
+        ref="tagsInput"
       >
       </tags-input>
     </v-container>
@@ -821,10 +823,29 @@ export default {
       }
       const vm = this;
       try {
-        const resp = await this.$http.post(
-          `/customers/tag/${vm.ongoingCustomer.id}`,
-          { tagId: item.id }
-        );
+        if (item.id) {
+          const resp = await this.$http.post(
+            `/customers/tag/${vm.ongoingCustomer.id}`,
+            { tagId: item.id }
+          );
+        } else {
+          const resp = await vm.$http.post(
+            `/stores/tags/${this.storeId}`,
+            item
+          );
+          if (resp.data == "failed") {
+            const obj = {
+              message: "Cannot add tag",
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+            return;
+          }
+          item.id = resp.data.id;
+          await this.$http.post(`/customers/tag/${vm.ongoingCustomer.id}`, {
+            tagId: item.id,
+          });
+        }
         const obj = {
           message: "Tag added",
           color: "success",
@@ -856,6 +877,11 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    lowercase(e) {
+      this.$refs.tagsInput.input = (
+        this.$refs.tagsInput.input || ""
+      ).toLowerCase();
     },
   },
   watch: {
