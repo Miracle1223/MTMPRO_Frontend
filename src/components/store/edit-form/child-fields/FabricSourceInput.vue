@@ -94,7 +94,10 @@ export default {
         (fab) => fab.id == this.fabricSourceId
       );
       if (!fabricSource) {
-        return "";
+        this.$emit("update", {
+          fabricSource: false,
+        });
+        return;
       }
       this.$emit("update", {
         fabricSource: true,
@@ -104,9 +107,7 @@ export default {
     resetFabricSource() {
       this.fabricSourceId = 0;
       this.index = -1;
-      this.$emit("update", {
-        fabricSource: false,
-      });
+      this.update();
     },
     async fetchSelectedFabricSources() {
       try {
