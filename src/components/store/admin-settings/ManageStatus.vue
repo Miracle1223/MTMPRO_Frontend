@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Garment Status</v-card-title>
     <v-card-text class="pb-3">
-      Settings for workflow statuses on each garment
+      Manage workflow statuses on each garment
       <a
         href="https://my.mtmpro.com/support-site#/109"
         target="_blank"

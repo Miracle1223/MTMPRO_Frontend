@@ -451,7 +451,7 @@ export default {
     DownloadPdfSnack,
   },
   async created() {
-    await this.fetchStatuses();
+    this.fetchStatuses();
     this.fetchAllOrders();
     this.getStoreUsers();
   },

@@ -72,7 +72,7 @@
             <!-- Fabric Info Menu -->
             <v-card>
               <div
-                @keyup.enter="updateFabricInfo()"
+                @keyup.enter="updateFabricInfo(true)"
                 tabindex="0"
                 id="updateFabricInfo"
                 ref="updateFabricDiv"
@@ -91,37 +91,76 @@
                       </span>
                       <span v-else>Update Photo</span>
                     </v-btn>
-                    <v-text-field
+                    <v-autocomplete
                       label="Fabric Source"
-                      clearable
-                      hide-details
-                      tabindex="3"
+                      :items="fabricSources"
+                      item-text="name"
+                      item-value="id"
                       v-model="fabric.fabric_source"
-                    ></v-text-field>
+                      hide-details
+                      ref="fabricSourceInput"
+                      @change="handleFabricSourceChange"
+                      append-icon=""
+                      tabindex="1"
+                    >
+                      <template v-slot:no-data>
+                        <v-list-item>
+                          <v-list-item-title>No Status</v-list-item-title>
+                        </v-list-item>
+                      </template>
+                    </v-autocomplete>
                     <v-text-field
                       label="Fabric Number"
-                      clearable
                       hide-details
-                      tabindex="4"
+                      tabindex="2"
                       v-model="fabric.fabric_number"
                     ></v-text-field>
                     <v-text-field
                       label="Description"
-                      clearable
                       hide-details
-                      tabindex="4"
+                      tabindex="3"
                       v-model="fabric.fabric_description"
                     ></v-text-field>
-                    <v-text-field
-                      label="Quantity"
-                      clearable
-                      hide-details
-                      tabindex="4"
-                      v-model="fabric.fabric_length"
-                      v-on:keypress="isNumber($event)"
-                      inputmode="decimal"
-                      pattern="[0-9]*"
-                    ></v-text-field>
+                    <div
+                      class="d-flex align-end"
+                      v-show="fabric.fabric_source != ''"
+                    >
+                      <v-text-field
+                        label="Quantity"
+                        hide-details
+                        tabindex="4"
+                        v-model="fabric.fabric_length"
+                        v-on:keypress="isNumber($event)"
+                        inputmode="decimal"
+                        pattern="[0-9]*"
+                        :suffix="fabric.fabric_unit ? 'meters' : 'yards'"
+                        style="max-width: 138px"
+                      >
+                      </v-text-field>
+
+                      <v-btn
+                        x-small
+                        icon
+                        depressed
+                        outlined
+                        class="ml-4 my-1"
+                        @click="handleClickPlus"
+                        tabindex="6"
+                      >
+                        <v-icon>mdi-plus</v-icon>
+                      </v-btn>
+                      <v-btn
+                        x-small
+                        icon
+                        depressed
+                        outlined
+                        class="ml-2 my-1"
+                        @click="handleClickMinus"
+                        tabindex="5"
+                      >
+                        <v-icon>mdi-minus</v-icon>
+                      </v-btn>
+                    </div>
                   </form>
                 </v-card-text>
               </div>
@@ -597,12 +636,11 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal"
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, formatFabricLength } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import { garmentStatuses } from "@/utils/utils";
-
 const defaultForm = Object.freeze({
   id: null,
   firstName: null,
@@ -610,7 +648,6 @@ const defaultForm = Object.freeze({
   storeId: null,
   profilePicUrl: null,
 });
-
 export default {
   name: "OrderCard",
   mixins: [mixin],
@@ -634,6 +671,10 @@ export default {
     order: {
       type: Object,
       default: () => {},
+    },
+    fabricSources: {
+      type: Array,
+      default: () => [],
     },
     // lockMultipleIds: {
     //   type: Array,
@@ -674,7 +715,8 @@ export default {
         fabric_source: "",
         fabric_number: "",
         fabric_description: "",
-        fabric_length: "",
+        fabric_length: 0,
+        fabric_unit: 0,
       },
     };
   },
@@ -774,7 +816,6 @@ export default {
       return isready;
     },
   },
-
   watch: {
     defaultFormatDate(value) {
       this.expectedBy = this.formatDate(value);
@@ -788,10 +829,11 @@ export default {
     },
     fabricInfoMenu(val) {
       if (val) {
-        this.fabric.fabric_source = this.garment.fabric_source;
+        // this.fabric.fabric_source = this.garment.fabric_source;
         this.fabric.fabric_number = this.garment.fabric_number;
         this.fabric.fabric_description = this.garment.fabric_description;
         this.fabric.fabric_length = this.garment.fabric_length;
+        this.fetchFabricSourceInfo();
       }
     },
     // put watch on prop to call function for structured data & lock
@@ -806,7 +848,6 @@ export default {
     //   });
     // },
   },
-
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",
@@ -889,7 +930,13 @@ export default {
       }
       vm.closeGarmentInfo();
     },
-    async updateFabricInfo() {
+    async updateFabricInfo(enterKey = false) {
+      if (
+        enterKey &&
+        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
+      ) {
+        return;
+      }
       const payload = {
         status: this.garment.garmentStatus,
         data: [
@@ -915,7 +962,6 @@ export default {
           },
         ],
       };
-
       try {
         await this.$http.post("garment/designFields/fabric", payload);
         const obj = {
@@ -1055,7 +1101,6 @@ export default {
                       filteredArr.push(getVal[0]);
                     });
                   }
-
                   let selectedArray = [];
                   mapel.options.forEach((optionsel, i) => {
                     const valFound = filteredArr.find(
@@ -1117,7 +1162,6 @@ export default {
                         filteredArr.push(getVal[0]);
                       });
                     }
-
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
                       const valFound = filteredArr.find(
@@ -1292,7 +1336,6 @@ export default {
         }
         obj["value"] = selectedItem.toString();
       }
-
       if (Object.keys(obj).length) {
         const pair = {
           customerId: customerId,
@@ -1402,7 +1445,6 @@ export default {
             obj["fieldId"] = formEl.id;
             obj["value"] = "";
           }
-
           if (typeOF !== "number" && formEl.selected && formEl.bookendType) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
@@ -1412,7 +1454,6 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
-
           if (
             typeOF == "object" &&
             formEl.selected &&
@@ -1433,7 +1474,6 @@ export default {
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
           }
-
           if (
             typeOF == "number" &&
             formEl.selected >= 0 &&
@@ -1778,7 +1818,6 @@ export default {
       };
       this.openReviewLock(param);
     },
-
     //set customer avatar using measurement first image
     async setCustomerImage(imageUrl) {
       const vm = this;
@@ -1792,7 +1831,6 @@ export default {
       vm.form.firstName = vm.ongoingCustomer.firstName;
       vm.form.lastName = vm.ongoingCustomer.lastName;
       vm.form.profilePicUrl = imageUrl;
-
       try {
         const resp = await vm.$http.put(
           "/customers/" + vm.form.id,
@@ -1807,7 +1845,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-
       vm.$emit("updateOngoingCustomer");
     },
     downloadPdf(param) {
@@ -1899,22 +1936,18 @@ export default {
       let status = garmentStatuses.find(
         (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
       );
-
       if (!status) {
         return "#333333";
       }
-
       return status.color;
     },
     getIcon(workflowStatus) {
       let status = garmentStatuses.find(
         (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
       );
-
       if (!status) {
         return "";
       }
-
       return status.icon;
     },
     diffDate(arg0) {
@@ -1927,6 +1960,51 @@ export default {
     },
     fetchData() {
       this.$emit("updateCard");
+    },
+    async fetchFabricSourceInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/fabric-source/${this.garment.id}`
+        );
+        if (resp.data) {
+          this.fabric.fabric_source = resp.data.id;
+          this.fabric.fabric_unit = resp.data.fabric_unit;
+        } else {
+          this.fabric.fabric_source = 0;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleFabricSourceChange() {
+      let fabricSource = this.fabricSources.find(
+        (fs) => fs.id == this.fabric.fabric_source
+      );
+      if (fabricSource) {
+        this.fabric.fabric_unit = fabricSource.unit;
+        this.fabric.fabric_length = this.garment.form.default_quantity;
+      } else {
+        this.fabric.fabric_length = "";
+      }
+    },
+    handleClickPlus() {
+      this.fabric.fabric_length = formatFabricLength(
+        this.fabric.fabric_length,
+        this.fabric.fabric_unit,
+        false
+      );
+    },
+    handleClickMinus() {
+      this.fabric.fabric_length = formatFabricLength(
+        this.fabric.fabric_length,
+        this.fabric.fabric_unit,
+        true
+      );
     },
   },
   filters,
@@ -1957,6 +2035,19 @@ export default {
 // .form-button {
 //   border: 1px #f0f0f0 solid;
 // }
+
+.v-autocomplete__content {
+  .v-list::v-deep {
+    .v-list-item {
+      min-height: 38px;
+      .v-list-item__title {
+        padding: 0;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
 .v-list-item::v-deep {
   max-height: 48px;
 }
