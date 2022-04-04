@@ -192,12 +192,13 @@
         class="pt-0 pb-7 mx-5"
         element-id="tags"
         v-model="selectedTags"
-        :existing-tags="[
-          { key: 'web-development', value: 'Web Development' },
-          { key: 'php', value: 'PHP' },
-          { key: 'javascript', value: 'JavaScript' },
-        ]"
+        :existing-tags="tags"
         :typeahead="true"
+        id-field="id"
+        text-field="tag_name"
+        @tag-added="onTagAdded"
+        @tag-removed="onTagRemoved"
+        typeahead-hide-discard
       >
       </tags-input>
     </v-container>
@@ -483,11 +484,9 @@ export default {
       customerWardobe: [],
       selectedAssignee: [],
       assignLabel: "Unassigned",
-      selectedTags: [
-        { key: "web-development", value: "Web Development" },
-        { key: "php", value: "PHP" },
-        { key: "javascript", value: "JavaScript" },
-      ],
+      selectedTags: [],
+      tags: [],
+      loadingCustomer: false,
     };
   },
   mounted() {
@@ -534,7 +533,8 @@ export default {
           }${vm.customer.state} ${vm.customer.zip}`;
     },
   },
-  created() {
+  async created() {
+    await this.fetchStoreTags();
     if (this.tab === "orders") {
       this.getCustomerOrder();
       this.getCustomer();
@@ -605,7 +605,12 @@ export default {
     async getCustomer() {
       const vm = this;
       vm.loadingCOLT = true;
-      const resp = await this.fetchCustomer({ customerId: vm.id });
+      vm.loadingCustomer = true;
+      const resp = await vm.fetchCustomer({ customerId: vm.id });
+      vm.updateTags();
+      setTimeout(() => {
+        vm.loadingCustomer = false;
+      }, 300);
       if (resp.status >= 200 && resp.status < 400) {
         vm.setCMLT();
         vm.loadingCOLT = false;
@@ -619,6 +624,17 @@ export default {
           vm.$root.openSnackbar(obj);
         }
       }
+    },
+    updateTags() {
+      const data = [];
+      this.ongoingCustomer.tags.forEach((tag) => {
+        let obj = this.tags.find((t) => t.id == tag.tagId);
+        if (obj) {
+          data.push(obj);
+        }
+      });
+
+      this.selectedTags = data;
     },
     async getCustomerOrder() {
       const vm = this;
@@ -784,6 +800,61 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async onTagAdded(item) {
+      if (this.loadingCustomer) {
+        return;
+      }
+      const vm = this;
+      try {
+        const resp = await this.$http.post(
+          `/customers/tag/${vm.ongoingCustomer.id}`,
+          { tagId: item.id }
+        );
+        const obj = {
+          message: "Tag added",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async onTagRemoved(item) {
+      const vm = this;
+      try {
+        const resp = await this.$http.delete(
+          `/customers/tag/${vm.ongoingCustomer.id}/${item.id}`
+        );
+        const obj = {
+          message: "Tag removed",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
