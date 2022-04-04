@@ -189,7 +189,7 @@
       </v-card>
       <!-- Tagging -->
       <tags-input
-        class="pt-0 pb-7"
+        class="pt-0 pb-7 mx-5"
         element-id="tags"
         v-model="selectedTags"
         :existing-tags="[

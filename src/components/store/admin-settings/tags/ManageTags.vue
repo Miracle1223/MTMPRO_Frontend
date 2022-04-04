@@ -22,6 +22,7 @@
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
+          @click="$refs.addTagModal.open()"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Tag
         </v-btn>
@@ -40,6 +41,7 @@
       <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
+          :items="tags"
           :loading="false"
           no-data-text="There are currently no tags. Click 'Add Tag' to get started."
           :search="search"
@@ -47,37 +49,106 @@
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small depressed class="mr-2 primary--text">
+            <v-btn
+              small
+              depressed
+              class="mr-2 primary--text"
+              @click="$refs.editTagModal.open(item)"
+            >
               <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
               Rename
             </v-btn>
-            <v-btn small v-if="item.garmentType" color="error" icon>
+            <v-btn small color="error" icon @click="deleteTag(item)">
               <v-icon size="16">mdi-trash-can-outline</v-icon>
             </v-btn>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
+
+    <add-tag-modal ref="addTagModal" @updated="fetchStoreTags()">
+    </add-tag-modal>
+    <edit-tag-modal ref="editTagModal" @updated="fetchStoreTags()">
+    </edit-tag-modal>
+    <dialog-delete-item
+      :item="'tag'"
+      :isLoading="loadingRemove"
+      @remove="doDeleteTag()"
+      ref="removeModal"
+    />
   </div>
 </template>
 
 <script>
-// import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
-// import { mapGetters } from "vuex";
+import { mapGetters } from "vuex";
+import AddTagModal from "@/components/store/admin-settings/tags/AddTagModal.vue";
+import EditTagModal from "@/components/store/admin-settings/tags/EditTagModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {
-  components: {},
+  components: {
+    AddTagModal,
+    EditTagModal,
+    DialogDeleteItem,
+  },
   data() {
     return {
       headers: [
-        { text: "Name", width: "50%" },
+        { text: "Name", value: "tag_name", width: "50%" },
         { value: "action", sortable: false, align: "right", width: "270px" },
       ],
+      search: "",
+      tags: [],
+      curTag: null,
+      loadingRemove: false,
     };
   },
-  created() {},
-  computed: {},
-  methods: {},
+  created() {
+    this.fetchStoreTags();
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    deleteTag(item) {
+      this.curTag = item;
+      this.$refs.removeModal.open();
+    },
+    async doDeleteTag() {
+      const vm = this;
+      vm.loadingRemove = true;
+      try {
+        const resp = await vm.$http.delete(`/stores/tags/${this.curTag.id}`);
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+      await vm.fetchStoreTags();
+    },
+  },
 };
 </script>
 
