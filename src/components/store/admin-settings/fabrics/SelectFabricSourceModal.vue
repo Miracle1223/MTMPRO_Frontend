@@ -38,7 +38,7 @@
           Save
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;
@@ -69,7 +69,7 @@ export default {
       savingFabricSource: false,
       valid: false,
       fabricSourceId: 0,
-      unit: 1,
+      unit: 0,
     };
   },
   computed: {

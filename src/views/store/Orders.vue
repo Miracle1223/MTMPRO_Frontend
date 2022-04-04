@@ -79,7 +79,7 @@
                   >mdi-open-in-new</v-icon
                 >
               </template>
-              <span> Open in new tab </span>
+              <span> Go to Order </span>
             </v-tooltip>
             <v-btn
               small
@@ -113,13 +113,13 @@ export default {
   data() {
     return {
       headers: [
-        { value: "createdByFirstName", align: " d-none" },
-        { value: "createdByLastName", align: " d-none" },
+        { value: "createdByFirstName", align: "d-none" },
+        { value: "createdByLastName", align: "d-none" },
         { text: "Date", value: "created" },
+        { text: "User", value: "createdBy" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
-        { text: "Creator", value: "createdBy" },
         {
           text: "",
           value: "action",
