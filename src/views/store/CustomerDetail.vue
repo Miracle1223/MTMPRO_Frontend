@@ -15,7 +15,7 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-5'">
+        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-9'">
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->
@@ -188,7 +188,7 @@
         </v-card-title>
       </v-card>
       <!-- Tagging -->
-      <v-card-text class="pt-0 pb-7"> ADD TAGS GO HERE </v-card-text>
+      <!-- <v-card-text class="pt-0 pb-7"> ADD TAGS GO HERE </v-card-text> -->
     </v-container>
 
     <div>
