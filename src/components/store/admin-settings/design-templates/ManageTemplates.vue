@@ -24,7 +24,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add a Template
+          <v-icon left size="17" dark>mdi-plus</v-icon>Style Template
         </v-btn>
         <v-text-field
           placeholder="Search Templates"

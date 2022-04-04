@@ -590,6 +590,7 @@ function diffDate(arg0: Date) {
   }
   .v-card {
     box-shadow: none;
+    outline: none;
   }
   .ProseMirror {
     min-height: 34px;

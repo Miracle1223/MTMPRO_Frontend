@@ -1,9 +1,9 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Manage Fabrics</v-card-title>
+      <v-card-title class="headline pb-4">Fabrics</v-card-title>
 
-      <v-card-text>
+      <!-- <v-card-text>
         Manage fabric stuff!
         <a
           href="https://my.mtmpro.com/support-site#/103"
@@ -12,35 +12,35 @@
           >Learn more</a
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
-      </v-card-text>
-      <v-card-title class="title">Fabric Sources</v-card-title>
-      <v-card-text
-        class="pb-5"
-        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-      >
-        <v-btn
-          color="primary"
-          id="new-form"
-          @click="$refs.chooseModal.open()"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-          elevation="0"
-        >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Fabric Source
-        </v-btn>
-        <v-text-field
-          placeholder="Search Fabric Source"
-          v-model="search"
-          solo
-          flat
-          dense
-          hide-details
-          prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-        ></v-text-field>
+      </v-card-text> -->
+      <v-card-title class="title pb-0">Fabric Sources</v-card-title>
+      <v-card-text class="pb-5 pt-0">
+        <div class="pb-7">Add and manage your fabric suppliers</div>
+        <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
+          <v-btn
+            color="primary"
+            id="new-form"
+            @click="$refs.chooseModal.open()"
+            :block="$vuetify.breakpoint.xs"
+            :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
+            elevation="0"
+          >
+            <v-icon left size="17" dark>mdi-plus</v-icon>Fabric Source
+          </v-btn>
+          <v-text-field
+            placeholder="Search Fabric Source"
+            v-model="search"
+            solo
+            flat
+            dense
+            hide-details
+            prepend-inner-icon="mdi-magnify"
+            :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          ></v-text-field>
+        </div>
       </v-card-text>
 
-      <v-card-text class="pt-3">
+      <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
           :items="fabricSources ? fabricSources : []"
@@ -89,10 +89,10 @@
             @click="$refs.defaultQuantityModal.open()"
           >
             <v-icon left size="17" dark>mdi-plus</v-icon>
-            Add Default Quantity
+            Default Quantity
           </v-btn>
         </div>
-        <v-card-text class="pt-0">
+        <div class="pt-0">
           <v-data-table
             :headers="headersForDefaultQuantity"
             :items="dataforTable"
@@ -135,7 +135,7 @@
               </v-btn>
             </template>
           </v-data-table>
-        </v-card-text>
+        </div>
       </v-card-text>
     </v-card>
 
