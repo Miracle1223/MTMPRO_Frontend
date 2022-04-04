@@ -188,7 +188,18 @@
         </v-card-title>
       </v-card>
       <!-- Tagging -->
-      <v-card-text class="pt-0 pb-7"> ADD TAGS GO HERE </v-card-text>
+      <tags-input
+        class="pt-0 pb-7"
+        element-id="tags"
+        v-model="selectedTags"
+        :existing-tags="[
+          { key: 'web-development', value: 'Web Development' },
+          { key: 'php', value: 'PHP' },
+          { key: 'javascript', value: 'JavaScript' },
+        ]"
+        :typeahead="true"
+      >
+      </tags-input>
     </v-container>
 
     <div>
@@ -472,6 +483,11 @@ export default {
       customerWardobe: [],
       selectedAssignee: [],
       assignLabel: "Unassigned",
+      selectedTags: [
+        { key: "web-development", value: "Web Development" },
+        { key: "php", value: "PHP" },
+        { key: "javascript", value: "JavaScript" },
+      ],
     };
   },
   mounted() {
