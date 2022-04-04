@@ -37,12 +37,21 @@
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
           <template v-slot:[`item.createdBy`]="{ item }">
-            <v-avatar size="30px" class="mr-2">
-              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
-            </v-avatar>
-            <span style="color: rgba(0, 0, 0, 0.87)"
-              >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
-            >
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <v-avatar size="28" class="mr-2" v-on="on">
+                  <img
+                    alt="Avatar"
+                    :src="item.createdBy"
+                    class="img-optimize"
+                  />
+                </v-avatar>
+              </template>
+              <span
+                >{{ item.createdByFirstName }}
+                {{ item.createdByLastName }}</span
+              >
+            </v-tooltip>
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
@@ -52,13 +61,19 @@
               open-on-hover
             >
               <template v-slot:activator="{ on }">
-                <v-icon
+                <div
+                  v-html="item.notes"
+                  v-on="on"
+                  v-if="item.notes"
+                  class="notes-text"
+                ></div>
+                <!-- <v-icon
                   size="20"
                   color="grey darken-1"
                   v-on="on"
                   v-if="item.notes"
                   >mdi-text-box-outline</v-icon
-                >
+                > -->
               </template>
               <v-card
                 ><v-card-text class="notes-text pa-3"
@@ -79,7 +94,7 @@
                   >mdi-open-in-new</v-icon
                 >
               </template>
-              <span> Go to Order </span>
+              <span> Go to order </span>
             </v-tooltip>
             <v-btn
               small
@@ -88,7 +103,7 @@
               class="float-right primary--text"
               :block="$vuetify.breakpoint.smAndDown"
             >
-              View Order
+              Go to order
             </v-btn>
           </template>
         </v-data-table>
@@ -113,13 +128,11 @@ export default {
   data() {
     return {
       headers: [
-        { value: "createdByFirstName", align: "d-none" },
-        { value: "createdByLastName", align: "d-none" },
         { text: "Date", value: "created" },
         { text: "User", value: "createdBy" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "Notes", value: "notes" },
+        { text: "Notes", value: "notes", width: "380px" },
         {
           text: "",
           value: "action",
