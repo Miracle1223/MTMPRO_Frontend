@@ -47,7 +47,7 @@
           :items-per-page="-1"
           sort-by="name"
           :loading="fabricSources === null"
-          no-data-text="No fabric sources for this store."
+          no-data-text="Click '+ Fabric Source' to add a fabric source for this account"
           :mobile-breakpoint="200"
           :search="search"
           hide-default-footer
@@ -97,7 +97,7 @@
             :headers="headersForDefaultQuantity"
             :items="dataforTable"
             :loading="false"
-            no-data-text="There are currently no templates. Click 'Add Template' to get started."
+            no-data-text="Click '+ Default Quantity' to add a default fabric quantity for any garment"
             :search="search"
             :items-per-page="-1"
             hide-default-footer
