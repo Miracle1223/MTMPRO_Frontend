@@ -46,7 +46,6 @@
           no-data-text="There are currently no tags. Click 'Add Tag' to get started."
           :search="search"
           :items-per-page="10"
-          hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
