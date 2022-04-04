@@ -87,7 +87,7 @@
               }"
             >
               <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip top>
+                <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-avatar size="28" v-on="on">
                       <img
