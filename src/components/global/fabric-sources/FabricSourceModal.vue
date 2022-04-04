@@ -128,6 +128,13 @@ export default {
       }
     }
   },
+  watch: {
+    dialog(v) {
+      if (v && !this.editing) {
+        this.form.storeId = [];
+      }
+    },
+  },
   methods: {
     open(editingFabricSource: any) {
       this.editing = true;

@@ -1,0 +1,137 @@
+<template>
+  <div>
+    <v-list flat class="py-0 mx-n8">
+      <v-list-item-group v-model="index" :multiple="false" class="options">
+        <v-list-item
+          v-for="(op, index) in fabricSources"
+          :key="index"
+          tabindex="-1"
+          class="pl-8"
+          v-ripple="{ class: `primary--text`, center: true }"
+        >
+          <template v-slot:default="{ active }">
+            <v-list-item-action>
+              <v-checkbox :input-value="active" color="primary"></v-checkbox>
+            </v-list-item-action>
+            <v-list-item-content>
+              {{ op.name }}
+            </v-list-item-content>
+          </template>
+        </v-list-item>
+      </v-list-item-group>
+    </v-list>
+    <v-spacer></v-spacer>
+    <div class="w-100 text-right pt-5">
+      <v-btn depressed text v-if="showclear" @click="resetFabricSource">
+        <v-icon left>mdi-close</v-icon>
+        Clear
+      </v-btn>
+    </div>
+  </div>
+</template>
+
+<script>
+import { mapGetters } from "vuex";
+import mixin from "@/utils/mixin";
+
+export default {
+  name: "EditDesignFabricSourceInput",
+  mixins: [mixin],
+  props: {
+    item: {
+      type: Object,
+      default: () => {},
+    },
+    showclear: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  data() {
+    return {
+      fabricSources: [],
+      fabricSourceId: 0,
+      index: -1,
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  async mounted() {
+    await this.fetchSelectedFabricSources();
+    this.fabricSourceId = this.item.selected;
+    this.index = this.fabricSources.findIndex(
+      (fs) => fs.id == this.fabricSourceId
+    );
+  },
+  watch: {
+    fabricSourceId() {
+      this.update();
+    },
+    index(v) {
+      if (v != -1) {
+        this.fabricSourceId = this.fabricSources[v] && this.fabricSources[v].id;
+      }
+    },
+  },
+  methods: {
+    getFabricSourceName() {
+      let fabricSource = this.fabricSources.find(
+        (fab) => fab.id == this.fabricSourceId
+      );
+      if (!fabricSource) {
+        return "";
+      }
+      return fabricSource.name;
+    },
+    update() {
+      let updatedVal = this.item;
+      updatedVal["selected_name"] = this.getFabricSourceName(
+        this.fabricSourceId
+      );
+      updatedVal["selected"] = this.fabricSourceId;
+      let fabricSource = this.fabricSources.find(
+        (fab) => fab.id == this.fabricSourceId
+      );
+      if (!fabricSource) {
+        return "";
+      }
+      this.$emit("update", {
+        fabricSource: true,
+        ...fabricSource,
+      });
+    },
+    resetFabricSource() {
+      this.fabricSourceId = 0;
+      this.index = -1;
+      this.$emit("update", {
+        fabricSource: false,
+      });
+    },
+    async fetchSelectedFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
+<style lang="scss" scoped>
+.v-input--checkbox::v-deep .mdi-checkbox-marked::before {
+  content: "\F0133";
+}
+.v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
+  content: "\F0766";
+}
+</style>

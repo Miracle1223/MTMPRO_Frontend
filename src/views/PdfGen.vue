@@ -1011,6 +1011,7 @@ export default {
       cols: 2,
       mCols: 2,
       fabricRotate: null,
+      fabricSourceName: "",
     };
   },
   created() {
@@ -1576,7 +1577,15 @@ export default {
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
+        this.fabricSourceName = resp.data.fabricSourceName;
         if (this.lockedData && this.lockedData.length) {
+          this.lockedData.some((data) => {
+            if (data.name == "source") {
+              data.value = this.fabricSourceName;
+              return true;
+            }
+            return false;
+          });
           const BDB = this.lockedData.filter(
             (el) => el.type === "BOOKEND_DESIGN_BOTTOM" && el.value
           );

@@ -49,12 +49,58 @@ export default {
       type: Boolean,
       default: true,
     },
+    fabricSources: {
+      type: Array,
+      default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
   },
   components: {
     // EditPopupReviewLock
   },
   filters,
+  data() {
+    return {
+      fabricSourceName: "",
+    };
+  },
+  async mounted() {
+    await this.updateFabricInfo();
+  },
   methods: {
+    async updateFabricInfo() {
+      if (!this.items.length) {
+        return;
+      }
+      if (this.items) {
+        await this.fetchFabricSourceInfo();
+        const fs = this.items.find((item) => item.name == "source");
+        if (fs) {
+          fs.selectedItem = this.fabricSourceName;
+          this.$forceUpdate();
+        }
+      }
+    },
+    async fetchFabricSourceInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/fabric-source/${this.garmentId}`
+        );
+        if (resp.data) {
+          this.fabricSourceName = resp.data.name;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     selectText(element) {
       var range;
       if (document.selection) {

@@ -232,7 +232,7 @@
               <v-icon size="18">mdi-cog</v-icon>
             </v-btn>
           </template>
-          Admin Settings
+          Settings
         </v-tooltip>
         <v-menu
           left

@@ -5,9 +5,13 @@
         <v-col> Fabric Sources </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn id="create-fabric-source-button" color="primary"
-            >Add Fabric Source</v-btn
+          <v-btn
+            id="create-fabric-source-button"
+            color="primary"
+            @click="allStores = []"
           >
+            Add Fabric Source
+          </v-btn>
         </v-col>
       </v-row>
     </v-card-title>
