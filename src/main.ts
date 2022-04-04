@@ -6,16 +6,18 @@ import store from "./store";
 import vuetify from "./plugins/vuetify";
 import { http } from "./plugins/http";
 import { TiptapVuetifyPlugin } from "tiptap-vuetify";
+import VoerroTagsInput from "@voerro/vue-tagsinput";
 import "tiptap-vuetify/dist/main.css";
 // import "vuetify/dist/vuetify.min.css";
 import "./scss/custom-reset.css";
 import "material-design-icons-iconfont/dist/material-design-icons.css";
+import "@voerro/vue-tagsinput/dist/style.css";
 import VueHtmlToPaper from "vue-html-to-paper";
 import "./scss/style.scss";
 import jwtDecode from "jwt-decode";
 
 Vue.use(VueHtmlToPaper);
-
+Vue.component("tags-input", VoerroTagsInput);
 Vue.use(TiptapVuetifyPlugin, {
   vuetify,
   iconsGroup: "md",
