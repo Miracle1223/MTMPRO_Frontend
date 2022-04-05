@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="400"
+    @keydown.enter="updateDefaultQuantity()"
+  >
     <v-card>
       <v-card-title>Edit Default Quantity</v-card-title>
       <v-card-text class="pt-0">
@@ -14,6 +20,7 @@
               pattern="[0-9]*"
               placeholder="Default Quantity"
               v-model="defaultQuantity"
+              @keydown.enter.prevent="handleEnter"
             ></v-text-field>
           </div>
         </v-form>
@@ -125,6 +132,7 @@ export default {
         return true;
       }
     },
+    handleEnter() {},
   },
 };
 </script>

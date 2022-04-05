@@ -6,6 +6,7 @@
     max-width="600"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
+    @keydown.enter="handleEnter"
   >
     <v-card class="pt-3 pl-3 pr-5 pb-5">
       <!-- <template v-if="garmentTypesForStore.length !== 0"> -->
@@ -180,7 +181,17 @@ export default {
       this.formStep = 1;
       this.defaultQuantity = "";
     },
+    handleEnter() {
+      if (this.formStep == 1 && this.allowSpaces.length) {
+        this.formStep = 2;
+      } else if (this.formStep == 2) {
+        this.addDefaultQuantity();
+      }
+    },
     async addDefaultQuantity() {
+      if (this.formStep != 2 || this.defaultQuantity == "") {
+        return;
+      }
       const vm = this;
       vm.disableBtn = true;
       const item = vm.allowSpaces[0];
