@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="400"
+    @keydown.enter="updateUnit"
+  >
     <v-card>
       <v-card-title>Edit Unit</v-card-title>
       <v-card-text class="pt-0">
