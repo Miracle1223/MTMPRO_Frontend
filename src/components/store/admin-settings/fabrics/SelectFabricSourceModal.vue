@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="400"
+    @keydown.enter="selectFabricSource(true)"
+  >
     <v-card>
       <v-card-title>Add Fabric Source</v-card-title>
       <v-card-text class="pt-0">
@@ -12,6 +18,8 @@
             v-model="fabricSourceId"
             outlined
             dense
+            @keydown.enter.prevent="handleEnter"
+            ref="fabricSourceInput"
           >
           </v-autocomplete>
           <div>
@@ -101,7 +109,13 @@ export default {
       this.fabricSourceId = 0;
       this.unit = 1;
     },
-    async selectFabricSource() {
+    async selectFabricSource(enterKey = false) {
+      if (
+        enterKey &&
+        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
+      ) {
+        return;
+      }
       const vm = this;
       if (vm.$refs.form.validate() && this.fabricSourceId) {
         const payload = {
@@ -139,6 +153,7 @@ export default {
         vm.savingFabricSource = false;
       }
     },
+    handleEnter() {},
   },
 };
 </script>

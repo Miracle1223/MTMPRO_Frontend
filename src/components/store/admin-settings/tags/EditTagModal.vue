@@ -13,6 +13,7 @@
               placeholder="Tag Name"
               v-model="tag_name"
               @keyup="lowercase"
+              @keydown.enter.prevent="handleEnter"
             ></v-text-field>
           </div>
         </v-form>
@@ -116,6 +117,9 @@ export default {
     },
     lowercase() {
       this.tag_name = this.tag_name.toLowerCase();
+    },
+    handleEnter() {
+      this.updateTag();
     },
   },
 };
