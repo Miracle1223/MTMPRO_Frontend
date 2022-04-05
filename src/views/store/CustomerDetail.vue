@@ -925,6 +925,11 @@ export default {
   .typeahead-badges {
     margin-bottom: 0;
     position: absolute;
+    width: max-content;
+    max-width: 500px;
+    overflow: hidden;
+    white-space: nowrap;
+    margin-top: 0;
   }
   .tags-input-badge {
     position: relative;
@@ -935,19 +940,24 @@ export default {
     border-radius: 5px;
     background: #ede7f0;
     color: #000;
+    margin-bottom: 4px;
   }
   .tags-input-badge-selected-default {
-    padding: 4px 20px 4px 8px;
+    padding: 5px 20px 5px 8px;
   }
   .tags-input-badge-selected-default,
   .tags-input-typeahead-item-highlighted-default {
     background: #504156 !important; //purple 504156
     color: #fff;
+    a {
+      border-bottom: none;
+    }
   }
   .tags-input-remove:before,
   .tags-input-remove:after {
     width: 10px;
     background: rgba(255, 255, 255, 0.4);
+    margin-top: 0;
   }
   input[type="text"] {
     font-size: 0.875rem;
