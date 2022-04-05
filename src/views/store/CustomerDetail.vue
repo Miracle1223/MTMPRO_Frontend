@@ -15,7 +15,7 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-9'">
+        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-7'">
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->
@@ -106,6 +106,31 @@
                         customer.phonePrimary
                       }}</span>
                     </div>
+                    <!-- Tagging -->
+                    <div class="mt-4 mb-7 d-flex">
+                      <v-icon
+                        class="d-inline mr-n2"
+                        color="grey"
+                        size="22"
+                        v-show="!tags.length"
+                        >mdi-tag-multiple</v-icon
+                      >
+                      <tags-input
+                        class="pt-0 d-inline"
+                        element-id="tags"
+                        v-model="selectedTags"
+                        :existing-tags="tags"
+                        :typeahead="true"
+                        id-field="id"
+                        text-field="tag_name"
+                        @tag-added="onTagAdded"
+                        @tag-removed="onTagRemoved"
+                        typeahead-hide-discard
+                        placeholder="add tag"
+                        :delete-on-backspace="false"
+                      >
+                      </tags-input>
+                    </div>
                   </v-card-text>
                 </div>
               </div>
@@ -158,9 +183,6 @@
                               class="ml-n1 mr-2"
                               style="cursor: pointer"
                             >
-                              <!-- <v-avatar left>
-              <v-img src="https://i.pravatar.cc/72"></v-img>
-            </v-avatar> -->
                               {{ item.name }}</v-chip
                             >
                             <v-chip
@@ -187,24 +209,7 @@
           </v-row>
         </v-card-title>
       </v-card>
-      <!-- Tagging -->
-      <tags-input
-        class="pt-0 pb-7 mx-5"
-        element-id="tags"
-        v-model="selectedTags"
-        :existing-tags="tags"
-        :typeahead="true"
-        id-field="id"
-        text-field="tag_name"
-        @tag-added="onTagAdded"
-        @tag-removed="onTagRemoved"
-        typeahead-hide-discard
-        @keyup="lowercase"
-        ref="tagsInput"
-      >
-      </tags-input>
     </v-container>
-
     <div>
       <!-- Tabs -->
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
@@ -430,9 +435,9 @@
                       <v-card outlined>
                         <v-card-title class="title">Notes</v-card-title>
                         <v-card-text class="px-6">
-                          <span v-if="customer.dob" class="d-block mt-3">
+                          <!-- <span v-if="customer.dob" class="d-block mt-3">
                             Birthday:{{ customer.dob }}
-                          </span>
+                          </span> -->
                           <p v-html="customer.notes"></p> </v-card-text
                       ></v-card>
                     </v-col>
@@ -907,10 +912,57 @@ export default {
 </script>
 
 <style scoped lang="scss">
-// .assign-input::v-deep .v-input__slot:before,
-// .assign-input::v-deep .v-input__slot:after {
-//   display: none !important;
-// }
+.tags-input-root::v-deep {
+  .tags-input-wrapper-default {
+    background: none;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    box-shadow: none;
+    padding-left: 6px;
+  }
+  .typeahead-badges {
+    margin-bottom: 0;
+    padding-left: 6px;
+    position: absolute;
+  }
+  .tags-input-badge {
+    position: relative;
+    display: inline-block;
+    padding: 4px 8px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    border-radius: 5px;
+    background: #e7ddeb;
+    color: #000;
+  }
+  .tags-input-badge-selected-default {
+    padding: 4px 20px 4px 8px;
+  }
+  .tags-input-badge-selected-default,
+  .tags-input-typeahead-item-highlighted-default {
+    background: #504156 !important; //purple 504156
+    color: #fff;
+  }
+  .tags-input-remove:before,
+  .tags-input-remove:after {
+    width: 10px;
+    background: rgba(255, 255, 255, 0.4);
+  }
+  input[type="text"] {
+    font-size: 0.875rem;
+    padding-left: 6px;
+    &::placeholder {
+      color: rgb(179, 179, 179);
+      transition: color 0.3s ease;
+    }
+    // &:hover:not(:focus) {
+    //   &::placeholder {
+    //     color: black;
+    //   }
+    // }
+  }
+}
 .v-tabs::v-deep {
   .v-slide-group__wrapper {
     width: 100%;
