@@ -109,14 +109,14 @@
                     <!-- Tagging -->
                     <div class="mt-4 mb-7 d-flex">
                       <v-icon
-                        class="d-inline mr-n2"
+                        class=""
                         color="grey"
                         size="22"
                         v-if="!selectedTags.length"
                         >mdi-tag-multiple</v-icon
                       >
                       <tags-input
-                        class="pt-0 d-inline"
+                        class="pt-0"
                         element-id="tags"
                         v-model="selectedTags"
                         :existing-tags="tags"
@@ -919,21 +919,19 @@ export default {
     border: none;
     border-radius: inherit;
     box-shadow: none;
-    padding-left: 6px;
   }
   .typeahead-badges {
     margin-bottom: 0;
-    padding-left: 6px;
     position: absolute;
   }
   .tags-input-badge {
     position: relative;
     display: inline-block;
-    padding: 4px 8px;
+    padding: 5px 8px;
     font-size: 0.875rem;
     font-weight: 400;
     border-radius: 5px;
-    background: #e7ddeb;
+    background: #ede7f0;
     color: #000;
   }
   .tags-input-badge-selected-default {
