@@ -128,6 +128,8 @@
                         typeahead-hide-discard
                         placeholder="add tag"
                         :delete-on-backspace="false"
+                        @keyup="lowercase"
+                        ref="tagsInput"
                       >
                       </tags-input>
                     </div>
