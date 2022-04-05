@@ -1987,7 +1987,9 @@ export default {
       );
       if (fabricSource) {
         this.fabric.fabric_unit = fabricSource.unit;
-        this.fabric.fabric_length = this.garment.form.default_quantity;
+        if (this.garment.form.default_quantity != "-1") {
+          this.fabric.fabric_length = this.garment.form.default_quantity;
+        }
       } else {
         this.fabric.fabric_length = "";
       }

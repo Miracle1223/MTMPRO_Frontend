@@ -98,6 +98,7 @@
               dense
               outlined
               v-on:keypress="isNumber($event)"
+              inputmode="decimal"
               pattern="[0-9]*"
               placeholder="Default Quantity"
               v-model="defaultQuantity"

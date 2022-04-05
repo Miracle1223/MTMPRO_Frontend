@@ -1063,7 +1063,10 @@ export default {
       if (val.fabricSource !== undefined) {
         this.childFields[0].form.forEach((el) => {
           if (el.name == "fabric length") {
-            if (val.fabricSource) {
+            if (
+              val.fabricSource &&
+              this.garment.form.default_quantity != "-1"
+            ) {
               el.selected = this.garment.form.default_quantity;
             } else {
               el.selected = 0;
