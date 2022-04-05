@@ -32,8 +32,22 @@
           solo
           flat
           prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
         ></v-text-field>
+        <v-autocomplete
+          multiple
+          chips
+          deletable-chips
+          placeholder="Search Tags"
+          v-model="search"
+          hide-details
+          dense
+          solo
+          flat
+          append-icon=""
+          prepend-inner-icon="mdi-tag-multiple-outline"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-autocomplete>
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
