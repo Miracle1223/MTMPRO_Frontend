@@ -35,6 +35,7 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
         ></v-text-field>
         <v-autocomplete
+          class="search-tags"
           multiple
           chips
           deletable-chips
@@ -251,18 +252,51 @@ export default {
 };
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
+.v-autocomplete.search-tags::v-deep {
+  max-width: inherit !important;
+  input {
+    padding: 20px 4px !important;
+  }
+  .v-chip {
+    position: relative;
+    display: inline-block;
+    padding: 0 10px !important;
+    font-size: 0.875rem;
+    font-weight: 400;
+    border-radius: 5px;
+    background: #504156 !important;
+    color: #fff !important;
+    height: 24px !important;
+    .v-icon {
+      color: rgba(255, 255, 255, 0.9);
+    }
+  }
+}
+.v-list::v-deep {
+  .v-list-item {
+    min-height: 38px;
+    .v-list-item__action {
+      margin: 6px 16px 6px 0;
+    }
+    .v-list-item__title {
+      padding: 0;
+      font-size: 0.875rem;
+    }
+    i.mdi-checkbox-marked {
+      color: #504156 !important;
+    }
+    &.v-list-item--active .v-list-item__title {
+      color: #504156 !important;
+    }
+  }
+}
+
 .customers-page {
   .phone-type {
     text-transform: lowercase;
     margin-left: 6px;
     color: rgba(0, 0, 0, 0.6);
-  }
-  .v-autocomplete {
-    max-width: inherit !important;
-    input {
-      padding: 20px !important;
-    }
   }
 }
 </style>
