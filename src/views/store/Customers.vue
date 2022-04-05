@@ -50,7 +50,6 @@
           flat
           append-icon=""
           prepend-inner-icon="mdi-tag-multiple-outline"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-autocomplete>
       </v-card-text>
       <v-card-text class="pt-2">
@@ -254,7 +253,8 @@ export default {
 
 <style scoped lang="scss">
 .v-autocomplete.search-tags::v-deep {
-  max-width: inherit !important;
+  max-width: fit-content;
+  min-width: 280px;
   input {
     padding: 20px 4px !important;
   }
