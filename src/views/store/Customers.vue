@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container class="customers-page">
     <v-card flat>
       <v-card-title class="headline pb-10"> Clients </v-card-title>
       <v-card-text
@@ -39,7 +39,10 @@
           chips
           deletable-chips
           placeholder="Search Tags"
-          v-model="search"
+          :items="tags"
+          item-text="tag_name"
+          item-value="id"
+          v-model="selectedTags"
           hide-details
           dense
           solo
@@ -121,6 +124,7 @@ export default {
   },
   async created() {
     await this.fetchCustomer();
+    await this.fetchStoreTags();
   },
   data() {
     return {
@@ -133,26 +137,36 @@ export default {
         { text: "Primary Number", value: "userPhone", sortable: false },
         { value: "action", sortable: false },
       ],
+      selectedTags: [],
+      tags: [],
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
     filteredCustomers() {
       const vm = this;
-      if (vm.search === "") {
-        return vm.customers;
+      let customers = this.customers;
+      if (vm.search) {
+        const lowerSearch = vm.search.toLowerCase();
+        const fullName = lowerSearch.split(" ");
+        const firstName = fullName[0];
+        const lastName = fullName[fullName.length - 1];
+        customers = this.customers.filter((cust) => {
+          return (
+            cust.firstName.toLowerCase().includes(lowerSearch) ||
+            cust.lastName.toLowerCase().includes(lowerSearch) ||
+            (cust.firstName.toLowerCase().includes(firstName) &&
+              cust.lastName.toLowerCase().includes(lastName))
+          );
+        });
       }
-      const lowerSearch = vm.search.toLowerCase();
-      const fullName = lowerSearch.split(" ");
-      const firstName = fullName[0];
-      const lastName = fullName[fullName.length - 1];
-      return this.customers.filter((cust) => {
-        return (
-          cust.firstName.toLowerCase().includes(lowerSearch) ||
-          cust.lastName.toLowerCase().includes(lowerSearch) ||
-          (cust.firstName.toLowerCase().includes(firstName) &&
-            cust.lastName.toLowerCase().includes(lastName))
-        );
+      if (vm.selectedTags.length == 0) {
+        return customers;
+      }
+      return customers.filter((cust) => {
+        return cust.tags.some((tag) => {
+          return this.selectedTags.find((tagId) => tag.tagId == tagId);
+        });
       });
     },
   },
@@ -172,6 +186,19 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async fetchCustomer() {
@@ -224,10 +251,18 @@ export default {
 };
 </script>
 
-<style scoped lang="scss">
-.phone-type {
-  text-transform: lowercase;
-  margin-left: 6px;
-  color: rgba(0, 0, 0, 0.6);
+<style lang="scss">
+.customers-page {
+  .phone-type {
+    text-transform: lowercase;
+    margin-left: 6px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .v-autocomplete {
+    max-width: inherit !important;
+    input {
+      padding: 20px !important;
+    }
+  }
 }
 </style>

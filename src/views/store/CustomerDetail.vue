@@ -112,7 +112,7 @@
                         class="d-inline mr-n2"
                         color="grey"
                         size="22"
-                        v-show="!tags.length"
+                        v-if="!selectedTags.length"
                         >mdi-tag-multiple</v-icon
                       >
                       <tags-input
