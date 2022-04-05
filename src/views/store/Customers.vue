@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container class="customers-page">
     <v-card flat>
       <v-card-title class="headline pb-10"> Clients </v-card-title>
       <v-card-text
@@ -32,8 +32,26 @@
           solo
           flat
           prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
         ></v-text-field>
+        <v-autocomplete
+          class="search-tags"
+          multiple
+          chips
+          deletable-chips
+          placeholder="Search Tags"
+          :items="tags"
+          item-text="tag_name"
+          item-value="id"
+          v-model="selectedTags"
+          hide-details
+          dense
+          solo
+          flat
+          append-icon=""
+          prepend-inner-icon="mdi-tag-multiple-outline"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-autocomplete>
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
@@ -107,6 +125,7 @@ export default {
   },
   async created() {
     await this.fetchCustomer();
+    await this.fetchStoreTags();
   },
   data() {
     return {
@@ -119,26 +138,36 @@ export default {
         { text: "Primary Number", value: "userPhone", sortable: false },
         { value: "action", sortable: false },
       ],
+      selectedTags: [],
+      tags: [],
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
     filteredCustomers() {
       const vm = this;
-      if (vm.search === "") {
-        return vm.customers;
+      let customers = this.customers;
+      if (vm.search) {
+        const lowerSearch = vm.search.toLowerCase();
+        const fullName = lowerSearch.split(" ");
+        const firstName = fullName[0];
+        const lastName = fullName[fullName.length - 1];
+        customers = this.customers.filter((cust) => {
+          return (
+            cust.firstName.toLowerCase().includes(lowerSearch) ||
+            cust.lastName.toLowerCase().includes(lowerSearch) ||
+            (cust.firstName.toLowerCase().includes(firstName) &&
+              cust.lastName.toLowerCase().includes(lastName))
+          );
+        });
       }
-      const lowerSearch = vm.search.toLowerCase();
-      const fullName = lowerSearch.split(" ");
-      const firstName = fullName[0];
-      const lastName = fullName[fullName.length - 1];
-      return this.customers.filter((cust) => {
-        return (
-          cust.firstName.toLowerCase().includes(lowerSearch) ||
-          cust.lastName.toLowerCase().includes(lowerSearch) ||
-          (cust.firstName.toLowerCase().includes(firstName) &&
-            cust.lastName.toLowerCase().includes(lastName))
-        );
+      if (vm.selectedTags.length == 0) {
+        return customers;
+      }
+      return customers.filter((cust) => {
+        return cust.tags.some((tag) => {
+          return this.selectedTags.find((tagId) => tag.tagId == tagId);
+        });
       });
     },
   },
@@ -158,6 +187,19 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async fetchCustomer() {
@@ -211,9 +253,50 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.phone-type {
-  text-transform: lowercase;
-  margin-left: 6px;
-  color: rgba(0, 0, 0, 0.6);
+.v-autocomplete.search-tags::v-deep {
+  max-width: inherit !important;
+  input {
+    padding: 20px 4px !important;
+  }
+  .v-chip {
+    position: relative;
+    display: inline-block;
+    padding: 0 10px !important;
+    font-size: 0.875rem;
+    font-weight: 400;
+    border-radius: 5px;
+    background: #504156 !important;
+    color: #fff !important;
+    height: 24px !important;
+    .v-icon {
+      color: rgba(255, 255, 255, 0.9);
+    }
+  }
+}
+.v-list::v-deep {
+  .v-list-item {
+    min-height: 38px;
+    .v-list-item__action {
+      margin: 6px 16px 6px 0;
+    }
+    .v-list-item__title {
+      padding: 0;
+      font-size: 0.875rem;
+    }
+    i.mdi-checkbox-marked {
+      color: #504156 !important;
+    }
+    &.v-list-item--active .v-list-item__title {
+      color: #504156 !important;
+    }
+  }
+}
+
+.customers-page {
+  .phone-type {
+    text-transform: lowercase;
+    margin-left: 6px;
+    color: rgba(0, 0, 0, 0.6);
+  }
 }
 </style>
