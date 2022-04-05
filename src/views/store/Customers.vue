@@ -282,6 +282,7 @@ export default {
     .v-list-item__title {
       padding: 0;
       font-size: 0.875rem;
+      font-weight: 400;
     }
     i.mdi-checkbox-marked {
       color: #504156 !important;
