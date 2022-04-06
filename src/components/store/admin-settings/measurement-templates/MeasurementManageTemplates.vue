@@ -318,7 +318,9 @@ export default {
     async fetchTemplates() {
       const vm = this;
       try {
-        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
+        const resp = await this.$http.get(
+          `/measurement-template/details/${vm.storeId}`
+        );
         vm.items = resp.data;
         vm.items.forEach((el) => {
           if (
