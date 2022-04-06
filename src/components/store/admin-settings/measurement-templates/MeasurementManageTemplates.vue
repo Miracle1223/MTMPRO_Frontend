@@ -70,7 +70,7 @@
               :loading="btnloader === item.id"
             >
               <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Edit Design
+              Edit Template
             </v-btn>
             <v-btn
               small
@@ -108,7 +108,7 @@
         @updateData="updateData"
         ref="editTemplateNameModal"
       ></measurement-edit-template-name-modal>
-      <dialog-edit-design
+      <dialog-edit-measurement-template
         :fields="fields"
         :templateDetail="templateDetail"
         :templateMode="templateMode"
@@ -136,18 +136,18 @@
 <script>
 import MeasurementAddTemplateModal from "@/components/store/admin-settings/measurement-templates/MeasurementAddTemplateModal.vue";
 import MeasurementEditTemplateNameModal from "@/components/store/admin-settings/measurement-templates/MeasurementEditTemplateNameModal.vue";
+import DialogEditMeasurementTemplate from "@/components/store/admin-settings/measurement-templates/DialogEditMeasurementTemplate.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 
 export default {
-  name: "manageTemplates",
+  name: "manageMeasurementTemplates",
   mixins: [mixin],
   components: {
     MeasurementAddTemplateModal,
     MeasurementEditTemplateNameModal,
-    DialogEditDesign,
+    DialogEditMeasurementTemplate,
     DialogDeleteItem,
   },
   data() {
