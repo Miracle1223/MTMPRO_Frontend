@@ -118,7 +118,7 @@
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3"> Design Template </v-stepper-step>
+        <v-stepper-step step="3"> Measurement Template </v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
             >Almost done! Click below to create your template and begin
@@ -131,7 +131,7 @@
               class="mr-2"
               @click="continueAddTemplate()"
             >
-              <v-icon left>mdi-playlist-edit</v-icon> Design Template
+              <v-icon left>mdi-playlist-edit</v-icon> Measurement Template
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
@@ -212,7 +212,7 @@ export default {
         garmentTypeId: item.garmentType.id,
       };
       try {
-        const resp = await vm.$http.post("/template", payload);
+        const resp = await vm.$http.post("/measurement-template", payload);
         if (resp.data && resp.data.length) {
           vm.$emit("continue", {
             templateName: vm.templateName,

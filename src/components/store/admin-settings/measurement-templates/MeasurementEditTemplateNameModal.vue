@@ -51,7 +51,7 @@ export default {
           id: this.editingdata.id,
         };
         try {
-          await this.$http.put("/template", payload);
+          await this.$http.put("/measurement-template", payload);
           const obj = {
             message: "Template Name updated",
             color: "success",

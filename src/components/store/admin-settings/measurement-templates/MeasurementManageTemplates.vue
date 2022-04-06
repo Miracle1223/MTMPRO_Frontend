@@ -97,17 +97,17 @@
           </template>
         </v-data-table>
         <!-- dialogue / modal for selecting garment-type -->
-        <AddTemplateModal
+        <measurement-add-template-modal
           @continue="AddTemplate"
           :itemsforTemplate="itemsforTemplate"
           ref="addTemplateModal"
         />
       </v-card-text>
-      <edit-template-name
+      <measurement-edit-template-name-modal
         activator="#manage-Template-Name"
         @updateData="updateData"
         ref="editTemplateNameModal"
-      ></edit-template-name>
+      ></measurement-edit-template-name-modal>
       <dialog-edit-design
         :fields="fields"
         :templateDetail="templateDetail"
@@ -134,8 +134,8 @@
 </template>
 
 <script>
-import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
-import EditTemplateName from "@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue";
+import MeasurementAddTemplateModal from "@/components/store/admin-settings/measurement-templates/MeasurementAddTemplateModal.vue";
+import MeasurementEditTemplateNameModal from "@/components/store/admin-settings/measurement-templates/MeasurementEditTemplateNameModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
 import { mapGetters } from "vuex";
@@ -145,8 +145,8 @@ export default {
   name: "manageTemplates",
   mixins: [mixin],
   components: {
-    AddTemplateModal,
-    EditTemplateName,
+    MeasurementAddTemplateModal,
+    MeasurementEditTemplateNameModal,
     DialogEditDesign,
     DialogDeleteItem,
   },
@@ -225,7 +225,9 @@ export default {
       };
       vm.templateDetail = val;
       try {
-        const resp = await vm.$http.get(`/template/single/${val.id}`);
+        const resp = await vm.$http.get(
+          `/measurement-template/single/${val.id}`
+        );
         let childFields = [];
         if (resp && resp.data && resp.data.length) {
           resp.data.forEach((el) => {
@@ -289,7 +291,7 @@ export default {
       vm.loadingRemove = true;
       try {
         const resp = await vm.$http.delete(
-          `/template/delete/${vm.deletingTemplate.id}`
+          `/measurement-template/delete/${vm.deletingTemplate.id}`
         );
         const obj = {
           message: `${resp.data}`,
