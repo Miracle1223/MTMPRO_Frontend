@@ -13,6 +13,7 @@
             <v-tab href="#forms">Order Forms</v-tab>
             <v-tab href="#email">Order Emails</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
+            <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#manufacturers">Manfacturer Options</v-tab>
             <v-tab href="#fabrics">Fabrics</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
@@ -84,6 +85,16 @@
             >
               <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
+            <v-tab-item
+              value="measurement_template"
+              class="mb-10"
+              transition="fade-up"
+              reverse-transition="fade-up"
+            >
+              <manage-measurement-templates
+                ref="measurementTemplates"
+              ></manage-measurement-templates>
+            </v-tab-item>
           </v-tabs-items>
         </v-tabs>
       </v-card-text>
@@ -95,6 +106,7 @@
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOptions";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
+import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
@@ -113,6 +125,7 @@ export default {
     Users,
     ManageFabrics,
     Tags,
+    ManageMeasurementTemplates,
   },
   data() {
     return {
