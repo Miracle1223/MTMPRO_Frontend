@@ -63,6 +63,12 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
+    path: "/fabric-orders",
+    name: "fabric-orders",
+    component: () => import("../views/store/FabricOrders.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
     path: "/admin-settings",
     name: "admin-settings",
     component: () => import("../views/store/AdminSettings.vue"),

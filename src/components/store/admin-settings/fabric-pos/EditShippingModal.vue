@@ -1,0 +1,112 @@
+<template>
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="400"
+    @keydown.enter="updateUnit"
+  >
+    <v-card>
+      <v-card-title>Edit Shipping Address for {Fabric Source}</v-card-title>
+      <v-card-text class="pt-0">
+        <v-textarea></v-textarea>
+      </v-card-text>
+      <v-card-actions class="pt-0">
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          depressed
+          @click="updateUnit()"
+          :loading="updatingUnit"
+        >
+          Save
+        </v-btn>
+        <v-btn
+          depressed
+          @click="
+            resetForm();
+            dialog = false;
+          "
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+
+export default {
+  props: {
+    activator: String,
+    selectedStores: {
+      type: Array,
+      default: () => [],
+    },
+  },
+  data() {
+    return {
+      dialog: false,
+      valid: false,
+      updatingUnit: false,
+      fabricSourceToStoreId: 0,
+      unit: 1,
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    open(item) {
+      this.dialog = true;
+      this.fabricSourceToStoreId = item.fabricSourceToStoreId;
+      this.unit = item.unit;
+    },
+    resetForm() {
+      this.updatingUnit = false;
+      this.fabricSourceToStoreId = 0;
+      this.unit = 1;
+    },
+    async updateUnit() {
+      const vm = this;
+      if (vm.$refs.form.validate() && this.fabricSourceToStoreId) {
+        const payload = {
+          fabricSourceToStoreId: this.fabricSourceToStoreId,
+          unit: this.unit,
+        };
+        try {
+          this.updatingUnit = true;
+          const resp = await vm.$http.post(`/fabric-sources/unit`, payload);
+          if (resp.data == "failed") {
+            const obj = {
+              message: "Cannot update unit",
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+            return;
+          }
+          const obj = {
+            message: "Unit selected!",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.resetForm();
+          this.$emit("updated");
+          vm.dialog = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+
+        vm.updatingUnit = false;
+      }
+    },
+  },
+};
+</script>
+<style scoped lang="scss"></style>
