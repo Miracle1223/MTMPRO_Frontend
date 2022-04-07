@@ -615,7 +615,21 @@ export default {
                 return;
               }
 
-              field.selected = curField.value;
+              if (field.inputType == "SINGLE_SELECT") {
+                field.selected = field.options.findIndex(
+                  (op) => op.value == curField.value
+                );
+                if (field.selected == -1) {
+                  field.selected = null;
+                }
+              } else if (field.inputType == "MULTI_SELECT") {
+                let values = (curField.value || "").split(",");
+                field.selected = values.map((v) => {
+                  return field.options.findIndex((op) => op.value == v);
+                });
+              } else {
+                field.selected = curField.value;
+              }
             });
           });
 
