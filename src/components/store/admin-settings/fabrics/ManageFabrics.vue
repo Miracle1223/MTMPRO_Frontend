@@ -223,13 +223,21 @@ export default {
     ...mapGetters(["storeId"]),
     garmentTypesForStore() {
       this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
+        if (el.garmentType) {
+          el.garmentName = el.garmentType.name;
+        } else {
+          el.garmentName = el.compositeGarmentType.name;
+        }
       });
       return this.forms;
     },
     dataforTable() {
       this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
+        if (el.garmentType) {
+          el.garmentName = el.garmentType.name;
+        } else {
+          el.garmentName = el.compositeGarmentType.name;
+        }
       });
       return this.forms.filter((el) => {
         return el.default_quantity != -1;
@@ -317,8 +325,9 @@ export default {
     async fetchForms() {
       const vm = this;
       try {
-        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-        vm.forms = resp.data.filter((el) => el.garmentType);
+        const resp = await this.$http.get(`/forms/all?storeId=${vm.storeId}`);
+        // vm.forms = resp.data.filter((el) => el.garmentType);
+        vm.forms = resp.data;
         vm.forms.forEach((el) => {
           el["action"] = false;
           if (
