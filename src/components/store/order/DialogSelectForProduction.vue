@@ -515,6 +515,7 @@ export default {
     // width: 25%;
   }
 }
+
 .v-input::v-deep {
   margin-top: 0px;
   padding-top: 0px;
