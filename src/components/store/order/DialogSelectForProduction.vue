@@ -50,7 +50,7 @@
           @click:row="(item) => selectItem(item, 'Table')"
         >
           <template v-slot:[`group.header`]="{ group, items }">
-            <td colspan="6">
+            <td colspan="7">
               <div class="d-flex align-center justify-space-between">
                 <span
                   class="pl-3 font-weight-bold"
@@ -60,19 +60,35 @@
                   }})</span
                 >
                 <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
-                <v-checkbox
-                  v-model="headerCheckbox"
-                  class="float-right"
-                  color="accent"
-                  :value="group"
-                  hide-details
-                  :ripple="false"
-                  :on-icon="'mdi-checkbox-multiple-marked'"
-                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                  :disabled="
-                    !companyMails || !availableManufMails.includes(group)
-                  "
-                ></v-checkbox>
+                <div class="d-flex align-center justify-space-between">
+                  <v-checkbox
+                    v-model="headerCheckbox"
+                    class="float-right"
+                    color="accent"
+                    :value="group"
+                    hide-details
+                    :ripple="false"
+                    :on-icon="'mdi-checkbox-multiple-marked'"
+                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                    :disabled="
+                      !companyMails || !availableManufMails.includes(group)
+                    "
+                  ></v-checkbox>
+                  <div class="d-flex align-center ml-4">PO</div>
+                  <v-checkbox
+                    v-model="headerCheckboxPO"
+                    class="float-right"
+                    color="accent"
+                    :value="group"
+                    hide-details
+                    :ripple="false"
+                    :on-icon="'mdi-checkbox-multiple-marked'"
+                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                    :disabled="
+                      !companyMails || !availableManufMails.includes(group)
+                    "
+                  ></v-checkbox>
+                </div>
               </div>
             </td>
           </template>
@@ -117,10 +133,26 @@
               "
             ></v-simple-checkbox>
           </template>
+
+          <template v-slot:[`item.action_po`]="{ item }">
+            <v-simple-checkbox
+              v-model="item.action_po"
+              class="float-right"
+              color="accent"
+              value
+              hide-details
+              :ripple="false"
+              @click="selectItemPO(item, 'Checkbox')"
+              :disabled="
+                !companyMails ||
+                !availableManufMails.includes(item.manufacturer.name)
+              "
+            ></v-simple-checkbox>
+          </template>
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
-      <v-sheet class="px-7 pt-3 pb-5">
+      <v-sheet class="px-6 pt-3 pb-5">
         <v-checkbox
           class="confirm-checkbox"
           hide-details
@@ -129,6 +161,19 @@
           color="success"
           label="The selected garments are ready for production"
         ></v-checkbox>
+        <v-btn
+          color="success"
+          class="mt-2"
+          @click="sendToFabricPO()"
+          :loading="isLoading"
+          :disabled="!selectedCountPO"
+          block
+          large
+          depressed
+        >
+          Send to Fabric PO
+          <span class="item-count">{{ selectedCountPO }}</span>
+        </v-btn>
       </v-sheet>
       <v-card-actions class="pt-0 pb-7">
         <v-spacer></v-spacer>
@@ -192,8 +237,10 @@ export default {
           align: " d-none d-sm-table-cell",
         },
         { text: "", value: "action", sortable: false, align: "right" },
+        { text: "", value: "action_po", sortable: false, align: "right" },
       ],
       headerCheckbox: [],
+      headerCheckboxPO: [],
       toggleBtn: false,
       booleanForHeaderWatch: true,
       companyMails: null,
@@ -236,6 +283,23 @@ export default {
           });
         } else {
           this.checkHeaderBox(param);
+        }
+      }
+    },
+    selectItemPO(param, call) {
+      if (
+        this.companyMails &&
+        this.availableManufMails.includes(param.manufacturer.name)
+      ) {
+        if (call === "Table") {
+          this.submitOrderData.forEach((el) => {
+            if (el.id === param.id) {
+              el.action_po = !param.action_po;
+              this.checkHeaderBoxPO(el);
+            }
+          });
+        } else {
+          this.checkHeaderBoxPO(param);
         }
       }
     },
@@ -386,6 +450,30 @@ export default {
         this.booleanForHeaderWatch = true;
       }, 1000);
     },
+    checkHeaderBoxPO(param) {
+      this.booleanForHeaderWatch = false;
+      if (param.action_po) {
+        const filteredArray = this.submitOrderData.filter(
+          (el) => param.manufacturer.id === el.manufacturer.id && !el.action_po
+        );
+        if (!filteredArray.length) {
+          this.headerCheckboxPO.push(param.manufacturer.name);
+        }
+      } else {
+        const filteredArray = this.headerCheckboxPO.filter(
+          (el) => param.manufacturer.name === el
+        );
+        if (filteredArray.length) {
+          const resultArray = this.headerCheckboxPO.filter(
+            (el) => param.manufacturer.name !== el
+          );
+          this.headerCheckboxPO = resultArray;
+        }
+      }
+      setTimeout(() => {
+        this.booleanForHeaderWatch = true;
+      }, 1000);
+    },
     async getEmails() {
       try {
         const resp = await this.$http.get(`/stores/email/${this.storeId}`);
@@ -436,6 +524,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async sendToFabricPO() {},
   },
   watch: {
     toggleBtn(val) {
@@ -458,6 +547,23 @@ export default {
         });
       }
     },
+    headerCheckboxPO(newVal, oldVal) {
+      if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
+        const removedManuf = oldVal.filter((i) => !newVal.includes(i));
+        this.submitOrderData.forEach((el) => {
+          if (el.manufacturer.name === removedManuf[0]) {
+            el.action_po = false;
+          }
+        });
+      } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
+        const addedManuf = newVal.filter((i) => !oldVal.includes(i));
+        this.submitOrderData.forEach((el) => {
+          if (el.manufacturer.name === addedManuf[0]) {
+            el.action_po = true;
+          }
+        });
+      }
+    },
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -470,6 +576,14 @@ export default {
       }
       if (!filteredArray.length) {
         vm.toggleBtn = false;
+      }
+      return filteredArray.length;
+    },
+    selectedCountPO() {
+      const vm = this;
+      let filteredArray = [];
+      if (this.submitOrderData && this.submitOrderData.length) {
+        filteredArray = this.submitOrderData.filter((el) => el.action_po);
       }
       return filteredArray.length;
     },
@@ -515,7 +629,6 @@ export default {
     // width: 25%;
   }
 }
-
 .v-input::v-deep {
   margin-top: 0px;
   padding-top: 0px;
