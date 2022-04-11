@@ -27,9 +27,8 @@
       </v-card-text> -->
       <v-card-text class="pt-2">
         <v-data-table
-          :fields="'Date'"
           :headers="poHeaders"
-          :items="pendingPO"
+          :items="fabricPOs"
           :items-per-page="-1"
           hide-default-footer
           class="elevation-0 custom-action-icon"
@@ -52,7 +51,20 @@
               >
             </v-tooltip>
           </template> -->
-          <template v-slot:[`item.notes`]="{ item }">
+
+          <template v-slot:[`item.createdDate`]="{ item }">
+            {{ item.createdDate | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.source`]="{ item }">
+            {{ item.fabricSource.name }}
+          </template>
+          <template v-slot:[`item.noFabrics`]="{ item }">
+            {{ item.purchasedFabrics.length }}
+          </template>
+          <template v-slot:[`item.shipTo`]="{ item }">
+            {{ item.manufacturer.name }}
+          </template>
+          <template v-slot:[`item.note`]="{ item }">
             <v-menu
               transition="slide-y-transition"
               offset-y
@@ -61,17 +73,20 @@
             >
               <template v-slot:activator="{ on }">
                 <div
-                  v-html="item.notes"
+                  v-html="item.note"
                   v-on="on"
-                  v-if="item.notes"
+                  v-if="item.note"
                   class="notes-text"
                 ></div>
               </template>
               <v-card
                 ><v-card-text class="notes-text pa-3"
-                  ><span v-html="item.notes"></span></v-card-text
+                  ><span v-html="item.note"></span></v-card-text
               ></v-card>
             </v-menu>
+          </template>
+          <template v-slot:[`item.autoSendDate`]="{ item }">
+            {{ item.autoSendDate | twoformatyear1 }}
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-menu>
@@ -134,7 +149,7 @@
         <v-data-table
           :fields="'Date'"
           :headers="fabricHeaders"
-          :items="fabricItems"
+          :items="purchasedFabrics"
           :items-per-page="10"
           :search="search"
           class="elevation-0 custom-action-icon"
@@ -207,30 +222,22 @@ export default {
   components: {
     DialogAddOrder,
   },
+  filters,
   created() {
-    this.fetchAllOrders();
+    this.fetchFabricPOs();
   },
   data() {
     return {
-      pendingPO: [
-        {
-          created: "4/6/22",
-          source: "Gladson",
-          noFabrics: "4",
-          poNumber: "4596",
-          shipTo: "Trands",
-          note: "Here are some notes",
-          sendDate: "4/8/22",
-        },
-      ],
+      fabricPOs: [],
+      purchasedFabrics: [],
       poHeaders: [
-        { text: "Generated", value: "created" },
-        { text: "PO #", value: "poNumber" },
+        { text: "Generated", value: "createdDate" },
+        { text: "PO #", value: "aliasId" },
         { text: "Source", value: "source" },
         { text: "Fabrics", value: "noFabrics" },
         { text: "Ship To", value: "shipTo" },
         { text: "Note", value: "note", width: "300px" },
-        { text: "Auto-Send", value: "sendDate" },
+        { text: "Auto-Send", value: "autoSendDate" },
         {
           text: "",
           value: "action",
@@ -239,26 +246,26 @@ export default {
           width: "100px",
         },
       ],
-      fabricItems: [
-        {
-          added: "3/30/22",
-          client: "John Smith",
-          fabSource: "Gladson",
-          fabricNumber: "N232-23",
-          fabricDesc: "grey herringbone",
-          quantity: "4.125",
-          associatedPO: "4596",
-        },
-        {
-          added: "3/30/22",
-          client: "Bill Ding",
-          fabSource: "Ariston",
-          fabricNumber: "RR-23",
-          fabricDesc: "Navy hopsack",
-          quantity: "2",
-          associatedPO: "4582",
-        },
-      ],
+      // fabricItems: [
+      //   {
+      //     added: "3/30/22",
+      //     client: "John Smith",
+      //     fabSource: "Gladson",
+      //     fabricNumber: "N232-23",
+      //     fabricDesc: "grey herringbone",
+      //     quantity: "4.125",
+      //     associatedPO: "4596",
+      //   },
+      //   {
+      //     added: "3/30/22",
+      //     client: "Bill Ding",
+      //     fabSource: "Ariston",
+      //     fabricNumber: "RR-23",
+      //     fabricDesc: "Navy hopsack",
+      //     quantity: "2",
+      //     associatedPO: "4582",
+      //   },
+      // ],
       fabricHeaders: [
         { text: "Added", value: "added" },
         { text: "Client", value: "client" },
@@ -285,7 +292,29 @@ export default {
       search: "",
     };
   },
-  methods: {},
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    async fetchFabricPOs() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-po/get-fabric-po/${this.storeId}`
+        );
+        resp.data.forEach((fabricPO) => {
+          fabricPO.createdDate = new Date(fabricPO.createdDate);
+          fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
+        });
+        this.fabricPOs = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+  },
 };
 </script>
 
