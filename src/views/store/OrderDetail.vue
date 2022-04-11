@@ -1292,6 +1292,7 @@ export default {
           obj["needBy"] = el.expected_by;
           obj["priority"] = el.priority;
           obj["action"] = false;
+          obj["action_po"] = false;
           this.submitOrderData.push(obj);
         });
         this.submitOrderData.forEach((el) => {

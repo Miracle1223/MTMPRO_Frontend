@@ -47,8 +47,8 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
+          @click:row="(item) => selectItem(item, 'Table')"
         >
-          <!-- @click:row="(item) => selectItem(item, 'Table')" -->
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7">
               <div class="d-flex align-center justify-space-between">
@@ -181,7 +181,6 @@
           color="success"
           class="px-3"
           @click="continueSending()"
-          :loading="isLoading"
           :disabled="disableBtn"
           block
           large
@@ -257,6 +256,7 @@ export default {
       await this.getEmails();
       this.isOpen = true;
       this.headerCheckbox = [];
+      this.headerCheckboxPO = [];
       this.booleanForHeaderWatch = true;
       this.booleanForHeaderPOWatch = true;
       this.toggleBtn = false;
@@ -472,8 +472,9 @@ export default {
           this.headerCheckboxPO = resultArray;
         }
       }
-      this.booleanForHeaderPOWatch = true;
-      this.$forceUpdate();
+      setTimeout(() => {
+        this.booleanForHeaderPOWatch = true;
+      }, 1000);
     },
     async getEmails() {
       try {
@@ -527,6 +528,7 @@ export default {
     },
     async sendToFabricPO() {
       try {
+        this.isLoading = true;
         const filteredArray = this.submitOrderData
           .filter((el) => el.action_po)
           .map((el) => {
@@ -538,9 +540,11 @@ export default {
           });
         const payload = {
           storeId: this.storeId,
-          garments: filteredArray,
+          poList: filteredArray,
         };
         await this.$http.post("/fabric-po/create", payload);
+        this.isLoading = false;
+        this.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -590,6 +594,7 @@ export default {
           }
         });
       }
+      this.$forceUpdate();
     },
   },
   computed: {
