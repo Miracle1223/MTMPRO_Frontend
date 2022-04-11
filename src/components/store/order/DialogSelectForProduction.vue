@@ -47,8 +47,8 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
-          @click:row="(item) => selectItem(item, 'Table')"
         >
+          <!-- @click:row="(item) => selectItem(item, 'Table')" -->
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7">
               <div class="d-flex align-center justify-space-between">
@@ -243,6 +243,7 @@ export default {
       headerCheckboxPO: [],
       toggleBtn: false,
       booleanForHeaderWatch: true,
+      booleanForHeaderPOWatch: true,
       companyMails: null,
       manufMails: null,
       carbonType: null,
@@ -257,6 +258,7 @@ export default {
       this.isOpen = true;
       this.headerCheckbox = [];
       this.booleanForHeaderWatch = true;
+      this.booleanForHeaderPOWatch = true;
       this.toggleBtn = false;
     },
     cancel() {
@@ -451,7 +453,7 @@ export default {
       }, 1000);
     },
     checkHeaderBoxPO(param) {
-      this.booleanForHeaderWatch = false;
+      this.booleanForHeaderPOWatch = false;
       if (param.action_po) {
         const filteredArray = this.submitOrderData.filter(
           (el) => param.manufacturer.id === el.manufacturer.id && !el.action_po
@@ -470,9 +472,8 @@ export default {
           this.headerCheckboxPO = resultArray;
         }
       }
-      setTimeout(() => {
-        this.booleanForHeaderWatch = true;
-      }, 1000);
+      this.booleanForHeaderPOWatch = true;
+      this.$forceUpdate();
     },
     async getEmails() {
       try {
@@ -524,7 +525,30 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async sendToFabricPO() {},
+    async sendToFabricPO() {
+      try {
+        const filteredArray = this.submitOrderData
+          .filter((el) => el.action_po)
+          .map((el) => {
+            const obj = {
+              garmentId: el.id,
+              manuId: el.manufacturer.id,
+            };
+            return obj;
+          });
+        const payload = {
+          storeId: this.storeId,
+          garments: filteredArray,
+        };
+        await this.$http.post("/fabric-po/create", payload);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
   },
   watch: {
     toggleBtn(val) {
@@ -548,14 +572,17 @@ export default {
       }
     },
     headerCheckboxPO(newVal, oldVal) {
-      if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
+      if (newVal.length < oldVal.length && this.booleanForHeaderPOWatch) {
         const removedManuf = oldVal.filter((i) => !newVal.includes(i));
         this.submitOrderData.forEach((el) => {
           if (el.manufacturer.name === removedManuf[0]) {
             el.action_po = false;
           }
         });
-      } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
+      } else if (
+        newVal.length > oldVal.length &&
+        this.booleanForHeaderPOWatch
+      ) {
         const addedManuf = newVal.filter((i) => !oldVal.includes(i));
         this.submitOrderData.forEach((el) => {
           if (el.manufacturer.name === addedManuf[0]) {
@@ -624,9 +651,6 @@ export default {
   }
   td:first-of-type {
     width: 76px !important;
-  }
-  td {
-    // width: 25%;
   }
 }
 .v-input::v-deep {
