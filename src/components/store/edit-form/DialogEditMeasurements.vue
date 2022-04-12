@@ -151,6 +151,89 @@
                       v-if="cf.manufacturer"
                       >{{ cf.manufacturer.showName }}</v-card-text
                     >
+
+                    <v-spacer></v-spacer>
+
+                    <!-- template menu -->
+                    <v-menu
+                      left
+                      offset-y
+                      transition="slide-y-transition"
+                      max-width="300px"
+                      v-if="
+                        cf.name !== 'basic info' &&
+                        cf.name !== 'fabric' &&
+                        cf.name !== 'customer photos' &&
+                        !previewMode &&
+                        !searchFields
+                      "
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                          v-bind="attrs"
+                          v-on="on"
+                          small
+                          depressed
+                          color="primary--text"
+                        >
+                          <!-- class="grey--text text--darken-1" -->
+                          <v-icon left color="grey darken-1">
+                            mdi-menu-down
+                          </v-icon>
+                          Templates
+                        </v-btn>
+                      </template>
+                      <v-sheet v-if="templates && templates.length">
+                        <div class="py-1">
+                          <form autocomplete="off">
+                            <v-text-field
+                              v-model="searchTemplates"
+                              autofocus
+                              dense
+                              clearable
+                              hide-details
+                              solo
+                              flat
+                              prepend-inner-icon="mdi-magnify"
+                              placeholder="Search Templates"
+                            ></v-text-field>
+                          </form>
+                        </div>
+                        <v-divider></v-divider>
+                        <v-list dense>
+                          <v-list-item
+                            class="pl-4 pr-10"
+                            v-for="(template, index) in sortedTemplates"
+                            v-show="template.garmentType.name === cf.name"
+                            :key="index"
+                            @click="selectedTemplate(template)"
+                          >
+                            <v-list-item-title>{{
+                              template.name
+                            }}</v-list-item-title>
+                          </v-list-item>
+                        </v-list>
+                      </v-sheet>
+                      <v-sheet v-else class="py-1">
+                        <v-card-text v-if="!$auth.isStoreUser">
+                          There are no templates available for this garment.
+                          <div class="mt-2">
+                            <router-link
+                              :to="'/admin-settings?tab=measurement_template'"
+                              target="_blank"
+                              >Click here to create a template</router-link
+                            >
+                            <v-icon size="16" color="grey" class="ml-1"
+                              >mdi-open-in-new</v-icon
+                            >
+                          </div>
+                        </v-card-text>
+                        <v-card-text v-else-if="$auth.isStoreUser">
+                          No template available. Please ask your Administrator
+                          to create a template for this garment.
+                        </v-card-text>
+                      </v-sheet>
+                    </v-menu>
                   </v-card-title>
 
                   <!-- list item -->
@@ -301,6 +384,10 @@
         </div>
       </v-row>
     </v-card>
+    <dialog-apply-template
+      ref="dialogappytemplate"
+      @continueAddTemplateValues="continueAddTemplateValues"
+    />
   </v-dialog>
 </template>
 
@@ -312,6 +399,7 @@ import EditDesignTextArea from "@/components/store/edit-form/child-fields/TextAr
 import EditDesignUploadPhoto from "@/components/store/edit-form/child-fields/UploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/Boolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
+import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
 export default {
@@ -336,6 +424,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    templates: {
+      type: Array,
+      default: () => [],
+    },
   },
   components: {
     EditDesignSelectField,
@@ -345,6 +437,7 @@ export default {
     EditDesignSelectBoolean,
     EditDesignSelectNumeric,
     EditDesignTextArea,
+    DialogApplyTemplate,
   },
   data() {
     return {
@@ -361,6 +454,10 @@ export default {
       searchFields: "",
       displaySearchHint: true,
       clickedSelected: false,
+      searchTemplates: "",
+      templateData: [],
+      useTemplate: false,
+      templateGarmentName: null,
     };
   },
   watch: {
@@ -441,6 +538,21 @@ export default {
     window.addEventListener("keydown", this.keyNav);
   },
   computed: {
+    sortedTemplates() {
+      let filteredArray = this.templates;
+      if (this.searchTemplates) {
+        const lowerSearchString = this.searchTemplates.toLowerCase();
+        filteredArray = filteredArray.filter((template) => {
+          return template.name.toLowerCase().includes(lowerSearchString);
+        });
+      }
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      return filteredArray.slice().sort(compare);
+    },
     childFields() {
       const vm = this;
       if (this.garment && this.garment.length) {
@@ -487,6 +599,42 @@ export default {
           }
           el.sectionContainsRequiredFields = sectionContainsRequiredFields;
         });
+
+        if (this.useTemplate) {
+          measurementData.forEach((el) => {
+            if (el.name != this.templateGarmentName) {
+              return;
+            }
+
+            el.form.forEach((field) => {
+              const curField = vm.templateData.find((data) => {
+                return data.field.name == field.name;
+              });
+
+              if (!curField) {
+                return;
+              }
+
+              if (field.inputType == "SINGLE_SELECT") {
+                field.selected = field.options.findIndex(
+                  (op) => op.value == curField.value
+                );
+                if (field.selected == -1) {
+                  field.selected = null;
+                }
+              } else if (field.inputType == "MULTI_SELECT") {
+                let values = (curField.value || "").split(",");
+                field.selected = values.map((v) => {
+                  return field.options.findIndex((op) => op.value == v);
+                });
+              } else {
+                field.selected = curField.value;
+              }
+            });
+          });
+
+          vm.useTemplate = false;
+        }
 
         // old code -- need to delete at some point
 
@@ -538,6 +686,12 @@ export default {
       }
       // }
     },
+    selectedTemplate(param) {
+      this.$refs.dialogappytemplate.open(param);
+      setTimeout(() => {
+        this.searchTemplates = "";
+      }, 200);
+    },
     requiredShakeIcon(item) {
       //cfsubitem
       item.requiredShake = true;
@@ -556,6 +710,8 @@ export default {
     open() {
       this.isOpen = true;
       this.setDefault();
+      this.templateData = [];
+      this.templateGarmentName = null;
     },
     close() {
       this.isOpen = false;
@@ -682,6 +838,23 @@ export default {
       this.isComponent = null;
       this.isZoomed = false;
       this.$emit("closePreviewMode");
+    },
+    async continueAddTemplateValues(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/measurement-template/single/${param.id}`
+        );
+        vm.templateData = resp.data;
+        vm.useTemplate = true;
+        vm.templateGarmentName = param.garmentType.name;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

@@ -592,6 +592,7 @@
           @done="handleEditMeasurements"
           @beforeExit="saveIndividual"
           :linearLoading="linearLoading"
+          :templates="measurementTemplates"
           ref="addMeasurementsModal"
         />
         <!-- full screen dialog for Review And Lock -->
@@ -700,6 +701,7 @@ export default {
         action: "",
       },
       templates: [],
+      measurementTemplates: [],
       garmentInfoMenu: false,
       fabricInfoMenu: false,
       garmentInfoData: {},
@@ -1620,10 +1622,31 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async fetchMeasurementTemplates(param) {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/measurement-template/details/${vm.storeId}?manu=${param.id}`
+        );
+        vm.measurementTemplates = resp.data;
+        if (vm.garment.form.garmentType) {
+          vm.measurementTemplates = vm.measurementTemplates.filter(
+            (el) => el.garmentType.name === vm.garment.form.garmentType.name
+          );
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async openEMModal(item, emFor) {
       const vm = this;
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
+      vm.fetchMeasurementTemplates(item.form.manufacturer);
       this.MMformData = data;
       try {
         const resp = await vm.$http.get(
