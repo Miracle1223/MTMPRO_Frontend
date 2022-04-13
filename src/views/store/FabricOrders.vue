@@ -101,10 +101,7 @@
                     <v-list-item-title>Add Note</v-list-item-title>
                   </v-list-item>
 
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="viewFabrics(item)"
-                  >
+                  <v-list-item class="pl-4 pr-10" @click="viewFabrics(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-magnify-expand</v-icon>
                     </v-list-item-icon>
