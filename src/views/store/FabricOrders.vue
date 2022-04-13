@@ -155,20 +155,23 @@
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
-          <template v-slot:[`item.fabricStatus`]="{ item }">
-            <div class="d-flex align-center">
+          <template v-slot:[`item.added`]="{ item }">
+            {{ item.createdDate | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.status`]="{ item }">
+            <div class="d-flex align-center" v-if="item.status == 'Pending'">
               <v-icon color="orange" size="18" class="mr-1"
                 >mdi-clock-time-four</v-icon
               >
               Pending
             </div>
-            <div class="d-flex align-center">
+            <div class="d-flex align-center" v-if="item.status == 'Ordered'">
               <v-icon color="green" size="18" class="mr-1"
                 >mdi-check-circle</v-icon
               >
               Ordered 3/24/22
             </div>
-            <div class="d-flex align-center">
+            <div class="d-flex align-center" v-if="item.status == 'Hold'">
               <v-icon color="grey darken-1" size="18" class="mr-1"
                 >mdi-pause-circle</v-icon
               >
@@ -215,10 +218,10 @@
 
 <script>
 import DialogAddOrder from "@/components/store/DialogAddOrder";
-import { mapGetters, mapActions } from "vuex";
+import { mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
-  name: "Orders",
+  name: "FabricOrders",
   components: {
     DialogAddOrder,
   },
@@ -268,15 +271,15 @@ export default {
       // ],
       fabricHeaders: [
         { text: "Added", value: "added" },
-        { text: "Client", value: "client" },
-        { text: "Source", value: "fabSource" },
-        { text: "Fabric #", value: "fabricNumber" },
-        { text: "Description", value: "fabricDesc" },
-        { text: "Quantity", value: "quantity" },
-        { text: "PO #", value: "associatedPO" },
+        { text: "Client", value: "customer" },
+        { text: "Source", value: "fabric_source" },
+        { text: "Fabric #", value: "fabric_number" },
+        { text: "Description", value: "fabric_description" },
+        { text: "Quantity", value: "fabric_length" },
+        { text: "PO #", value: "aliasId" },
         {
           text: "Status",
-          value: "fabricStatus",
+          value: "status",
           width: "136px",
         },
         {
@@ -301,11 +304,31 @@ export default {
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
-        resp.data.forEach((fabricPO) => {
+        const { fabricPOs, garments } = resp.data;
+        fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
+          fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
+            purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
+            purchasedFabric.aliasId = fabricPO.aliasId;
+            purchasedFabric.customer =
+              purchasedFabric.garment.order.customer.firstName +
+              " " +
+              purchasedFabric.garment.order.customer.lastName;
+            const garment = garments.find(
+              (gar) => gar.id == purchasedFabric.garment.id
+            );
+            if (!garment) {
+              return;
+            }
+            purchasedFabric.fabric_source = fabricPO.fabricSource.name;
+            purchasedFabric.fabric_number = garment.fabric_number;
+            purchasedFabric.fabric_description = garment.fabric_description;
+            purchasedFabric.fabric_length = garment.fabric_length;
+          });
+          this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
-        this.fabricPOs = resp.data;
+        this.fabricPOs = fabricPOs;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
