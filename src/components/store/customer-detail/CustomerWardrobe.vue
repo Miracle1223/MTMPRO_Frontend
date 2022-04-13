@@ -43,7 +43,7 @@
                       depressed
                       style="position: absolute; right: 10px; top: 12px"
                       @click="routeToOrderPage(garment)"
-                      >Go to Order</v-btn
+                      >Go to order</v-btn
                     >
                   </v-fade-transition>
                   <!-- No image -->
