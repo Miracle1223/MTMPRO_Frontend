@@ -25,28 +25,43 @@
           hide-default-footer
         >
           <template v-slot:[`item.createdBy`]="{ item }">
-            <v-avatar size="30px">
-              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
-            </v-avatar>
-            <span class="ml-2 text--subtitle-1"
-              >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
-            >
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <v-avatar size="28" class="mr-2" v-on="on">
+                  <img
+                    alt="Avatar"
+                    :src="item.createdBy"
+                    class="img-optimize"
+                  />
+                </v-avatar>
+              </template>
+              <span
+                >{{ item.createdByFirstName }}
+                {{ item.createdByLastName }}</span
+              >
+            </v-tooltip>
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
-              transition="slide-y-transition"
+              transition="slide-y-reverse-transition"
               offset-x
-              max-width="350px"
+              max-width="380px"
               open-on-hover
+              left
             >
               <template v-slot:activator="{ on }">
-                <v-icon
-                  size="20"
+                <v-btn
+                  small
+                  text
                   v-on="on"
                   v-if="item.notes"
-                  color="grey darken-1"
-                  >mdi-text-box-outline</v-icon
+                  style="cursor: default"
                 >
+                  <v-icon left size="17" color="grey darken-1" class="mr-1"
+                    >mdi-text-long</v-icon
+                  >
+                  View Notes
+                </v-btn>
               </template>
               <v-card
                 ><v-card-text class="notes-text pa-3"
@@ -61,7 +76,8 @@
               @click="navToOrderDetail(item)"
               class="primary--text float-right"
             >
-              View Order
+              Go to order
+              <!-- <v-icon right size="16">mdi-arrow-right</v-icon> -->
             </v-btn>
           </template>
         </v-data-table>
@@ -91,9 +107,9 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
+        { text: "User", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
-        { text: "Creator", value: "createdBy" },
         { value: "action", sortable: false },
       ],
       isloadingCO: false,
