@@ -184,6 +184,7 @@ export default {
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
+      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
     }),
     async fetchAllOrders() {
       const vm = this;
@@ -212,7 +213,7 @@ export default {
       ) {
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       } else {
-        await this.fetchCustomer({ customerId: customer.id });
+        await this.fetchCustomerWithNoLoading({ customerId: customer.id });
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       }
     },
@@ -228,7 +229,7 @@ export default {
       ) {
         window.open(ntLink.href, "_blank");
       } else {
-        await this.fetchCustomer({ customerId: customer.id });
+        await this.fetchCustomerWithNoLoading({ customerId: customer.id });
         window.open(ntLink.href, "_blank");
       }
     },
