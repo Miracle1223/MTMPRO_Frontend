@@ -146,7 +146,7 @@
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
-                      class="responsive-button success--text"
+                      class="responsive-button primary--text"
                       @click="openSOModal"
                       :block="$vuetify.breakpoint.xs"
                       :class="
@@ -158,10 +158,7 @@
                       "
                     >
                       <!-- :disabled="!$auth.isGlobalAdmin" -->
-                      <v-icon
-                        :left="!$vuetify.breakpoint.sm"
-                        size="21"
-                        color="success"
+                      <v-icon :left="!$vuetify.breakpoint.sm" size="21"
                         >mdi-progress-check</v-icon
                       >
                       <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
