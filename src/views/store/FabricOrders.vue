@@ -65,25 +65,7 @@
             {{ item.manufacturer.name }}
           </template>
           <template v-slot:[`item.note`]="{ item }">
-            <v-menu
-              transition="slide-y-transition"
-              offset-y
-              max-width="350px"
-              open-on-hover
-            >
-              <template v-slot:activator="{ on }">
-                <div
-                  v-html="item.note"
-                  v-on="on"
-                  v-if="item.note"
-                  class="notes-text"
-                ></div>
-              </template>
-              <v-card
-                ><v-card-text class="notes-text pa-3"
-                  ><span v-html="item.note"></span></v-card-text
-              ></v-card>
-            </v-menu>
+            <div class="show-note">{{ item.note }}</div>
           </template>
           <template v-slot:[`item.autoSendDate`]="{ item }">
             {{ item.autoSendDate | twoformatyear1 }}
@@ -109,7 +91,10 @@
                     <v-list-item-title>Send Now</v-list-item-title>
                   </v-list-item>
 
-                  <v-list-item class="pl-4 pr-10">
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="showAddNoteModal(item)"
+                  >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-text-box-plus-outline</v-icon>
                     </v-list-item-icon>
@@ -213,17 +198,20 @@
       </v-card-text>
     </v-card>
     <DialogAddOrder ref="DialogAddOrder" />
+    <AddNoteModal ref="addNoteModal" />
   </v-container>
 </template>
 
 <script>
 import DialogAddOrder from "@/components/store/DialogAddOrder";
+import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 import { mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
   name: "FabricOrders",
   components: {
     DialogAddOrder,
+    AddNoteModal,
   },
   filters,
   created() {
@@ -337,11 +325,14 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    showAddNoteModal(item) {
+      this.$refs.addNoteModal.open(item);
+    },
   },
 };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 tbody tr {
   .hover-icon {
     opacity: 0;
@@ -350,5 +341,9 @@ tbody tr {
   &:hover .hover-icon {
     opacity: 1;
   }
+}
+
+.show-note {
+  white-space: pre;
 }
 </style>
