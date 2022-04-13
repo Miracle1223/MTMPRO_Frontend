@@ -55,25 +55,25 @@
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
-              transition="slide-y-transition"
-              offset-y
-              max-width="350px"
+              transition="slide-y-reverse-transition"
+              offset-x
+              max-width="380px"
               open-on-hover
+              left
             >
               <template v-slot:activator="{ on }">
-                <div
-                  v-html="item.notes"
+                <v-btn
+                  small
+                  text
                   v-on="on"
                   v-if="item.notes"
-                  class="notes-text"
-                ></div>
-                <!-- <v-icon
-                  size="20"
-                  color="grey darken-1"
-                  v-on="on"
-                  v-if="item.notes"
-                  >mdi-text-box-outline</v-icon
-                > -->
+                  style="cursor: default"
+                >
+                  <v-icon left size="17" color="grey darken-1" class="mr-1"
+                    >mdi-text-long</v-icon
+                  >
+                  View Notes
+                </v-btn>
               </template>
               <v-card
                 ><v-card-text class="notes-text pa-3"
@@ -94,7 +94,7 @@
                   >mdi-open-in-new</v-icon
                 >
               </template>
-              <span> Go to order </span>
+              <span>Open in new tab</span>
             </v-tooltip>
             <v-btn
               small
@@ -132,7 +132,7 @@ export default {
         { text: "User", value: "createdBy" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
-        { text: "Notes", value: "notes", width: "380px" },
+        { text: "Notes", value: "notes" },
         {
           text: "",
           value: "action",
