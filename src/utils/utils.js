@@ -447,6 +447,12 @@ const formatFabricLength = (fabric_length, fabric_unit, dec) => {
   }
 };
 
+const PREFIX_CLOUDINARY = "http://res.cloudinary.com/mtmpro-dev/image/upload/";
+const GARMENT_CARD_IMAGE = {
+  width: 800,
+  height: 100,
+};
+
 export {
   isNotNullish,
   isNullish,
@@ -459,4 +465,6 @@ export {
   updateDisplayName,
   isEmptyNote,
   formatFabricLength,
+  PREFIX_CLOUDINARY,
+  GARMENT_CARD_IMAGE,
 };

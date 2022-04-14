@@ -641,7 +641,12 @@ import { filters, formatFabricLength } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import { garmentStatuses } from "@/utils/utils";
+import {
+  garmentStatuses,
+  PREFIX_CLOUDINARY,
+  GARMENT_CARD_IMAGE,
+} from "@/utils/utils";
+
 const defaultForm = Object.freeze({
   id: null,
   firstName: null,
@@ -738,6 +743,16 @@ export default {
       let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
+      }
+      if (img.startsWith(PREFIX_CLOUDINARY)) {
+        img =
+          PREFIX_CLOUDINARY +
+          "c_crop,h_" +
+          GARMENT_CARD_IMAGE.height +
+          ",w_" +
+          GARMENT_CARD_IMAGE.width +
+          "/" +
+          img.substr(PREFIX_CLOUDINARY.length);
       }
       return img;
     },
