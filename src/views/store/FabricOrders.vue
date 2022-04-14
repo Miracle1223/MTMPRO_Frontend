@@ -84,7 +84,7 @@
               </template>
               <v-card>
                 <v-list dense class="py-0" style="font-weight: 400 !important">
-                  <v-list-item class="pl-4 pr-10">
+                  <v-list-item class="pl-4 pr-10" @click="sendNow(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-email-fast-outline</v-icon>
                     </v-list-item-icon>
@@ -150,7 +150,10 @@
               >
               Pending
             </div>
-            <div class="d-flex align-center" v-else-if="item.status == 'Ordered'">
+            <div
+              class="d-flex align-center"
+              v-else-if="item.status == 'Ordered'"
+            >
               <v-icon color="green" size="18" class="mr-1"
                 >mdi-check-circle</v-icon
               >
@@ -331,6 +334,26 @@ export default {
     viewFabrics(item) {
       this.search = `${item.aliasId}`;
       this.$forceUpdate();
+    },
+    async sendNow(item) {
+      try {
+        const resp = await this.$http.get(`/fabric-po/send-email/${item.id}`);
+
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Failed to send email",
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async placeHold(item) {
       try {
