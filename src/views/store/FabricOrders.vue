@@ -150,13 +150,13 @@
               >
               Pending
             </div>
-            <div class="d-flex align-center" v-if="item.status == 'Ordered'">
+            <div class="d-flex align-center" v-else-if="item.status == 'Ordered'">
               <v-icon color="green" size="18" class="mr-1"
                 >mdi-check-circle</v-icon
               >
               Ordered 3/24/22
             </div>
-            <div class="d-flex align-center" v-if="item.status == 'Hold'">
+            <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
               <v-icon color="grey darken-1" size="18" class="mr-1"
                 >mdi-pause-circle</v-icon
               >
@@ -177,14 +177,14 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <v-list-item class="pl-4 pr-10">
+                  <v-list-item class="pl-4 pr-10" @click="placeHold(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-pause-circle-outline</v-icon>
                     </v-list-item-icon>
                     <v-list-item-title>Place fabric on Hold</v-list-item-title>
                   </v-list-item>
 
-                  <v-list-item class="pl-4 pr-10">
+                  <v-list-item class="pl-4 pr-10" @click="removeFabric(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-close</v-icon>
                     </v-list-item-icon>
@@ -332,6 +332,30 @@ export default {
       this.search = `${item.aliasId}`;
       this.$forceUpdate();
     },
+    async placeHold(item) {
+      try {
+        const resp = await this.$http.put(
+          `/fabric-po/update-status/${item.id}`
+        );
+
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Failed to update the status",
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+        item.status = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    removeFabric(item) {},
   },
 };
 </script>
