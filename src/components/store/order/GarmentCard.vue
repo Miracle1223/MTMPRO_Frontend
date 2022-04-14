@@ -640,11 +640,7 @@ import { filters, formatFabricLength } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import {
-  garmentStatuses,
-  PREFIX_CLOUDINARY,
-  GARMENT_CARD_IMAGE,
-} from "@/utils/utils";
+import { garmentStatuses, PREFIX_CLOUDINARY } from "@/utils/utils";
 
 const defaultForm = Object.freeze({
   id: null,
