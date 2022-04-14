@@ -747,11 +747,7 @@ export default {
       if (img.startsWith(PREFIX_CLOUDINARY)) {
         img =
           PREFIX_CLOUDINARY +
-          "c_crop,h_" +
-          GARMENT_CARD_IMAGE.height +
-          ",w_" +
-          GARMENT_CARD_IMAGE.width +
-          "/" +
+          "w_500,f_auto,q_auto:eco,e_sharpen/" +
           img.substr(PREFIX_CLOUDINARY.length);
       }
       return img;
