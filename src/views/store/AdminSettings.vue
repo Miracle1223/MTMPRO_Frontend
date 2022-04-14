@@ -13,7 +13,7 @@
             <v-tab href="#forms">Order Forms</v-tab>
             <v-tab href="#email">Order Emails</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
-            <!-- <v-tab href="#measurement_template">Measurement Templates</v-tab> -->
+            <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#manufacturers">Manfacturer Options</v-tab>
             <v-tab href="#fabrics">Fabrics</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
