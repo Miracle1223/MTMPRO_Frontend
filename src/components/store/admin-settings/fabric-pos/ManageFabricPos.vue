@@ -76,18 +76,18 @@
         <div class="pt-0"></div>
         <v-expansion-panels>
           <v-expansion-panel
-            v-for="(manufacturer, index) in manufacturers"
-            :key="manufacturer.id"
+            v-for="(fabricSource, index) in fabricSources"
+            :key="fabricSource.id"
           >
             <v-expansion-panel-header>
-              {{ manufacturer.name }}
+              {{ fabricSource.name }}
             </v-expansion-panel-header>
             <v-expansion-panel-content class="pt-5">
               <div class="mt-n5 mb-4">
                 <v-row class="py-5">
                   <v-col class="col-12 col-md-4">
                     <v-radio-group
-                      v-model="manufacturer.carbonType"
+                      v-model="fabricSource.carbonType"
                       dense
                       hide-details
                       class="mt-0 pt-0"
@@ -111,9 +111,9 @@
                         <v-text-field
                           dense
                           outlined
-                          :disabled="manufacturer.isSetByGlobalAdmin"
-                          :readonly="manufacturer.isSetByGlobalAdmin"
-                          v-model="manufacturer.fixedMail"
+                          :disabled="fabricSource.isSetByGlobalAdmin"
+                          :readonly="fabricSource.isSetByGlobalAdmin"
+                          v-model="fabricSource.fixedMail"
                           class="recipient-email"
                           placeholder="Recipient Email Address"
                           prepend-inner-icon="mdi-email"
@@ -124,7 +124,7 @@
                             <v-tooltip bottom max-width="200">
                               <template
                                 v-slot:activator="{ on }"
-                                v-if="manufacturer.isSetByGlobalAdmin"
+                                v-if="fabricSource.isSetByGlobalAdmin"
                               >
                                 <v-icon
                                   v-on="on"
@@ -137,7 +137,7 @@
                               </template>
                               <span
                                 >This is the default email address for
-                                {{ manufacturer.name }}
+                                {{ fabricSource.name }}
                                 and cannot be changed
                               </span>
                             </v-tooltip>
@@ -146,12 +146,12 @@
                         <transition-group name="slide-x-transition" tag="div">
                           <v-text-field
                             :autofocus="
-                              indexE === manufacturer.emails.length - 1
+                              indexE === fabricSource.emails.length - 1
                             "
                             :ref="'newField'"
                             dense
                             outlined
-                            v-for="(email, indexE) in manufacturer.emails"
+                            v-for="(email, indexE) in fabricSource.emails"
                             v-on:keydown.enter.prevent
                             :key="email + indexE"
                             v-model="email.email"
@@ -224,9 +224,9 @@ export default {
   async created() {
     // await this.fetch;
     // EditShippingModalSelectedFabricSources();
+    await this.fetchSelectedFabricSources();
     await this.fetchForms();
     await this.getEmails();
-    await this.getManufacturers();
   },
   data() {
     return {
