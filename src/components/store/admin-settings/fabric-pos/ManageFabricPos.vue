@@ -225,8 +225,7 @@ export default {
     // await this.fetch;
     // EditShippingModalSelectedFabricSources();
     await this.fetchSelectedFabricSources();
-    await this.fetchForms();
-    await this.getEmails();
+    await this.fetchSelectedFabricSourceEmails();
   },
   data() {
     return {
@@ -261,20 +260,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
-    garmentTypesForStore() {
-      this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
-      });
-      return this.forms;
-    },
-    dataforTable() {
-      this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
-      });
-      return this.forms.filter((el) => {
-        return el.default_quantity != -1;
-      });
-    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -292,21 +277,8 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    deleteSelectedFabricSource(item) {
-      this.curFabricSource = item;
-      this.$refs.removeModal.open();
-      return;
-    },
-    deleteSelectedDefaultQuantity(item) {
-      this.curDefaultQuantity = item;
-      this.$refs.removeModalForDQ.open();
-      return;
-    },
     editUnit(item) {
       this.$refs.editUnitModal.open(item);
-    },
-    editDefaultQuantity(item) {
-      this.$refs.editDefaultQuantityModal.open(item);
     },
     async doRemoveSelectedFabricSource() {
       const vm = this;
@@ -330,60 +302,6 @@ export default {
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
       await vm.fetchSelectedFabricSources();
-    },
-    async doRemoveDefaultQuantity() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(
-          `/forms/default-quantity/${vm.curDefaultQuantity.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModalForDQ.cancel();
-      await vm.fetchForms();
-    },
-    async fetchForms() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-        vm.forms = resp.data.filter((el) => el.garmentType);
-        vm.forms.forEach((el) => {
-          el["action"] = false;
-          if (
-            el.manufacturer.displayName &&
-            el.manufacturer.displayName.length
-          ) {
-            el.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el.manufacturer["showName"] = ele.displayName;
-              }
-            });
-          } else {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-          if (!el.manufacturer.showName) {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
     },
     async saveCompanyMail() {
       if (this.companyMail && this.storeId) {
@@ -424,56 +342,10 @@ export default {
         }
       }
     },
-    async getManufacturers() {
-      // get all manufacturers
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/manufacturers?storeId=${this.storeId}`
-        );
-        const dataArray = resp.data;
-        for (const el of dataArray) {
-          const emails = await vm.getAllEmails(el.id);
-          el.emails = [];
-          el.carbonType = `cc`;
-          for (const [i, v] of emails.entries()) {
-            if (i === 0) {
-              el["fixedMail"] = v.email;
-              el["fixedMailId"] = v.id;
-              el["isSetByGlobalAdmin"] = v.isPrimary;
-              el["carbonType"] = v.carbonType;
-            } else {
-              el.emails.push({ email: v.email, id: v.id });
-            }
-          }
-          if (el.displayName && el.displayName.length) {
-            el.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          } else {
-            el["showName"] = el.name;
-          }
-          if (!el.showName) {
-            el.showName = el.name;
-          }
-        }
-        this.manufacturers = [...dataArray];
-        // make a copy of manufacturers to check wether user added or modified order emails
-        this.tempManuf = JSON.parse(JSON.stringify([...this.manufacturers]));
-      } catch (error) {
-        const obj = {
-          message: `${error}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getAllEmails(param) {
+    async fetchSelectedFabricSourceEmails() {
       try {
         const resp = await this.$http.get(
-          `/manufacturers/email/${this.storeId}/${param}`
+          `/fabric-source/email/${this.storeId}`
         );
         return resp.data;
       } catch (error) {
@@ -486,7 +358,9 @@ export default {
     },
     async getEmails() {
       try {
-        const resp = await this.$http.get(`/stores/email/${this.storeId}`);
+        const resp = await this.$http.get(
+          `/fabric-source/email/${this.storeId}`
+        );
         if (resp.data[0] && resp.data[0].email) {
           this.companyMail = resp.data[0].email;
         }
@@ -506,72 +380,21 @@ export default {
       this.tempManuf[index].emails.splice(indexE, 1);
       if (data && data.id) {
         await this.$http.delete(
-          `/manufacturers/email/${this.storeId}/${data.id}`
+          `/fabric-source/email/${this.storeId}/${data.id}`
         );
       }
     },
     // save Emails
     async saveEmails(index) {
       try {
-        let addedMail = [];
-        // if fixedEmail (primary email) is added
-        if (
-          !this.tempManuf[index].fixedMail &&
-          this.manufacturers[index].fixedMail
-        ) {
-          addedMail.push({
-            id: null,
-            email: this.manufacturers[index].fixedMail,
-          });
-        }
-        if (
-          this.tempManuf[index].fixedMail !==
-          this.manufacturers[index].fixedMail
-        ) {
-          addedMail.push({
-            id: this.manufacturers[index].fixedMailId,
-            email: this.manufacturers[index].fixedMail,
-          });
-        }
-        if (
-          !this.manufacturers[index].fixedMail &&
-          this.manufacturers[index].emails[0] &&
-          this.manufacturers[index].emails[0].email
-        ) {
-          await this.$http.delete(
-            `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
-          );
-        }
+        await this.$http.delete(
+          `/fabric-source/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
+        );
 
-        // rest of the mails except fixed mail (primary email)
-        if (
-          this.manufacturers[index].emails[0] &&
-          this.manufacturers[index].emails[0].email
-        ) {
-          this.manufacturers[index].emails.forEach((el) => {
-            const foundMail = this.tempManuf[index].emails.filter(
-              (ele) => ele.email === el.email
-            );
-            if (!foundMail.length && el.email) {
-              addedMail.push(el);
-            }
-          });
-        }
-        if (addedMail.length || this.manufacturers[index].carbonType) {
-          const payload2 = {
-            manuId: this.manufacturers[index].id,
-            email: addedMail,
-            storeId: this.storeId,
-            carbonType: this.manufacturers[index].carbonType,
-          };
-          await this.$http.put("/manufacturers/email", payload2);
-        }
         const obj = {
           message: `${this.manufacturers[index].name} details updated`,
           color: "success",
         };
-        this.$emit("updateData");
-        this.getManufacturers();
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
