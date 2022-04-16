@@ -184,7 +184,13 @@
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-pause-circle-outline</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-title>Place fabric on Hold</v-list-item-title>
+                    <v-list-item-title>
+                      {{
+                        item.status == "Hold"
+                          ? "Remove fabric from hold"
+                          : "Place fabric on Hold"
+                      }}
+                    </v-list-item-title>
                   </v-list-item>
 
                   <v-list-item class="pl-4 pr-10" @click="removeFabric(item)">
