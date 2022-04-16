@@ -193,7 +193,10 @@
                     </v-list-item-title>
                   </v-list-item>
 
-                  <v-list-item class="pl-4 pr-10" @click="removeFabric(item)">
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="deletePurchasedFabric(item)"
+                  >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-close</v-icon>
                     </v-list-item-icon>
@@ -206,21 +209,26 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <DialogAddOrder ref="DialogAddOrder" />
-    <AddNoteModal ref="addNoteModal" />
+    <add-note-modal ref="addNoteModal" />
+    <dialog-delete-item
+      :item="'fabric source'"
+      :isLoading="loadingRemove"
+      @remove="doDeleteFabricSource()"
+      ref="removeModal"
+    />
   </v-container>
 </template>
 
 <script>
-import DialogAddOrder from "@/components/store/DialogAddOrder";
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
   name: "FabricOrders",
   components: {
-    DialogAddOrder,
     AddNoteModal,
+    DialogDeleteItem,
   },
   filters,
   created() {
@@ -288,16 +296,23 @@ export default {
         },
       ],
 
-      orders: [],
       search: "",
+      curPurchasedFabric: null,
+      loadingRemove: false,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
+    init() {
+      this.curPurchasedFabric = null;
+      this.fabricPOs = [];
+      this.purchasedFabrics = [];
+    },
     async fetchFabricPOs() {
       try {
+        this.init();
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
@@ -384,7 +399,33 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    removeFabric(item) {},
+    deletePurchasedFabric(item) {
+      this.curPurchasedFabric = item;
+      this.$refs.removeModal.open();
+    },
+    async doDeleteFabricSource() {
+      const vm = this;
+      vm.loadingRemove = true;
+      try {
+        const resp = await vm.$http.delete(
+          `/fabric-po/purchased-fabric/${this.curPurchasedFabric.id}`
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchFabricPOs();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+    },
   },
 };
 </script>
