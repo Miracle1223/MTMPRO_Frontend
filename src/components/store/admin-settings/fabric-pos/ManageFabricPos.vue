@@ -255,7 +255,7 @@ export default {
       companyMail: "",
       tempManuf: [],
       rules: formInputRules,
-      manufacturers: [],
+      fabricSourceEmails: [],
     };
   },
   computed: {
@@ -269,6 +269,10 @@ export default {
           `/fabric-sources/select/${this.storeId}`
         );
         this.fabricSources = resp.data;
+        this.fabricSources.forEach((fabricSource) => {
+          fabricSource.carbonType = "cc";
+          fabricSource.emails = [];
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -347,7 +351,7 @@ export default {
         const resp = await this.$http.get(
           `/fabric-source/email/${this.storeId}`
         );
-        return resp.data;
+        this.fabricSourceEmails = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -373,10 +377,11 @@ export default {
       }
     },
     addEmailField(index) {
-      this.manufacturers[index].emails.push({ id: null, email: "" });
+      this.fabricSources[index].emails.push({ id: null, email: "" });
+      this.$forceUpdate();
     },
     async deleteEmailField(data, index, indexE) {
-      this.manufacturers[index].emails.splice(indexE, 1);
+      this.fabricSources[index].emails.splice(indexE, 1);
       this.tempManuf[index].emails.splice(indexE, 1);
       if (data && data.id) {
         await this.$http.delete(
@@ -388,7 +393,7 @@ export default {
     async saveEmails(index) {
       try {
         await this.$http.delete(
-          `/fabric-source/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
+          `/fabric-source/email/${this.storeId}/${this.fabricSources[index].emails[0].id}`
         );
 
         const obj = {
