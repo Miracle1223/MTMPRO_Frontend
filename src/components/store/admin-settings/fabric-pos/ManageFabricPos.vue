@@ -108,41 +108,6 @@
                   <v-col class="col-12 col-md-8">
                     <v-card-text class="pt-0 pr-2">
                       <form autocomplete="off">
-                        <v-text-field
-                          dense
-                          outlined
-                          :disabled="fabricSource.isSetByGlobalAdmin"
-                          :readonly="fabricSource.isSetByGlobalAdmin"
-                          v-model="fabricSource.fixedMail"
-                          class="recipient-email"
-                          placeholder="Recipient Email Address"
-                          prepend-inner-icon="mdi-email"
-                          v-on:keydown.enter.prevent
-                          @blur:rules="[rules.email]"
-                        >
-                          <template v-slot:append>
-                            <v-tooltip bottom max-width="200">
-                              <template
-                                v-slot:activator="{ on }"
-                                v-if="fabricSource.isSetByGlobalAdmin"
-                              >
-                                <v-icon
-                                  v-on="on"
-                                  size="18"
-                                  color="grey"
-                                  style="margin-top: 1px; cursor: pointer"
-                                >
-                                  mdi-info-circle-outline
-                                </v-icon>
-                              </template>
-                              <span
-                                >This is the default email address for
-                                {{ fabricSource.name }}
-                                and cannot be changed
-                              </span>
-                            </v-tooltip>
-                          </template>
-                        </v-text-field>
                         <transition-group name="slide-x-transition" tag="div">
                           <v-text-field
                             :autofocus="
@@ -195,7 +160,7 @@
                 >
                   <v-btn
                     color="primary"
-                    @click="saveEmails(index)"
+                    @click="saveEmails(fabricSource)"
                     elevation="0"
                   >
                     Save
@@ -255,7 +220,6 @@ export default {
       companyMail: "",
       tempManuf: [],
       rules: formInputRules,
-      fabricSourceEmails: [],
     };
   },
   computed: {
@@ -284,96 +248,25 @@ export default {
     editUnit(item) {
       this.$refs.editUnitModal.open(item);
     },
-    async doRemoveSelectedFabricSource() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(
-          `/fabric-sources/delete/${vm.storeId}/${vm.curFabricSource.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
-      await vm.fetchSelectedFabricSources();
-    },
-    async saveCompanyMail() {
-      if (this.companyMail && this.storeId) {
-        try {
-          const payload = {
-            storeId: this.storeId,
-            email: this.companyMail,
-          };
-          const resp = await this.$http.post("/stores/email", payload);
-          if (resp.data && resp.data.store) {
-            const obj = {
-              message: `Response email for ${resp.data.store.name} updated`,
-              color: "success",
-            };
-            this.$root.openSnackbar(obj);
-          }
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-        }
-      } else {
-        try {
-          const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
-          const obj = {
-            message: `${resp.data}`,
-            color: "success",
-          };
-          this.$root.openSnackbar(obj);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-        }
-      }
-    },
     async fetchSelectedFabricSourceEmails() {
       try {
         const resp = await this.$http.get(
-          `/fabric-source/email/${this.storeId}`
+          `/fabric-sources/email/${this.storeId}`
         );
-        this.fabricSourceEmails = resp.data;
+
+        this.fabricSources.forEach((fabricSource) => {
+          let fsEmails = resp.data.filter((fsEmail) => {
+            return fsEmail.fs2storeSelected.fabricSource.id == fabricSource.id;
+          });
+          fabricSource.emails = fsEmails;
+        });
+        this.$forceUpdate();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async getEmails() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-source/email/${this.storeId}`
-        );
-        if (resp.data[0] && resp.data[0].email) {
-          this.companyMail = resp.data[0].email;
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
     },
     addEmailField(index) {
@@ -382,22 +275,33 @@ export default {
     },
     async deleteEmailField(data, index, indexE) {
       this.fabricSources[index].emails.splice(indexE, 1);
-      this.tempManuf[index].emails.splice(indexE, 1);
-      if (data && data.id) {
-        await this.$http.delete(
-          `/fabric-source/email/${this.storeId}/${data.id}`
-        );
+      try {
+        if (data && data.id) {
+          await this.$http.delete(`/fabric-sources/email/${data.id}`);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
+      this.$forceUpdate();
     },
     // save Emails
-    async saveEmails(index) {
+    async saveEmails(item) {
+      const payload = {
+        emails: item.emails,
+        carbonType: item.carbonType,
+        fs2storeSelected: item.fabricSourceToStoreId,
+      };
       try {
-        await this.$http.delete(
-          `/fabric-source/email/${this.storeId}/${this.fabricSources[index].emails[0].id}`
+        await this.$http.post(
+          `/fabric-sources/email/create/${this.storeId}`,
+          payload
         );
-
         const obj = {
-          message: `${this.manufacturers[index].name} details updated`,
+          message: "Fabric source email updated",
           color: "success",
         };
         this.$root.openSnackbar(obj);
