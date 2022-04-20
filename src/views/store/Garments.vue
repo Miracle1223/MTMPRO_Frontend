@@ -918,7 +918,9 @@ export default {
         action: "download",
       };
       this.garment = param;
-      this.openReviewLock(param);
+      this.$nextTick(() => {
+        this.openReviewLock(param);
+      });
     },
     async openReviewLock(item) {
       const vm = this;
@@ -952,8 +954,10 @@ export default {
         }, 0);
       } else {
         if (vm.ReviewLockParam.action === "download") {
-          vm.$refs.downloadPdfSnack.open();
-          vm.$refs.reviewAndLock.print("orderCard"); //HERE
+          vm.$nextTick(() => {
+            vm.$refs.downloadPdfSnack.open();
+            vm.$refs.reviewAndLock.print("orderCard"); //HERE
+          });
         } else if (vm.ReviewLockParam.action === "lock") {
           await vm.$refs.reviewAndLock.setBackBookendDesign();
           await vm.$refs.reviewAndLock.setItemGI();
