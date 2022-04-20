@@ -1025,7 +1025,7 @@ export default {
     },
     async handleUpdateOngoingCustomer(customerId) {
       await this.fetchCustomerWithNoLoading({ customerId });
-      await this.setAvailableMM(customerId);
+      await this.setAvailableMM();
 
       // await this.fetchGarmentType();
       // this.setGarForMeasurements(customerId);
@@ -1047,7 +1047,7 @@ export default {
         updateDisplayName(el, this.storeId);
       });
     },
-    async setAvailableMM(customerId) {
+    async setAvailableMM() {
       const vm = this;
       vm.hardreload = false;
       let availableMMBookend = [];
