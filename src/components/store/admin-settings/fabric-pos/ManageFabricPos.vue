@@ -20,17 +20,17 @@
       <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
-          :items="fabricSources ? fabricSources : []"
+          :items="manufacturers ? manufacturers : []"
           :items-per-page="-1"
           sort-by="name"
-          :loading="fabricSources === null"
+          :loading="manufacturers === null"
           no-data-text="Show all store Fabric Sources here with edit button that opens EditShippingModal"
           :mobile-breakpoint="200"
           :search="search"
           hide-default-footer
         >
           <template v-slot:[`item.address`]="{ item }">
-            <div class="text-notes" v-html="item.dataforshippingaddress"></div>
+            <div class="text-notes" v-html="item.shippingAddress"></div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
@@ -38,7 +38,7 @@
               depressed
               id="manage-manufacturer-displayName"
               class="mr-2 primary--text"
-              @click="editUnit(item)"
+              @click="editShippingAddress(item)"
             >
               <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
               Shipping Address
@@ -173,6 +173,7 @@
       </v-card-text>
     </v-card>
 
+    <add-note-modal ref="editShippingModal" />
     <edit-shipping-modal ref="shippingModal"></edit-shipping-modal>
   </div>
 </template>
@@ -181,25 +182,31 @@
 import { mapActions, mapGetters } from "vuex";
 import { formInputRules } from "@/utils/utils";
 import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
+import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 
 export default {
   components: {
     EditShippingModal,
+    AddNoteModal,
   },
   async created() {
-    // await this.fetch;
-    // EditShippingModalSelectedFabricSources();
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
   },
   data() {
     return {
-      fabricSources: [],
+      manufacturers: [
+        {
+          name: "Manufacturer 1",
+          shippingAddress: "Street 1",
+        },
+      ],
       headers: [
         { text: "Fabric Source", value: "name" },
         { text: "Shipping Address", value: "address" },
         { value: "action", align: "right", sortable: false },
       ],
+      fabricSources: [],
       headersForDefaultQuantity: [
         {
           text: "Manufacturer Name",
@@ -245,8 +252,8 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    editUnit(item) {
-      this.$refs.editUnitModal.open(item);
+    editShippingAddress(item) {
+      this.$refs.editShippingModal.open(item);
     },
     async fetchSelectedFabricSourceEmails() {
       try {

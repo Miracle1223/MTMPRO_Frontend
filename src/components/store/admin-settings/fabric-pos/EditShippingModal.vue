@@ -1,23 +1,28 @@
 <template>
-  <v-dialog
-    v-model="dialog"
-    persistent
-    :activator="activator"
-    max-width="400"
-    @keydown.enter="updateUnit"
-  >
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Edit Shipping Address for {Fabric Source}</v-card-title>
+      <v-card-title>Edit Shipping</v-card-title>
       <v-card-text class="pt-0">
-        <v-textarea></v-textarea>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <div>
+            <v-textarea
+              autofocus
+              hide-details
+              auto-grow
+              placeholder="Add Note ..."
+              v-model="note"
+              rows="3"
+            ></v-textarea>
+          </div>
+        </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
           depressed
-          @click="updateUnit()"
-          :loading="updatingUnit"
+          @click="updateNote()"
+          :loading="updatingNote"
         >
           Save
         </v-btn>
@@ -41,69 +46,66 @@ import { mapGetters } from "vuex";
 export default {
   props: {
     activator: String,
-    selectedStores: {
-      type: Array,
-      default: () => [],
-    },
   },
   data() {
     return {
       dialog: false,
       valid: false,
-      updatingUnit: false,
-      fabricSourceToStoreId: 0,
-      unit: 1,
+      updatingNote: false,
+      fabricPO: null,
+      fabricPOId: 0,
+      note: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open(item) {
+    open(fabricPO) {
+      this.resetForm();
       this.dialog = true;
-      this.fabricSourceToStoreId = item.fabricSourceToStoreId;
-      this.unit = item.unit;
+      this.fabricPO = fabricPO;
+      this.note = fabricPO.note;
+      this.fabricPOId = fabricPO.id;
     },
     resetForm() {
-      this.updatingUnit = false;
-      this.fabricSourceToStoreId = 0;
-      this.unit = 1;
+      this.updatingNote = false;
+      this.note = "";
+      this.fabricPOId = 0;
+      this.fabricPO = null;
     },
-    async updateUnit() {
+    async updateNote() {
       const vm = this;
-      if (vm.$refs.form.validate() && this.fabricSourceToStoreId) {
-        const payload = {
-          fabricSourceToStoreId: this.fabricSourceToStoreId,
-          unit: this.unit,
-        };
-        try {
-          this.updatingUnit = true;
-          const resp = await vm.$http.post(`/fabric-sources/unit`, payload);
-          if (resp.data == "failed") {
-            const obj = {
-              message: "Cannot update unit",
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
-            return;
+      try {
+        this.updatingNote = true;
+        const resp = await vm.$http.put(
+          `/fabric-po/update-note/${this.fabricPOId}`,
+          {
+            note: this.note,
           }
+        );
+        if (resp.data == "failed") {
           const obj = {
-            message: "Unit selected!",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.resetForm();
-          this.$emit("updated");
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
+            message: "Cannot update note.",
             color: "error",
           };
           vm.$root.openSnackbar(obj);
+          return;
         }
-
-        vm.updatingUnit = false;
+        const obj = {
+          message: "Note updated!",
+          color: "success",
+        };
+        vm.updatingNote = false;
+        vm.$root.openSnackbar(obj);
+        vm.dialog = false;
+        this.fabricPO.note = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
