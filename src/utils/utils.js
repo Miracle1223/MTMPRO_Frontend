@@ -447,6 +447,8 @@ const formatFabricLength = (fabric_length, fabric_unit, dec) => {
   }
 };
 
+const PREFIX_CLOUDINARY = "http://res.cloudinary.com/mtmpro-dev/image/upload/";
+
 export {
   isNotNullish,
   isNullish,
@@ -459,4 +461,5 @@ export {
   updateDisplayName,
   isEmptyNote,
   formatFabricLength,
+  PREFIX_CLOUDINARY,
 };

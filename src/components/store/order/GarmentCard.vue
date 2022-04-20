@@ -137,17 +137,16 @@
                         style="max-width: 138px"
                       >
                       </v-text-field>
-
                       <v-btn
                         x-small
                         icon
                         depressed
                         outlined
                         class="ml-4 my-1"
-                        @click="handleClickPlus"
-                        tabindex="6"
+                        @click="handleClickMinus"
+                        tabindex="5"
                       >
-                        <v-icon>mdi-plus</v-icon>
+                        <v-icon>mdi-minus</v-icon>
                       </v-btn>
                       <v-btn
                         x-small
@@ -155,10 +154,10 @@
                         depressed
                         outlined
                         class="ml-2 my-1"
-                        @click="handleClickMinus"
-                        tabindex="5"
+                        @click="handleClickPlus"
+                        tabindex="6"
                       >
-                        <v-icon>mdi-minus</v-icon>
+                        <v-icon>mdi-plus</v-icon>
                       </v-btn>
                     </div>
                   </form>
@@ -641,7 +640,8 @@ import { filters, formatFabricLength } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, PREFIX_CLOUDINARY } from "@/utils/utils";
+
 const defaultForm = Object.freeze({
   id: null,
   firstName: null,
@@ -738,6 +738,12 @@ export default {
       let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
+      }
+      if (img.startsWith(PREFIX_CLOUDINARY)) {
+        img =
+          PREFIX_CLOUDINARY +
+          "w_500,f_auto,q_auto:eco,e_sharpen/" +
+          img.substr(PREFIX_CLOUDINARY.length);
       }
       return img;
     },
@@ -2134,7 +2140,7 @@ export default {
 }
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
-  border-top-left-radius: 2px !important;
-  border-top-right-radius: 2px !important;
+  border-top-left-radius: 5px !important;
+  border-top-right-radius: 5px !important;
 }
 </style>

@@ -1,11 +1,11 @@
-@import './utils.scss';
+@import "./utils.scss";
 
 //GLOBALS
 $border-radius-root: 4px; //3px
-$body-font-family: 'Lato', sans-serif !default;
+$body-font-family: "Lato", sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
-$hover-row-background-color: rgba(0,0,0,.015);
+$hover-row-background-color: rgba(0, 0, 0, 0.015);
 $highlight-background-color: #f1f1ea; //rgba(146,177,213,.12)
 
 //TOOLBAR
@@ -17,7 +17,7 @@ $navigation-drawer-border-width: 0px !default;
 //BUTTONS
 $btn-border-radius: 4px;
 $btn-font-weight: 400;
-$btn-letter-spacing: .03rem;
+$btn-letter-spacing: 0.03rem;
 $btn-text-transform: none !default;
 $btn-outline-border-width: 1px !default;
 $btn-focus-opacity: 0.3 !default; //.24 default
@@ -28,7 +28,7 @@ $icon-size-dense: 18px !default;
 
 //TOOLTIP
 $tooltip-background-color: rgba(49, 49, 49, 0.9) !default;
-$tooltip-font-size: .8rem !default;
+$tooltip-font-size: 0.8rem !default;
 $tooltip-padding: 4px 8px !default;
 
 //FORMS
@@ -36,12 +36,12 @@ $tooltip-padding: 4px 8px !default;
 
 //CARDS
 //card titles
-$card-border-radius: 4px;
+$card-border-radius: 5px;
 $card-title-font-size: 1.2rem; //title size
 $card-title-font-weight: 400; //title weight
 $card-title-letter-spacing: normal;
 
-$card-text-font-size: .875rem; //card text
+$card-text-font-size: 0.875rem; //card text
 
 //modal titles
 $dialog-card-text-padding: 16px 24px !default; //0 24px 20px !default;
