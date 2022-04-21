@@ -918,7 +918,9 @@ export default {
         action: "download",
       };
       this.garment = param;
-      this.openReviewLock(param);
+      this.$nextTick(() => {
+        this.openReviewLock(param);
+      });
     },
     async openReviewLock(item) {
       const vm = this;
@@ -935,37 +937,42 @@ export default {
         }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
+        vm.fields = [];
+        vm.gtfsData = [];
       } else {
         const data = await vm.getFieldsData(item.form.manufacturer);
         vm.fields = data;
         const gtfs = await vm.getGTFS();
         vm.gtfsData = gtfs;
+        vm.viewReport = [];
       }
 
       vm.order = {
         storeUserFirstName: item.storeUserFirstName,
       };
 
-      if (vm.ReviewLockParam.openModal) {
-        setTimeout(() => {
-          vm.$refs.reviewAndLock.open();
-        }, 0);
-      } else {
-        if (vm.ReviewLockParam.action === "download") {
-          vm.$refs.downloadPdfSnack.open();
-          vm.$refs.reviewAndLock.print("orderCard"); //HERE
-        } else if (vm.ReviewLockParam.action === "lock") {
-          await vm.$refs.reviewAndLock.setBackBookendDesign();
-          await vm.$refs.reviewAndLock.setItemGI();
-          await vm.$refs.reviewAndLock.setFabricAndButton();
-          await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
-          await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
-          await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+      vm.$nextTick(async () => {
+        if (vm.ReviewLockParam.openModal) {
           setTimeout(() => {
-            vm.$refs.reviewAndLock.lockGarment("orderCard");
+            vm.$refs.reviewAndLock.open();
           }, 0);
+        } else {
+          if (vm.ReviewLockParam.action === "download") {
+            vm.$refs.downloadPdfSnack.open();
+            vm.$refs.reviewAndLock.print("orderCard"); //HERE
+          } else if (vm.ReviewLockParam.action === "lock") {
+            await vm.$refs.reviewAndLock.setBackBookendDesign();
+            await vm.$refs.reviewAndLock.setItemGI();
+            await vm.$refs.reviewAndLock.setFabricAndButton();
+            await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+            await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+            await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+            setTimeout(() => {
+              vm.$refs.reviewAndLock.lockGarment("orderCard");
+            }, 0);
+          }
         }
-      }
+      });
     },
     async getFieldsData(param) {
       const vm = this;
@@ -1025,7 +1032,7 @@ export default {
     },
     async handleUpdateOngoingCustomer(customerId) {
       await this.fetchCustomerWithNoLoading({ customerId });
-      await this.setAvailableMM(customerId);
+      await this.setAvailableMM();
 
       // await this.fetchGarmentType();
       // this.setGarForMeasurements(customerId);
@@ -1047,7 +1054,7 @@ export default {
         updateDisplayName(el, this.storeId);
       });
     },
-    async setAvailableMM(customerId) {
+    async setAvailableMM() {
       const vm = this;
       vm.hardreload = false;
       let availableMMBookend = [];
