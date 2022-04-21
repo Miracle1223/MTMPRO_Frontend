@@ -948,28 +948,28 @@ export default {
         storeUserFirstName: item.storeUserFirstName,
       };
 
-      if (vm.ReviewLockParam.openModal) {
-        setTimeout(() => {
-          vm.$refs.reviewAndLock.open();
-        }, 0);
-      } else {
-        if (vm.ReviewLockParam.action === "download") {
-          vm.$nextTick(() => {
+      vm.$nextTick(async () => {
+        if (vm.ReviewLockParam.openModal) {
+          setTimeout(() => {
+            vm.$refs.reviewAndLock.open();
+          }, 0);
+        } else {
+          if (vm.ReviewLockParam.action === "download") {
             vm.$refs.downloadPdfSnack.open();
             vm.$refs.reviewAndLock.print("orderCard"); //HERE
-          });
-        } else if (vm.ReviewLockParam.action === "lock") {
-          await vm.$refs.reviewAndLock.setBackBookendDesign();
-          await vm.$refs.reviewAndLock.setItemGI();
-          await vm.$refs.reviewAndLock.setFabricAndButton();
-          await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
-          await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
-          await vm.$refs.reviewAndLock.setBackBookendMeasurements();
-          setTimeout(() => {
-            vm.$refs.reviewAndLock.lockGarment("orderCard");
-          }, 0);
+          } else if (vm.ReviewLockParam.action === "lock") {
+            await vm.$refs.reviewAndLock.setBackBookendDesign();
+            await vm.$refs.reviewAndLock.setItemGI();
+            await vm.$refs.reviewAndLock.setFabricAndButton();
+            await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+            await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+            await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+            setTimeout(() => {
+              vm.$refs.reviewAndLock.lockGarment("orderCard");
+            }, 0);
+          }
         }
-      }
+      });
     },
     async getFieldsData(param) {
       const vm = this;
