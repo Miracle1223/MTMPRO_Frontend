@@ -182,7 +182,7 @@
 import { mapActions, mapGetters } from "vuex";
 import { formInputRules } from "@/utils/utils";
 import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
-import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
+import AddNoteModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal.vue";
 
 export default {
   components: {
