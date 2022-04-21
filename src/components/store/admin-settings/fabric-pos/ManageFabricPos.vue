@@ -190,6 +190,7 @@ export default {
     AddNoteModal,
   },
   async created() {
+    this.getManufacturers();
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
   },
@@ -239,17 +240,46 @@ export default {
         const resp = await this.$http.get(
           `/fabric-sources/select/${this.storeId}`
         );
-        this.fabricSources = resp.data;
-        this.fabricSources.forEach((fabricSource) => {
+        resp.data.forEach((fabricSource) => {
           fabricSource.carbonType = "cc";
           fabricSource.emails = [];
         });
+        this.fabricSources = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers?storeId=${this.storeId}`
+        );
+        this.manufacturers = resp.data;
+        this.manufacturers.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     editShippingAddress(item) {
@@ -267,7 +297,6 @@ export default {
           });
           fabricSource.emails = fsEmails;
         });
-        this.$forceUpdate();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -278,7 +307,6 @@ export default {
     },
     addEmailField(index) {
       this.fabricSources[index].emails.push({ id: null, email: "" });
-      this.$forceUpdate();
     },
     async deleteEmailField(data, index, indexE) {
       this.fabricSources[index].emails.splice(indexE, 1);
@@ -293,7 +321,6 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
-      this.$forceUpdate();
     },
     // save Emails
     async saveEmails(item) {

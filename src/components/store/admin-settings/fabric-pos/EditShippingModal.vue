@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Edit Shipping</v-card-title>
+      <v-card-title>Edit Shipping Address</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -9,7 +9,7 @@
               autofocus
               hide-details
               auto-grow
-              placeholder="Add Note ..."
+              placeholder="Shipping Address ..."
               v-model="note"
               rows="3"
             ></v-textarea>
@@ -79,7 +79,7 @@ export default {
       try {
         this.updatingNote = true;
         const resp = await vm.$http.put(
-          `/fabric-po/update-note/${this.fabricPOId}`,
+          `/fabric-po/update-shipping-address/${this.fabricPOId}`,
           {
             note: this.note,
           }
