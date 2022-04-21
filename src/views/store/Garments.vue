@@ -937,11 +937,14 @@ export default {
         }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
+        vm.fields = [];
+        vm.gtfsData = [];
       } else {
         const data = await vm.getFieldsData(item.form.manufacturer);
         vm.fields = data;
         const gtfs = await vm.getGTFS();
         vm.gtfsData = gtfs;
+        vm.viewReport = [];
       }
 
       vm.order = {
