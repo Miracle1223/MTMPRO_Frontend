@@ -29,8 +29,8 @@
           :search="search"
           hide-default-footer
         >
-          <template v-slot:[`item.address`]="{ item }">
-            <div class="text-notes" v-html="item.shippingAddress"></div>
+          <template v-slot:[`item.shippingAddress`]="{ item }">
+            <div class="show-note" v-html="item.shippingAddress"></div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
@@ -196,15 +196,10 @@ export default {
   },
   data() {
     return {
-      manufacturers: [
-        {
-          name: "Manufacturer 1",
-          shippingAddress: "Street 1",
-        },
-      ],
+      manufacturers: [],
       headers: [
         { text: "Fabric Source", value: "name" },
-        { text: "Shipping Address", value: "address" },
+        { text: "Shipping Address", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
       fabricSources: [],
@@ -259,8 +254,7 @@ export default {
         const resp = await vm.$http.get(
           `/manufacturers?storeId=${this.storeId}`
         );
-        this.manufacturers = resp.data;
-        this.manufacturers.forEach((el) => {
+        resp.data.forEach((el) => {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
               if (ele.storeId === this.storeId) {
@@ -273,8 +267,13 @@ export default {
           if (!el.showName) {
             el.showName = el.name;
           }
+          el.shippingAddress = "";
+          el.shippingId = 0;
         });
-        this.fetchShippingAddresses(this.manufacturers.map((manu) => manu.id));
+        this.manufacturers = resp.data;
+        await this.fetchShippingAddresses(
+          this.manufacturers.map((manu) => manu.id)
+        );
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -285,10 +284,22 @@ export default {
     },
     async fetchShippingAddresses(manuIds) {
       try {
-        const resp = await this.$http.post(`/manufacturers/shipping-address`, {
-          manuIds,
+        const resp = await this.$http.post(
+          `/manufacturers/shipping-address?storeId=${this.storeId}`,
+          {
+            manuIds,
+          }
+        );
+        this.manufacturers.forEach((manufacturer) => {
+          const manuShipping = resp.data.find(
+            (item) => item.manu.id == manufacturer.id
+          );
+
+          if (manuShipping) {
+            manufacturer.shippingAddress = manuShipping.shippingAddress;
+            manufacturer.shippingId = manuShipping.id;
+          }
         });
-        console.log(resp);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -382,5 +393,8 @@ export default {
     padding: 24px 0 22px;
     margin-bottom: 0px;
   }
+}
+.show-note {
+  white-space: pre;
 }
 </style>

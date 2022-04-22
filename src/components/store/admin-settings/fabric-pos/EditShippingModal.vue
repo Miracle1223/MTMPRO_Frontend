@@ -10,7 +10,7 @@
               hide-details
               auto-grow
               placeholder="Shipping Address ..."
-              v-model="note"
+              v-model="shippingAddress"
               rows="3"
             ></v-textarea>
           </div>
@@ -21,8 +21,8 @@
         <v-btn
           color="primary"
           depressed
-          @click="updateNote()"
-          :loading="updatingNote"
+          @click="updateShippingAddress()"
+          :loading="updatingAddress"
         >
           Save
         </v-btn>
@@ -51,55 +51,60 @@ export default {
     return {
       dialog: false,
       valid: false,
-      updatingNote: false,
-      fabricPO: null,
-      fabricPOId: 0,
-      note: "",
+      updatingAddress: false,
+      manuShipping: null,
+      manuShippingId: 0,
+      manuId: 0,
+      shippingAddress: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open(fabricPO) {
+    open(manuShipping) {
       this.resetForm();
       this.dialog = true;
-      this.fabricPO = fabricPO;
-      this.note = fabricPO.note;
-      this.fabricPOId = fabricPO.id;
+      this.manuShipping = manuShipping;
+      this.shippingAddress = manuShipping.shippingAddress;
+      this.manuShippingId = manuShipping.shippingId;
+      this.manuId = manuShipping.id;
     },
     resetForm() {
-      this.updatingNote = false;
-      this.note = "";
-      this.fabricPOId = 0;
-      this.fabricPO = null;
+      this.updatingAddress = false;
+      this.shippingAddress = "";
+      this.manuShipping = null;
+      this.manuShippingId = 0;
+      this.manuId = 0;
     },
-    async updateNote() {
+    async updateShippingAddress() {
       const vm = this;
       try {
-        this.updatingNote = true;
+        this.updatingAddress = true;
         const resp = await vm.$http.put(
-          `/fabric-po/update-shipping-address/${this.fabricPOId}`,
+          `/manufacturers/shipping-address/${this.manuShippingId}`,
           {
-            note: this.note,
+            shippingAddress: this.shippingAddress,
+            manuId: this.manuId,
+            storeId: this.storeId,
           }
         );
         if (resp.data == "failed") {
           const obj = {
-            message: "Cannot update note.",
+            message: "Cannot update shipping address.",
             color: "error",
           };
           vm.$root.openSnackbar(obj);
           return;
         }
         const obj = {
-          message: "Note updated!",
+          message: "Shipping address updated!",
           color: "success",
         };
-        vm.updatingNote = false;
+        vm.updatingAddress = false;
         vm.$root.openSnackbar(obj);
         vm.dialog = false;
-        this.fabricPO.note = resp.data;
+        this.manuShipping.shippingAddress = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
