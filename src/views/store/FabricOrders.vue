@@ -61,8 +61,8 @@
           <template v-slot:[`item.noFabrics`]="{ item }">
             {{ item.purchasedFabrics.length }}
           </template>
-          <template v-slot:[`item.shippingAddress`]="{ item }">
-            <div class="show-note">{{ item.shippingAddress }}</div>
+          <template v-slot:[`item.shipTo`]="{ item }">
+            {{ item.manufacturer.name }}
           </template>
           <template v-slot:[`item.note`]="{ item }">
             <div class="show-note">{{ item.note }}</div>
@@ -243,7 +243,7 @@ export default {
         { text: "PO #", value: "aliasId" },
         { text: "Source", value: "source" },
         { text: "Fabrics", value: "noFabrics" },
-        { text: "Ship To", value: "shippingAddress" },
+        { text: "Ship To", value: "shipTo" },
         { text: "Note", value: "note", width: "300px" },
         { text: "Auto-Send", value: "autoSendDate" },
         {
@@ -320,14 +320,6 @@ export default {
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
-          console.log(fabricPO.manufacturer.shippings);
-          const manuShipping = fabricPO.manufacturer.shippings.find(
-            (item) => item.storeId == this.storeId
-          );
-
-          if (manuShipping) {
-            fabricPO.shippingAddress = manuShipping.shippingAddress;
-          }
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.aliasId = fabricPO.aliasId;
