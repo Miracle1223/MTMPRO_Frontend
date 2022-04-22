@@ -111,14 +111,19 @@ export default {
     return {
       rules: formInputRules,
       isOpen: false,
-      manufacturer: {},
+      manufacturer: {
+        isAutomatic: true,
+        prefix: "",
+      },
       displayName: "",
       autoNumber: false,
     };
   },
   methods: {
     open(param) {
-      this.manufacturer = param;
+      Object.keys(param).forEach((key) => {
+        this.manufacturer[key] = param[key];
+      });
       if (param.showName !== param.name) {
         this.displayName = param.showName;
       }
