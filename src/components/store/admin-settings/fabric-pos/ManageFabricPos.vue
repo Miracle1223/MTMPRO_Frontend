@@ -274,12 +274,27 @@ export default {
             el.showName = el.name;
           }
         });
+        this.fetchShippingAddresses(this.manufacturers.map((manu) => manu.id));
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchShippingAddresses(manuIds) {
+      try {
+        const resp = await this.$http.post(`/manufacturers/shipping-address`, {
+          manuIds,
+        });
+        console.log(resp);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     editShippingAddress(item) {
