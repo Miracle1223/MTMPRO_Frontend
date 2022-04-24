@@ -448,7 +448,7 @@ const formatFabricLength = (fabric_length, fabric_unit, dec) => {
 };
 
 const times = [
-  { time: "12:00", value: 0 },
+  { time: "12:00", value: "0" },
   { time: "00:30", value: 30 * 1 },
   { time: "01:00", value: 30 * 2 },
   { time: "01:30", value: 30 * 3 },
@@ -489,7 +489,7 @@ const timezones = [
   { timezone: "UTC-3", value: -3 },
   { timezone: "UTC-2", value: -2 },
   { timezone: "UTC-1", value: -1 },
-  { timezone: "UTC", value: 0 },
+  { timezone: "UTC", value: "0" },
   { timezone: "UTC+1", value: +1 },
   { timezone: "UTC+2", value: +2 },
   { timezone: "UTC+3", value: +3 },

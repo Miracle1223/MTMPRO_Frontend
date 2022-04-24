@@ -270,6 +270,7 @@ export default {
   },
   async created() {
     this.getManufacturers();
+    this.fetchScheduleData();
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
   },
@@ -466,9 +467,54 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    saveSchedule() {
+    async saveSchedule() {
       if (!this.$refs.form.validate()) {
         return;
+      }
+      const payload = {
+        timezone: this.timezone,
+        weeks: this.weeks,
+      };
+      try {
+        await this.$http.post(`/fabric-po/time/${this.storeId}`, payload);
+        const obj = {
+          message: "Fabric PO schedule updated",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchScheduleData() {
+      try {
+        const resp = await this.$http.get(`/fabric-po/time/${this.storeId}`);
+        const { fabricPOTimezone, fabricPOSchedules } = resp.data;
+        this.timezone = fabricPOTimezone.timeOffset;
+        fabricPOSchedules.forEach((fabricPOSchedule) => {
+          const dayData = this.weeks[fabricPOSchedule.day];
+          if (dayData) {
+            dayData.enabled = true;
+            if (fabricPOSchedule.time >= 720) {
+              dayData.am = "PM";
+              fabricPOSchedule.time -= 720;
+            }
+
+            dayData.time = fabricPOSchedule.time
+              ? fabricPOSchedule.time
+              : `${fabricPOSchedule.time}`;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
   },
