@@ -447,6 +447,62 @@ const formatFabricLength = (fabric_length, fabric_unit, dec) => {
   }
 };
 
+const times = [
+  { time: "12:00", value: 0 },
+  { time: "00:30", value: 30 * 1 },
+  { time: "01:00", value: 30 * 2 },
+  { time: "01:30", value: 30 * 3 },
+  { time: "02:00", value: 30 * 4 },
+  { time: "02:30", value: 30 * 5 },
+  { time: "03:00", value: 30 * 6 },
+  { time: "03:30", value: 30 * 7 },
+  { time: "04:00", value: 30 * 8 },
+  { time: "04:30", value: 30 * 9 },
+  { time: "05:00", value: 30 * 10 },
+  { time: "05:30", value: 30 * 11 },
+  { time: "06:00", value: 30 * 12 },
+  { time: "06:30", value: 30 * 13 },
+  { time: "07:00", value: 30 * 14 },
+  { time: "07:30", value: 30 * 15 },
+  { time: "08:00", value: 30 * 16 },
+  { time: "08:30", value: 30 * 17 },
+  { time: "09:00", value: 30 * 18 },
+  { time: "09:30", value: 30 * 19 },
+  { time: "10:00", value: 30 * 20 },
+  { time: "10:30", value: 30 * 21 },
+  { time: "11:00", value: 30 * 22 },
+  { time: "11:30", value: 30 * 23 },
+];
+
+const am_pm = [{ text: "AM" }, { text: "PM" }];
+
+const timezones = [
+  { timezone: "UTC-12", value: -12 },
+  { timezone: "UTC-11", value: -11 },
+  { timezone: "UTC-10", value: -10 },
+  { timezone: "UTC-9", value: -9 },
+  { timezone: "UTC-8", value: -8 },
+  { timezone: "UTC-7", value: -7 },
+  { timezone: "UTC-6", value: -6 },
+  { timezone: "UTC-5", value: -5 },
+  { timezone: "UTC-4", value: -4 },
+  { timezone: "UTC-3", value: -3 },
+  { timezone: "UTC-2", value: -2 },
+  { timezone: "UTC-1", value: -1 },
+  { timezone: "UTC", value: 0 },
+  { timezone: "UTC+1", value: +1 },
+  { timezone: "UTC+2", value: +2 },
+  { timezone: "UTC+3", value: +3 },
+  { timezone: "UTC+4", value: +4 },
+  { timezone: "UTC+5", value: +5 },
+  { timezone: "UTC+6", value: +6 },
+  { timezone: "UTC+7", value: +7 },
+  { timezone: "UTC+8", value: +8 },
+  { timezone: "UTC+9", value: +9 },
+  { timezone: "UTC+10", value: +10 },
+  { timezone: "UTC+11", value: +11 },
+];
+
 export {
   isNotNullish,
   isNullish,
@@ -459,4 +515,7 @@ export {
   updateDisplayName,
   isEmptyNote,
   formatFabricLength,
+  times,
+  am_pm,
+  timezones,
 };

@@ -52,74 +52,102 @@
           Add a daily or week schedule for when fabric POs are automatically
           sent. POs that are not scheduled must be sent manually.
         </div>
-        <div class="pt-0">
-          <v-list outlined max-width="550">
-            <div class="pb-5">
-              <v-select
-                outlined
-                :items="timezones"
-                item-text="timezone"
-                item-value="value"
-                v-model="timezone"
-                autocomplete
-                placeholder="select timezone"
-                hide-details
-                dense
-                clearable
-                :menu-props="{ offsetY: true }"
-                class="mx-2 mt-4"
-              ></v-select>
-            </div>
-            <v-list-item
-              class="d-flex align-center"
-              v-for="(day, i) in days"
-              :key="i"
-            >
-              <v-list-item-content
-                ><v-switch inset dense class="ml-2"></v-switch
-                >{{ day }}</v-list-item-content
-              >
-              <v-list-item-content class="d-flex align-center">
-                <!-- User Dropdown -->
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <div class="pt-0">
+            <v-list outlined max-width="550">
+              <div class="pb-5">
                 <v-select
                   outlined
-                  :items="times"
-                  item-text="time"
+                  :items="timezones"
+                  item-text="timezone"
                   item-value="value"
-                  v-model="time"
+                  v-model="timezone"
                   autocomplete
-                  placeholder="select time"
+                  placeholder="select timezone"
                   hide-details
                   dense
                   clearable
                   :menu-props="{ offsetY: true }"
-                  class="mr-2"
+                  class="mx-2 mt-4"
+                  :rules="[rules.required]"
                 ></v-select>
-              </v-list-item-content>
-              <v-list-item-content class="d-flex align-center">
-                <!-- User Dropdown -->
-                <v-select
-                  outlined
-                  :items="am_pm"
-                  item-text="text"
-                  item-value="value"
-                  v-model="am"
-                  autocomplete
-                  placeholder=""
-                  hide-details
-                  dense
-                  :menu-props="{ offsetY: true }"
-                  class="am-dropdown"
-                ></v-select>
-              </v-list-item-content>
-            </v-list-item>
-            <v-list-item class="d-flex align-center justify-center">
-              <v-btn color="primary" @click="saveSchedule()" elevation="0">
-                Save
-              </v-btn>
-            </v-list-item>
-          </v-list>
-        </div>
+              </div>
+              <v-list-item
+                class="d-flex align-center"
+                v-for="(week, i) in weeks"
+                :key="i"
+              >
+                <v-list-item-content>
+                  <v-switch
+                    inset
+                    dense
+                    class="ml-2"
+                    v-model="week.enabled"
+                  ></v-switch>
+                  {{ week.day }}
+                </v-list-item-content>
+                <v-list-item-content class="d-flex align-center">
+                  <!-- User Dropdown -->
+                  <v-select
+                    v-if="week.enabled"
+                    outlined
+                    :items="times"
+                    item-text="time"
+                    item-value="value"
+                    v-model="week.time"
+                    autocomplete
+                    placeholder="select time"
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    class="mr-2"
+                    :rules="[rules.required]"
+                    :readonly="!week.enabled"
+                  ></v-select>
+                  <v-select
+                    v-else
+                    outlined
+                    :items="times"
+                    item-text="time"
+                    item-value="value"
+                    v-model="week.time"
+                    autocomplete
+                    placeholder="select time"
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    class="mr-2"
+                    :readonly="!week.enabled"
+                  ></v-select>
+                </v-list-item-content>
+                <v-list-item-content class="d-flex align-center">
+                  <!-- User Dropdown -->
+                  <v-select
+                    outlined
+                    :items="am_pm"
+                    item-text="text"
+                    item-value="value"
+                    v-model="weeks[i].am"
+                    autocomplete
+                    placeholder=""
+                    hide-details
+                    dense
+                    :menu-props="{ offsetY: true }"
+                    class="am-dropdown"
+                    :readonly="!week.enabled"
+                  ></v-select>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item class="d-flex align-center justify-center">
+                <v-btn color="primary" @click="saveSchedule()" elevation="0">
+                  Save
+                </v-btn>
+              </v-list-item>
+            </v-list>
+          </div>
+        </v-form>
       </v-card-text>
       <v-card-title class="title pb-0">Email Recipients</v-card-title>
       <v-card-text class="pt-0">
@@ -231,7 +259,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { formInputRules } from "@/utils/utils";
+import { formInputRules, times, am_pm, timezones } from "@/utils/utils";
 import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal.vue";
 
@@ -264,72 +292,10 @@ export default {
         { text: "Default Quantity", value: "default_quantity", width: "30%" },
         { value: "action", sortable: false, align: "right", width: "270px" },
       ],
-      times: [
-        { time: "12:00", value: 0 },
-        { time: "00:30", value: 30 * 1 },
-        { time: "01:00", value: 30 * 2 },
-        { time: "01:30", value: 30 * 3 },
-        { time: "02:00", value: 30 * 4 },
-        { time: "02:30", value: 30 * 5 },
-        { time: "03:00", value: 30 * 6 },
-        { time: "03:30", value: 30 * 7 },
-        { time: "04:00", value: 30 * 8 },
-        { time: "04:30", value: 30 * 9 },
-        { time: "05:00", value: 30 * 10 },
-        { time: "05:30", value: 30 * 11 },
-        { time: "06:00", value: 30 * 12 },
-        { time: "06:30", value: 30 * 13 },
-        { time: "07:00", value: 30 * 14 },
-        { time: "07:30", value: 30 * 15 },
-        { time: "08:00", value: 30 * 16 },
-        { time: "08:30", value: 30 * 17 },
-        { time: "09:00", value: 30 * 18 },
-        { time: "09:30", value: 30 * 19 },
-        { time: "10:00", value: 30 * 20 },
-        { time: "10:30", value: 30 * 21 },
-        { time: "11:00", value: 30 * 22 },
-        { time: "11:30", value: 30 * 23 },
-      ],
-      am_pm: [{ text: "AM" }, { text: "PM" }],
-      days: [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-      ],
-      timezones: [
-        { timezone: "UTC-12", value: -12 },
-        { timezone: "UTC-11", value: -11 },
-        { timezone: "UTC-10", value: -10 },
-        { timezone: "UTC-9", value: -9 },
-        { timezone: "UTC-8", value: -8 },
-        { timezone: "UTC-7", value: -7 },
-        { timezone: "UTC-6", value: -6 },
-        { timezone: "UTC-5", value: -5 },
-        { timezone: "UTC-4", value: -4 },
-        { timezone: "UTC-3", value: -3 },
-        { timezone: "UTC-2", value: -2 },
-        { timezone: "UTC-1", value: -1 },
-        { timezone: "UTC", value: 0 },
-        { timezone: "UTC+1", value: +1 },
-        { timezone: "UTC+2", value: +2 },
-        { timezone: "UTC+3", value: +3 },
-        { timezone: "UTC+4", value: +4 },
-        { timezone: "UTC+5", value: +5 },
-        { timezone: "UTC+6", value: +6 },
-        { timezone: "UTC+7", value: +7 },
-        { timezone: "UTC+8", value: +8 },
-        { timezone: "UTC+9", value: +9 },
-        { timezone: "UTC+10", value: +10 },
-        { timezone: "UTC+11", value: +11 },
-        { timezone: "UTC+12", value: +12 },
-      ],
+      times,
+      am_pm,
+      timezones,
       timezone: "",
-      am: "AM",
-      time: "",
       search: "",
       loadingRemove: false,
       btnloader: false,
@@ -340,6 +306,16 @@ export default {
       companyMail: "",
       tempManuf: [],
       rules: formInputRules,
+      valid: true,
+      weeks: [
+        { enabled: false, day: "Sunday", time: null, am: "AM" },
+        { enabled: false, day: "Monday", time: null, am: "AM" },
+        { enabled: false, day: "Tuesday", time: null, am: "AM" },
+        { enabled: false, day: "Wednesday", time: null, am: "AM" },
+        { enabled: false, day: "Thursday", time: null, am: "AM" },
+        { enabled: false, day: "Friday", time: null, am: "AM" },
+        { enabled: false, day: "Saturday", time: null, am: "AM" },
+      ],
     };
   },
   computed: {
@@ -490,7 +466,11 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    saveSchedule() {},
+    saveSchedule() {
+      if (!this.$refs.form.validate()) {
+        return;
+      }
+    },
   },
 };
 </script>
