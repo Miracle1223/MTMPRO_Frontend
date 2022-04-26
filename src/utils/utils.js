@@ -477,7 +477,6 @@ const times = [
 const am_pm = [{ text: "AM" }, { text: "PM" }];
 
 const timezones = [
-  { timezone: "UTC-12", value: -12 },
   { timezone: "UTC-11", value: -11 },
   { timezone: "UTC-10", value: -10 },
   { timezone: "UTC-9", value: -9 },
@@ -501,6 +500,7 @@ const timezones = [
   { timezone: "UTC+9", value: +9 },
   { timezone: "UTC+10", value: +10 },
   { timezone: "UTC+11", value: +11 },
+  { timezone: "UTC+12", value: +12 },
 ];
 
 export {
