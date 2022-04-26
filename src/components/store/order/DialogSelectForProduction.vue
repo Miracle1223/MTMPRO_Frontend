@@ -542,9 +542,38 @@ export default {
           storeId: this.storeId,
           poList: filteredArray,
         };
-        await this.$http.post("/fabric-po/create", payload);
+        const resp = await this.$http.post("/fabric-po/create", payload);
+
+        if (resp.data) {
+          const { message, purchasedFabrics } = resp.data;
+          const msgs = [];
+          purchasedFabrics.forEach((pf) => {
+            const garment = this.submitOrderData.find(
+              (garment) => garment.id == pf.garmentId
+            );
+
+            if (garment) {
+              msgs.push(
+                garment.fabric_source +
+                  " " +
+                  garment.fabric_number +
+                  " was already sent in PO #" +
+                  pf.fabricPO.aliasId +
+                  " on " +
+                  filters.twoformatyear1(new Date(pf.fabricPO.createdDate))
+              );
+            }
+          });
+
+          msgs.forEach((msg) => {
+            const obj = {
+              message: msg,
+              color: "error",
+            };
+            this.$root.openSnackbar(obj);
+          });
+        }
         this.isLoading = false;
-        this.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
