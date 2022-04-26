@@ -156,12 +156,12 @@
         <v-checkbox
           class="confirm-checkbox"
           hide-details
-          :disabled="!selectedCount"
+          :disabled="!selectedCount && !selectedCountPO"
           v-model="toggleBtn"
           color="success"
           label="The selected garments are ready for production"
         ></v-checkbox>
-        <v-btn
+        <!-- <v-btn
           color="success"
           class="mt-2"
           @click="sendToFabricPO()"
@@ -173,7 +173,7 @@
         >
           Send to Fabric PO
           <span class="item-count">{{ selectedCountPO }}</span>
-        </v-btn>
+        </v-btn> -->
       </v-sheet>
       <v-card-actions class="pt-0 pb-7">
         <v-spacer></v-spacer>
@@ -188,6 +188,8 @@
         >
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
+          &nbsp;and Send to PO
+          <span class="item-count">{{ selectedCountPO }}</span>
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -306,6 +308,12 @@ export default {
       }
     },
     async continueSending() {
+      if (this.selectedCountPO) {
+        await this.sendToFabricPO();
+      }
+      if (!this.selectedCount) {
+        return;
+      }
       this.$refs.orderConfirmation.open();
       this.cancel();
       const filteredArray = this.submitOrderData.filter((el) => el.action);
@@ -635,9 +643,9 @@ export default {
       if (this.submitOrderData && this.submitOrderData.length) {
         filteredArray = this.submitOrderData.filter((el) => el.action);
       }
-      if (!filteredArray.length) {
-        vm.toggleBtn = false;
-      }
+      // if (!filteredArray.length) {
+      //   vm.toggleBtn = false;
+      // }
       return filteredArray.length;
     },
     selectedCountPO() {
