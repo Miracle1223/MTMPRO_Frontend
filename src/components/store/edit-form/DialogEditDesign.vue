@@ -254,9 +254,14 @@
               class="mr-5 ml-10"
               @click="checkForm = !checkForm"
             >
-              <v-icon v-if="checkForm" size="16" class="success--text" left
-                >mdi-check-circle</v-icon
+              <v-icon
+                v-if="!checkFormRequired"
+                size="16"
+                class="success--text"
+                left
               >
+                mdi-check-circle
+              </v-icon>
               <v-icon v-else size="16" class="error--text" left
                 >mdi-alert-circle</v-icon
               ><span class="primary--text">Check Missing Fields</span></v-btn
@@ -587,7 +592,7 @@ export default {
       searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
       searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
       searchTermsSuit: ["Button", "Lining", "Lapel", "Pocket", "Vent"],
-      // checkFields: false,
+      refreshRequired: false,
     };
   },
   watch: {
@@ -630,6 +635,23 @@ export default {
     document.removeEventListener("keydown", this.keyNav);
   },
   computed: {
+    checkFormRequired() {
+      this.refreshRequired;
+      return this.childFields.some((cf) => {
+        return cf.form.some((field) => {
+          if (!field.required) {
+            return false;
+          }
+          if (
+            (!field.selected && field.selected !== 0) ||
+            (field.selected && field.selected.length === 0)
+          ) {
+            return true;
+          }
+          return false;
+        });
+      });
+    },
     sortedTemplates() {
       let filteredArray = this.templates;
       if (this.searchTemplates) {
@@ -1070,6 +1092,7 @@ export default {
           }
         });
       }
+      this.refreshRequired = !this.refreshRequired;
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {
