@@ -308,9 +308,9 @@ export default {
       }
     },
     async continueSending() {
-      if (this.selectedCountPO) {
-        await this.sendToFabricPO();
-      }
+      // if (this.selectedCountPO) {
+      //   await this.sendToFabricPO();
+      // }
       if (!this.selectedCount) {
         return;
       }
