@@ -368,6 +368,8 @@ export default {
           this.$root.openSnackbar(obj);
           return;
         }
+
+        await this.fetchFabricPOs();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
