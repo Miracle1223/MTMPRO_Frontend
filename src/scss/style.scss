@@ -120,17 +120,18 @@ html {
 .v-list--dense .v-list-item .v-list-item__title,
 .v-list--dense .v-list-item .v-list-item__subtitle {
   font-size: 0.875rem;
+  font-weight: 400;
 }
 
 // ELEMENTS
 
 // Hover card outline
 
-.hover-card-outline{
-transition: all .3s ease;
-&:hover {
-  border: thin solid rgba(0, 0, 0, 1) !important;
-}
+.hover-card-outline {
+  transition: all 0.3s ease;
+  &:hover {
+    border: thin solid rgba(0, 0, 0, 1) !important;
+  }
 }
 
 //table loading
@@ -480,7 +481,7 @@ nav.v-navigation-drawer {
   border-radius: 5px;
   border: 2px solid;
   border-color: transparent;
-.v-card {
+  .v-card {
     box-shadow: none !important;
     outline: 1px #999 solid;
   }
@@ -632,7 +633,9 @@ nav.v-navigation-drawer {
   background-color: #f7f7f7;
 }
 // adjust padding on dense fields
-.v-text-field.v-input--dense:not(.v-text-field--outlined) input{padding:4px 0 2px}
+.v-text-field.v-input--dense:not(.v-text-field--outlined) input {
+  padding: 4px 0 2px;
+}
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;
@@ -651,6 +654,12 @@ nav.v-navigation-drawer {
   // }
 }
 //adjust icon and text on dense outlined
+// .v-text-field:not(.v-text-field--outlined):not(.v-text-field--solo-flat)
+//   .v-label--active {
+//   max-width: 133%;
+//   transform: translateY(-16px) scale(0.75);
+// }
+
 .v-text-field--outlined.v-input--dense {
   label {
     line-height: 1.05rem;

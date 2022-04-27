@@ -158,10 +158,7 @@
                       "
                     >
                       <!-- :disabled="!$auth.isGlobalAdmin" -->
-                      <v-icon
-                        :left="!$vuetify.breakpoint.sm"
-                        size="21"
-                        color="primary"
+                      <v-icon :left="!$vuetify.breakpoint.sm" size="21"
                         >mdi-progress-check</v-icon
                       >
                       <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
@@ -208,7 +205,7 @@
                   @click="focusNotes()"
                   class="notes-text"
                 >
-                  <span v-html="notes ? notes : 'Add notes...'"></span>
+                  <span v-html="notes ? notes : 'Add internal notes...'"></span>
                 </v-card-text>
                 <div v-if="isFocused">
                   <tiptap-vuetify
@@ -218,10 +215,11 @@
                     :extensions="extensions"
                     :class="{ 'tiptap-focus': isFocused }"
                     v-model="notes"
+                    @blur="saveNotes()"
                   />
                   <div style="position: absolute; bottom: 10px; left: 12px">
                     <v-btn small depressed color="primary" @click="saveNotes()">
-                      Done</v-btn
+                      Save</v-btn
                     >
                   </div>
                 </div>

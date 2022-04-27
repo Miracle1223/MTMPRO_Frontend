@@ -502,6 +502,7 @@ const timezones = [
   { timezone: "UTC+11", value: +11 },
   { timezone: "UTC+12", value: +12 },
 ];
+const PREFIX_CLOUDINARY = "http://res.cloudinary.com/mtmpro-dev/image/upload/";
 
 export {
   isNotNullish,
@@ -518,4 +519,5 @@ export {
   times,
   am_pm,
   timezones,
+  PREFIX_CLOUDINARY,
 };
