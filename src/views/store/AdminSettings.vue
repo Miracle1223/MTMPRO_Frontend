@@ -9,13 +9,19 @@
           :vertical="$vuetify.breakpoint.mdAndUp"
           :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
         >
-          <v-card class="mr-3" outlined flat>
-            <v-tab href="#forms">Order Forms</v-tab>
-            <v-tab href="#email">Order Emails</v-tab>
+          <v-card class="mr-5" outlined flat>
+            <v-card-title class="title">Settings</v-card-title>
+            <v-tab href="#forms"
+              ><v-icon>mdi-file-document-outline</v-icon>Order Forms</v-tab
+            >
+            <v-tab href="#email"
+              ><v-icon>mdi-email-plus-outline</v-icon>Order Emails</v-tab
+            >
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#manufacturers">Manfacturer Options</v-tab>
-            <v-tab href="#fabrics">Fabrics</v-tab>
+            <v-tab href="#fabrics">Fabric Options</v-tab>
+            <v-tab href="#fabric_pos">Fabric POs</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#tags">Tags</v-tab>
             <v-tab href="#users">Users</v-tab>
@@ -86,6 +92,14 @@
               <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
             <v-tab-item
+              value="fabric_pos"
+              class="mb-10"
+              transition="fade-up"
+              reverse-transition="fade-up"
+            >
+              <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
+            </v-tab-item>
+            <v-tab-item
               value="measurement_template"
               class="mb-10"
               transition="fade-up"
@@ -112,6 +126,7 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
+import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -124,6 +139,7 @@ export default {
     Status,
     Users,
     ManageFabrics,
+    ManageFabricPos,
     Tags,
     ManageMeasurementTemplates,
   },
