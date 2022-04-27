@@ -213,4 +213,7 @@ export default {
   height: auto;
   padding: 12px 34px 12px;
 }
+.v-tab--active.v-tab:not(:focus)::before {
+  opacity: 0.03;
+}
 </style>
