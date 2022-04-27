@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabrics</v-card-title>
+      <v-card-title class="headline pb-4">Fabric Options</v-card-title>
 
       <!-- <v-card-text>
         Manage fabric stuff!
@@ -80,7 +80,9 @@
       <v-card-title class="title pb-0">Default Fabric Quantities</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-7">
-          Add a default fabric quantity for any garment type
+          Add a default fabric quantity for any garment. The designated quantity
+          will automatically load when a new garment is created and a fabric
+          source is selected.
         </div>
         <div class="pb-7">
           <v-btn
