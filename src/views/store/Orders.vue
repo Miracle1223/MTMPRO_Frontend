@@ -183,7 +183,6 @@ export default {
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
     }),
     async fetchAllOrders() {

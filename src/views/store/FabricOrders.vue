@@ -1,0 +1,449 @@
+<template>
+  <v-container>
+    <v-card flat>
+      <v-card-title class="headline pb-7"> Pending POs </v-card-title>
+      <!-- <v-card-text
+        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+        class="pb-0"
+      >
+        <v-btn
+          color="primary"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          class="elevation-0"
+        >
+          <v-icon dark left size="18">mdi-plus</v-icon>Pending
+        </v-btn>
+        <v-text-field
+          placeholder="Search Orders"
+          v-model="search"
+          solo
+          flat
+          hide-details
+          prepend-inner-icon="mdi-magnify"
+          dense
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-text-field>
+      </v-card-text> -->
+      <v-card-text class="pt-2">
+        <v-data-table
+          :headers="poHeaders"
+          :items="fabricPOs"
+          :items-per-page="-1"
+          hide-default-footer
+          class="elevation-0 custom-action-icon"
+          no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
+        >
+          <!-- <template v-slot:[`item.createdBy`]="{ item }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <v-avatar size="28" class="mr-2" v-on="on">
+                  <img
+                    alt="Avatar"
+                    :src="item.createdBy"
+                    class="img-optimize"
+                  />
+                </v-avatar>
+              </template>
+              <span
+                >{{ item.createdByFirstName }}
+                {{ item.createdByLastName }}</span
+              >
+            </v-tooltip>
+          </template> -->
+
+          <template v-slot:[`item.createdDate`]="{ item }">
+            {{ item.createdDate | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.source`]="{ item }">
+            {{ item.fabricSource.name }}
+          </template>
+          <template v-slot:[`item.noFabrics`]="{ item }">
+            {{ item.purchasedFabrics.length }}
+          </template>
+          <template v-slot:[`item.shipTo`]="{ item }">
+            {{ item.manufacturer.name }}
+          </template>
+          <template v-slot:[`item.note`]="{ item }">
+            <div class="show-note">{{ item.note }}</div>
+          </template>
+          <template v-slot:[`item.autoSendDate`]="{ item }">
+            {{ item.autoSendDate | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-menu>
+              <template v-slot:activator="{ on: onMenu }">
+                <v-btn
+                  icon
+                  :small="$vuetify.breakpoint.smAndUp"
+                  class="float-right"
+                  v-on="onMenu"
+                >
+                  <v-icon size="20">mdi-dots-vertical</v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-list dense class="py-0" style="font-weight: 400 !important">
+                  <v-list-item class="pl-4 pr-10" @click="sendNow(item)">
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-email-fast-outline</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Send Now</v-list-item-title>
+                  </v-list-item>
+
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="showAddNoteModal(item)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-text-box-plus-outline</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Add Note</v-list-item-title>
+                  </v-list-item>
+
+                  <v-list-item class="pl-4 pr-10" @click="viewFabrics(item)">
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-magnify-expand</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>View Fabrics</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-card>
+            </v-menu>
+          </template>
+        </v-data-table>
+      </v-card-text>
+      <v-card-title class="headline pt-12 pb-7">Fabrics</v-card-title>
+      <v-card-text
+        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+        class="pb-0"
+      >
+        <v-text-field
+          placeholder="Search Fabrics"
+          v-model="search"
+          solo
+          flat
+          hide-details
+          prepend-inner-icon="mdi-magnify"
+          dense
+          class="ml-n3"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+        ></v-text-field>
+      </v-card-text>
+      <v-card-text class="pt-2">
+        <v-data-table
+          :fields="'Date'"
+          :headers="fabricHeaders"
+          :items="purchasedFabrics"
+          :items-per-page="10"
+          :search="search"
+          class="elevation-0 custom-action-icon"
+          no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
+        >
+          <template v-slot:[`item.added`]="{ item }">
+            {{ item.createdDate | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.status`]="{ item }">
+            <div class="d-flex align-center" v-if="item.status == 'Pending'">
+              <v-icon color="orange" size="18" class="mr-1"
+                >mdi-clock-time-four</v-icon
+              >
+              Pending
+            </div>
+            <div
+              class="d-flex align-center"
+              v-else-if="item.status == 'Ordered'"
+            >
+              <v-icon color="green" size="18" class="mr-1"
+                >mdi-check-circle</v-icon
+              >
+              Ordered 3/24/22
+            </div>
+            <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
+              <v-icon color="grey darken-1" size="18" class="mr-1"
+                >mdi-pause-circle</v-icon
+              >
+              On Hold
+            </div>
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-menu>
+              <template v-slot:activator="{ on: onMenu }">
+                <v-btn
+                  icon
+                  :small="$vuetify.breakpoint.smAndUp"
+                  class="float-right"
+                  v-on="onMenu"
+                >
+                  <v-icon size="20">mdi-dots-vertical</v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-list dense class="py-0">
+                  <v-list-item class="pl-4 pr-10" @click="placeHold(item)">
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-pause-circle-outline</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>
+                      {{
+                        item.status == "Hold"
+                          ? "Remove fabric from hold"
+                          : "Place fabric on Hold"
+                      }}
+                    </v-list-item-title>
+                  </v-list-item>
+
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="deletePurchasedFabric(item)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-close</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Remove from PO</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-card>
+            </v-menu>
+          </template>
+        </v-data-table>
+      </v-card-text>
+    </v-card>
+    <add-note-modal ref="addNoteModal" />
+    <dialog-delete-item
+      :item="'fabric source'"
+      :isLoading="loadingRemove"
+      @remove="doDeleteFabricSource()"
+      ref="removeModal"
+    />
+  </v-container>
+</template>
+
+<script>
+import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import { mapGetters } from "vuex";
+import { filters } from "@/utils/utils";
+export default {
+  name: "FabricOrders",
+  components: {
+    AddNoteModal,
+    DialogDeleteItem,
+  },
+  filters,
+  created() {
+    this.fetchFabricPOs();
+  },
+  data() {
+    return {
+      fabricPOs: [],
+      purchasedFabrics: [],
+      poHeaders: [
+        { text: "Generated", value: "createdDate" },
+        { text: "PO #", value: "aliasId" },
+        { text: "Source", value: "source" },
+        { text: "Fabrics", value: "noFabrics" },
+        { text: "Ship To", value: "shipTo" },
+        { text: "Note", value: "note", width: "300px" },
+        { text: "Auto-Send", value: "autoSendDate" },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: "100px",
+        },
+      ],
+      // fabricItems: [
+      //   {
+      //     added: "3/30/22",
+      //     client: "John Smith",
+      //     fabSource: "Gladson",
+      //     fabricNumber: "N232-23",
+      //     fabricDesc: "grey herringbone",
+      //     quantity: "4.125",
+      //     associatedPO: "4596",
+      //   },
+      //   {
+      //     added: "3/30/22",
+      //     client: "Bill Ding",
+      //     fabSource: "Ariston",
+      //     fabricNumber: "RR-23",
+      //     fabricDesc: "Navy hopsack",
+      //     quantity: "2",
+      //     associatedPO: "4582",
+      //   },
+      // ],
+      fabricHeaders: [
+        { text: "Added", value: "added" },
+        { text: "Client", value: "customer" },
+        { text: "Source", value: "fabric_source" },
+        { text: "Fabric #", value: "fabric_number" },
+        { text: "Description", value: "fabric_description" },
+        { text: "Quantity", value: "fabric_length" },
+        { text: "PO #", value: "aliasId" },
+        {
+          text: "Status",
+          value: "status",
+          width: "136px",
+        },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: "136px",
+        },
+      ],
+
+      search: "",
+      curPurchasedFabric: null,
+      loadingRemove: false,
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    init() {
+      this.curPurchasedFabric = null;
+      this.fabricPOs = [];
+      this.purchasedFabrics = [];
+    },
+    async fetchFabricPOs() {
+      try {
+        this.init();
+        const resp = await this.$http.get(
+          `/fabric-po/get-fabric-po/${this.storeId}`
+        );
+        const { fabricPOs, garments } = resp.data;
+        fabricPOs.forEach((fabricPO) => {
+          fabricPO.createdDate = new Date(fabricPO.createdDate);
+          fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
+          fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
+            purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
+            purchasedFabric.aliasId = fabricPO.aliasId;
+            purchasedFabric.customer =
+              purchasedFabric.garment.order.customer.firstName +
+              " " +
+              purchasedFabric.garment.order.customer.lastName;
+            const garment = garments.find(
+              (gar) => gar.id == purchasedFabric.garment.id
+            );
+            if (!garment) {
+              return;
+            }
+            purchasedFabric.fabric_source = fabricPO.fabricSource.name;
+            purchasedFabric.fabric_number = garment.fabric_number;
+            purchasedFabric.fabric_description = garment.fabric_description;
+            purchasedFabric.fabric_length = garment.fabric_length;
+          });
+          this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
+        });
+        this.fabricPOs = fabricPOs;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    showAddNoteModal(item) {
+      this.$refs.addNoteModal.open(item);
+    },
+    viewFabrics(item) {
+      this.search = `${item.aliasId}`;
+      this.$forceUpdate();
+    },
+    async sendNow(item) {
+      try {
+        const resp = await this.$http.get(`/fabric-po/send-email/${item.id}`);
+
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Failed to send email",
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+
+        await this.fetchFabricPOs();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async placeHold(item) {
+      try {
+        const resp = await this.$http.put(
+          `/fabric-po/update-status/${item.id}`
+        );
+
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Failed to update the status",
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+        item.status = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    deletePurchasedFabric(item) {
+      this.curPurchasedFabric = item;
+      this.$refs.removeModal.open();
+    },
+    async doDeleteFabricSource() {
+      const vm = this;
+      vm.loadingRemove = true;
+      try {
+        const resp = await vm.$http.delete(
+          `/fabric-po/purchased-fabric/${this.curPurchasedFabric.id}`
+        );
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchFabricPOs();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+    },
+  },
+};
+</script>
+
+<style lang="scss">
+tbody tr {
+  .hover-icon {
+    opacity: 0;
+    margin-top: 4px;
+  }
+  &:hover .hover-icon {
+    opacity: 1;
+  }
+}
+
+.show-note {
+  white-space: pre;
+}
+</style>

@@ -64,7 +64,7 @@ export default {
       valid: false,
       updatingUnit: false,
       fabricSourceToStoreId: 0,
-      unit: 1,
+      unit: 0,
     };
   },
   computed: {
@@ -79,7 +79,7 @@ export default {
     resetForm() {
       this.updatingUnit = false;
       this.fabricSourceToStoreId = 0;
-      this.unit = 1;
+      this.unit = 0;
     },
     async updateUnit() {
       const vm = this;
