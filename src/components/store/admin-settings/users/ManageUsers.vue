@@ -1,8 +1,8 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Users</v-card-title>
+    <v-card-title class="headline pb-4">Team Members</v-card-title>
     <v-card-text>
-      Manage users and client access
+      Manage user accounts and client access
       <a
         href="https://my.mtmpro.com/support-site#/187"
         target="_blank"
