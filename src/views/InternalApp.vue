@@ -443,6 +443,11 @@ export default Vue.extend({
         path: "/garments",
         icon: "mdi-layers",
       },
+      // {
+      //   title: "Fabric Orders",
+      //   path: "/fabric-orders",
+      //   icon: "mdi-select-inverse",
+      // },
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || "",

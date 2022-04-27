@@ -1,0 +1,547 @@
+<template>
+  <div>
+    <v-card flat>
+      <v-card-title class="headline pb-4">Fabrics</v-card-title>
+
+      <!-- <v-card-text>
+        Manage fabric stuff!
+        <a
+          href="https://my.mtmpro.com/support-site#/103"
+          target="_blank"
+          class="ml-2"
+          >Learn more</a
+        >
+        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      </v-card-text> -->
+      <v-card-title class="title pb-0">Shipping Addresses</v-card-title>
+      <v-card-text class="pt-0">
+        Include a shipping address for each manufacturer on your fabric POs
+      </v-card-text>
+      <v-card-text class="pt-0">
+        <v-data-table
+          :headers="headers"
+          :items="manufacturers ? manufacturers : []"
+          :items-per-page="-1"
+          sort-by="name"
+          :loading="manufacturers === null"
+          no-data-text="Show all store Fabric Sources here with edit button that opens EditShippingModal"
+          :mobile-breakpoint="200"
+          :search="search"
+          hide-default-footer
+        >
+          <template v-slot:[`item.shippingAddress`]="{ item }">
+            <div class="show-note" v-html="item.shippingAddress"></div>
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              depressed
+              id="manage-manufacturer-displayName"
+              class="mr-2 primary--text"
+              @click="editShippingAddress(item)"
+            >
+              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
+              Shipping Address
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+      <v-card-title class="title pb-0">Schedule Sending</v-card-title>
+      <v-card-text class="pt-0">
+        <div class="pb-3">
+          Add a daily or week schedule for when fabric POs are automatically
+          sent. POs that are not scheduled must be sent manually.
+        </div>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <div class="pt-0">
+            <v-list outlined max-width="550">
+              <div class="pb-5">
+                <v-select
+                  outlined
+                  :items="timezones"
+                  item-text="timezone"
+                  item-value="value"
+                  v-model="timezone"
+                  autocomplete
+                  placeholder="select timezone"
+                  hide-details
+                  dense
+                  clearable
+                  :menu-props="{ offsetY: true }"
+                  class="mx-2 mt-4"
+                  :rules="[rules.required]"
+                ></v-select>
+              </div>
+              <v-list-item
+                class="d-flex align-center"
+                v-for="(week, i) in weeks"
+                :key="i"
+              >
+                <v-list-item-content>
+                  <v-switch
+                    inset
+                    dense
+                    class="ml-2"
+                    v-model="week.enabled"
+                  ></v-switch>
+                  {{ week.day }}
+                </v-list-item-content>
+                <v-list-item-content class="d-flex align-center">
+                  <!-- User Dropdown -->
+                  <v-select
+                    v-if="week.enabled"
+                    outlined
+                    :items="times"
+                    item-text="time"
+                    item-value="value"
+                    v-model="week.time"
+                    autocomplete
+                    placeholder="select time"
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    class="mr-2"
+                    :rules="[rules.required]"
+                    :readonly="!week.enabled"
+                  ></v-select>
+                  <v-select
+                    v-else
+                    outlined
+                    :items="times"
+                    item-text="time"
+                    item-value="value"
+                    v-model="week.time"
+                    autocomplete
+                    placeholder="select time"
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    class="mr-2"
+                    :readonly="!week.enabled"
+                  ></v-select>
+                </v-list-item-content>
+                <v-list-item-content class="d-flex align-center">
+                  <!-- User Dropdown -->
+                  <v-select
+                    outlined
+                    :items="am_pm"
+                    item-text="text"
+                    item-value="value"
+                    v-model="weeks[i].am"
+                    autocomplete
+                    placeholder=""
+                    hide-details
+                    dense
+                    :menu-props="{ offsetY: true }"
+                    class="am-dropdown"
+                    :readonly="!week.enabled"
+                  ></v-select>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item class="d-flex align-center justify-center">
+                <v-btn color="primary" @click="saveSchedule()" elevation="0">
+                  Save
+                </v-btn>
+              </v-list-item>
+            </v-list>
+          </div>
+        </v-form>
+      </v-card-text>
+      <v-card-title class="title pb-0">Email Recipients</v-card-title>
+      <v-card-text class="pt-0">
+        <div class="pb-7">Select email recipients for fabric POs</div>
+        <div class="pt-0"></div>
+        <v-expansion-panels>
+          <v-expansion-panel
+            v-for="(fabricSource, index) in fabricSources"
+            :key="fabricSource.id"
+          >
+            <v-expansion-panel-header>
+              {{ fabricSource.name }}
+            </v-expansion-panel-header>
+            <v-expansion-panel-content class="pt-5">
+              <div class="mt-n5 mb-4">
+                <v-row class="py-5">
+                  <v-col class="col-12 col-md-4">
+                    <v-radio-group
+                      v-model="fabricSource.carbonType"
+                      dense
+                      hide-details
+                      class="mt-0 pt-0"
+                    >
+                      <v-radio :value="'cc'" label="CC"> </v-radio>
+                      <v-card-text class="pa-0 explainer mb-5"
+                        >All recipients are included on one email and can see
+                        other recipients</v-card-text
+                      >
+                      <v-radio :value="'bcc'" label="BCC"></v-radio>
+                      <v-card-text class="pa-0 explainer"
+                        >Each recipient receives a separate email and cannot see
+                        other recipients</v-card-text
+                      >
+                    </v-radio-group>
+                  </v-col>
+                  <v-divider vertical></v-divider>
+                  <v-col class="col-12 col-md-8">
+                    <v-card-text class="pt-0 pr-2">
+                      <form autocomplete="off">
+                        <transition-group name="slide-x-transition" tag="div">
+                          <v-text-field
+                            :autofocus="
+                              indexE === fabricSource.emails.length - 1
+                            "
+                            :ref="'newField'"
+                            dense
+                            outlined
+                            v-for="(email, indexE) in fabricSource.emails"
+                            v-on:keydown.enter.prevent
+                            :key="email + indexE"
+                            v-model="email.email"
+                            class="recipient-email"
+                            placeholder="Recipient Email"
+                            prepend-inner-icon="mdi-email"
+                            append-outer-icon="mdi-trash-can-outline"
+                            @click:append-outer="
+                              deleteEmailField(email, index, indexE)
+                            "
+                            :rules="[rules.email]"
+                          >
+                            <template v-slot:append-outer>
+                              <v-btn
+                                icon
+                                small
+                                @click="deleteEmailField(email, index, indexE)"
+                              >
+                                <v-icon color="error" size="16"
+                                  >mdi-trash-can-outline</v-icon
+                                >
+                              </v-btn>
+                            </template></v-text-field
+                          >
+                        </transition-group>
+                      </form>
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="addEmailField(index)"
+                        class="mb-4 mt-n2"
+                      >
+                        <v-icon size="18" left>mdi-plus</v-icon>
+                        Add Recipient
+                      </v-btn>
+                    </v-card-text>
+                  </v-col>
+                </v-row>
+                <v-card-actions
+                  class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8"
+                >
+                  <v-btn
+                    color="primary"
+                    @click="saveEmails(fabricSource)"
+                    elevation="0"
+                  >
+                    Save
+                  </v-btn>
+                </v-card-actions>
+              </div>
+            </v-expansion-panel-content>
+          </v-expansion-panel>
+        </v-expansion-panels>
+      </v-card-text>
+    </v-card>
+
+    <add-note-modal ref="editShippingModal" />
+    <edit-shipping-modal ref="shippingModal"></edit-shipping-modal>
+  </div>
+</template>
+
+<script>
+import { mapActions, mapGetters } from "vuex";
+import { formInputRules, times, am_pm, timezones } from "@/utils/utils";
+import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
+import AddNoteModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal.vue";
+
+export default {
+  components: {
+    EditShippingModal,
+    AddNoteModal,
+  },
+  async created() {
+    this.getManufacturers();
+    this.fetchScheduleData();
+    await this.fetchSelectedFabricSources();
+    await this.fetchSelectedFabricSourceEmails();
+  },
+  data() {
+    return {
+      manufacturers: [],
+      headers: [
+        { text: "Fabric Source", value: "name" },
+        { text: "Shipping Address", value: "shippingAddress" },
+        { value: "action", align: "right", sortable: false },
+      ],
+      fabricSources: [],
+      headersForDefaultQuantity: [
+        {
+          text: "Manufacturer Name",
+          value: "manufacturer.showName",
+          width: "40%",
+        },
+        { text: "Garment", value: "garmentName", width: "30%" },
+        { text: "Default Quantity", value: "default_quantity", width: "30%" },
+        { value: "action", sortable: false, align: "right", width: "270px" },
+      ],
+      times,
+      am_pm,
+      timezones,
+      timezone: "",
+      search: "",
+      loadingRemove: false,
+      btnloader: false,
+      curFabricSource: null,
+      curDefaultQuantity: null,
+      forms: [],
+      items: [],
+      companyMail: "",
+      tempManuf: [],
+      rules: formInputRules,
+      valid: true,
+      weeks: [
+        { enabled: false, day: "Sunday", time: null, am: "AM" },
+        { enabled: false, day: "Monday", time: null, am: "AM" },
+        { enabled: false, day: "Tuesday", time: null, am: "AM" },
+        { enabled: false, day: "Wednesday", time: null, am: "AM" },
+        { enabled: false, day: "Thursday", time: null, am: "AM" },
+        { enabled: false, day: "Friday", time: null, am: "AM" },
+        { enabled: false, day: "Saturday", time: null, am: "AM" },
+      ],
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    ...mapActions(["setLoading"]),
+    async fetchSelectedFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        resp.data.forEach((fabricSource) => {
+          fabricSource.carbonType = "cc";
+          fabricSource.emails = [];
+        });
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers?storeId=${this.storeId}`
+        );
+        resp.data.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+          el.shippingAddress = "";
+          el.shippingId = 0;
+        });
+        this.manufacturers = resp.data;
+        await this.fetchShippingAddresses(
+          this.manufacturers.map((manu) => manu.id)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchShippingAddresses(manuIds) {
+      try {
+        const resp = await this.$http.post(
+          `/manufacturers/shipping-address?storeId=${this.storeId}`,
+          {
+            manuIds,
+          }
+        );
+        this.manufacturers.forEach((manufacturer) => {
+          const manuShipping = resp.data.find(
+            (item) => item.manu.id == manufacturer.id
+          );
+
+          if (manuShipping) {
+            manufacturer.shippingAddress = manuShipping.shippingAddress;
+            manufacturer.shippingId = manuShipping.id;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    editShippingAddress(item) {
+      this.$refs.editShippingModal.open(item);
+    },
+    async fetchSelectedFabricSourceEmails() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/email/${this.storeId}`
+        );
+
+        this.fabricSources.forEach((fabricSource) => {
+          let fsEmails = resp.data.filter((fsEmail) => {
+            return fsEmail.fs2storeSelected.fabricSource.id == fabricSource.id;
+          });
+          fabricSource.emails = fsEmails;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    addEmailField(index) {
+      this.fabricSources[index].emails.push({ id: null, email: "" });
+    },
+    async deleteEmailField(data, index, indexE) {
+      this.fabricSources[index].emails.splice(indexE, 1);
+      try {
+        if (data && data.id) {
+          await this.$http.delete(`/fabric-sources/email/${data.id}`);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    // save Emails
+    async saveEmails(item) {
+      const payload = {
+        emails: item.emails,
+        carbonType: item.carbonType,
+        fs2storeSelected: item.fabricSourceToStoreId,
+      };
+      try {
+        await this.$http.post(
+          `/fabric-sources/email/create/${this.storeId}`,
+          payload
+        );
+        const obj = {
+          message: "Fabric source email updated",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async saveSchedule() {
+      if (!this.$refs.form.validate()) {
+        return;
+      }
+      const payload = {
+        timezone: this.timezone,
+        weeks: this.weeks,
+      };
+      try {
+        await this.$http.post(`/fabric-po/time/${this.storeId}`, payload);
+        const obj = {
+          message: "Fabric PO schedule updated",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchScheduleData() {
+      try {
+        const resp = await this.$http.get(`/fabric-po/time/${this.storeId}`);
+        const { fabricPOTimezone, fabricPOSchedules } = resp.data;
+        this.timezone = fabricPOTimezone.timeOffset;
+        fabricPOSchedules.forEach((fabricPOSchedule) => {
+          const dayData = this.weeks[fabricPOSchedule.day];
+          if (dayData) {
+            dayData.enabled = true;
+            if (fabricPOSchedule.time >= 720) {
+              dayData.am = "PM";
+              fabricPOSchedule.time -= 720;
+            }
+
+            dayData.time = fabricPOSchedule.time
+              ? fabricPOSchedule.time
+              : `${fabricPOSchedule.time}`;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+  },
+};
+</script>
+
+<style scoped lang="scss">
+@media only screen and (max-width: 600px) {
+  .theme--light.v-data-table
+    > .v-data-table__wrapper
+    > table
+    > tbody
+    > tr:not(:last-child)
+    > td:last-child {
+    display: none;
+  }
+  .v-data-table::v-deep
+    > .v-data-table__wrapper
+    .v-data-table__mobile-row:last-child {
+    padding: 24px 0 22px;
+    margin-bottom: 0px;
+  }
+}
+.show-note {
+  white-space: pre;
+}
+.am-dropdown {
+  width: 40px;
+}
+</style>

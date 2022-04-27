@@ -107,7 +107,7 @@ export default {
       this.savingFabricSource = false;
       this.fabricSources = [];
       this.fabricSourceId = 0;
-      this.unit = 1;
+      this.unit = 0;
     },
     async selectFabricSource(enterKey = false) {
       if (
