@@ -42,9 +42,9 @@
             <v-tab href="#fabrics"
               ><v-icon left>mdi-select-inverse</v-icon>Fabric Options</v-tab
             >
-            <v-tab href="#fabric_pos"
+            <!-- <v-tab href="#fabric_pos"
               ><v-icon left>mdi-file-table-outline</v-icon>Fabric POs</v-tab
-            >
+            > -->
             <v-card-text
               class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
               >Data Management</v-card-text
@@ -124,14 +124,14 @@
             >
               <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
-            <v-tab-item
+            <!-- <v-tab-item
               value="fabric_pos"
               class="mb-10"
               transition="fade-up"
               reverse-transition="fade-up"
             >
               <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
-            </v-tab-item>
+            </v-tab-item> -->
             <v-tab-item
               value="measurement_template"
               class="mb-10"
@@ -159,7 +159,7 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
-import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
+// import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -172,7 +172,7 @@ export default {
     Status,
     Users,
     ManageFabrics,
-    ManageFabricPos,
+    // ManageFabricPos,
     Tags,
     ManageMeasurementTemplates,
   },
