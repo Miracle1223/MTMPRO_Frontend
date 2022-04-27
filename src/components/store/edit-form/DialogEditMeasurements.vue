@@ -113,17 +113,25 @@
             <!-- Check Button -->
             <v-btn
               v-if="!previewMode"
-              style="margin-top: 4px !imporant"
+              style="margin-top: 8px !important"
+              :outlined="checkForm"
               depressed
               small
-              :text="checkForm ? false : true"
-              :color="checkForm ? 'error' : ''"
-              class="mr-6 ml-10"
-              :class="checkForm ? '' : 'primary--text'"
+              :color="checkForm ? 'primary' : ''"
+              class="mr-5 ml-10"
               @click="checkForm = !checkForm"
             >
-              <v-icon size="16" left>mdi-check-underline</v-icon>Blank
-              Fields</v-btn
+              <v-icon
+                v-if="!checkFormRequired"
+                size="16"
+                class="success--text"
+                left
+              >
+                mdi-check-circle
+              </v-icon>
+              <v-icon v-else size="16" class="error--text" left
+                >mdi-alert-circle</v-icon
+              ><span class="primary--text">Check Missing Fields</span></v-btn
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
@@ -458,6 +466,7 @@ export default {
       templateData: [],
       useTemplate: false,
       templateGarmentName: null,
+      refreshRequired: false,
     };
   },
   watch: {
@@ -538,6 +547,23 @@ export default {
     window.addEventListener("keydown", this.keyNav);
   },
   computed: {
+    checkFormRequired() {
+      this.refreshRequired;
+      return this.childFields.some((cf) => {
+        return cf.form.some((field) => {
+          if (!field.required) {
+            return false;
+          }
+          if (
+            (!field.selected && field.selected !== 0) ||
+            (field.selected && field.selected.length === 0)
+          ) {
+            return true;
+          }
+          return false;
+        });
+      });
+    },
     sortedTemplates() {
       let filteredArray = this.templates;
       if (this.searchTemplates) {
@@ -810,6 +836,7 @@ export default {
           });
         }
       });
+      this.refreshRequired = !this.refreshRequired;
       this.$forceUpdate();
     },
     saveIndividual(val) {

@@ -3,7 +3,8 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Style Templates</v-card-title>
       <v-card-text>
-        Create templates to quickly apply garments styles with preloaded options
+        Create pre-loaded templates to quickly apply styles to your garments.
+        You can search template names when applying templates.
         <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"

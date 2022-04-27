@@ -246,17 +246,25 @@
             <!-- Check Button -->
             <v-btn
               v-if="!previewMode && !templateMode"
-              style="margin-top: 4px !important"
+              style="margin-top: 8px !important"
+              :outlined="checkForm"
               depressed
               small
-              :text="checkForm ? false : true"
-              :color="checkForm ? 'error' : ''"
+              :color="checkForm ? 'primary' : ''"
               class="mr-5 ml-10"
-              :class="checkForm ? '' : 'primary--text'"
               @click="checkForm = !checkForm"
             >
-              <v-icon size="16" left>mdi-check-underline</v-icon>Blank
-              Fields</v-btn
+              <v-icon
+                v-if="!checkFormRequired"
+                size="16"
+                class="success--text"
+                left
+              >
+                mdi-check-circle
+              </v-icon>
+              <v-icon v-else size="16" class="error--text" left
+                >mdi-alert-circle</v-icon
+              ><span class="primary--text">Check Missing Fields</span></v-btn
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
@@ -584,7 +592,7 @@ export default {
       searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
       searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
       searchTermsSuit: ["Button", "Lining", "Lapel", "Pocket", "Vent"],
-      // checkFields: false,
+      refreshRequired: false,
     };
   },
   watch: {
@@ -627,6 +635,23 @@ export default {
     document.removeEventListener("keydown", this.keyNav);
   },
   computed: {
+    checkFormRequired() {
+      this.refreshRequired;
+      return this.childFields.some((cf) => {
+        return cf.form.some((field) => {
+          if (!field.required) {
+            return false;
+          }
+          if (
+            (!field.selected && field.selected !== 0) ||
+            (field.selected && field.selected.length === 0)
+          ) {
+            return true;
+          }
+          return false;
+        });
+      });
+    },
     sortedTemplates() {
       let filteredArray = this.templates;
       if (this.searchTemplates) {
@@ -943,13 +968,6 @@ export default {
         }
       } else return;
     },
-    requiredShakeIcon(item) {
-      //cfsubitem
-      item.requiredShake = true;
-      setTimeout(() => {
-        item.requiredShake = false;
-      }, 1000);
-    },
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
@@ -1074,6 +1092,7 @@ export default {
           }
         });
       }
+      this.refreshRequired = !this.refreshRequired;
       this.$forceUpdate();
     },
     async handleImgUpload(imagetobeuploaded) {

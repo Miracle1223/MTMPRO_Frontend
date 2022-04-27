@@ -3,7 +3,9 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Tags</v-card-title>
       <v-card-text>
-        Create templates to quickly apply garments styles with preloaded options
+        Add tags in the settings below or in any client profile to quickly
+        categorize, search, and sort groups of clients. Ideal for wedding
+        parties, events, sports teams, and more.
         <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
@@ -24,7 +26,7 @@
           elevation="0"
           @click="$refs.addTagModal.open()"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Tag
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Tag
         </v-btn>
         <v-text-field
           placeholder="Search Tags"
