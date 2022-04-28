@@ -351,6 +351,8 @@ export default {
           note: "",
           historyId: 0,
           statusColor: statusColor,
+          createdBy: this.createdBy,
+          submittedUser: this.submittedUser,
           statusIcon: statusIcon,
           noteAdded: false,
           textFocusStatus: false,
@@ -430,11 +432,11 @@ export default {
           this.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
             note: workflowStatus.note,
-            createdBy: this.createdBy,
-            submittedUser: this.submittedUser,
+            createdBy: workflowStatus.createdBy,
+            submittedUser: workflowStatus.submittedUser,
             historyId: workflowStatus.id,
-            statusColor: status.color,
-            statusIcon: status.icon,
+            statusColor: status && status.color,
+            statusIcon: status && status.icon,
             noteAdded: workflowStatus.note ? true : false,
             textFocusStatus: false,
             createdDate: moment(
@@ -472,7 +474,7 @@ export default {
     ) {
       this.isOpen = true;
       this.submittedUser = this.$auth.user.sub;
-      this.createdBy = createdBy;
+      this.createdBy = this.$auth.user.picture;
       this.garmentType = garmentType;
       this.fabricImage = fabricImage;
       this.garmentNumber = garmentNumber;
