@@ -74,7 +74,7 @@
                       !companyMails || !availableManufMails.includes(group)
                     "
                   ></v-checkbox>
-                  <!-- <div class="d-flex align-center ml-4">PO</div>
+                  <div class="d-flex align-center ml-4">PO</div>
                   <v-checkbox
                     v-model="headerCheckboxPO"
                     class="float-right"
@@ -87,7 +87,7 @@
                     :disabled="
                       !companyMails || !availableManufMails.includes(group)
                     "
-                  ></v-checkbox> -->
+                  ></v-checkbox>
                 </div>
               </div>
             </td>
@@ -134,7 +134,7 @@
             ></v-simple-checkbox>
           </template>
 
-          <!-- <template v-slot:[`item.action_po`]="{ item }">
+          <template v-slot:[`item.action_po`]="{ item }">
             <v-simple-checkbox
               v-model="item.action_po"
               class="float-right"
@@ -148,7 +148,7 @@
                 !availableManufMails.includes(item.manufacturer.name)
               "
             ></v-simple-checkbox>
-          </template> -->
+          </template>
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
@@ -188,8 +188,8 @@
         >
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
-          <!-- &nbsp;and Send to PO
-          <span class="item-count">{{ selectedCountPO }}</span> -->
+          &nbsp;and Send to PO
+          <span class="item-count">{{ selectedCountPO }}</span>
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -238,7 +238,7 @@ export default {
           align: " d-none d-sm-table-cell",
         },
         { text: "", value: "action", sortable: false, align: "right" },
-        // { text: "", value: "action_po", sortable: false, align: "right" },
+        { text: "", value: "action_po", sortable: false, align: "right" },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -308,9 +308,9 @@ export default {
       }
     },
     async continueSending() {
-      // if (this.selectedCountPO) {
-      //   await this.sendToFabricPO();
-      // }
+      if (this.selectedCountPO) {
+        await this.sendToFabricPO();
+      }
       if (!this.selectedCount) {
         return;
       }
