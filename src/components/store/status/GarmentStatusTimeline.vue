@@ -108,7 +108,7 @@
             >
               <template v-slot:icon>
                 <v-avatar class="elevation-0" size="36">
-                  <img v-bind:src="createdBy" />
+                  <img v-bind:src="workflowStatus.createdBy" />
                 </v-avatar>
               </template>
               <div class="status-overline d-flex align-center">
@@ -281,6 +281,7 @@ export default {
       manufacturer: "",
       garmentNumber: "",
       createdBy: "",
+      submittedUser: "",
       workflowStatuses: [],
       lastStatusWorkflow: "",
       currentStatus: null,
@@ -374,6 +375,7 @@ export default {
               {
                 note: statusWorkflow.note,
                 createdBy: statusWorkflow.createdBy,
+                submittedUser: statusWorkflow.submittedUser,
                 historyId: statusWorkflow.historyId,
                 statusWorkflow: statusWorkflow.statusWorkflow,
                 originalDate: statusWorkflow.originalDate.toISOString(),
@@ -428,6 +430,8 @@ export default {
           this.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
             note: workflowStatus.note,
+            createdBy: this.createdBy,
+            submittedUser: this.submittedUser,
             historyId: workflowStatus.id,
             statusColor: status.color,
             statusIcon: status.icon,
@@ -467,7 +471,7 @@ export default {
       manufacturer
     ) {
       this.isOpen = true;
-      this.submittedUser = submittedUser;
+      this.submittedUser = this.$auth.user.sub;
       this.createdBy = createdBy;
       this.garmentType = garmentType;
       this.fabricImage = fabricImage;
