@@ -68,7 +68,10 @@
             <div class="show-note">{{ item.note }}</div>
           </template>
           <template v-slot:[`item.autoSendDate`]="{ item }">
-            {{ item.autoSendDate | twoformatyear1 }}
+            <template v-if="item.autoSendDate">
+              {{ item.autoSendDate | twoformatyear1 }}
+            </template>
+            <template v-else>Manual send required</template>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-menu>
@@ -164,6 +167,12 @@
                 >mdi-pause-circle</v-icon
               >
               On Hold
+            </div>
+            <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
+              <v-icon color="green" size="18" class="mr-1"
+                >mdi-check-circle</v-icon
+              >
+              Sent {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -322,6 +331,7 @@ export default {
           fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
+            purchasedFabric.sendDate = fabricPO.sendDate;
             purchasedFabric.aliasId = fabricPO.aliasId;
             purchasedFabric.customer =
               purchasedFabric.garment.order.customer.firstName +
