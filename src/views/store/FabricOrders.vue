@@ -68,10 +68,10 @@
             <div class="show-note">{{ item.note }}</div>
           </template>
           <template v-slot:[`item.autoSendDate`]="{ item }">
-            <template v-if="item.autoSendDate">
-              {{ item.autoSendDate | twoformatyear1 }}
-            </template>
-            <template v-else>Manual send required</template>
+            <span v-if="item.autoSendDate">
+              {{ new Date(item.autoSendDate) | twoformatyear1 }}
+            </span>
+            <span v-else>Manual send required</span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-menu>
@@ -328,7 +328,6 @@ export default {
         const { fabricPOs, garments } = resp.data;
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
-          fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
