@@ -1,7 +1,11 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabrics</v-card-title>
+      <v-card-title class="headline">Fabric Purchase Orders</v-card-title>
+      <v-card-text class="pt-2 pb-75">
+        Set up POs to be automatically sent on a schedule and provide important
+        information for shipment and email sending.
+      </v-card-text>
 
       <!-- <v-card-text>
         Manage fabric stuff!
@@ -13,57 +17,26 @@
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
       </v-card-text> -->
-      <v-card-title class="title pb-0">Shipping Addresses</v-card-title>
+      <v-card-title class="title pb-2">Schedule Automatic Sending</v-card-title>
       <v-card-text class="pt-0">
-        Include a shipping address for each manufacturer on your fabric POs
-      </v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          :headers="headers"
-          :items="manufacturers ? manufacturers : []"
-          :items-per-page="-1"
-          sort-by="name"
-          :loading="manufacturers === null"
-          no-data-text="Show all store Fabric Sources here with edit button that opens EditShippingModal"
-          :mobile-breakpoint="200"
-          :search="search"
-          hide-default-footer
-        >
-          <template v-slot:[`item.shippingAddress`]="{ item }">
-            <div class="show-note" v-html="item.shippingAddress"></div>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
-            <v-btn
-              small
-              depressed
-              id="manage-manufacturer-displayName"
-              class="mr-2 primary--text"
-              @click="editShippingAddress(item)"
-            >
-              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Shipping Address
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
-      <v-card-title class="title pb-0">Schedule Sending</v-card-title>
-      <v-card-text class="pt-0">
-        <div class="pb-3">
-          Add a daily or week schedule for when fabric POs are automatically
-          sent. POs that are not scheduled must be sent manually.
+        <div class="pb-0">
+          Select times when fabric POs will automatically be sent from MTMPRO.
+          POs can also be sent manually at any time from the 'Fabric PO' screen
+          in addition to scheduled sending.
         </div>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <div class="pt-0">
-            <v-list outlined max-width="550">
-              <div class="pb-5">
+          <div class="pt-0 ml-n3">
+            <v-list max-width="480">
+              <!-- Timezone -->
+              <div class="pb-5 pl-0 pr-2">
                 <v-select
+                  label="Timezone"
                   outlined
                   :items="timezones"
                   item-text="timezone"
                   item-value="value"
                   v-model="timezone"
                   autocomplete
-                  placeholder="select timezone"
                   hide-details
                   dense
                   clearable
@@ -72,22 +45,25 @@
                   :rules="[rules.required]"
                 ></v-select>
               </div>
+              <!-- Day of Week Item -->
               <v-list-item
-                class="d-flex align-center"
+                class="d-flex align-center ml-n2"
                 v-for="(week, i) in weeks"
                 :key="i"
               >
-                <v-list-item-content>
+                <v-list-item-content class="py-0">
                   <v-switch
                     inset
                     dense
-                    class="ml-2"
+                    class="my-1 pa-0 mr-n2 ml-1"
+                    hide-details
                     v-model="week.enabled"
+                    color="grey darken-4"
                   ></v-switch>
                   {{ week.day }}
                 </v-list-item-content>
-                <v-list-item-content class="d-flex align-center">
-                  <!-- User Dropdown -->
+                <v-list-item-content class="d-flex align-center py-0">
+                  <!-- Time -->
                   <v-select
                     v-if="week.enabled"
                     outlined
@@ -96,14 +72,14 @@
                     item-value="value"
                     v-model="week.time"
                     autocomplete
-                    placeholder="select time"
+                    placeholder="Select Time"
                     hide-details
                     dense
                     clearable
                     :menu-props="{ offsetY: true }"
-                    class="mr-2"
+                    class="mr-2 ml-auto"
                     :rules="[rules.required]"
-                    :readonly="!week.enabled"
+                    :disabled="!week.enabled"
                   ></v-select>
                   <v-select
                     v-else
@@ -113,16 +89,18 @@
                     item-value="value"
                     v-model="week.time"
                     autocomplete
-                    placeholder="select time"
+                    placeholder="Select Time"
                     hide-details
                     dense
                     clearable
                     :menu-props="{ offsetY: true }"
                     class="mr-2"
-                    :readonly="!week.enabled"
+                    :disabled="!week.enabled"
                   ></v-select>
                 </v-list-item-content>
-                <v-list-item-content class="d-flex align-center">
+                <v-list-item-content
+                  class="d-flex align-center py-0 am-dropdown"
+                >
                   <!-- User Dropdown -->
                   <v-select
                     outlined
@@ -135,24 +113,26 @@
                     hide-details
                     dense
                     :menu-props="{ offsetY: true }"
-                    class="am-dropdown"
-                    :readonly="!week.enabled"
+                    :disabled="!week.enabled"
                   ></v-select>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item class="d-flex align-center justify-center">
-                <v-btn color="primary" @click="saveSchedule()" elevation="0">
-                  Save
-                </v-btn>
-              </v-list-item>
             </v-list>
+          </div>
+          <div class="mt-2">
+            <v-btn color="primary" @click="saveSchedule()" elevation="0">
+              Save Schedule
+            </v-btn>
           </div>
         </v-form>
       </v-card-text>
-      <v-card-title class="title pb-0">Email Recipients</v-card-title>
+      <v-card-title class="title mt-5 pb-0">Email Recipients</v-card-title>
       <v-card-text class="pt-0">
-        <div class="pb-7">Select email recipients for fabric POs</div>
-        <div class="pt-0"></div>
+        <div class="pt-3 pb-6">
+          Enter the email addresses for Fabric Sources or anyone else you would
+          like to receive POs. You must enter at least 1 email address for each
+          Fabric Source for a PO to be sent.
+        </div>
         <v-expansion-panels>
           <v-expansion-panel
             v-for="(fabricSource, index) in fabricSources"
@@ -249,6 +229,40 @@
             </v-expansion-panel-content>
           </v-expansion-panel>
         </v-expansion-panels>
+      </v-card-text>
+      <v-card-title class="title pt-7 pb-0">Shipping Info</v-card-title>
+      <v-card-text class="pt-3 pb-7">
+        Include your manufacturers shipping address, email, or other important
+        information to be incuded on your fabric POs.
+      </v-card-text>
+      <v-card-text class="pt-0">
+        <v-data-table
+          :headers="headers"
+          :items="manufacturers ? manufacturers : []"
+          :items-per-page="-1"
+          sort-by="name"
+          :loading="manufacturers === null"
+          no-data-text="Show all store Fabric Sources here with edit button that opens EditShippingModal"
+          :mobile-breakpoint="200"
+          :search="search"
+          hide-default-footer
+        >
+          <template v-slot:[`item.shippingAddress`]="{ item }">
+            <div class="show-note" v-html="item.shippingAddress"></div>
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              depressed
+              id="manage-manufacturer-displayName"
+              class="mr-2 primary--text"
+              @click="editShippingAddress(item)"
+            >
+              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
+              Shipping Address
+            </v-btn>
+          </template>
+        </v-data-table>
       </v-card-text>
     </v-card>
 
@@ -542,6 +556,6 @@ export default {
   white-space: pre;
 }
 .am-dropdown {
-  width: 40px;
+  max-width: 80px;
 }
 </style>
