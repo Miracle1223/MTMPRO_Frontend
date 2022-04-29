@@ -328,6 +328,7 @@ export default {
         const { fabricPOs, garments } = resp.data;
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
+          fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
