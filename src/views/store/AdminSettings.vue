@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat style="min-height: calc(100vh - 180px)">
+    <v-card flat>
       <v-card-text class="py-0">
         <v-tabs
           v-model="tab"
@@ -9,7 +9,7 @@
           :vertical="$vuetify.breakpoint.mdAndUp"
           :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
         >
-          <v-card class="mr-5" flat outlined>
+          <v-card class="mr-7" flat outlined>
             <v-card-title class="title">Settings</v-card-title>
             <v-card-text
               class="pt-3 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
@@ -211,8 +211,22 @@ export default {
 <style scoped lang="scss">
 .v-tabs.vertical::v-deep .v-tab {
   height: auto;
-  padding: 12px 34px 12px;
+  padding: 12px 32px 12px 24px;
+
+  // &.v-tab--active {
+  //   color: #504156 !important;
+  //   > .theme--light.v-icon {
+  //     // color: var(--v-primary-base) !important;
+  //     color: #504156 !important;
+  //   }
+  // }
 }
+// .v-tabs::v-deep .v-tabs-slider-wrapper {
+//       .v-tabs-slider {
+//         background-color: #504156 !important;
+//       }
+//     }
+
 .v-tab--active.v-tab:not(:focus)::before {
   opacity: 0.03;
 }

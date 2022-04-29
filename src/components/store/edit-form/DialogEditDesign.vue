@@ -425,20 +425,19 @@
         <!--right container-->
         <v-col
           class="container-right col-md-7 custom-scroll"
-          :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
+          :class="$vuetify.breakpoint.smAndUp ? 'white' : 'white'"
         >
           <div v-if="selectedChildElement">
             <!--field card-->
             <v-card
-              :outlined="$vuetify.breakpoint.smAndUp"
-              :flat="$vuetify.breakpoint.xs"
-              class="px-2 pt-3 pb-4"
+              flat
+              class="pa-0"
               :class="
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
                   ? 'mt-5 mx-5 pad-bottom'
-                  : 'mt-12 mx-12 pad-bottom'
+                  : 'mt-6 mx-10 pad-bottom'
               "
             >
               <v-card-title
@@ -449,7 +448,7 @@
                 class="text-capitalize"
                 :class="
                   $vuetify.breakpoint.smAndUp
-                    ? 'headline pb-7'
+                    ? 'headline pb-7 px-0'
                     : $vuetify.breakpoint.xs
                     ? 'pt-2 pb-0'
                     : ''
@@ -457,7 +456,7 @@
               >
                 {{ selectedChildElement.name }}
               </v-card-title>
-              <v-card-text>
+              <v-card-text class="pa-0">
                 <component
                   v-if="showComponent"
                   :is="isComponent"
