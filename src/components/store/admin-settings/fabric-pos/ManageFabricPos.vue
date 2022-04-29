@@ -77,7 +77,6 @@
                     dense
                     clearable
                     :menu-props="{ offsetY: true }"
-                    class="mr-2 ml-auto"
                     :rules="[rules.required]"
                     :disabled="!week.enabled"
                   ></v-select>
@@ -94,14 +93,13 @@
                     dense
                     clearable
                     :menu-props="{ offsetY: true }"
-                    class="mr-2"
                     :disabled="!week.enabled"
                   ></v-select>
                 </v-list-item-content>
                 <v-list-item-content
-                  class="d-flex align-center py-0 am-dropdown"
+                  class="d-flex align-center py-0 am-dropdown ml-2"
                 >
-                  <!-- User Dropdown -->
+                  <!-- AM/PM Dropdown -->
                   <v-select
                     outlined
                     :items="am_pm"
@@ -126,12 +124,40 @@
           </div>
         </v-form>
       </v-card-text>
-      <v-card-title class="title mt-5 pb-0">Email Recipients</v-card-title>
+      <v-card-title class="title mt-5 pb-0">Email Management</v-card-title>
       <v-card-text class="pt-0">
         <div class="pt-3 pb-6">
-          Enter the email addresses for Fabric Sources or anyone else you would
-          like to receive POs. You must enter at least 1 email address for each
-          Fabric Source for a PO to be sent.
+          Enter the reply email address to receive responses from your Fabric
+          Sources.
+        </div>
+        <div class="d-flex align-start">
+          <form autocomplete="off">
+            <v-text-field
+              v-model="companyMail"
+              style="width: 270px !important"
+              outlined
+              dense
+              name="name"
+              placeholder="reply@mycompany.com"
+              :rules="[rules.email]"
+              clearable
+              v-on:keydown.enter.prevent
+            ></v-text-field>
+          </form>
+          <v-btn
+            color="primary"
+            @click="saveCompanyMail"
+            elevation="0"
+            class="ml-2"
+            style="margin-top: 2px"
+          >
+            Save Reply Email
+          </v-btn>
+        </div>
+        <div class="pt-3 pb-6">
+          Enter the email addresses where you would like to send you fabric POs
+          for each Fabric Source. Fabric Sources with no email address cannot be
+          sent through the system.
         </div>
         <v-expansion-panels>
           <v-expansion-panel
@@ -143,7 +169,7 @@
             </v-expansion-panel-header>
             <v-expansion-panel-content class="pt-5">
               <div class="mt-n5 mb-4">
-                <v-row class="py-5">
+                <v-row class="py-3">
                   <v-col class="col-12 col-md-4">
                     <v-radio-group
                       v-model="fabricSource.carbonType"
@@ -221,8 +247,9 @@
                     color="primary"
                     @click="saveEmails(fabricSource)"
                     elevation="0"
+                    class="px-4"
                   >
-                    Save
+                    Save email recipients for {{ fabricSource.name }}
                   </v-btn>
                 </v-card-actions>
               </div>
