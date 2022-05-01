@@ -310,6 +310,7 @@ export default {
     async continueSending() {
       if (this.selectedCountPO) {
         await this.sendToFabricPO();
+        this.cancel();
       }
       if (!this.selectedCount) {
         return;

@@ -7,7 +7,36 @@
     </v-card-title>
     <v-row class="mb-1">
       <v-col
+        class="col-12 col-sm-12 col-md-12"
+        v-if="section == 'Measurements'"
+      >
+        <v-row>
+          <!-- Height and weight -->
+          <v-col
+            class="col-12 col-sm-4 col-md-4 pb-0"
+            v-for="(i, index) in bookend_measurement_top"
+            :key="index"
+            :class="{ highlighter: !i.value }"
+          >
+            <v-list class="py-0">
+              <v-list-item>
+                <!--Field Name-->
+                <v-list-item-content class="field-name align-self-start">
+                  {{ i.name }}
+                </v-list-item-content>
+
+                <!--Field Value-->
+                <v-list-item-content class="field-value">
+                  {{ i.value }}
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-col>
+        </v-row>
+      </v-col>
+      <v-col
         class="col-12 col-sm-12 col-md-4"
+        :class="section == 'Measurements' ? 'pt-0' : ''"
         v-for="(cf, key) in columns"
         :key="key"
       >
@@ -145,6 +174,10 @@ export default {
       type: String,
       default: "",
     },
+    whFields: {
+      type: Array,
+      default: () => [],
+    },
     // edit: {
     //   type: Boolean,
     //   default: true,
@@ -231,6 +264,18 @@ export default {
         columns.push(this.childField.slice(col * mid, col * mid + mid));
       }
       return columns;
+    },
+    bookend_measurement_top() {
+      if (this.whFields && this.whFields.length) {
+        const allowed = ["Height", "Weight"];
+        var BMT = this.whFields.filter((el) => allowed.includes(el.name));
+        BMT.forEach((item) => {
+          item.value = item.selected;
+        });
+        return BMT;
+      } else {
+        return [];
+      }
     },
   },
   filters,

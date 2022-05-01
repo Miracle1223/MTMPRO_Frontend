@@ -642,7 +642,7 @@ export default {
             return false;
           }
           if (
-            (!field.selected && field.selected !== 0) ||
+            (!field.selected && field.selected !== "0") ||
             (field.selected && field.selected.length === 0)
           ) {
             return true;
@@ -687,7 +687,7 @@ export default {
         if (vm.checkForm) {
           singleGarmentFields = singleGarmentFields.filter(
             (field) =>
-              (!field.selected && field.selected !== 0) ||
+              (!field.selected && field.selected !== "0") ||
               (field.selected && field.selected.length === 0)
           );
         }
@@ -815,7 +815,7 @@ export default {
         }
         if (vm.checkForm) {
           filteredBT = filteredBT.filter(
-            (field) => !field.selected && field.selected !== 0
+            (field) => !field.selected && field.selected !== "0"
           );
         }
         const actualBT = filteredBT.reduce((acc, curr) => {
@@ -846,7 +846,7 @@ export default {
           if (vm.checkForm) {
             val = val.filter(
               (field) =>
-                (!field.selected && field.selected !== 0) ||
+                (!field.selected && field.selected !== "0") ||
                 (field.selected && field.selected.length === 0)
             );
           }
@@ -910,7 +910,7 @@ export default {
         }
         if (vm.checkForm) {
           filteredBB = filteredBB.filter(
-            (field) => !field.selected && field.selected !== 0
+            (field) => !field.selected && field.selected !== "0"
           );
         }
         const actualBB = filteredBB.reduce((acc, curr) => {
