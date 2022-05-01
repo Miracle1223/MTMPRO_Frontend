@@ -213,6 +213,7 @@
                     :garmentType="garment.form.garmentType.name"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
+                    :whFields="measurementsBookendBasicInfo"
                   />
                 </template>
               </v-col>
