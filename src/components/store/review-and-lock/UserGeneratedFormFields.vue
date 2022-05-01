@@ -18,10 +18,10 @@
             :key="index"
             :class="{ highlighter: !i.value }"
           >
-            <v-list class="py-0 measurements-list">
+            <v-list class="py-0">
               <v-list-item>
                 <!--Field Name-->
-                <v-list-item-content class="field-name align-content-center">
+                <v-list-item-content class="field-name align-self-start">
                   {{ i.name }}
                 </v-list-item-content>
 

@@ -248,6 +248,7 @@
                     :garmentType="n.gType"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
+                    :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
                   />
                 </template>
               </v-col>
