@@ -133,7 +133,7 @@
         <div class="d-flex align-start">
           <form autocomplete="off">
             <v-text-field
-              v-model="companyMail"
+              v-model="replyEmail"
               style="width: 270px !important"
               outlined
               dense
@@ -146,7 +146,7 @@
           </form>
           <v-btn
             color="primary"
-            @click="saveCompanyMail"
+            @click="saveReplyEmail"
             elevation="0"
             class="ml-2"
             style="margin-top: 2px"
@@ -312,6 +312,7 @@ export default {
   async created() {
     this.getManufacturers();
     this.fetchScheduleData();
+    this.fetchReplyEmail();
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
   },
@@ -345,7 +346,7 @@ export default {
       curDefaultQuantity: null,
       forms: [],
       items: [],
-      companyMail: "",
+      replyEmail: "",
       tempManuf: [],
       rules: formInputRules,
       valid: true,
@@ -550,6 +551,48 @@ export default {
               : `${fabricPOSchedule.time}`;
           }
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchReplyEmail() {
+      try {
+        const resp = await this.$http.get(
+          `/stores/reply-email/${this.storeId}`
+        );
+        this.replyEmail = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async saveReplyEmail() {
+      try {
+        const resp = await this.$http.post(
+          `/stores/reply-email/${this.storeId}`,
+          { email: this.replyEmail }
+        );
+
+        if (resp.data == "success") {
+          const obj = {
+            message: "Replay email updated",
+            color: "success",
+          };
+          this.$root.openSnackbar(obj);
+        } else {
+          const obj = {
+            message: "Failed to save reply email.",
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
