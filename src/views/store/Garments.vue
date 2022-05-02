@@ -37,7 +37,7 @@
             >
           </v-tooltip>
 
-          <v-expansion-panels multiple v-model="panel">
+          <v-expansion-panels v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
                 Filter Status
@@ -153,6 +153,69 @@
                   :menu-props="{ offsetY: true }"
                   class="mb-2"
                 ></v-select>
+
+                <v-autocomplete
+                  label="Fabric Source"
+                  :items="fabricSources"
+                  item-text="name"
+                  item-value="id"
+                  v-model="curFabricSource"
+                  hide-details
+                  dense
+                  outlined
+                  clearable
+                  append-icon=""
+                  tabindex="1"
+                  class="mb-2"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Fabric Source</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+
+                <v-autocomplete
+                  label="Manufacturer"
+                  :items="manufacturers"
+                  item-text="showName"
+                  item-value="id"
+                  v-model="curManufacturer"
+                  hide-details
+                  dense
+                  outlined
+                  clearable
+                  append-icon=""
+                  tabindex="1"
+                  class="mb-2"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Manufacturers</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+
+                <v-autocomplete
+                  label="Garment Types"
+                  :items="garmentTypes"
+                  item-text="name"
+                  item-value="name"
+                  v-model="curGarmentType"
+                  hide-details
+                  dense
+                  outlined
+                  clearable
+                  append-icon=""
+                  tabindex="1"
+                  class="mb-2"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Garment Types</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
 
                 <!-- Checkbox -->
                 <v-checkbox
@@ -454,11 +517,14 @@ export default {
     this.fetchStatuses();
     this.fetchAllOrders();
     this.getStoreUsers();
+    this.fetchSelectedFabricSources();
+    this.getManufacturers();
+    this.getGarmentTypes();
   },
   data() {
     return {
       selectGarments: false,
-      panel: [0],
+      panel: 0,
       modelPlaceholder: null,
       header: [
         { text: "Date", value: "created" },
@@ -508,6 +574,12 @@ export default {
       gtfsData: [],
       viewReport: [],
       selectedGarments: [],
+      fabricSources: [],
+      curFabricSource: null,
+      manufacturers: [],
+      curManufacturer: null,
+      garmentTypes: [],
+      curGarmentType: null,
     };
   },
   computed: {
@@ -617,6 +689,29 @@ export default {
             items = filterArray;
           }
         }
+
+        if (this.curFabricSource) {
+          items = items.filter((el) => {
+            return el.fabricSourceId == this.curFabricSource;
+          });
+        }
+
+        if (this.curManufacturer) {
+          items = items.filter((el) => {
+            return (
+              el.form &&
+              el.form.manufacturer &&
+              el.form.manufacturer.id == this.curManufacturer
+            );
+          });
+        }
+
+        if (this.curGarmentType) {
+          items = items.filter((el) => {
+            return el.garmentType == this.curGarmentType;
+          });
+        }
+
         items.sort((a, b) => {
           return new Date(b.created).getTime() - new Date(a.created).getTime();
         });
@@ -880,6 +975,7 @@ export default {
         (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
       );
       obj.fabricName = item.fabric_source;
+      obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
@@ -1207,6 +1303,62 @@ export default {
         return (this.garForMeasurement = finalres);
       } else {
         return (this.garForMeasurement = []);
+      }
+    },
+    async fetchSelectedFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers?storeId=${this.storeId}`
+        );
+        this.manufacturers = resp.data;
+        this.manufacturers.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getGarmentTypes() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get("/garment-types");
+        this.garmentTypes = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },

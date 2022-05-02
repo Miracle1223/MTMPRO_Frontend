@@ -174,6 +174,15 @@
               >
               Sent {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
+            <div
+              class="d-flex align-center"
+              v-else-if="item.status == 'Confirmed'"
+            >
+              <v-icon color="green" size="18" class="mr-1">
+                mdi-check-all
+              </v-icon>
+              Confirmed
+            </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-menu>
