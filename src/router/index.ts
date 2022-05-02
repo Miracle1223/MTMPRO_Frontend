@@ -57,6 +57,10 @@ const newR = [
     component: () => import("@/views/PdfGen.vue"),
   },
   {
+    path: "/confirm",
+    component: () => import("@/views/vendor/FabricPoConfirm.vue"),
+  },
+  {
     path: "/",
     component: () => import("@/views/InternalApp.vue"),
     children: routes,
