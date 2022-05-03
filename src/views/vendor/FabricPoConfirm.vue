@@ -7,7 +7,8 @@
           <v-card-text>
             Thank you! {{ storeName }} has been notified that PO #{{ aliasId }}
             has been received. For any questions or issues, please contact
-            <a :href="email">email@address.com</a>.
+            <a :href="'mailto:' + email">{{ email }}</a
+            >.
           </v-card-text>
         </v-card>
       </v-col>
