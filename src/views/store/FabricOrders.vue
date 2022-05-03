@@ -28,7 +28,7 @@
       <v-card-text class="pt-2">
         <v-data-table
           :headers="poHeaders"
-          :items="fabricPOs"
+          :items="filteredFabricPO"
           :items-per-page="-1"
           hide-default-footer
           class="elevation-0 custom-action-icon"
@@ -59,7 +59,7 @@
             {{ item.fabricSource.name }}
           </template>
           <template v-slot:[`item.noFabrics`]="{ item }">
-            {{ item.purchasedFabrics.length }}
+            {{ item.count }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
             {{ item.manufacturer.name }}
@@ -198,7 +198,11 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <v-list-item class="pl-4 pr-10" @click="placeHold(item)">
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="placeHold(item)"
+                    v-if="item.status == 'Hold' || item.status == 'Pending'"
+                  >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-pause-circle-outline</v-icon>
                     </v-list-item-icon>
@@ -321,6 +325,11 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    filteredFabricPO() {
+      return this.fabricPOs.filter((fabricPO) => {
+        return fabricPO.sendDate == null;
+      });
+    },
   },
   methods: {
     init() {
@@ -338,6 +347,7 @@ export default {
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
+          fabricPO.count = 0;
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
@@ -360,6 +370,7 @@ export default {
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
         this.fabricPOs = fabricPOs;
+        this.calcFabricsCount();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -412,6 +423,7 @@ export default {
           return;
         }
         item.status = resp.data;
+        this.calcFabricsCount();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -446,6 +458,16 @@ export default {
       }
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
+    },
+    calcFabricsCount() {
+      this.fabricPOs.forEach((fabricPO) => {
+        fabricPO.count = 0;
+        fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
+          if (purchasedFabric.status != "Hold") {
+            fabricPO.count++;
+          }
+        });
+      });
     },
   },
 };
