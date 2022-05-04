@@ -42,9 +42,9 @@
             <v-tab href="#fabrics"
               ><v-icon left>mdi-select-inverse</v-icon>Fabric Options</v-tab
             >
-            <v-tab href="#fabric_pos"
-              ><v-icon left>mdi-file-table-outline</v-icon>Fabric POs</v-tab
-            >
+            <v-tab href="#fabric_pos" v-if="isPOEnabled">
+              <v-icon left>mdi-file-table-outline</v-icon>Fabric POs
+            </v-tab>
             <v-card-text
               class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
               >Data Management</v-card-text
@@ -129,6 +129,7 @@
               class="mb-10"
               transition="fade-up"
               reverse-transition="fade-up"
+              v-if="isPOEnabled"
             >
               <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
             </v-tab-item>
@@ -161,6 +162,7 @@ import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import { openSupportSite } from "@/utils/supportSite";
+import { mapGetters } from "vuex";
 
 export default {
   name: "AdminSettings",
@@ -187,6 +189,7 @@ export default {
     }, 1000);
   },
   computed: {
+    ...mapGetters(["isPOEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {

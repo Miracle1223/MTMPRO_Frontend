@@ -36,7 +36,7 @@
           hide-default-header
           :mobile-breakpoint="200"
           class="action-icon"
-          :headers="headers"
+          :headers="filteredHeaders"
           :items="submitOrderData"
           :sort-desc="[false, false]"
           :sort-by="['manufacturer.name', 'garmentTypeName']"
@@ -74,20 +74,22 @@
                       !companyMails || !availableManufMails.includes(group)
                     "
                   ></v-checkbox>
-                  <div class="d-flex align-center ml-4">PO</div>
-                  <v-checkbox
-                    v-model="headerCheckboxPO"
-                    class="float-right"
-                    color="accent"
-                    :value="group"
-                    hide-details
-                    :ripple="false"
-                    :on-icon="'mdi-checkbox-multiple-marked'"
-                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                    :disabled="
-                      !companyMails || !availableManufMails.includes(group)
-                    "
-                  ></v-checkbox>
+                  <template v-if="isPOEnabled">
+                    <div class="d-flex align-center ml-4">PO</div>
+                    <v-checkbox
+                      v-model="headerCheckboxPO"
+                      class="float-right"
+                      color="accent"
+                      :value="group"
+                      hide-details
+                      :ripple="false"
+                      :on-icon="'mdi-checkbox-multiple-marked'"
+                      :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                      :disabled="
+                        !companyMails || !availableManufMails.includes(group)
+                      "
+                    ></v-checkbox>
+                  </template>
                 </div>
               </div>
             </td>
@@ -188,8 +190,11 @@
         >
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
-          &nbsp;and Send to PO
-          <span class="item-count">{{ selectedCountPO }}</span>
+          &nbsp;
+          <template v-if="isPOEnabled">
+            and Send to PO
+            <span class="item-count">{{ selectedCountPO }}</span>
+          </template>
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -237,8 +242,20 @@ export default {
           sortable: false,
           align: " d-none d-sm-table-cell",
         },
-        { text: "", value: "action", sortable: false, align: "right" },
-        { text: "", value: "action_po", sortable: false, align: "right" },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: 50,
+        },
+        {
+          text: "",
+          value: "action_po",
+          sortable: false,
+          align: "right",
+          width: 50,
+        },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -636,8 +653,14 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId"]),
-
+    ...mapGetters(["storeId", "isPOEnabled"]),
+    filteredHeaders() {
+      if (this.isPOEnabled) {
+        return this.headers;
+      } else {
+        return this.headers.slice(0, this.headers.length - 1);
+      }
+    },
     selectedCount() {
       const vm = this;
       let filteredArray = [];
