@@ -441,7 +441,7 @@ export default Vue.extend({
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-layers",
+        icon: "mdi-hanger",
       },
       {
         title: "Fabric POs",

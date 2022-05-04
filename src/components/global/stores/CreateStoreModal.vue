@@ -84,6 +84,9 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
+            <v-col
+              ><v-switch label="Fabric Purchase Ordering"></v-switch
+            ></v-col>
           </v-row>
         </v-form>
       </v-card-text>

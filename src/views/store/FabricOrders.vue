@@ -1,7 +1,9 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-7"> Pending POs </v-card-title>
+      <v-card-title class="headline pb-7">
+        Pending Purchase Orders
+      </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
