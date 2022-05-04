@@ -57,7 +57,7 @@
               </template>
               <template>
                 <v-list-item
-                  v-for="link in storeLinks"
+                  v-for="link in filteredStoreLinks"
                   :key="'store-' + link.title"
                   :to="link.path"
                   link
@@ -159,7 +159,7 @@
           >
             <template>
               <v-btn
-                v-for="link in storeLinks"
+                v-for="link in filteredStoreLinks"
                 text
                 depressed
                 class="primary-menu px-6"
@@ -363,7 +363,7 @@
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
@@ -460,8 +460,12 @@ export default Vue.extend({
     window.addEventListener("storeName-ls", (event) => {
       this.storeName = event["detail"].storage;
     });
+    if (this.storeId) {
+      this.setStore(await this.fetchStore());
+    }
   },
   methods: {
+    ...mapActions(["setStore"]),
     openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
@@ -544,13 +548,38 @@ export default Vue.extend({
         this.fullscreen === false;
       }
     },
+    async fetchStore() {
+      try {
+        const resp = await this.$http.get("/stores/" + this.storeId);
+        return resp.data;
+      } catch (error) {
+        return null;
+      }
+    },
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isPOEnabled"]),
+    filteredStoreLinks() {
+      if (this.isPOEnabled) {
+        return this.storeLinks;
+      } else {
+        return this.storeLinks.slice(0, this.storeLinks.length - 1);
+      }
+    },
     setDrawer() {
       const vm = this;
       vm.drawer = true;
       return "";
+    },
+  },
+  watch: {
+    async storeId(v) {
+      console.log("storeId", v);
+      if (v == null) {
+        this.setStore(null);
+      } else {
+        this.setStore(await this.fetchStore());
+      }
     },
   },
   components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars },
