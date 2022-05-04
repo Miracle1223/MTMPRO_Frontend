@@ -520,7 +520,7 @@ import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fiel
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
-import { filters } from "@/utils/utils";
+import { filters, isNullish } from "@/utils/utils";
 
 export default {
   name: "EditDesignModal",
@@ -1082,11 +1082,10 @@ export default {
           if (el.name == "fabric length") {
             if (
               val.fabricSource &&
-              this.garment.form.default_quantity != "-1"
+              this.garment.form.default_quantity != "-1" &&
+              (el.selected == "" || isNullish(el.selected))
             ) {
               el.selected = this.garment.form.default_quantity;
-            } else {
-              el.selected = 0;
             }
           }
         });
