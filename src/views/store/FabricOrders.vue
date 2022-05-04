@@ -422,8 +422,12 @@ export default {
           this.$root.openSnackbar(obj);
           return;
         }
-        item.status = resp.data;
-        this.calcFabricsCount();
+        if (resp.data == "Update") {
+          await this.fetchFabricPOs();
+        } else {
+          item.status = resp.data;
+          this.calcFabricsCount();
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
