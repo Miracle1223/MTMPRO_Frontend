@@ -1,15 +1,23 @@
 <template>
-  <v-container>
+  <v-container class="grey darken-34">
     <v-row>
-      <v-col>
-        <v-card>
-          <v-card-title>Thank you</v-card-title>
-          <v-card-text>
-            Thank you! {{ storeName }} has been notified that PO #{{ aliasId }}
-            has been received. For any questions or issues, please contact
+      <v-col class="mt-10 d-flex justify-center">
+        <v-card
+          max-width="620"
+          class="pt-7 pb-6 mb-10 text-center"
+          elevation="12"
+        >
+          <v-icon size="64" color="success">mdi-check-circle-outline</v-icon>
+          <v-card-text class="text-h5 text-center pb-1 pt-2 font-weight-bold">
+            Thank You
+          </v-card-text>
+          <v-card-text class="text-h6">
+            PO #has been confirmed with . For questions or issues, please
+            contact
             <a :href="'mailto:' + email">{{ email }}</a
             >.
           </v-card-text>
+          <v-card-text> You may close this window. </v-card-text>
         </v-card>
       </v-col>
     </v-row>
