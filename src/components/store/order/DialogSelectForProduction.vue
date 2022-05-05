@@ -36,7 +36,7 @@
           hide-default-header
           :mobile-breakpoint="200"
           class="action-icon"
-          :headers="filteredHeaders"
+          :headers="headers"
           :items="submitOrderData"
           :sort-desc="[false, false]"
           :sort-by="['manufacturer.name', 'garmentTypeName']"
@@ -63,7 +63,6 @@
                 <div class="d-flex align-center justify-space-between">
                   <v-checkbox
                     v-model="headerCheckbox"
-                    class="float-right"
                     color="accent"
                     :value="group"
                     hide-details
@@ -75,10 +74,9 @@
                     "
                   ></v-checkbox>
                   <template v-if="isPOEnabled">
-                    <div class="d-flex align-center ml-4">PO</div>
+                    <div class="d-flex align-center">PO</div>
                     <v-checkbox
                       v-model="headerCheckboxPO"
-                      class="float-right"
                       color="accent"
                       :value="group"
                       hide-details
@@ -121,22 +119,37 @@
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
-            <v-simple-checkbox
-              v-model="item.action"
-              class="float-right"
-              color="accent"
-              value
-              hide-details
-              :ripple="false"
-              @click="selectItem(item, 'Checkbox')"
-              :disabled="
-                !companyMails ||
-                !availableManufMails.includes(item.manufacturer.name)
-              "
-            ></v-simple-checkbox>
+            <div class="d-flex justify-end align-center">
+              <v-simple-checkbox
+                v-model="item.action"
+                color="accent"
+                value
+                hide-details
+                :ripple="false"
+                @click="selectItem(item, 'Checkbox')"
+                :disabled="
+                  !companyMails ||
+                  !availableManufMails.includes(item.manufacturer.name)
+                "
+              ></v-simple-checkbox>
+              <v-simple-checkbox
+                v-model="item.action_po"
+                class="ml-5"
+                color="accent"
+                value
+                hide-details
+                :ripple="false"
+                @click="selectItemPO(item, 'Checkbox')"
+                :disabled="
+                  !companyMails ||
+                  !availableManufMails.includes(item.manufacturer.name)
+                "
+                v-if="isPOEnabled"
+              ></v-simple-checkbox>
+            </div>
           </template>
 
-          <template v-slot:[`item.action_po`]="{ item }">
+          <!-- <template v-slot:[`item.action_po`]="{ item }">
             <v-simple-checkbox
               v-model="item.action_po"
               class="float-right"
@@ -150,7 +163,7 @@
                 !availableManufMails.includes(item.manufacturer.name)
               "
             ></v-simple-checkbox>
-          </template>
+          </template> -->
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
@@ -163,19 +176,6 @@
           color="success"
           label="The selected garments are ready for production"
         ></v-checkbox>
-        <!-- <v-btn
-          color="success"
-          class="mt-2"
-          @click="sendToFabricPO()"
-          :loading="isLoading"
-          :disabled="!selectedCountPO"
-          block
-          large
-          depressed
-        >
-          Send to Fabric PO
-          <span class="item-count">{{ selectedCountPO }}</span>
-        </v-btn> -->
       </v-sheet>
       <v-card-actions class="pt-0 pb-7">
         <v-spacer></v-spacer>
@@ -227,9 +227,21 @@ export default {
       isLoading: false,
       disableBtn: true,
       headers: [
-        { text: "", value: "fabricImage", sortable: false },
-        { text: "", value: "garmentTypeName", sortable: false },
-        { text: "", value: "garmentNumber", sortable: false },
+        {
+          text: "",
+          value: "fabricImage",
+          sortable: false,
+        },
+        {
+          text: "",
+          value: "garmentTypeName",
+          sortable: false,
+        },
+        {
+          text: "",
+          value: "garmentNumber",
+          sortable: false,
+        },
         {
           text: "",
           value: "fabric_source",
@@ -248,12 +260,14 @@ export default {
           sortable: false,
           align: "right",
         },
-        {
-          text: "",
-          value: "action_po",
-          sortable: false,
-          align: "right",
-        },
+        // {
+        //   text: "",
+        //   value: "action_po",
+        //   sortable: false,
+        //   align: "right",
+        //   width: "200px",
+        //   minWidth: 200,
+        // },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -652,13 +666,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled"]),
-    filteredHeaders() {
-      if (this.isPOEnabled) {
-        return this.headers;
-      } else {
-        return this.headers.slice(0, this.headers.length - 1);
-      }
-    },
     selectedCount() {
       const vm = this;
       let filteredArray = [];
