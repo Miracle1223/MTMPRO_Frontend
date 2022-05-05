@@ -3,6 +3,7 @@
     <v-card>
       <v-card-title>Edit Shipping Address</v-card-title>
       <v-card-text class="pt-0">
+        {{ fabricSourceName }}
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-textarea
@@ -55,6 +56,7 @@ export default {
       manuShipping: null,
       manuShippingId: 0,
       manuId: 0,
+      fabricSourceName: "",
       shippingAddress: "",
     };
   },
@@ -68,10 +70,12 @@ export default {
       this.manuShipping = manuShipping;
       this.shippingAddress = manuShipping.shippingAddress;
       this.manuShippingId = manuShipping.shippingId;
+      this.fabricSourceName = manuShipping.name;
       this.manuId = manuShipping.id;
     },
     resetForm() {
       this.updatingAddress = false;
+      this.fabricSourceName = "";
       this.shippingAddress = "";
       this.manuShipping = null;
       this.manuShippingId = 0;

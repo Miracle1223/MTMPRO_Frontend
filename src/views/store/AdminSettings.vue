@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat style="min-height: calc(100vh - 180px)">
+    <v-card flat>
       <v-card-text class="py-0">
         <v-tabs
           v-model="tab"
@@ -9,7 +9,7 @@
           :vertical="$vuetify.breakpoint.mdAndUp"
           :class="$vuetify.breakpoint.smAndDown ? 'horizontal' : 'vertical'"
         >
-          <v-card class="mr-5" flat outlined>
+          <v-card class="mr-7" flat outlined>
             <v-card-title class="title">Settings</v-card-title>
             <v-card-text
               class="pt-3 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
@@ -42,9 +42,9 @@
             <v-tab href="#fabrics"
               ><v-icon left>mdi-select-inverse</v-icon>Fabric Options</v-tab
             >
-            <!-- <v-tab href="#fabric_pos"
-              ><v-icon left>mdi-file-table-outline</v-icon>Fabric POs</v-tab
-            > -->
+            <v-tab href="#fabric_pos" v-if="isPOEnabled">
+              <v-icon left>mdi-file-table-outline</v-icon>Fabric POs
+            </v-tab>
             <v-card-text
               class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
               >Data Management</v-card-text
@@ -124,14 +124,15 @@
             >
               <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
-            <!-- <v-tab-item
+            <v-tab-item
               value="fabric_pos"
               class="mb-10"
               transition="fade-up"
               reverse-transition="fade-up"
+              v-if="isPOEnabled"
             >
               <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
-            </v-tab-item> -->
+            </v-tab-item>
             <v-tab-item
               value="measurement_template"
               class="mb-10"
@@ -159,8 +160,9 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
-// import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
+import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import { openSupportSite } from "@/utils/supportSite";
+import { mapGetters } from "vuex";
 
 export default {
   name: "AdminSettings",
@@ -172,7 +174,7 @@ export default {
     Status,
     Users,
     ManageFabrics,
-    // ManageFabricPos,
+    ManageFabricPos,
     Tags,
     ManageMeasurementTemplates,
   },
@@ -187,6 +189,7 @@ export default {
     }, 1000);
   },
   computed: {
+    ...mapGetters(["isPOEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {
@@ -211,8 +214,22 @@ export default {
 <style scoped lang="scss">
 .v-tabs.vertical::v-deep .v-tab {
   height: auto;
-  padding: 12px 34px 12px;
+  padding: 12px 32px 12px 24px;
+
+  // &.v-tab--active {
+  //   color: #504156 !important;
+  //   > .theme--light.v-icon {
+  //     // color: var(--v-primary-base) !important;
+  //     color: #504156 !important;
+  //   }
+  // }
 }
+// .v-tabs::v-deep .v-tabs-slider-wrapper {
+//       .v-tabs-slider {
+//         background-color: #504156 !important;
+//       }
+//     }
+
 .v-tab--active.v-tab:not(:focus)::before {
   opacity: 0.03;
 }

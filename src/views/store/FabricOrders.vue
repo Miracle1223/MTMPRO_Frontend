@@ -1,7 +1,9 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-7"> Pending POs </v-card-title>
+      <v-card-title class="headline pb-7">
+        Pending Purchase Orders
+      </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -28,7 +30,7 @@
       <v-card-text class="pt-2">
         <v-data-table
           :headers="poHeaders"
-          :items="fabricPOs"
+          :items="filteredFabricPO"
           :items-per-page="-1"
           hide-default-footer
           class="elevation-0 custom-action-icon"
@@ -59,7 +61,7 @@
             {{ item.fabricSource.name }}
           </template>
           <template v-slot:[`item.noFabrics`]="{ item }">
-            {{ item.purchasedFabrics.length }}
+            {{ item.count }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
             {{ item.manufacturer.name }}
@@ -68,7 +70,10 @@
             <div class="show-note">{{ item.note }}</div>
           </template>
           <template v-slot:[`item.autoSendDate`]="{ item }">
-            {{ item.autoSendDate | twoformatyear1 }}
+            <span v-if="item.autoSendDate">
+              {{ new Date(item.autoSendDate) | twoformatyear1 }}
+            </span>
+            <span v-else>Manual send required</span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-menu>
@@ -165,6 +170,21 @@
               >
               On Hold
             </div>
+            <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
+              <v-icon color="green" size="18" class="mr-1"
+                >mdi-check-circle</v-icon
+              >
+              Sent {{ new Date(item.sendDate) | twoformatyear1 }}
+            </div>
+            <div
+              class="d-flex align-center"
+              v-else-if="item.status == 'Confirmed'"
+            >
+              <v-icon color="green" size="18" class="mr-1">
+                mdi-check-all
+              </v-icon>
+              Confirmed
+            </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-menu>
@@ -180,15 +200,22 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <v-list-item class="pl-4 pr-10" @click="placeHold(item)">
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="placeHold(item)"
+                    v-if="item.status == 'Hold' || item.status == 'Pending'"
+                  >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-pause-circle-outline</v-icon>
+                      <v-icon size="19" v-if="item.status == 'Hold'"
+                        >mdi-play-circle-outline</v-icon
+                      >
+                      <v-icon size="19" v-else>mdi-pause-circle-outline</v-icon>
                     </v-list-item-icon>
                     <v-list-item-title>
                       {{
                         item.status == "Hold"
                           ? "Remove fabric from hold"
-                          : "Place fabric on Hold"
+                          : "Place fabric on hold"
                       }}
                     </v-list-item-title>
                   </v-list-item>
@@ -303,6 +330,11 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    filteredFabricPO() {
+      return this.fabricPOs.filter((fabricPO) => {
+        return fabricPO.sendDate == null;
+      });
+    },
   },
   methods: {
     init() {
@@ -319,9 +351,11 @@ export default {
         const { fabricPOs, garments } = resp.data;
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
-          fabricPO.autoSendDate = new Date(fabricPO.autoSendDate);
+          fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
+          fabricPO.count = 0;
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
+            purchasedFabric.sendDate = fabricPO.sendDate;
             purchasedFabric.aliasId = fabricPO.aliasId;
             purchasedFabric.customer =
               purchasedFabric.garment.order.customer.firstName +
@@ -341,6 +375,7 @@ export default {
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
         this.fabricPOs = fabricPOs;
+        this.calcFabricsCount();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -392,7 +427,12 @@ export default {
           this.$root.openSnackbar(obj);
           return;
         }
-        item.status = resp.data;
+        if (resp.data == "Update") {
+          await this.fetchFabricPOs();
+        } else {
+          item.status = resp.data;
+          this.calcFabricsCount();
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -427,6 +467,16 @@ export default {
       }
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
+    },
+    calcFabricsCount() {
+      this.fabricPOs.forEach((fabricPO) => {
+        fabricPO.count = 0;
+        fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
+          if (purchasedFabric.status != "Hold") {
+            fabricPO.count++;
+          }
+        });
+      });
     },
   },
 };

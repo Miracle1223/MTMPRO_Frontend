@@ -108,7 +108,7 @@
             >
               <template v-slot:icon>
                 <v-avatar class="elevation-0" size="36">
-                  <img v-bind:src="createdBy" />
+                  <img v-bind:src="workflowStatus.createdBy" />
                 </v-avatar>
               </template>
               <div class="status-overline d-flex align-center">
@@ -281,6 +281,7 @@ export default {
       manufacturer: "",
       garmentNumber: "",
       createdBy: "",
+      submittedUser: "",
       workflowStatuses: [],
       lastStatusWorkflow: "",
       currentStatus: null,
@@ -350,6 +351,8 @@ export default {
           note: "",
           historyId: 0,
           statusColor: statusColor,
+          createdBy: this.createdBy,
+          submittedUser: this.submittedUser,
           statusIcon: statusIcon,
           noteAdded: false,
           textFocusStatus: false,
@@ -374,6 +377,7 @@ export default {
               {
                 note: statusWorkflow.note,
                 createdBy: statusWorkflow.createdBy,
+                submittedUser: statusWorkflow.submittedUser,
                 historyId: statusWorkflow.historyId,
                 statusWorkflow: statusWorkflow.statusWorkflow,
                 originalDate: statusWorkflow.originalDate.toISOString(),
@@ -428,9 +432,11 @@ export default {
           this.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
             note: workflowStatus.note,
+            createdBy: workflowStatus.createdBy,
+            submittedUser: workflowStatus.submittedUser,
             historyId: workflowStatus.id,
-            statusColor: status.color,
-            statusIcon: status.icon,
+            statusColor: status && status.color,
+            statusIcon: status && status.icon,
             noteAdded: workflowStatus.note ? true : false,
             textFocusStatus: false,
             createdDate: moment(
@@ -467,8 +473,8 @@ export default {
       manufacturer
     ) {
       this.isOpen = true;
-      this.submittedUser = submittedUser;
-      this.createdBy = createdBy;
+      this.submittedUser = this.$auth.user.sub;
+      this.createdBy = this.$auth.user.picture;
       this.garmentType = garmentType;
       this.fabricImage = fabricImage;
       this.garmentNumber = garmentNumber;

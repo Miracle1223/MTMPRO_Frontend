@@ -43,14 +43,18 @@
           </div>
         </v-card-text>
         <v-card-title class="title pt-2 pb-1">Order Submission</v-card-title>
-        <v-card-text
-          ><v-switch
-            dense
-            inset
-            label="User can submit orders to manufacturers through MTMPRO"
-            color="grey darken-4"
-            v-model="isOrderSubmission"
-          ></v-switch
+        <v-card-text>
+          <div v-if="userTypeAdmin">
+            Administrator accounts have access to orders sending.
+          </div>
+          <div v-else>
+            <v-switch
+              dense
+              inset
+              label="User can submit orders to manufacturers through MTMPRO"
+              color="grey darken-4"
+              v-model="isOrderSubmission"
+            ></v-switch></div
         ></v-card-text>
       </div>
       <v-card-actions class="pb-5">
