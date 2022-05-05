@@ -18,19 +18,6 @@ export const storeRoutes = [
     component: () => import("../views/store/Home.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
-
-  // {
-  //   path: "/tour",
-  //   name: "tour",
-  //   component: Tour,
-  //   // children: [
-  //   //   {
-  //   //     path: "/",
-  //   //     component: Tour,
-  //   //     name: "Tour",
-  //   //   },
-  //   // ],
-  // },
   {
     path: "/clients",
     name: "Customers",

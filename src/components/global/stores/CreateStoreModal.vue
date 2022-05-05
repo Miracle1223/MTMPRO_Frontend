@@ -84,6 +84,12 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
+            <v-col>
+              <v-switch
+                label="Fabric Purchase Ordering"
+                v-model="form.isPOEnabled"
+              ></v-switch>
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
@@ -114,6 +120,7 @@ export default {
       state: "",
       zip: "",
       expirationDate: "",
+      isPOEnabled: false,
     });
     return {
       isOpen: false,
@@ -206,6 +213,7 @@ export default {
             expirationDate: vm.form.expirationDate
               ? vm.form.expirationDate
               : "not available",
+            isPOEnabled: vm.form.isPOEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

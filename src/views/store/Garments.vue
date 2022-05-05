@@ -37,61 +37,49 @@
             >
           </v-tooltip>
 
-          <v-expansion-panels multiple v-model="panel">
+          <v-expansion-panels v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
-                Filter Status
+                Filters
               </v-expansion-panel-header>
-              <v-expansion-panel-content class="px-0">
-                <!-- status filters -->
-                <div
-                  v-for="(status, i) in statuses"
-                  style="padding: 1px 0"
-                  :key="i"
-                  class="hover-check"
+              <v-expansion-panel-content class="px-1 pt-2">
+                <v-autocomplete
+                  label="Manufacturer"
+                  :items="manufacturers"
+                  item-text="showName"
+                  item-value="id"
+                  v-model="curManufacturer"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
                 >
-                  <v-checkbox
-                    class="mt-0 pt-0 status-check"
-                    dense
-                    flat
-                    :color="status.color"
-                    inset
-                    hide-details
-                    :value="status.name"
-                    v-model="selectedStatuses"
-                  >
-                    <template v-slot:label>
-                      <!-- <v-icon
-                        size="16"
-                        class="mr-2 ml-n1"
-                        :color="status.color"
-                        >{{ status.icon }}</v-icon
-                      > -->
-                      <span
-                        class="status-filter-name"
-                        :style="{ color: status.color }"
-                      >
-                        {{ status.name }}</span
-                      >
-                      <span class="status-count d-flex ml-auto">{{
-                        status.count
-                      }}</span>
-                    </template>
-                  </v-checkbox>
-                  <v-divider
-                    v-if="status.name == 'Delivered to Client'"
-                    :key="`${i}-divider`"
-                    style="margin: 4px 0"
-                  ></v-divider>
-                </div>
-              </v-expansion-panel-content>
-            </v-expansion-panel>
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Manufacturers</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
 
-            <v-expansion-panel>
-              <v-expansion-panel-header class="px-1 py-0">
-                More Filters
-              </v-expansion-panel-header>
-              <v-expansion-panel-content class="px-0">
+                <v-autocomplete
+                  label="Garment Types"
+                  :items="garmentTypes"
+                  item-text="name"
+                  item-value="name"
+                  v-model="curGarmentType"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Garment Types</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
                 <!-- Created Date -->
                 <v-menu
                   ref="expectedBymenu"
@@ -102,16 +90,16 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
-                      outlined
-                      class="mb-2"
+                      class="mb-4"
                       clearable
                       dense
                       v-model="dateRangeText"
-                      placeholder="Date Range"
+                      label="Date Range"
                       readonly
                       hide-details
                       @click:clear="clearInput()"
                       v-on="on"
+                      append-icon="mdi-menu-down"
                     >
                     </v-text-field>
                   </template>
@@ -137,7 +125,6 @@
 
                 <!-- User Dropdown -->
                 <v-select
-                  outlined
                   v-if="
                     !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
                   "
@@ -146,13 +133,33 @@
                   item-value="id"
                   v-model="selectedUserId"
                   autocomplete
-                  placeholder="User"
+                  label="User"
                   hide-details
                   dense
                   clearable
                   :menu-props="{ offsetY: true }"
-                  class="mb-2"
+                  class="mb-4"
+                  append-icon="mdi-menu-down"
                 ></v-select>
+
+                <v-autocomplete
+                  label="Fabric Source"
+                  :items="fabricSources"
+                  item-text="name"
+                  item-value="id"
+                  v-model="curFabricSource"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Fabric Source</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
 
                 <!-- Checkbox -->
                 <v-checkbox
@@ -197,6 +204,54 @@
                   value="Unlocked"
                   class="mt-0 pt-0"
                 ></v-checkbox>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+            <v-expansion-panel>
+              <v-expansion-panel-header class="px-1 py-0">
+                Status Filters
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="px-0">
+                <!-- status filters -->
+                <div
+                  v-for="(status, i) in statuses"
+                  style="padding: 1px 0"
+                  :key="i"
+                  class="hover-check"
+                >
+                  <v-checkbox
+                    class="mt-0 pt-0 status-check"
+                    dense
+                    flat
+                    :color="status.color"
+                    inset
+                    hide-details
+                    :value="status.name"
+                    v-model="selectedStatuses"
+                  >
+                    <template v-slot:label>
+                      <!-- <v-icon
+                        size="16"
+                        class="mr-2 ml-n1"
+                        :color="status.color"
+                        >{{ status.icon }}</v-icon
+                      > -->
+                      <span
+                        class="status-filter-name"
+                        :style="{ color: status.color }"
+                      >
+                        {{ status.name }}</span
+                      >
+                      <span class="status-count d-flex ml-auto">{{
+                        status.count
+                      }}</span>
+                    </template>
+                  </v-checkbox>
+                  <v-divider
+                    v-if="status.name == 'Delivered to Client'"
+                    :key="`${i}-divider`"
+                    style="margin: 4px 0"
+                  ></v-divider>
+                </div>
               </v-expansion-panel-content>
             </v-expansion-panel>
           </v-expansion-panels>
@@ -454,11 +509,14 @@ export default {
     this.fetchStatuses();
     this.fetchAllOrders();
     this.getStoreUsers();
+    this.fetchSelectedFabricSources();
+    this.getManufacturers();
+    this.getGarmentTypes();
   },
   data() {
     return {
       selectGarments: false,
-      panel: [0],
+      panel: 0,
       modelPlaceholder: null,
       header: [
         { text: "Date", value: "created" },
@@ -508,6 +566,12 @@ export default {
       gtfsData: [],
       viewReport: [],
       selectedGarments: [],
+      fabricSources: [],
+      curFabricSource: null,
+      manufacturers: [],
+      curManufacturer: null,
+      garmentTypes: [],
+      curGarmentType: null,
     };
   },
   computed: {
@@ -617,6 +681,29 @@ export default {
             items = filterArray;
           }
         }
+
+        if (this.curFabricSource) {
+          items = items.filter((el) => {
+            return el.fabricSourceId == this.curFabricSource;
+          });
+        }
+
+        if (this.curManufacturer) {
+          items = items.filter((el) => {
+            return (
+              el.form &&
+              el.form.manufacturer &&
+              el.form.manufacturer.id == this.curManufacturer
+            );
+          });
+        }
+
+        if (this.curGarmentType) {
+          items = items.filter((el) => {
+            return el.garmentType == this.curGarmentType;
+          });
+        }
+
         items.sort((a, b) => {
           return new Date(b.created).getTime() - new Date(a.created).getTime();
         });
@@ -880,6 +967,7 @@ export default {
         (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
       );
       obj.fabricName = item.fabric_source;
+      obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
@@ -1209,12 +1297,71 @@ export default {
         return (this.garForMeasurement = []);
       }
     },
+    async fetchSelectedFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/select/${this.storeId}`
+        );
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers?storeId=${this.storeId}`
+        );
+        this.manufacturers = resp.data;
+        this.manufacturers.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getGarmentTypes() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get("/garment-types");
+        this.garmentTypes = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
 .v-expansion-panel::v-deep {
+  .v-expansion-panel-header {
+    font-weight: 600;
+  }
   &:not(.v-expansion-panel--active) {
     border-bottom: none !important;
   }
@@ -1223,6 +1370,7 @@ export default {
     box-shadow: none !important;
   }
 }
+
 .v-expansion-panel-header--active::v-deep {
   background-color: #fff;
   color: #333;

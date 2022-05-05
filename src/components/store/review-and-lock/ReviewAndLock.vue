@@ -213,6 +213,7 @@
                     :garmentType="garment.form.garmentType.name"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
+                    :whFields="measurementsBookendBasicInfo"
                   />
                 </template>
               </v-col>
@@ -247,6 +248,7 @@
                     :garmentType="n.gType"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
+                    :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
                   />
                 </template>
               </v-col>
@@ -521,10 +523,14 @@ export default {
     },
     getMeasurementMeta(url) {
       return new Promise((resolve, reject) => {
-        let img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject();
-        img.src = url;
+        try {
+          let img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject();
+          img.src = url;
+        } catch (err) {
+          console.log(err);
+        }
       });
     },
     getDesignMeta(url) {
@@ -1036,7 +1042,7 @@ export default {
           }, []);
       }
     },
-    setBackBookendMeasurements() {
+    async setBackBookendMeasurements() {
       if (this.garment && Object.keys(this.garment).length) {
         this.backBookendMeasurements = [];
         let childFields_MBB = [];
@@ -1073,14 +1079,18 @@ export default {
         this.backBookendMeasurements = childFields_MBB;
       }
       if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async (el) => {
-          if (el.selectedItem) {
-            el.selectedItem = await this.UpdateURL(el.selectedItem);
-            const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-            el["isRotate"] = isMRotate;
-            this.$forceUpdate();
+        for (let el of this.backBookendMeasurements) {
+          try {
+            if (el.selectedItem) {
+              el.selectedItem = await this.UpdateURL(el.selectedItem);
+              // const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+              // el["isRotate"] = isMRotate;
+            }
+          } catch (e) {
+            console.log(e);
           }
-        });
+        }
+        this.$forceUpdate();
       }
     },
     setBackBookendDesign() {

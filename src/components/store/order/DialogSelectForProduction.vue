@@ -63,7 +63,6 @@
                 <div class="d-flex align-center justify-space-between">
                   <v-checkbox
                     v-model="headerCheckbox"
-                    class="float-right"
                     color="accent"
                     :value="group"
                     hide-details
@@ -74,20 +73,21 @@
                       !companyMails || !availableManufMails.includes(group)
                     "
                   ></v-checkbox>
-                  <!-- <div class="d-flex align-center ml-4">PO</div>
-                  <v-checkbox
-                    v-model="headerCheckboxPO"
-                    class="float-right"
-                    color="accent"
-                    :value="group"
-                    hide-details
-                    :ripple="false"
-                    :on-icon="'mdi-checkbox-multiple-marked'"
-                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                    :disabled="
-                      !companyMails || !availableManufMails.includes(group)
-                    "
-                  ></v-checkbox> -->
+                  <template v-if="isPOEnabled">
+                    <div class="d-flex align-center">PO</div>
+                    <v-checkbox
+                      v-model="headerCheckboxPO"
+                      color="accent"
+                      :value="group"
+                      hide-details
+                      :ripple="false"
+                      :on-icon="'mdi-checkbox-multiple-marked'"
+                      :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                      :disabled="
+                        !companyMails || !availableManufMails.includes(group)
+                      "
+                    ></v-checkbox>
+                  </template>
                 </div>
               </div>
             </td>
@@ -119,19 +119,34 @@
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
-            <v-simple-checkbox
-              v-model="item.action"
-              class="float-right"
-              color="accent"
-              value
-              hide-details
-              :ripple="false"
-              @click="selectItem(item, 'Checkbox')"
-              :disabled="
-                !companyMails ||
-                !availableManufMails.includes(item.manufacturer.name)
-              "
-            ></v-simple-checkbox>
+            <div class="d-flex justify-end align-center">
+              <v-simple-checkbox
+                v-model="item.action"
+                color="accent"
+                value
+                hide-details
+                :ripple="false"
+                @click="selectItem(item, 'Checkbox')"
+                :disabled="
+                  !companyMails ||
+                  !availableManufMails.includes(item.manufacturer.name)
+                "
+              ></v-simple-checkbox>
+              <v-simple-checkbox
+                v-model="item.action_po"
+                class="ml-5"
+                color="accent"
+                value
+                hide-details
+                :ripple="false"
+                @click="selectItemPO(item, 'Checkbox')"
+                :disabled="
+                  !companyMails ||
+                  !availableManufMails.includes(item.manufacturer.name)
+                "
+                v-if="isPOEnabled"
+              ></v-simple-checkbox>
+            </div>
           </template>
 
           <!-- <template v-slot:[`item.action_po`]="{ item }">
@@ -161,19 +176,6 @@
           color="success"
           label="The selected garments are ready for production"
         ></v-checkbox>
-        <!-- <v-btn
-          color="success"
-          class="mt-2"
-          @click="sendToFabricPO()"
-          :loading="isLoading"
-          :disabled="!selectedCountPO"
-          block
-          large
-          depressed
-        >
-          Send to Fabric PO
-          <span class="item-count">{{ selectedCountPO }}</span>
-        </v-btn> -->
       </v-sheet>
       <v-card-actions class="pt-0 pb-7">
         <v-spacer></v-spacer>
@@ -188,8 +190,11 @@
         >
           Send to Production
           <span class="item-count">{{ selectedCount }}</span>
-          <!-- &nbsp;and Send to PO
-          <span class="item-count">{{ selectedCountPO }}</span> -->
+          &nbsp;
+          <template v-if="isPOEnabled">
+            and Send to PO
+            <span class="item-count">{{ selectedCountPO }}</span>
+          </template>
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -222,9 +227,21 @@ export default {
       isLoading: false,
       disableBtn: true,
       headers: [
-        { text: "", value: "fabricImage", sortable: false },
-        { text: "", value: "garmentTypeName", sortable: false },
-        { text: "", value: "garmentNumber", sortable: false },
+        {
+          text: "",
+          value: "fabricImage",
+          sortable: false,
+        },
+        {
+          text: "",
+          value: "garmentTypeName",
+          sortable: false,
+        },
+        {
+          text: "",
+          value: "garmentNumber",
+          sortable: false,
+        },
         {
           text: "",
           value: "fabric_source",
@@ -237,8 +254,20 @@ export default {
           sortable: false,
           align: " d-none d-sm-table-cell",
         },
-        { text: "", value: "action", sortable: false, align: "right" },
-        // { text: "", value: "action_po", sortable: false, align: "right" },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+        },
+        // {
+        //   text: "",
+        //   value: "action_po",
+        //   sortable: false,
+        //   align: "right",
+        //   width: "200px",
+        //   minWidth: 200,
+        // },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -308,9 +337,10 @@ export default {
       }
     },
     async continueSending() {
-      // if (this.selectedCountPO) {
-      //   await this.sendToFabricPO();
-      // }
+      if (this.selectedCountPO) {
+        await this.sendToFabricPO();
+        this.cancel();
+      }
       if (!this.selectedCount) {
         return;
       }
@@ -635,8 +665,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId"]),
-
+    ...mapGetters(["storeId", "isPOEnabled"]),
     selectedCount() {
       const vm = this;
       let filteredArray = [];
