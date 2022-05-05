@@ -40,58 +40,46 @@
           <v-expansion-panels v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
-                Filter Status
+                Filters
               </v-expansion-panel-header>
-              <v-expansion-panel-content class="px-0">
-                <!-- status filters -->
-                <div
-                  v-for="(status, i) in statuses"
-                  style="padding: 1px 0"
-                  :key="i"
-                  class="hover-check"
+              <v-expansion-panel-content class="px-1 pt-2">
+                <v-autocomplete
+                  label="Manufacturer"
+                  :items="manufacturers"
+                  item-text="showName"
+                  item-value="id"
+                  v-model="curManufacturer"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
                 >
-                  <v-checkbox
-                    class="mt-0 pt-0 status-check"
-                    dense
-                    flat
-                    :color="status.color"
-                    inset
-                    hide-details
-                    :value="status.name"
-                    v-model="selectedStatuses"
-                  >
-                    <template v-slot:label>
-                      <!-- <v-icon
-                        size="16"
-                        class="mr-2 ml-n1"
-                        :color="status.color"
-                        >{{ status.icon }}</v-icon
-                      > -->
-                      <span
-                        class="status-filter-name"
-                        :style="{ color: status.color }"
-                      >
-                        {{ status.name }}</span
-                      >
-                      <span class="status-count d-flex ml-auto">{{
-                        status.count
-                      }}</span>
-                    </template>
-                  </v-checkbox>
-                  <v-divider
-                    v-if="status.name == 'Delivered to Client'"
-                    :key="`${i}-divider`"
-                    style="margin: 4px 0"
-                  ></v-divider>
-                </div>
-              </v-expansion-panel-content>
-            </v-expansion-panel>
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Manufacturers</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
 
-            <v-expansion-panel>
-              <v-expansion-panel-header class="px-1 py-0">
-                More Filters
-              </v-expansion-panel-header>
-              <v-expansion-panel-content class="px-0">
+                <v-autocomplete
+                  label="Garment Types"
+                  :items="garmentTypes"
+                  item-text="name"
+                  item-value="name"
+                  v-model="curGarmentType"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Garment Types</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
                 <!-- Created Date -->
                 <v-menu
                   ref="expectedBymenu"
@@ -102,16 +90,16 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
-                      outlined
-                      class="mb-2"
+                      class="mb-4"
                       clearable
                       dense
                       v-model="dateRangeText"
-                      placeholder="Date Range"
+                      label="Date Range"
                       readonly
                       hide-details
                       @click:clear="clearInput()"
                       v-on="on"
+                      append-icon="mdi-menu-down"
                     >
                     </v-text-field>
                   </template>
@@ -137,7 +125,6 @@
 
                 <!-- User Dropdown -->
                 <v-select
-                  outlined
                   v-if="
                     !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
                   "
@@ -146,12 +133,13 @@
                   item-value="id"
                   v-model="selectedUserId"
                   autocomplete
-                  placeholder="User"
+                  label="User"
                   hide-details
                   dense
                   clearable
                   :menu-props="{ offsetY: true }"
-                  class="mb-2"
+                  class="mb-4"
+                  append-icon="mdi-menu-down"
                 ></v-select>
 
                 <v-autocomplete
@@ -162,57 +150,13 @@
                   v-model="curFabricSource"
                   hide-details
                   dense
-                  outlined
                   clearable
-                  append-icon=""
                   tabindex="1"
-                  class="mb-2"
+                  class="mb-4"
                 >
                   <template v-slot:no-data>
                     <v-list-item>
                       <v-list-item-title>No Fabric Source</v-list-item-title>
-                    </v-list-item>
-                  </template>
-                </v-autocomplete>
-
-                <v-autocomplete
-                  label="Manufacturer"
-                  :items="manufacturers"
-                  item-text="showName"
-                  item-value="id"
-                  v-model="curManufacturer"
-                  hide-details
-                  dense
-                  outlined
-                  clearable
-                  append-icon=""
-                  tabindex="1"
-                  class="mb-2"
-                >
-                  <template v-slot:no-data>
-                    <v-list-item>
-                      <v-list-item-title>No Manufacturers</v-list-item-title>
-                    </v-list-item>
-                  </template>
-                </v-autocomplete>
-
-                <v-autocomplete
-                  label="Garment Types"
-                  :items="garmentTypes"
-                  item-text="name"
-                  item-value="name"
-                  v-model="curGarmentType"
-                  hide-details
-                  dense
-                  outlined
-                  clearable
-                  append-icon=""
-                  tabindex="1"
-                  class="mb-2"
-                >
-                  <template v-slot:no-data>
-                    <v-list-item>
-                      <v-list-item-title>No Garment Types</v-list-item-title>
                     </v-list-item>
                   </template>
                 </v-autocomplete>
@@ -260,6 +204,54 @@
                   value="Unlocked"
                   class="mt-0 pt-0"
                 ></v-checkbox>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+            <v-expansion-panel>
+              <v-expansion-panel-header class="px-1 py-0">
+                Status Filters
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="px-0">
+                <!-- status filters -->
+                <div
+                  v-for="(status, i) in statuses"
+                  style="padding: 1px 0"
+                  :key="i"
+                  class="hover-check"
+                >
+                  <v-checkbox
+                    class="mt-0 pt-0 status-check"
+                    dense
+                    flat
+                    :color="status.color"
+                    inset
+                    hide-details
+                    :value="status.name"
+                    v-model="selectedStatuses"
+                  >
+                    <template v-slot:label>
+                      <!-- <v-icon
+                        size="16"
+                        class="mr-2 ml-n1"
+                        :color="status.color"
+                        >{{ status.icon }}</v-icon
+                      > -->
+                      <span
+                        class="status-filter-name"
+                        :style="{ color: status.color }"
+                      >
+                        {{ status.name }}</span
+                      >
+                      <span class="status-count d-flex ml-auto">{{
+                        status.count
+                      }}</span>
+                    </template>
+                  </v-checkbox>
+                  <v-divider
+                    v-if="status.name == 'Delivered to Client'"
+                    :key="`${i}-divider`"
+                    style="margin: 4px 0"
+                  ></v-divider>
+                </div>
               </v-expansion-panel-content>
             </v-expansion-panel>
           </v-expansion-panels>
@@ -1367,6 +1359,9 @@ export default {
 
 <style scoped lang="scss">
 .v-expansion-panel::v-deep {
+  .v-expansion-panel-header {
+    font-weight: 600;
+  }
   &:not(.v-expansion-panel--active) {
     border-bottom: none !important;
   }
@@ -1375,6 +1370,7 @@ export default {
     box-shadow: none !important;
   }
 }
+
 .v-expansion-panel-header--active::v-deep {
   background-color: #fff;
   color: #333;
