@@ -1,5 +1,5 @@
 <template>
-  <v-container class="grey darken-34">
+  <v-container class="grey darken-3">
     <v-row>
       <v-col class="mt-10 d-flex justify-center">
         <v-card
