@@ -14,17 +14,39 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text style="min-height: 116px" v-if="!storeReplyEmail">
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="!storeReplyEmail"
+      >
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
             <v-icon size="24" class="mr-3">mdi-information</v-icon>
           </div>
-          <div>
-            Missing reply email
-          </div>
+          <div>Missing reply email</div>
         </div>
       </v-card-text>
-      <v-card-text style="min-height: 116px" v-if="!companyMails">
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="
+          !submitOrderData.every((item) =>
+            hasShippingInfo(item.manufacturer.id)
+          )
+        "
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing shipping info</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 116px"
+        class="py-0 my-0"
+        v-if="!companyMails"
+      >
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
             <v-icon size="24" class="mr-3">mdi-information</v-icon>
@@ -98,6 +120,9 @@
                         !availableManufMails.includes(group) ||
                         items.every(
                           (item) => !hasEmails(item.fabric_source_id)
+                        ) ||
+                        items.every(
+                          (item) => !hasShippingInfo(item.manufacturer.id)
                         ) ||
                         !storeReplyEmail
                       "
@@ -178,6 +203,7 @@
                 :disabled="
                   !companyMails ||
                   !availableManufMails.includes(item.manufacturer.name) ||
+                  !hasShippingInfo(item.manufacturer.id) ||
                   !storeReplyEmail
                 "
                 v-else-if="isPOEnabled"
@@ -293,12 +319,16 @@ export default {
       availableManufMails: [],
       availableManufIds: [],
       fabricSourceEmails: [],
+      shippingAddresses: [],
     };
   },
   methods: {
     async open() {
       await this.getEmails();
       await this.fetchSelectedFabricSourceEmails();
+      await this.fetchShippingAddresses(
+        this.submitOrderData.map((item) => item.manufacturer.id)
+      );
       this.isOpen = true;
       this.headerCheckbox = [];
       this.headerCheckboxPO = [];
@@ -654,6 +684,28 @@ export default {
         return sourceEmail.fs2storeSelected.fabricSource.id == fabricSourceId;
       });
     },
+    async fetchShippingAddresses(manuIds) {
+      try {
+        const resp = await this.$http.post(
+          `/manufacturers/shipping-address?storeId=${this.storeId}`,
+          {
+            manuIds,
+          }
+        );
+        this.shippingAddresses = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    hasShippingInfo(manuId) {
+      return this.shippingAddresses.some((shipping) => {
+        return shipping.manu.id == manuId;
+      });
+    },
   },
   watch: {
     toggleBtn(val) {
@@ -731,6 +783,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.notice-info i {
+  margin: auto;
+}
+
 .no-image::v-deep {
   position: absolute;
   left: 2px;
