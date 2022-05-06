@@ -32,6 +32,21 @@
         </div>
       </v-card-text>
       <v-card-text class="scrollable pt-0 custom-scroll">
+        <div class="w-100 d-flex justify-end" style="margin-bottom: 4px">
+          <div
+            style="
+              max-width: 64px;
+              margin-right: 10px;
+              font-size: 0.8rem;
+              line-height: 1.2rem;
+            "
+          >
+            Submit Garment
+          </div>
+          <div style="max-width: 44px; font-size: 0.8rem; line-height: 1.2rem">
+            Order Fabric
+          </div>
+        </div>
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -61,22 +76,9 @@
                 >
                 <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
                 <div class="d-flex align-center justify-space-between">
-                  <v-checkbox
-                    v-model="headerCheckbox"
-                    color="accent"
-                    :value="group"
-                    hide-details
-                    :ripple="false"
-                    :on-icon="'mdi-checkbox-multiple-marked'"
-                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                    :disabled="
-                      !companyMails || !availableManufMails.includes(group)
-                    "
-                  ></v-checkbox>
-                  <template v-if="isPOEnabled">
-                    <div class="d-flex align-center">PO</div>
+                  <div style="width: 72px">
                     <v-checkbox
-                      v-model="headerCheckboxPO"
+                      v-model="headerCheckbox"
                       color="accent"
                       :value="group"
                       hide-details
@@ -87,6 +89,22 @@
                         !companyMails || !availableManufMails.includes(group)
                       "
                     ></v-checkbox>
+                  </div>
+                  <template v-if="isPOEnabled">
+                    <div style="width: 40px">
+                      <v-checkbox
+                        v-model="headerCheckboxPO"
+                        color="accent"
+                        :value="group"
+                        hide-details
+                        :ripple="false"
+                        :on-icon="'mdi-checkbox-multiple-marked'"
+                        :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                        :disabled="
+                          !companyMails || !availableManufMails.includes(group)
+                        "
+                      ></v-checkbox>
+                    </div>
                   </template>
                 </div>
               </div>
@@ -97,12 +115,18 @@
             <td>
               <v-avatar
                 tile
-                size="60"
+                size="50"
                 color="grey"
                 class="pr-1 swatch"
                 style="margin: 1px 0"
-                ><img :src="Image(item.garmentImage)" class="img-optimize" />
-                <v-icon size="27" class="no-image" v-if="!item.garmentImage"
+              >
+                <img
+                  v-if="!item.garmentImage"
+                  src="../../../assets/imgs/fabric_bg.png"
+                  class="img_placeholder"
+                />
+                <img v-else :src="Image(item.garmentImage)" />
+                <v-icon size="24" class="no-image" v-if="!item.garmentImage"
                   >mdi-image-remove</v-icon
                 ></v-avatar
               >
@@ -119,33 +143,36 @@
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
-            <div class="d-flex justify-end align-center">
-              <v-simple-checkbox
-                v-model="item.action"
-                color="accent"
-                value
-                hide-details
-                :ripple="false"
-                @click="selectItem(item, 'Checkbox')"
-                :disabled="
-                  !companyMails ||
-                  !availableManufMails.includes(item.manufacturer.name)
-                "
-              ></v-simple-checkbox>
-              <v-simple-checkbox
-                v-model="item.action_po"
-                class="ml-5"
-                color="accent"
-                value
-                hide-details
-                :ripple="false"
-                @click="selectItemPO(item, 'Checkbox')"
-                :disabled="
-                  !companyMails ||
-                  !availableManufMails.includes(item.manufacturer.name)
-                "
-                v-if="isPOEnabled"
-              ></v-simple-checkbox>
+            <div class="d-flex align-center">
+              <div class="d-flex" style="width: 52px">
+                <v-simple-checkbox
+                  v-model="item.action"
+                  color="primary"
+                  value
+                  hide-details
+                  :ripple="false"
+                  @click="selectItem(item, 'Checkbox')"
+                  :disabled="
+                    !companyMails ||
+                    !availableManufMails.includes(item.manufacturer.name)
+                  "
+                ></v-simple-checkbox>
+              </div>
+              <div style="width: 24px" v-if="isPOEnabled">
+                <v-simple-checkbox
+                  v-model="item.action_po"
+                  class="ml-5"
+                  color="primary"
+                  value
+                  hide-details
+                  :ripple="false"
+                  @click="selectItemPO(item, 'Checkbox')"
+                  :disabled="
+                    !companyMails ||
+                    !availableManufMails.includes(item.manufacturer.name)
+                  "
+                ></v-simple-checkbox>
+              </div>
             </div>
           </template>
 
@@ -691,6 +718,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.img_placeholder {
+  right: 0px;
+  position: absolute;
+  width: 100%;
+  image-rendering: -webkit-optimize-contrast;
+}
 .no-image::v-deep {
   position: absolute;
   left: 2px;
@@ -701,6 +734,9 @@ export default {
   &::after {
     font-size: 20px;
   }
+}
+.v-simple-checkbox::v-deep .mdi-checkbox-blank-outline {
+  opacity: 0.6;
 }
 .v-data-table::v-deep {
   table {
@@ -721,7 +757,8 @@ export default {
     padding: 0px !important;
   }
   td:first-of-type {
-    width: 76px !important;
+    width: 70px !important;
+    padding-left: 0 !important;
   }
 }
 .v-input::v-deep {
