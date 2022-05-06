@@ -14,7 +14,51 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text style="min-height: 116px" v-if="!companyMails">
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="!storeReplyEmail"
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing reply email</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="
+          !submitOrderData.every((item) =>
+            hasShippingInfo(item.manufacturer.id)
+          )
+        "
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing shipping info</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="!submitOrderData.every((item) => hasFabricInfo(item))"
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing or incomplete fabric information</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 116px"
+        class="py-0 my-0"
+        v-if="!companyMails"
+      >
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
             <v-icon size="24" class="mr-3">mdi-information</v-icon>
@@ -101,7 +145,16 @@
                         :on-icon="'mdi-checkbox-multiple-marked'"
                         :off-icon="'mdi-checkbox-multiple-blank-outline'"
                         :disabled="
-                          !companyMails || !availableManufMails.includes(group)
+                          !companyMails ||
+                          !availableManufMails.includes(group) ||
+                          items.every(
+                            (item) => !hasEmails(item.fabric_source_id)
+                          ) ||
+                          items.every(
+                            (item) => !hasShippingInfo(item.manufacturer.id)
+                          ) ||
+                          items.every((item) => !hasFabricInfo(item)) ||
+                          !storeReplyEmail
                         "
                       ></v-checkbox>
                     </div>
@@ -158,39 +211,47 @@
                   "
                 ></v-simple-checkbox>
               </div>
-              <div style="width: 24px" v-if="isPOEnabled">
+              <div style="width: 42px" v-if="isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="10"
+                  v-if="!hasEmails(item.fabric_source_id)"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-simple-checkbox
+                      v-model="item.action_po"
+                      class="ml-5"
+                      color="accent"
+                      value
+                      hide-details
+                      :ripple="false"
+                      @click.prevent="selectItemPO(item, 'Checkbox')"
+                      v-on="{ ...onTooltip }"
+                      :disabled="true"
+                    ></v-simple-checkbox>
+                  </template>
+                  <span>Missing Fabric Source Email</span>
+                </v-tooltip>
                 <v-simple-checkbox
                   v-model="item.action_po"
                   class="ml-5"
-                  color="primary"
+                  color="accent"
                   value
                   hide-details
                   :ripple="false"
-                  @click="selectItemPO(item, 'Checkbox')"
+                  @click.prevent="selectItemPO(item, 'Checkbox')"
                   :disabled="
                     !companyMails ||
-                    !availableManufMails.includes(item.manufacturer.name)
+                    !availableManufMails.includes(item.manufacturer.name) ||
+                    !hasShippingInfo(item.manufacturer.id) ||
+                    !storeReplyEmail ||
+                    !hasFabricInfo(item)
                   "
+                  v-else
                 ></v-simple-checkbox>
               </div>
             </div>
           </template>
-
-          <!-- <template v-slot:[`item.action_po`]="{ item }">
-            <v-simple-checkbox
-              v-model="item.action_po"
-              class="float-right"
-              color="accent"
-              value
-              hide-details
-              :ripple="false"
-              @click="selectItemPO(item, 'Checkbox')"
-              :disabled="
-                !companyMails ||
-                !availableManufMails.includes(item.manufacturer.name)
-              "
-            ></v-simple-checkbox>
-          </template> -->
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
@@ -232,7 +293,7 @@
 <script>
 import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, isNotNullish } from "@/utils/utils";
 
 export default {
   components: { OrderConfirmationModal },
@@ -287,14 +348,6 @@ export default {
           sortable: false,
           align: "right",
         },
-        // {
-        //   text: "",
-        //   value: "action_po",
-        //   sortable: false,
-        //   align: "right",
-        //   width: "200px",
-        //   minWidth: 200,
-        // },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -307,11 +360,17 @@ export default {
       storeName: localStorage.getItem("storeName") || "",
       availableManufMails: [],
       availableManufIds: [],
+      fabricSourceEmails: [],
+      shippingAddresses: [],
     };
   },
   methods: {
     async open() {
       await this.getEmails();
+      await this.fetchSelectedFabricSourceEmails();
+      await this.fetchShippingAddresses(
+        this.submitOrderData.map((item) => item.manufacturer.id)
+      );
       this.isOpen = true;
       this.headerCheckbox = [];
       this.headerCheckboxPO = [];
@@ -647,6 +706,55 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async fetchSelectedFabricSourceEmails() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/email/${this.storeId}`
+        );
+
+        this.fabricSourceEmails = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    hasEmails(fabricSourceId) {
+      return this.fabricSourceEmails.some((sourceEmail) => {
+        return sourceEmail.fs2storeSelected.fabricSource.id == fabricSourceId;
+      });
+    },
+    async fetchShippingAddresses(manuIds) {
+      try {
+        const resp = await this.$http.post(
+          `/manufacturers/shipping-address?storeId=${this.storeId}`,
+          {
+            manuIds,
+          }
+        );
+        this.shippingAddresses = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    hasShippingInfo(manuId) {
+      return this.shippingAddresses.some((shipping) => {
+        return shipping.manu.id == manuId;
+      });
+    },
+    hasFabricInfo(item) {
+      return (
+        isNotNullish(item.fabric_source_id) &&
+        isNotNullish(item.fabric_number) &&
+        isNotNullish(item.fabric_length)
+      );
+    },
   },
   watch: {
     toggleBtn(val) {
@@ -692,7 +800,10 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isPOEnabled", "store"]),
+    storeReplyEmail() {
+      return this.store ? this.store.replyEmail : "";
+    },
     selectedCount() {
       const vm = this;
       let filteredArray = [];
@@ -718,12 +829,17 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.notice-info i {
+  margin: auto;
+}
+
 .img_placeholder {
   right: 0px;
   position: absolute;
   width: 100%;
   image-rendering: -webkit-optimize-contrast;
 }
+
 .no-image::v-deep {
   position: absolute;
   left: 2px;

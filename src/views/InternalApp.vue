@@ -463,6 +463,10 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
     }
+
+    LogRocket.identify(this.getLogRocketName(), {
+      storeId: this.storeId,
+    });
   },
   methods: {
     ...mapActions(["setStore"]),
@@ -556,9 +560,18 @@ export default Vue.extend({
         return null;
       }
     },
+    getLogRocketName() {
+      return (
+        this.curStoreName +
+        " - " +
+        this.$auth.user["https://api.mtmpro.com/firstName"] +
+        " " +
+        this.$auth.user["https://api.mtmpro.com/lastName"]
+      );
+    },
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isPOEnabled", "curStoreName"]),
     filteredStoreLinks() {
       if (this.isPOEnabled) {
         return this.storeLinks;
@@ -574,7 +587,6 @@ export default Vue.extend({
   },
   watch: {
     async storeId(v) {
-      console.log("storeId", v);
       if (v == null) {
         this.setStore(null);
       } else {
