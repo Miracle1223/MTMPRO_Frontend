@@ -1,9 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-7">
-        Pending Purchase Orders
-      </v-card-title>
+      <v-card-title class="title"> Pending Purchase Orders </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -118,7 +116,7 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-title class="headline pt-12 pb-7">Fabrics</v-card-title>
+      <v-card-title class="title pt-12">Fabrics</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -206,13 +204,16 @@
                     v-if="item.status == 'Hold' || item.status == 'Pending'"
                   >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-pause-circle-outline</v-icon>
+                      <v-icon size="19" v-if="item.status == 'Hold'"
+                        >mdi-play-circle-outline</v-icon
+                      >
+                      <v-icon size="19" v-else>mdi-pause-circle-outline</v-icon>
                     </v-list-item-icon>
                     <v-list-item-title>
                       {{
                         item.status == "Hold"
                           ? "Remove fabric from hold"
-                          : "Place fabric on Hold"
+                          : "Place fabric on hold"
                       }}
                     </v-list-item-title>
                   </v-list-item>
