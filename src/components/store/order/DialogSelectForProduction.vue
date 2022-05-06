@@ -14,6 +14,16 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
+      <v-card-text style="min-height: 116px" v-if="!storeReplyEmail">
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>
+            Missing reply email
+          </div>
+        </div>
+      </v-card-text>
       <v-card-text style="min-height: 116px" v-if="!companyMails">
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
@@ -84,7 +94,12 @@
                       :on-icon="'mdi-checkbox-multiple-marked'"
                       :off-icon="'mdi-checkbox-multiple-blank-outline'"
                       :disabled="
-                        !companyMails || !availableManufMails.includes(group)
+                        !companyMails ||
+                        !availableManufMails.includes(group) ||
+                        items.every(
+                          (item) => !hasEmails(item.fabric_source_id)
+                        ) ||
+                        !storeReplyEmail
                       "
                     ></v-checkbox>
                   </template>
@@ -147,11 +162,7 @@
                     :ripple="false"
                     @click.prevent="selectItemPO(item, 'Checkbox')"
                     v-on="{ ...onTooltip }"
-                    :disabled="
-                      !companyMails ||
-                      !availableManufMails.includes(item.manufacturer.name) ||
-                      !hasEmails(item.fabric_source_id)
-                    "
+                    :disabled="true"
                   ></v-simple-checkbox>
                 </template>
                 <span>Missing Fabric Source Email</span>
@@ -164,32 +175,15 @@
                 hide-details
                 :ripple="false"
                 @click.prevent="selectItemPO(item, 'Checkbox')"
-                v-on="{ ...onTooltip }"
                 :disabled="
                   !companyMails ||
                   !availableManufMails.includes(item.manufacturer.name) ||
-                  !hasEmails(item.fabric_source_id)
+                  !storeReplyEmail
                 "
                 v-else-if="isPOEnabled"
               ></v-simple-checkbox>
             </div>
           </template>
-
-          <!-- <template v-slot:[`item.action_po`]="{ item }">
-            <v-simple-checkbox
-              v-model="item.action_po"
-              class="float-right"
-              color="accent"
-              value
-              hide-details
-              :ripple="false"
-              @click="selectItemPO(item, 'Checkbox')"
-              :disabled="
-                !companyMails ||
-                !availableManufMails.includes(item.manufacturer.name)
-              "
-            ></v-simple-checkbox>
-          </template> -->
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
@@ -696,7 +690,10 @@ export default {
       ) {
         const addedManuf = newVal.filter((i) => !oldVal.includes(i));
         this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === addedManuf[0]) {
+          if (
+            el.manufacturer.name === addedManuf[0] &&
+            this.hasEmails(el.fabric_source_id)
+          ) {
             el.action_po = true;
           }
         });
@@ -705,7 +702,10 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isPOEnabled", "store"]),
+    storeReplyEmail() {
+      return this.store ? this.store.replyEmail : "";
+    },
     selectedCount() {
       const vm = this;
       let filteredArray = [];
