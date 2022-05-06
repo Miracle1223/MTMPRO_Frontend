@@ -132,6 +132,30 @@
                   !availableManufMails.includes(item.manufacturer.name)
                 "
               ></v-simple-checkbox>
+              <v-tooltip
+                bottom
+                nudge-top="10"
+                v-if="isPOEnabled && !hasEmails(item.fabric_source_id)"
+              >
+                <template v-slot:activator="{ on: onTooltip }">
+                  <v-simple-checkbox
+                    v-model="item.action_po"
+                    class="ml-5"
+                    color="accent"
+                    value
+                    hide-details
+                    :ripple="false"
+                    @click.prevent="selectItemPO(item, 'Checkbox')"
+                    v-on="{ ...onTooltip }"
+                    :disabled="
+                      !companyMails ||
+                      !availableManufMails.includes(item.manufacturer.name) ||
+                      !hasEmails(item.fabric_source_id)
+                    "
+                  ></v-simple-checkbox>
+                </template>
+                <span>Missing Fabric Source Email</span>
+              </v-tooltip>
               <v-simple-checkbox
                 v-model="item.action_po"
                 class="ml-5"
@@ -139,12 +163,14 @@
                 value
                 hide-details
                 :ripple="false"
-                @click="selectItemPO(item, 'Checkbox')"
+                @click.prevent="selectItemPO(item, 'Checkbox')"
+                v-on="{ ...onTooltip }"
                 :disabled="
                   !companyMails ||
-                  !availableManufMails.includes(item.manufacturer.name)
+                  !availableManufMails.includes(item.manufacturer.name) ||
+                  !hasEmails(item.fabric_source_id)
                 "
-                v-if="isPOEnabled"
+                v-else-if="isPOEnabled"
               ></v-simple-checkbox>
             </div>
           </template>
@@ -260,14 +286,6 @@ export default {
           sortable: false,
           align: "right",
         },
-        // {
-        //   text: "",
-        //   value: "action_po",
-        //   sortable: false,
-        //   align: "right",
-        //   width: "200px",
-        //   minWidth: 200,
-        // },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -280,11 +298,13 @@ export default {
       storeName: localStorage.getItem("storeName") || "",
       availableManufMails: [],
       availableManufIds: [],
+      fabricSourceEmails: [],
     };
   },
   methods: {
     async open() {
       await this.getEmails();
+      await this.fetchSelectedFabricSourceEmails();
       this.isOpen = true;
       this.headerCheckbox = [];
       this.headerCheckboxPO = [];
@@ -619,6 +639,26 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    async fetchSelectedFabricSourceEmails() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/email/${this.storeId}`
+        );
+
+        this.fabricSourceEmails = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    hasEmails(fabricSourceId) {
+      return this.fabricSourceEmails.some((sourceEmail) => {
+        return sourceEmail.fs2storeSelected.fabricSource.id == fabricSourceId;
+      });
     },
   },
   watch: {
