@@ -94,6 +94,14 @@ export default {
         const resp = await this.$http.get(
           `/fabric-sources/store/${this.storeId}`
         );
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name > fs2.name) {
+            return -1;
+          } else if (fs1.name < fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
         this.fabricSources = resp.data;
       } catch (error) {
         const obj = {
