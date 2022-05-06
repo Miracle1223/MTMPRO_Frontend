@@ -1286,6 +1286,7 @@ export default {
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_source_id"] = el.fabric_source_id;
           obj["fabric_number"] = el.fabric_number;
+          obj["fabric_length"] = el.fabric_length;
           obj["garmentImage"] = el.garmentImage;
           obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;

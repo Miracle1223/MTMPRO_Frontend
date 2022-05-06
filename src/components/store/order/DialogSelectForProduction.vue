@@ -43,6 +43,18 @@
         </div>
       </v-card-text>
       <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="!submitOrderData.every((item) => hasFabricInfo(item))"
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing or incomplete fabric information</div>
+        </div>
+      </v-card-text>
+      <v-card-text
         style="min-height: 116px"
         class="py-0 my-0"
         v-if="!companyMails"
@@ -124,6 +136,7 @@
                         items.every(
                           (item) => !hasShippingInfo(item.manufacturer.id)
                         ) ||
+                        items.every((item) => !hasFabricInfo(item)) ||
                         !storeReplyEmail
                       "
                     ></v-checkbox>
@@ -204,7 +217,8 @@
                   !companyMails ||
                   !availableManufMails.includes(item.manufacturer.name) ||
                   !hasShippingInfo(item.manufacturer.id) ||
-                  !storeReplyEmail
+                  !storeReplyEmail ||
+                  !hasFabricInfo(item)
                 "
                 v-else-if="isPOEnabled"
               ></v-simple-checkbox>
@@ -251,7 +265,7 @@
 <script>
 import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, isNotNullish } from "@/utils/utils";
 
 export default {
   components: { OrderConfirmationModal },
@@ -706,6 +720,13 @@ export default {
         return shipping.manu.id == manuId;
       });
     },
+    hasFabricInfo(item) {
+      return (
+        isNotNullish(item.fabric_source_id) &&
+        isNotNullish(item.fabric_number) &&
+        isNotNullish(item.fabric_length)
+      );
+    },
   },
   watch: {
     toggleBtn(val) {
@@ -742,10 +763,7 @@ export default {
       ) {
         const addedManuf = newVal.filter((i) => !oldVal.includes(i));
         this.submitOrderData.forEach((el) => {
-          if (
-            el.manufacturer.name === addedManuf[0] &&
-            this.hasEmails(el.fabric_source_id)
-          ) {
+          if (el.manufacturer.name === addedManuf[0]) {
             el.action_po = true;
           }
         });
