@@ -370,6 +370,8 @@ import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
 import HelpDrawer from "@/components/store/HelpDrawer.vue";
 import LogRocket from "logrocket";
+import { detectAnyAdblocker } from "vue-adblock-detector";
+
 LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
@@ -467,6 +469,7 @@ export default Vue.extend({
     LogRocket.identify(this.getLogRocketName(), {
       storeId: this.storeId,
     });
+    this.detectAdblocker();
   },
   methods: {
     ...mapActions(["setStore"]),
@@ -568,6 +571,13 @@ export default Vue.extend({
         " " +
         this.$auth.user["https://api.mtmpro.com/lastName"]
       );
+    },
+    async detectAdblocker() {
+      const detected = await detectAnyAdblocker();
+      console.log(detected);
+      if (detected) {
+        alert("detected");
+      }
     },
   },
   computed: {
