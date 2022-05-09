@@ -69,7 +69,7 @@
         activator="#create-manufacturer-button"
         :editingManu="editingManu"
         :emails="emails"
-        :selectedStores="allSotres"
+        :selectedStores="allStores"
         @newManufacturerCreated="newManufacturerCreated"
         @manufacturerUpdated="manufacturerUpdated"
         ref="modal"
@@ -96,7 +96,7 @@ export default {
       editedIndex: -1,
       editingManu: null,
       emails: null,
-      allSotres: null,
+      allStores: null,
     };
   },
   async created() {
@@ -143,7 +143,7 @@ export default {
     async getAllStores(payload) {
       try {
         const resp = await this.$http.get(`manufacturers/stores/${payload}`);
-        this.allSotres = resp.data;
+        this.allStores = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

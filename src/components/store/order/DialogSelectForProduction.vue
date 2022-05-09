@@ -14,7 +14,51 @@
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text style="min-height: 116px" v-if="!companyMails">
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="!storeReplyEmail"
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing reply email</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="
+          !submitOrderData.every((item) =>
+            hasShippingInfo(item.manufacturer.id)
+          )
+        "
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing shipping info</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 90px"
+        class="py-0 my-0"
+        v-if="!submitOrderData.every((item) => hasFabricInfo(item))"
+      >
+        <div class="rounded py-5 px-5 d-flex notice-info">
+          <div>
+            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+          </div>
+          <div>Missing or incomplete fabric information</div>
+        </div>
+      </v-card-text>
+      <v-card-text
+        style="min-height: 116px"
+        class="py-0 my-0"
+        v-if="!companyMails"
+      >
         <div class="rounded py-5 px-5 d-flex notice-info">
           <div>
             <v-icon size="24" class="mr-3">mdi-information</v-icon>
@@ -32,6 +76,29 @@
         </div>
       </v-card-text>
       <v-card-text class="scrollable pt-0 custom-scroll">
+        <div class="w-100 d-flex justify-end pr-1" style="margin-bottom: 4px">
+          <div
+            style="
+              max-width: 64px;
+              margin-right: 16px;
+              font-size: 0.8rem;
+              line-height: 1.2rem;
+              text-align: center;
+            "
+          >
+            Submit Garment
+          </div>
+          <div
+            style="
+              max-width: 44px;
+              font-size: 0.8rem;
+              line-height: 1.2rem;
+              text-align: center;
+            "
+          >
+            Order Fabric
+          </div>
+        </div>
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -61,22 +128,9 @@
                 >
                 <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
                 <div class="d-flex align-center justify-space-between">
-                  <v-checkbox
-                    v-model="headerCheckbox"
-                    color="accent"
-                    :value="group"
-                    hide-details
-                    :ripple="false"
-                    :on-icon="'mdi-checkbox-multiple-marked'"
-                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                    :disabled="
-                      !companyMails || !availableManufMails.includes(group)
-                    "
-                  ></v-checkbox>
-                  <template v-if="isPOEnabled">
-                    <div class="d-flex align-center">PO</div>
+                  <div style="width: 68px">
                     <v-checkbox
-                      v-model="headerCheckboxPO"
+                      v-model="headerCheckbox"
                       color="accent"
                       :value="group"
                       hide-details
@@ -87,6 +141,31 @@
                         !companyMails || !availableManufMails.includes(group)
                       "
                     ></v-checkbox>
+                  </div>
+                  <template v-if="isPOEnabled">
+                    <div style="width: 34px">
+                      <v-checkbox
+                        v-model="headerCheckboxPO"
+                        color="accent"
+                        :value="group"
+                        hide-details
+                        :ripple="false"
+                        :on-icon="'mdi-checkbox-multiple-marked'"
+                        :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                        :disabled="
+                          !companyMails ||
+                          !availableManufMails.includes(group) ||
+                          items.every(
+                            (item) => !hasEmails(item.fabric_source_id)
+                          ) ||
+                          items.every(
+                            (item) => !hasShippingInfo(item.manufacturer.id)
+                          ) ||
+                          items.every((item) => !hasFabricInfo(item)) ||
+                          !storeReplyEmail
+                        "
+                      ></v-checkbox>
+                    </div>
                   </template>
                 </div>
               </div>
@@ -97,12 +176,18 @@
             <td>
               <v-avatar
                 tile
-                size="60"
+                size="50"
                 color="grey"
                 class="pr-1 swatch"
                 style="margin: 1px 0"
-                ><img :src="Image(item.garmentImage)" class="img-optimize" />
-                <v-icon size="27" class="no-image" v-if="!item.garmentImage"
+              >
+                <img
+                  v-if="!item.garmentImage"
+                  src="../../../assets/imgs/fabric_bg.png"
+                  class="img_placeholder"
+                />
+                <img v-else :src="Image(item.garmentImage)" />
+                <v-icon size="24" class="no-image" v-if="!item.garmentImage"
                   >mdi-image-remove</v-icon
                 ></v-avatar
               >
@@ -113,57 +198,83 @@
             <span>{{ item.garmentNumber }}</span>
           </template>
 
+          <!-- Garment Fabrics -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <span> {{ item.fabric_source }}</span>
-            <span class="ml-6"> {{ item.fabric_number }}</span>
+            <span class="ml-2"> {{ item.fabric_number }}</span>
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
-            <div class="d-flex justify-end align-center">
-              <v-simple-checkbox
-                v-model="item.action"
-                color="accent"
-                value
-                hide-details
-                :ripple="false"
-                @click="selectItem(item, 'Checkbox')"
-                :disabled="
-                  !companyMails ||
-                  !availableManufMails.includes(item.manufacturer.name)
-                "
-              ></v-simple-checkbox>
-              <v-simple-checkbox
-                v-model="item.action_po"
-                class="ml-5"
-                color="accent"
-                value
-                hide-details
-                :ripple="false"
-                @click="selectItemPO(item, 'Checkbox')"
-                :disabled="
-                  !companyMails ||
-                  !availableManufMails.includes(item.manufacturer.name)
-                "
-                v-if="isPOEnabled"
-              ></v-simple-checkbox>
+            <div class="d-flex align-center justify-end">
+              <div class="d-flex" style="margin-right: 35px">
+                <v-simple-checkbox
+                  v-model="item.action"
+                  color="primary"
+                  value
+                  hide-details
+                  :ripple="false"
+                  @click="selectItem(item, 'Checkbox')"
+                  :disabled="
+                    !companyMails ||
+                    !availableManufMails.includes(item.manufacturer.name)
+                  "
+                ></v-simple-checkbox>
+              </div>
+              <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
+                <div
+                  v-if="
+                    !submitOrderData.every((item) =>
+                      hasShippingInfo(item.manufacturer.id)
+                    )
+                  "
+                >
+                  <v-icon
+                    color="error"
+                    size="20"
+                    style="margin-right: 10px; margin-left: 4px"
+                    >mdi-alert-circle</v-icon
+                  >
+                </div>
+                <div v-else>
+                  <v-tooltip
+                    bottom
+                    nudge-top="10"
+                    v-if="!hasEmails(item.fabric_source_id)"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-simple-checkbox
+                        v-model="item.action_po"
+                        color="accent"
+                        value
+                        hide-details
+                        :ripple="false"
+                        @click.prevent="selectItemPO(item, 'Checkbox')"
+                        v-on="{ ...onTooltip }"
+                        :disabled="true"
+                      ></v-simple-checkbox>
+                    </template>
+                    <span>Missing Fabric Source Email</span>
+                  </v-tooltip>
+                  <v-simple-checkbox
+                    v-model="item.action_po"
+                    color="accent"
+                    value
+                    hide-details
+                    :ripple="false"
+                    @click.prevent="selectItemPO(item, 'Checkbox')"
+                    :disabled="
+                      !companyMails ||
+                      !availableManufMails.includes(item.manufacturer.name) ||
+                      !hasShippingInfo(item.manufacturer.id) ||
+                      !storeReplyEmail ||
+                      !hasFabricInfo(item)
+                    "
+                    v-else
+                  ></v-simple-checkbox>
+                </div>
+              </div>
             </div>
           </template>
-
-          <!-- <template v-slot:[`item.action_po`]="{ item }">
-            <v-simple-checkbox
-              v-model="item.action_po"
-              class="float-right"
-              color="accent"
-              value
-              hide-details
-              :ripple="false"
-              @click="selectItemPO(item, 'Checkbox')"
-              :disabled="
-                !companyMails ||
-                !availableManufMails.includes(item.manufacturer.name)
-              "
-            ></v-simple-checkbox>
-          </template> -->
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
@@ -205,7 +316,7 @@
 <script>
 import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, isNotNullish } from "@/utils/utils";
 
 export default {
   components: { OrderConfirmationModal },
@@ -260,14 +371,6 @@ export default {
           sortable: false,
           align: "right",
         },
-        // {
-        //   text: "",
-        //   value: "action_po",
-        //   sortable: false,
-        //   align: "right",
-        //   width: "200px",
-        //   minWidth: 200,
-        // },
       ],
       headerCheckbox: [],
       headerCheckboxPO: [],
@@ -280,11 +383,17 @@ export default {
       storeName: localStorage.getItem("storeName") || "",
       availableManufMails: [],
       availableManufIds: [],
+      fabricSourceEmails: [],
+      shippingAddresses: [],
     };
   },
   methods: {
     async open() {
       await this.getEmails();
+      await this.fetchSelectedFabricSourceEmails();
+      await this.fetchShippingAddresses(
+        this.submitOrderData.map((item) => item.manufacturer.id)
+      );
       this.isOpen = true;
       this.headerCheckbox = [];
       this.headerCheckboxPO = [];
@@ -620,6 +729,55 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async fetchSelectedFabricSourceEmails() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/email/${this.storeId}`
+        );
+
+        this.fabricSourceEmails = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    hasEmails(fabricSourceId) {
+      return this.fabricSourceEmails.some((sourceEmail) => {
+        return sourceEmail.fs2storeSelected.fabricSource.id == fabricSourceId;
+      });
+    },
+    async fetchShippingAddresses(manuIds) {
+      try {
+        const resp = await this.$http.post(
+          `/manufacturers/shipping-address?storeId=${this.storeId}`,
+          {
+            manuIds,
+          }
+        );
+        this.shippingAddresses = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    hasShippingInfo(manuId) {
+      return this.shippingAddresses.some((shipping) => {
+        return shipping.manu.id == manuId;
+      });
+    },
+    hasFabricInfo(item) {
+      return (
+        isNotNullish(item.fabric_source_id) &&
+        isNotNullish(item.fabric_number) &&
+        isNotNullish(item.fabric_length)
+      );
+    },
   },
   watch: {
     toggleBtn(val) {
@@ -665,7 +823,10 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isPOEnabled", "store"]),
+    storeReplyEmail() {
+      return this.store ? this.store.replyEmail : "";
+    },
     selectedCount() {
       const vm = this;
       let filteredArray = [];
@@ -691,6 +852,17 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.notice-info i {
+  margin: auto;
+}
+
+.img_placeholder {
+  right: 0px;
+  position: absolute;
+  width: 100%;
+  image-rendering: -webkit-optimize-contrast;
+}
+
 .no-image::v-deep {
   position: absolute;
   left: 2px;
@@ -701,6 +873,9 @@ export default {
   &::after {
     font-size: 20px;
   }
+}
+.v-simple-checkbox::v-deep .mdi-checkbox-blank-outline {
+  opacity: 0.6;
 }
 .v-data-table::v-deep {
   table {
@@ -721,7 +896,8 @@ export default {
     padding: 0px !important;
   }
   td:first-of-type {
-    width: 76px !important;
+    width: 70px !important;
+    padding-left: 0 !important;
   }
 }
 .v-input::v-deep {
