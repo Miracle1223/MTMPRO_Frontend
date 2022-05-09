@@ -370,6 +370,9 @@ import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
 import HelpDrawer from "@/components/store/HelpDrawer.vue";
 import LogRocket from "logrocket";
+import { detectAnyAdblocker } from "vue-adblock-detector";
+import ADDetector from "a-detector-d";
+
 LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
 // import Hotjar from "vue-hotjar";
@@ -463,6 +466,11 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
     }
+
+    LogRocket.identify(this.getLogRocketName(), {
+      storeId: this.storeId,
+    });
+    this.detectAdblocker();
   },
   methods: {
     ...mapActions(["setStore"]),
@@ -556,9 +564,32 @@ export default Vue.extend({
         return null;
       }
     },
+    getLogRocketName() {
+      return (
+        this.curStoreName +
+        " - " +
+        this.$auth.user["https://api.mtmpro.com/firstName"] +
+        " " +
+        this.$auth.user["https://api.mtmpro.com/lastName"]
+      );
+    },
+    async detectAdblocker() {
+      const isDetected = await detectAnyAdblocker();
+      const isAdBlockerOn = await ADDetector();
+
+      if (isDetected || isAdBlockerOn) {
+        const obj = {
+          message:
+            "To take full advantage of all the features and functionality of MTMPRO, please make sure your ad blocker is disabled for this site.",
+          color: "error",
+          timeout: 10000,
+        };
+        this.openSnackbar(obj);
+      }
+    },
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isPOEnabled", "curStoreName"]),
     filteredStoreLinks() {
       if (this.isPOEnabled) {
         return this.storeLinks;
@@ -574,7 +605,6 @@ export default Vue.extend({
   },
   watch: {
     async storeId(v) {
-      console.log("storeId", v);
       if (v == null) {
         this.setStore(null);
       } else {

@@ -582,7 +582,7 @@ export default {
 
         if (resp.data == "success") {
           const obj = {
-            message: "Replay email updated",
+            message: "Reply email updated",
             color: "success",
           };
           this.$root.openSnackbar(obj);
