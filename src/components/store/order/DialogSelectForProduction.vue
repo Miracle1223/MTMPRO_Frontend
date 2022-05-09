@@ -76,18 +76,26 @@
         </div>
       </v-card-text>
       <v-card-text class="scrollable pt-0 custom-scroll">
-        <div class="w-100 d-flex justify-end" style="margin-bottom: 4px">
+        <div class="w-100 d-flex justify-end pr-1" style="margin-bottom: 4px">
           <div
             style="
               max-width: 64px;
-              margin-right: 10px;
+              margin-right: 16px;
               font-size: 0.8rem;
               line-height: 1.2rem;
+              text-align: center;
             "
           >
             Submit Garment
           </div>
-          <div style="max-width: 44px; font-size: 0.8rem; line-height: 1.2rem">
+          <div
+            style="
+              max-width: 44px;
+              font-size: 0.8rem;
+              line-height: 1.2rem;
+              text-align: center;
+            "
+          >
             Order Fabric
           </div>
         </div>
@@ -120,7 +128,7 @@
                 >
                 <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
                 <div class="d-flex align-center justify-space-between">
-                  <div style="width: 72px">
+                  <div style="width: 68px">
                     <v-checkbox
                       v-model="headerCheckbox"
                       color="accent"
@@ -135,7 +143,7 @@
                     ></v-checkbox>
                   </div>
                   <template v-if="isPOEnabled">
-                    <div style="width: 40px">
+                    <div style="width: 34px">
                       <v-checkbox
                         v-model="headerCheckboxPO"
                         color="accent"
@@ -190,14 +198,15 @@
             <span>{{ item.garmentNumber }}</span>
           </template>
 
+          <!-- Garment Fabrics -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <span> {{ item.fabric_source }}</span>
-            <span class="ml-6"> {{ item.fabric_number }}</span>
+            <span class="ml-2"> {{ item.fabric_number }}</span>
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
-            <div class="d-flex align-center">
-              <div class="d-flex" style="width: 52px">
+            <div class="d-flex align-center justify-end">
+              <div class="d-flex" style="margin-right: 35px">
                 <v-simple-checkbox
                   v-model="item.action"
                   color="primary"
@@ -211,44 +220,58 @@
                   "
                 ></v-simple-checkbox>
               </div>
-              <div style="width: 42px" v-if="isPOEnabled">
-                <v-tooltip
-                  bottom
-                  nudge-top="10"
-                  v-if="!hasEmails(item.fabric_source_id)"
-                >
-                  <template v-slot:activator="{ on: onTooltip }">
-                    <v-simple-checkbox
-                      v-model="item.action_po"
-                      class="ml-5"
-                      color="accent"
-                      value
-                      hide-details
-                      :ripple="false"
-                      @click.prevent="selectItemPO(item, 'Checkbox')"
-                      v-on="{ ...onTooltip }"
-                      :disabled="true"
-                    ></v-simple-checkbox>
-                  </template>
-                  <span>Missing Fabric Source Email</span>
-                </v-tooltip>
-                <v-simple-checkbox
-                  v-model="item.action_po"
-                  class="ml-5"
-                  color="accent"
-                  value
-                  hide-details
-                  :ripple="false"
-                  @click.prevent="selectItemPO(item, 'Checkbox')"
-                  :disabled="
-                    !companyMails ||
-                    !availableManufMails.includes(item.manufacturer.name) ||
-                    !hasShippingInfo(item.manufacturer.id) ||
-                    !storeReplyEmail ||
-                    !hasFabricInfo(item)
+              <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
+                <div
+                  v-if="
+                    !submitOrderData.every((item) =>
+                      hasShippingInfo(item.manufacturer.id)
+                    )
                   "
-                  v-else
-                ></v-simple-checkbox>
+                >
+                  <v-icon
+                    color="error"
+                    size="20"
+                    style="margin-right: 10px; margin-left: 4px"
+                    >mdi-alert-circle</v-icon
+                  >
+                </div>
+                <div v-else>
+                  <v-tooltip
+                    bottom
+                    nudge-top="10"
+                    v-if="!hasEmails(item.fabric_source_id)"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-simple-checkbox
+                        v-model="item.action_po"
+                        color="accent"
+                        value
+                        hide-details
+                        :ripple="false"
+                        @click.prevent="selectItemPO(item, 'Checkbox')"
+                        v-on="{ ...onTooltip }"
+                        :disabled="true"
+                      ></v-simple-checkbox>
+                    </template>
+                    <span>Missing Fabric Source Email</span>
+                  </v-tooltip>
+                  <v-simple-checkbox
+                    v-model="item.action_po"
+                    color="accent"
+                    value
+                    hide-details
+                    :ripple="false"
+                    @click.prevent="selectItemPO(item, 'Checkbox')"
+                    :disabled="
+                      !companyMails ||
+                      !availableManufMails.includes(item.manufacturer.name) ||
+                      !hasShippingInfo(item.manufacturer.id) ||
+                      !storeReplyEmail ||
+                      !hasFabricInfo(item)
+                    "
+                    v-else
+                  ></v-simple-checkbox>
+                </div>
               </div>
             </div>
           </template>
