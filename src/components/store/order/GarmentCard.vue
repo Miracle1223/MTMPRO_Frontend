@@ -309,7 +309,7 @@
                         Cancel
                       </v-btn>
                       <v-spacer></v-spacer>
-                      <v-btn
+                      <!-- <v-btn
                         v-if="!secondFabric"
                         @click="secondFabric = !secondFabric"
                         text
@@ -317,7 +317,7 @@
                       >
                         <v-icon size="16" class="mr-1">mdi-plus</v-icon
                         >Fabric</v-btn
-                      >
+                      > -->
                     </v-card-actions>
                   </v-col>
                   <v-divider vertical v-if="secondFabric"></v-divider>
