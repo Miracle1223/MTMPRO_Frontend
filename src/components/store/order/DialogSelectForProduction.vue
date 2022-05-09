@@ -190,6 +190,7 @@
             <span>{{ item.garmentNumber }}</span>
           </template>
 
+          <!-- Garment Fabrics -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <span> {{ item.fabric_source }}</span>
             <span class="ml-6"> {{ item.fabric_number }}</span>
