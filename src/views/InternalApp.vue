@@ -321,7 +321,7 @@
     <v-snackbars
       :messages.sync="messages"
       color="rgba(0, 0, 0, 0.75)"
-      :timeout="2800"
+      :timeout="timeout"
       bottom
       center
       transition="slide-y-reverse-transition"
@@ -385,7 +385,7 @@ export default Vue.extend({
   mixins: [ServiceWorkerMixin],
   data: () => ({
     snackbarVisible: false,
-    timeout: null,
+    timeout: 2800,
     snackbarColor: null,
     snackbarMessage: null,
     promptMessage: null,
@@ -493,6 +493,8 @@ export default Vue.extend({
       vm.snackbarColor = obj.color;
       if (obj.timeout) {
         vm.timeout = obj.timeout;
+      } else {
+        vm.timeout = 2800;
       }
       // vm.snackbarVisible = true;
       this.messages.push(obj.message);
@@ -582,7 +584,7 @@ export default Vue.extend({
           message:
             "To take full advantage of all the features and functionality of MTMPRO, please make sure your ad blocker is disabled for this site.",
           color: "error",
-          timeout: 10000,
+          timeout: 8000,
         };
         this.openSnackbar(obj);
       }
