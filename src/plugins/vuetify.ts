@@ -1,12 +1,19 @@
 import "@mdi/font/css/materialdesignicons.css";
 import Vue from "vue";
 import Vuetify from "vuetify/lib";
+import FabricIcon from "@/assets/FabricIcon.vue";
 
 Vue.use(Vuetify);
 
 export default new Vuetify({
   icons: {
     iconfont: "mdi", // default - only for display purposes
+    values: {
+      fabricIcon: {
+        // name of our custom icon
+        component: FabricIcon, // our custom component
+      },
+    },
   },
   theme: {
     options: {
