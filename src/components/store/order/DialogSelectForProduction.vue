@@ -3,100 +3,115 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="650"
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
       <v-card-title class="title justify-space-between"
         >Select Garments for Production
-        <v-btn icon @click="cancel" class="ml-3">
-          <v-icon>mdi-close</v-icon>
+        <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
+          <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text
-        style="min-height: 90px"
-        class="py-0 my-0"
-        v-if="!storeReplyEmail"
-      >
-        <div class="rounded py-5 px-5 d-flex notice-info">
-          <div>
-            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+
+      <!-- Errors -->
+      <div>
+        <v-card-text
+          style="min-height: 90px"
+          class="py-0 my-0"
+          v-if="isPOEnabled && !storeReplyEmail"
+        >
+          <div class="rounded py-5 px-5 d-flex notice-info">
+            <div>
+              <v-icon size="24" class="mr-3">mdi-information</v-icon>
+            </div>
+            <div>Missing reply email</div>
           </div>
-          <div>Missing reply email</div>
-        </div>
-      </v-card-text>
-      <v-card-text
-        style="min-height: 90px"
-        class="py-0 my-0"
-        v-if="
-          !submitOrderData.every((item) =>
-            hasShippingInfo(item.manufacturer.id)
-          )
-        "
-      >
-        <div class="rounded py-5 px-5 d-flex notice-info">
-          <div>
-            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+        </v-card-text>
+        <v-card-text
+          style="min-height: 90px"
+          class="py-0 my-0"
+          v-if="
+            isPOEnabled &&
+            !submitOrderData.every((item) =>
+              hasShippingInfo(item.manufacturer.id)
+            )
+          "
+        >
+          <div class="rounded py-5 px-5 d-flex notice-info">
+            <div>
+              <v-icon size="24" class="mr-3">mdi-information</v-icon>
+            </div>
+            <div>Missing shipping info</div>
           </div>
-          <div>Missing shipping info</div>
-        </div>
-      </v-card-text>
-      <v-card-text
-        style="min-height: 90px"
-        class="py-0 my-0"
-        v-if="!submitOrderData.every((item) => hasFabricInfo(item))"
-      >
-        <div class="rounded py-5 px-5 d-flex notice-info">
-          <div>
-            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+        </v-card-text>
+        <v-card-text
+          style="min-height: 90px"
+          class="py-0 my-0"
+          v-if="
+            isPOEnabled && !submitOrderData.every((item) => hasFabricInfo(item))
+          "
+        >
+          <div class="rounded py-5 px-5 d-flex notice-info">
+            <div>
+              <v-icon size="24" class="mr-3">mdi-information</v-icon>
+            </div>
+            <div>Missing or incomplete fabric information</div>
           </div>
-          <div>Missing or incomplete fabric information</div>
-        </div>
-      </v-card-text>
-      <v-card-text
-        style="min-height: 116px"
-        class="py-0 my-0"
-        v-if="!companyMails"
-      >
-        <div class="rounded py-5 px-5 d-flex notice-info">
-          <div>
-            <v-icon size="24" class="mr-3">mdi-information</v-icon>
+        </v-card-text>
+        <v-card-text
+          style="min-height: 116px"
+          class="py-0 my-0"
+          v-if="!companyMails"
+        >
+          <div class="rounded py-5 px-5 d-flex notice-info">
+            <div>
+              <v-icon size="24" class="mr-3">mdi-information</v-icon>
+            </div>
+            <div>
+              To enable this feature, an administrator must enter a return email
+              address for submitted orders.&nbsp;<a
+                target="_blank"
+                href="https://my.mtmpro.com/support-site#/127"
+                >Learn More</a
+              ><v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              >
+            </div>
           </div>
-          <div>
-            To enable this feature, an administrator must enter a return email
-            address for submitted orders.&nbsp;<a
-              target="_blank"
-              href="https://my.mtmpro.com/support-site#/127"
-              >Learn More</a
-            ><v-icon size="16" color="grey" class="ml-1"
-              >mdi-open-in-new</v-icon
-            >
-          </div>
-        </div>
-      </v-card-text>
-      <v-card-text class="scrollable pt-0 custom-scroll">
-        <div class="w-100 d-flex justify-end pr-1" style="margin-bottom: 4px">
+        </v-card-text>
+      </div>
+      <!-- End Errors -->
+
+      <v-card-text class="scrollable pt-3 px-7 custom-scroll">
+        <div
+          class="w-100 d-flex justify-end pr-1 align-end"
+          style="margin-bottom: -18px"
+        >
           <div
             style="
               max-width: 64px;
-              margin-right: 16px;
+              margin-right: 6px;
               font-size: 0.8rem;
               line-height: 1.2rem;
               text-align: center;
+              color: #333;
             "
           >
             Submit Garment
           </div>
           <div
+            v-if="isPOEnabled"
             style="
-              max-width: 44px;
+              max-width: 64px;
               font-size: 0.8rem;
               line-height: 1.2rem;
               text-align: center;
+              color: #333;
             "
           >
-            Order Fabric
+            Add Fabric to PO
           </div>
         </div>
         <v-data-table
@@ -116,17 +131,19 @@
           :group-desc="false"
           @click:row="(item) => selectItem(item, 'Table')"
         >
+          <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7">
-              <div class="d-flex align-center justify-space-between">
-                <span
-                  class="pl-3 font-weight-bold"
-                  v-if="items[0].manufacturer.showDisplayName"
+              <v-card-title
+                class="pa-0 pl-1 title d-flex justify-space-between"
+                style="margin-bottom: -18px; font-size: 1.26rem !important"
+              >
+                <span v-if="items[0].manufacturer.showDisplayName"
                   >{{ group }} ({{
                     items[0].manufacturer.showDisplayName
                   }})</span
                 >
-                <span class="pl-3 font-weight-bold" v-else>{{ group }}</span>
+                <span v-else>{{ group }}</span>
                 <div class="d-flex align-center justify-space-between">
                   <div style="width: 68px">
                     <v-checkbox
@@ -143,7 +160,7 @@
                     ></v-checkbox>
                   </div>
                   <template v-if="isPOEnabled">
-                    <div style="width: 34px">
+                    <div style="width: 42px">
                       <v-checkbox
                         v-model="headerCheckboxPO"
                         color="accent"
@@ -168,10 +185,10 @@
                     </div>
                   </template>
                 </div>
-              </div>
+              </v-card-title>
             </td>
           </template>
-
+          <!-- Fabric Image -->
           <template v-slot:[`item.fabricImage`]="{ item }">
             <td>
               <v-avatar
@@ -198,18 +215,21 @@
             <span>{{ item.garmentNumber }}</span>
           </template>
 
-          <!-- Garment Fabrics -->
+          <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <span> {{ item.fabric_source }}</span>
-            <span class="ml-2"> {{ item.fabric_number }}</span>
+            <span v-if="item.fabric_number" class="ml-1"
+              >#{{ item.fabric_number }}</span
+            >
           </template>
 
+          <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
             <div class="d-flex align-center justify-end">
-              <div class="d-flex" style="margin-right: 35px">
+              <div class="d-flex" style="margin-right: 34px">
                 <v-simple-checkbox
                   v-model="item.action"
-                  color="primary"
+                  color="accent"
                   value
                   hide-details
                   :ripple="false"
@@ -231,7 +251,7 @@
                   <v-icon
                     color="error"
                     size="20"
-                    style="margin-right: 10px; margin-left: 4px"
+                    style="margin-right: 18px; margin-left: 4px"
                     >mdi-alert-circle</v-icon
                   >
                 </div>
@@ -278,7 +298,8 @@
         </v-data-table>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
-      <v-sheet class="px-6 pt-3 pb-5">
+      <!-- Lower Section -->
+      <v-sheet class="px-6 pt-5 pb-5">
         <v-checkbox
           class="confirm-checkbox"
           hide-details
@@ -355,16 +376,21 @@ export default {
         },
         {
           text: "",
-          value: "fabric_source",
+          value: "fabricDetails",
           sortable: false,
-          align: " d-none d-sm-table-cell",
         },
-        {
-          text: "",
-          value: "fabric_number",
-          sortable: false,
-          align: " d-none d-sm-table-cell",
-        },
+        // {
+        //   text: "",
+        //   value: "fabric_source",
+        //   sortable: false,
+        //   align: " d-none d-sm-table-cell",
+        // },
+        // {
+        //   text: "",
+        //   value: "fabric_number",
+        //   sortable: false,
+        //   align: " d-none d-sm-table-cell",
+        // },
         {
           text: "",
           value: "action",
@@ -874,14 +900,18 @@ export default {
     font-size: 20px;
   }
 }
-.v-simple-checkbox::v-deep .mdi-checkbox-blank-outline {
-  opacity: 0.6;
-}
+// .v-simple-checkbox::v-deep .mdi-checkbox-blank-outline {
+//   opacity: 0.6;
+// }
 .v-data-table::v-deep {
   table {
     // table-layout: fixed;
     width: 100%;
     border-collapse: collapse;
+
+    tbody > tr > td:not(.v-data-table__mobile-row) {
+      border-bottom: thin solid rgba(0, 0, 0, 0.12);
+    }
   }
 
   .v-data-table-header__sort-badge {
@@ -890,13 +920,19 @@ export default {
   tbody tr:not(.v-row-group__header) {
     cursor: pointer;
   }
+  .v-row-group__header {
+    background: none !important;
+    td {
+      height: 70px !important;
+    }
+  }
   td,
   th,
   tr {
     padding: 0px !important;
   }
   td:first-of-type {
-    width: 70px !important;
+    width: 66px !important;
     padding-left: 0 !important;
   }
 }
