@@ -517,7 +517,7 @@
         <v-card-title
           class="title pt-3 pb-2"
           v-if="$vuetify.breakpoint.mdAndUp"
-          style="font-size: 1.26rem; line-height: 1.8"
+          style="font-size: 1.26rem !important; line-height: 1.8"
         >
           <span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
