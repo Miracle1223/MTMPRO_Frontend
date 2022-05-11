@@ -32,7 +32,7 @@
               ></v-text-field></form
           ></v-col>
           <!-- manufacturer code for field -->
-          <v-col class="cols-12 cols-md-5"
+          <v-col class="cols-12 cols-md-5" v-if="field.inputType != 'FIELD'"
             ><form autocomplete="off">
               <v-tooltip slot="append" bottom max-width="200">
                 <template v-slot:activator="{ on }">
@@ -81,7 +81,11 @@
         ></v-select>
 
         <!-- Required Switch -->
-        <div class="mt-4" style="max-width: fit-content">
+        <div
+          class="mt-4"
+          style="max-width: fit-content"
+          v-if="field.inputType != 'FIELD'"
+        >
           <v-switch
             class="ma-0"
             color="error"
@@ -383,6 +387,10 @@ export default {
         {
           name: "Text Multiple-Lines",
           type: "TEXT",
+        },
+        {
+          name: "Field",
+          type: "FIELD",
         },
       ],
       option: {
