@@ -50,7 +50,7 @@
                   !item.selectedItem.value) ||
                 (Array.isArray(item.selectedItem) && !item.selectedItem.length),
             }"
-            v-if="item.inputType !== 'TEXT'"
+            v-if="item.inputType !== 'TEXT' && item.inputType !== 'SECTION'"
           >
             <!-- v-on="
                   item.selectedItem
@@ -124,6 +124,14 @@
               class="field-value align-self-start pt-0 text-area-content"
               v-html="item.selectedItem"
             >
+            </v-list-item-content>
+          </v-list-item>
+
+          <v-list-item v-else-if="item.inputType == 'SECTION'">
+            <v-list-item-content
+              class="field-name align-self-start section-field"
+            >
+              {{ item.name }}
             </v-list-item-content>
           </v-list-item>
           <!-- <v-list-item-content v-else class="field-value"
@@ -329,6 +337,11 @@ export default {
   flex-grow: 1;
   display: flex;
   flex-direction: column;
+}
+
+.section-field {
+  font-size: 1.2rem;
+  padding-top: 10px !important;
 }
 // .edit:hover {
 //   cursor: pointer;
