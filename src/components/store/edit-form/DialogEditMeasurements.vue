@@ -602,6 +602,9 @@ export default {
                 field.tid = tcounter;
                 tcounter += 1;
               }
+              if (field.inputType == "SECTION") {
+                field.toShow = false;
+              }
             });
           } else {
             el.form.forEach((field) => {
@@ -620,6 +623,9 @@ export default {
                 sectionContainsRequiredFields = true;
                 field.tid = tcounter;
                 tcounter += 1;
+              }
+              if (field.inputType == "SECTION") {
+                field.toShow = false;
               }
             });
           }

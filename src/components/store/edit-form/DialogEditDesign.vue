@@ -713,7 +713,7 @@ export default {
           return acc;
         }, []);
         const filteredCf = singleGarmentFields.filter(
-          (el) => el.type === "DESIGN_OPTION"
+          (el) => el.type === "DESIGN_OPTION" && el.inputType != "SECTION"
         );
         if (vm.templateData && vm.templateData.length && vm.useTemplate) {
           filteredCf.map((mapel) => {
