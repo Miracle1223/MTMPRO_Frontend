@@ -309,7 +309,7 @@
                         Cancel
                       </v-btn>
                       <v-spacer></v-spacer>
-                      <!-- <v-btn
+                      <v-btn
                         v-if="!secondFabric"
                         @click="secondFabric = !secondFabric"
                         text
@@ -317,7 +317,7 @@
                       >
                         <v-icon size="16" class="mr-1">mdi-plus</v-icon
                         >Fabric</v-btn
-                      > -->
+                      >
                     </v-card-actions>
                   </v-col>
                   <v-divider vertical v-if="secondFabric"></v-divider>
@@ -341,7 +341,7 @@
                           :items="fabricSources"
                           item-text="name"
                           item-value="id"
-                          v-model="fabric.fabric_source"
+                          v-model="fabric2.fabric_source"
                           hide-details
                           ref="fabricSourceInput"
                           @change="handleFabricSourceChange"
@@ -358,13 +358,13 @@
                           label="Fabric Number"
                           hide-details
                           tabindex="2"
-                          v-model="fabric.fabric_number"
+                          v-model="fabric2.fabric_number"
                         ></v-text-field>
                         <v-text-field
                           label="Description"
                           hide-details
                           tabindex="3"
-                          v-model="fabric.fabric_description"
+                          v-model="fabric2.fabric_description"
                         ></v-text-field>
                         <div
                           class="d-flex align-end"
@@ -374,11 +374,11 @@
                             label="Quantity"
                             hide-details
                             tabindex="4"
-                            v-model="fabric.fabric_length"
+                            v-model="fabric2.fabric_length"
                             v-on:keypress="isNumber($event)"
                             inputmode="decimal"
                             pattern="[0-9]*"
-                            :suffix="fabric.fabric_unit ? 'meters' : 'yards'"
+                            :suffix="fabric2.fabric_unit ? 'meters' : 'yards'"
                             style="max-width: 138px"
                           >
                           </v-text-field>
@@ -852,6 +852,14 @@ export default {
       priority: false,
       hoverFabric: false,
       fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+      },
+      fabric2: {
         fabric_image: "",
         fabric_source: "",
         fabric_number: "",
