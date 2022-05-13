@@ -344,7 +344,7 @@
                           v-model="fabric2.fabric_source"
                           hide-details
                           ref="fabricSourceInput"
-                          @change="handleFabricSourceChange"
+                          @change="handleFabricSourceChange2"
                           append-icon=""
                           tabindex="1"
                         >
@@ -388,7 +388,7 @@
                             depressed
                             outlined
                             class="ml-4 my-1"
-                            @click="handleClickMinus"
+                            @click="handleClickMinus2"
                             tabindex="5"
                           >
                             <v-icon>mdi-minus</v-icon>
@@ -399,7 +399,7 @@
                             depressed
                             outlined
                             class="ml-2 my-1"
-                            @click="handleClickPlus"
+                            @click="handleClickPlus2"
                             tabindex="6"
                           >
                             <v-icon>mdi-plus</v-icon>
@@ -2170,6 +2170,19 @@ export default {
         this.fabric.fabric_length = "";
       }
     },
+    handleFabricSourceChange2() {
+      let fabricSource = this.fabricSources.find(
+        (fs) => fs.id == this.fabric.fabric_source
+      );
+      if (fabricSource) {
+        this.fabric2.fabric_unit = fabricSource.unit;
+        if (this.garment.form.default_quantity != "-1") {
+          this.fabric2.fabric_length = this.garment.form.default_quantity;
+        }
+      } else {
+        this.fabric2.fabric_length = "";
+      }
+    },
     handleClickPlus() {
       this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
@@ -2181,6 +2194,20 @@ export default {
       this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
         this.fabric.fabric_unit,
+        true
+      );
+    },
+    handleClickPlus2() {
+      this.fabric2.fabric_length = formatFabricLength(
+        this.fabric2.fabric_length,
+        this.fabric2.fabric_unit,
+        false
+      );
+    },
+    handleClickMinus2() {
+      this.fabric2.fabric_length = formatFabricLength(
+        this.fabric2.fabric_length,
+        this.fabric2.fabric_unit,
         true
       );
     },
