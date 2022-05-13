@@ -141,12 +141,18 @@
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
                   <v-card-text class="pa-0 black--text">
-                    {{ field.name
-                    }}<span v-if="field.required" style="margin-left: 1px"
+                    <span
+                      class="font-weight-bold"
+                      v-if="field.inputType == 'SECTION'"
+                    >
+                      {{ field.name }}
+                    </span>
+                    <span v-else>{{ field.name }}</span>
+                    <span v-if="field.required" style="margin-left: 1px"
                       >*</span
                     >
-                    <span class="caption d-block" v-if="field.mfCode"
-                      >{{ field.mfCode }}
+                    <span class="caption d-block" v-if="field.mfCode">
+                      {{ field.mfCode }}
                     </span>
                   </v-card-text>
                 </v-list-item-content>
@@ -172,6 +178,7 @@
                     <div v-else-if="field.inputType == 'BOOLEAN'">
                       BOOLEAN (Depreciated)
                     </div>
+                    <div v-else-if="field.inputType == 'SECTION'">Section</div>
                   </v-card-text></v-list-item-content
                 >
 

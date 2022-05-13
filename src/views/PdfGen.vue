@@ -166,7 +166,9 @@
                 <div v-for="(item, index) in cf" :key="index">
                   <!-- Non-Text Area-Item -->
                   <v-list-item
-                    v-if="item.inputType !== 'TEXT'"
+                    v-if="
+                      item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
+                    "
                     :class="{
                       highlighter:
                         !item.value ||
@@ -315,6 +317,14 @@
                     >
                     </v-list-item-content>
                   </v-list-item>
+
+                  <v-list-item v-else-if="item.inputType == 'SECTION'">
+                    <v-list-item-content
+                      class="field-name align-self-start section-field"
+                    >
+                      {{ item.name }}
+                    </v-list-item-content>
+                  </v-list-item>
                 </div>
               </v-list>
             </v-col>
@@ -367,7 +377,9 @@
                 <div v-for="(item, index) in cf" :key="index">
                   <!-- Non-Text Item -->
                   <v-list-item
-                    v-if="item.inputType !== 'TEXT'"
+                    v-if="
+                      item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
+                    "
                     :class="{
                       highlighter:
                         !item.value ||
@@ -508,6 +520,14 @@
                     >
                     </v-list-item-content>
                   </v-list-item>
+
+                  <v-list-item v-else-if="item.inputType == 'SECTION'">
+                    <v-list-item-content
+                      class="field-name align-self-start section-field"
+                    >
+                      {{ item.name }}
+                    </v-list-item-content>
+                  </v-list-item>
                 </div>
               </v-list>
             </v-col>
@@ -587,7 +607,10 @@
                   <div v-for="(item, index) in cf" :key="index">
                     <!-- Non-Text Area-Item -->
                     <v-list-item
-                      v-if="item.inputType !== 'TEXT'"
+                      v-if="
+                        item.inputType !== 'TEXT' &&
+                        item.inputType !== 'SECTION'
+                      "
                       :class="{
                         highlighter:
                           !item.value ||
@@ -738,6 +761,14 @@
                       >
                       </v-list-item-content>
                     </v-list-item>
+
+                    <v-list-item v-else-if="item.inputType == 'SECTION'">
+                      <v-list-item-content
+                        class="field-name align-self-start section-field"
+                      >
+                        {{ item.name }}
+                      </v-list-item-content>
+                    </v-list-item>
                   </div>
                 </v-list>
               </v-col>
@@ -796,7 +827,10 @@
                   <div v-for="(item, index) in cf" :key="index">
                     <!-- Non-Text Area-Item -->
                     <v-list-item
-                      v-if="item.inputType !== 'TEXT'"
+                      v-if="
+                        item.inputType !== 'TEXT' &&
+                        item.inputType !== 'SECTION'
+                      "
                       :class="{
                         highlighter:
                           !item.value ||
@@ -942,6 +976,13 @@
                         v-html="item.value"
                         v-if="item.value"
                       >
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item v-else-if="item.inputType == 'SECTION'">
+                      <v-list-item-content
+                        class="field-name align-self-start section-field"
+                      >
+                        {{ item.name }}
                       </v-list-item-content>
                     </v-list-item>
                   </div>
