@@ -339,10 +339,6 @@ export default {
   flex-direction: column;
 }
 
-.section-field {
-  font-size: 1.2rem;
-  padding-top: 10px !important;
-}
 // .edit:hover {
 //   cursor: pointer;
 // }
