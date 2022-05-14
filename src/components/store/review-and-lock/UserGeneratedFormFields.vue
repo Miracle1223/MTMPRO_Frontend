@@ -129,7 +129,7 @@
 
           <v-list-item v-else-if="item.inputType == 'SECTION'">
             <v-list-item-content
-              class="field-name align-self-start section-field"
+              class="field-name align-self-start section-header"
             >
               {{ item.name }}
             </v-list-item-content>
