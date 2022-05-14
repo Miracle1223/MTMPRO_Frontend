@@ -237,7 +237,9 @@ export default {
               field.selectedItem = {
                 value:
                   selectedVal[0] || selectedVal[0] === 0
-                    ? field.options[selectedVal[0]].value
+                    ? field.options[selectedVal[0]]
+                      ? field.options[selectedVal[0]].value
+                      : ""
                     : "",
                 mfCode: selectedVal[1] ? selectedVal[1] : "",
               };
