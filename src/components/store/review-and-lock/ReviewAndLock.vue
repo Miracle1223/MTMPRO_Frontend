@@ -928,7 +928,8 @@ export default {
             const unmuted = foundM.gtfs.value;
             if (isInteger && foundM.gtfs.value !== "") {
               found["value"] = foundM.gtfs.value;
-              el["selected"] = parseInt(unmuted);
+              // el["selected"] = parseInt(unmuted);
+              el["selected"] = unmuted;
             } else {
               el["selected"] = foundM.field.options.findIndex(
                 (el) => el.value === foundM.gtfs.value
