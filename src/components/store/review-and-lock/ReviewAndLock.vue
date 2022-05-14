@@ -809,16 +809,16 @@ export default {
           if (this.garment.garmentStatus === "locked") {
             this.garment.lockedMeasurmentGtFs.map((el) => {
               if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
-                el["field"]["selected"] = el.gtfs.value;
-                el["field"]["selectedItem"] = el.gtfs.value;
+                el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
+                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
                 childFields_MBT.push(el.field);
               }
             });
           } else {
             this.garment.availableMMBookend.map((el) => {
               if (el.field.name === "Height" || el.field.name === "Weight") {
-                el["field"]["selected"] = el.gtfs.value;
-                el["field"]["selectedItem"] = el.gtfs.value;
+                el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
+                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
                 childFields_MBT.push(el.field);
               }
             });
@@ -837,16 +837,16 @@ export default {
             if (this.garment.garmentStatus === "locked") {
               this.garment.lockedMeasurmentGtFs.map((el) => {
                 if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
-                  el["field"]["selected"] = el.gtfs.value;
-                  el["field"]["selectedItem"] = el.gtfs.value;
+                  el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
+                  el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
                   childFields_MBT.push(el.field);
                 }
               });
             } else {
               garmentTypeData[0].availableMMBookend.map((el) => {
                 if (el.field.name === "Height" || el.field.name === "Weight") {
-                  el["field"]["selected"] = el.gtfs.value;
-                  el["field"]["selectedItem"] = el.gtfs.value;
+                  el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
+                  el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
                   childFields_MBT.push(el.field);
                 }
               });
@@ -928,7 +928,8 @@ export default {
             const unmuted = foundM.gtfs.value;
             if (isInteger && foundM.gtfs.value !== "") {
               found["value"] = foundM.gtfs.value;
-              el["selected"] = parseInt(unmuted);
+              // el["selected"] = parseInt(unmuted);
+              el["selected"] = unmuted;
             } else {
               el["selected"] = foundM.field.options.findIndex(
                 (el) => el.value === foundM.gtfs.value
@@ -1052,7 +1053,7 @@ export default {
         ) {
           this.garment.availableMMBookend.map((el) => {
             if (el.field.inputType === "IMAGE") {
-              el["field"]["selectedItem"] = el.gtfs.value;
+              el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
               childFields_MBB.push(el.field);
             }
           });
@@ -1070,7 +1071,7 @@ export default {
           ) {
             garmentTypeData[0].availableMMBookend.map((el) => {
               if (el.field.inputType === "IMAGE") {
-                el["field"]["selectedItem"] = el.gtfs.value;
+                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
                 childFields_MBB.push(el.field);
               }
             });

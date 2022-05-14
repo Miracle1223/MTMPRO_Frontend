@@ -16,14 +16,22 @@
   .mfCode {
     letter-spacing: 0.05rem !important;
     color: #000;
-    // background: #f7f7f7;
     border: solid 1px #ddd;
     border-radius: 3px;
     padding: 0 4px;
     max-width: fit-content;
     font-size: 0.78rem;
+    background: #f2f2f2;
+    font-weight: 400;
   }
-
+  .section-header {
+    padding-top: 18px !important;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+    color: #a0a0a0 !important;
+    font-weight: 600;
+  }
   &.text-area-item {
     &::after {
       content: none;
@@ -142,9 +150,4 @@
     // &:not(.rotate) {
     // }
   }
-}
-
-.section-field {
-  font-size: 1.2rem;
-  padding-top: 10px !important;
 }
