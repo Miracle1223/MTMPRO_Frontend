@@ -90,8 +90,10 @@ export default {
         const resp = await vm.$http.get(
           `/garment/fabric-source/${this.garmentId}`
         );
-        if (resp.data) {
-          this.fabricSourceName = resp.data.name;
+
+        const { first, second } = resp.data;
+        if (first) {
+          this.fabricSourceName = first.name;
         }
       } catch (error) {
         const obj = {

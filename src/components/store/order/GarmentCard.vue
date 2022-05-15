@@ -343,7 +343,7 @@
                           item-value="id"
                           v-model="fabric2.fabric_source"
                           hide-details
-                          ref="fabricSourceInput"
+                          ref="fabricSourceInput2"
                           @change="handleFabricSourceChange2"
                           append-icon=""
                           tabindex="1"
@@ -740,6 +740,7 @@
           :gtfsData="gtfsData"
           :order="order"
           :viewReport="viewReport"
+          :fabricSources="fabricSources"
           @done="handleReviewAndLock"
           @closeDownloadModal="closeDownloadModal"
           ref="reviewAndLock"
@@ -1085,40 +1086,44 @@ export default {
       }
       vm.closeGarmentInfo();
     },
-    async updateFabricInfo(enterKey = false) {
-      if (
-        enterKey &&
-        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
-      ) {
-        return;
-      }
+    async updateFabricInfo() {
       const payload = {
-        status: this.garment.garmentStatus,
-        data: [
-          {
-            garmentId: this.garment.id,
-            name: "source",
-            value: this.fabric.fabric_source,
-          },
-          {
-            garmentId: this.garment.id,
-            name: "fabric number",
-            value: this.fabric.fabric_number,
-          },
-          {
-            garmentId: this.garment.id,
-            name: "description",
-            value: this.fabric.fabric_description,
-          },
-          {
-            garmentId: this.garment.id,
-            name: "fabric length",
-            value: this.fabric.fabric_length,
-          },
-        ],
+        first: {
+          status: this.garment.garmentStatus,
+          data: [
+            {
+              garmentId: this.garment.id,
+              name: "source",
+              value: this.fabric.fabric_source,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "fabric number",
+              value: this.fabric.fabric_number,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "description",
+              value: this.fabric.fabric_description,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "fabric length",
+              value: this.fabric.fabric_length,
+            },
+          ],
+        },
+        second: null,
       };
+
+      if (this.secondFabric && this.fabric2.fabric_source) {
+        payload.second = this.fabric2;
+      }
       try {
-        await this.$http.post("garment/designFields/fabric", payload);
+        await this.$http.post(
+          "garment/designFields/fabric/" + this.garment.id,
+          payload
+        );
         const obj = {
           message: "Fabric info updated",
           color: "success",
@@ -2143,11 +2148,32 @@ export default {
         const resp = await vm.$http.get(
           `/garment/fabric-source/${this.garment.id}`
         );
-        if (resp.data) {
-          this.fabric.fabric_source = resp.data.id;
-          this.fabric.fabric_unit = resp.data.fabric_unit;
+
+        const { first, second } = resp.data;
+
+        if (first) {
+          this.fabric.fabric_source = first.id;
+          this.fabric.fabric_unit = first.fabric_unit;
         } else {
           this.fabric.fabric_source = 0;
+        }
+
+        if (second) {
+          this.fabric2.fabric_source = second.id;
+          this.fabric2.fabric_unit = second.fabric_unit;
+          this.fabric2.fabric_image = second.fabric_image;
+          this.fabric2.fabric_number = second.fabric_number;
+          this.fabric2.fabric_description = second.fabric_description;
+          this.fabric2.fabric_length = second.fabric_length;
+          this.secondFabric = true;
+        } else {
+          this.fabric2.fabric_source = 0;
+          this.fabric2.fabric_unit = 0;
+          this.fabric2.fabric_image = "";
+          this.fabric2.fabric_number = "";
+          this.fabric2.fabric_description = "";
+          this.fabric2.fabric_length = "";
+          this.secondFabric = false;
         }
       } catch (error) {
         const obj = {

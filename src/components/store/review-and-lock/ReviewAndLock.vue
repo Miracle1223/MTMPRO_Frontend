@@ -393,6 +393,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    fabricSources: {
+      type: Array,
+      default: () => [],
+    },
     loading: {
       type: Boolean,
       default: false,
@@ -422,7 +426,6 @@ export default {
       fabricAndButton: {},
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
-      fabricSources: [],
       fabricRotate: null,
       disableLock: false,
     };
@@ -458,9 +461,6 @@ export default {
       storeId: "storeId",
       ongoingCustomer: "ongoingCustomer",
     }),
-  },
-  mounted() {
-    this.fetchSelectedFabricSources();
   },
   methods: {
     //Expand Image
@@ -1571,20 +1571,6 @@ export default {
         url.slice(position),
       ].join("");
       return output;
-    },
-    async fetchSelectedFabricSources() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-sources/select/${this.storeId}`
-        );
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
     },
   },
 };
