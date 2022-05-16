@@ -2204,7 +2204,7 @@ export default {
     },
     handleFabricSourceChange2() {
       let fabricSource = this.fabricSources.find(
-        (fs) => fs.id == this.fabric.fabric_source
+        (fs) => fs.id == this.fabric2.fabric_source
       );
       if (fabricSource) {
         this.fabric2.fabric_unit = fabricSource.unit;
