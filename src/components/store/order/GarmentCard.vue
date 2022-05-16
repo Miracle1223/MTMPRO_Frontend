@@ -329,7 +329,7 @@
                           outlined
                           block
                           class="primary--text"
-                          @click="openFabricImage()"
+                          @click="openFabricImage1()"
                         >
                           <span v-if="!hasImage">
                             <v-icon size="16">mdi-plus</v-icon> Photo
@@ -701,7 +701,8 @@
           </v-hover>
         </v-card-text>
         <!-- fabric image modal -->
-        <FabricImageModal :garment="garment" ref="fabricImageModal" />
+        <fabric-image-modal :garment="garment" ref="fabricImageModal" />
+        <second-fabric-image-modal :fabric="fabric2" ref="fabricImageModal1" />
 
         <dialog-delete-item
           :isLoading="loading"
@@ -764,6 +765,7 @@
 
 <script>
 import FabricImageModal from "@/components/store/order/DialogFabricImage";
+import SecondFabricImageModal from "@/components/store/order/DialogSecondFabricImage";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
@@ -802,6 +804,7 @@ export default {
     DuplicateModal,
     DownloadPdfSnack,
     GarmentStatusTimeline,
+    SecondFabricImageModal,
   },
   props: {
     garment: {
@@ -1027,6 +1030,9 @@ export default {
     },
     openFabricImage() {
       this.$refs.fabricImageModal.open();
+    },
+    openFabricImage1() {
+      this.$refs.fabricImageModal1.open();
     },
     closeGarmentInfo() {
       this.garmentInfoMenu = false;
