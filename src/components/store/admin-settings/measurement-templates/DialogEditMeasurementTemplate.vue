@@ -1782,51 +1782,51 @@ export default {
       }
       vm.handleDoneLoading = false;
     },
-    async fetchFabricSourceInfo() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/fabric-source/${this.garment.id}`
-        );
+    // async fetchFabricSourceInfo() {
+    //   const vm = this;
+    //   try {
+    //     const resp = await vm.$http.get(
+    //       `/garment/fabric-source/${this.garment.id}`
+    //     );
 
-        this.fabric_unit = resp.data.fabric_unit;
+    //     this.fabric_unit = resp.data.fabric_unit;
 
-        if (vm.fields.garmentType) {
-          vm.fields.garmentType.childFields.forEach((field) => {
-            if (field.name == "source") {
-              field.selected = resp.data.id;
-              field.selected_name = resp.data.name;
-              return;
-            }
-            if (field.name == "fabric length") {
-              field.fabric_unit = this.fabric_unit;
-              return;
-            }
-          });
-        } else if (
-          vm.fields.compositeGarmentType &&
-          vm.fields.compositeGarmentType.garmentTypeData
-        ) {
-          vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
-            (field) => {
-              if (field.name == "source") {
-                field.selected = resp.data.id;
-                field.selected_name = resp.data.name;
-                return true;
-              }
+    //     if (vm.fields.garmentType) {
+    //       vm.fields.garmentType.childFields.forEach((field) => {
+    //         if (field.name == "source") {
+    //           field.selected = resp.data.id;
+    //           field.selected_name = resp.data.name;
+    //           return;
+    //         }
+    //         if (field.name == "fabric length") {
+    //           field.fabric_unit = this.fabric_unit;
+    //           return;
+    //         }
+    //       });
+    //     } else if (
+    //       vm.fields.compositeGarmentType &&
+    //       vm.fields.compositeGarmentType.garmentTypeData
+    //     ) {
+    //       vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
+    //         (field) => {
+    //           if (field.name == "source") {
+    //             field.selected = resp.data.id;
+    //             field.selected_name = resp.data.name;
+    //             return true;
+    //           }
 
-              return false;
-            }
-          );
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    //           return false;
+    //         }
+    //       );
+    //     }
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
   },
   filters,
 };
