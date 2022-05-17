@@ -58,7 +58,7 @@
                 v-if="garment.fabric_source || garment.fabric_number"
                 class="fabric-gradient d-flex align-self-end"
               >
-                <v-card-text class="fabric-text px-6 py-0">
+                <v-card-text class="fabric-text px-2 py-0">
                   <span v-if="garment.fabric_source || garment.fabric_number"
                     >{{ garment.fabric_source }}
                     {{ garment.fabric_number }}</span
@@ -83,7 +83,7 @@
                 v-if="garment.fabric_source2 || garment.fabric_number2"
                 class="fabric-gradient d-flex align-self-end"
               >
-                <v-card-text class="fabric-text px-6 py-0">
+                <v-card-text class="fabric-text px-2 py-0">
                   <span v-if="garment.fabric_source2 || garment.fabric_number2"
                     >{{ garment.fabric_source2 }}
                     {{ garment.fabric_number2 }}</span
