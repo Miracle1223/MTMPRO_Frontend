@@ -303,9 +303,9 @@ export default {
         { text: "Added", value: "added" },
         { text: "Client", value: "customer" },
         { text: "Source", value: "fabric_source" },
-        { text: "Fabric #", value: "fabric_number" },
-        { text: "Description", value: "fabric_description" },
-        { text: "Quantity", value: "fabric_length" },
+        { text: "Fabric #", value: "number" },
+        { text: "Description", value: "description" },
+        { text: "Quantity", value: "quantity" },
         { text: "PO #", value: "aliasId" },
         {
           text: "Status",
@@ -346,7 +346,7 @@ export default {
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
-        const { fabricPOs, garments } = resp.data;
+        const { fabricPOs } = resp.data;
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
@@ -359,16 +359,7 @@ export default {
               purchasedFabric.garment.order.customer.firstName +
               " " +
               purchasedFabric.garment.order.customer.lastName;
-            const garment = garments.find(
-              (gar) => gar.id == purchasedFabric.garment.id
-            );
-            if (!garment) {
-              return;
-            }
             purchasedFabric.fabric_source = fabricPO.fabricSource.name;
-            purchasedFabric.fabric_number = garment.fabric_number;
-            purchasedFabric.fabric_description = garment.fabric_description;
-            purchasedFabric.fabric_length = garment.fabric_length;
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
