@@ -17,6 +17,7 @@
           :class="{ 'default-image': !hasImage }"
           @mouseover="hoverFabric = true"
           @mouseleave="hoverFabric = false"
+          v-if="!garment.fabric_source2"
         >
           <!-- Drag Handle -->
           <span class="handle"
@@ -25,7 +26,7 @@
           <!-- Fabric Info -->
           <v-slide-y-reverse-transition>
             <div
-              v-if="garment.fabric_source || garment.fabric_source"
+              v-if="garment.fabric_source || garment.fabric_number"
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
@@ -37,6 +38,62 @@
             </div>
           </v-slide-y-reverse-transition>
         </v-img>
+        <div class="d-flex" v-else>
+          <v-img
+            height="70px"
+            :src="Image"
+            class="d-flex left-image"
+            style="background: #f5f5f5; width: 50%"
+            :class="{ 'default-image': !hasImage }"
+            @mouseover="hoverFabric = true"
+            @mouseleave="hoverFabric = false"
+          >
+            <!-- Drag Handle -->
+            <span class="handle"
+              ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
+            >
+            <!-- Fabric Info -->
+            <v-slide-y-reverse-transition>
+              <div
+                v-if="garment.fabric_source || garment.fabric_number"
+                class="fabric-gradient d-flex align-self-end"
+              >
+                <v-card-text class="fabric-text px-6 py-0">
+                  <span v-if="garment.fabric_source || garment.fabric_number"
+                    >{{ garment.fabric_source }}
+                    {{ garment.fabric_number }}</span
+                  >
+                  <span v-else>No fabric info</span>
+                </v-card-text>
+              </div>
+            </v-slide-y-reverse-transition>
+          </v-img>
+          <v-img
+            height="70px"
+            :src="Image2"
+            class="d-flex right-image"
+            style="background: #f5f5f5; width: 50%"
+            :class="{ 'default-image': !hasImage }"
+            @mouseover="hoverFabric = true"
+            @mouseleave="hoverFabric = false"
+          >
+            <!-- Fabric Info -->
+            <v-slide-y-reverse-transition>
+              <div
+                v-if="garment.fabric_source2 || garment.fabric_number2"
+                class="fabric-gradient d-flex align-self-end"
+              >
+                <v-card-text class="fabric-text px-6 py-0">
+                  <span v-if="garment.fabric_source2 || garment.fabric_number2"
+                    >{{ garment.fabric_source2 }}
+                    {{ garment.fabric_number2 }}</span
+                  >
+                  <span v-else>No fabric info</span>
+                </v-card-text>
+              </div>
+            </v-slide-y-reverse-transition>
+          </v-img>
+        </div>
         <!-- <v-divider class="grey lighten-3"></v-divider> -->
         <div style="position: absolute; right: 14px; margin-top: 9px">
           <!-- Garment Info -->
@@ -889,6 +946,19 @@ export default {
       let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
+      }
+      if (img.startsWith(PREFIX_CLOUDINARY)) {
+        img =
+          PREFIX_CLOUDINARY +
+          "w_500,f_auto,q_auto:eco,e_sharpen/" +
+          img.substr(PREFIX_CLOUDINARY.length);
+      }
+      return img;
+    },
+    Image2() {
+      let img = require("../../../assets/imgs/fabric_bg.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.fabric_image2 ? this.garment.fabric_image2 : img;
       }
       if (img.startsWith(PREFIX_CLOUDINARY)) {
         img =
@@ -2325,6 +2395,12 @@ export default {
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
   border-top-left-radius: 5px !important;
+  border-top-right-radius: 5px !important;
+}
+.v-card .left-image {
+  border-top-left-radius: 5px !important;
+}
+.v-card .right-image {
   border-top-right-radius: 5px !important;
 }
 </style>
