@@ -241,13 +241,7 @@
                 ></v-simple-checkbox>
               </div>
               <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
-                <div
-                  v-if="
-                    !submitOrderData.every((item) =>
-                      hasShippingInfo(item.manufacturer.id)
-                    )
-                  "
-                >
+                <div v-if="!hasShippingInfo(item.manufacturer.id)">
                   <v-icon
                     color="error"
                     size="20"
