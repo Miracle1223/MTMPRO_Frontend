@@ -476,10 +476,7 @@
               "
             >
               <v-card-title
-                v-if="
-                  $vuetify.breakpoint.smAndUp ||
-                  ($vuetify.breakpoint.xs && focusField)
-                "
+                v-if="$vuetify.breakpoint.smAndUp || $vuetify.breakpoint.xs"
                 class="text-capitalize"
                 :class="
                   $vuetify.breakpoint.smAndUp
