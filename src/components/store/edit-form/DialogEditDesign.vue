@@ -279,6 +279,40 @@
                 {{ cf.header }}
                 <v-spacer></v-spacer>
 
+                <!-- fabric button -->
+                <v-btn
+                  v-if="
+                    cf.header === 'fabric' &&
+                    !templateMode &&
+                    !previewMode &&
+                    !searchFields &&
+                    !secondFabric
+                  "
+                  @click="secondFabric = !secondFabric"
+                  text
+                  class="primary--text"
+                >
+                  <v-icon size="16" class="mr-1">mdi-plus</v-icon>Fabric</v-btn
+                >
+
+                <!-- remove button -->
+                <v-btn
+                  text
+                  @click="secondFabric = !secondFabric"
+                  v-if="
+                    cf.header === 'fabric 2' &&
+                    !templateMode &&
+                    !previewMode &&
+                    !searchFields &&
+                    secondFabric
+                  "
+                  class="error--text"
+                >
+                  <v-icon color="error" size="15" class="mr-1"
+                    >mdi-trash-can-outline</v-icon
+                  >Remove</v-btn
+                >
+
                 <!-- template menu -->
                 <v-menu
                   left
@@ -288,6 +322,7 @@
                   v-if="
                     cf.header !== 'garment Info' &&
                     cf.header !== 'fabric' &&
+                    cf.header !== 'fabric 2' &&
                     cf.header !== 'design photos' &&
                     !templateMode &&
                     !previewMode &&
@@ -441,10 +476,7 @@
               "
             >
               <v-card-title
-                v-if="
-                  $vuetify.breakpoint.smAndUp ||
-                  ($vuetify.breakpoint.xs && focusField)
-                "
+                v-if="$vuetify.breakpoint.smAndUp || $vuetify.breakpoint.xs"
                 class="text-capitalize"
                 :class="
                   $vuetify.breakpoint.smAndUp
@@ -461,7 +493,11 @@
                   v-if="showComponent"
                   :is="isComponent"
                   :item="selectedChildElement"
-                  :unit="fabric_unit"
+                  :unit="
+                    selectedChildElement.header == 'fabric'
+                      ? fabric_unit
+                      : fabric_unit2
+                  "
                   @update="updateItem"
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
@@ -520,7 +556,8 @@ import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fiel
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
-import { filters, isNullish } from "@/utils/utils";
+import { filters, isNullish, SECOND_FABRIC } from "@/utils/utils";
+import _ from "lodash";
 
 export default {
   name: "EditDesignModal",
@@ -586,12 +623,15 @@ export default {
       useTemplate: false,
       displaySearchHint: true,
       fabric_unit: 0,
+      fabric_unit2: 0,
       searchTermsJacket: ["Button", "Lapel", "Lining", "Pocket", "Vent"],
       searchTermsPants: ["Bottom", "Loops", "Pleat", "Pocket"],
       searchTermsVest: ["Button", "Lapel", "Lining", "Pocket"],
       searchTermsShirt: ["Button", "Collar", "Cuff", "Monogram"],
       searchTermsSuit: ["Button", "Lining", "Lapel", "Pocket", "Vent"],
       refreshRequired: false,
+      secondFabric: false,
+      secondFabricObj: _.cloneDeep(SECOND_FABRIC),
     };
   },
   watch: {
@@ -775,7 +815,12 @@ export default {
         if (filteredCf.length || !vm.searchFields || !vm.checkForm) {
           actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
         }
-        let aoutput = actualBT.concat(actualCf, actualBB);
+        let aoutput = null;
+        if (vm.secondFabric) {
+          aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
+        } else {
+          aoutput = actualBT.concat(actualCf, actualBB);
+        }
         aoutput.forEach((el) => {
           return el.form.map((el) => {
             el["tid"] = tcounter++;
@@ -934,7 +979,12 @@ export default {
           return acc;
         }, []);
         const actualCf = filteredCf;
-        let aoutput = actualBT.concat(actualCf, actualBB);
+        let aoutput = null;
+        if (vm.secondFabric) {
+          aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
+        } else {
+          aoutput = actualBT.concat(actualCf, actualBB);
+        }
         aoutput.forEach((el) => {
           return el.form.map((el) => {
             el["tid"] = tcounter++;
@@ -984,8 +1034,10 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    open() {
+    async open() {
       this.isOpen = true;
+      this.secondFabric = false;
+      this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
@@ -1082,7 +1134,11 @@ export default {
     },
     updateItem(val) {
       if (val && val.fabricSource) {
-        this.fabric_unit = val.unit;
+        if (this.selectedChildElement.header == "fabric") {
+          this.fabric_unit = val.unit;
+        } else {
+          this.fabric_unit2 = val.unit;
+        }
       }
 
       if (val.fabricSource !== undefined) {
@@ -1240,6 +1296,9 @@ export default {
       if (loading) {
         vm.handleDoneLoading = true;
       }
+
+      await this.saveSecondFabricSourceInfo();
+
       let payload = [];
       const garmentId = vm.garment.id;
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
@@ -1813,35 +1872,49 @@ export default {
           `/garment/fabric-source/${this.garment.id}`
         );
 
-        this.fabric_unit = resp.data.fabric_unit;
+        const { first, second } = resp.data;
+        if (first) {
+          this.fabric_unit = first.fabric_unit;
 
-        if (vm.fields.garmentType) {
-          vm.fields.garmentType.childFields.forEach((field) => {
-            if (field.name == "source") {
-              field.selected = resp.data.id;
-              field.selected_name = resp.data.name;
-              return;
-            }
-            if (field.name == "fabric length") {
-              field.fabric_unit = this.fabric_unit;
-              return;
-            }
-          });
-        } else if (
-          vm.fields.compositeGarmentType &&
-          vm.fields.compositeGarmentType.garmentTypeData
-        ) {
-          vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
-            (field) => {
+          if (vm.fields.garmentType) {
+            vm.fields.garmentType.childFields.forEach((field) => {
               if (field.name == "source") {
-                field.selected = resp.data.id;
-                field.selected_name = resp.data.name;
-                return true;
+                field.selected = first.id;
+                field.selected_name = first.name;
+                return;
               }
+              // if (field.name == "fabric length") {
+              //   field.fabric_unit = this.fabric_unit;
+              //   return;
+              // }
+            });
+          } else if (
+            vm.fields.compositeGarmentType &&
+            vm.fields.compositeGarmentType.garmentTypeData
+          ) {
+            vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
+              (field) => {
+                if (field.name == "source") {
+                  field.selected = first.id;
+                  field.selected_name = first.name;
+                  return true;
+                }
 
-              return false;
-            }
-          );
+                return false;
+              }
+            );
+          }
+        }
+
+        if (second) {
+          this.fabric_unit2 = second.fabric_unit;
+          this.secondFabric = true;
+          this.secondFabricObj.form[0].selected = second.id;
+          this.secondFabricObj.form[0].selected_name = second.name;
+          this.secondFabricObj.form[1].selected = second.fabric_number;
+          this.secondFabricObj.form[2].selected = second.fabric_description;
+          this.secondFabricObj.form[3].selected = second.fabric_image;
+          this.secondFabricObj.form[4].selected = second.fabric_length;
         }
       } catch (error) {
         const obj = {
@@ -1849,6 +1922,55 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveSecondFabricSourceInfo() {
+      let fabric_image = {
+        imgUrl: "",
+      };
+
+      if (
+        this.secondFabricObj.form[3].selected &&
+        typeof this.secondFabricObj.form[3].selected === "string"
+      ) {
+        fabric_image.imgUrl = this.secondFabricObj.form[3].selected;
+      } else if (this.secondFabricObj.form[3].selected instanceof File) {
+        fabric_image = await this.handleImgUpload(
+          this.secondFabricObj.form[3].selected
+        );
+      }
+
+      const payload = {
+        first: null,
+        second: {
+          fabric_source: this.secondFabricObj.form[0].selected,
+          fabric_number: this.secondFabricObj.form[1].selected,
+          fabric_description: this.secondFabricObj.form[2].selected,
+          fabric_image: fabric_image.imgUrl,
+          fabric_length: this.secondFabricObj.form[4].selected,
+        },
+      };
+
+      if (!this.secondFabric || !this.secondFabricObj.form[0].selected) {
+        payload.second = null;
+      }
+
+      try {
+        await this.$http.post(
+          "garment/designFields/fabric/" + this.garment.id,
+          payload
+        );
+        const obj = {
+          message: "Fabric info updated",
+          color: "success",
+        };
+        this.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
   },

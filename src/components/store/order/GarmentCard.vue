@@ -17,6 +17,7 @@
           :class="{ 'default-image': !hasImage }"
           @mouseover="hoverFabric = true"
           @mouseleave="hoverFabric = false"
+          v-if="!garment.fabric_source2"
         >
           <!-- Drag Handle -->
           <span class="handle"
@@ -25,7 +26,7 @@
           <!-- Fabric Info -->
           <v-slide-y-reverse-transition>
             <div
-              v-if="garment.fabric_source || garment.fabric_source"
+              v-if="garment.fabric_source || garment.fabric_number"
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
@@ -37,6 +38,62 @@
             </div>
           </v-slide-y-reverse-transition>
         </v-img>
+        <div class="d-flex" v-else>
+          <v-img
+            height="70px"
+            :src="Image"
+            class="d-flex left-image"
+            style="background: #f5f5f5; width: 50%"
+            :class="{ 'default-image': !hasImage }"
+            @mouseover="hoverFabric = true"
+            @mouseleave="hoverFabric = false"
+          >
+            <!-- Drag Handle -->
+            <span class="handle"
+              ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
+            >
+            <!-- Fabric Info -->
+            <v-slide-y-reverse-transition>
+              <div
+                v-if="garment.fabric_source || garment.fabric_number"
+                class="fabric-gradient d-flex align-self-end"
+              >
+                <v-card-text class="fabric-text px-2 py-0">
+                  <span v-if="garment.fabric_source || garment.fabric_number"
+                    >{{ garment.fabric_source }}
+                    {{ garment.fabric_number }}</span
+                  >
+                  <span v-else>No fabric info</span>
+                </v-card-text>
+              </div>
+            </v-slide-y-reverse-transition>
+          </v-img>
+          <v-img
+            height="70px"
+            :src="Image2"
+            class="d-flex right-image"
+            style="background: #f5f5f5; width: 50%"
+            :class="{ 'default-image': !hasImage }"
+            @mouseover="hoverFabric = true"
+            @mouseleave="hoverFabric = false"
+          >
+            <!-- Fabric Info -->
+            <v-slide-y-reverse-transition>
+              <div
+                v-if="garment.fabric_source2 || garment.fabric_number2"
+                class="fabric-gradient d-flex align-self-end"
+              >
+                <v-card-text class="fabric-text px-2 py-0">
+                  <span v-if="garment.fabric_source2 || garment.fabric_number2"
+                    >{{ garment.fabric_source2 }}
+                    {{ garment.fabric_number2 }}</span
+                  >
+                  <span v-else>No fabric info</span>
+                </v-card-text>
+              </div>
+            </v-slide-y-reverse-transition>
+          </v-img>
+        </div>
         <!-- <v-divider class="grey lighten-3"></v-divider> -->
         <div style="position: absolute; right: 14px; margin-top: 9px">
           <!-- Garment Info -->
@@ -309,7 +366,7 @@
                         Cancel
                       </v-btn>
                       <v-spacer></v-spacer>
-                      <!-- <v-btn
+                      <v-btn
                         v-if="!secondFabric"
                         @click="secondFabric = !secondFabric"
                         text
@@ -317,7 +374,7 @@
                       >
                         <v-icon size="16" class="mr-1">mdi-plus</v-icon
                         >Fabric</v-btn
-                      > -->
+                      >
                     </v-card-actions>
                   </v-col>
                   <v-divider vertical v-if="secondFabric"></v-divider>
@@ -329,7 +386,7 @@
                           outlined
                           block
                           class="primary--text"
-                          @click="openFabricImage()"
+                          @click="openFabricImage1()"
                         >
                           <span v-if="!hasImage">
                             <v-icon size="16">mdi-plus</v-icon> Photo
@@ -341,10 +398,10 @@
                           :items="fabricSources"
                           item-text="name"
                           item-value="id"
-                          v-model="fabric.fabric_source"
+                          v-model="fabric2.fabric_source"
                           hide-details
-                          ref="fabricSourceInput"
-                          @change="handleFabricSourceChange"
+                          ref="fabricSourceInput2"
+                          @change="handleFabricSourceChange2"
                           append-icon=""
                           tabindex="1"
                         >
@@ -358,13 +415,13 @@
                           label="Fabric Number"
                           hide-details
                           tabindex="2"
-                          v-model="fabric.fabric_number"
+                          v-model="fabric2.fabric_number"
                         ></v-text-field>
                         <v-text-field
                           label="Description"
                           hide-details
                           tabindex="3"
-                          v-model="fabric.fabric_description"
+                          v-model="fabric2.fabric_description"
                         ></v-text-field>
                         <div
                           class="d-flex align-end"
@@ -374,11 +431,11 @@
                             label="Quantity"
                             hide-details
                             tabindex="4"
-                            v-model="fabric.fabric_length"
+                            v-model="fabric2.fabric_length"
                             v-on:keypress="isNumber($event)"
                             inputmode="decimal"
                             pattern="[0-9]*"
-                            :suffix="fabric.fabric_unit ? 'meters' : 'yards'"
+                            :suffix="fabric2.fabric_unit ? 'meters' : 'yards'"
                             style="max-width: 138px"
                           >
                           </v-text-field>
@@ -388,7 +445,7 @@
                             depressed
                             outlined
                             class="ml-4 my-1"
-                            @click="handleClickMinus"
+                            @click="handleClickMinus2"
                             tabindex="5"
                           >
                             <v-icon>mdi-minus</v-icon>
@@ -399,7 +456,7 @@
                             depressed
                             outlined
                             class="ml-2 my-1"
-                            @click="handleClickPlus"
+                            @click="handleClickPlus2"
                             tabindex="6"
                           >
                             <v-icon>mdi-plus</v-icon>
@@ -701,7 +758,8 @@
           </v-hover>
         </v-card-text>
         <!-- fabric image modal -->
-        <FabricImageModal :garment="garment" ref="fabricImageModal" />
+        <fabric-image-modal :garment="garment" ref="fabricImageModal" />
+        <second-fabric-image-modal :fabric="fabric2" ref="fabricImageModal1" />
 
         <dialog-delete-item
           :isLoading="loading"
@@ -740,6 +798,7 @@
           :gtfsData="gtfsData"
           :order="order"
           :viewReport="viewReport"
+          :fabricSources="fabricSources"
           @done="handleReviewAndLock"
           @closeDownloadModal="closeDownloadModal"
           ref="reviewAndLock"
@@ -763,6 +822,7 @@
 
 <script>
 import FabricImageModal from "@/components/store/order/DialogFabricImage";
+import SecondFabricImageModal from "@/components/store/order/DialogSecondFabricImage";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
@@ -801,6 +861,7 @@ export default {
     DuplicateModal,
     DownloadPdfSnack,
     GarmentStatusTimeline,
+    SecondFabricImageModal,
   },
   props: {
     garment: {
@@ -859,6 +920,14 @@ export default {
         fabric_length: 0,
         fabric_unit: 0,
       },
+      fabric2: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+      },
     };
   },
   computed: {
@@ -877,6 +946,19 @@ export default {
       let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
         img = this.garment.garmentImage ? this.garment.garmentImage : img;
+      }
+      if (img.startsWith(PREFIX_CLOUDINARY)) {
+        img =
+          PREFIX_CLOUDINARY +
+          "w_500,f_auto,q_auto:eco,e_sharpen/" +
+          img.substr(PREFIX_CLOUDINARY.length);
+      }
+      return img;
+    },
+    Image2() {
+      let img = require("../../../assets/imgs/fabric_bg.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.fabric_image2 ? this.garment.fabric_image2 : img;
       }
       if (img.startsWith(PREFIX_CLOUDINARY)) {
         img =
@@ -1019,6 +1101,9 @@ export default {
     openFabricImage() {
       this.$refs.fabricImageModal.open();
     },
+    openFabricImage1() {
+      this.$refs.fabricImageModal1.open();
+    },
     closeGarmentInfo() {
       this.garmentInfoMenu = false;
     },
@@ -1077,40 +1162,44 @@ export default {
       }
       vm.closeGarmentInfo();
     },
-    async updateFabricInfo(enterKey = false) {
-      if (
-        enterKey &&
-        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
-      ) {
-        return;
-      }
+    async updateFabricInfo() {
       const payload = {
-        status: this.garment.garmentStatus,
-        data: [
-          {
-            garmentId: this.garment.id,
-            name: "source",
-            value: this.fabric.fabric_source,
-          },
-          {
-            garmentId: this.garment.id,
-            name: "fabric number",
-            value: this.fabric.fabric_number,
-          },
-          {
-            garmentId: this.garment.id,
-            name: "description",
-            value: this.fabric.fabric_description,
-          },
-          {
-            garmentId: this.garment.id,
-            name: "fabric length",
-            value: this.fabric.fabric_length,
-          },
-        ],
+        first: {
+          status: this.garment.garmentStatus,
+          data: [
+            {
+              garmentId: this.garment.id,
+              name: "source",
+              value: this.fabric.fabric_source,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "fabric number",
+              value: this.fabric.fabric_number,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "description",
+              value: this.fabric.fabric_description,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "fabric length",
+              value: this.fabric.fabric_length,
+            },
+          ],
+        },
+        second: null,
       };
+
+      if (this.secondFabric && this.fabric2.fabric_source) {
+        payload.second = this.fabric2;
+      }
       try {
-        await this.$http.post("garment/designFields/fabric", payload);
+        await this.$http.post(
+          "garment/designFields/fabric/" + this.garment.id,
+          payload
+        );
         const obj = {
           message: "Fabric info updated",
           color: "success",
@@ -2135,11 +2224,32 @@ export default {
         const resp = await vm.$http.get(
           `/garment/fabric-source/${this.garment.id}`
         );
-        if (resp.data) {
-          this.fabric.fabric_source = resp.data.id;
-          this.fabric.fabric_unit = resp.data.fabric_unit;
+
+        const { first, second } = resp.data;
+
+        if (first) {
+          this.fabric.fabric_source = first.id;
+          this.fabric.fabric_unit = first.fabric_unit;
         } else {
           this.fabric.fabric_source = 0;
+        }
+
+        if (second) {
+          this.fabric2.fabric_source = second.id;
+          this.fabric2.fabric_unit = second.fabric_unit;
+          this.fabric2.fabric_image = second.fabric_image;
+          this.fabric2.fabric_number = second.fabric_number;
+          this.fabric2.fabric_description = second.fabric_description;
+          this.fabric2.fabric_length = second.fabric_length;
+          this.secondFabric = true;
+        } else {
+          this.fabric2.fabric_source = 0;
+          this.fabric2.fabric_unit = 0;
+          this.fabric2.fabric_image = "";
+          this.fabric2.fabric_number = "";
+          this.fabric2.fabric_description = "";
+          this.fabric2.fabric_length = "";
+          this.secondFabric = false;
         }
       } catch (error) {
         const obj = {
@@ -2162,6 +2272,19 @@ export default {
         this.fabric.fabric_length = "";
       }
     },
+    handleFabricSourceChange2() {
+      let fabricSource = this.fabricSources.find(
+        (fs) => fs.id == this.fabric2.fabric_source
+      );
+      if (fabricSource) {
+        this.fabric2.fabric_unit = fabricSource.unit;
+        if (this.garment.form.default_quantity != "-1") {
+          this.fabric2.fabric_length = this.garment.form.default_quantity;
+        }
+      } else {
+        this.fabric2.fabric_length = "";
+      }
+    },
     handleClickPlus() {
       this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
@@ -2173,6 +2296,20 @@ export default {
       this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
         this.fabric.fabric_unit,
+        true
+      );
+    },
+    handleClickPlus2() {
+      this.fabric2.fabric_length = formatFabricLength(
+        this.fabric2.fabric_length,
+        this.fabric2.fabric_unit,
+        false
+      );
+    },
+    handleClickMinus2() {
+      this.fabric2.fabric_length = formatFabricLength(
+        this.fabric2.fabric_length,
+        this.fabric2.fabric_unit,
         true
       );
     },
@@ -2258,6 +2395,12 @@ export default {
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
   border-top-left-radius: 5px !important;
+  border-top-right-radius: 5px !important;
+}
+.v-card .left-image {
+  border-top-left-radius: 5px !important;
+}
+.v-card .right-image {
   border-top-right-radius: 5px !important;
 }
 </style>

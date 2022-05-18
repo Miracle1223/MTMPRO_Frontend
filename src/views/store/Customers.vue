@@ -22,7 +22,8 @@
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         >
-          <v-icon dark left size="18">mdi-expand-all-outline</v-icon>Quick Add
+          <v-icon dark left size="18">mdi-plus-box-multiple-outline</v-icon>Add
+          Multiple Clients
         </v-btn>
         <v-text-field
           placeholder="Search Clients"

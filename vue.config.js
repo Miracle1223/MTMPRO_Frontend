@@ -1,21 +1,21 @@
 module.exports = {
   transpileDependencies: ["vuetify"],
   pwa: {
-    themeColor: "#272e3b",
-    msTileColor: "#272e3b",
+    themeColor: "#272727",
+    msTileColor: "#272727",
     manifestOptions: {
-      background_color: "#ffffff"
-    }
+      background_color: "#ffffff",
+    },
     // workboxOptions: {
     //   skipWaiting: true
     // }
   },
-  configureWebpack:{
+  configureWebpack: {
     optimization: {
       splitChunks: {
         minSize: 10000,
         maxSize: 250000,
-      }
-    }
-  }
+      },
+    },
+  },
 };
