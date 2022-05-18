@@ -118,7 +118,11 @@ export default {
         });
     },
     stopCameraStream() {
-      if (this.$refs.camera && "srcObject" in this.$refs.camera) {
+      if (
+        this.$refs.camera &&
+        "srcObject" in this.$refs.camera &&
+        this.$refs.camera.srcObject
+      ) {
         let tracks = this.$refs.camera.srcObject.getTracks();
         tracks.forEach((track) => {
           track.stop();
@@ -127,6 +131,7 @@ export default {
     },
 
     takePhoto() {
+      const stream = this.$refs.camera.srcObject;
       if (!this.isPhotoTaken) {
         this.isShotPhoto = true;
 
@@ -140,13 +145,17 @@ export default {
       this.isPhotoTaken = !this.isPhotoTaken;
 
       const context = this.$refs.canvas.getContext("2d");
-      if (this.$vssWidth <= 375) {
-        context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
-      } else if (this.$vssWidth <= 425) {
-        context.drawImage(this.$refs.camera, 0, 0, 380, 337.5);
-      } else {
-        context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
-      }
+      const ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
+      const height = ratio * 337.5;
+
+      context.drawImage(this.$refs.camera, 0, 0, height, 337.5);
+      // if (this.$vssWidth <= 375) {
+      //   context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
+      // } else if (this.$vssWidth <= 425) {
+      //   context.drawImage(this.$refs.camera, 0, 0, 380, 337.5);
+      // } else {
+      //   context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
+      // }
     },
     setupMedia() {
       if (navigator.mediaDevices === undefined) {
