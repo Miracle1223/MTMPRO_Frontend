@@ -150,7 +150,7 @@ export default {
       this.width = ratio * 337.5;
 
       this.$nextTick(() => {
-        context.drawImage(this.$refs.camera, 0, 0, width, 337.5);
+        context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);
       });
       // if (this.$vssWidth <= 375) {
       //   context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
