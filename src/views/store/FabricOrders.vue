@@ -32,7 +32,7 @@
           :items-per-page="-1"
           hide-default-footer
           class="elevation-0 custom-action-icon"
-          no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
+          no-data-text="There are currently no pending purchase orders."
         >
           <!-- <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
