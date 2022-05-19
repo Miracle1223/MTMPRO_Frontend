@@ -49,13 +49,17 @@ export default {
       type: Boolean,
       default: true,
     },
-    fabricSources: {
-      type: Array,
-      default: () => [],
-    },
     garmentId: {
       type: Number,
       default: 0,
+    },
+    garment: {
+      type: Object,
+      default: null,
+    },
+    isSecond: {
+      type: Boolean,
+      default: false,
     },
   },
   components: {
@@ -67,40 +71,27 @@ export default {
       fabricSourceName: "",
     };
   },
-  async mounted() {
-    await this.updateFabricInfo();
+  mounted() {
+    this.updateFabricInfo();
+    this.$forceUpdate();
+  },
+  beforeUpdate() {
+    this.updateFabricInfo();
   },
   methods: {
-    async updateFabricInfo() {
-      if (!this.items.length) {
-        return;
-      }
-      if (this.items) {
-        await this.fetchFabricSourceInfo();
-        const fs = this.items.find((item) => item.name == "source");
-        if (fs) {
-          fs.selectedItem = this.fabricSourceName;
-          this.$forceUpdate();
+    updateFabricInfo() {
+      if (this.garment) {
+        if (this.isSecond) {
+          this.items[0].selectedItem = this.garment.fabric_source2;
+          this.items[1].selectedItem = this.garment.fabric_number2;
+          this.items[2].selectedItem = this.garment.fabric_description2;
+          this.items[3].selectedItem = this.garment.fabric_length2;
+        } else {
+          const fs = this.items.find((item) => item.name == "source");
+          if (fs) {
+            fs.selectedItem = this.garment.fabric_source;
+          }
         }
-      }
-    },
-    async fetchFabricSourceInfo() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/fabric-source/${this.garmentId}`
-        );
-
-        const { first, second } = resp.data;
-        if (first) {
-          this.fabricSourceName = first.name;
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
       }
     },
     selectText(element) {
