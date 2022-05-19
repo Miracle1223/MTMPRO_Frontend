@@ -10,7 +10,7 @@
           <v-icon size="76" color="success">mdi-check-circle-outline</v-icon>
           <v-card-text
             class="text-center pb-1 pt-2 font-weight-bold"
-            style="font-size: 1.7rem !important; line-height: 2rem"
+            style="font-size: 1.5rem !important; line-height: 2rem"
           >
             Thank You
           </v-card-text>
@@ -108,12 +108,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-html {
-  height: -webkit-fill-available !important;
-}
-body {
-  height: -webkit-fill-available !important;
-}
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;
