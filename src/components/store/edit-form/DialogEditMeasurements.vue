@@ -597,13 +597,18 @@ export default {
               if (vm.checkForm && (field.selected || field.selected === 0)) {
                 field.toShow = false;
               }
-              if (field.toShow) {
+              // if (field.toShow) {
+              //   sectionContainsRequiredFields = true;
+              //   field.tid = tcounter;
+              //   tcounter += 1;
+              // }
+              if (field.inputType == "SECTION") {
+                field.toShow = false;
+                field.tid = 0;
+              } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
                 field.tid = tcounter;
                 tcounter += 1;
-              }
-              if (field.inputType == "SECTION") {
-                field.toShow = false;
               }
             });
           } else {
@@ -619,13 +624,18 @@ export default {
               ) {
                 field.toShow = false;
               }
-              if (field.toShow) {
+              // if (field.toShow) {
+              //   sectionContainsRequiredFields = true;
+              //   field.tid = tcounter;
+              //   tcounter += 1;
+              // }
+              if (field.inputType == "SECTION") {
+                field.toShow = false;
+                field.tid = 0;
+              } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
                 field.tid = tcounter;
                 tcounter += 1;
-              }
-              if (field.inputType == "SECTION") {
-                field.toShow = false;
               }
             });
           }
