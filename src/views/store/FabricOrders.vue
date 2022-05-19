@@ -169,9 +169,7 @@
               On Hold
             </div>
             <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
-              <v-icon color="green" size="18" class="mr-1"
-                >mdi-check-circle</v-icon
-              >
+              <v-icon color="green" size="18" class="mr-1">mdi-check</v-icon>
               Sent {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
             <div
@@ -181,7 +179,21 @@
               <v-icon color="green" size="18" class="mr-1">
                 mdi-check-all
               </v-icon>
-              Confirmed
+              Sent {{ new Date(item.sendDate) | twoformatyear1 }}
+              <v-tooltip slot="append" top max-width="200">
+                <template v-slot:activator="{ on }">
+                  <v-chip
+                    v-on="on"
+                    label
+                    small
+                    outlined
+                    color="success"
+                    class="ml-2"
+                    >Confirmed</v-chip
+                  >
+                </template>
+                <span>Receipt of this order has been confirmed.</span>
+              </v-tooltip>
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -310,14 +322,14 @@ export default {
         {
           text: "Status",
           value: "status",
-          width: "136px",
+          // width: "164px",
         },
         {
           text: "",
           value: "action",
           sortable: false,
           align: "right",
-          width: "136px",
+          width: "40px",
         },
       ],
 
