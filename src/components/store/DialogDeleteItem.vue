@@ -3,6 +3,9 @@
     <v-card>
       <v-card-title class="title pb-3">Delete this {{ item }}?</v-card-title>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
+      <v-card-text class="pt-0" v-if="hasPurchasedFabrics">
+        This garment has submitted fabric sources.
+      </v-card-text>
 
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -36,6 +39,10 @@ export default {
     bodyText: {
       type: String,
       default: "This action cannot be undone.",
+    },
+    hasPurchasedFabrics: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {

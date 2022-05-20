@@ -95,9 +95,9 @@ export default {
           `/fabric-sources/store/${this.storeId}`
         );
         resp.data.sort((fs1, fs2) => {
-          if (fs1.name > fs2.name) {
+          if (fs1.name < fs2.name) {
             return -1;
-          } else if (fs1.name < fs2.name) {
+          } else if (fs1.name > fs2.name) {
             return 1;
           }
           return 0;
