@@ -129,7 +129,7 @@
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
-          @click:row="(item) => selectItem(item, 'Table')"
+          @click:row="(item) => selectItemBoth(item, 'Table')"
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
@@ -217,10 +217,20 @@
 
           <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
-            <span> {{ item.fabric_source }}</span>
-            <span v-if="item.fabric_number" class="ml-1"
-              >#{{ item.fabric_number }}</span
-            >
+            <div class="d-flex flex-column">
+              <div>
+                <span> {{ item.fabric_source }}</span>
+                <span v-if="item.fabric_number" class="ml-1"
+                  >#{{ item.fabric_number }}</span
+                >
+              </div>
+              <div v-if="item.fabric_source2">
+                <span> {{ item.fabric_source2 }}</span>
+                <span v-if="item.fabric_number2" class="ml-1"
+                  >#{{ item.fabric_number2 }}</span
+                >
+              </div>
+            </div>
           </template>
 
           <!-- Check Boxes -->
@@ -431,6 +441,10 @@ export default {
       }
       return img;
     },
+    selectItemBoth(param, call) {
+      this.selectItem(param, call);
+      this.selectItemPO(param, call);
+    },
     selectItem(param, call) {
       if (
         this.companyMails &&
@@ -456,6 +470,9 @@ export default {
         if (call === "Table") {
           this.submitOrderData.forEach((el) => {
             if (el.id === param.id) {
+              if (param.action_po == false && !this.getPOEnabled(el)) {
+                return;
+              }
               el.action_po = !param.action_po;
               this.checkHeaderBoxPO(el);
             }
@@ -798,6 +815,26 @@ export default {
         isNotNullish(item.fabric_length)
       );
     },
+    getPOEnabled(item) {
+      if (!this.hasShippingInfo(item.manufacturer.id)) {
+        return false;
+      }
+
+      if (!this.hasEmails(item.fabric_source_id)) {
+        return false;
+      }
+
+      if (
+        !this.companyMails ||
+        !this.availableManufMails.includes(item.manufacturer.name) ||
+        !this.hasShippingInfo(item.manufacturer.id) ||
+        !this.storeReplyEmail ||
+        !this.hasFabricInfo(item)
+      ) {
+        return false;
+      }
+      return true;
+    },
   },
   watch: {
     toggleBtn(val) {
@@ -835,7 +872,9 @@ export default {
         const addedManuf = newVal.filter((i) => !oldVal.includes(i));
         this.submitOrderData.forEach((el) => {
           if (el.manufacturer.name === addedManuf[0]) {
-            el.action_po = true;
+            if (this.getPOEnabled(el)) {
+              el.action_po = true;
+            }
           }
         });
       }
@@ -861,10 +900,16 @@ export default {
     selectedCountPO() {
       const vm = this;
       let filteredArray = [];
+      let secondFabricCount = 0;
       if (this.submitOrderData && this.submitOrderData.length) {
         filteredArray = this.submitOrderData.filter((el) => el.action_po);
       }
-      return filteredArray.length;
+      filteredArray.forEach((el) => {
+        if (el.fabric_source2) {
+          secondFabricCount++;
+        }
+      });
+      return filteredArray.length + secondFabricCount;
     },
   },
   filters,
