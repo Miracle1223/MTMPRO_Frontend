@@ -1,5 +1,5 @@
 <template>
-  <v-container class="grey darken-3">
+  <v-container class="grey darken-4">
     <v-row>
       <v-col class="mt-10 d-flex justify-center">
         <v-card
@@ -7,13 +7,16 @@
           class="pt-7 pb-6 mb-10 text-center"
           elevation="12"
         >
-          <v-icon size="64" color="success">mdi-check-circle-outline</v-icon>
-          <v-card-text class="text-h5 text-center pb-1 pt-2 font-weight-bold">
+          <v-icon size="76" color="success">mdi-check-circle-outline</v-icon>
+          <v-card-text
+            class="text-center pb-1 pt-2 font-weight-bold"
+            style="font-size: 1.5rem !important; line-height: 2rem"
+          >
             Thank You
           </v-card-text>
           <v-card-text class="text-h6">
-            PO #has been confirmed with . For questions or issues, please
-            contact
+            PO #{{ aliasId }} has been confirmed with {{ storeName }}. For
+            questions or issues, please contact
             <a :href="'mailto:' + email">{{ email }}</a
             >.
           </v-card-text>
@@ -104,4 +107,9 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.container::v-deep {
+  max-width: -webkit-fill-available;
+  height: -webkit-fill-available;
+}
+</style>

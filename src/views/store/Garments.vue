@@ -475,7 +475,6 @@
         :gtfsData="gtfsData"
         :order="order"
         :viewReport="viewReport"
-        :fabricSources="fabricSources"
         @done="handleReviewAndLock"
         @closeDownloadModal="closeDownloadModal"
         ref="reviewAndLock"

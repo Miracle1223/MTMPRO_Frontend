@@ -134,6 +134,27 @@
             </v-list>
           </v-col>
 
+          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
+            <v-list class="py-0">
+              <v-list-item
+                v-for="(f, index) in secondFabricObj.form"
+                :key="index"
+                :class="{ highlighter: !f.value }"
+              >
+                <!--Field Name-->
+
+                <v-list-item-content class="field-name">
+                  {{ f.name }}
+                </v-list-item-content>
+
+                <!--Field Value-->
+
+                <v-list-item-content class="field-value">
+                  {{ f.value }}
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-col>
           <!-- FABRIC PHOTO -->
 
           <v-col class="col-md-6 col-sm-6 col-xs-12">
@@ -148,6 +169,29 @@
               <img
                 :class="{ rotate: fabricRotate }"
                 :src="fabricImage"
+                class="photo img-optimize fabric pdffabric"
+              />
+            </div>
+
+            <div
+              v-else
+              class="photo-container fabric d-flex justify-center align-center"
+            >
+              <div style="font-size: 0.94rem; color: #999">No fabric image</div>
+            </div>
+          </v-col>
+          <v-col class="col-md-6 col-sm-6 col-xs-12">
+            <div class="d-none" v-if="garment.fabric_image2">
+              {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
+            </div>
+
+            <div
+              v-if="garment.fabric_image2"
+              class="photo-container fabric d-flex justify-center align-center"
+            >
+              <img
+                :class="{ rotate: fabricRotate2 }"
+                :src="garment.fabric_image2"
                 class="photo img-optimize fabric pdffabric"
               />
             </div>
@@ -1132,6 +1176,8 @@
 
 <script>
 import { filters } from "@/utils/utils";
+import { SECOND_FABRIC } from "@/utils/utils";
+import _ from "lodash";
 
 export default {
   components: {},
@@ -1146,10 +1192,13 @@ export default {
       cols: 2,
       mCols: 2,
       fabricRotate: null,
+      fabricRotate2: null,
       fabricSourceName: "",
+      secondFabricObj: _.cloneDeep(SECOND_FABRIC),
     };
   },
   created() {
+    this.secondFabricObj.form.splice(3, 1);
     this.fetchGarmentCards();
   },
   filters,
@@ -1702,6 +1751,7 @@ export default {
   methods: {
     async fetchGarmentCards() {
       this.fabricRotate = null;
+      this.fabricRotate2 = null;
       const vm = this;
       vm.loading = true;
       try {
@@ -1712,7 +1762,13 @@ export default {
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
-        this.fabricSourceName = resp.data.fabricSourceName;
+        this.fabricSourceName = this.garment.fabric_source;
+
+        this.secondFabricObj.form[0].value = this.garment.fabric_source2;
+        this.secondFabricObj.form[1].value = this.garment.fabric_number2;
+        this.secondFabricObj.form[2].value = this.garment.fabric_description2;
+        this.secondFabricObj.form[3].value = this.garment.fabric_length2;
+
         if (this.lockedData && this.lockedData.length) {
           this.lockedData.some((data) => {
             if (data.name == "source") {
@@ -1804,6 +1860,19 @@ export default {
           this.fabricRotate = true;
         } else {
           this.fabricRotate = false;
+        }
+      }
+    },
+    async fitFabricImage2(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.fabricRotate2 = true;
+        } else {
+          this.fabricRotate2 = false;
         }
       }
     },
