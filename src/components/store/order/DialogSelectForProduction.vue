@@ -217,10 +217,20 @@
 
           <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
-            <span> {{ item.fabric_source }}</span>
-            <span v-if="item.fabric_number" class="ml-1"
-              >#{{ item.fabric_number }}</span
-            >
+            <div class="d-flex flex-column">
+              <div>
+                <span> {{ item.fabric_source }}</span>
+                <span v-if="item.fabric_number" class="ml-1"
+                  >#{{ item.fabric_number }}</span
+                >
+              </div>
+              <div v-if="item.fabric_source2">
+                <span> {{ item.fabric_source2 }}</span>
+                <span v-if="item.fabric_number2" class="ml-1"
+                  >#{{ item.fabric_number2 }}</span
+                >
+              </div>
+            </div>
           </template>
 
           <!-- Check Boxes -->
@@ -861,10 +871,16 @@ export default {
     selectedCountPO() {
       const vm = this;
       let filteredArray = [];
+      let secondFabricCount = 0;
       if (this.submitOrderData && this.submitOrderData.length) {
         filteredArray = this.submitOrderData.filter((el) => el.action_po);
       }
-      return filteredArray.length;
+      filteredArray.forEach((el) => {
+        if (el.fabric_source2) {
+          secondFabricCount++;
+        }
+      });
+      return filteredArray.length + secondFabricCount;
     },
   },
   filters,
