@@ -111,6 +111,9 @@ export default {
           this.isLoading = false;
           if (this.$refs.camera) {
             this.$refs.camera.srcObject = stream;
+            stream.getVideoTracks()[0].applyConstraints({
+              aspectRatio: 1.777777778,
+            });
           }
         })
         .catch((error) => {
@@ -146,8 +149,12 @@ export default {
       this.isPhotoTaken = !this.isPhotoTaken;
 
       const context = this.$refs.canvas.getContext("2d");
-      const ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
-      this.width = ratio * 337.5;
+      try {
+        const ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
+        this.width = ratio * 337.5;
+      } catch (err) {
+        this.width = 337.5 * 1.777777778;
+      }
 
       this.$nextTick(() => {
         context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);

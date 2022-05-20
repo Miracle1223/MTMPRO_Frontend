@@ -160,9 +160,23 @@
                     <v-list class="py-0">
                       <custom-list-item
                         :items="fabricAndButton.childField"
-                        :fabricSources="fabricSources"
                         :garmentId="garment.id"
+                        :garment="garment"
                         ref="fabricInfo"
+                      />
+                    </v-list>
+                  </v-col>
+                  <!-- SECOND FABRIC -->
+                  <v-col
+                    class="col-md-6 col-sm-6 col-xs-12"
+                    v-if="garment.fabric_source2"
+                  >
+                    <v-list class="py-0">
+                      <custom-list-item
+                        :items="secondFabricObj.form"
+                        :garmentId="garment.id"
+                        :garment="garment"
+                        :isSecond="true"
                       />
                     </v-list>
                   </v-col>
@@ -180,6 +194,23 @@
                       <img
                         :class="{ rotate: fabricRotate }"
                         :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                        class="photo img-optimize rlfabric"
+                      />
+                    </div>
+                    <div v-else style="font-size: 0.9rem" class="grey--text">
+                      No fabric image available
+                    </div>
+                  </v-col>
+                  <!-- SECOND FABRIC PHOTO -->
+                  <v-col class="col-md-6 col-sm-6 col-xs-12">
+                    <div
+                      v-if="garment.fabric_image2"
+                      class="photo-container fabric d-flex justify-center align-center"
+                      @click="imgSrc(garment.fabric_image2)"
+                    >
+                      <img
+                        :class="{ rotate: fabricRotate2 }"
+                        :src="imgSrc(garment.fabric_image2)"
                         class="photo img-optimize rlfabric"
                       />
                     </div>
@@ -369,6 +400,9 @@ import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGene
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
+import { SECOND_FABRIC } from "@/utils/utils";
+import _ from "lodash";
+
 export default {
   name: "ReviewAndLock",
   props: {
@@ -390,10 +424,6 @@ export default {
       default: () => [],
     },
     viewReport: {
-      type: Array,
-      default: () => [],
-    },
-    fabricSources: {
       type: Array,
       default: () => [],
     },
@@ -427,8 +457,13 @@ export default {
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
       fabricRotate: null,
+      fabricRotate2: null,
       disableLock: false,
+      secondFabricObj: _.cloneDeep(SECOND_FABRIC),
     };
+  },
+  mounted() {
+    this.secondFabricObj.form.splice(3, 1);
   },
   computed: {
     //computed property to construct new structure UI for composite garments merging 2 arrays
@@ -554,6 +589,11 @@ export default {
     open() {
       const vm = this;
       this.fabricRotate = null;
+      this.fabricRotate2 = null;
+
+      this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
+      this.secondFabricObj.form.splice(3, 1);
+
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
