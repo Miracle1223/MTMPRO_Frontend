@@ -764,6 +764,7 @@
         <dialog-delete-item
           :isLoading="loading"
           :item="'garment'"
+          :hasPurchasedFabrics="garment.hasPurchasedFabrics"
           @remove="removeItem()"
           ref="removeModal"
         />
