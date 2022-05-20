@@ -156,7 +156,9 @@ export default {
         this.width = 337.5 * 1.777777778;
       }
 
-      context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);
+      this.$nextTick(() => {
+        context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);
+      });
       // if (this.$vssWidth <= 375) {
       //   context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
       // } else if (this.$vssWidth <= 425) {
