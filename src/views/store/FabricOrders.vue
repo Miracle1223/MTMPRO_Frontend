@@ -192,7 +192,7 @@
                     >Confirmed</v-chip
                   >
                 </template>
-                <span>Receipt of this order has been confirmed.</span>
+                <span>This order has been received.</span>
               </v-tooltip>
             </div>
           </template>
