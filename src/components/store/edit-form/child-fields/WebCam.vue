@@ -23,7 +23,7 @@
         v-show="!isPhotoTaken"
         ref="camera"
         class="video-canvas"
-        :width="$vssWidth <= 375 ? 330 : $vssWidth <= 425 ? 380 : 450"
+        :width="containerWidth"
         :height="337.5"
         :src="source"
         :playsinline="playsinline"
@@ -35,8 +35,6 @@
         id="photoTaken"
         ref="canvas"
         class="video-canvas"
-        :width="width"
-        :height="337.5"
       ></canvas>
     </div>
   </div>
@@ -53,7 +51,6 @@ export default {
       source: null,
       camerasListEmitted: false,
       cameras: [],
-      width: 450,
     };
   },
   props: {
@@ -83,6 +80,17 @@ export default {
   watch: {
     deviceId(id) {
       this.changeCamera(id);
+    },
+  },
+  computed: {
+    containerWidth() {
+      if (this.$vssWidth <= 375) {
+        return 330;
+      } else if (this.$vssWidth <= 425) {
+        return 380;
+      } else {
+        return 450;
+      }
     },
   },
   methods: {
@@ -148,17 +156,22 @@ export default {
 
       this.isPhotoTaken = !this.isPhotoTaken;
 
+      const canvas = this.$refs.canvas;
       const context = this.$refs.canvas.getContext("2d");
+      let ratio = 1.777777778;
+      let height = 337.5;
+      let width = 450;
       try {
-        const ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
-        this.width = ratio * 337.5;
+        ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
+        width = ratio * height;
       } catch (err) {
-        this.width = 337.5 * 1.777777778;
+        width = height * ratio;
       }
 
-      this.$nextTick(() => {
-        context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);
-      });
+      canvas.width = width;
+      canvas.height = height;
+
+      context.drawImage(this.$refs.camera, 0, 0, width, height);
       // if (this.$vssWidth <= 375) {
       //   context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
       // } else if (this.$vssWidth <= 425) {
