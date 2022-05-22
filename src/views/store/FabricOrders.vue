@@ -32,7 +32,7 @@
           :items-per-page="-1"
           hide-default-footer
           class="elevation-0 custom-action-icon"
-          no-data-text="There are currently no pending purchase orders."
+          no-data-text="There are currently no pending purchase orders"
         >
           <!-- <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
@@ -141,7 +141,7 @@
           :items-per-page="10"
           :search="search"
           class="elevation-0 custom-action-icon"
-          no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
+          no-data-text="There are currently no pending fabrics. Fabrics can be ordered from the Order screen by clicking the 'Select for Production' button."
         >
           <template v-slot:[`item.added`]="{ item }">
             {{ item.createdDate | twoformatyear1 }}
@@ -192,7 +192,7 @@
                     >Confirmed</v-chip
                   >
                 </template>
-                <span>Receipt of this order has been confirmed.</span>
+                <span>This order has been received.</span>
               </v-tooltip>
             </div>
           </template>
