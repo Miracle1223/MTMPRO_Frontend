@@ -35,7 +35,7 @@
         id="photoTaken"
         ref="canvas"
         class="video-canvas"
-        :width="width"
+        :width="$vssWidth <= 375 ? 330 : $vssWidth <= 425 ? 380 : 450"
         :height="337.5"
       ></canvas>
     </div>
@@ -151,14 +151,13 @@ export default {
       const context = this.$refs.canvas.getContext("2d");
       try {
         const ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
+        alert(ratio);
         this.width = ratio * 337.5;
       } catch (err) {
         this.width = 337.5 * 1.777777778;
       }
 
-      this.$nextTick(() => {
-        context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);
-      });
+      context.drawImage(this.$refs.camera, 0, 0, this.width, 337.5);
       // if (this.$vssWidth <= 375) {
       //   context.drawImage(this.$refs.camera, 0, 0, 330, 337.5);
       // } else if (this.$vssWidth <= 425) {
