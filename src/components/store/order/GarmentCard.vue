@@ -33,9 +33,10 @@
                 <v-icon size="18" color="success" style="margin: 0 2px 4px 0"
                   >mdi-check</v-icon
                 >
-                <span v-if="garment.fabric_source || garment.fabric_number"
-                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
-                >
+                <span v-if="garment.fabric_source || garment.fabric_number">
+                  {{ garment.fabric_source || "In-Stock Fabric" }}
+                  {{ garment.fabric_number }}
+                </span>
                 <span v-else>No fabric info</span>
               </v-card-text>
             </div>

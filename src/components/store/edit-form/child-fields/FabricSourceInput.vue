@@ -60,6 +60,14 @@ export default {
   async mounted() {
     await this.fetchSelectedFabricSources();
     this.fabricSourceId = this.item.selected;
+    if (!this.fabricSourceId) {
+      this.fabricSourceId = 0;
+      this.item.selected_name = "In-Stock Fabric";
+      this.$emit("update", {
+        fabricSource: true,
+        ...this.fabricSources[0],
+      });
+    }
     this.index = this.fabricSources.findIndex(
       (fs) => fs.id == this.fabricSourceId
     );
@@ -106,7 +114,7 @@ export default {
     },
     resetFabricSource() {
       this.fabricSourceId = 0;
-      this.index = -1;
+      this.index = 0;
       this.update();
     },
     async fetchSelectedFabricSources() {
