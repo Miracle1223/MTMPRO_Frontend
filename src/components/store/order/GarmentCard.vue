@@ -296,12 +296,23 @@
                               <v-list-item-title>No Status</v-list-item-title>
                             </v-list-item>
                           </template>
-                          <!-- <template v-slot:prepend-item>
-                            <span class="ml-2" style="font-size: 1rem">
-                              In-Stock Fabric
-                            </span>
-                            <v-divider />
-                          </template> -->
+                          <template v-slot:item="{ item, on, attrs }">
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                            >
+                              <v-list-item-title>{{
+                                item.name
+                              }}</v-list-item-title>
+                              <div
+                                style="width: 100%"
+                                v-if="fabricSources.indexOf(item) == 0"
+                              >
+                                <v-divider />
+                              </div>
+                            </v-list-item>
+                          </template>
                         </v-autocomplete>
                         <v-text-field
                           label="Fabric Number"
