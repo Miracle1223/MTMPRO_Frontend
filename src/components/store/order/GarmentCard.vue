@@ -10,7 +10,7 @@
         style="margin: -1px -1px !important"
       >
         <v-img
-          height="70px"
+          height="80px"
           :src="Image"
           class="d-flex"
           style="background: #f5f5f5"
@@ -23,13 +23,16 @@
           <span class="handle"
             ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
-          <!-- Fabric Info -->
+          <!-- Fabric Info (single) -->
           <v-slide-y-reverse-transition>
             <div
               v-if="garment.fabric_source || garment.fabric_number"
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
+                <v-icon size="18" color="success" style="margin: 0 2px 4px 0"
+                  >mdi-check</v-icon
+                >
                 <span v-if="garment.fabric_source || garment.fabric_number"
                   >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
                 >
@@ -40,7 +43,7 @@
         </v-img>
         <div class="d-flex" v-else>
           <v-img
-            height="70px"
+            height="80px"
             :src="Image"
             class="d-flex left-image"
             style="background: #f5f5f5; width: 50%"
@@ -52,13 +55,16 @@
             <span class="handle"
               ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
             >
-            <!-- Fabric Info -->
+            <!-- Fabric Info (First) -->
             <v-slide-y-reverse-transition>
               <div
                 v-if="garment.fabric_source || garment.fabric_number"
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text px-2 py-0">
+                  <v-icon size="16" color="orange" style="margin: 0 3px 3px 0"
+                    >mdi-clock</v-icon
+                  >
                   <span v-if="garment.fabric_source || garment.fabric_number"
                     >{{ garment.fabric_source }}
                     {{ garment.fabric_number }}</span
@@ -69,7 +75,7 @@
             </v-slide-y-reverse-transition>
           </v-img>
           <v-img
-            height="70px"
+            height="80px"
             :src="Image2"
             class="d-flex right-image"
             style="background: #f5f5f5; width: 50%"
@@ -77,13 +83,16 @@
             @mouseover="hoverFabric = true"
             @mouseleave="hoverFabric = false"
           >
-            <!-- Fabric Info -->
+            <!-- Fabric Info (second)-->
             <v-slide-y-reverse-transition>
               <div
                 v-if="garment.fabric_source2 || garment.fabric_number2"
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text px-2 py-0">
+                  <v-icon size="17" color="success" style="margin: 0 2px 4px 0"
+                    >mdi-check</v-icon
+                  >
                   <span v-if="garment.fabric_source2 || garment.fabric_number2"
                     >{{ garment.fabric_source2 }}
                     {{ garment.fabric_number2 }}</span
@@ -403,7 +412,7 @@
                           ref="fabricSourceInput2"
                           @change="handleFabricSourceChange2"
                           append-icon=""
-                          tabindex="1"
+                          tabindex="7"
                         >
                           <template v-slot:no-data>
                             <v-list-item>
@@ -414,13 +423,13 @@
                         <v-text-field
                           label="Fabric Number"
                           hide-details
-                          tabindex="2"
+                          tabindex="8"
                           v-model="fabric2.fabric_number"
                         ></v-text-field>
                         <v-text-field
                           label="Description"
                           hide-details
-                          tabindex="3"
+                          tabindex="9"
                           v-model="fabric2.fabric_description"
                         ></v-text-field>
                         <div
@@ -430,7 +439,7 @@
                           <v-text-field
                             label="Quantity"
                             hide-details
-                            tabindex="4"
+                            tabindex="10"
                             v-model="fabric2.fabric_length"
                             v-on:keypress="isNumber($event)"
                             inputmode="decimal"
@@ -446,7 +455,7 @@
                             outlined
                             class="ml-4 my-1"
                             @click="handleClickMinus2"
-                            tabindex="5"
+                            tabindex="11"
                           >
                             <v-icon>mdi-minus</v-icon>
                           </v-btn>
@@ -457,7 +466,7 @@
                             outlined
                             class="ml-2 my-1"
                             @click="handleClickPlus2"
-                            tabindex="6"
+                            tabindex="12"
                           >
                             <v-icon>mdi-plus</v-icon>
                           </v-btn>
