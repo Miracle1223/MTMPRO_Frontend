@@ -296,6 +296,12 @@
                               <v-list-item-title>No Status</v-list-item-title>
                             </v-list-item>
                           </template>
+                          <!-- <template v-slot:prepend-item>
+                            <span class="ml-2" style="font-size: 1rem">
+                              In-Stock Fabric
+                            </span>
+                            <v-divider />
+                          </template> -->
                         </v-autocomplete>
                         <v-text-field
                           label="Fabric Number"
@@ -923,7 +929,7 @@ export default {
       hoverFabric: false,
       fabric: {
         fabric_image: "",
-        fabric_source: "",
+        fabric_source: 0,
         fabric_number: "",
         fabric_description: "",
         fabric_length: 0,
@@ -931,7 +937,7 @@ export default {
       },
       fabric2: {
         fabric_image: "",
-        fabric_source: "",
+        fabric_source: 0,
         fabric_number: "",
         fabric_description: "",
         fabric_length: 0,
