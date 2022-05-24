@@ -106,7 +106,7 @@ export default {
     },
     resetFabricSource() {
       this.fabricSourceId = 0;
-      this.index = -1;
+      this.index = 0;
       this.update();
     },
     async fetchSelectedFabricSources() {

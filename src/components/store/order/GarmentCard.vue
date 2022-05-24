@@ -33,9 +33,10 @@
                 <v-icon size="18" color="success" style="margin: 0 2px 4px 0"
                   >mdi-check</v-icon
                 >
-                <span v-if="garment.fabric_source || garment.fabric_number"
-                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
-                >
+                <span v-if="garment.fabric_source || garment.fabric_number">
+                  {{ garment.fabric_source }}
+                  {{ garment.fabric_number }}
+                </span>
                 <span v-else>No fabric info</span>
               </v-card-text>
             </div>
@@ -294,6 +295,30 @@
                           <template v-slot:no-data>
                             <v-list-item>
                               <v-list-item-title>No Status</v-list-item-title>
+                            </v-list-item>
+                          </template>
+                          <template v-slot:item="{ item, on, attrs }">
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              style="display: block; padding: 0"
+                              v-if="fabricSources.indexOf(item) == 0"
+                            >
+                              <v-list-item-title style="padding: 10px 16px">{{
+                                item.name
+                              }}</v-list-item-title>
+                              <v-divider />
+                            </v-list-item>
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              v-else
+                            >
+                              <v-list-item-title>{{
+                                item.name
+                              }}</v-list-item-title>
                             </v-list-item>
                           </template>
                         </v-autocomplete>
