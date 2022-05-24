@@ -1352,14 +1352,6 @@ export default {
           `/fabric-sources/select/${this.storeId}`
         );
         this.fabricSources = resp.data;
-        this.fabricSources.unshift({
-          id: 0,
-          fabricSourceToStoreId: 0,
-          isGlobal: false,
-          name: "In-Stock Fabric",
-          unit: 0,
-          count: 0,
-        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

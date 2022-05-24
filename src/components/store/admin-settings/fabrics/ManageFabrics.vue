@@ -143,12 +143,12 @@
 
     <select-fabric-source-modal
       ref="chooseModal"
-      @selected="fetchSelectedFabricSources"
+      @selected="fetchSelectedFabricSourcesForUnit"
     >
     </select-fabric-source-modal>
     <edit-unit-modal
       ref="editUnitModal"
-      @updated="fetchSelectedFabricSources"
+      @updated="fetchSelectedFabricSourcesForUnit"
     ></edit-unit-modal>
     <dialog-delete-item
       :item="'fabric source'"
@@ -191,7 +191,7 @@ export default {
     EditDefaultQuantityModal,
   },
   async created() {
-    await this.fetchSelectedFabricSources();
+    await this.fetchSelectedFabricSourcesForUnit();
     await this.fetchForms();
   },
   data() {
@@ -248,10 +248,10 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
-    async fetchSelectedFabricSources() {
+    async fetchSelectedFabricSourcesForUnit() {
       try {
         const resp = await this.$http.get(
-          `/fabric-sources/select/${this.storeId}`
+          `/fabric-sources/select-for-unit/${this.storeId}`
         );
         resp.data.sort((fs1, fs2) => {
           if (fs1.name > fs2.name) {
@@ -307,7 +307,7 @@ export default {
       }
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
-      await vm.fetchSelectedFabricSources();
+      await vm.fetchSelectedFabricSourcesForUnit();
     },
     async doRemoveDefaultQuantity() {
       const vm = this;

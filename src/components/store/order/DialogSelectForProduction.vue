@@ -251,7 +251,15 @@
                 ></v-simple-checkbox>
               </div>
               <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
-                <div v-if="!hasShippingInfo(item.manufacturer.id)">
+                <div
+                  v-if="
+                    item.fabric_source == 'In-Stock Fabric' ||
+                    item.fabric_source2 == 'In-Stock Fabric'
+                  "
+                >
+                  In-Stock
+                </div>
+                <div v-else-if="!hasShippingInfo(item.manufacturer.id)">
                   <v-icon
                     color="error"
                     size="20"

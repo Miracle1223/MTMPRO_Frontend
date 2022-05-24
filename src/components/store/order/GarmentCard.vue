@@ -34,7 +34,7 @@
                   >mdi-check</v-icon
                 >
                 <span v-if="garment.fabric_source || garment.fabric_number">
-                  {{ garment.fabric_source || "In-Stock Fabric" }}
+                  {{ garment.fabric_source }}
                   {{ garment.fabric_number }}
                 </span>
                 <span v-else>No fabric info</span>
@@ -948,7 +948,7 @@ export default {
       hoverFabric: false,
       fabric: {
         fabric_image: "",
-        fabric_source: 0,
+        fabric_source: "",
         fabric_number: "",
         fabric_description: "",
         fabric_length: 0,
@@ -956,7 +956,7 @@ export default {
       },
       fabric2: {
         fabric_image: "",
-        fabric_source: 0,
+        fabric_source: "",
         fabric_number: "",
         fabric_description: "",
         fabric_length: 0,

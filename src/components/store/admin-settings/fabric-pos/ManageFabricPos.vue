@@ -369,7 +369,7 @@ export default {
     async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(
-          `/fabric-sources/select/${this.storeId}`
+          `/fabric-sources/select-for-unit/${this.storeId}`
         );
         resp.data.forEach((fabricSource) => {
           fabricSource.carbonType = "cc";
