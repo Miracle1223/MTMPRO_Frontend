@@ -453,7 +453,11 @@
                     >
                       {{ cfsubitem | isSelected }}
                     </span>
-                    <span v-else v-html="cfsubitem.selected"></span>
+                    <span
+                      class="form-value"
+                      v-html="cfsubitem.selected"
+                      v-else
+                    ></span>
                   </v-list-item-content>
                 </div>
               </v-list-item>
