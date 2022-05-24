@@ -239,7 +239,7 @@
               <v-col class="col-12 col-sm-5 col-md-5">
                 <!--MEASUREMENTS-->
                 <template v-if="garment.form && garment.form.garmentType">
-                  <user-generated-form-fields
+                  <user-generated-form-fields-two-line
                     :childField="userGeneratedFormFieldsMeasurement"
                     :garmentType="garment.form.garmentType.name"
                     :status="garment.garmentStatus"
@@ -397,6 +397,7 @@
 <script>
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
+import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
@@ -436,6 +437,7 @@ export default {
     LockPromptModal,
     CustomListItem,
     UserGeneratedFormFields,
+    UserGeneratedFormFieldsTwoLine,
     DownloadPdfSnack,
   },
   data() {

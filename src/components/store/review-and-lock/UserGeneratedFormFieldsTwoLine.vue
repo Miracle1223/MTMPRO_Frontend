@@ -1,0 +1,347 @@
+<template>
+  <div>
+    <v-card-title class="px-0 pt-3 pb-3">
+      {{ garmentType }}&nbsp;
+      <span v-html="section"></span>
+      <v-divider class="ml-3 grey"></v-divider>
+    </v-card-title>
+    <v-row class="mb-1">
+      <v-col
+        class="col-12 col-sm-12 col-md-12"
+        v-if="section == 'Measurements'"
+      >
+        <v-row>
+          <!-- Height and weight -->
+          <v-col
+            class="col-12 col-sm-6 col-md-6 pb-0"
+            v-for="(i, index) in bookend_measurement_top"
+            :key="index"
+            :class="{ highlighter: !i.value }"
+          >
+            <v-list class="py-0">
+              <v-list-item>
+                <!--Field Name-->
+                <v-list-item-content class="field-name align-self-start">
+                  {{ i.name }}
+                </v-list-item-content>
+
+                <!--Field Value-->
+                <v-list-item-content class="field-value">
+                  {{ i.value }}
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-col>
+        </v-row>
+      </v-col>
+      <v-col
+        class="col-12 col-sm-12 col-md-6"
+        :class="section == 'Measurements' ? 'pt-0' : ''"
+        v-for="(cf, key) in columns"
+        :key="key"
+      >
+        <v-list class="py-0" v-for="(item, index) in cf" :key="index">
+          <v-list-item
+            :class="{
+              highlighter:
+                !item.selectedItem ||
+                (typeof item.selectedItem === 'object' &&
+                  !Array.isArray(item.selectedItem) &&
+                  !item.selectedItem.value) ||
+                (Array.isArray(item.selectedItem) && !item.selectedItem.length),
+            }"
+            v-if="item.inputType !== 'TEXT' && item.inputType !== 'SECTION'"
+          >
+            <!-- v-on="
+                  item.selectedItem
+                    ? { click: () => copyVal(item.selectedItem) }
+                    : {}
+                " -->
+            <!-- @click.prevent="copyVal(item.selectedItem)" -->
+            <!--Fields-->
+
+            <!--Field Name-->
+            <v-list-item-content class="field-name align-self-start">
+              {{ item.name }}
+              <div
+                v-if="
+                  item.inputType === 'SINGLE_SELECT' ||
+                  item.inputType === 'MULTI_SELECT'
+                "
+              >
+                <span class="text-caption grey--text">
+                  {{ item.mfCode }}
+                </span>
+              </div>
+            </v-list-item-content>
+
+            <!--Field Value-->
+            <v-list-item-content
+              class="field-value"
+              v-if="
+                item.inputType === 'ALPHA_NUM' ||
+                item.inputType === 'NUMERIC' ||
+                item.inputType === 'BOOLEAN'
+              "
+              v-html="item.selectedItem"
+            >
+            </v-list-item-content>
+            <v-list-item-content
+              class="field-value multi-select-content"
+              v-else-if="item.inputType === 'MULTI_SELECT'"
+            >
+              <ul>
+                <li v-for="(val, index1) in item.selectedItem" :key="index1">
+                  {{ val.value }}
+                  <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                </li>
+              </ul>
+            </v-list-item-content>
+            <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'SINGLE_SELECT'"
+            >
+              {{ item.selectedItem ? item.selectedItem.value : "" }}
+              <span class="text-caption grey--text">{{
+                item.selectedItem ? item.selectedItem.mfCode : ""
+              }}</span>
+            </v-list-item-content>
+          </v-list-item>
+
+          <v-list-item
+            v-else-if="item.inputType === 'TEXT'"
+            class="flex-column text-area-item"
+          >
+            <v-list-item-content class="field-name align-self-start">
+              {{ item.name }}
+              <div>
+                <span class="text-caption grey--text">
+                  {{ item.mfCode }}
+                </span>
+              </div>
+            </v-list-item-content>
+            <v-list-item-content
+              class="field-value align-self-start pt-0 text-area-content"
+              v-html="item.selectedItem"
+            >
+            </v-list-item-content>
+          </v-list-item>
+
+          <v-list-item v-else-if="item.inputType == 'SECTION'">
+            <v-list-item-content
+              class="field-name align-self-start section-header"
+            >
+              {{ item.name }}
+            </v-list-item-content>
+          </v-list-item>
+          <!-- <v-list-item-content v-else class="field-value"
+							><span v-html="item.selectedItem"></span
+							><span v-if="manfCodeOption" class="text-caption grey--text"
+								>Code Option</span
+							>
+						</v-list-item-content> -->
+
+          <!--Icon-->
+          <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
+                    <v-icon class="edit">mdi-pencil</v-icon>
+                  </v-list-item-action> -->
+          <!-- <v-list-item-action v-if="item.selectedItem">
+                    <v-icon class="copy-ico grey--text" :ripple="false"
+                      >mdi-content-copy</v-icon
+                    >
+                  </v-list-item-action> -->
+
+          <!--<v-divider></v-divider>-->
+        </v-list>
+      </v-col>
+    </v-row>
+    <!-- <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" /> -->
+  </div>
+</template>
+
+<script>
+// import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
+import { filters } from "@/utils/utils";
+export default {
+  data: function () {
+    return {
+      cols: 3,
+    };
+  },
+  name: "",
+  props: {
+    section: {
+      type: String,
+      default: "",
+    },
+    childField: {
+      type: Array,
+      default: () => [],
+    },
+    garmentType: {
+      type: String,
+      default: "",
+    },
+    whFields: {
+      type: Array,
+      default: () => [],
+    },
+    // edit: {
+    //   type: Boolean,
+    //   default: true,
+    // },
+    status: {
+      type: String,
+      default: "",
+    },
+  },
+  // components: {
+  // 	EditPopupReviewLock,
+  // },
+  computed: {
+    columns() {
+      let columns = [];
+      let mid = Math.ceil(this.childField.length / this.cols);
+      this.childField.forEach((field) => {
+        let selectedArray = [];
+        if (
+          field.selectedItem &&
+          Array.isArray(field.selectedItem) &&
+          field.selectedItem.length
+        ) {
+          selectedArray = [];
+          field.selectedItem.forEach((element) => {
+            if (!element.value) {
+              const selectedVal = element.split("->");
+              selectedArray.push({
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              });
+            } else {
+              selectedArray.push(element);
+            }
+          });
+          field.selectedItem = selectedArray;
+        }
+        if (
+          field.inputType === "SINGLE_SELECT" &&
+          field.selectedItem &&
+          this.status !== "locked"
+        ) {
+          const selectedVal = field.selectedItem
+            ? field.selectedItem.split("->")
+            : "";
+          if (field.type == "MEASUREMENT") {
+            // const letterNumber = /^[0-9]+$/;
+            // if (selectedVal[0].match(letterNumber)) {
+            //   field.selectedItem = {
+            //     value:
+            //       selectedVal[0] || selectedVal[0] === 0
+            //         ? field.options[selectedVal[0]]
+            //           ? field.options[selectedVal[0]].value
+            //           : ""
+            //         : "",
+            //     mfCode: selectedVal[1] ? selectedVal[1] : "",
+            //   };
+            // } else {
+            field.selectedItem = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
+            };
+            // }
+          } else {
+            field.selectedItem = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
+            };
+          }
+        } else if (
+          field.inputType === "SINGLE_SELECT" &&
+          field.selectedItem &&
+          this.status === "locked"
+        ) {
+          if (!field.selectedItem.value) {
+            const selectedVal = field.selectedItem.split("->");
+            let obj = {
+              value: selectedVal[0],
+              mfCode: selectedVal[1] ? selectedVal[1] : "",
+            };
+            field.selectedItem = obj;
+          }
+        }
+      });
+      for (let col = 0; col < this.cols; col++) {
+        columns.push(this.childField.slice(col * mid, col * mid + mid));
+      }
+      return columns;
+    },
+    bookend_measurement_top() {
+      if (this.whFields && this.whFields.length) {
+        const allowed = ["Height", "Weight"];
+        var BMT = this.whFields.filter((el) => allowed.includes(el.name));
+        BMT.forEach((item) => {
+          item.value = item.selected;
+        });
+        return BMT;
+      } else {
+        return [];
+      }
+    },
+  },
+  filters,
+  methods: {
+    selectText(element) {
+      var range;
+      if (document.selection) {
+        range = document.body.createTextRange();
+        range.moveToElementText(element);
+        range.select();
+      } else if (window.getSelection) {
+        range = document.createRange();
+        range.selectNode(element);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+      }
+    },
+    copyVal(val) {
+      const tempInput = document.createElement("input");
+      tempInput.value = val;
+      document.body.appendChild(tempInput);
+      this.selectText(tempInput);
+      try {
+        const status = document.execCommand("copy");
+        if (status) {
+          const obj = {
+            message: "Copied",
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } catch (err) {
+        const obj = {
+          message: "Unable to Copy",
+        };
+        this.$root.openSnackbar(obj);
+      }
+      document.body.removeChild(tempInput);
+    },
+    editItem(item) {
+      this.$refs.editPopupReviewLock.open(item);
+    },
+    handleUpdate() {
+      this.$emit("update");
+    },
+  },
+};
+</script>
+<style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
+<style lang="scss" scoped>
+.col {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+// .edit:hover {
+//   cursor: pointer;
+// }
+</style>
