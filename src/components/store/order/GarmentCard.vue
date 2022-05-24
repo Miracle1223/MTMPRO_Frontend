@@ -302,16 +302,23 @@
                               v-bind="attrs"
                               v-on="on"
                               class="flex-wrap"
+                              style="display: block; padding: 0"
+                              v-if="fabricSources.indexOf(item) == 0"
+                            >
+                              <v-list-item-title style="padding: 10px 16px">{{
+                                item.name
+                              }}</v-list-item-title>
+                              <v-divider />
+                            </v-list-item>
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              v-else
                             >
                               <v-list-item-title>{{
                                 item.name
                               }}</v-list-item-title>
-                              <div
-                                style="width: 100%"
-                                v-if="fabricSources.indexOf(item) == 0"
-                              >
-                                <v-divider />
-                              </div>
                             </v-list-item>
                           </template>
                         </v-autocomplete>
