@@ -383,7 +383,6 @@ export default {
   },
   mounted() {
     window.scroll(0, 0);
-    this.fetchSelectedFabricSources();
   },
   data() {
     return {
@@ -602,6 +601,7 @@ export default {
     },
     async fetchAllDetails() {
       this.setLoading(true);
+      await this.fetchSelectedFabricSources();
       const shouldContinue = await this.fetchOrders();
       if (shouldContinue) {
         await this.fetchGarmentCards();
@@ -1286,6 +1286,7 @@ export default {
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_source2"] = el.fabric_source2;
           obj["fabric_source_id"] = el.fabric_source_id;
+          obj["fabric_source_id2"] = el.fabric_source_id2;
           obj["fabric_number"] = el.fabric_number;
           obj["fabric_number2"] = el.fabric_number2;
           obj["fabric_length"] = el.fabric_length;
@@ -1295,6 +1296,13 @@ export default {
           obj["priority"] = el.priority;
           obj["action"] = false;
           obj["action_po"] = false;
+
+          obj["is_stock_1"] = this.fabricSources.some(
+            (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
+          );
+          obj["is_stock_2"] = this.fabricSources.some(
+            (fs) => fs.isStockFabric && fs.id == el.fabric_source_id2
+          );
           this.submitOrderData.push(obj);
         });
         this.submitOrderData.forEach((el) => {
