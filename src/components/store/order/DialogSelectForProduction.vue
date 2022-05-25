@@ -172,9 +172,7 @@
                         :disabled="
                           !companyMails ||
                           !availableManufMails.includes(group) ||
-                          items.every(
-                            (item) => !hasEmails(item.fabric_source_id)
-                          ) ||
+                          items.every((item) => !hasEmails(item)) ||
                           items.every(
                             (item) => !hasShippingInfo(item.manufacturer.id)
                           ) ||
@@ -251,14 +249,7 @@
                 ></v-simple-checkbox>
               </div>
               <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
-                <div
-                  v-if="
-                    item.fabric_source == 'In-Stock Fabric' ||
-                    item.fabric_source2 == 'In-Stock Fabric'
-                  "
-                >
-                  In-Stock
-                </div>
+                <div v-if="isInStock(item)">In-Stock</div>
                 <div v-else-if="!hasShippingInfo(item.manufacturer.id)">
                   <v-icon
                     color="error"
@@ -268,11 +259,7 @@
                   >
                 </div>
                 <div v-else>
-                  <v-tooltip
-                    bottom
-                    nudge-top="10"
-                    v-if="!hasEmails(item.fabric_source_id)"
-                  >
+                  <v-tooltip bottom nudge-top="10" v-if="!hasEmails(item)">
                     <template v-slot:activator="{ on: onTooltip }">
                       <v-simple-checkbox
                         v-model="item.action_po"
@@ -789,10 +776,36 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    hasEmails(fabricSourceId) {
-      return this.fabricSourceEmails.some((sourceEmail) => {
-        return sourceEmail.fs2storeSelected.fabricSource.id == fabricSourceId;
+    hasEmails(item) {
+      let hasEmail1 = this.fabricSourceEmails.some((sourceEmail) => {
+        return (
+          sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id
+        );
       });
+      let hasEmail2 = this.fabricSourceEmails.some((sourceEmail) => {
+        return (
+          sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id2
+        );
+      });
+
+      // in case of one fabric
+      if (!item.fabric_source_id2) {
+        if (item.is_stock_1) {
+          return true;
+        }
+        return hasEmail1;
+      }
+
+      if (item.is_stock_1 && item.is_stock_2) {
+        return false;
+      }
+      if (!item.is_stock_1 && !hasEmail1) {
+        return false;
+      }
+      if (!item.is_stock_2 && !hasEmail2) {
+        return false;
+      }
+      return true;
     },
     async fetchShippingAddresses(manuIds) {
       try {
@@ -828,7 +841,7 @@ export default {
         return false;
       }
 
-      if (!this.hasEmails(item.fabric_source_id)) {
+      if (!this.hasEmails(item)) {
         return false;
       }
 
@@ -842,6 +855,12 @@ export default {
         return false;
       }
       return true;
+    },
+    isInStock(item) {
+      if (!item.fabric_source2) {
+        return item.is_stock_1;
+      }
+      return item.is_stock_1 && item.is_stock_2;
     },
   },
   watch: {
@@ -908,16 +927,19 @@ export default {
     selectedCountPO() {
       const vm = this;
       let filteredArray = [];
-      let secondFabricCount = 0;
+      let totalCount = 0;
       if (this.submitOrderData && this.submitOrderData.length) {
         filteredArray = this.submitOrderData.filter((el) => el.action_po);
       }
       filteredArray.forEach((el) => {
-        if (el.fabric_source2) {
-          secondFabricCount++;
+        if (!el.is_stock_1 && el.fabric_source_id) {
+          totalCount++;
+        }
+        if (!el.is_stock_2 && el.fabric_source_id2) {
+          totalCount++;
         }
       });
-      return filteredArray.length + secondFabricCount;
+      return totalCount;
     },
   },
   filters,
