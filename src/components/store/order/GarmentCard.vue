@@ -30,9 +30,81 @@
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
-                <v-icon size="18" color="success" style="margin: 0 2px 4px 0"
-                  >mdi-check</v-icon
+                <template
+                  v-if="garment.firstFabricStatus && $auth.isGlobalAdmin"
                 >
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Pending'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="orange"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-clock
+                      </v-icon>
+                    </template>
+                    Order Pending
+                  </v-tooltip>
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Sent'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="green"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-check
+                      </v-icon>
+                    </template>
+                    Sent
+                    {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  </v-tooltip>
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Hold'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="grey darken-1"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-pause-circle
+                      </v-icon>
+                    </template>
+                    On Hold
+                  </v-tooltip>
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Confirmed'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="green"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-check-all
+                      </v-icon>
+                    </template>
+                    Sent
+                    {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                    (Confirmed)
+                  </v-tooltip>
+                </template>
                 <span v-if="garment.fabric_source || garment.fabric_number">
                   {{ garment.fabric_source }}
                   {{ garment.fabric_number }}
@@ -63,9 +135,85 @@
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text px-2 py-0">
-                  <v-icon size="16" color="orange" style="margin: 0 3px 3px 0"
-                    >mdi-clock</v-icon
+                  <template
+                    v-if="garment.firstFabricStatus && $auth.isGlobalAdmin"
                   >
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Pending'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="orange"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-clock
+                        </v-icon>
+                      </template>
+                      Order Pending
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Sent'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.firstFabricSendDate) | twoformatyear1
+                      }}
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Hold'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="grey darken-1"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-pause-circle
+                        </v-icon>
+                      </template>
+                      On Hold
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Confirmed'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check-all
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.firstFabricSendDate) | twoformatyear1
+                      }}
+                      (Confirmed)
+                    </v-tooltip>
+                  </template>
                   <span v-if="garment.fabric_source || garment.fabric_number"
                     >{{ garment.fabric_source }}
                     {{ garment.fabric_number }}</span
@@ -91,9 +239,85 @@
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text px-2 py-0">
-                  <v-icon size="17" color="success" style="margin: 0 2px 4px 0"
-                    >mdi-check</v-icon
+                  <template
+                    v-if="garment.secondFabricStatus && $auth.isGlobalAdmin"
                   >
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Pending'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="orange"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-clock
+                        </v-icon>
+                      </template>
+                      Order Pending
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Sent'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.secondFabricSendDate) | twoformatyear1
+                      }}
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Hold'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="grey darken-1"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-pause-circle
+                        </v-icon>
+                      </template>
+                      On Hold
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Confirmed'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check-all
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.secondFabricSendDate) | twoformatyear1
+                      }}
+                      (Confirmed)
+                    </v-tooltip>
+                  </template>
                   <span v-if="garment.fabric_source2 || garment.fabric_number2"
                     >{{ garment.fabric_source2 }}
                     {{ garment.fabric_number2 }}</span
