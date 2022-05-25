@@ -233,6 +233,9 @@
                   <v-list-item
                     class="pl-4 pr-10"
                     @click="deletePurchasedFabric(item)"
+                    :disabled="
+                      item.status == 'Sent' || item.status == 'Confirmed'
+                    "
                   >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-close</v-icon>
