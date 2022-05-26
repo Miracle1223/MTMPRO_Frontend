@@ -10,7 +10,7 @@
         style="margin: -1px -1px !important"
       >
         <v-img
-          height="70px"
+          height="80px"
           :src="Image"
           class="d-flex"
           style="background: #f5f5f5"
@@ -23,16 +23,92 @@
           <span class="handle"
             ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
-          <!-- Fabric Info -->
+          <!-- Fabric Info (single) -->
           <v-slide-y-reverse-transition>
             <div
               v-if="garment.fabric_source || garment.fabric_number"
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
-                <span v-if="garment.fabric_source || garment.fabric_number"
-                  >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
+                <template
+                  v-if="garment.firstFabricStatus && $auth.isGlobalAdmin"
                 >
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Pending'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="orange"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-clock
+                      </v-icon>
+                    </template>
+                    Order Pending
+                  </v-tooltip>
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Sent'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="green"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-check
+                      </v-icon>
+                    </template>
+                    Sent
+                    {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  </v-tooltip>
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Hold'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="grey darken-1"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-pause-circle
+                      </v-icon>
+                    </template>
+                    On Hold
+                  </v-tooltip>
+                  <v-tooltip
+                    bottom
+                    nudge-top="5"
+                    v-if="garment.firstFabricStatus == 'Confirmed'"
+                  >
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        v-on="{ ...onTooltip }"
+                        size="18"
+                        color="green"
+                        style="margin: 0 2px 4px 0"
+                      >
+                        mdi-check-all
+                      </v-icon>
+                    </template>
+                    Sent
+                    {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                    (Confirmed)
+                  </v-tooltip>
+                </template>
+                <span v-if="garment.fabric_source || garment.fabric_number">
+                  {{ garment.fabric_source }}
+                  {{ garment.fabric_number }}
+                </span>
                 <span v-else>No fabric info</span>
               </v-card-text>
             </div>
@@ -40,7 +116,7 @@
         </v-img>
         <div class="d-flex" v-else>
           <v-img
-            height="70px"
+            height="80px"
             :src="Image"
             class="d-flex left-image"
             style="background: #f5f5f5; width: 50%"
@@ -52,13 +128,92 @@
             <span class="handle"
               ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
             >
-            <!-- Fabric Info -->
+            <!-- Fabric Info (First) -->
             <v-slide-y-reverse-transition>
               <div
                 v-if="garment.fabric_source || garment.fabric_number"
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text px-2 py-0">
+                  <template
+                    v-if="garment.firstFabricStatus && $auth.isGlobalAdmin"
+                  >
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Pending'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="orange"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-clock
+                        </v-icon>
+                      </template>
+                      Order Pending
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Sent'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.firstFabricSendDate) | twoformatyear1
+                      }}
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Hold'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="grey darken-1"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-pause-circle
+                        </v-icon>
+                      </template>
+                      On Hold
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.firstFabricStatus == 'Confirmed'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check-all
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.firstFabricSendDate) | twoformatyear1
+                      }}
+                      (Confirmed)
+                    </v-tooltip>
+                  </template>
                   <span v-if="garment.fabric_source || garment.fabric_number"
                     >{{ garment.fabric_source }}
                     {{ garment.fabric_number }}</span
@@ -69,7 +224,7 @@
             </v-slide-y-reverse-transition>
           </v-img>
           <v-img
-            height="70px"
+            height="80px"
             :src="Image2"
             class="d-flex right-image"
             style="background: #f5f5f5; width: 50%"
@@ -77,13 +232,92 @@
             @mouseover="hoverFabric = true"
             @mouseleave="hoverFabric = false"
           >
-            <!-- Fabric Info -->
+            <!-- Fabric Info (second)-->
             <v-slide-y-reverse-transition>
               <div
                 v-if="garment.fabric_source2 || garment.fabric_number2"
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text px-2 py-0">
+                  <template
+                    v-if="garment.secondFabricStatus && $auth.isGlobalAdmin"
+                  >
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Pending'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="orange"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-clock
+                        </v-icon>
+                      </template>
+                      Order Pending
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Sent'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.secondFabricSendDate) | twoformatyear1
+                      }}
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Hold'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="grey darken-1"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-pause-circle
+                        </v-icon>
+                      </template>
+                      On Hold
+                    </v-tooltip>
+                    <v-tooltip
+                      bottom
+                      nudge-top="5"
+                      v-if="garment.secondFabricStatus == 'Confirmed'"
+                    >
+                      <template v-slot:activator="{ on: onTooltip }">
+                        <v-icon
+                          v-on="{ ...onTooltip }"
+                          size="18"
+                          color="green"
+                          style="margin: 0 2px 4px 0"
+                        >
+                          mdi-check-all
+                        </v-icon>
+                      </template>
+                      Sent
+                      {{
+                        new Date(garment.secondFabricSendDate) | twoformatyear1
+                      }}
+                      (Confirmed)
+                    </v-tooltip>
+                  </template>
                   <span v-if="garment.fabric_source2 || garment.fabric_number2"
                     >{{ garment.fabric_source2 }}
                     {{ garment.fabric_number2 }}</span
@@ -287,6 +521,30 @@
                               <v-list-item-title>No Status</v-list-item-title>
                             </v-list-item>
                           </template>
+                          <template v-slot:item="{ item, on, attrs }">
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              style="display: block; padding: 0"
+                              v-if="fabricSources.indexOf(item) == 0"
+                            >
+                              <v-list-item-title style="padding: 10px 16px">{{
+                                item.name
+                              }}</v-list-item-title>
+                              <v-divider />
+                            </v-list-item>
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              v-else
+                            >
+                              <v-list-item-title>{{
+                                item.name
+                              }}</v-list-item-title>
+                            </v-list-item>
+                          </template>
                         </v-autocomplete>
                         <v-text-field
                           label="Fabric Number"
@@ -403,7 +661,7 @@
                           ref="fabricSourceInput2"
                           @change="handleFabricSourceChange2"
                           append-icon=""
-                          tabindex="1"
+                          tabindex="7"
                         >
                           <template v-slot:no-data>
                             <v-list-item>
@@ -414,13 +672,13 @@
                         <v-text-field
                           label="Fabric Number"
                           hide-details
-                          tabindex="2"
+                          tabindex="8"
                           v-model="fabric2.fabric_number"
                         ></v-text-field>
                         <v-text-field
                           label="Description"
                           hide-details
-                          tabindex="3"
+                          tabindex="9"
                           v-model="fabric2.fabric_description"
                         ></v-text-field>
                         <div
@@ -430,7 +688,7 @@
                           <v-text-field
                             label="Quantity"
                             hide-details
-                            tabindex="4"
+                            tabindex="10"
                             v-model="fabric2.fabric_length"
                             v-on:keypress="isNumber($event)"
                             inputmode="decimal"
@@ -446,7 +704,7 @@
                             outlined
                             class="ml-4 my-1"
                             @click="handleClickMinus2"
-                            tabindex="5"
+                            tabindex="11"
                           >
                             <v-icon>mdi-minus</v-icon>
                           </v-btn>
@@ -457,7 +715,7 @@
                             outlined
                             class="ml-2 my-1"
                             @click="handleClickPlus2"
-                            tabindex="6"
+                            tabindex="12"
                           >
                             <v-icon>mdi-plus</v-icon>
                           </v-btn>

@@ -150,75 +150,134 @@
               ></v-col>
               <v-col class="col-md-6 col-sm-12 col-xs-12"
                 ><!-- FABRIC CARD -->
-                <v-card-title class="px-0 pt-0 pb-3"
-                  >Fabric
-                  <v-divider class="ml-3 grey"></v-divider>
-                </v-card-title>
-                <v-row>
-                  <!-- FABRIC INFO -->
-                  <v-col class="col-md-6 col-sm-6 col-xs-12">
-                    <v-list class="py-0">
-                      <custom-list-item
-                        :items="fabricAndButton.childField"
-                        :garmentId="garment.id"
-                        :garment="garment"
-                        ref="fabricInfo"
-                      />
-                    </v-list>
-                  </v-col>
-                  <!-- SECOND FABRIC -->
-                  <v-col
-                    class="col-md-6 col-sm-6 col-xs-12"
-                    v-if="garment.fabric_source2"
-                  >
-                    <v-list class="py-0">
-                      <custom-list-item
-                        :items="secondFabricObj.form"
-                        :garmentId="garment.id"
-                        :garment="garment"
-                        :isSecond="true"
-                      />
-                    </v-list>
-                  </v-col>
-                  <!-- FABRIC PHOTO -->
-                  <v-col class="col-md-6 col-sm-6 col-xs-12">
-                    <div
-                      v-if="
-                        fabricAndButton.img &&
-                        fabricAndButton.img.length &&
-                        fabricAndButton.img[0].selectedItem
-                      "
-                      class="photo-container fabric d-flex justify-center align-center"
-                      @click="imgSrc(fabricAndButton.img[0].selectedItem)"
-                    >
-                      <img
-                        :class="{ rotate: fabricRotate }"
-                        :src="imgSrc(fabricAndButton.img[0].selectedItem)"
-                        class="photo img-optimize rlfabric"
-                      />
-                    </div>
-                    <div v-else style="font-size: 0.9rem" class="grey--text">
-                      No fabric image available
-                    </div>
-                  </v-col>
-                  <!-- SECOND FABRIC PHOTO -->
-                  <v-col class="col-md-6 col-sm-6 col-xs-12">
-                    <div
-                      v-if="garment.fabric_image2"
-                      class="photo-container fabric d-flex justify-center align-center"
-                      @click="imgSrc(garment.fabric_image2)"
-                    >
-                      <img
-                        :class="{ rotate: fabricRotate2 }"
-                        :src="imgSrc(garment.fabric_image2)"
-                        class="photo img-optimize rlfabric"
-                      />
-                    </div>
-                    <div v-else style="font-size: 0.9rem" class="grey--text">
-                      No fabric image available
-                    </div>
-                  </v-col>
-                </v-row>
+                <template v-if="!garment.fabric_source2">
+                  <v-card-title class="px-0 pt-0 pb-3"
+                    >Fabric
+                    <v-divider class="ml-3 grey"></v-divider>
+                  </v-card-title>
+                  <v-row>
+                    <!-- FABRIC INFO -->
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <v-list class="py-0">
+                        <custom-list-item
+                          :items="fabricAndButton.childField"
+                          :garmentId="garment.id"
+                          :garment="garment"
+                          ref="fabricInfo"
+                        />
+                      </v-list>
+                    </v-col>
+                    <!-- FABRIC PHOTO -->
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <div
+                        v-if="
+                          fabricAndButton.img &&
+                          fabricAndButton.img.length &&
+                          fabricAndButton.img[0].selectedItem
+                        "
+                        class="photo-container fabric d-flex justify-center align-center"
+                        @click="imgSrc(fabricAndButton.img[0].selectedItem)"
+                      >
+                        <img
+                          :class="{ rotate: fabricRotate }"
+                          :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                          class="photo img-optimize rlfabric"
+                        />
+                      </div>
+                      <div v-else style="font-size: 0.9rem" class="grey--text">
+                        No fabric image available
+                      </div>
+                    </v-col>
+                  </v-row>
+                </template>
+                <template v-else>
+                  <v-row>
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <v-card-title class="px-0 pt-0 pb-3"
+                        >Fabric
+                        <v-divider class="ml-3 grey"></v-divider>
+                      </v-card-title>
+                      <v-row>
+                        <!-- FABRIC INFO -->
+                        <v-col class="col-md-12">
+                          <v-list class="py-0">
+                            <custom-list-item
+                              :items="fabricAndButton.childField"
+                              :garmentId="garment.id"
+                              :garment="garment"
+                              ref="fabricInfo"
+                            />
+                          </v-list>
+                        </v-col>
+                        <!-- FABRIC PHOTO -->
+                        <v-col class="col-md-12">
+                          <div
+                            v-if="
+                              fabricAndButton.img &&
+                              fabricAndButton.img.length &&
+                              fabricAndButton.img[0].selectedItem
+                            "
+                            class="photo-container fabric d-flex justify-center align-center"
+                            @click="imgSrc(fabricAndButton.img[0].selectedItem)"
+                          >
+                            <img
+                              :class="{ rotate: fabricRotate }"
+                              :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                              class="photo img-optimize rlfabric"
+                            />
+                          </div>
+                          <div
+                            v-else
+                            style="font-size: 0.9rem"
+                            class="grey--text"
+                          >
+                            No fabric image available
+                          </div>
+                        </v-col>
+                      </v-row>
+                    </v-col>
+                    <v-col class="col-md-6 col-sm-6 col-xs-12">
+                      <v-card-title class="px-0 pt-0 pb-3"
+                        >Fabric 2
+                        <v-divider class="ml-3 grey"></v-divider>
+                      </v-card-title>
+                      <v-row>
+                        <!-- SECOND FABRIC INFO -->
+                        <v-col class="col-md-12">
+                          <v-list class="py-0">
+                            <custom-list-item
+                              :items="secondFabricObj.form"
+                              :garmentId="garment.id"
+                              :garment="garment"
+                              ref="fabricInfo"
+                            />
+                          </v-list>
+                        </v-col>
+                        <!-- SECOND FABRIC PHOTO -->
+                        <v-col class="col-md-12" v-if="garment.fabric_source2">
+                          <div
+                            v-if="garment.fabric_image2"
+                            class="photo-container fabric d-flex justify-center align-center"
+                            @click="imgSrc(garment.fabric_image2)"
+                          >
+                            <img
+                              :class="{ rotate: fabricRotate2 }"
+                              :src="imgSrc(garment.fabric_image2)"
+                              class="photo img-optimize rlfabric"
+                            />
+                          </div>
+                          <div
+                            v-else
+                            style="font-size: 0.9rem"
+                            class="grey--text"
+                          >
+                            No fabric image available
+                          </div>
+                        </v-col>
+                      </v-row>
+                    </v-col>
+                  </v-row>
+                </template>
               </v-col>
             </v-row>
 
@@ -239,7 +298,7 @@
               <v-col class="col-12 col-sm-5 col-md-5">
                 <!--MEASUREMENTS-->
                 <template v-if="garment.form && garment.form.garmentType">
-                  <user-generated-form-fields
+                  <user-generated-form-fields-two-line
                     :childField="userGeneratedFormFieldsMeasurement"
                     :garmentType="garment.form.garmentType.name"
                     :status="garment.garmentStatus"
@@ -397,6 +456,7 @@
 <script>
 import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
 import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
+import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
@@ -436,6 +496,7 @@ export default {
     LockPromptModal,
     CustomListItem,
     UserGeneratedFormFields,
+    UserGeneratedFormFieldsTwoLine,
     DownloadPdfSnack,
   },
   data() {
@@ -1271,7 +1332,7 @@ export default {
             el.type === "MEASUREMENT"
           ) {
             //if el.selectedItem has value in object form havig value and mfCode
-            if (el.selectedItem.value) {
+            if (el.selectedItem && el.selectedItem.value) {
               obj.value = el.selectedItem.mfCode
                 ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
                 : el.selectedItem.value.toString();

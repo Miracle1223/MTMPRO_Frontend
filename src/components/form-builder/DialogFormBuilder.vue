@@ -53,7 +53,7 @@
       <div class="mt-8">
         <v-tabs fixed-tabs ref="tabs" v-model="tab" class="horizontal">
           <v-tab href="#design">
-            Design Details
+            Style Options
             <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
           </v-tab>
           <v-tab href="#measurements">
