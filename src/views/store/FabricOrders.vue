@@ -203,6 +203,9 @@
                   icon
                   :small="$vuetify.breakpoint.smAndUp"
                   class="float-right"
+                  :disabled="
+                    item.status == 'Sent' || item.status == 'Confirmed'
+                  "
                   v-on="onMenu"
                 >
                   <v-icon size="20">mdi-dots-vertical</v-icon>
