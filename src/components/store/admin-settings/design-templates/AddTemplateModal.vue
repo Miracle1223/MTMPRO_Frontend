@@ -118,11 +118,11 @@
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3"> Design Template </v-stepper-step>
+        <v-stepper-step step="3"> Style Template </v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
             >Almost done! Click below to create your template and begin
-            designing.</v-card-text
+            styling.</v-card-text
           >
           <div>
             <v-btn
@@ -131,7 +131,7 @@
               class="mr-2"
               @click="continueAddTemplate()"
             >
-              <v-icon left>mdi-playlist-edit</v-icon> Design Template
+              <v-icon left>mdi-playlist-edit</v-icon> Style This Template
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>

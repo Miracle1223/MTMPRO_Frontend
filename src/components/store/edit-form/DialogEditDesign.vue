@@ -447,9 +447,17 @@
                         >mdi-checkbox-marked-outline</v-icon
                       ></span
                     >
-                    <span class="form-value" v-else>{{
-                      cfsubitem | isSelected
-                    }}</span>
+                    <span
+                      class="form-value"
+                      v-else-if="cfsubitem.inputType != 'TEXT'"
+                    >
+                      {{ cfsubitem | isSelected }}
+                    </span>
+                    <span
+                      class="form-value"
+                      v-html="cfsubitem.selected"
+                      v-else
+                    ></span>
                   </v-list-item-content>
                 </div>
               </v-list-item>

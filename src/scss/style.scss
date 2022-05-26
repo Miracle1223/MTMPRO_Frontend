@@ -1,6 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap");
 //LAYOUT
-html, body, .v-application {
+html,
+body,
+.v-application {
   height: -webkit-fill-available !important;
 }
 html {
@@ -553,7 +555,7 @@ nav.v-navigation-drawer {
 }
 //empty table text
 .v-data-table__empty-wrapper {
-  text-align: left;
+  text-align: left !important;
   color: #919191 !important;
 }
 //table header
