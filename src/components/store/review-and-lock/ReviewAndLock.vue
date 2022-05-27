@@ -1243,7 +1243,7 @@ export default {
       }
       if (this.backBookendDesign) {
         this.backBookendDesign.forEach(async (el) => {
-          if (el.selectedItem) {
+          if (el.selectedItem && el.selectedItem.indexOf("http") == 0) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
             el["isRotate"] = isDRotate;

@@ -162,10 +162,15 @@ export default {
       let height = 337.5;
       let width = 450;
       try {
-        ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
+        const setting = stream.getVideoTracks()[0].getSettings();
+        ratio = setting.aspectRatio;
+        if (isNaN(ratio)) {
+          ratio = setting.width / setting.height;
+        }
         width = ratio * height;
       } catch (err) {
         width = height * ratio;
+        alert("error: ", width);
       }
 
       canvas.width = width;

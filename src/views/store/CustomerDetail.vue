@@ -852,6 +852,7 @@ export default {
           await this.$http.post(`/customers/tag/${vm.ongoingCustomer.id}`, {
             tagId: item.id,
           });
+          await this.fetchStoreTags();
         }
         const obj = {
           message: "Tag added",
