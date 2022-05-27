@@ -143,6 +143,7 @@ export default {
     },
 
     takePhoto() {
+      alert("takePhoto");
       const stream = this.$refs.camera.srcObject;
       if (!this.isPhotoTaken) {
         this.isShotPhoto = true;
@@ -161,6 +162,7 @@ export default {
       let ratio = 1.777777778;
       let height = 337.5;
       let width = 450;
+      alert("calcSize");
       try {
         ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
         width = ratio * height;
@@ -170,6 +172,10 @@ export default {
 
       canvas.width = width;
       canvas.height = height;
+
+      alert(width + " " + height);
+
+      alert("capture");
 
       context.drawImage(this.$refs.camera, 0, 0, width, height);
       // if (this.$vssWidth <= 375) {
