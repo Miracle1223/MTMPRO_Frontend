@@ -142,6 +142,7 @@
                   append-icon="mdi-menu-down"
                 ></v-select>
 
+                <!-- Fabric Source -->
                 <v-autocomplete
                   label="Fabric Source"
                   :items="fabricSources"
@@ -157,6 +158,26 @@
                   <template v-slot:no-data>
                     <v-list-item>
                       <v-list-item-title>No Fabric Source</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+
+                <!-- Tag -->
+                <v-autocomplete
+                  label="Tag"
+                  :items="tags"
+                  item-text="tag_name"
+                  item-value="id"
+                  v-model="curTag"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Tag</v-list-item-title>
                     </v-list-item>
                   </template>
                 </v-autocomplete>
@@ -519,6 +540,7 @@ export default {
     this.fetchSelectedFabricSources();
     this.getManufacturers();
     this.getGarmentTypes();
+    this.fetchStoreTags();
   },
   data() {
     return {
@@ -579,6 +601,8 @@ export default {
       curManufacturer: null,
       garmentTypes: [],
       curGarmentType: null,
+      tags: [],
+      curTag: null,
     };
   },
   computed: {
@@ -708,6 +732,15 @@ export default {
         if (this.curGarmentType) {
           items = items.filter((el) => {
             return el.garmentType == this.curGarmentType;
+          });
+        }
+
+        if (this.curTag) {
+          items = items.filter((el) => {
+            return (
+              el.customerObj.tags &&
+              el.customerObj.tags.some((tag) => tag.id == this.curTag)
+            );
           });
         }
 
@@ -995,6 +1028,7 @@ export default {
         : item.garmentTypeName;
       obj.customer =
         item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.customerObj = item.order.customer;
       obj.storeUserId = item.order ? item.order.storeUserId : "";
       obj.createdBy = item.storeUserPicture;
       obj.createdByName =
@@ -1360,6 +1394,19 @@ export default {
       try {
         const resp = await this.$http.get("/garment-types");
         this.garmentTypes = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
