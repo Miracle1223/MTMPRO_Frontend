@@ -165,9 +165,11 @@ export default {
       alert("calcSize");
       try {
         ratio = stream.getVideoTracks()[0].getSettings().aspectRatio;
+        alert(ratio);
         width = ratio * height;
       } catch (err) {
         width = height * ratio;
+        alert("error: ", width);
       }
 
       canvas.width = width;
