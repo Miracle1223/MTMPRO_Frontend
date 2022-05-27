@@ -393,6 +393,9 @@
                 <span>{{ item.createdByName }}</span>
               </v-tooltip>
             </template>
+            <template v-slot:[`item.expectedBy`]="{ item }">
+              {{ item.expectedBy | twoformatyear1 }}
+            </template>
             <template v-slot:[`item.status_date`]="{ item }">
               {{ diffDate(item.status_date) }}
             </template>
@@ -505,6 +508,7 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
   },
+  filters,
   async created() {
     this.fetchStatuses();
     this.fetchAllOrders();
@@ -972,7 +976,11 @@ export default {
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
-      obj.expectedBy = filters.normalDate1(item.expected_by);
+      if (item.expected_by) {
+        obj.expectedBy = new Date(item.expected_by);
+      } else {
+        obj.expectedBy = null;
+      }
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
