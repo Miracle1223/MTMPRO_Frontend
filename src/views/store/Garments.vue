@@ -393,6 +393,9 @@
                 <span>{{ item.createdByName }}</span>
               </v-tooltip>
             </template>
+            <template v-slot:[`item.created`]="{ item }">
+              {{ item.created | twoformatyear1 }}
+            </template>
             <template v-slot:[`item.expectedBy`]="{ item }">
               {{ item.expectedBy | twoformatyear1 }}
             </template>
@@ -962,7 +965,11 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
-      obj.created = filters.normalDate1(item.order.orderDate);
+      if (item.order.orderDate) {
+        obj.created = new Date(item.order.orderDate);
+      } else {
+        obj.created = null;
+      }
       obj.created_org = item.order.orderDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
