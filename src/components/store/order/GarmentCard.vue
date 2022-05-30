@@ -30,7 +30,7 @@
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
-                <template v-if="garment.firstFabricStatus">
+                <template v-if="garment.firstFabricStatus && isPOEnabled">
                   <v-tooltip
                     bottom
                     nudge-top="5"
@@ -133,7 +133,7 @@
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text">
-                  <template v-if="garment.firstFabricStatus">
+                  <template v-if="garment.firstFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
                       nudge-top="5"
@@ -239,7 +239,7 @@
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text">
-                  <template v-if="garment.secondFabricStatus">
+                  <template v-if="garment.secondFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
                       nudge-top="5"
@@ -1195,6 +1195,7 @@ export default {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
+      isPOEnabled: "isPOEnabled",
     }),
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
