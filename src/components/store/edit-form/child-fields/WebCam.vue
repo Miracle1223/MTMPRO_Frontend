@@ -207,7 +207,6 @@ export default {
           for (let i = 0; i !== deviceInfos.length; i++) {
             let deviceInfo = deviceInfos[i];
             if (deviceInfo.kind === "videoinput") {
-              alert(JSON.stringify(deviceInfo));
               this.cameras.push(deviceInfo);
             }
           }
