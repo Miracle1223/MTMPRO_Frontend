@@ -228,7 +228,7 @@
             :src="Image2"
             class="d-flex right-image"
             style="background: #f5f5f5; width: 50%"
-            :class="{ 'default-image': !hasImage }"
+            :class="{ 'default-image': !hasImage2 }"
             @mouseover="hoverFabric = true"
             @mouseleave="hoverFabric = false"
           >
@@ -659,13 +659,13 @@
                         <form autocomplete="off">
                           <v-btn
                             v-if="garment.garmentStatus !== 'locked'"
-                            :outlined="!hasImage"
-                            :depressed="hasImage"
+                            :outlined="!hasImage2"
+                            :depressed="hasImage2"
                             block
                             class="primary--text mb-2"
                             @click="openFabricImage1()"
                           >
-                            <span v-if="!hasImage">
+                            <span v-if="!hasImage2">
                               <v-icon size="16">mdi-plus</v-icon> Photo
                             </span>
                             <span v-else>Update Photo</span>
@@ -1239,6 +1239,9 @@ export default {
         return true;
       }
       return false;
+    },
+    hasImage2() {
+      return this.fabric2.fabric_image;
     },
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
