@@ -30,7 +30,7 @@
               class="fabric-gradient d-flex align-self-end"
             >
               <v-card-text class="fabric-text px-6 py-0">
-                <template v-if="garment.firstFabricStatus">
+                <template v-if="garment.firstFabricStatus && isPOEnabled">
                   <v-tooltip
                     bottom
                     nudge-top="5"
@@ -133,7 +133,7 @@
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text">
-                  <template v-if="garment.firstFabricStatus">
+                  <template v-if="garment.firstFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
                       nudge-top="5"
@@ -228,7 +228,7 @@
             :src="Image2"
             class="d-flex right-image"
             style="background: #f5f5f5; width: 50%"
-            :class="{ 'default-image': !hasImage }"
+            :class="{ 'default-image': !hasImage2 }"
             @mouseover="hoverFabric = true"
             @mouseleave="hoverFabric = false"
           >
@@ -239,7 +239,7 @@
                 class="fabric-gradient d-flex align-self-end"
               >
                 <v-card-text class="fabric-text">
-                  <template v-if="garment.secondFabricStatus">
+                  <template v-if="garment.secondFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
                       nudge-top="5"
@@ -659,13 +659,13 @@
                         <form autocomplete="off">
                           <v-btn
                             v-if="garment.garmentStatus !== 'locked'"
-                            :outlined="!hasImage"
-                            :depressed="hasImage"
+                            :outlined="!hasImage2"
+                            :depressed="hasImage2"
                             block
                             class="primary--text mb-2"
                             @click="openFabricImage1()"
                           >
-                            <span v-if="!hasImage">
+                            <span v-if="!hasImage2">
                               <v-icon size="16">mdi-plus</v-icon> Photo
                             </span>
                             <span v-else>Update Photo</span>
@@ -1195,6 +1195,7 @@ export default {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
+      isPOEnabled: "isPOEnabled",
     }),
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
@@ -1238,6 +1239,9 @@ export default {
         return true;
       }
       return false;
+    },
+    hasImage2() {
+      return this.fabric2.fabric_image;
     },
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
