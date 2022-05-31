@@ -4,9 +4,9 @@
       <v-card-title class="title pb-3">Delete this {{ item }}?</v-card-title>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
       <v-card-text class="pt-0" v-if="hasPurchasedFabrics">
-        <v-icon color="warning" class="mr-2">mdi-alert</v-icon>This garment has
-        submitted fabric sources. Deleting this garment will also delete its
-        fabric orders.
+        <v-icon color="orange" class="mr-2">mdi-alert</v-icon>This garment has
+        submitted fabrics orders. Deleting this garment will also delete the its
+        fabric orders that are pending or have been sent.
       </v-card-text>
 
       <v-card-actions>

@@ -163,6 +163,7 @@
                           :items="fabricAndButton.childField"
                           :garmentId="garment.id"
                           :garment="garment"
+                          :isFabricFields="true"
                           ref="fabricInfo"
                         />
                       </v-list>
@@ -205,6 +206,7 @@
                               :items="fabricAndButton.childField"
                               :garmentId="garment.id"
                               :garment="garment"
+                              :isFabricFields="true"
                               ref="fabricInfo"
                             />
                           </v-list>
@@ -249,6 +251,7 @@
                               :items="secondFabricObj.form"
                               :garmentId="garment.id"
                               :garment="garment"
+                              :isFabricFields="true"
                               ref="fabricInfo"
                             />
                           </v-list>

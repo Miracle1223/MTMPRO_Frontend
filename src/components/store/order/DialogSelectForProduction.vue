@@ -17,49 +17,50 @@
 
       <!-- Errors -->
       <div>
-        <v-card-text
-          style="min-height: 90px"
-          class="py-0 my-0"
-          v-if="isPOEnabled && !storeReplyEmail"
-        >
-          <div class="rounded py-5 px-5 d-flex notice-info">
+        <v-card-text style="min-height: 90px" class="py-0 my-0">
+          <div class="rounded pt-3 pb-0 px-5 d-flex notice-alert">
             <div>
-              <v-icon size="24" class="mr-3">mdi-information</v-icon>
+              <v-icon size="22" class="mr-3">mdi-alert-circle</v-icon>
             </div>
-            <div>Missing reply email</div>
+            <div>
+              <p
+                v-if="
+                  !companyMails ||
+                  submitOrderData.some(
+                    (item) =>
+                      !availableManufMails.includes(item.manufacturer.name)
+                  )
+                "
+              >
+                Email missing for manufacturer. Please add an email recipient in
+                Admin Settings.
+              </p>
+              <p v-if="isPOEnabled && !storeReplyEmail">Missing reply email</p>
+              <p
+                v-if="
+                  isPOEnabled &&
+                  !submitOrderData.every((item) =>
+                    hasShippingInfo(item.manufacturer.id)
+                  )
+                "
+              >
+                Missing shipping information for the manufacturer in
+                Administrator Settings.
+                <!-- Add shipping information -->
+              </p>
+              <p
+                v-if="
+                  isPOEnabled &&
+                  !submitOrderData.every((item) => hasFabricInfo(item))
+                "
+              >
+                Missing fabric information. <b>Fabric Source</b>,
+                <b>Fabric #</b>, and <b>Quantity</b> are required.
+              </p>
+            </div>
           </div>
         </v-card-text>
-        <v-card-text
-          style="min-height: 90px"
-          class="py-0 my-0"
-          v-if="
-            isPOEnabled &&
-            !submitOrderData.every((item) =>
-              hasShippingInfo(item.manufacturer.id)
-            )
-          "
-        >
-          <div class="rounded py-5 px-5 d-flex notice-info">
-            <div>
-              <v-icon size="24" class="mr-3">mdi-information</v-icon>
-            </div>
-            <div>Missing shipping info</div>
-          </div>
-        </v-card-text>
-        <v-card-text
-          style="min-height: 90px"
-          class="py-0 my-0"
-          v-if="
-            isPOEnabled && !submitOrderData.every((item) => hasFabricInfo(item))
-          "
-        >
-          <div class="rounded py-5 px-5 d-flex notice-info">
-            <div>
-              <v-icon size="24" class="mr-3">mdi-information</v-icon>
-            </div>
-            <div>Missing or incomplete fabric information</div>
-          </div>
-        </v-card-text>
+
         <v-card-text
           style="min-height: 116px"
           class="py-0 my-0"
@@ -234,18 +235,27 @@
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
             <div class="d-flex align-center justify-end">
-              <div class="d-flex" style="margin-right: 34px">
+              <div class="d-flex" style="margin-right: 20px">
+                <v-icon
+                  color="error"
+                  size="20"
+                  style="margin-right: 18px; margin-left: 2px"
+                  v-if="
+                    !companyMails ||
+                    !availableManufMails.includes(item.manufacturer.name)
+                  "
+                >
+                  mdi-alert-circle
+                </v-icon>
                 <v-simple-checkbox
                   v-model="item.action"
+                  style="margin-right: 16px"
                   color="accent"
                   value
                   hide-details
                   :ripple="false"
                   @click="selectItem(item, 'Checkbox')"
-                  :disabled="
-                    !companyMails ||
-                    !availableManufMails.includes(item.manufacturer.name)
-                  "
+                  v-else
                 ></v-simple-checkbox>
               </div>
               <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
@@ -254,7 +264,7 @@
                   <v-icon
                     color="error"
                     size="20"
-                    style="margin-right: 18px; margin-left: 4px"
+                    style="margin-right: 18px; margin-left: 2px"
                     >mdi-alert-circle</v-icon
                   >
                 </div>
@@ -270,11 +280,13 @@
                         @click.prevent="selectItemPO(item, 'Checkbox')"
                         v-on="{ ...onTooltip }"
                         :disabled="true"
+                        style="margin-right: 8px"
                       ></v-simple-checkbox>
                     </template>
                     <span>Missing Fabric Source Email</span>
                   </v-tooltip>
                   <v-simple-checkbox
+                    style="margin-right: 8px"
                     v-model="item.action_po"
                     color="accent"
                     value

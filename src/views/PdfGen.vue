@@ -138,7 +138,7 @@
                 <!--Field Name-->
 
                 <v-list-item-content class="field-name">
-                  {{ f.name }}
+                  {{ f.name | updateFabricName }}
                 </v-list-item-content>
 
                 <!--Field Value-->
