@@ -424,7 +424,40 @@
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
                     <div class="text-capitalize label">
-                      {{ cfsubitem.name }}
+                      <template
+                        v-if="
+                          isFabricFields(index) && cfsubitem.name == 'source'
+                        "
+                      >
+                        Fabric Source
+                      </template>
+                      <template
+                        v-else-if="
+                          isFabricFields(index) &&
+                          cfsubitem.name == 'fabric number'
+                        "
+                      >
+                        Fabric #
+                      </template>
+                      <template
+                        v-else-if="
+                          isFabricFields(index) &&
+                          cfsubitem.name == 'fabric length'
+                        "
+                      >
+                        Quantity
+                      </template>
+                      <template
+                        v-else-if="
+                          isFabricFields(index) &&
+                          cfsubitem.name == 'fabric image'
+                        "
+                      >
+                        Image
+                      </template>
+                      <template v-else>
+                        {{ cfsubitem.name }}
+                      </template>
                       <span
                         v-if="cfsubitem.required"
                         class="asterisk"
@@ -834,6 +867,10 @@ export default {
             el["tid"] = tcounter++;
           });
         });
+        this.swapOrder(aoutput[0].form);
+        if (aoutput[1].header == "fabric 2") {
+          this.swapOrder(aoutput[1].form);
+        }
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
@@ -998,6 +1035,10 @@ export default {
             el["tid"] = tcounter++;
           });
         });
+        this.swapOrder(aoutput[0].form);
+        if (aoutput[1].header == "fabric 2") {
+          this.swapOrder(aoutput[1].form);
+        }
         vm.tcounter = tcounter;
         return aoutput;
       } else {
@@ -1980,6 +2021,22 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    swapOrder(fields) {
+      let fabricImageFieldIndex = fields.findIndex(
+        (f) => f.name == "fabric image"
+      );
+      let quantityFieldIndex = fields.findIndex(
+        (f) => f.name == "fabric length"
+      );
+      let tempField = fields[fabricImageFieldIndex];
+      fields[fabricImageFieldIndex] = fields[quantityFieldIndex];
+      fields[quantityFieldIndex] = tempField;
+    },
+    isFabricFields(index) {
+      return (
+        index == 0 || (index == 1 && this.childFields[1].header == "fabric 2")
+      );
     },
   },
   filters,
