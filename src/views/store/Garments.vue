@@ -739,7 +739,7 @@ export default {
           items = items.filter((el) => {
             return (
               el.customerObj.tags &&
-              el.customerObj.tags.some((tag) => tag.id == this.curTag)
+              el.customerObj.tags.some((tag) => tag.tagId == this.curTag)
             );
           });
         }
