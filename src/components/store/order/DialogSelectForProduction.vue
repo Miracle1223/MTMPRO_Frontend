@@ -23,6 +23,18 @@
               <v-icon size="22" class="mr-3">mdi-alert-circle</v-icon>
             </div>
             <div>
+              <p
+                v-if="
+                  !companyMails ||
+                  submitOrderData.some(
+                    (item) =>
+                      !availableManufMails.includes(item.manufacturer.name)
+                  )
+                "
+              >
+                Email missing for manufacturer. Please add an email recipient in
+                Admin Settings.
+              </p>
               <p v-if="isPOEnabled && !storeReplyEmail">Missing reply email</p>
               <p
                 v-if="
@@ -223,18 +235,27 @@
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
             <div class="d-flex align-center justify-end">
-              <div class="d-flex" style="margin-right: 36px">
+              <div class="d-flex" style="margin-right: 20px">
+                <v-icon
+                  color="error"
+                  size="20"
+                  style="margin-right: 18px; margin-left: 2px"
+                  v-if="
+                    !companyMails ||
+                    !availableManufMails.includes(item.manufacturer.name)
+                  "
+                >
+                  mdi-alert-circle
+                </v-icon>
                 <v-simple-checkbox
                   v-model="item.action"
+                  style="margin-right: 16px"
                   color="accent"
                   value
                   hide-details
                   :ripple="false"
                   @click="selectItem(item, 'Checkbox')"
-                  :disabled="
-                    !companyMails ||
-                    !availableManufMails.includes(item.manufacturer.name)
-                  "
+                  v-else
                 ></v-simple-checkbox>
               </div>
               <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">

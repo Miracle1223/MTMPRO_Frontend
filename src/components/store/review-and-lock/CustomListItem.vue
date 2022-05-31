@@ -11,7 +11,12 @@
         " -->
       <!--Field Name-->
       <v-list-item-content class="field-name">
-        {{ item.name | updateName }}
+        <template v-if="isFabricFields">
+          {{ item.name | updateFabricName }}
+        </template>
+        <template v-else>
+          {{ item.name | updateName }}
+        </template>
       </v-list-item-content>
 
       <!--Field Value-->
@@ -58,6 +63,10 @@ export default {
       default: null,
     },
     isSecond: {
+      type: Boolean,
+      default: false,
+    },
+    isFabricFields: {
       type: Boolean,
       default: false,
     },
