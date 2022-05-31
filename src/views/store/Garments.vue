@@ -142,6 +142,7 @@
                   append-icon="mdi-menu-down"
                 ></v-select>
 
+                <!-- Fabric Source -->
                 <v-autocomplete
                   label="Fabric Source"
                   :items="fabricSources"
@@ -157,6 +158,26 @@
                   <template v-slot:no-data>
                     <v-list-item>
                       <v-list-item-title>No Fabric Source</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+
+                <!-- Tag -->
+                <v-autocomplete
+                  label="Tag"
+                  :items="tags"
+                  item-text="tag_name"
+                  item-value="id"
+                  v-model="curTag"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Tag</v-list-item-title>
                     </v-list-item>
                   </template>
                 </v-autocomplete>
@@ -393,6 +414,12 @@
                 <span>{{ item.createdByName }}</span>
               </v-tooltip>
             </template>
+            <template v-slot:[`item.created`]="{ item }">
+              {{ item.created | twoformatyear1 }}
+            </template>
+            <template v-slot:[`item.expectedBy`]="{ item }">
+              {{ item.expectedBy | twoformatyear1 }}
+            </template>
             <template v-slot:[`item.status_date`]="{ item }">
               {{ diffDate(item.status_date) }}
             </template>
@@ -505,6 +532,7 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
   },
+  filters,
   async created() {
     this.fetchStatuses();
     this.fetchAllOrders();
@@ -512,6 +540,7 @@ export default {
     this.fetchSelectedFabricSources();
     this.getManufacturers();
     this.getGarmentTypes();
+    this.fetchStoreTags();
   },
   data() {
     return {
@@ -572,6 +601,8 @@ export default {
       curManufacturer: null,
       garmentTypes: [],
       curGarmentType: null,
+      tags: [],
+      curTag: null,
     };
   },
   computed: {
@@ -701,6 +732,15 @@ export default {
         if (this.curGarmentType) {
           items = items.filter((el) => {
             return el.garmentType == this.curGarmentType;
+          });
+        }
+
+        if (this.curTag) {
+          items = items.filter((el) => {
+            return (
+              el.customerObj.tags &&
+              el.customerObj.tags.some((tag) => tag.id == this.curTag)
+            );
           });
         }
 
@@ -958,7 +998,11 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
-      obj.created = filters.normalDate1(item.order.orderDate);
+      if (item.order.orderDate) {
+        obj.created = new Date(item.order.orderDate);
+      } else {
+        obj.created = null;
+      }
       obj.created_org = item.order.orderDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
@@ -972,7 +1016,11 @@ export default {
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
-      obj.expectedBy = filters.normalDate1(item.expected_by);
+      if (item.expected_by) {
+        obj.expectedBy = new Date(item.expected_by);
+      } else {
+        obj.expectedBy = null;
+      }
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
@@ -980,6 +1028,7 @@ export default {
         : item.garmentTypeName;
       obj.customer =
         item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.customerObj = item.order.customer;
       obj.storeUserId = item.order ? item.order.storeUserId : "";
       obj.createdBy = item.storeUserPicture;
       obj.createdByName =
@@ -1345,6 +1394,19 @@ export default {
       try {
         const resp = await this.$http.get("/garment-types");
         this.garmentTypes = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

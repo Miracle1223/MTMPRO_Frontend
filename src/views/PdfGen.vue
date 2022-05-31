@@ -102,13 +102,29 @@
 
       <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
         <!-- FABRIC CARD -->
+        <template v-if="!garment.fabric_source2">
+          <v-card-title class="px-0 pt-0 pb-3">
+            Fabric
 
-        <v-card-title class="px-0 pt-0 pb-3">
-          Fabric
-
-          <v-divider class="ml-3 grey"></v-divider>
-        </v-card-title>
-
+            <v-divider class="ml-3 grey"></v-divider>
+          </v-card-title>
+        </template>
+        <template v-else>
+          <v-row>
+            <v-col class="col-md-6 col-sm-6 col-xs-12">
+              <v-card-title class="px-0 pt-0 pb-3">
+                Fabric
+                <v-divider class="ml-3 grey"></v-divider>
+              </v-card-title>
+            </v-col>
+            <v-col class="col-md-6 col-sm-6 col-xs-12">
+              <v-card-title class="px-0 pt-0 pb-3">
+                Fabric 2
+                <v-divider class="ml-3 grey"></v-divider>
+              </v-card-title>
+            </v-col>
+          </v-row>
+        </template>
         <v-row>
           <!-- FABRIC INFO -->
 
@@ -134,7 +150,10 @@
             </v-list>
           </v-col>
 
-          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
+          <v-col
+            class="col-md-6 col-sm-6 col-xs-12 pb-1"
+            v-if="garment.fabric_source2"
+          >
             <v-list class="py-0">
               <v-list-item
                 v-for="(f, index) in secondFabricObj.form"
@@ -180,7 +199,10 @@
               <div style="font-size: 0.94rem; color: #999">No fabric image</div>
             </div>
           </v-col>
-          <v-col class="col-md-6 col-sm-6 col-xs-12">
+          <v-col
+            class="col-md-6 col-sm-6 col-xs-12"
+            v-if="garment.fabric_source2"
+          >
             <div class="d-none" v-if="garment.fabric_image2">
               {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
             </div>
