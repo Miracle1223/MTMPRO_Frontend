@@ -424,36 +424,8 @@
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
                     <div class="text-capitalize label">
-                      <template
-                        v-if="
-                          isFabricFields(index) && cfsubitem.name == 'source'
-                        "
-                      >
-                        Fabric Source
-                      </template>
-                      <template
-                        v-else-if="
-                          isFabricFields(index) &&
-                          cfsubitem.name == 'fabric number'
-                        "
-                      >
-                        Fabric #
-                      </template>
-                      <template
-                        v-else-if="
-                          isFabricFields(index) &&
-                          cfsubitem.name == 'fabric length'
-                        "
-                      >
-                        Quantity
-                      </template>
-                      <template
-                        v-else-if="
-                          isFabricFields(index) &&
-                          cfsubitem.name == 'fabric image'
-                        "
-                      >
-                        Image
+                      <template v-if="isFabricFields(index)">
+                        {{ cfsubitem.name | updateFabricName }}
                       </template>
                       <template v-else>
                         {{ cfsubitem.name }}
@@ -867,10 +839,10 @@ export default {
             el["tid"] = tcounter++;
           });
         });
-        this.swapOrder(aoutput[0].form);
-        if (aoutput[1].header == "fabric 2") {
-          this.swapOrder(aoutput[1].form);
-        }
+        // this.swapOrder(aoutput[0].form);
+        // if (aoutput[1].header == "fabric 2") {
+        //   this.swapOrder(aoutput[1].form);
+        // }
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
@@ -1035,10 +1007,10 @@ export default {
             el["tid"] = tcounter++;
           });
         });
-        this.swapOrder(aoutput[0].form);
-        if (aoutput[1].header == "fabric 2") {
-          this.swapOrder(aoutput[1].form);
-        }
+        // this.swapOrder(aoutput[0].form);
+        // if (aoutput[1].header == "fabric 2") {
+        //   this.swapOrder(aoutput[1].form);
+        // }
         vm.tcounter = tcounter;
         return aoutput;
       } else {

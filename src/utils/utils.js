@@ -107,6 +107,19 @@ const filters = {
       return v;
     }
   },
+  updateFabricName(v) {
+    if (v === "source") {
+      return "Fabric Source";
+    } else if (v === "fabric number") {
+      return "Fabric #";
+    } else if (v === "fabric length") {
+      return "Quantity";
+    } else if (v === "fabric image") {
+      return "Image";
+    } else {
+      return v;
+    }
+  },
   name(cust) {
     if (isNullish(cust)) return "--";
     return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
