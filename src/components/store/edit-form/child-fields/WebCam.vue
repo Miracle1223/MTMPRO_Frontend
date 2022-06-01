@@ -210,6 +210,7 @@ export default {
               this.cameras.push(deviceInfo);
             }
           }
+          alert(this.cameras.length);
           if (this.cameras.length == 2) {
             const [cam0, cam1] = this.cameras;
             this.camera = [cam1, cam0];

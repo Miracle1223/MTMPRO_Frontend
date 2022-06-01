@@ -1957,7 +1957,7 @@ export default {
         fabric_image.imgUrl = this.secondFabricObj.form[4].selected;
       } else if (this.secondFabricObj.form[4].selected instanceof File) {
         fabric_image = await this.handleImgUpload(
-          this.secondFabricObj.form[3].selected
+          this.secondFabricObj.form[4].selected
         );
       }
 
