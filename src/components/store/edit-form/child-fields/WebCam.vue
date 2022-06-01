@@ -102,7 +102,7 @@ export default {
         this.stopCameraStream();
       } else {
         this.isCameraOpen = true;
-        this.createCameraElement();
+        // this.createCameraElement();
       }
     },
     createCameraElement() {
