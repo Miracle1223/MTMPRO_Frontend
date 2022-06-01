@@ -102,6 +102,9 @@ export default {
         this.stopCameraStream();
       } else {
         this.isCameraOpen = true;
+        if (this.deviceId) {
+          this.loadCamera(this.deviceId);
+        }
         // this.createCameraElement();
       }
     },
