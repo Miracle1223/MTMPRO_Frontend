@@ -210,9 +210,21 @@ export default {
               this.cameras.push(deviceInfo);
             }
           }
+
           if (this.cameras.length == 2) {
-            const [cam0, cam1] = this.cameras;
-            this.cameras = [cam1, cam0];
+            const frontCam = this.cameras.find(
+              (cam) => cam.label.search(/front/i) >= 0
+            );
+            const backCam = this.cameras.find(
+              (cam) => cam.label.search(/back/i) >= 0
+            );
+
+            if (frontCam && backCam) {
+              this.cameras = [backCam, frontCam];
+            } else {
+              const [cam0, cam1] = this.cameras;
+              this.cameras = [cam1, cam0];
+            }
           }
         })
         .then(() => {
