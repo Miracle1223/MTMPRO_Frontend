@@ -211,10 +211,10 @@ export default {
             }
           }
           alert(this.cameras.length);
-          if (this.cameras.length == 2) {
-            const [cam0, cam1] = this.cameras;
-            this.camera = [cam1, cam0];
-          }
+          // if (this.cameras.length == 2) {
+          //   const [cam0, cam1] = this.cameras;
+          //   this.camera = [cam1, cam0];
+          // }
         })
         .then(() => {
           if (!this.camerasListEmitted) {
