@@ -320,7 +320,7 @@
                 <div class="hover-part">
                   <v-menu
                     offset-x
-                    left
+                    right
                     transition="slide-y-reverse-transition"
                     nudge-top="4"
                   >
@@ -334,7 +334,10 @@
                         <v-icon size="20">mdi-account-box-outline</v-icon>
                       </v-btn>
                     </template>
-                    <customer-preview-card></customer-preview-card>
+                    <customer-preview-card
+                      :customer="item.customerObj"
+                      :tags="tags"
+                    />
                   </v-menu>
                 </div>
               </div>
@@ -581,7 +584,7 @@ export default {
           text: "Client Name",
           value: "customer",
           cellClass: "customer-name",
-          width: "150px",
+          width: "180px",
         },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
