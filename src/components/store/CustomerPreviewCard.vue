@@ -69,7 +69,7 @@
           {{ customer.phoneSecondary }} ({{ customer.phoneSecondaryType }})
         </span>
       </v-list-item>
-      <v-list-item>
+      <v-list-item v-if="customer.email">
         <v-icon left>mdi-email-outline</v-icon>
         <a :href="'mailto:' + customer.email" class="email-text">
           {{ customer.email }}
