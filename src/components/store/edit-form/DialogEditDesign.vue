@@ -256,17 +256,20 @@
               :color="checkForm ? 'primary' : ''"
               @click="checkForm = !checkForm"
             >
-              <v-icon
-                v-if="!checkFormRequired"
-                size="16"
-                class="success--text"
-                left
-              >
-                mdi-check-circle
-              </v-icon>
-              <v-icon v-else size="16" class="error--text" left
-                >mdi-alert-circle</v-icon
-              ><span class="primary--text">Check Missing Fields</span></v-btn
+              <v-scale-transition>
+                <v-icon
+                  v-if="!checkFormRequired"
+                  size="16"
+                  class="success--text"
+                  left
+                >
+                  mdi-check-circle
+                </v-icon>
+                <v-icon v-else size="16" class="error--text" left
+                  >mdi-alert-circle</v-icon
+                >
+              </v-scale-transition>
+              <span class="primary--text">Check Missing Fields</span></v-btn
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
