@@ -839,10 +839,10 @@ export default {
             el["tid"] = tcounter++;
           });
         });
-        // this.swapOrder(aoutput[0].form);
-        // if (aoutput[1].header == "fabric 2") {
-        //   this.swapOrder(aoutput[1].form);
-        // }
+        this.swapOrder(aoutput[0].form);
+        if (aoutput[1].header == "fabric 2") {
+          this.swapOrder(aoutput[1].form);
+        }
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
@@ -1951,11 +1951,11 @@ export default {
       };
 
       if (
-        this.secondFabricObj.form[3].selected &&
-        typeof this.secondFabricObj.form[3].selected === "string"
+        this.secondFabricObj.form[4].selected &&
+        typeof this.secondFabricObj.form[4].selected === "string"
       ) {
-        fabric_image.imgUrl = this.secondFabricObj.form[3].selected;
-      } else if (this.secondFabricObj.form[3].selected instanceof File) {
+        fabric_image.imgUrl = this.secondFabricObj.form[4].selected;
+      } else if (this.secondFabricObj.form[4].selected instanceof File) {
         fabric_image = await this.handleImgUpload(
           this.secondFabricObj.form[3].selected
         );
@@ -1968,7 +1968,7 @@ export default {
           fabric_number: this.secondFabricObj.form[1].selected,
           fabric_description: this.secondFabricObj.form[2].selected,
           fabric_image: fabric_image.imgUrl,
-          fabric_length: this.secondFabricObj.form[4].selected,
+          fabric_length: this.secondFabricObj.form[3].selected,
         },
       };
 
