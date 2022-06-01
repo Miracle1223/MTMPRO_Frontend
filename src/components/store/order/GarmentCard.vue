@@ -522,7 +522,7 @@
                             <span v-else>Update Photo</span>
                           </v-btn>
                           <v-autocomplete
-                            label="Fabric Source"
+                            label="Source"
                             :items="fabricSources"
                             item-text="name"
                             item-value="id"
@@ -530,7 +530,6 @@
                             hide-details
                             ref="fabricSourceInput"
                             @change="handleFabricSourceChange"
-                            append-icon=""
                             tabindex="1"
                           >
                             <template v-slot:no-data>
@@ -564,7 +563,7 @@
                             </template>
                           </v-autocomplete>
                           <v-text-field
-                            label="Fabric Number"
+                            label="Fabric #"
                             hide-details
                             tabindex="2"
                             v-model="fabric.fabric_number"
@@ -671,7 +670,7 @@
                             <span v-else>Update Photo</span>
                           </v-btn>
                           <v-autocomplete
-                            label="Fabric Source"
+                            label="Source"
                             :items="fabricSources"
                             item-text="name"
                             item-value="id"
@@ -679,7 +678,6 @@
                             hide-details
                             ref="fabricSourceInput2"
                             @change="handleFabricSourceChange2"
-                            append-icon=""
                             tabindex="8"
                           >
                             <template v-slot:no-data>
@@ -713,7 +711,7 @@
                             </template>
                           </v-autocomplete>
                           <v-text-field
-                            label="Fabric Number"
+                            label="Fabric #"
                             hide-details
                             tabindex="9"
                             v-model="fabric2.fabric_number"
