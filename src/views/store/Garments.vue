@@ -314,6 +314,34 @@
             <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
+            <template v-slot:[`item.customer`]="{ item }">
+              <div class="d-flex align-center">
+                <span>{{ item.customer }}</span>
+                <div class="hover-part">
+                  <v-menu
+                    offset-x
+                    right
+                    transition="slide-y-reverse-transition"
+                    nudge-top="4"
+                  >
+                    <template v-slot:activator="{ on: onMenu }">
+                      <v-btn
+                        icon
+                        :small="$vuetify.breakpoint.smAndUp"
+                        class="float-right"
+                        v-on="onMenu"
+                      >
+                        <v-icon size="20">mdi-account-box-outline</v-icon>
+                      </v-btn>
+                    </template>
+                    <customer-preview-card
+                      :customer="item.customerObj"
+                      :tags="tags"
+                    />
+                  </v-menu>
+                </div>
+              </div>
+            </template>
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex align-center">
                 <div>
@@ -520,6 +548,7 @@ import {
   filters,
 } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
@@ -528,6 +557,7 @@ export default {
   name: "Garments",
   components: {
     GarmentStatusTimeline,
+    CustomerPreviewCard,
     DialogUpdateStatus,
     ReviewAndLock,
     DownloadPdfSnack,
@@ -550,7 +580,12 @@ export default {
       header: [
         { text: "Date", value: "created" },
         // { text: "User", value: "createdBy" },
-        { text: "Client Name", value: "customer" },
+        {
+          text: "Client Name",
+          value: "customer",
+          cellClass: "customer-name",
+          width: "180px",
+        },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber" },
@@ -1505,6 +1540,18 @@ export default {
         width: 24px;
         left: -7px;
         top: -7px;
+      }
+    }
+
+    .customer-name {
+      .hover-part {
+        visibility: hidden;
+      }
+
+      &:hover {
+        .hover-part {
+          visibility: visible;
+        }
       }
     }
   }
