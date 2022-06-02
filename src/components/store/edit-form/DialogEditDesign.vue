@@ -230,41 +230,46 @@
                   <!--  @focus="displaySearchHint = false" @blur="displaySearchHint = true" -->
                 </div>
               </form>
-              <!-- <v-chip
+              <v-chip
                 v-if="
                   displaySearchHint &&
-                    !searchFields &&
-                    $vuetify.breakpoint.mdAndUp
+                  !searchFields &&
+                  $vuetify.breakpoint.mdAndUp
                 "
-                class="keyboard-hint grey--text"
-                color="grey lighten-4"
                 small
-                label
-                >Ctrl + F
-              </v-chip> -->
+                outlined
+                text-color="black"
+                disabled
+                color="white"
+                style="position: absolute; left: 40px; top: 9px"
+              >
+                Ctrl + F
+              </v-chip>
             </div>
             <!-- Check Button -->
             <v-btn
               v-if="!previewMode && !templateMode"
-              style="margin-top: 8px !important"
+              style="margin-top: 8px; margin-right: 18px"
               :outlined="checkForm"
               depressed
               small
               :color="checkForm ? 'primary' : ''"
-              class="mr-5 ml-10"
               @click="checkForm = !checkForm"
             >
-              <v-icon
-                v-if="!checkFormRequired"
-                size="16"
-                class="success--text"
-                left
-              >
-                mdi-check-circle
-              </v-icon>
-              <v-icon v-else size="16" class="error--text" left
-                >mdi-alert-circle</v-icon
-              ><span class="primary--text">Check Missing Fields</span></v-btn
+              <v-scale-transition>
+                <v-icon
+                  v-if="!checkFormRequired"
+                  size="16"
+                  class="success--text"
+                  left
+                >
+                  mdi-check-circle
+                </v-icon>
+                <v-icon v-else size="16" class="error--text" left
+                  >mdi-alert-circle</v-icon
+                >
+              </v-scale-transition>
+              <span class="primary--text">Check Missing Fields</span></v-btn
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
@@ -289,10 +294,12 @@
                     !secondFabric
                   "
                   @click="secondFabric = !secondFabric"
-                  text
+                  depressed
                   class="primary--text"
+                  small
                 >
-                  <v-icon size="16" class="mr-1">mdi-plus</v-icon>Fabric</v-btn
+                  <v-icon size="15" class="mr-1" left>mdi-plus</v-icon>Add
+                  Fabric</v-btn
                 >
 
                 <!-- remove button -->
@@ -307,6 +314,7 @@
                     secondFabric
                   "
                   class="error--text"
+                  small
                 >
                   <v-icon color="error" size="15" class="mr-1"
                     >mdi-trash-can-outline</v-icon
