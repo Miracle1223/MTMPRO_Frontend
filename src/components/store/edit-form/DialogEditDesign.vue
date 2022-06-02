@@ -103,7 +103,7 @@
           <div class="search-wrapper d-flex align-center flex-row">
             <div class="d-flex" style="flex: auto">
               <form autocomplete="off" class="d-flex" style="flex: auto">
-                <div
+                <!-- <div
                   style="flex: auto"
                   v-if="
                     !previewMode &&
@@ -161,7 +161,6 @@
                     @input.native="searchFields = $event.srcElement.value"
                     append-icon=""
                   ></v-combobox>
-                  <!-- @focus="displaySearchHint = false" @blur="displaySearchHint = true" -->
                 </div>
                 <div
                   style="flex: auto"
@@ -211,7 +210,6 @@
                     @input.native="searchFields = $event.srcElement.value"
                     append-icon=""
                   ></v-text-field>
-                  <!-- @focus="displaySearchHint = false"  @blur="displaySearchHint = true" -->
                 </div>
                 <div v-else style="flex: auto">
                   <v-text-field
@@ -227,7 +225,21 @@
                     v-model="searchFields"
                     v-on:keydown.enter.prevent
                   ></v-text-field>
-                  <!--  @focus="displaySearchHint = false" @blur="displaySearchHint = true" -->
+                </div> -->
+                <div style="flex: auto">
+                  <v-text-field
+                    dense
+                    solo
+                    flat
+                    clearable
+                    ref="searchFields"
+                    prepend-inner-icon="mdi-magnify"
+                    @keydown.ctrl.70="focusSearch"
+                    class="search"
+                    hide-details
+                    v-model="searchFields"
+                    v-on:keydown.enter.prevent
+                  ></v-text-field>
                 </div>
               </form>
               <v-chip
@@ -740,7 +752,15 @@ export default {
           vm.fields &&
           vm.fields.garmentType)
       ) {
-        let singleGarmentFields = vm.fields.garmentType.childFields;
+        let singleGarmentFields = null;
+        if (vm.secondFabric) {
+          singleGarmentFields = [
+            ...vm.fields.garmentType.childFields,
+            ...vm.secondFabricObj.form,
+          ];
+        } else {
+          singleGarmentFields = [...vm.fields.garmentType.childFields];
+        }
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           singleGarmentFields = singleGarmentFields.filter((field) =>
@@ -837,20 +857,22 @@ export default {
           actualCf = [{ header: vm.fields.garmentType.name, form: filteredCf }];
         }
         let aoutput = null;
-        if (vm.secondFabric) {
-          aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
-        } else {
-          aoutput = actualBT.concat(actualCf, actualBB);
-        }
+        // if (vm.secondFabric) {
+        //   aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
+        // } else {
+        aoutput = actualBT.concat(actualCf, actualBB);
+        // }
         aoutput.forEach((el) => {
           return el.form.map((el) => {
             el["tid"] = tcounter++;
           });
         });
-        this.swapOrder(aoutput[0].form);
-        if (aoutput[1].header == "fabric 2") {
-          this.swapOrder(aoutput[1].form);
-        }
+
+        aoutput.forEach((item) => {
+          if (item.header == "fabric" || item.header == "fabric 2") {
+            this.swapOrder(item.form);
+          }
+        });
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
@@ -865,10 +887,18 @@ export default {
       ) {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
-        let filteredBT;
+        let filteredBT = null;
+        if (vm.secondFabric) {
+          filteredBT = [
+            ...garmentTypeData[0].childFields,
+            ...vm.secondFabricObj.form,
+          ];
+        } else {
+          filteredBT = [...garmentTypeData[0].childFields];
+        }
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          filteredBT = garmentTypeData[0].childFields.filter(
+          filteredBT = filteredBT.filter(
             (el) =>
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name != "garment number" &&
@@ -878,7 +908,7 @@ export default {
               el.name.toLowerCase().includes(lowerSearch)
           );
         } else {
-          filteredBT = garmentTypeData[0].childFields.filter(
+          filteredBT = filteredBT.filter(
             (el) =>
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name != "garment number" &&
@@ -1005,20 +1035,22 @@ export default {
         }, []);
         const actualCf = filteredCf;
         let aoutput = null;
-        if (vm.secondFabric) {
-          aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
-        } else {
-          aoutput = actualBT.concat(actualCf, actualBB);
-        }
+        // if (vm.secondFabric) {
+        //   aoutput = actualBT.concat(vm.secondFabricObj, actualCf, actualBB);
+        // } else {
+        aoutput = actualBT.concat(actualCf, actualBB);
+        // }
         aoutput.forEach((el) => {
           return el.form.map((el) => {
             el["tid"] = tcounter++;
           });
         });
-        // this.swapOrder(aoutput[0].form);
-        // if (aoutput[1].header == "fabric 2") {
-        //   this.swapOrder(aoutput[1].form);
-        // }
+
+        aoutput.forEach((item) => {
+          if (item.header == "fabric" || item.header == "fabric 2") {
+            this.swapOrder(item.form);
+          }
+        });
         vm.tcounter = tcounter;
         return aoutput;
       } else {
@@ -1959,13 +1991,13 @@ export default {
       };
 
       if (
-        this.secondFabricObj.form[4].selected &&
-        typeof this.secondFabricObj.form[4].selected === "string"
+        this.secondFabricObj.form[3].selected &&
+        typeof this.secondFabricObj.form[3].selected === "string"
       ) {
-        fabric_image.imgUrl = this.secondFabricObj.form[4].selected;
-      } else if (this.secondFabricObj.form[4].selected instanceof File) {
+        fabric_image.imgUrl = this.secondFabricObj.form[3].selected;
+      } else if (this.secondFabricObj.form[3].selected instanceof File) {
         fabric_image = await this.handleImgUpload(
-          this.secondFabricObj.form[4].selected
+          this.secondFabricObj.form[3].selected
         );
       }
 
@@ -1976,7 +2008,7 @@ export default {
           fabric_number: this.secondFabricObj.form[1].selected,
           fabric_description: this.secondFabricObj.form[2].selected,
           fabric_image: fabric_image.imgUrl,
-          fabric_length: this.secondFabricObj.form[3].selected,
+          fabric_length: this.secondFabricObj.form[4].selected,
         },
       };
 
@@ -2009,6 +2041,11 @@ export default {
       let quantityFieldIndex = fields.findIndex(
         (f) => f.name == "fabric length"
       );
+
+      if (fabricImageFieldIndex > quantityFieldIndex) {
+        return;
+      }
+
       let tempField = fields[fabricImageFieldIndex];
       fields[fabricImageFieldIndex] = fields[quantityFieldIndex];
       fields[quantityFieldIndex] = tempField;
