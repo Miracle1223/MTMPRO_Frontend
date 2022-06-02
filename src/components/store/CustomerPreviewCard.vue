@@ -7,7 +7,7 @@
       <div class="d-flex mb-4">
         <div class="d-flex">
           <v-avatar
-            :size="64"
+            size="58"
             style="filter: saturate(0.75)"
             v-if="customer.profilePicUrl"
           >
@@ -15,10 +15,10 @@
           </v-avatar>
           <v-icon
             v-else
-            size="60"
-            class="mr-3 d-flex"
+            size="58"
+            class="d-flex"
             color="grey lighten-2"
-            style="margin-top: -10px"
+            style="margin: -6px -6px -8px -8px"
           >
             mdi-account-circle
           </v-icon>
@@ -30,7 +30,7 @@
           <div>
             {{ customer.title }}
             <span v-if="customer.company">
-              &nbsp;at&nbsp;
+              at
               {{ customer.company }}
             </span>
           </div>
@@ -51,19 +51,29 @@
         </div>
       </div>
       <div v-if="customer.phonePrimary" class="mb-1">
-        <v-icon left size="18">mdi-phone-outline</v-icon>
+        <v-icon left size="17" style="margin-top: -1px"
+          >mdi-phone-outline</v-icon
+        >
         <span class="phone-number">
-          {{ customer.phonePrimary }} ({{ customer.phonePrimaryType }})
+          {{ customer.phonePrimary }}
+          <span v-if="customer.phonePrimaryType" class="ml-1"
+            >({{ customer.phonePrimaryType }})</span
+          >
         </span>
       </div>
       <div v-if="customer.phoneSecondary" class="mb-1">
-        <v-icon left size="18">mdi-phone-outline</v-icon>
+        <v-icon left size="17" style="margin-top: -1px"
+          >mdi-phone-outline</v-icon
+        >
         <span class="phone-number"
-          >{{ customer.phoneSecondary }} ({{ customer.phoneSecondaryType }})
+          >{{ customer.phoneSecondary }}
+          <span v-if="customer.phoneSecondaryType" class="ml-1"
+            >({{ customer.phoneSecondaryType }})</span
+          >
         </span>
       </div>
       <div v-if="customer.email">
-        <v-icon left size="18">mdi-email-outline</v-icon>
+        <v-icon left size="17">mdi-email-outline</v-icon>
         <a :href="'mailto:' + customer.email" class="hover-link ml-1"
           >{{ customer.email }}
         </a>

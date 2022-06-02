@@ -25,7 +25,7 @@
           >
             <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
               >mdi-view-dashboard</v-icon
-            >Preview Design Form</v-btn
+            >Preview Style Form</v-btn
           >
 
           <v-card-text class="py-0 pl-1" style="width: fit-content"

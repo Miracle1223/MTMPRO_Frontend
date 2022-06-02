@@ -43,6 +43,7 @@
                 Filters
               </v-expansion-panel-header>
               <v-expansion-panel-content class="px-1 pt-2">
+                <!-- Manufactuer -->
                 <v-autocomplete
                   label="Manufacturer"
                   :items="manufacturers"
@@ -62,8 +63,9 @@
                   </template>
                 </v-autocomplete>
 
+                <!-- Garment Type -->
                 <v-autocomplete
-                  label="Garment Types"
+                  label="Garment Type"
                   :items="garmentTypes"
                   item-text="name"
                   item-value="name"
@@ -80,6 +82,66 @@
                     </v-list-item>
                   </template>
                 </v-autocomplete>
+
+                <!-- Fabric Source -->
+                <v-autocomplete
+                  label="Fabric Source"
+                  :items="fabricSources"
+                  item-text="name"
+                  item-value="id"
+                  v-model="curFabricSource"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Fabric Source</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+
+                <!-- User -->
+                <v-select
+                  v-if="
+                    !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
+                  "
+                  :items="users"
+                  item-text="name"
+                  item-value="id"
+                  v-model="selectedUserId"
+                  autocomplete
+                  label="User"
+                  hide-details
+                  dense
+                  clearable
+                  :menu-props="{ offsetY: true }"
+                  class="mb-4"
+                  append-icon="mdi-menu-down"
+                ></v-select>
+
+                <!-- Tag -->
+                <v-autocomplete
+                  label="Client Tag"
+                  :items="tags"
+                  item-text="tag_name"
+                  item-value="id"
+                  v-model="curTag"
+                  hide-details
+                  dense
+                  clearable
+                  tabindex="1"
+                  class="mb-4"
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Tag</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+
                 <!-- Created Date -->
                 <v-menu
                   ref="expectedBymenu"
@@ -123,65 +185,6 @@
                   </v-date-picker>
                 </v-menu>
 
-                <!-- User Dropdown -->
-                <v-select
-                  v-if="
-                    !UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin
-                  "
-                  :items="users"
-                  item-text="name"
-                  item-value="id"
-                  v-model="selectedUserId"
-                  autocomplete
-                  label="User"
-                  hide-details
-                  dense
-                  clearable
-                  :menu-props="{ offsetY: true }"
-                  class="mb-4"
-                  append-icon="mdi-menu-down"
-                ></v-select>
-
-                <!-- Fabric Source -->
-                <v-autocomplete
-                  label="Fabric Source"
-                  :items="fabricSources"
-                  item-text="name"
-                  item-value="id"
-                  v-model="curFabricSource"
-                  hide-details
-                  dense
-                  clearable
-                  tabindex="1"
-                  class="mb-4"
-                >
-                  <template v-slot:no-data>
-                    <v-list-item>
-                      <v-list-item-title>No Fabric Source</v-list-item-title>
-                    </v-list-item>
-                  </template>
-                </v-autocomplete>
-
-                <!-- Tag -->
-                <v-autocomplete
-                  label="Tag"
-                  :items="tags"
-                  item-text="tag_name"
-                  item-value="id"
-                  v-model="curTag"
-                  hide-details
-                  dense
-                  clearable
-                  tabindex="1"
-                  class="mb-4"
-                >
-                  <template v-slot:no-data>
-                    <v-list-item>
-                      <v-list-item-title>No Tag</v-list-item-title>
-                    </v-list-item>
-                  </template>
-                </v-autocomplete>
-
                 <!-- Checkbox -->
                 <v-checkbox
                   v-model="selected"
@@ -195,11 +198,16 @@
                 >
                   <template v-slot:label>
                     Not submitted
-                    <v-tooltip bottom>
+                    <v-tooltip bottom max-width="200">
                       <template v-slot:activator="{ on }">
-                        <v-icon v-on="on">mdi-information-outline</v-icon>
+                        <v-icon v-on="on" size="15" class="ml-1" color="grey"
+                          >mdi-information-outline</v-icon
+                        >
                       </template>
-                      <span>Tooltip</span>
+                      <span
+                        >Garments that have not been submitted for production
+                        through MTMPRO</span
+                      >
                     </v-tooltip>
                   </template>
                 </v-checkbox>
@@ -319,20 +327,17 @@
                 <span>{{ item.customer }}</span>
                 <div class="hover-part">
                   <v-menu
-                    offset-x
                     right
                     transition="slide-y-reverse-transition"
                     nudge-top="4"
+                    min-width="300"
+                    close-on-click
+                    :close-on-content-click="false"
                   >
                     <template v-slot:activator="{ on: onMenu }">
-                      <v-btn
-                        icon
-                        :small="$vuetify.breakpoint.smAndUp"
-                        class="float-right"
-                        v-on="onMenu"
+                      <v-icon size="20" v-on="onMenu" class="ml-1"
+                        >mdi-account-box-outline</v-icon
                       >
-                        <v-icon size="20">mdi-account-box-outline</v-icon>
-                      </v-btn>
                     </template>
                     <customer-preview-card
                       :customer="item.customerObj"
@@ -406,7 +411,7 @@
                   )
                 "
               >
-                <v-icon
+                <!-- <v-icon
                   class="mr-1"
                   size="14"
                   style="opacity: 0.5"
@@ -424,7 +429,7 @@
                   v-if="item.statuses.prependIcon"
                 >
                   {{ item.statuses.prependIcon }}
-                </v-icon>
+                </v-icon> -->
                 <span> {{ item.statuses.name }}</span>
               </v-chip>
             </template>
@@ -475,16 +480,16 @@
                       @click="navToOrderDetail(item.order, item.customer_id)"
                     >
                       <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-folder-move-outline</v-icon>
+                        <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to Order</v-list-item-title>
+                      <v-list-item-title>Go to order</v-list-item-title>
                     </v-list-item>
 
                     <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Review Garment</v-list-item-title>
+                      <v-list-item-title>Preview</v-list-item-title>
                     </v-list-item>
 
                     <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
