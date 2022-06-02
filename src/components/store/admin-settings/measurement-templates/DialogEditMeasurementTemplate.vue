@@ -25,7 +25,7 @@
           <span v-else>
             {{ garment ? garment.garmentTypeName : null }}
           </span>
-          <span v-if="previewMode">Design Preview</span>
+          <span v-if="previewMode">Style Preview</span>
         </v-toolbar-title>
 
         <v-toolbar-title
