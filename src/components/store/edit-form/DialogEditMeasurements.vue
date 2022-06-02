@@ -97,18 +97,21 @@
                   v-on:keydown.enter.prevent
                 ></v-text-field>
               </form>
-              <!-- <v-chip
-              v-if="
-                displaySearchHint &&
+              <v-chip
+                v-if="
+                  displaySearchHint &&
                   !searchFields &&
                   $vuetify.breakpoint.mdAndUp
-              "
-              class="keyboard-hint grey--text"
-              color="grey lighten-4"
-              small
-              label
-              >Ctrl + F
-            </v-chip> -->
+                "
+                small
+                outlined
+                text-color="black"
+                disabled
+                color="white"
+                style="position: absolute; left: 40px; top: 9px"
+              >
+                Ctrl + F
+              </v-chip>
             </div>
             <!-- Check Button -->
             <v-btn

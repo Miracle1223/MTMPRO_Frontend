@@ -102,7 +102,10 @@ export default {
         this.stopCameraStream();
       } else {
         this.isCameraOpen = true;
-        this.createCameraElement();
+        if (this.deviceId) {
+          this.loadCamera(this.deviceId);
+        }
+        // this.createCameraElement();
       }
     },
     createCameraElement() {
@@ -208,6 +211,22 @@ export default {
             let deviceInfo = deviceInfos[i];
             if (deviceInfo.kind === "videoinput") {
               this.cameras.push(deviceInfo);
+            }
+          }
+
+          if (this.cameras.length == 2) {
+            const frontCam = this.cameras.find(
+              (cam) => cam.label.search(/front/i) >= 0
+            );
+            const backCam = this.cameras.find(
+              (cam) => cam.label.search(/back/i) >= 0
+            );
+
+            if (frontCam && backCam) {
+              this.cameras = [backCam, frontCam];
+            } else {
+              const [cam0, cam1] = this.cameras;
+              this.cameras = [cam1, cam0];
             }
           }
         })
