@@ -324,7 +324,12 @@
             </template>
             <template v-slot:[`item.customer`]="{ item }">
               <div class="d-flex align-center">
-                <span>{{ item.customer }}</span>
+                <router-link
+                  class="hover-links"
+                  :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                >
+                  {{ item.customer }}
+                </router-link>
                 <div class="hover-part">
                   <v-menu
                     right
@@ -333,6 +338,7 @@
                     min-width="300"
                     close-on-click
                     :close-on-content-click="false"
+                    v-model="item.showCustomerPreviewCard"
                   >
                     <template v-slot:activator="{ on: onMenu }">
                       <v-icon size="20" v-on="onMenu" class="ml-1"
@@ -342,6 +348,7 @@
                     <customer-preview-card
                       :customer="item.customerObj"
                       :tags="tags"
+                      @close="item.showCustomerPreviewCard = false"
                     />
                   </v-menu>
                 </div>
@@ -643,6 +650,7 @@ export default {
       curGarmentType: null,
       tags: [],
       curTag: null,
+      showCustomerPreviewCard: false,
     };
   },
   computed: {
@@ -873,6 +881,9 @@ export default {
         const resp = await vm.$http.get(
           "/garment/store/" + parseInt(vm.storeId)
         );
+        resp.data.forEach((item) => {
+          item.showCustomerPreviewCard = false;
+        });
         vm.orders = resp.data;
         this.updateManufactureShowName();
         this.getCountsPerStatus();
