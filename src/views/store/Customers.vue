@@ -215,6 +215,7 @@ export default {
           if (el.lastOrderDate) {
             el.lastOrderDate = new Date(el.lastOrderDate);
           }
+          el.userName = el.firstName + " " + el.lastName;
         });
         vm.customers.sort((a, b) => {
           if (!a.lastOrderDate) {

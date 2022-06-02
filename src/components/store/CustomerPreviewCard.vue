@@ -1,6 +1,11 @@
 <template>
   <v-card max-width="400">
-    <v-btn small icon style="position: absolute; right: 10px; top: 10px">
+    <v-btn
+      small
+      icon
+      style="position: absolute; right: 10px; top: 10px"
+      @click="$emit('close')"
+    >
       <v-icon size="20">mdi-close</v-icon>
     </v-btn>
     <v-card-text class="px-7 py-5">
