@@ -1263,7 +1263,7 @@ export default {
       return false;
     },
     hasImage2() {
-      return this.fabric2.fabric_image;
+      return !!this.fabric2.fabric_image;
     },
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
