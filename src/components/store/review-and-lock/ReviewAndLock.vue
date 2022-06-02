@@ -252,6 +252,7 @@
                               :garmentId="garment.id"
                               :garment="garment"
                               :isFabricFields="true"
+                              :isSecond="true"
                               ref="fabricInfo"
                             />
                           </v-list>
