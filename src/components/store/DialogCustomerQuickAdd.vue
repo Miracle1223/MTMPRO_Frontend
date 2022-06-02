@@ -1,9 +1,9 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="title pb-6">Quick Add Clients</v-card-title>
+      <v-card-title class="title pb-6">Add Mutliple Clients</v-card-title>
       <v-card-text>
-        <v-row v-for="(client, index) in clientsList" :key="index">
+        <v-row v-for="(client, index) in clientsList" :key="index" class="mr-7">
           <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
             <v-form ref="client" autocomplete="off">
               <v-text-field
@@ -11,7 +11,6 @@
                 autofocus
                 label="First Name"
                 v-model="client.firstName"
-                :rules="[rules.required]"
                 @keydown.enter.prevent
               ></v-text-field>
             </v-form>
@@ -29,11 +28,64 @@
             </v-form>
           </v-col>
         </v-row>
-
+        <!-- Template -->
+        <v-row class="mr-7">
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
+            <v-form ref="client" autocomplete="off">
+              <v-text-field
+                class="mt-0 pt-0"
+                label="First Name"
+                @keydown.enter.prevent
+              ></v-text-field>
+            </v-form>
+          </v-col>
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
+            <v-form ref="client" autocomplete="off">
+              <v-text-field
+                class="mt-0 pt-0"
+                label="Last Name"
+                required
+                @keydown.enter.prevent
+              ></v-text-field>
+            </v-form>
+          </v-col>
+          <div style="position: absolute; right: 28px; margin-top: 4px">
+            <v-btn icon small>
+              <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
+            </v-btn>
+          </div>
+        </v-row>
+        <!-- Template -->
+        <v-row class="mr-7">
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
+            <v-form ref="client" autocomplete="off">
+              <v-text-field
+                class="mt-0 pt-0"
+                label="First Name"
+                @keydown.enter.prevent
+              ></v-text-field>
+            </v-form>
+          </v-col>
+          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
+            <v-form ref="client" autocomplete="off">
+              <v-text-field
+                class="mt-0 pt-0"
+                label="Last Name"
+                required
+                @keydown.enter.prevent
+              ></v-text-field>
+            </v-form>
+          </v-col>
+          <div style="position: absolute; right: 28px; margin-top: 4px">
+            <v-btn icon small>
+              <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
+            </v-btn>
+          </div>
+        </v-row>
         <!-- Add More Button -->
-        <v-btn text @click="addAnotherClient" class="primary--text mt-2">
+        <v-btn depressed @click="addAnotherClient" class="primary--text mt-5">
           <v-icon size="18" left color="primary">mdi-plus</v-icon>
-          Add Another
+          Add More
         </v-btn>
       </v-card-text>
       <ModalButtons
