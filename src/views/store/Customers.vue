@@ -105,7 +105,10 @@
       @customerCreated="addNewCustomer"
     />
     <DialogCustomerQuickAdd
-      @reloadCustomers="fetchCustomer"
+      @reloadCustomers="
+        fetchCustomer();
+        fetchStoreTags();
+      "
       :storeId="storeId"
       ref="DialogCustomerQuickAdd"
     />
