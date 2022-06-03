@@ -111,7 +111,7 @@ export default {
     },
     handleClickMinus() {
       console.log(this.numeric);
-      this.numeric = formatFabricLengthForAttrs(this.numeric, false);
+      this.numeric = formatFabricLengthForAttrs(this.numeric, true);
     },
     handleClickPlus() {
       console.log(this.numeric);
