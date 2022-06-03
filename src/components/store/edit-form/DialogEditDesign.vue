@@ -244,6 +244,7 @@
               </form>
               <v-chip
                 v-if="
+                  !hasFocus &&
                   displaySearchHint &&
                   !searchFields &&
                   $vuetify.breakpoint.mdAndUp
@@ -1056,6 +1057,20 @@ export default {
       } else {
         return [];
       }
+    },
+    hasFocus() {
+      if (!this.selectedChildElement) {
+        return false;
+      }
+      if (
+        this.selectedChildElement.inputType == "TEXT" ||
+        (this.selectedChildElement.inputType == "ALPHA_NUM" &&
+          this.selectedChildElement.name != "source") ||
+        this.selectedChildElement.inputType == "NUMERIC"
+      ) {
+        return true;
+      }
+      return false;
     },
   },
 
@@ -2054,6 +2069,9 @@ export default {
       return (
         index == 0 || (index == 1 && this.childFields[1].header == "fabric 2")
       );
+    },
+    onFocus(e) {
+      console.log(e);
     },
   },
   filters,
