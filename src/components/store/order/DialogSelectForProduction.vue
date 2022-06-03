@@ -842,11 +842,20 @@ export default {
       });
     },
     hasFabricInfo(item) {
-      return (
+      let firstFabric =
         isNotNullish(item.fabric_source_id) &&
         isNotNullish(item.fabric_number) &&
-        isNotNullish(item.fabric_length)
-      );
+        isNotNullish(item.fabric_length);
+      let secondFabric =
+        isNotNullish(item.fabric_source_id2) &&
+        isNotNullish(item.fabric_number2) &&
+        isNotNullish(item.fabric_length2);
+
+      if (item.fabric_source_id2) {
+        return firstFabric && secondFabric;
+      } else {
+        return firstFabric;
+      }
     },
     getPOEnabled(item) {
       if (!this.hasShippingInfo(item.manufacturer.id)) {
