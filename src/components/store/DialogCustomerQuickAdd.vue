@@ -132,10 +132,15 @@ export default {
     },
     async saveOption() {
       this.currentRule = [this.requiredRule];
-      if (!this.$refs.clientForm.validate()) {
-        return;
-      }
 
+      this.$nextTick(() => {
+        if (!this.$refs.clientForm.validate()) {
+          return;
+        }
+        this.saveClients();
+      });
+    },
+    async saveClients() {
       try {
         this.saving = true;
         for await (let element of this.clientsList) {
