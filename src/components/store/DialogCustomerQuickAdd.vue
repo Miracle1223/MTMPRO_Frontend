@@ -3,95 +3,44 @@
     <v-card>
       <v-card-title class="title pb-6">Add Mutliple Clients</v-card-title>
       <v-card-text>
-        <v-row v-for="(client, index) in clientsList" :key="index" class="mr-7">
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <v-form ref="client" autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                autofocus
-                label="First Name"
-                v-model="client.firstName"
-                :rules="[rules.required]"
-                @keydown.enter.prevent
-              ></v-text-field>
-            </v-form>
-          </v-col>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <v-form ref="client" autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                label="Last Name"
-                v-model="client.lastName"
-                required
-                :rules="[rules.required]"
-                @keydown.enter.prevent
-              ></v-text-field>
-            </v-form>
-          </v-col>
-          <div
-            style="position: absolute; right: 28px; margin-top: 4px"
-            v-if="index > 0"
+        <v-form ref="clientForm" autocomplete="off">
+          <v-row
+            v-for="(client, index) in clientsList"
+            :key="index"
+            class="mr-7"
           >
-            <v-btn icon small @click="removeClient">
-              <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
-            </v-btn>
-          </div>
-        </v-row>
-        <!-- Template -->
-        <!-- <v-row class="mr-7">
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <v-form ref="client" autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                label="First Name"
-                @keydown.enter.prevent
-              ></v-text-field>
-            </v-form>
-          </v-col>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <v-form ref="client" autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                label="Last Name"
-                required
-                @keydown.enter.prevent
-              ></v-text-field>
-            </v-form>
-          </v-col>
-          <div style="position: absolute; right: 28px; margin-top: 4px">
-            <v-btn icon small>
-              <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
-            </v-btn>
-          </div>
-        </v-row> -->
-        <!-- Template -->
-        <!-- <v-row class="mr-7">
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <v-form ref="client" autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                label="First Name"
-                @keydown.enter.prevent
-              ></v-text-field>
-            </v-form>
-          </v-col>
-          <v-col class="col-12 col-md-6 col-sm-6 col-xs-12 py-0">
-            <v-form ref="client" autocomplete="off">
-              <v-text-field
-                class="mt-0 pt-0"
-                label="Last Name"
-                required
-                @keydown.enter.prevent
-              ></v-text-field>
-            </v-form>
-          </v-col>
-          <div style="position: absolute; right: 28px; margin-top: 4px">
-            <v-btn icon small>
-              <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
-            </v-btn>
-          </div>
-        </v-row> -->
-        <!-- Add More Button -->
+            <v-col class="col-12 py-0">
+              <v-row>
+                <v-col cols="6">
+                  <v-text-field
+                    class="mt-0 pt-0"
+                    label="First Name"
+                    v-model="client.firstName"
+                    :rules="currentRule"
+                    @keydown.enter.prevent
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="6">
+                  <v-text-field
+                    class="mt-0 pt-0"
+                    label="Last Name"
+                    v-model="client.lastName"
+                    :rules="currentRule"
+                    @keydown.enter.prevent
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+            </v-col>
+            <div
+              style="position: absolute; right: 28px; margin-top: 4px"
+              v-if="index > 0"
+            >
+              <v-btn icon small @click="removeClient">
+                <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+          </v-row>
+        </v-form>
         <v-btn depressed @click="addAnotherClient" class="primary--text mt-5">
           <v-icon size="18" left color="primary">mdi-plus</v-icon>
           Add More
@@ -115,9 +64,9 @@
             placeholder="add tag"
             :delete-on-backspace="false"
             @keyup="lowercase"
+            :typeahead-max-results="5"
             ref="tagsInput"
-          >
-          </tags-input>
+          ></tags-input>
         </div>
       </v-card-text>
       <ModalButtons
@@ -144,8 +93,13 @@ export default {
     return {
       isOpen: false,
       saving: false,
-      clientsList: [{ firstName: "", lastName: "" }],
-      rules: formInputRules,
+      clientsList: [
+        { firstName: "", lastName: "" },
+        { firstName: "", lastName: "" },
+        { firstName: "", lastName: "" },
+      ],
+      requiredRule: formInputRules.required,
+      currentRule: [],
       selectedTags: [],
       tags: [],
     };
@@ -154,13 +108,16 @@ export default {
     async open() {
       this.isOpen = true;
       this.selectedTags = [];
+      this.currentRule = [];
       await this.fetchStoreTags();
     },
     cancel() {
       this.isOpen = false;
-      this.clientsList = [{ firstName: "", lastName: "" }];
-      this.$refs.client[0].reset();
-      this.$refs.client[1].reset();
+      this.clientsList = [
+        { firstName: "", lastName: "" },
+        { firstName: "", lastName: "" },
+        { firstName: "", lastName: "" },
+      ];
     },
     addAnotherClient() {
       let disableButton = false;
@@ -174,13 +131,12 @@ export default {
       }
     },
     async saveOption() {
-      let disableButton = false;
-      for (let i = 0; i < this.clientsList.length; i++) {
-        if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
-          disableButton = true;
-        }
+      this.currentRule = [this.requiredRule];
+      if (!this.$refs.clientForm.validate()) {
+        return;
       }
-      if (!disableButton) {
+
+      try {
         this.saving = true;
         for await (let element of this.clientsList) {
           let defaultForm = {
@@ -215,8 +171,14 @@ export default {
         };
         this.$root.openSnackbar(obj);
         this.saving = false;
-        this.$emit("reloadCustomers");
+        this.$emit("reloadCustomers", this.selectedTags);
         this.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     async saveClient(clientData, tags) {
@@ -327,6 +289,7 @@ export default {
     border-radius: inherit;
     box-shadow: none;
   }
+
   .typeahead-badges {
     margin-bottom: 0;
     position: absolute;
@@ -336,6 +299,7 @@ export default {
     white-space: nowrap;
     margin-top: 0;
   }
+
   .tags-input-badge {
     position: relative;
     display: inline-block;
@@ -347,30 +311,37 @@ export default {
     color: #000;
     margin-bottom: 4px;
   }
+
   .tags-input-badge-selected-default {
     padding: 5px 20px 5px 8px;
   }
+
   .tags-input-badge-selected-default,
   .tags-input-typeahead-item-highlighted-default {
     background: #504156 !important; //purple 504156
     color: #fff;
+
     a {
       border-bottom: none;
     }
   }
+
   .tags-input-remove:before,
   .tags-input-remove:after {
     width: 10px;
     background: rgba(255, 255, 255, 0.4);
     margin-top: 0;
   }
+
   input[type="text"] {
     font-size: 0.875rem;
     padding-left: 6px;
+
     &::placeholder {
       color: rgb(179, 179, 179);
       transition: color 0.3s ease;
     }
+
     // &:hover:not(:focus) {
     //   &::placeholder {
     //     color: black;
