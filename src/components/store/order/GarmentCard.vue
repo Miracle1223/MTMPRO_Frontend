@@ -2565,9 +2565,9 @@ export default {
       );
       if (fabricSource) {
         this.fabric2.fabric_unit = fabricSource.unit;
-        if (this.garment.form.default_quantity != "-1") {
-          this.fabric2.fabric_length = this.garment.form.default_quantity;
-        }
+        // if (this.garment.form.default_quantity != "-1") {
+        //   this.fabric2.fabric_length = this.garment.form.default_quantity;
+        // }
       } else {
         this.fabric2.fabric_length = "";
       }

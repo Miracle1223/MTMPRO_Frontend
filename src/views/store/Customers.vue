@@ -105,10 +105,7 @@
       @customerCreated="addNewCustomer"
     />
     <DialogCustomerQuickAdd
-      @reloadCustomers="
-        fetchCustomer();
-        fetchStoreTags();
-      "
+      @reloadCustomers="handleReloadCustomers"
       :storeId="storeId"
       ref="DialogCustomerQuickAdd"
     />
@@ -120,6 +117,7 @@ import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
+import _ from "lodash";
 
 export default {
   components: {
@@ -250,6 +248,11 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async handleReloadCustomers(selectedTags) {
+      this.fetchCustomer();
+      this.fetchStoreTags();
+      this.selectedTags = selectedTags.map((item) => item.id);
     },
   },
   filters,
