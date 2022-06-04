@@ -460,6 +460,23 @@ const formatFabricLength = (fabric_length, fabric_unit, dec) => {
   }
 };
 
+const formatFabricLengthForAttrs = (fabric_length, dec) => {
+  let v = parseFloat(fabric_length);
+  let m = dec ? -1 : 1;
+  v = isNaN(v) ? 0 : v;
+  let newV = parseFloat(v + m * 0.25).toFixed(2);
+
+  newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
+  if (newV < 0) {
+    return fabric_length;
+  }
+  if (parseInt(newV) == newV) {
+    return parseInt(newV);
+  } else {
+    return newV;
+  }
+};
+
 const times = [
   { time: "12:00", value: "0" },
   { time: "12:30", value: 30 * 1 },
@@ -631,6 +648,7 @@ export {
   updateDisplayName,
   isEmptyNote,
   formatFabricLength,
+  formatFabricLengthForAttrs,
   times,
   am_pm,
   timezones,
