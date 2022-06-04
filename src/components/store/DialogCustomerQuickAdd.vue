@@ -120,15 +120,15 @@ export default {
       ];
     },
     addAnotherClient() {
-      let disableButton = false;
-      for (let i = 0; i < this.clientsList.length; i++) {
-        if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
-          disableButton = true;
-        }
-      }
-      if (!disableButton) {
-        this.clientsList.push({ firstName: "", lastName: "" });
-      }
+      // let disableButton = false;
+      // for (let i = 0; i < this.clientsList.length; i++) {
+      //   if (!(this.clientsList[i].firstName && this.clientsList[i].lastName)) {
+      //     disableButton = true;
+      //   }
+      // }
+      // if (!disableButton) {
+      this.clientsList.push({ firstName: "", lastName: "" });
+      // }
     },
     async saveOption() {
       this.currentRule = [this.requiredRule];
