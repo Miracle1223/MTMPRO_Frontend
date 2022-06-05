@@ -74,7 +74,7 @@
             <span v-else>Manual send required</span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-menu>
+            <v-menu left offset-x>
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   icon
@@ -197,7 +197,7 @@
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-menu>
+            <v-menu left offset-x>
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   icon
@@ -213,6 +213,18 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
+                  <!-- <v-list-item
+                    class="pl-4 pr-10"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19"
+                        >mdi-arrow-right-thin</v-icon
+                      >
+                    </v-list-item-icon>
+                    <v-list-item-title>
+                     Go to order
+                    </v-list-item-title>
+                  </v-list-item> -->
                   <v-list-item
                     class="pl-4 pr-10"
                     @click="placeHold(item)"
@@ -241,9 +253,13 @@
                     "
                   >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-close</v-icon>
+                      <v-icon size="19" color="error"
+                        >mdi-trash-can-outline</v-icon
+                      >
                     </v-list-item-icon>
-                    <v-list-item-title>Remove from PO</v-list-item-title>
+                    <v-list-item-title class="error--text"
+                      >Delete fabric</v-list-item-title
+                    >
                   </v-list-item>
                 </v-list>
               </v-card>
@@ -254,7 +270,7 @@
     </v-card>
     <add-note-modal ref="addNoteModal" />
     <dialog-delete-item
-      :item="'fabric source'"
+      :item="'fabric order'"
       :isLoading="loadingRemove"
       @remove="doDeleteFabricSource()"
       ref="removeModal"

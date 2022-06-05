@@ -38,8 +38,7 @@
                 ><v-icon left>mdi-palette-outline</v-icon>Style Templates</v-tab
               >
               <v-tab href="#measurement_template"
-                ><v-icon left>mdi-human-male-height</v-icon>Measurement
-                Templates</v-tab
+                ><v-icon left>mdi-human-male-height</v-icon>Fit Models</v-tab
               >
               <v-card-text
                 class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
