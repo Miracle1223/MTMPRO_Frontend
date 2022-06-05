@@ -213,18 +213,12 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <!-- <v-list-item
-                    class="pl-4 pr-10"
-                  >
+                  <v-list-item class="pl-4 pr-10" @click="goToOrder(item)">
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19"
-                        >mdi-arrow-right-thin</v-icon
-                      >
+                      <v-icon size="19">mdi-arrow-right-thin</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-title>
-                     Go to order
-                    </v-list-item-title>
-                  </v-list-item> -->
+                    <v-list-item-title>Go to order</v-list-item-title>
+                  </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
                     @click="placeHold(item)"
@@ -281,7 +275,7 @@
 <script>
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
   name: "FabricOrders",
@@ -361,7 +355,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     filteredFabricPO() {
       return this.fabricPOs.filter((fabricPO) => {
         return fabricPO.sendDate == null;
@@ -369,6 +363,9 @@ export default {
     },
   },
   methods: {
+    ...mapActions({
+      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
+    }),
     init() {
       this.curPurchasedFabric = null;
       this.fabricPOs = [];
@@ -500,6 +497,20 @@ export default {
           }
         });
       });
+    },
+    async goToOrder(purchasedFabric) {
+      const { order } = purchasedFabric.garment;
+      const customerId = order.customer.id;
+      if (
+        this.ongoingCustomer &&
+        Object.keys(this.ongoingCustomer).length &&
+        this.ongoingCustomer.id === customerId
+      ) {
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      } else {
+        await this.fetchCustomerWithNoLoading({ customerId });
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      }
     },
   },
 };
