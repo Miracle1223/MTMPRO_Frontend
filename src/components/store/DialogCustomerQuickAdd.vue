@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="title pb-6">Add Mutliple Clients</v-card-title>
+      <v-card-title class="title pb-3">Add Mutliple Clients</v-card-title>
       <v-card-text>
         <v-form ref="clientForm" autocomplete="off">
           <v-row
@@ -10,7 +10,7 @@
             class="mr-7"
           >
             <v-col class="col-12 py-0">
-              <v-row>
+              <v-row style="margin-bottom: -18px">
                 <v-col cols="6">
                   <v-text-field
                     class="mt-0 pt-0"
@@ -32,7 +32,7 @@
               </v-row>
             </v-col>
             <div
-              style="position: absolute; right: 28px; margin-top: 4px"
+              style="position: absolute; right: 24px; margin-top: 4px"
               v-if="index > 0"
             >
               <v-btn icon small @click="removeClient">
@@ -41,17 +41,27 @@
             </div>
           </v-row>
         </v-form>
-        <v-btn depressed @click="addAnotherClient" class="primary--text mt-5">
-          <v-icon size="18" left color="primary">mdi-plus</v-icon>
+        <v-btn
+          small
+          depressed
+          @click="addAnotherClient"
+          class="primary--text mt-5"
+        >
+          <v-icon size="17" left color="primary">mdi-plus</v-icon>
           Add More
         </v-btn>
 
-        <div class="mt-4 mb-7 d-flex">
-          <v-icon class="" color="grey" size="22" v-if="!selectedTags.length">
+        <div class="my-5 d-flex">
+          <v-icon
+            style="margin-bottom: -2px"
+            color="grey"
+            size="22"
+            v-if="!selectedTags.length"
+          >
             mdi-tag-multiple
           </v-icon>
           <tags-input
-            class="pt-0"
+            class="pt-"
             element-id="tags"
             v-model="selectedTags"
             :existing-tags="tags"
@@ -61,10 +71,10 @@
             @tag-added="onTagAdded"
             @tag-removed="onTagRemoved"
             typeahead-hide-discard
-            placeholder="add tag"
+            placeholder="add tag to all clients"
             :delete-on-backspace="false"
             @keyup="lowercase"
-            :typeahead-max-results="5"
+            :typeahead-max-results="4"
             ref="tagsInput"
           ></tags-input>
         </div>
@@ -299,9 +309,9 @@ export default {
     margin-bottom: 0;
     position: absolute;
     width: max-content;
-    max-width: 500px;
-    overflow: hidden;
-    white-space: nowrap;
+    max-width: 400px;
+    overflow: visible;
+    white-space: normal;
     margin-top: 0;
   }
 
@@ -314,7 +324,7 @@ export default {
     border-radius: 5px;
     background: #ede7f0;
     color: #000;
-    margin-bottom: 4px;
+    margin-bottom: -4px;
   }
 
   .tags-input-badge-selected-default {

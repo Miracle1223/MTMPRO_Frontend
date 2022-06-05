@@ -139,11 +139,9 @@
                 class="pa-0 pl-1 title d-flex justify-space-between"
                 style="margin-bottom: -18px; font-size: 1.26rem !important"
               >
-                <span v-if="items[0].manufacturer.showDisplayName"
-                  >{{ group }} ({{
-                    items[0].manufacturer.showDisplayName
-                  }})</span
-                >
+                <span v-if="items[0].manufacturer.showDisplayName">{{
+                  items[0].manufacturer.showDisplayName
+                }}</span>
                 <span v-else>{{ group }}</span>
                 <div class="d-flex align-center justify-space-between">
                   <div style="width: 68px">
@@ -259,7 +257,13 @@
                 ></v-simple-checkbox>
               </div>
               <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
-                <div v-if="isInStock(item)">In-Stock</div>
+                <div
+                  v-if="isInStock(item)"
+                  style="margin: 0 4px 0 -10px"
+                  class="font-italic grey--text grey--darken-1"
+                >
+                  In-Stock
+                </div>
                 <div v-else-if="!hasShippingInfo(item.manufacturer.id)">
                   <v-icon
                     color="error"
