@@ -1,6 +1,6 @@
 <template>
   <div>
-    <form autocomplete="off" class="d-flex">
+    <form autocomplete="off">
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"
         :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
@@ -15,26 +15,28 @@
         inputmode="decimal"
         pattern="[0-9]*"
       />
-      <v-btn
-        icon
-        depressed
-        class="ml-4 my-1"
-        @click="handleClickMinus"
-        tabindex="5"
-        outlined
-      >
-        <v-icon>mdi-minus</v-icon>
-      </v-btn>
-      <v-btn
-        icon
-        depressed
-        class="ml-2 my-1"
-        @click="handleClickPlus"
-        tabindex="6"
-        outlined
-      >
-        <v-icon>mdi-plus</v-icon>
-      </v-btn>
+      <div class="mt-3">
+        <v-btn
+          icon
+          depressed
+          class="my-1"
+          @click="handleClickMinus"
+          tabindex="5"
+          outlined
+        >
+          <v-icon>mdi-minus</v-icon>
+        </v-btn>
+        <v-btn
+          icon
+          depressed
+          class="ml-2 my-1"
+          @click="handleClickPlus"
+          tabindex="6"
+          outlined
+        >
+          <v-icon>mdi-plus</v-icon>
+        </v-btn>
+      </div>
     </form>
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
