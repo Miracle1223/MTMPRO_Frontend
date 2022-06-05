@@ -1284,12 +1284,15 @@ export default {
           obj["id"] = el.id;
           obj["garmentNumber"] = el.garmentNumber;
           obj["fabric_source"] = el.fabric_source;
-          obj["fabric_source2"] = el.fabric_source2;
           obj["fabric_source_id"] = el.fabric_source_id;
-          obj["fabric_source_id2"] = el.fabric_source_id2;
           obj["fabric_number"] = el.fabric_number;
-          obj["fabric_number2"] = el.fabric_number2;
           obj["fabric_length"] = el.fabric_length;
+
+          obj["fabric_source2"] = el.fabric_source2;
+          obj["fabric_source_id2"] = el.fabric_source_id2;
+          obj["fabric_number2"] = el.fabric_number2;
+          obj["fabric_length2"] = el.fabric_length;
+
           obj["garmentImage"] = el.garmentImage;
           obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;
