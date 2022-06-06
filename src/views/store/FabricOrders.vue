@@ -415,9 +415,9 @@ export default {
       try {
         const resp = await this.$http.get(`/fabric-po/send-email/${item.id}`);
 
-        if (resp.data == "failed") {
+        if (resp.data != "email sent") {
           const obj = {
-            message: "Failed to send email",
+            message: "Failed to send email. " + resp.data,
             color: "error",
           };
           this.$root.openSnackbar(obj);
