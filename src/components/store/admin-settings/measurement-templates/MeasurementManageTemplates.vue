@@ -1,10 +1,10 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fit Models</v-card-title>
+      <v-card-title class="headline pb-4">Try-on Size</v-card-title>
       <v-card-text>
-        Create pre-loaded templates for garment measurements. Helpful for for
-        try-on sizes.
+        Create try-on sizes that will apply pre-loaded measurements for any
+        garment.
         <!-- <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
@@ -25,7 +25,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Fit Model
+          <v-icon left size="17" dark>mdi-plus</v-icon>Try-on Size
         </v-btn>
         <v-text-field
           placeholder="Search Templates"
