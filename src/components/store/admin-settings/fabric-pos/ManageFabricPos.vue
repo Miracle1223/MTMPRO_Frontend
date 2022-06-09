@@ -320,7 +320,7 @@ export default {
     return {
       manufacturers: [],
       headers: [
-        { text: "Fabric Source", value: "name" },
+        { text: "Fabric Source", value: "showName" },
         { text: "Shipping Address", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],

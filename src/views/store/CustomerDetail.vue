@@ -550,6 +550,11 @@ export default {
     } else if (this.tab === "wardrobe") {
       this.getCustomer();
       this.getCustomerWardobe();
+    } else if (this.tab == "measurements") {
+      await this.getCustomer();
+      this.getCustomerOrder();
+      this.fetchGarmentType();
+      this.setCMLT();
     } else {
       this.getCustomer();
     }
@@ -688,6 +693,7 @@ export default {
           this.cmlt = uniqueData;
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
