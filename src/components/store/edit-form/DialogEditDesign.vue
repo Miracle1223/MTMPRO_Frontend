@@ -2061,6 +2061,10 @@ export default {
         return;
       }
 
+      let tid = fields[fabricImageFieldIndex].tid;
+      fields[fabricImageFieldIndex].tid = fields[quantityFieldIndex].tid;
+      fields[quantityFieldIndex].tid = tid;
+
       let tempField = fields[fabricImageFieldIndex];
       fields[fabricImageFieldIndex] = fields[quantityFieldIndex];
       fields[quantityFieldIndex] = tempField;
