@@ -14,7 +14,7 @@
         >This will overwrite any existing values for the selected
         {{ choosedTemplate.garmentType.name }}.</v-card-text
       >
-      <v-card-text class="scrollable pt-0 notice">
+      <v-card-text class="scrollable pt-0 notice" v-if="isMeasurement">
         <v-checkbox
           v-model="selected"
           label="Display deviations from Try-on Size measurements"
@@ -40,6 +40,10 @@
 export default {
   props: {
     activator: String,
+    isMeasurement: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
