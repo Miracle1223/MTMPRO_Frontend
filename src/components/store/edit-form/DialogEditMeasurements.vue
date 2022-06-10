@@ -288,7 +288,14 @@
                               </span>
                             </div>
                           </v-list-item-content>
-                          <v-list-item-content class="align-self-start">
+                          <v-list-item-content
+                            class="align-self-start"
+                            :class="
+                              cf.garmentId && enableDeviation
+                                ? 'text-center'
+                                : ''
+                            "
+                          >
                             <span
                               v-if="
                                 cfsubitem.inputType === 'IMAGE' &&
@@ -314,6 +321,21 @@
                               class="form-value"
                               v-else
                             ></span>
+                          </v-list-item-content>
+                          <v-list-item-content
+                            class="align-self-start text-center"
+                            v-if="cf.garmentId && enableDeviation"
+                          >
+                            <template v-if="isTemplateField(cfsubitem)">
+                              <span
+                                :class="[
+                                  getDeviation(cfsubitem).class,
+                                  'form-value',
+                                ]"
+                              >
+                                {{ getDeviation(cfsubitem).text }}
+                              </span>
+                            </template>
                           </v-list-item-content>
                         </div>
                       </v-list-item>
@@ -478,6 +500,7 @@ export default {
       useTemplate: false,
       templateGarmentName: null,
       refreshRequired: false,
+      enableDeviation: false,
     };
   },
   watch: {
@@ -776,6 +799,7 @@ export default {
     },
     open() {
       this.isOpen = true;
+      this.enableDeviation = false;
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
@@ -907,13 +931,14 @@ export default {
       this.isZoomed = false;
       this.$emit("closePreviewMode");
     },
-    async continueAddTemplateValues(param) {
+    async continueAddTemplateValues(param, enableDeviation) {
       const vm = this;
       try {
         const resp = await vm.$http.get(
           `/measurement-template/single/${param.id}`
         );
         vm.templateData = resp.data;
+        vm.enableDeviation = enableDeviation;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
       } catch (error) {
@@ -923,6 +948,75 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    isTemplateField(field) {
+      if (field.inputType != "NUMERIC" && field.inputType != "SINGLE_SELECT") {
+        return false;
+      }
+
+      const fieldId = field.id;
+      const fieldData = this.templateData.find(
+        (item) => item.field.id == fieldId
+      );
+
+      if (!fieldData) {
+        return false;
+      }
+
+      if (fieldData.value == "") {
+        return false;
+      }
+
+      return true;
+    },
+    getDeviation(field) {
+      const fieldId = field.id;
+      const fieldData = this.templateData.find(
+        (item) => item.field.id == fieldId
+      );
+      if (!fieldData) {
+        return { text: "", class: "" };
+      }
+
+      if (field.inputType == "SINGLE_SELECT") {
+        let v = field.options[field.selected];
+        let value = null;
+        if (v) {
+          value = v.value;
+        }
+        if (value == fieldData.value) {
+          return { text: "", class: "" };
+        } else {
+          return { text: fieldData.value, class: "red-text" };
+        }
+      }
+
+      if (field.inputType == "NUMERIC") {
+        const value = field.selected;
+        if (value == fieldData.value) {
+          return { text: "", class: "" };
+        } else if (value > fieldData.value) {
+          return {
+            text: `+${this.removeZero(value - fieldData.value)}`,
+            class: "green-text",
+          };
+        } else {
+          return {
+            text: `-${this.removeZero(value - fieldData.value)}`,
+            class: "red-text",
+          };
+        }
+      }
+      return { text: "", class: "" };
+    },
+    removeZero(v) {
+      const str = `${v}`;
+      if (v < 1 && v > 0) {
+        return str.substring(1);
+      } else if (v < 0 && v > -1) {
+        return str.substring(2);
+      }
+      return str;
     },
   },
   filters,
