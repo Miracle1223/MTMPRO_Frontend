@@ -799,6 +799,7 @@ export default {
     },
     open() {
       this.isOpen = true;
+      this.enableDeviation = false;
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
