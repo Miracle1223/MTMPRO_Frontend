@@ -139,6 +139,12 @@ $divider: #f1f1f1;
       // font-size: .96rem;
       font-size: 0.9rem;
     }
+    .red-text {
+      color: red;
+    }
+    .green-text {
+      color: green;
+    }
 
     &:hover {
       background: $hover-row-background-color;
