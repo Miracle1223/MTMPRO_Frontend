@@ -428,6 +428,7 @@
     <dialog-apply-template
       ref="dialogappytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
+      :is-measurement="true"
     />
   </v-dialog>
 </template>
