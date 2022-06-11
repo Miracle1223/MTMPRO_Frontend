@@ -228,9 +228,10 @@ export default {
           field.selectedItem &&
           this.status !== "locked"
         ) {
-          const selectedVal = field.selectedItem
-            ? field.selectedItem.split("->")
-            : "";
+          const selectedVal =
+            field.selectedItem && field.selectedItem.split
+              ? field.selectedItem.split("->")
+              : "";
           if (field.type == "MEASUREMENT") {
             // const letterNumber = /^[0-9]+$/;
             // if (selectedVal[0].match(letterNumber)) {

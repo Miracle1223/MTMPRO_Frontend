@@ -669,6 +669,7 @@ export default {
         this.setBackBookendMeasurements();
         this.setBackBookendDesign();
         this.setFabricAndButton();
+        this.fetchLastMeasurement();
       }
       this.dialog = true;
       if (this.$refs.fabricInfo) {
@@ -1676,6 +1677,25 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    async fetchLastMeasurement() {
+      try {
+        const orderId = this.garment.order.id;
+        const customerId = this.ongoingCustomer.id;
+        const manufacturerId = this.garment.form.manufacturer.id;
+        const garmentTypeId = this.garment.form.garmentType.id;
+
+        const resp = await this.$http.get(
+          `garment/last-locked/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+        );
+        console.log(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
 };
