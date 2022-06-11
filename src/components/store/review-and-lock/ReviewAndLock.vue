@@ -308,6 +308,7 @@
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="measurementsBookendBasicInfo"
+                    :lockedFields="lastLockedMeasurementFields"
                   />
                 </template>
               </v-col>
@@ -525,6 +526,7 @@ export default {
       fabricRotate2: null,
       disableLock: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      lastLockedMeasurementFields: [],
     };
   },
   mounted() {
@@ -658,6 +660,7 @@ export default {
 
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.secondFabricObj.form.splice(3, 1);
+      this.lastLockedMeasurementFields = [];
 
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
@@ -1688,7 +1691,8 @@ export default {
         const resp = await this.$http.get(
           `garment/last-locked/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
         );
-        console.log(resp.data);
+        this.lastLockedMeasurementFields = resp.data;
+        console.log(this.lastLockedMeasurementFields);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

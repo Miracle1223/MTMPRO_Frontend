@@ -83,8 +83,15 @@
                 item.inputType === 'NUMERIC' ||
                 item.inputType === 'BOOLEAN'
               "
-              v-html="item.selectedItem"
             >
+              <template v-if="hasLastLockedField(item)">
+                <span class="font-weight-bold">{{ item.selectedItem }}</span>
+                <br />
+                <span class="locked-field">{{ getLastLockedField(item) }}</span>
+              </template>
+              <template v-else>
+                {{ item.selectedItem }}
+              </template>
             </v-list-item-content>
             <v-list-item-content
               class="field-value multi-select-content"
@@ -193,6 +200,10 @@ export default {
     status: {
       type: String,
       default: "",
+    },
+    lockedFields: {
+      type: Array,
+      default: () => [],
     },
   },
   // components: {
@@ -331,6 +342,25 @@ export default {
     handleUpdate() {
       this.$emit("update");
     },
+    hasLastLockedField(field) {
+      if (this.section != "Measurements") {
+        return false;
+      }
+      return this.lockedFields.some(
+        (lockedField) =>
+          lockedField.name == field.name &&
+          lockedField.value != field.selectedItem
+      );
+    },
+    getLastLockedField(field) {
+      let curLockedField = this.lockedFields.find(
+        (lockedField) => lockedField.name == field.name
+      );
+      if (!curLockedField) {
+        return "";
+      }
+      return curLockedField.value;
+    },
   },
 };
 </script>
@@ -340,6 +370,11 @@ export default {
   flex-grow: 1;
   display: flex;
   flex-direction: column;
+}
+
+.locked-field {
+  text-decoration: line-through;
+  text-decoration-color: red;
 }
 
 // .edit:hover {
