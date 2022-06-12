@@ -235,6 +235,8 @@
                     ref="searchFields"
                     prepend-inner-icon="mdi-magnify"
                     @keydown.ctrl.70="focusSearch"
+                    @focus="hasFocus = true"
+                    @blur="hasFocus = false"
                     class="search"
                     hide-details
                     v-model="searchFields"
@@ -666,6 +668,7 @@ export default {
       refreshRequired: false,
       secondFabric: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      hasFocus: false,
     };
   },
   watch: {
@@ -1058,20 +1061,20 @@ export default {
         return [];
       }
     },
-    hasFocus() {
-      if (!this.selectedChildElement) {
-        return false;
-      }
-      if (
-        this.selectedChildElement.inputType == "TEXT" ||
-        (this.selectedChildElement.inputType == "ALPHA_NUM" &&
-          this.selectedChildElement.name != "source") ||
-        this.selectedChildElement.inputType == "NUMERIC"
-      ) {
-        return true;
-      }
-      return false;
-    },
+    // hasFocus() {
+    //   if (!this.selectedChildElement) {
+    //     return false;
+    //   }
+    //   if (
+    //     this.selectedChildElement.inputType == "TEXT" ||
+    //     (this.selectedChildElement.inputType == "ALPHA_NUM" &&
+    //       this.selectedChildElement.name != "source") ||
+    //     this.selectedChildElement.inputType == "NUMERIC"
+    //   ) {
+    //     return true;
+    //   }
+    //   return false;
+    // },
   },
 
   methods: {
@@ -2057,9 +2060,17 @@ export default {
         (f) => f.name == "fabric length"
       );
 
+      if (fabricImageFieldIndex == -1 || quantityFieldIndex == -1) {
+        return;
+      }
+
       if (fabricImageFieldIndex > quantityFieldIndex) {
         return;
       }
+
+      let tid = fields[fabricImageFieldIndex].tid;
+      fields[fabricImageFieldIndex].tid = fields[quantityFieldIndex].tid;
+      fields[quantityFieldIndex].tid = tid;
 
       let tempField = fields[fabricImageFieldIndex];
       fields[fabricImageFieldIndex] = fields[quantityFieldIndex];

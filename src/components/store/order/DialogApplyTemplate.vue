@@ -14,6 +14,12 @@
         >This will overwrite any existing values for the selected
         {{ choosedTemplate.garmentType.name }}.</v-card-text
       >
+      <v-card-text class="scrollable pt-0 notice" v-if="isMeasurement">
+        <v-checkbox
+          v-model="selected"
+          label="Display deviations from Try-on Size measurements"
+        ></v-checkbox>
+      </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
@@ -34,10 +40,15 @@
 export default {
   props: {
     activator: String,
+    isMeasurement: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       isOpen: false,
+      selected: true,
       choosedTemplate: {},
     };
   },
@@ -62,7 +73,11 @@ export default {
       this.isOpen = false;
     },
     continueAddTemplateValues() {
-      this.$emit("continueAddTemplateValues", this.choosedTemplate);
+      this.$emit(
+        "continueAddTemplateValues",
+        this.choosedTemplate,
+        this.selected
+      );
       this.cancel();
     },
   },

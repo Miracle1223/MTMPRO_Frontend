@@ -320,7 +320,7 @@ export default {
     return {
       manufacturers: [],
       headers: [
-        { text: "Fabric Source", value: "name" },
+        { text: "Fabric Source", value: "showName" },
         { text: "Shipping Address", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
@@ -338,7 +338,7 @@ export default {
       times,
       am_pm,
       timezones,
-      timezone: "",
+      timezone: -5,
       search: "",
       loadingRemove: false,
       btnloader: false,
@@ -458,6 +458,9 @@ export default {
             return fsEmail.fs2storeSelected.fabricSource.id == fabricSource.id;
           });
           fabricSource.emails = fsEmails;
+          if (fsEmails.length) {
+            fabricSource.carbonType = fsEmails[0].carbonType;
+          }
         });
       } catch (error) {
         const obj = {
@@ -536,7 +539,14 @@ export default {
       try {
         const resp = await this.$http.get(`/fabric-po/time/${this.storeId}`);
         const { fabricPOTimezone, fabricPOSchedules } = resp.data;
-        this.timezone = fabricPOTimezone.timeOffset;
+        if (fabricPOTimezone) {
+          this.timezone = fabricPOTimezone.timeOffset;
+        }
+
+        if (!fabricPOSchedules) {
+          return;
+        }
+
         fabricPOSchedules.forEach((fabricPOSchedule) => {
           const dayData = this.weeks[fabricPOSchedule.day];
           if (dayData) {

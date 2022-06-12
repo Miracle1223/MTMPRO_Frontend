@@ -203,9 +203,6 @@
                   icon
                   :small="$vuetify.breakpoint.smAndUp"
                   class="float-right"
-                  :disabled="
-                    item.status == 'Sent' || item.status == 'Confirmed'
-                  "
                   v-on="onMenu"
                 >
                   <v-icon size="20">mdi-dots-vertical</v-icon>
@@ -242,9 +239,7 @@
                   <v-list-item
                     class="pl-4 pr-10"
                     @click="deletePurchasedFabric(item)"
-                    :disabled="
-                      item.status == 'Sent' || item.status == 'Confirmed'
-                    "
+                    v-if="item.status != 'Sent' && item.status != 'Confirmed'"
                   >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19" color="error"
@@ -253,6 +248,20 @@
                     </v-list-item-icon>
                     <v-list-item-title class="error--text"
                       >Delete fabric</v-list-item-title
+                    >
+                  </v-list-item>
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="deletePurchasedFabric(item)"
+                    v-else-if="$auth.isStoreAdmin || $auth.isGlobalAdmin"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19" color="error"
+                        >mdi-trash-can-outline</v-icon
+                      >
+                    </v-list-item-icon>
+                    <v-list-item-title class="error--text"
+                      >Delete fabric (Admin)</v-list-item-title
                     >
                   </v-list-item>
                 </v-list>
@@ -415,9 +424,9 @@ export default {
       try {
         const resp = await this.$http.get(`/fabric-po/send-email/${item.id}`);
 
-        if (resp.data == "failed") {
+        if (resp.data != "email sent") {
           const obj = {
-            message: "Failed to send email",
+            message: "Failed to send email. " + resp.data,
             color: "error",
           };
           this.$root.openSnackbar(obj);
