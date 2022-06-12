@@ -35,7 +35,7 @@
         </v-stepper-step>
         <v-stepper-content step="1">
           <v-card-text class="px-0 pt-0"
-            >Which garment would you like to create a fit model
+            >Which garment would you like to create a try-on size
             for?</v-card-text
           >
           <v-data-table
@@ -85,7 +85,7 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
-          <div>Fit Model Name</div>
+          <div>Try-on Size Name</div>
           <v-fade-transition>
             <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">{{
               templateName
@@ -94,7 +94,7 @@
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0"
-            >What is the name of this new fit model?</v-card-text
+            >What is the name of this new try-on size?</v-card-text
           >
           <div class="mt-10 mb-5" style="max-width: 400px">
             <v-text-field

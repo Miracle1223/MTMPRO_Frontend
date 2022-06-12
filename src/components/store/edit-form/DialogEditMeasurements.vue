@@ -192,7 +192,7 @@
                           <v-icon left color="grey darken-1">
                             mdi-menu-down
                           </v-icon>
-                          Fit Model
+                          Try-on Size
                         </v-btn>
                       </template>
                       <v-sheet v-if="templates && templates.length">

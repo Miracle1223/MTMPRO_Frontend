@@ -17,7 +17,7 @@
 
       <!-- Errors -->
       <div>
-        <v-card-text style="min-height: 90px" class="py-0 my-0">
+        <v-card-text style="min-height: 90px" class="py-0 my-0" v-if="hasError">
           <div class="rounded pt-3 pb-0 px-5 d-flex notice-alert">
             <div>
               <v-icon size="22" class="mr-3">mdi-alert-circle</v-icon>
@@ -965,6 +965,34 @@ export default {
         }
       });
       return totalCount;
+    },
+    hasError() {
+      if (
+        !this.companyMails ||
+        this.submitOrderData.some(
+          (item) => !this.availableManufMails.includes(item.manufacturer.name)
+        )
+      ) {
+        return true;
+      }
+      if (this.isPOEnabled && !this.storeReplyEmail) {
+        return true;
+      }
+      if (
+        this.isPOEnabled &&
+        !this.submitOrderData.every((item) =>
+          this.hasShippingInfo(item.manufacturer.id)
+        )
+      ) {
+        return true;
+      }
+      if (
+        this.isPOEnabled &&
+        !this.submitOrderData.every((item) => this.hasFabricInfo(item))
+      ) {
+        return true;
+      }
+      return false;
     },
   },
   filters,
