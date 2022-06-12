@@ -97,12 +97,36 @@
               class="field-value multi-select-content"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
-              <ul>
-                <li v-for="(val, index1) in item.selectedItem" :key="index1">
-                  {{ val.value }}
-                  <div class="text-caption grey--text">{{ val.mfCode }}</div>
-                </li>
-              </ul>
+              <template v-if="hasLastLockedField(item)">
+                <ul>
+                  <li
+                    v-for="(val, index1) in item.selectedItem"
+                    :key="index1"
+                    class="font-weight-bold"
+                  >
+                    {{ val.value }}
+                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                  </li>
+                </ul>
+                <ul>
+                  <li
+                    v-for="(val, index1) in getLastLockedField(item) || []"
+                    :key="index1"
+                    class="locked-field"
+                  >
+                    {{ val.value }}
+                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                  </li>
+                </ul>
+              </template>
+              <template v-else>
+                <ul>
+                  <li v-for="(val, index1) in item.selectedItem" :key="index1">
+                    {{ val.value }}
+                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                  </li>
+                </ul>
+              </template>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
@@ -387,6 +411,23 @@ export default {
             lockedField.value != field.selectedItem.value
         );
       }
+      if (field.inputType == "MULTI_SELECT") {
+        if (!field.selectedItem) {
+          return false;
+        }
+        return this.lockedFields.some((lockedField) => {
+          if (lockedField.name != field.name) {
+            return false;
+          }
+          let values = JSON.parse(lockedField.value);
+          if (values.length != field.selectedItem.length) {
+            return true;
+          }
+          return field.selectedItem.some(
+            (item, index) => item.value != values[index].value
+          );
+        });
+      }
 
       return this.lockedFields.some(
         (lockedField) =>
@@ -401,6 +442,10 @@ export default {
 
       if (!curLockedField) {
         return "";
+      }
+      if (field.inputType == "MULTI_SELECT") {
+        debugger;
+        return JSON.parse(curLockedField.value);
       }
       return curLockedField.value;
     },

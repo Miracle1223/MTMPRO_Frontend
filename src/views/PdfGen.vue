@@ -1578,19 +1578,19 @@ export default {
             el.value = arrayValue;
           } else if (
             el.inputType === "MULTI_SELECT" &&
-            el.value &&
+            typeof el.value == "string" &&
             this.garment.garmentStatus === "locked"
           ) {
             el.value = JSON.parse(el.value);
-            const selectedArray = [];
-            el.value.forEach((element) => {
-              const selectedVal = element.split("->");
-              selectedArray.push({
-                value: selectedVal ? selectedVal[0] : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-              });
-            });
-            el.value = selectedArray;
+            // const selectedArray = [];
+            // el.value.forEach((element) => {
+            //   const selectedVal = element.split("->");
+            //   selectedArray.push({
+            //     value: selectedVal ? selectedVal[0] : "",
+            //     mfCode: selectedVal[1] ? selectedVal[1] : "",
+            //   });
+            // });
+            // el.value = selectedArray;
           }
           const typeOF = typeof el.value;
           if (
