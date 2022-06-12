@@ -108,10 +108,27 @@
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              {{ item.selectedItem ? item.selectedItem.value : "" }}
-              <span class="text-caption grey--text">{{
-                item.selectedItem ? item.selectedItem.mfCode : ""
-              }}</span>
+              <template v-if="hasLastLockedField(item)">
+                <span class="font-weight-bold">
+                  {{ item.selectedItem ? item.selectedItem.value : "" }}
+                  <span class="text-caption grey--text">{{
+                    item.selectedItem ? item.selectedItem.mfCode : ""
+                  }}</span>
+                </span>
+                <br />
+                <span class="locked-field">
+                  {{ getLastLockedField(item) }}
+                  <span class="text-caption grey--text">{{
+                    item.selectedItem ? item.selectedItem.mfCode : ""
+                  }}</span>
+                </span>
+              </template>
+              <template v-else>
+                {{ item.selectedItem ? item.selectedItem.value : "" }}
+                <span class="text-caption grey--text">{{
+                  item.selectedItem ? item.selectedItem.mfCode : ""
+                }}</span>
+              </template>
             </v-list-item-content>
           </v-list-item>
 
@@ -127,11 +144,25 @@
                 </span>
               </div>
             </v-list-item-content>
-            <v-list-item-content
-              class="field-value align-self-start pt-0 text-area-content"
-              v-html="item.selectedItem"
-            >
-            </v-list-item-content>
+            <template v-if="hasLastLockedField(item)">
+              <v-list-item-content
+                class="field-value align-self-start pt-0 text-area-content"
+                v-html="item.selectedItem"
+              >
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value align-self-start pt-0 text-area-content locked-field"
+                v-html="getLastLockedField(item)"
+              >
+              </v-list-item-content>
+            </template>
+            <template v-else>
+              <v-list-item-content
+                class="field-value align-self-start pt-0 text-area-content"
+                v-html="item.selectedItem"
+              >
+              </v-list-item-content>
+            </template>
           </v-list-item>
 
           <v-list-item v-else-if="item.inputType == 'SECTION'">
@@ -346,6 +377,17 @@ export default {
       if (this.section != "Measurements") {
         return false;
       }
+      if (field.inputType == "SINGLE_SELECT") {
+        if (!field.selectedItem) {
+          return false;
+        }
+        return this.lockedFields.some(
+          (lockedField) =>
+            lockedField.name == field.name &&
+            lockedField.value != field.selectedItem.value
+        );
+      }
+
       return this.lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name &&
@@ -356,6 +398,7 @@ export default {
       let curLockedField = this.lockedFields.find(
         (lockedField) => lockedField.name == field.name
       );
+
       if (!curLockedField) {
         return "";
       }
