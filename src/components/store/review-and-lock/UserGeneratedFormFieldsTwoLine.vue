@@ -459,11 +459,6 @@ export default {
   flex-direction: column;
 }
 
-.locked-field {
-  text-decoration: line-through;
-  text-decoration-color: red;
-}
-
 // .edit:hover {
 //   cursor: pointer;
 // }

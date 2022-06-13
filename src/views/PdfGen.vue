@@ -536,7 +536,38 @@
                       class="field-value"
                       v-if="item.inputType == 'SINGLE_SELECT'"
                     >
-                      <div>
+                      <div v-if="hasLastLockedField(item)">
+                        <span
+                          class="d-inline font-weight-bold"
+                          :class="{
+                            'mfCode-margin': item.value && item.value.mfCode,
+                          }"
+                          >{{ item.value.value }}</span
+                        >
+
+                        <span
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode d-inline-block font-weight-bold"
+                        >
+                          {{ item.value.mfCode }}
+                        </span>
+                        <br />
+                        <span
+                          class="d-inline locked-field"
+                          :class="{
+                            'mfCode-margin': item.value && item.value.mfCode,
+                          }"
+                          >{{ getLastLockedField(item) }}</span
+                        >
+
+                        <span
+                          v-if="item.value && item.value.mfCode"
+                          class="mfCode d-inline-block locked-field"
+                        >
+                          {{ item.value.mfCode }}
+                        </span>
+                      </div>
+                      <div v-else>
                         <span
                           class="d-inline"
                           :class="{
@@ -560,8 +591,8 @@
                       class="field-value multi-select-content"
                       v-else-if="item.inputType === 'MULTI_SELECT'"
                     >
-                      <div v-if="garment.garmentStatus === 'locked'">
-                        <ul>
+                      <template v-if="hasLastLockedField(item)">
+                        <ul class="font-weight-bold">
                           <li
                             v-for="(item, index1) in item.value"
                             :key="index1"
@@ -584,12 +615,10 @@
                             </div>
                           </li>
                         </ul>
-                      </div>
-
-                      <div v-else>
-                        <ul>
+                        <ul class="locked-field">
                           <li
-                            v-for="(item, index1) in item.selectedItem"
+                            v-for="(item, index1) in getLastLockedField(item) ||
+                            []"
                             :key="index1"
                           >
                             <div>
@@ -610,16 +639,73 @@
                             </div>
                           </li>
                         </ul>
-                      </div>
+                      </template>
+                      <template v-else>
+                        <div v-if="garment.garmentStatus === 'locked'">
+                          <ul>
+                            <li
+                              v-for="(item, index1) in item.value"
+                              :key="index1"
+                            >
+                              <div>
+                                <span
+                                  class="d-inline"
+                                  :class="{
+                                    'mr-1': item.value && item.value.mfCode,
+                                  }"
+                                  >{{ item.value }}</span
+                                >
+
+                                <span
+                                  v-if="item && item.mfCode"
+                                  class="mfCode d-inline-block"
+                                >
+                                  {{ item.mfCode }}
+                                </span>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+
+                        <div v-else>
+                          <ul>
+                            <li
+                              v-for="(item, index1) in item.selectedItem"
+                              :key="index1"
+                            >
+                              <div>
+                                <span
+                                  class="d-inline"
+                                  :class="{
+                                    'mr-1': item.value && item.value.mfCode,
+                                  }"
+                                  >{{ item.value }}</span
+                                >
+
+                                <span
+                                  v-if="item && item.mfCode"
+                                  class="mfCode d-inline-block"
+                                >
+                                  {{ item.mfCode }}
+                                </span>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                      </template>
                     </v-list-item-content>
 
                     <!-- all other field types -->
 
-                    <v-list-item-content
-                      class="field-value"
-                      v-else
-                      v-html="item.value"
-                    >
+                    <v-list-item-content class="field-value" v-else>
+                      <template v-if="hasLastLockedField(item)">
+                        <span class="font-weight-bold">{{ item.value }}</span>
+                        <br />
+                        <span class="locked-field">
+                          {{ getLastLockedField(item) }}
+                        </span>
+                      </template>
+                      <template v-else>{{ item.value }}</template>
                     </v-list-item-content>
                   </v-list-item>
 
@@ -647,12 +733,25 @@
                       </div>
                     </v-list-item-content>
 
-                    <v-list-item-content
-                      class="field-value align-self-start pt-0 text-area-content"
-                      v-html="item.value"
-                      v-if="item.value"
-                    >
-                    </v-list-item-content>
+                    <template v-if="hasLastLockedField(item)">
+                      <v-list-item-content
+                        class="field-value align-self-start pt-0 text-area-content"
+                        v-html="item.value"
+                      >
+                      </v-list-item-content>
+                      <v-list-item-content
+                        class="field-value align-self-start pt-0 text-area-content locked-field"
+                        v-html="getLastLockedField(item)"
+                      >
+                      </v-list-item-content>
+                    </template>
+                    <template v-else>
+                      <v-list-item-content
+                        class="field-value align-self-start pt-0 text-area-content"
+                        v-html="item.value"
+                      >
+                      </v-list-item-content>
+                    </template>
                   </v-list-item>
 
                   <v-list-item v-else-if="item.inputType == 'SECTION'">
@@ -1217,6 +1316,7 @@ export default {
       fabricRotate2: null,
       fabricSourceName: "",
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      lockedFields: [],
     };
   },
   created() {
@@ -1785,6 +1885,7 @@ export default {
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
         this.fabricSourceName = this.garment.fabric_source;
+        this.lockedFields = resp.data.lastLockedData;
 
         this.secondFabricObj.form[0].value = this.garment.fabric_source2;
         this.secondFabricObj.form[1].value = this.garment.fabric_number2;
@@ -1954,6 +2055,58 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    hasLastLockedField(field) {
+      if (this.garment.garmentStatus != "locked") {
+        return false;
+      }
+      if (field.type != "MEASUREMENT") {
+        return false;
+      }
+      if (field.inputType == "SINGLE_SELECT") {
+        // debugger;
+        if (!field.value.value) {
+          return false;
+        }
+        return this.lockedFields.some(
+          (lockedField) =>
+            lockedField.name == field.name &&
+            lockedField.value != field.value.value
+        );
+      }
+      if (field.inputType == "MULTI_SELECT") {
+        return this.lockedFields.some((lockedField) => {
+          if (lockedField.name != field.name) {
+            return false;
+          }
+          let values = JSON.parse(lockedField.value);
+          let fieldValues = field.value;
+          if (values.length != fieldValues.length) {
+            return true;
+          }
+          return fieldValues.some(
+            (item, index) => item.value != values[index].value
+          );
+        });
+      }
+
+      return this.lockedFields.some(
+        (lockedField) =>
+          lockedField.name == field.name && lockedField.value != field.value
+      );
+    },
+    getLastLockedField(field) {
+      let curLockedField = this.lockedFields.find(
+        (lockedField) => lockedField.name == field.name
+      );
+
+      if (!curLockedField) {
+        return "";
+      }
+      if (field.inputType == "MULTI_SELECT") {
+        return JSON.parse(curLockedField.value);
+      }
+      return curLockedField.value;
     },
   },
 };
