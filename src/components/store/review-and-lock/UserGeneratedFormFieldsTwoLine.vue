@@ -444,7 +444,6 @@ export default {
         return "";
       }
       if (field.inputType == "MULTI_SELECT") {
-        debugger;
         return JSON.parse(curLockedField.value);
       }
       return curLockedField.value;
