@@ -308,6 +308,7 @@
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="measurementsBookendBasicInfo"
+                    :lockedFields="lastLockedMeasurementFields"
                   />
                 </template>
               </v-col>
@@ -525,6 +526,7 @@ export default {
       fabricRotate2: null,
       disableLock: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      lastLockedMeasurementFields: [],
     };
   },
   mounted() {
@@ -658,10 +660,12 @@ export default {
 
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.secondFabricObj.form.splice(3, 1);
+      this.lastLockedMeasurementFields = [];
 
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
+        this.fetchLastMeasurement();
       } else {
         this.setItemGI();
         this.setItemMeasurementBasicInfo();
@@ -1676,6 +1680,27 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    async fetchLastMeasurement() {
+      try {
+        const garmentId = this.garment.id;
+        const orderId = this.garment.order.id;
+        const customerId = this.ongoingCustomer.id;
+        const manufacturerId = this.garment.form.manufacturer.id;
+        const garmentTypeId = this.garment.form.garmentType.id;
+
+        const resp = await this.$http.get(
+          `garment/last-locked/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+        );
+        this.lastLockedMeasurementFields = resp.data;
+        console.log(this.lastLockedMeasurementFields);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
 };
