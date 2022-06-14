@@ -344,6 +344,8 @@
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
+                    :lockedFields="lastLockedMeasurementFields"
+                    :composite="true"
                   />
                 </template>
               </v-col>

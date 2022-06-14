@@ -83,28 +83,76 @@
                 item.inputType === 'NUMERIC' ||
                 item.inputType === 'BOOLEAN'
               "
-              v-html="item.selectedItem"
             >
+              <template v-if="hasLastLockedField(item)">
+                <span class="font-weight-bold">{{ item.selectedItem }}</span>
+                <br />
+                <span class="locked-field">{{ getLastLockedField(item) }}</span>
+              </template>
+              <template v-else>
+                {{ item.selectedItem }}
+              </template>
             </v-list-item-content>
             <v-list-item-content
               class="field-value multi-select-content"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
-              <ul>
-                <li v-for="(val, index1) in item.selectedItem" :key="index1">
-                  {{ val.value }}
-                  <div class="text-caption grey--text">{{ val.mfCode }}</div>
-                </li>
-              </ul>
+              <template v-if="hasLastLockedField(item)">
+                <ul>
+                  <li
+                    v-for="(val, index1) in item.selectedItem"
+                    :key="index1"
+                    class="font-weight-bold"
+                  >
+                    {{ val.value }}
+                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                  </li>
+                </ul>
+                <ul>
+                  <li
+                    v-for="(val, index1) in getLastLockedField(item) || []"
+                    :key="index1"
+                    class="locked-field"
+                  >
+                    {{ val }}
+                    <!-- <div class="text-caption grey--text">{{ val.mfCode }}</div> -->
+                  </li>
+                </ul>
+              </template>
+              <template v-else>
+                <ul>
+                  <li v-for="(val, index1) in item.selectedItem" :key="index1">
+                    {{ val.value }}
+                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                  </li>
+                </ul>
+              </template>
             </v-list-item-content>
             <v-list-item-content
               class="field-value"
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
-              {{ item.selectedItem ? item.selectedItem.value : "" }}
-              <span class="text-caption grey--text">{{
-                item.selectedItem ? item.selectedItem.mfCode : ""
-              }}</span>
+              <template v-if="hasLastLockedField(item)">
+                <span class="font-weight-bold">
+                  {{ item.selectedItem ? item.selectedItem.value : "" }}
+                  <span class="text-caption grey--text">{{
+                    item.selectedItem ? item.selectedItem.mfCode : ""
+                  }}</span>
+                </span>
+                <br />
+                <span class="locked-field">
+                  {{ getLastLockedField(item) }}
+                  <span class="text-caption grey--text">{{
+                    item.selectedItem ? item.selectedItem.mfCode : ""
+                  }}</span>
+                </span>
+              </template>
+              <template v-else>
+                {{ item.selectedItem ? item.selectedItem.value : "" }}
+                <span class="text-caption grey--text">{{
+                  item.selectedItem ? item.selectedItem.mfCode : ""
+                }}</span>
+              </template>
             </v-list-item-content>
           </v-list-item>
 
@@ -120,11 +168,25 @@
                 </span>
               </div>
             </v-list-item-content>
-            <v-list-item-content
-              class="field-value align-self-start pt-0 text-area-content"
-              v-html="item.selectedItem"
-            >
-            </v-list-item-content>
+            <template v-if="hasLastLockedField(item)">
+              <v-list-item-content
+                class="field-value align-self-start pt-0 text-area-content"
+                v-html="item.selectedItem"
+              >
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value align-self-start pt-0 text-area-content locked-field"
+                v-html="getLastLockedField(item)"
+              >
+              </v-list-item-content>
+            </template>
+            <template v-else>
+              <v-list-item-content
+                class="field-value align-self-start pt-0 text-area-content"
+                v-html="item.selectedItem"
+              >
+              </v-list-item-content>
+            </template>
           </v-list-item>
 
           <v-list-item v-else-if="item.inputType == 'SECTION'">
@@ -193,6 +255,14 @@ export default {
     status: {
       type: String,
       default: "",
+    },
+    lockedFields: {
+      type: Array,
+      default: () => [],
+    },
+    composite: {
+      type: Boolean,
+      default: false,
     },
   },
   // components: {
@@ -330,6 +400,57 @@ export default {
     },
     handleUpdate() {
       this.$emit("update");
+    },
+    hasLastLockedField(field) {
+      if (this.section != "Measurements") {
+        return false;
+      }
+      if (field.inputType == "SINGLE_SELECT") {
+        if (!field.selectedItem) {
+          return false;
+        }
+        return this.lockedFields.some(
+          (lockedField) =>
+            lockedField.name == field.name &&
+            lockedField.value != field.selectedItem.value
+        );
+      }
+      if (field.inputType == "MULTI_SELECT") {
+        if (!field.selectedItem) {
+          return false;
+        }
+        return this.lockedFields.some((lockedField) => {
+          if (lockedField.name != field.name) {
+            return false;
+          }
+          let values = JSON.parse(lockedField.value);
+          if (values.length != field.selectedItem.length) {
+            return true;
+          }
+          return field.selectedItem.some(
+            (item, index) => item.value != values[index].value
+          );
+        });
+      }
+
+      return this.lockedFields.some(
+        (lockedField) =>
+          lockedField.name == field.name &&
+          lockedField.value != field.selectedItem
+      );
+    },
+    getLastLockedField(field) {
+      let curLockedField = this.lockedFields.find(
+        (lockedField) => lockedField.name == field.name
+      );
+
+      if (!curLockedField) {
+        return "";
+      }
+      if (field.inputType == "MULTI_SELECT") {
+        return JSON.parse(curLockedField.value);
+      }
+      return curLockedField.value;
     },
   },
 };

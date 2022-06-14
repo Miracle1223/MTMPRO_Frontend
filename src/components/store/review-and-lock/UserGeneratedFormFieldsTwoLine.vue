@@ -327,14 +327,14 @@ export default {
           field.selectedItem &&
           this.status === "locked"
         ) {
-          if (!field.selectedItem.value) {
-            const selectedVal = field.selectedItem.split("->");
-            let obj = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            field.selectedItem = obj;
-          }
+          // if (!field.selectedItem.value) {
+          //   const selectedVal = field.selectedItem.split("->");
+          //   let obj = {
+          //     value: selectedVal[0],
+          //     mfCode: selectedVal[1] ? selectedVal[1] : "",
+          //   };
+          //   field.selectedItem = obj;
+          // }
         }
       });
       for (let col = 0; col < this.cols; col++) {
