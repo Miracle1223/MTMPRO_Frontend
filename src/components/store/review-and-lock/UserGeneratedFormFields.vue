@@ -149,7 +149,11 @@
                 </span>
               </template>
               <template v-else>
-                {{ item.selectedItem }}
+                {{
+                  item.selectedItem
+                    ? item.selectedItem.value || item.selectedItem
+                    : ""
+                }}
                 <span class="text-caption grey--text">{{
                   item.selectedItem ? item.selectedItem.mfCode : ""
                 }}</span>
@@ -171,7 +175,7 @@
             </v-list-item-content>
             <template v-if="hasLastLockedField(item)">
               <v-list-item-content
-                class="field-value align-self-start pt-0 text-area-content"
+                class="field-value align-self-start pt-0 text-area-content font-weight-bold"
                 v-html="item.selectedItem"
               >
               </v-list-item-content>

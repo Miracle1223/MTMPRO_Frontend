@@ -148,7 +148,11 @@
                 </span>
               </template>
               <template v-else>
-                {{ item.selectedItem }}
+                {{
+                  item.selectedItem
+                    ? item.selectedItem.value || item.selectedItem
+                    : ""
+                }}
                 <span class="text-caption grey--text">{{
                   item.selectedItem ? item.selectedItem.mfCode : ""
                 }}</span>
