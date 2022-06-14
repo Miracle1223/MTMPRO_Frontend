@@ -1125,7 +1125,38 @@
                         class="field-value"
                         v-if="item.inputType === 'SINGLE_SELECT'"
                       >
-                        <div>
+                        <div v-if="hasLastLockedField(item)">
+                          <span
+                            class="d-inline font-weight-bold"
+                            :class="{
+                              'mfCode-margin': item.value && item.value.mfCode,
+                            }"
+                            >{{ item.value.value }}</span
+                          >
+
+                          <span
+                            v-if="item.value && item.value.mfCode"
+                            class="mfCode d-inline-block font-weight-bold"
+                          >
+                            {{ item.value.mfCode }}
+                          </span>
+                          <br />
+                          <span
+                            class="d-inline locked-field"
+                            :class="{
+                              'mfCode-margin': item.value && item.value.mfCode,
+                            }"
+                            >{{ getLastLockedField(item) }}</span
+                          >
+
+                          <span
+                            v-if="item.value && item.value.mfCode"
+                            class="mfCode d-inline-block locked-field"
+                          >
+                            {{ item.value.mfCode }}
+                          </span>
+                        </div>
+                        <div v-else>
                           <span
                             class="d-inline"
                             :class="{
@@ -1133,6 +1164,7 @@
                             }"
                             >{{ item.value.value }}</span
                           >
+
                           <span
                             v-if="item.value && item.value.mfCode"
                             class="mfCode d-inline-block"
@@ -1147,8 +1179,8 @@
                         v-else-if="item.inputType === 'MULTI_SELECT'"
                         class="field-value multi-select-content"
                       >
-                        <div v-if="garment.garmentStatus === 'locked'">
-                          <ul>
+                        <template v-if="hasLastLockedField(item)">
+                          <ul class="font-weight-bold">
                             <li
                               v-for="(item, index1) in item.value"
                               :key="index1"
@@ -1161,6 +1193,7 @@
                                   }"
                                   >{{ item.value }}</span
                                 >
+
                                 <span
                                   v-if="item && item.mfCode"
                                   class="mfCode d-inline-block"
@@ -1170,40 +1203,97 @@
                               </div>
                             </li>
                           </ul>
-                        </div>
-
-                        <div v-else>
-                          <ul>
+                          <ul class="locked-field">
                             <li
-                              v-for="(item, index1) in item.selectedItem"
+                              v-for="(item, index1) in getLastLockedField(
+                                item
+                              ) || []"
                               :key="index1"
                             >
                               <div>
                                 <span
                                   class="d-inline"
                                   :class="{
-                                    'mfCode-margin': item && item.mfCode,
+                                    'mr-1': item.value && item.value.mfCode,
                                   }"
-                                  >{{ item.value }}</span
+                                  >{{ item }}</span
                                 >
-                                <span
+
+                                <!-- <span
                                   v-if="item && item.mfCode"
                                   class="mfCode d-inline-block"
                                 >
                                   {{ item.mfCode }}
-                                </span>
+                                </span> -->
                               </div>
                             </li>
                           </ul>
-                        </div>
+                        </template>
+                        <template v-else>
+                          <div v-if="garment.garmentStatus === 'locked'">
+                            <ul>
+                              <li
+                                v-for="(item, index1) in item.value"
+                                :key="index1"
+                              >
+                                <div>
+                                  <span
+                                    class="d-inline"
+                                    :class="{
+                                      'mr-1': item.value && item.value.mfCode,
+                                    }"
+                                    >{{ item.value }}</span
+                                  >
+
+                                  <span
+                                    v-if="item && item.mfCode"
+                                    class="mfCode d-inline-block"
+                                  >
+                                    {{ item.mfCode }}
+                                  </span>
+                                </div>
+                              </li>
+                            </ul>
+                          </div>
+
+                          <div v-else>
+                            <ul>
+                              <li
+                                v-for="(item, index1) in item.selectedItem"
+                                :key="index1"
+                              >
+                                <div>
+                                  <span
+                                    class="d-inline"
+                                    :class="{
+                                      'mr-1': item.value && item.value.mfCode,
+                                    }"
+                                    >{{ item.value }}</span
+                                  >
+
+                                  <span
+                                    v-if="item && item.mfCode"
+                                    class="mfCode d-inline-block"
+                                  >
+                                    {{ item.mfCode }}
+                                  </span>
+                                </div>
+                              </li>
+                            </ul>
+                          </div>
+                        </template>
                       </v-list-item-content>
 
                       <!-- all other fields -->
-                      <v-list-item-content
-                        class="field-value"
-                        v-else
-                        v-html="item.value"
-                      >
+                      <v-list-item-content class="field-value" v-else>
+                        <template v-if="hasLastLockedField(item)">
+                          <span class="font-weight-bold">{{ item.value }}</span>
+                          <br />
+                          <span class="locked-field">
+                            {{ getLastLockedField(item) }}
+                          </span>
+                        </template>
+                        <template v-else>{{ item.value }}</template>
                       </v-list-item-content>
                     </v-list-item>
 
@@ -1230,12 +1320,25 @@
                           </span>
                         </div>
                       </v-list-item-content>
-                      <v-list-item-content
-                        class="field-value align-self-start pt-0 text-area-content"
-                        v-html="item.value"
-                        v-if="item.value"
-                      >
-                      </v-list-item-content>
+                      <template v-if="hasLastLockedField(item)">
+                        <v-list-item-content
+                          class="field-value align-self-start pt-0 text-area-content"
+                          v-html="item.value"
+                        >
+                        </v-list-item-content>
+                        <v-list-item-content
+                          class="field-value align-self-start pt-0 text-area-content locked-field"
+                          v-html="getLastLockedField(item)"
+                        >
+                        </v-list-item-content>
+                      </template>
+                      <template v-else>
+                        <v-list-item-content
+                          class="field-value align-self-start pt-0 text-area-content"
+                          v-html="item.value"
+                        >
+                        </v-list-item-content>
+                      </template>
                     </v-list-item>
                     <v-list-item v-else-if="item.inputType == 'SECTION'">
                       <v-list-item-content
@@ -2063,19 +2166,29 @@ export default {
       if (field.type != "MEASUREMENT") {
         return false;
       }
+      let lockedFields = this.lockedFields;
+      if (this.garment.garmentType == "composite") {
+        let garmentType = field.parentGarmentType
+          ? field.parentGarmentType.name
+          : "";
+        lockedFields = lockedFields.filter(
+          (item) =>
+            item.parentGarmentType && item.parentGarmentType.name == garmentType
+        );
+      }
       if (field.inputType == "SINGLE_SELECT") {
         // debugger;
         if (!field.value.value) {
           return false;
         }
-        return this.lockedFields.some(
+        return lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
             lockedField.value != field.value.value
         );
       }
       if (field.inputType == "MULTI_SELECT") {
-        return this.lockedFields.some((lockedField) => {
+        return lockedFields.some((lockedField) => {
           if (lockedField.name != field.name) {
             return false;
           }
@@ -2090,7 +2203,7 @@ export default {
         });
       }
 
-      return this.lockedFields.some(
+      return lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name && lockedField.value != field.value
       );

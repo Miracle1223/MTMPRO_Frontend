@@ -344,7 +344,7 @@
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
-                    :lockedFields="lastLockedMeasurementFields"
+                    :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
                   />
                 </template>
@@ -1713,6 +1713,12 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    getLastLockedFieldForGarment(garmentType) {
+      return this.lastLockedMeasurementFields.filter(
+        (item) =>
+          item.parentGarmentType && item.parentGarmentType.name == garmentType
+      );
     },
   },
 };

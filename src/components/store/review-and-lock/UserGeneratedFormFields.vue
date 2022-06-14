@@ -134,7 +134,8 @@
             >
               <template v-if="hasLastLockedField(item)">
                 <span class="font-weight-bold">
-                  {{ item.selectedItem ? item.selectedItem.value : "" }}
+                  <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
+                  {{ item.selectedItem }}
                   <span class="text-caption grey--text">{{
                     item.selectedItem ? item.selectedItem.mfCode : ""
                   }}</span>
