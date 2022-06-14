@@ -122,7 +122,7 @@
               <template v-else>
                 <ul>
                   <li v-for="(val, index1) in item.selectedItem" :key="index1">
-                    {{ val.value }}
+                    {{ val ? val.value : "" }}
                     <div class="text-caption grey--text">{{ val.mfCode }}</div>
                   </li>
                 </ul>
@@ -149,7 +149,7 @@
                 </span>
               </template>
               <template v-else>
-                {{ item.selectedItem ? item.selectedItem.value : "" }}
+                {{ item.selectedItem }}
                 <span class="text-caption grey--text">{{
                   item.selectedItem ? item.selectedItem.mfCode : ""
                 }}</span>
@@ -413,7 +413,7 @@ export default {
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            lockedField.value != field.selectedItem.value
+            lockedField.value != field.selectedItem
         );
       }
       if (field.inputType == "MULTI_SELECT") {
@@ -429,7 +429,7 @@ export default {
             return true;
           }
           return field.selectedItem.some(
-            (item, index) => item.value != values[index].value
+            (item, index) => item.value != values[index]
           );
         });
       }

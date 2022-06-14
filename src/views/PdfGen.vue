@@ -2197,9 +2197,7 @@ export default {
           if (values.length != fieldValues.length) {
             return true;
           }
-          return fieldValues.some(
-            (item, index) => item.value != values[index].value
-          );
+          return fieldValues.some((item, index) => item.value != values[index]);
         });
       }
 
