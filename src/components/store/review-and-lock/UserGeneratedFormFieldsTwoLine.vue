@@ -409,7 +409,6 @@ export default {
         if (!field.selectedItem) {
           return false;
         }
-        debugger;
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&

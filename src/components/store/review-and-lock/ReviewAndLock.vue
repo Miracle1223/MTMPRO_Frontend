@@ -1704,7 +1704,7 @@ export default {
         }
 
         this.lastLockedMeasurementFields = resp.data;
-        console.log(this.lastLockedMeasurementFields);
+        // console.log(this.lastLockedMeasurementFields);
       } catch (error) {
         console.log(error);
         const obj = {
