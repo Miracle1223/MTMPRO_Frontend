@@ -523,7 +523,14 @@
                 "
               >
                 {{ selectedChildElement.name }}
+                <br />
               </v-card-title>
+              <v-card-subtitle
+                class="pl-1 primary--text mfcode-text"
+                v-if="garment.form.manufacturer.showManuCode"
+              >
+                {{ selectedChildElement.mfCode }}
+              </v-card-subtitle>
               <v-card-text class="pa-0">
                 <component
                   v-if="showComponent"
