@@ -134,7 +134,7 @@
             >
               <template v-if="hasLastLockedField(item)">
                 <span class="font-weight-bold">
-                  {{ item.selectedItem }}
+                  {{ item.selectedItem | selectValue }}
                   <span class="text-caption grey--text">{{
                     item.selectedItem ? item.selectedItem.mfCode : ""
                   }}</span>
@@ -148,11 +148,7 @@
                 </span>
               </template>
               <template v-else>
-                {{
-                  item.selectedItem
-                    ? item.selectedItem.value || item.selectedItem
-                    : ""
-                }}
+                {{ item.selectedItem | selectValue }}
                 <span class="text-caption grey--text">{{
                   item.selectedItem ? item.selectedItem.mfCode : ""
                 }}</span>
@@ -412,7 +408,8 @@ export default {
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            lockedField.value != field.selectedItem
+            this.$options.filters.selectValue(lockedField) !=
+              this.$options.filters.selectValue(field.selectedItem)
         );
       }
       if (field.inputType == "MULTI_SELECT") {
@@ -428,11 +425,12 @@ export default {
             return true;
           }
           return field.selectedItem.some(
-            (item, index) => item.value != values[index].value
+            (item, index) =>
+              this.$options.filters.selectValue(item) !=
+              this.$options.filters.selectValue(values[index])
           );
         });
       }
-
       return this.lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name &&

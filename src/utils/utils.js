@@ -271,6 +271,34 @@ const filters = {
       return returnVal;
     }
   },
+  selectValue(value) {
+    if (typeof value == "string") {
+      try {
+        let obj = JSON.parse(value);
+        return obj.value;
+      } catch (err) {
+        return value || "";
+      }
+    } else if (typeof value == "object") {
+      return value.value;
+    } else {
+      return "";
+    }
+  },
+  selectMfCode(value) {
+    if (typeof value == "string") {
+      try {
+        let obj = JSON.parse(value);
+        return obj.mfCode;
+      } catch (err) {
+        return value || "";
+      }
+    } else if (typeof value == "object") {
+      return value.mfCode;
+    } else {
+      return "";
+    }
+  },
 };
 
 const stateAbbrs = [

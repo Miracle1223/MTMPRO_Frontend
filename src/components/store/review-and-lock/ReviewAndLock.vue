@@ -664,10 +664,10 @@ export default {
       this.secondFabricObj.form.splice(3, 1);
       this.lastLockedMeasurementFields = [];
 
+      this.fetchLastMeasurement();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
-        this.fetchLastMeasurement();
       } else {
         this.setItemGI();
         this.setItemMeasurementBasicInfo();
