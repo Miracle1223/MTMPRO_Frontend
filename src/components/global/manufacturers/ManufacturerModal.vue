@@ -70,6 +70,16 @@
               chips
             ></v-autocomplete>
           </div>
+
+          <v-switch
+            class="mt-5"
+            color="primary"
+            v-model="form.showManuCode"
+            @change="isGlobalSwitched"
+            :true-value="true"
+            :false-value="false"
+            label="Show manufacturer codes when selecting options"
+          ></v-switch>
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -94,6 +104,7 @@ const defaultForm = Object.freeze({
   image: null,
   isGlobal: true,
   storeId: [],
+  showManuCode: true,
 });
 export default {
   props: {
