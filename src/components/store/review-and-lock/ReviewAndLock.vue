@@ -1195,8 +1195,8 @@ export default {
           try {
             if (el.selectedItem) {
               el.selectedItem = await this.UpdateURL(el.selectedItem);
-              // const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-              // el["isRotate"] = isMRotate;
+              const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+              el["isRotate"] = isMRotate;
             }
           } catch (e) {
             console.log(e);
