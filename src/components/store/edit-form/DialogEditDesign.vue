@@ -527,7 +527,7 @@
               </v-card-title>
               <v-card-subtitle
                 class="pl-1 primary--text"
-                v-if="garment.showManuCode"
+                v-if="(garment && garment.showManuCode) || showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
@@ -545,7 +545,9 @@
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
                   @blur="istaf = false"
-                  :showManuCode="garment.showManuCode"
+                  :showManuCode="
+                    (garment && garment.showManuCode) || showManuCode
+                  "
                 />
               </v-card-text>
             </v-card>
@@ -602,6 +604,7 @@ import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vu
 import mixin from "@/utils/mixin";
 import { filters, isNullish, SECOND_FABRIC } from "@/utils/utils";
 import _ from "lodash";
+import { mapGetters } from "vuex";
 
 export default {
   name: "EditDesignModal",
@@ -677,6 +680,7 @@ export default {
       secondFabric: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       hasFocus: false,
+      showManuCode: false,
     };
   },
   watch: {
@@ -719,6 +723,7 @@ export default {
     document.removeEventListener("keydown", this.keyNav);
   },
   computed: {
+    ...mapGetters({ storeId: "storeId" }),
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
@@ -1121,13 +1126,17 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    async open() {
+    async open(manuId = null) {
       this.isOpen = true;
       this.secondFabric = false;
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
+      this.showManuCode = false;
+      if (manuId) {
+        this.getShowManuCode(manuId);
+      }
     },
     close() {
       this.isOpen = false;
@@ -1953,6 +1962,9 @@ export default {
       vm.handleDoneLoading = false;
     },
     async fetchFabricSourceInfo() {
+      if (!this.garment) {
+        return;
+      }
       const vm = this;
       try {
         const resp = await vm.$http.get(
@@ -2091,6 +2103,22 @@ export default {
     },
     onFocus(e) {
       console.log(e);
+    },
+    async getShowManuCode(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `garment/get-show-manu-code/${this.storeId}/${manuId}`
+        );
+        if (resp.data) {
+          this.showManuCode = resp.data.showManuCode;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

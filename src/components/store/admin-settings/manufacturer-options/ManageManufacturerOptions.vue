@@ -74,10 +74,13 @@ export default {
     async ManageManf(data) {
       data.prefix = "";
       data.isAutomatic = true;
+      data.showManuCode = false;
       await this.getEmails(data.id);
-      let { prefix, isAutomatic } = await this.getManufacturerPrefixes(data.id);
+      let { prefix, isAutomatic, showManuCode } =
+        await this.getManufacturerPrefixes(data.id);
       data.prefix = prefix;
       data.isAutomatic = isAutomatic;
+      data.showManuCode = showManuCode;
       this.$refs.manageManfModal.open(data);
     },
     newManufacturerCreated(manu) {
