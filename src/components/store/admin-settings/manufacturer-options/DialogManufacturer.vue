@@ -194,6 +194,7 @@ export default {
       const payload = {
         isAutomatic: this.manufacturer.isAutomatic,
         prefix: this.manufacturer.prefix,
+        showManuCode: this.manufacturer.showManuCode,
         storeId: this.storeId,
       };
       return this.$http.put(
