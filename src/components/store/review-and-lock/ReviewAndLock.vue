@@ -664,10 +664,10 @@ export default {
       this.secondFabricObj.form.splice(3, 1);
       this.lastLockedMeasurementFields = [];
 
+      this.fetchLastMeasurement();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
-        this.fetchLastMeasurement();
       } else {
         this.setItemGI();
         this.setItemMeasurementBasicInfo();
@@ -1195,8 +1195,8 @@ export default {
           try {
             if (el.selectedItem) {
               el.selectedItem = await this.UpdateURL(el.selectedItem);
-              // const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-              // el["isRotate"] = isMRotate;
+              const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+              el["isRotate"] = isMRotate;
             }
           } catch (e) {
             console.log(e);
@@ -1704,7 +1704,7 @@ export default {
         }
 
         this.lastLockedMeasurementFields = resp.data;
-        console.log(this.lastLockedMeasurementFields);
+        // console.log(this.lastLockedMeasurementFields);
       } catch (error) {
         console.log(error);
         const obj = {

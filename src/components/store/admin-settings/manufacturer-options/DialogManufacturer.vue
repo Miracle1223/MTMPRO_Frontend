@@ -87,6 +87,16 @@
             </div>
           </v-scroll-x-transition>
         </v-card-text>
+
+        <!-- ShowManuCode Option -->
+        <v-switch
+          class="mt-5 mx-5"
+          color="primary"
+          v-model="manufacturer.showManuCode"
+          :true-value="true"
+          :false-value="false"
+          label="Show manufacturer codes when selecting options"
+        ></v-switch>
       </div>
 
       <v-card-actions class="pb-5">
@@ -114,6 +124,7 @@ export default {
       manufacturer: {
         isAutomatic: true,
         prefix: "",
+        showManuCode: false,
       },
       displayName: "",
       autoNumber: false,
