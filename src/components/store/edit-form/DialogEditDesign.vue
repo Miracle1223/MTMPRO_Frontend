@@ -526,8 +526,8 @@
                 <br />
               </v-card-title>
               <v-card-subtitle
-                class="pl-1 primary--text mfcode-text"
-                v-if="garment.form.manufacturer.showManuCode"
+                class="pl-1 primary--text"
+                v-if="garment.showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
@@ -545,6 +545,7 @@
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
                   @blur="istaf = false"
+                  :showManuCode="garment.showManuCode"
                 />
               </v-card-text>
             </v-card>

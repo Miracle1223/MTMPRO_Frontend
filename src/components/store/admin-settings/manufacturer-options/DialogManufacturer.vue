@@ -124,7 +124,7 @@ export default {
       manufacturer: {
         isAutomatic: true,
         prefix: "",
-        showManuCode: true,
+        showManuCode: false,
       },
       displayName: "",
       autoNumber: false,
