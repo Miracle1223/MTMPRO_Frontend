@@ -410,7 +410,7 @@ export default {
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            this.$options.filters.selectValue(lockedField) !=
+            this.$options.filters.selectValue(lockedField.value) !=
               this.$options.filters.selectValue(field.selectedItem)
         );
       }
