@@ -630,10 +630,7 @@
                                 >{{ item | selectValue }}</span
                               >
 
-                              <span
-                                v-if="item && item.mfCode"
-                                class="mfCode d-inline-block"
-                              >
+                              <span class="mfCode d-inline-block">
                                 {{ item | selectMfCode }}
                               </span>
                             </div>
@@ -1220,7 +1217,7 @@
                                 >
 
                                 <span class="mfCode d-inline-block">
-                                  {{ item.mfCode | selectMfCode }}
+                                  {{ item | selectMfCode }}
                                 </span>
                               </div>
                             </li>
@@ -2195,7 +2192,7 @@ export default {
           if (values.length != fieldValues.length) {
             return true;
           }
-          return field.selectedItem.some(
+          return fieldValues.some(
             (item, index) =>
               this.$options.filters.selectValue(item) !=
               this.$options.filters.selectValue(values[index])
@@ -2203,7 +2200,7 @@ export default {
         });
       }
 
-      return this.lockedFields.some(
+      return lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name && lockedField.value != field.value
       );
