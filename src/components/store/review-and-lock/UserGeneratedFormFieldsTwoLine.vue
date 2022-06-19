@@ -85,7 +85,7 @@
               "
             >
               <template v-if="hasLastLockedField(item)">
-                <span class="font-weight-bold">{{ item.selectedItem }}</span>
+                <span class="highlighted-field">{{ item.selectedItem }}</span>
                 <br />
                 <span class="locked-field">{{ getLastLockedField(item) }}</span>
               </template>
@@ -102,7 +102,7 @@
                   <li
                     v-for="(val, index1) in item.selectedItem"
                     :key="index1"
-                    class="font-weight-bold"
+                    class="highlighted-field"
                   >
                     {{ val.value }}
                     <div class="text-caption grey--text">{{ val.mfCode }}</div>
@@ -135,7 +135,7 @@
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
               <template v-if="hasLastLockedField(item)">
-                <span class="font-weight-bold">
+                <span class="highlighted-field">
                   {{ item.selectedItem | selectValue }}
                   <span class="text-caption grey--text">{{
                     item.selectedItem ? item.selectedItem.mfCode : ""

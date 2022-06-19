@@ -538,7 +538,7 @@
                     >
                       <div v-if="hasLastLockedField(item)">
                         <span
-                          class="d-inline font-weight-bold"
+                          class="d-inline highlighted-field"
                           :class="{
                             'mfCode-margin': item.value && item.value.mfCode,
                           }"
@@ -1124,7 +1124,7 @@
                       >
                         <div v-if="hasLastLockedField(item)">
                           <span
-                            class="d-inline font-weight-bold"
+                            class="d-inline highlighted-field"
                             :class="{
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
