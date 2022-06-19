@@ -526,7 +526,8 @@
                 <br />
               </v-card-title>
               <v-card-subtitle
-                class="pl-1 primary--text"
+                class="pl-1 manf-code"
+                style="margin-top: -22px"
                 v-if="(garment && garment.showManuCode) || showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
@@ -555,7 +556,7 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating naFv -->
+        <!-- floating nav -->
         <div class="floating-btn">
           <v-btn
             class="primary--text elevation-10"

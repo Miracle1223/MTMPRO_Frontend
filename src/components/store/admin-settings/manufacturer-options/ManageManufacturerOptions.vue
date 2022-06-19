@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts">
-import ManufModal from "@/components/store/admin-settings/manufacturer-options/DialogManufacturer.vue";
+import ManufModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerModal.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
