@@ -141,7 +141,7 @@
                 </span>
                 <br />
                 <span class="locked-field">
-                  {{ getLastLockedField(item) }}
+                  {{ getLastLockedField(item) | selectValue }}
                   <span class="text-caption grey--text">{{
                     item.selectedItem ? item.selectedItem.mfCode : ""
                   }}</span>

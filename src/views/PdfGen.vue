@@ -557,7 +557,7 @@
                           :class="{
                             'mfCode-margin': item.value && item.value.mfCode,
                           }"
-                          >{{ getLastLockedField(item) }}</span
+                          >{{ getLastLockedField(item) | selecteValue }}</span
                         >
 
                         <span
