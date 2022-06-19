@@ -2175,13 +2175,13 @@ export default {
       }
       if (field.inputType == "SINGLE_SELECT") {
         // debugger;
-        if (!field.value.value) {
+        if (!field.value) {
           return false;
         }
         return lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            this.$options.filters.selectValue(lockedField) !=
+            this.$options.filters.selectValue(lockedField.value) !=
               this.$options.filters.selectValue(field.value)
         );
       }
