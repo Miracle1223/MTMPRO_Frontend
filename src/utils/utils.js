@@ -277,6 +277,10 @@ const filters = {
         let obj = JSON.parse(value);
         return obj.value;
       } catch (err) {
+        if (value.includes("->")) {
+          let arr = value.split("->");
+          return arr[0];
+        }
         return value || "";
       }
     } else if (typeof value == "object") {
@@ -291,6 +295,10 @@ const filters = {
         let obj = JSON.parse(value);
         return obj.mfCode;
       } catch (err) {
+        if (value.includes("->")) {
+          let arr = value.split("->");
+          return arr[1];
+        }
         return value || "";
       }
     } else if (typeof value == "object") {
