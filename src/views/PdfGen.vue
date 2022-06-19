@@ -627,14 +627,14 @@
                                 :class="{
                                   'mr-1': item.value && item.value.mfCode,
                                 }"
-                                >{{ item.value }}</span
+                                >{{ item | selectValue }}</span
                               >
 
                               <span
                                 v-if="item && item.mfCode"
                                 class="mfCode d-inline-block"
                               >
-                                {{ item.mfCode }}
+                                {{ item | selectMfCode }}
                               </span>
                             </div>
                           </li>
