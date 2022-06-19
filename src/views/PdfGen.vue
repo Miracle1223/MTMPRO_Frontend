@@ -2160,9 +2160,9 @@ export default {
       return output;
     },
     hasLastLockedField(field) {
-      if (this.garment.garmentStatus != "locked") {
-        return false;
-      }
+      // if (this.garment.garmentStatus != "locked") {
+      //   return false;
+      // }
       if (field.type != "MEASUREMENT") {
         return false;
       }
