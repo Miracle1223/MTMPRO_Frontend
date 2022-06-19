@@ -135,27 +135,23 @@
               <template v-if="hasLastLockedField(item)">
                 <span class="font-weight-bold">
                   <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
-                  {{ item.selectedItem }}
+                  {{ item.selectedItem | selectValue }}
                   <span class="text-caption grey--text">{{
-                    item.selectedItem ? item.selectedItem.mfCode : ""
+                    item.selectedItem | selectMfCode
                   }}</span>
                 </span>
                 <br />
                 <span class="locked-field">
-                  {{ getLastLockedField(item) }}
+                  {{ getLastLockedField(item) | selectValue }}
                   <span class="text-caption grey--text">{{
-                    item.selectedItem ? item.selectedItem.mfCode : ""
+                    item.selectedItem | selectMfCode
                   }}</span>
                 </span>
               </template>
               <template v-else>
-                {{
-                  item.selectedItem
-                    ? item.selectedItem.value || item.selectedItem
-                    : ""
-                }}
+                {{ item.selectedItem | selectValue }}
                 <span class="text-caption grey--text">{{
-                  item.selectedItem ? item.selectedItem.mfCode : ""
+                  item.selectedItem | selectMfCode
                 }}</span>
               </template>
             </v-list-item-content>
