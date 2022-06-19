@@ -308,6 +308,7 @@
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="measurementsBookendBasicInfo"
+                    :lockedFields="lastLockedMeasurementFields"
                   />
                 </template>
               </v-col>
@@ -343,6 +344,8 @@
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
+                    :lockedFields="getLastLockedFieldForGarment(n.gType)"
+                    :composite="true"
                   />
                 </template>
               </v-col>
@@ -525,6 +528,7 @@ export default {
       fabricRotate2: null,
       disableLock: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      lastLockedMeasurementFields: [],
     };
   },
   mounted() {
@@ -658,7 +662,9 @@ export default {
 
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.secondFabricObj.form.splice(3, 1);
+      this.lastLockedMeasurementFields = [];
 
+      this.fetchLastMeasurement();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -1189,8 +1195,8 @@ export default {
           try {
             if (el.selectedItem) {
               el.selectedItem = await this.UpdateURL(el.selectedItem);
-              // const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-              // el["isRotate"] = isMRotate;
+              const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+              el["isRotate"] = isMRotate;
             }
           } catch (e) {
             console.log(e);
@@ -1676,6 +1682,43 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    async fetchLastMeasurement() {
+      try {
+        const garmentId = this.garment.id;
+        const orderId = this.garment.order.id;
+        const customerId = this.ongoingCustomer.id;
+        const manufacturerId = this.garment.form.manufacturer.id;
+        let garmentTypeId = null;
+        let resp = null;
+        if (this.garment.form.garmentType) {
+          garmentTypeId = this.garment.form.garmentType.id;
+          resp = await this.$http.get(
+            `garment/last-locked/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+          );
+        } else {
+          garmentTypeId = this.garment.form.compositeGarmentType.id;
+          resp = await this.$http.get(
+            `garment/last-locked-composite/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+          );
+        }
+
+        this.lastLockedMeasurementFields = resp.data;
+        // console.log(this.lastLockedMeasurementFields);
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    getLastLockedFieldForGarment(garmentType) {
+      return this.lastLockedMeasurementFields.filter(
+        (item) =>
+          item.parentGarmentType && item.parentGarmentType.name == garmentType
+      );
     },
   },
 };

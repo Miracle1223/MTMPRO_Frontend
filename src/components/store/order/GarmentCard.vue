@@ -1229,27 +1229,31 @@ export default {
     Image() {
       let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
-        img = this.garment.garmentImage ? this.garment.garmentImage : img;
+        img = this.garment.garmentImage
+          ? this.updateFabricURL(this.garment.garmentImage)
+          : img;
       }
-      if (img.startsWith(PREFIX_CLOUDINARY)) {
-        img =
-          PREFIX_CLOUDINARY +
-          "w_500,f_auto,q_auto:eco,e_sharpen/" +
-          img.substr(PREFIX_CLOUDINARY.length);
-      }
+      // if (img.startsWith(PREFIX_CLOUDINARY)) {
+      //   img =
+      //     PREFIX_CLOUDINARY +
+      //     "w_500,f_auto,q_auto:eco,e_sharpen/" +
+      //     img.substr(PREFIX_CLOUDINARY.length);
+      // }
       return img;
     },
     Image2() {
       let img = require("../../../assets/imgs/fabric_bg.png");
       if (this.garment && Object.keys(this.garment).length) {
-        img = this.garment.fabric_image2 ? this.garment.fabric_image2 : img;
+        img = this.garment.fabric_image2
+          ? this.updateFabricURL(this.garment.fabric_image2)
+          : img;
       }
-      if (img.startsWith(PREFIX_CLOUDINARY)) {
-        img =
-          PREFIX_CLOUDINARY +
-          "w_500,f_auto,q_auto:eco,e_sharpen/" +
-          img.substr(PREFIX_CLOUDINARY.length);
-      }
+      // if (img.startsWith(PREFIX_CLOUDINARY)) {
+      //   img =
+      //     PREFIX_CLOUDINARY +
+      //     "w_500,f_auto,q_auto:eco,e_sharpen/" +
+      //     img.substr(PREFIX_CLOUDINARY.length);
+      // }
       return img;
     },
     hasImage() {
@@ -2599,6 +2603,16 @@ export default {
         this.fabric2.fabric_unit,
         true
       );
+    },
+    updateFabricURL(url) {
+      const dynamicWidth = "w_400,f_auto,q_auto:eco/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position),
+      ].join("");
+      return output;
     },
   },
   filters,
