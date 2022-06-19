@@ -1216,15 +1216,12 @@
                                   :class="{
                                     'mr-1': item.value && item.value.mfCode,
                                   }"
-                                  >{{ item }}</span
+                                  >{{ item | selectValue }}</span
                                 >
 
-                                <!-- <span
-                                  v-if="item && item.mfCode"
-                                  class="mfCode d-inline-block"
-                                >
-                                  {{ item.mfCode }}
-                                </span> -->
+                                <span class="mfCode d-inline-block">
+                                  {{ item.mfCode | selectMfCode }}
+                                </span>
                               </div>
                             </li>
                           </ul>
@@ -2184,7 +2181,8 @@ export default {
         return lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            lockedField.value != field.value.value
+            this.$options.filters.selectValue(lockedField) !=
+              this.$options.filters.selectValue(field.value)
         );
       }
       if (field.inputType == "MULTI_SELECT") {
@@ -2197,11 +2195,15 @@ export default {
           if (values.length != fieldValues.length) {
             return true;
           }
-          return fieldValues.some((item, index) => item.value != values[index]);
+          return field.selectedItem.some(
+            (item, index) =>
+              this.$options.filters.selectValue(item) !=
+              this.$options.filters.selectValue(values[index])
+          );
         });
       }
 
-      return lockedFields.some(
+      return this.lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name && lockedField.value != field.value
       );

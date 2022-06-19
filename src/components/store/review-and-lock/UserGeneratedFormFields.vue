@@ -114,8 +114,10 @@
                     :key="index1"
                     class="locked-field"
                   >
-                    {{ val }}
-                    <!-- <div class="text-caption grey--text">{{ val.mfCode }}</div> -->
+                    {{ val | selectValue }}
+                    <div class="text-caption grey--text">
+                      {{ val | selectMfCode }}
+                    </div>
                   </li>
                 </ul>
               </template>
@@ -413,7 +415,8 @@ export default {
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            lockedField.value != field.selectedItem
+            this.$options.filters.selectValue(lockedField) !=
+              this.$options.filters.selectValue(field.selectedItem)
         );
       }
       if (field.inputType == "MULTI_SELECT") {
@@ -429,16 +432,12 @@ export default {
             return true;
           }
           return field.selectedItem.some(
-            (item, index) => item.value != values[index]
+            (item, index) =>
+              this.$options.filters.selectValue(item) !=
+              this.$options.filters.selectValue(values[index])
           );
         });
       }
-
-      return this.lockedFields.some(
-        (lockedField) =>
-          lockedField.name == field.name &&
-          lockedField.value != field.selectedItem
-      );
     },
     getLastLockedField(field) {
       let curLockedField = this.lockedFields.find(
