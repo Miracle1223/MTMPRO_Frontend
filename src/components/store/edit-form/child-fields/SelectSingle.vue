@@ -14,10 +14,10 @@
               <v-checkbox :input-value="active" color="primary"></v-checkbox>
             </v-list-item-action>
             <v-list-item-content>
-              {{ op.value }} <br />
-              <span class="primary--text" v-if="showManuCode">
+              <div>{{ op.value }}</div>
+              <div class="manf-code" v-if="showManuCode">
                 {{ op.mfCode }}
-              </span>
+              </div>
             </v-list-item-content>
           </template>
         </v-list-item>
