@@ -10,11 +10,14 @@
           v-ripple="{ class: `primary--text`, center: true }"
         >
           <template v-slot:default="{ active }">
-            <v-list-item-action>
+            <v-list-item-action style="align-self: center">
               <v-checkbox :input-value="active" color="primary"></v-checkbox>
             </v-list-item-action>
             <v-list-item-content>
-              {{ op.value }}
+              <div>{{ op.value }}</div>
+              <div class="manf-code" v-if="showManuCode">
+                {{ op.mfCode }}
+              </div>
             </v-list-item-content>
           </template>
         </v-list-item>
@@ -47,6 +50,10 @@ export default {
     showclear: {
       type: Boolean,
       default: true,
+    },
+    showManuCode: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
