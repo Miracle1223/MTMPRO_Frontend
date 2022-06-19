@@ -172,7 +172,7 @@
             </v-list-item-content>
             <template v-if="hasLastLockedField(item)">
               <v-list-item-content
-                class="field-value align-self-start pt-0 text-area-content"
+                class="field-value align-self-start pt-0 text-area-content highlighted-field"
                 v-html="item.selectedItem"
               >
               </v-list-item-content>

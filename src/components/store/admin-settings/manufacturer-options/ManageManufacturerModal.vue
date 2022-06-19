@@ -35,9 +35,8 @@
         <v-card-text class="pt-0">
           <div class="pb-0">
             MTMPRO can automatically generate a unique garment number for each
-            new
-            {{ manufacturer.name }} garment. Garment numbers can be edited after
-            they are generated.
+            new {{ manufacturer.name }} garment. Garment numbers can be edited
+            after they are generated.
           </div>
           <v-radio-group
             dense
@@ -234,6 +233,7 @@ export default {
   },
 };
 </script>
+
 <style scoped lang="scss">
 .recipient-email::v-deep .v-input__append-outer .v-icon {
   color: var(--v-error-base) !important;
