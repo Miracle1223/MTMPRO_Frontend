@@ -114,8 +114,10 @@
                     :key="index1"
                     class="locked-field"
                   >
-                    {{ val.value }}
-                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                    {{ val | selectValue }}
+                    <div class="text-caption grey--text">
+                      {{ val | selectMfCode }}
+                    </div>
                   </li>
                 </ul>
               </template>
