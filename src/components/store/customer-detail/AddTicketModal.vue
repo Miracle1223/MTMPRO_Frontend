@@ -33,7 +33,7 @@
               class="status-check"
               show-select
               :headers="header"
-              :items="items"
+              :items="filteredGarments"
               :items-per-page="10"
               :search="search"
               :custom-sort="customSort"
@@ -54,6 +54,9 @@
                     {{ item.customer }}
                   </router-link>
                 </div>
+              </template>
+              <template v-slot:[`item.manf`]="{ item }">
+                <span>{{ item.form.manufacturer.showName }}</span>
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
@@ -356,12 +359,8 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
-    items() {
-      let total = [];
-      this.garments.forEach((group) => {
-        total.push(...group.garments);
-      });
-      return total;
+    filteredGarments() {
+      return this.garments;
     },
   },
   methods: {
@@ -404,6 +403,16 @@ export default {
       const firstDate = new Date(arg0);
       const secondDate = new Date();
       return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
+    UpdateFabricURL(url) {
+      const dynamicWidth = "w_200,f_auto,q_auto:eco,e_sharpen/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position),
+      ].join("");
+      return output;
     },
   },
   watch: {
