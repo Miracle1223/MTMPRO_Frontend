@@ -59,7 +59,7 @@
       </v-card-text>
     </v-card>
 
-    <add-ticket-modal ref="createModal"></add-ticket-modal>
+    <add-ticket-modal ref="createModal" :garments="garments"></add-ticket-modal>
   </div>
 </template>
 
@@ -78,6 +78,10 @@ export default {
     loadingCOLT: {
       type: Boolean,
       default: false,
+    },
+    garments: {
+      type: Array,
+      default: () => [],
     },
   },
   data() {

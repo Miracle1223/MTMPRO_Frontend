@@ -253,7 +253,10 @@
           <!--Measurements-->
           <v-tab-item value="alterations" transition="fade-up">
             <v-container class="py-0">
-              <CustomerAlterations :customer="customer" />
+              <CustomerAlterations
+                :customer="customer"
+                :garments="customerWardobe"
+              />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
           </v-tab-item>
@@ -566,6 +569,9 @@ export default {
       this.getCustomerOrder();
       this.fetchGarmentType();
       this.setCMLT();
+    } else if (this.tab == "alterations") {
+      this.getCustomer();
+      this.getCustomerWardobe();
     } else {
       this.getCustomer();
     }

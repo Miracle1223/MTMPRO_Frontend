@@ -69,7 +69,7 @@
                           tile
                           size="42"
                           class="swatch"
-                          v-if="item.fabric.fabricImage"
+                          v-if="item.fabric && item.fabric.fabricImage"
                           v-on="on"
                           v-bind="attrs"
                         >
@@ -89,7 +89,7 @@
                       <v-card
                         height="230"
                         width="230"
-                        :img="item.fabric.fabricImage"
+                        :img="item.fabric && item.fabric.fabricImage"
                       ></v-card>
                     </v-menu>
                   </div>
@@ -289,7 +289,6 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                :loading="creating"
                 class="mr-2"
                 :disabled="
                   !manufacturerId || (!isVerified && !garmentTypeId.length)
@@ -308,90 +307,68 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { formInputRules } from "@/utils/utils.js";
+import { filters } from "@/utils/utils";
+
 export default {
   props: {
     activator: String,
-    existingforms: {
+    garments: {
       type: Array,
       default: () => [],
     },
   },
+  filters,
   data() {
     return {
       formStep: 1,
-      steps: 2,
       dialog: false,
-      manufacturers: [],
-      garmentTypes: [],
-      manufacturerId: null,
-      manufacturerName: null,
-      garmentTypeId: [],
-      creating: false,
-      rules: formInputRules,
       loading: false,
-      selected: true,
-      searchInput: "",
-      isGlobalAdmin: false,
+      manufacturerId: null,
       isVerified: false,
-      existingVerifiedManufacturer: [],
-      manfAlreadyExist: false,
+      garmentTypes: [],
       header: [
         { text: "Date", value: "created" },
-        // { text: "User", value: "createdBy" },
-        {
-          text: "Client Name",
-          value: "customer",
-          cellClass: "customer-name",
-          width: "180px",
-        },
         { text: "Garment", value: "garmentType" },
-        // { text: "Manf", value: "manf" },
+        { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
-        { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "Need By", value: "expectedBy" },
-        { text: "Status", value: "status" },
-        {
-          text: "Days in Status",
-          value: "status_date",
-          align: "center",
-          width: 30,
-        },
-        { text: false, value: "action", sortable: false, width: 26 },
+        { text: "Fabric #", value: "fabricNumber" },
       ],
-      items: [
-        {
-          id: 1,
-          createdDate: "1/2/22",
-          customerObj: {},
-          fabric: {},
-        },
-      ],
+      // items: [
+      //   {
+      //     id: 1,
+      //     createdDate: "1/2/22",
+      //     customerObj: {},
+      //     fabric: {},
+      //   },
+      // ],
       selectedGarments: [
-        {
-          id: 1,
-          createdDate: "1/2/22",
-          customerObj: {},
-          fabric: {},
-        },
+        // {
+        //   id: 1,
+        //   createdDate: "1/2/22",
+        //   customerObj: {},
+        //   fabric: {},
+        // },
       ],
       search: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    items() {
+      let total = [];
+      this.garments.forEach((group) => {
+        total.push(...group.garments);
+      });
+      return total;
+    },
   },
   methods: {
     open() {
       this.dialog = true;
     },
-    resetManf() {
-      this.manufacturerId = null;
-      this.manufacturerName = null;
-      this.isVerified = false;
-    },
+    resetManf() {},
     reset() {
       this.dialog = false;
       this.formStep = 1;
