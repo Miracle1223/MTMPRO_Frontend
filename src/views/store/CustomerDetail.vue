@@ -253,7 +253,7 @@
           <!--Measurements-->
           <v-tab-item value="alterations" transition="fade-up">
             <v-container class="py-0">
-              <CustomerAlterations />
+              <CustomerAlterations :customer="customer" />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
           </v-tab-item>
