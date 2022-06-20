@@ -6,7 +6,7 @@
           color="primary"
           :loading="isloadingCO"
           id="add-orders-button"
-          @click="createOrder()"
+          @click="$refs.createModal.open()"
           class="btn-xs-100 elevation-0"
         >
           <v-icon size="17" dark left>mdi-plus</v-icon>
@@ -58,14 +58,18 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+
+    <add-ticket-modal ref="createModal"></add-ticket-modal>
   </div>
 </template>
 
 <script>
+import AddTicketModal from "@/components/store/customer-detail/AddTicketModal";
 import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
+  components: { AddTicketModal },
   props: {
     customer: {
       type: Object,
@@ -124,7 +128,7 @@ export default {
     },
   },
   methods: {
-    async createOrder() {
+    async showTicketModal() {
       const date = new Date().toISOString().substr(0, 10);
       const createdDate = this.formatDate(date);
       const vm = this;
