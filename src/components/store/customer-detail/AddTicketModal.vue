@@ -7,21 +7,18 @@
         class="d-flex"
         icon
         small
-        @click="
-          reset();
-          resetManf();
-        "
+        @click="reset()"
       >
         <v-icon>mdi-close</v-icon>
       </v-btn>
 
       <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
         <v-stepper-header>
-          <v-stepper-step :complete="e1 > 1" step="1">
+          <v-stepper-step :complete="formStep > 1" step="1">
             <span class="stepper-caption">Select Garment</span>
           </v-stepper-step>
           <v-divider></v-divider>
-          <v-stepper-step :complete="e1 > 2" step="2">
+          <v-stepper-step :complete="formStep > 2" step="2">
             <span class="stepper-caption">Make Adjustments</span>
           </v-stepper-step>
           <v-divider></v-divider>
@@ -31,130 +28,207 @@
         </v-stepper-header>
         <v-stepper-items>
           <v-stepper-content step="1">
-            <v-card-text class="pa-0"
-              >Which manufacturer would you like to add order forms
-              for?</v-card-text
+            <v-data-table
+              v-model="selectedGarments"
+              class="status-check"
+              show-select
+              :headers="header"
+              :items="items"
+              :items-per-page="10"
+              :search="search"
+              :custom-sort="customSort"
+              flat
+              no-data-text="No Data"
             >
-            <div class="mt-10 mb-5" style="max-width: 400px">
-              <v-autocomplete
-                hide-details
-                autofocus
-                dense
-                @blur.prevent
-                style="max-width: 600px"
-                outlined
-                prepend-inner-icon="mdi-magnify"
-                clearable
-                :items="sortedArray"
-                item-text="name"
-                item-value="id"
-                placeholder="Search for any manufacturer"
-                v-model="manufacturerId"
-                @change="garmentTypeId = []"
-                :search-input.sync="searchInput"
-                append-icon=""
-                :hide-no-data="!searchInput || searchInput === manufacturerName"
-                :rules="[
-                  () =>
-                    !(manfAlreadyExist && manufacturerId) ||
-                    'This manufacturer already has all forms loaded',
-                ]"
-              >
-                <template v-slot:no-data>
-                  <v-list dense class="py-0">
-                    <v-list-item>
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          Manufacturer not found
-                          <span class="float-right">
-                            <a
-                              href="#"
-                              @click="
-                                openSupportSite('https://support.mtmpro.com/26')
-                              "
-                              >Request to add a manufacturer</a
-                            >
-                            <v-icon size="16" color="grey" class="ml-1"
-                              >mdi-open-in-new</v-icon
-                            >
-                          </span>
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </template>
-
-                <template v-slot:item="data">
-                  <v-list dense class="py-0 w-100">
-                    <template>
-                      <v-list-item class="px-0 d-flex align-center">
-                        <v-list-item-content>
-                          <v-list-item-title
-                            >{{ data.item.name }}
-                          </v-list-item-title>
-                        </v-list-item-content>
-                        <div
-                          v-if="data.item.hasManagedForms"
-                          class="d-flex justify-self-end"
+              <template v-slot:expanded-item="{ headers, item }">
+                <td :colspan="headers.length">
+                  More info about {{ item.name }}
+                </td>
+              </template>
+              <template v-slot:[`item.customer`]="{ item }">
+                <div class="d-flex align-center">
+                  <router-link
+                    class="hover-links"
+                    :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                  >
+                    {{ item.customer }}
+                  </router-link>
+                </div>
+              </template>
+              <template v-slot:[`item.fabric`]="{ item }">
+                <div class="d-flex align-center">
+                  <div>
+                    <v-menu
+                      offset-x
+                      open-on-hover
+                      nudge-top="96"
+                      transition="slide-x-transition"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-avatar
+                          tile
+                          size="42"
+                          class="swatch"
+                          v-if="item.fabric.fabricImage"
+                          v-on="on"
+                          v-bind="attrs"
                         >
-                          <v-chip
-                            style="cursor: pointer"
-                            outlined
-                            small
-                            label
-                            color="success"
-                            class="px-2"
-                          >
-                            <v-icon size="16" color="success" class="mr-1"
-                              >mdi-check-decagram</v-icon
-                            >
-
-                            Verified Partner</v-chip
-                          >
-                        </div>
+                          <img
+                            :src="UpdateFabricURL(item.fabric.fabricImage)"
+                          />
+                        </v-avatar>
+                        <v-avatar
+                          tile
+                          size="42"
+                          color="grey lighten-2"
+                          class="swatch"
+                          v-else
+                          ><img class="img-optimize"
+                        /></v-avatar>
+                      </template>
+                      <v-card
+                        height="230"
+                        width="230"
+                        :img="item.fabric.fabricImage"
+                      ></v-card>
+                    </v-menu>
+                  </div>
+                  <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
+                    <div>{{ item.fabricName }}</div>
+                    <div>{{ item.fabricNumber }}</div>
+                  </div>
+                </div>
+              </template>
+              <template v-slot:[`item.status`]="{ item }">
+                <v-chip
+                  class="px-2"
+                  dark
+                  small
+                  label
+                  :color="item.statuses.color"
+                  v-if="item.statuses"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      item.garmentId,
+                      item.submittedUser,
+                      item.createdBy,
+                      item.garmentType,
+                      item.fabric.fabricImage,
+                      item.garmentNumber,
+                      item.form &&
+                        item.form.manufacturer &&
+                        item.form.manufacturer.showName
+                    )
+                  "
+                >
+                  <!-- <v-icon
+                    class="mr-1"
+                    size="14"
+                    style="opacity: 0.5"
+                    v-if="item.statuses"
+                    >{{ item.statuses.icon }}</v-icon
+                  >
+                  <v-icon
+                    size="13"
+                    style="
+                      position: absolute;
+                      margin-left: 3px;
+                      margin-top: -4px;
+                      opacity: 0.6;
+                    "
+                    v-if="item.statuses.prependIcon"
+                  >
+                    {{ item.statuses.prependIcon }}
+                  </v-icon> -->
+                  <span> {{ item.statuses.name }}</span>
+                </v-chip>
+              </template>
+              <template v-slot:[`item.createdBy`]="{ item }">
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on }">
+                    <v-avatar size="28" v-on="on">
+                      <img
+                        alt="Avatar"
+                        :src="item.createdBy"
+                        class="img-optimize user"
+                      />
+                    </v-avatar>
+                  </template>
+                  <span>{{ item.createdByName }}</span>
+                </v-tooltip>
+              </template>
+              <template v-slot:[`item.created`]="{ item }">
+                {{ item.created | twoformatyear1 }}
+              </template>
+              <template v-slot:[`item.expectedBy`]="{ item }">
+                {{ item.expectedBy | twoformatyear1 }}
+              </template>
+              <template v-slot:[`item.status_date`]="{ item }">
+                {{ diffDate(item.status_date) }}
+              </template>
+              <template v-slot:[`item.action`]="{ item }">
+                <v-menu
+                  offset-x
+                  left
+                  transition="slide-x-reverse-transition"
+                  nudge-top="4"
+                >
+                  <template v-slot:activator="{ on: onMenu }">
+                    <v-btn
+                      icon
+                      :small="$vuetify.breakpoint.smAndUp"
+                      class="float-right"
+                      v-on="onMenu"
+                    >
+                      <v-icon size="20">mdi-dots-vertical</v-icon>
+                    </v-btn>
+                  </template>
+                  <v-card>
+                    <v-list dense class="py-0">
+                      <v-list-item
+                        class="pl-4 pr-10"
+                        @click="navToOrderDetail(item.order, item.customer_id)"
+                      >
+                        <v-list-item-icon class="mr-3">
+                          <v-icon size="19">mdi-arrow-right-thin</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-title>Go to order</v-list-item-title>
                       </v-list-item>
-                    </template>
-                  </v-list>
-                </template>
-              </v-autocomplete>
-            </div>
 
-            <!-- <div class="mb-5">
-              <v-row
-                ><v-col class="col-md-5">
-                  <v-card elevation="2"
-                    ><div class="d-flex px-3 pb-3 pt-2">
-                      <v-avatar size="50" color="blue" class="mr-3 mt-1">
-                        <img
-                          src="https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/228397977_1573094543029796_7515549502173837145_n.png?_nc_cat=107&ccb=1-5&_nc_sid=09cbfe&_nc_ohc=BKbiVrFAZOIAX8Ux2mr&_nc_ht=scontent-iad3-2.xx&oh=00_AT8ioCBAcl9zrtvtqvjbKtBfNlJrkSe1oY1nBTPbvbyxSg&oe=624408D6"
-                          alt="alt"
-                        />
-                      </v-avatar>
-                      <div>
-                        <div class="caption font-weight-bold">Kapra Fabrics</div>
-                        <div class="caption hover-links">
-                          <a
-                            href="http://www.canvasapparelgroup.com"
-                            target="_blank"
-                            >kaprafabrics.com</a
-                          >
-                          <v-icon size="16" color="grey" class="ml-1"
-                            >mdi-open-in-new</v-icon
-                          >
-                        </div>
-                        <div>
-                          <v-btn color="primary" outlined small class="mt-3"
-                            >Load Source</v-btn
-                          >
-                        </div>
-                      </div>
-                    </div>
+                      <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+                        <v-list-item-icon class="mr-3">
+                          <v-icon size="19">mdi-file-document-outline</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-title>Preview</v-list-item-title>
+                      </v-list-item>
+
+                      <v-list-item
+                        class="pl-4 pr-10"
+                        @click="downloadPdf(item)"
+                      >
+                        <v-list-item-icon class="mr-3">
+                          <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-title>Download PDF</v-list-item-title>
+                      </v-list-item>
+                    </v-list>
                   </v-card>
-                </v-col></v-row
-              >
-            </div> -->
+                </v-menu>
+              </template>
 
-            <div class="mb-5">
+              <!-- <template v-slot:[`item.status`]="{ item }">
+                  <v-chip
+                    outlined
+                    small
+                    label
+                    color="blue"
+                    @click="$refs.garmentStatusTimeline.open()"
+                  >
+                    Status Label
+                  </v-chip>
+                </template> -->
+            </v-data-table>
+            <div class="mb-5 d-flex justify-space-between">
               <v-btn
                 color="primary"
                 elevation="0"
@@ -169,15 +243,7 @@
                 <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
                 Next
               </v-btn>
-              <v-btn
-                text
-                @click="
-                  reset();
-                  resetManf();
-                "
-              >
-                Cancel
-              </v-btn>
+              <v-btn text @click="reset()">Cancel</v-btn>
             </div>
           </v-stepper-content>
           <v-stepper-content step="2">
@@ -223,7 +289,6 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                @click="createForm"
                 :loading="creating"
                 class="mr-2"
                 :disabled="
@@ -242,9 +307,7 @@
 </template>
 
 <script lang="ts">
-import { openSupportSite } from "@/utils/supportSite.js";
 import { mapGetters } from "vuex";
-import Axios from "axios";
 import { formInputRules } from "@/utils/utils.js";
 export default {
   props: {
@@ -273,40 +336,56 @@ export default {
       isVerified: false,
       existingVerifiedManufacturer: [],
       manfAlreadyExist: false,
+      header: [
+        { text: "Date", value: "created" },
+        // { text: "User", value: "createdBy" },
+        {
+          text: "Client Name",
+          value: "customer",
+          cellClass: "customer-name",
+          width: "180px",
+        },
+        { text: "Garment", value: "garmentType" },
+        // { text: "Manf", value: "manf" },
+        { text: "Garment #", value: "garmentNumber" },
+        { text: "Fabric", value: "fabric" },
+        { text: "Fabric Source", value: "fabricName", align: " d-none" },
+        { text: "Fabric #", value: "fabricNumber", align: " d-none" },
+        { text: "Need By", value: "expectedBy" },
+        { text: "Status", value: "status" },
+        {
+          text: "Days in Status",
+          value: "status_date",
+          align: "center",
+          width: 30,
+        },
+        { text: false, value: "action", sortable: false, width: 26 },
+      ],
+      items: [
+        {
+          id: 1,
+          createdDate: "1/2/22",
+          customerObj: {},
+          fabric: {},
+        },
+      ],
+      selectedGarments: [
+        {
+          id: 1,
+          createdDate: "1/2/22",
+          customerObj: {},
+          fabric: {},
+        },
+      ],
+      search: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
-    sortedArray() {
-      function compare(a, b) {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      }
-      let searchResult = [];
-      // const hasSpace = /\s/g.test(this.searchInput);
-      // if (this.searchInput && !hasSpace) {
-      if (this.searchInput) {
-        searchResult = this.manufacturers.filter(
-          (word) =>
-            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
-        );
-      }
-      return searchResult.slice(0, 4).sort(compare);
-    },
   },
   methods: {
-    openSupportSite,
     open() {
       this.dialog = true;
-      this.existingforms.forEach((element) => {
-        if (
-          element.manufacturer.hasManagedForms &&
-          !this.existingVerifiedManufacturer.includes(element.manufacturer.name)
-        ) {
-          this.existingVerifiedManufacturer.push(element.manufacturer.name);
-        }
-      });
     },
     resetManf() {
       this.manufacturerId = null;
@@ -314,136 +393,45 @@ export default {
       this.isVerified = false;
     },
     reset() {
-      this.manufacturers = [];
-      this.garmentTypes = [];
       this.dialog = false;
-      this.manufacturerId = null;
-      this.garmentTypeId = [];
-      this.manufacturerName = null;
-      this.isVerified = false;
       this.formStep = 1;
     },
-    async createForm() {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      };
-      let data;
-      if (this.$auth.isGlobalAdmin) {
-        this.isGlobalAdmin = true;
-      }
-
-      if (this.isVerified) {
-        data = {
-          hasManagedForms: this.isVerified,
-          storeId: vm.storeId,
-          manufacturerId: vm.manufacturerId,
-        };
+    customSort(items, index, isDesc) {
+      if (index[0] != "status_date") {
+        items.sort((a, b) => {
+          if (isDesc[0]) {
+            return a[index] < b[index] ? -1 : 1;
+          } else {
+            return b[index] < a[index] ? -1 : 1;
+          }
+        });
       } else {
-        data = {
-          storeId: vm.storeId,
-          manufacturerId: vm.manufacturerId,
-          garmentTypeId: vm.garmentTypeId,
-        };
+        items.sort((a, b) => {
+          let da = this.diffDate(a[index]),
+            db = this.diffDate(b[index]);
+
+          if (isDesc[0]) {
+            return da < db ? -1 : 1;
+          } else {
+            return db < da ? -1 : 1;
+          }
+        });
       }
 
-      // const resp = await vm.$http.post("/forms", data, options);
-      vm.creating = true;
-      try {
-        const resp = await vm.$http.post("/forms", data);
-        const obj = {
-          message: this.manufacturerName + " order forms added",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.$emit("newForm", resp.data);
-        vm.creating = false;
-        vm.reset();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.reset();
-        vm.creating = false;
-      }
-      this.formStep = 1;
+      return items;
     },
-    alreadyExist(gt) {
-      const vm = this;
-      const foundGarment = vm.existingforms.find((el) => {
-        if (
-          el.garmentType.id === gt.id &&
-          el.manufacturer.id === vm.manufacturerId
-        ) {
-          return el;
-        }
-      });
-      if (
-        foundGarment &&
-        foundGarment.manufacturer &&
-        vm.manufacturerId === foundGarment.manufacturer.id
-      ) {
-        return true;
-      } else {
-        return false;
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0;
       }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
     },
   },
   watch: {
-    manufacturerId(value) {
-      if (value) {
-        const manufacturer = this.manufacturers.filter((el) => el.id === value);
-        this.manufacturerName = manufacturer[0].name;
-        this.isVerified = manufacturer[0].hasManagedForms;
-        this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
-          this.manufacturerName
-        );
-      } else {
-        this.manufacturerName = null;
-        this.isVerified = false;
-      }
-    },
     dialog: {
-      async handler(open) {
-        const vm = this;
-        if (open) {
-          vm.loading = true;
-          const gtReq = vm.$http.get(`/garment-types`);
-          let manuReq;
-          if (this.$auth.isGlobalAdmin) {
-            manuReq = vm.$http.get(`/manufacturers`);
-          } else {
-            manuReq = vm.$http.get(
-              `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
-            );
-          }
-          Axios.all([gtReq, manuReq])
-            .then(
-              Axios.spread((gtResp, manuResp) => {
-                vm.manufacturers = manuResp.data;
-                vm.garmentTypes = gtResp.data.filter(
-                  (el) => !el.garmentTypeData
-                );
-              })
-            )
-            .catch((errors) => {
-              for (let err of errors) {
-                const obj = {
-                  message: err,
-                  color: "error",
-                };
-                vm.$root.openSnackbar(obj);
-              }
-            })
-            .finally(() => {
-              vm.loading = false;
-            });
-        }
-      },
+      async handler(open) {},
     },
   },
 };
@@ -493,6 +481,6 @@ export default {
   font-size: 0.9rem;
 }
 .v-divider {
-  border-color: white;
+  border-color: white !important;
 }
 </style>
