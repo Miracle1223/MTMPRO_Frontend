@@ -538,7 +538,7 @@
                     >
                       <div v-if="hasLastLockedField(item)">
                         <span
-                          class="d-inline font-weight-bold"
+                          class="d-inline highlighted-field"
                           :class="{
                             'mfCode-margin': item.value && item.value.mfCode,
                           }"
@@ -547,7 +547,7 @@
 
                         <span
                           v-if="item.value && item.value.mfCode"
-                          class="mfCode d-inline-block font-weight-bold"
+                          class="mfCode d-inline-block highlighted-field"
                         >
                           {{ item.value.mfCode }}
                         </span>
@@ -592,7 +592,7 @@
                       v-else-if="item.inputType === 'MULTI_SELECT'"
                     >
                       <template v-if="hasLastLockedField(item)">
-                        <ul class="font-weight-bold">
+                        <ul class="highlighted-field">
                           <li
                             v-for="(item, index1) in item.value"
                             :key="index1"
@@ -696,7 +696,7 @@
 
                     <v-list-item-content class="field-value" v-else>
                       <template v-if="hasLastLockedField(item)">
-                        <span class="font-weight-bold">{{ item.value }}</span>
+                        <span class="highlighted-field">{{ item.value }}</span>
                         <br />
                         <span class="locked-field">
                           {{ getLastLockedField(item) }}
@@ -732,7 +732,7 @@
 
                     <template v-if="hasLastLockedField(item)">
                       <v-list-item-content
-                        class="field-value align-self-start pt-0 text-area-content"
+                        class="field-value align-self-start pt-0 text-area-content highlighted-field"
                         v-html="item.value"
                       >
                       </v-list-item-content>
@@ -1124,7 +1124,7 @@
                       >
                         <div v-if="hasLastLockedField(item)">
                           <span
-                            class="d-inline font-weight-bold"
+                            class="d-inline highlighted-field"
                             :class="{
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
@@ -1133,7 +1133,7 @@
 
                           <span
                             v-if="item.value && item.value.mfCode"
-                            class="mfCode d-inline-block font-weight-bold"
+                            class="mfCode d-inline-block highlighted-field"
                           >
                             {{ item.value.mfCode }}
                           </span>
@@ -1177,7 +1177,7 @@
                         class="field-value multi-select-content"
                       >
                         <template v-if="hasLastLockedField(item)">
-                          <ul class="font-weight-bold">
+                          <ul class="highlighted-field">
                             <li
                               v-for="(item, index1) in item.value"
                               :key="index1"
@@ -1281,7 +1281,9 @@
                       <!-- all other fields -->
                       <v-list-item-content class="field-value" v-else>
                         <template v-if="hasLastLockedField(item)">
-                          <span class="font-weight-bold">{{ item.value }}</span>
+                          <span class="highlighted-field">{{
+                            item.value
+                          }}</span>
                           <br />
                           <span class="locked-field">
                             {{ getLastLockedField(item) }}
@@ -1316,7 +1318,7 @@
                       </v-list-item-content>
                       <template v-if="hasLastLockedField(item)">
                         <v-list-item-content
-                          class="field-value align-self-start pt-0 text-area-content"
+                          class="field-value align-self-start pt-0 text-area-content highlighted-field"
                           v-html="item.value"
                         >
                         </v-list-item-content>
