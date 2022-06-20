@@ -154,5 +154,11 @@
 
 .locked-field {
   text-decoration: line-through;
-  text-decoration-color: red;
+  text-decoration-color: #990000;
+  text-decoration-thickness: 2px;
 }
+.highlighted-field {
+  font-weight: 600 !important;
+  background: #fef17d;
+}
+
