@@ -32,6 +32,7 @@
               v-model="selectedGarments"
               class="status-check"
               show-select
+              single-select
               :headers="header"
               :items="filteredGarments"
               :items-per-page="10"
@@ -246,43 +247,210 @@
             </div>
           </v-stepper-content>
           <v-stepper-content step="2">
-            <v-card-text class="pa-0" v-if="!isVerified">
-              Which order forms would you like to add?
-            </v-card-text>
-            <v-card-text class="pt-2 pb-10" v-else>
-              Good news! MTMPRO will automatically load all of the necessary
-              forms for this manufacturer. Click "Add Forms" to continue.
-            </v-card-text>
-
-            <v-row class="garment-list d-block mt-3 mb-7" v-if="!isVerified">
-              <v-col
-                col="12"
-                v-for="(gt, index) in garmentTypes"
-                :key="index"
-                class="py-0"
-              >
-                <div class="garment-item d-inline-block">
-                  <v-checkbox
-                    v-if="alreadyExist(gt)"
-                    dense
-                    v-model="selected"
-                    :label="gt.name"
-                    :disabled="!manufacturerId || alreadyExist(gt)"
-                    hide-details
-                    color="accent"
-                  ></v-checkbox>
-                  <v-checkbox
-                    v-else
-                    dense
-                    v-model="garmentTypeId"
-                    :value="gt.id"
-                    :label="gt.name"
-                    hide-details
-                    color="accent"
-                  ></v-checkbox>
+            <v-data-table
+              v-model="selectedGarments"
+              class="status-check"
+              show-select
+              single-select
+              :headers="header1"
+              :items="filteredGarments"
+              :items-per-page="10"
+              :search="search"
+              :custom-sort="customSort"
+              flat
+              no-data-text="No Data"
+            >
+              <template v-slot:expanded-item="{ headers, item }">
+                <td :colspan="headers.length">
+                  More info about {{ item.name }}
+                </td>
+              </template>
+              <template v-slot:[`item.customer`]="{ item }">
+                <div class="d-flex align-center">
+                  <router-link
+                    class="hover-links"
+                    :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                  >
+                    {{ item.customer }}
+                  </router-link>
                 </div>
-              </v-col>
-            </v-row>
+              </template>
+              <template v-slot:[`item.manf`]="{ item }">
+                <span>{{ item.form.manufacturer.showName }}</span>
+              </template>
+              <template v-slot:[`item.fabric`]="{ item }">
+                <div class="d-flex align-center">
+                  <div>
+                    <v-menu
+                      offset-x
+                      open-on-hover
+                      nudge-top="96"
+                      transition="slide-x-transition"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-avatar
+                          tile
+                          size="42"
+                          class="swatch"
+                          v-if="item.fabric && item.fabric.fabricImage"
+                          v-on="on"
+                          v-bind="attrs"
+                        >
+                          <img
+                            :src="UpdateFabricURL(item.fabric.fabricImage)"
+                          />
+                        </v-avatar>
+                        <v-avatar
+                          tile
+                          size="42"
+                          color="grey lighten-2"
+                          class="swatch"
+                          v-else
+                          ><img class="img-optimize"
+                        /></v-avatar>
+                      </template>
+                      <v-card
+                        height="230"
+                        width="230"
+                        :img="item.fabric && item.fabric.fabricImage"
+                      ></v-card>
+                    </v-menu>
+                  </div>
+                  <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
+                    <div>{{ item.fabricName }}</div>
+                    <div>{{ item.fabricNumber }}</div>
+                  </div>
+                </div>
+              </template>
+              <template v-slot:[`item.status`]="{ item }">
+                <v-chip
+                  class="px-2"
+                  dark
+                  small
+                  label
+                  :color="item.statuses.color"
+                  v-if="item.statuses"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      item.garmentId,
+                      item.submittedUser,
+                      item.createdBy,
+                      item.garmentType,
+                      item.fabric.fabricImage,
+                      item.garmentNumber,
+                      item.form &&
+                        item.form.manufacturer &&
+                        item.form.manufacturer.showName
+                    )
+                  "
+                >
+                  <!-- <v-icon
+                    class="mr-1"
+                    size="14"
+                    style="opacity: 0.5"
+                    v-if="item.statuses"
+                    >{{ item.statuses.icon }}</v-icon
+                  >
+                  <v-icon
+                    size="13"
+                    style="
+                      position: absolute;
+                      margin-left: 3px;
+                      margin-top: -4px;
+                      opacity: 0.6;
+                    "
+                    v-if="item.statuses.prependIcon"
+                  >
+                    {{ item.statuses.prependIcon }}
+                  </v-icon> -->
+                  <span> {{ item.statuses.name }}</span>
+                </v-chip>
+              </template>
+              <template v-slot:[`item.createdBy`]="{ item }">
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on }">
+                    <v-avatar size="28" v-on="on">
+                      <img
+                        alt="Avatar"
+                        :src="item.createdBy"
+                        class="img-optimize user"
+                      />
+                    </v-avatar>
+                  </template>
+                  <span>{{ item.createdByName }}</span>
+                </v-tooltip>
+              </template>
+              <template v-slot:[`item.created`]="{ item }">
+                {{ item.created | twoformatyear1 }}
+              </template>
+              <template v-slot:[`item.expectedBy`]="{ item }">
+                {{ item.expectedBy | twoformatyear1 }}
+              </template>
+              <template v-slot:[`item.status_date`]="{ item }">
+                {{ diffDate(item.status_date) }}
+              </template>
+              <template v-slot:[`item.action`]="{ item }">
+                <v-menu
+                  offset-x
+                  left
+                  transition="slide-x-reverse-transition"
+                  nudge-top="4"
+                >
+                  <template v-slot:activator="{ on: onMenu }">
+                    <v-btn
+                      icon
+                      :small="$vuetify.breakpoint.smAndUp"
+                      class="float-right"
+                      v-on="onMenu"
+                    >
+                      <v-icon size="20">mdi-dots-vertical</v-icon>
+                    </v-btn>
+                  </template>
+                  <v-card>
+                    <v-list dense class="py-0">
+                      <v-list-item
+                        class="pl-4 pr-10"
+                        @click="navToOrderDetail(item.order, item.customer_id)"
+                      >
+                        <v-list-item-icon class="mr-3">
+                          <v-icon size="19">mdi-arrow-right-thin</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-title>Go to order</v-list-item-title>
+                      </v-list-item>
+
+                      <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+                        <v-list-item-icon class="mr-3">
+                          <v-icon size="19">mdi-file-document-outline</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-title>Preview</v-list-item-title>
+                      </v-list-item>
+
+                      <v-list-item
+                        class="pl-4 pr-10"
+                        @click="downloadPdf(item)"
+                      >
+                        <v-list-item-icon class="mr-3">
+                          <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-title>Download PDF</v-list-item-title>
+                      </v-list-item>
+                    </v-list>
+                  </v-card>
+                </v-menu>
+              </template>
+
+              <!-- <template v-slot:[`item.status`]="{ item }">
+                  <v-chip
+                    outlined
+                    small
+                    label
+                    color="blue"
+                    @click="$refs.garmentStatusTimeline.open()"
+                  >
+                    Status Label
+                  </v-chip>
+                </template> -->
+            </v-data-table>
 
             <div class="pb-3">
               <v-btn
@@ -333,6 +501,13 @@ export default {
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         // { text: "Fabric #", value: "fabricNumber" },
+      ],
+      header1: [
+        { text: "Measurement", value: "created" },
+        { text: "Garment", value: "garmentType" },
+        { text: "Alteration", value: "manf" },
+        { text: "Update Master", value: "garmentNumber" },
+        { text: "Notes", value: "fabric" },
       ],
       // items: [
       //   {
