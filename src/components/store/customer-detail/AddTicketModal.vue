@@ -232,21 +232,17 @@
                 </template> -->
             </v-data-table>
             <div class="mb-5 d-flex justify-space-between">
+              <v-btn text @click="reset()">Cancel</v-btn>
               <v-btn
                 color="primary"
                 elevation="0"
-                :disabled="
-                  manufacturerId == null ||
-                  manufacturerId == '' ||
-                  manfAlreadyExist
-                "
+                :disabled="!selectedGarments.length"
                 @click="formStep = 2"
                 class="mr-2"
               >
                 <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
                 Next
               </v-btn>
-              <v-btn text @click="reset()">Cancel</v-btn>
             </div>
           </v-stepper-content>
           <v-stepper-content step="2">
@@ -336,7 +332,7 @@ export default {
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
-        { text: "Fabric #", value: "fabricNumber" },
+        // { text: "Fabric #", value: "fabricNumber" },
       ],
       // items: [
       //   {
@@ -369,6 +365,7 @@ export default {
     },
     resetManf() {},
     reset() {
+      this.selectedGarments = [];
       this.dialog = false;
       this.formStep = 1;
     },

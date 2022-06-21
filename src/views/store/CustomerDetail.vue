@@ -521,7 +521,6 @@ export default {
   computed: {
     tab: {
       set(tab) {
-        console.log(tab);
         if (tab === "orders" && Object.keys(this.customerOrder).length === 0) {
           this.getCustomerOrder();
         } else if (tab === "measurements") {
@@ -784,6 +783,15 @@ export default {
         let obj = {};
         vm.updateGarment(obj, garment);
         vm.garments.push(obj);
+      });
+      vm.garments.sort((a, b) => {
+        if (a.created == null) {
+          return 1;
+        }
+        if (b.created == null) {
+          return -1;
+        }
+        return b.created.getTime() - a.created.getTime();
       });
     },
     async getStoreUsers() {
