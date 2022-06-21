@@ -13,7 +13,7 @@
         <v-row>
           <!-- Height and weight -->
           <v-col
-            class="col-12 col-sm-6 col-md-6 pb-0"
+            class="col-12 col-sm-3 col-md-3 pb-0"
             v-for="(i, index) in bookend_measurement_top"
             :key="index"
             :class="{ highlighter: !i.value }"
