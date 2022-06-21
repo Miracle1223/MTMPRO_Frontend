@@ -217,6 +217,7 @@
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
         <v-tab href="#orders"> Orders </v-tab>
         <v-tab href="#measurements"> Measurements </v-tab>
+        <v-tab href="#alterations"> Alterations </v-tab>
         <v-tab href="#wardrobe">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
@@ -245,6 +246,14 @@
                 :garmentTypes="garmentTypes"
                 :tblData="cmlt"
               />
+              <v-spacer class="pb-10"></v-spacer>
+            </v-container>
+          </v-tab-item>
+
+          <!--Measurements-->
+          <v-tab-item value="alterations" transition="fade-up">
+            <v-container class="py-0">
+              <CustomerAlterations />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
           </v-tab-item>
@@ -462,6 +471,7 @@
 import { openSupportSite } from "@/utils/supportSite";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
+import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
 import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
 import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
@@ -473,6 +483,7 @@ export default {
     DialogCustomerInfo,
     CustomerOrdersListTable,
     CustomerMeasurementsListTable,
+    CustomerAlterations,
     CustomerWardrobe,
   },
   props: {

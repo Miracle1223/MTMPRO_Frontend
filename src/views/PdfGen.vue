@@ -606,10 +606,7 @@
                                 >{{ item | selectValue }}</span
                               >
 
-                              <span
-                                v-if="item && item.mfCode"
-                                class="mfCode d-inline-block"
-                              >
+                              <span class="mfCode d-inline-block">
                                 {{ item | selectMfCode }}
                               </span>
                             </div>
