@@ -229,7 +229,7 @@ import { filters } from "@/utils/utils";
 export default {
   data: function () {
     return {
-      cols: 3,
+      cols: 2,
     };
   },
   name: "",
