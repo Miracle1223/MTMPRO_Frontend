@@ -521,12 +521,15 @@ export default {
   computed: {
     tab: {
       set(tab) {
+        console.log(tab);
         if (tab === "orders" && Object.keys(this.customerOrder).length === 0) {
           this.getCustomerOrder();
         } else if (tab === "measurements") {
           this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
+        } else if (tab == "alterations") {
+          this.getCustomerWardobe();
         } else if (tab === "wardrobe") {
           this.getCustomerWardobe();
         }

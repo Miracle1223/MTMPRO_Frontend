@@ -92,7 +92,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "User", value: "createdBy" },
         { text: "Garments", value: "garments" },
-        { text: "Alaterations", value: "notes" },
+        { text: "Alterations", value: "notes" },
         { value: "action", sortable: false },
       ],
       isloadingCO: false,
