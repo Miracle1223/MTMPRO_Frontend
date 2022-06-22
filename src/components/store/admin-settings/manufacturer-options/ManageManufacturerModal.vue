@@ -102,8 +102,9 @@
                 option when styling a garment.
               </div>
               <v-switch
+                inset
                 class="mt-5"
-                color="primary"
+                color="black"
                 dense
                 v-model="manufacturer.showManuCode"
                 :true-value="true"
