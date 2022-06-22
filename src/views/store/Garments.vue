@@ -9,7 +9,7 @@
       style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
     >
       <v-card flat>
-        <v-card-text class="px-3 pt-3 pb-0">
+        <v-card-text class="px-3 pt-5 pb-0">
           <!-- Search -->
           <v-tooltip bottom>
             <template v-slot:activator="{ on }">
