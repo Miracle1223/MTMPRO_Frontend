@@ -57,7 +57,7 @@
                 </div>
               </template>
               <template v-slot:[`item.manf`]="{ item }">
-                <span>{{ item.form.manufacturer.showName }}</span>
+                <!-- <span>{{ item.form.manufacturer.showName }}</span> -->
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
@@ -102,50 +102,6 @@
                     <div>{{ item.fabricNumber }}</div>
                   </div>
                 </div>
-              </template>
-              <template v-slot:[`item.status`]="{ item }">
-                <v-chip
-                  class="px-2"
-                  dark
-                  small
-                  label
-                  :color="item.statuses.color"
-                  v-if="item.statuses"
-                  @click="
-                    $refs.garmentStatusTimeline.open(
-                      item.garmentId,
-                      item.submittedUser,
-                      item.createdBy,
-                      item.garmentType,
-                      item.fabric.fabricImage,
-                      item.garmentNumber,
-                      item.form &&
-                        item.form.manufacturer &&
-                        item.form.manufacturer.showName
-                    )
-                  "
-                >
-                  <!-- <v-icon
-                    class="mr-1"
-                    size="14"
-                    style="opacity: 0.5"
-                    v-if="item.statuses"
-                    >{{ item.statuses.icon }}</v-icon
-                  >
-                  <v-icon
-                    size="13"
-                    style="
-                      position: absolute;
-                      margin-left: 3px;
-                      margin-top: -4px;
-                      opacity: 0.6;
-                    "
-                    v-if="item.statuses.prependIcon"
-                  >
-                    {{ item.statuses.prependIcon }}
-                  </v-icon> -->
-                  <span> {{ item.statuses.name }}</span>
-                </v-chip>
               </template>
               <template v-slot:[`item.createdBy`]="{ item }">
                 <v-tooltip bottom>
@@ -238,7 +194,7 @@
                 color="primary"
                 elevation="0"
                 :disabled="!selectedGarments.length"
-                @click="formStep = 2"
+                @click="goToSecondStep()"
                 class="mr-2"
               >
                 <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
@@ -275,7 +231,7 @@
                 </div>
               </template>
               <template v-slot:[`item.manf`]="{ item }">
-                <span>{{ item.form.manufacturer.showName }}</span>
+                <!-- <span>{{ item.form.manufacturer.showName }}</span> -->
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
@@ -493,8 +449,8 @@ export default {
         // { text: "Fabric #", value: "fabricNumber" },
       ],
       header1: [
-        { text: "Measurement", value: "created" },
-        { text: "Garment", value: "garmentType" },
+        { text: "Measurement", value: "name" },
+        { text: "Garment", value: "value" },
         { text: "Alteration", value: "manf" },
         { text: "Update Master", value: "garmentNumber" },
         { text: "Notes", value: "fabric" },
@@ -503,6 +459,7 @@ export default {
       measurements: [],
       selectedMeasurements: [],
       search: "",
+      fields: null,
     };
   },
   computed: {
@@ -562,6 +519,50 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    async goToSecondStep() {
+      if (this.selectedGarments.length != 1) {
+        return;
+      }
+      this.formStep = 2;
+      this.measurements = [];
+
+      const garment = this.selectedGarments[0];
+      const garmentId = garment.id;
+      const manuId = garment.form.manufacturer.id;
+      const totalFields = [];
+
+      this.fields = await this.getFieldsData(garmentId, manuId);
+
+      if (this.fields.compositeGarmentType) {
+        for (const gt of this.fields.compositeGarmentType.garmentTypeData) {
+          totalFields.push(...gt.childFields);
+        }
+      } else if (this.fields.garmentType) {
+        totalFields.push(...this.fields.garmentType.childFields);
+      } else {
+        totalFields.push(...this.fields);
+      }
+      this.measurements = totalFields.filter(
+        (field) => field.type == "MEASUREMENT"
+      );
+      console.log(this.measurements);
+    },
+    async getFieldsData(garmentId, manuId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/form/${this.storeId}/${garmentId}/${manuId}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
     },
   },
   watch: {
