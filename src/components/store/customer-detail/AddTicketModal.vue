@@ -232,7 +232,7 @@
                   </v-chip>
                 </template> -->
             </v-data-table>
-            <div class="mb-5 d-flex justify-space-between">
+            <div class="d-flex justify-space-between">
               <v-btn text @click="reset()">Cancel</v-btn>
               <v-btn
                 color="primary"
@@ -248,12 +248,11 @@
           </v-stepper-content>
           <v-stepper-content step="2">
             <v-data-table
-              v-model="selectedGarments"
+              v-model="selectedMeasurements"
               class="status-check"
               show-select
-              single-select
               :headers="header1"
-              :items="filteredGarments"
+              :items="measurements"
               :items-per-page="10"
               :search="search"
               :custom-sort="customSort"
@@ -452,18 +451,9 @@
                 </template> -->
             </v-data-table>
 
-            <div class="pb-3">
-              <v-btn
-                elevation="0"
-                color="primary"
-                class="mr-2"
-                :disabled="
-                  !manufacturerId || (!isVerified && !garmentTypeId.length)
-                "
-              >
-                Add Order Forms
-              </v-btn>
+            <div class="d-flex justify-space-between">
               <v-btn text @click="formStep = 1"> Back </v-btn>
+              <v-btn elevation="0" color="primary" class="mr-2">Next</v-btn>
             </div>
           </v-stepper-content>
         </v-stepper-items>
@@ -509,22 +499,9 @@ export default {
         { text: "Update Master", value: "garmentNumber" },
         { text: "Notes", value: "fabric" },
       ],
-      // items: [
-      //   {
-      //     id: 1,
-      //     createdDate: "1/2/22",
-      //     customerObj: {},
-      //     fabric: {},
-      //   },
-      // ],
-      selectedGarments: [
-        // {
-        //   id: 1,
-        //   createdDate: "1/2/22",
-        //   customerObj: {},
-        //   fabric: {},
-        // },
-      ],
+      selectedGarments: [],
+      measurements: [],
+      selectedMeasurements: [],
       search: "",
     };
   },
