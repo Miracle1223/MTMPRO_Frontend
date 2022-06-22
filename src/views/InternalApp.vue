@@ -101,7 +101,7 @@
       <!--Header Bar-->
       <v-app-bar
         app
-        color="grey-darken-4"
+        color="secondary"
         dark
         clipped-left
         class="mb-4"
@@ -162,12 +162,12 @@
                 v-for="link in filteredStoreLinks"
                 text
                 depressed
-                class="primary-menu px-6"
+                class="primary-menu px-5"
                 :key="'store-' + link.title"
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon :disabled="storeId === null" size="19" class="mr-2">{{
+                <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
                   link.icon
                 }}</v-icon>
                 {{ link.title }}
@@ -283,6 +283,7 @@
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
         <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
+          <!-- main progress bar -->
           <v-progress-circular
             indeterminate
             color="#f5f5f5"
@@ -290,10 +291,11 @@
             width="2"
             class="d-flex align-center justify-center"
             ><v-img
-              style="margin-top: -3px; margin-left: 1px"
+              class="d-flex"
               src="../assets/imgs/load_ico.png"
               max-height="18px"
               max-width="24px"
+              style="margin-top: -4px"
             ></v-img
           ></v-progress-circular>
         </v-overlay>
@@ -303,19 +305,22 @@
     <template v-else>
       <!-- Overlay fix -->
       <v-overlay>
-        <div class="load-ico">
-          <v-img
-            src="../assets/imgs/load_ico.png"
-            max-height="18px"
-            max-width="24px"
-          ></v-img>
+        <div class="d-flex align-center justify-center">
+          <div class="load-ico d-flex">
+            <v-img
+              src="../assets/imgs/load_ico.png"
+              max-height="18px"
+              max-width="24px"
+            ></v-img>
+          </div>
+          <v-progress-circular
+            class="d-flex"
+            indeterminate
+            color="#eee"
+            size="62"
+            width="2"
+          ></v-progress-circular>
         </div>
-        <v-progress-circular
-          indeterminate
-          color="#eee"
-          size="62"
-          width="2"
-        ></v-progress-circular>
       </v-overlay>
     </template>
     <v-snackbars
@@ -447,7 +452,7 @@ export default Vue.extend({
         icon: "mdi-hanger",
       },
       {
-        title: "Fabric POs",
+        title: "Fabric Orders",
         path: "/fabric-orders",
         icon: "mdi-file-table",
       },
@@ -649,9 +654,9 @@ export default Vue.extend({
   // text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
 .load-ico {
-  position: absolute;
-  margin-top: 22px;
-  margin-left: 21px;
+  // position: absolute;
+  margin-top: -4px;
+  // margin-left: 21px;
   opacity: 0.7;
 }
 .app-bar-store-menu,
