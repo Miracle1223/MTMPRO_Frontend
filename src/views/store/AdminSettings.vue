@@ -13,161 +13,124 @@
           :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'"
         >
           <template v-if="$vuetify.breakpoint.mdAndUp">
-            <v-card class="mr-7" flat outlined>
-              <v-card-title class="title">Settings</v-card-title>
-              <v-card-text
-                class="pt-3 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
-                >Garments and Orders</v-card-text
+            <v-card class="mr-12" flat>
+              <v-card-title class="title pl-2 pt-1"
+                >Order Management</v-card-title
               >
               <v-tab href="#forms"
-                ><v-icon left>mdi-file-document-outline</v-icon>Order
+                ><v-icon left size="17">mdi-file-document-outline</v-icon>Order
                 Forms</v-tab
               >
               <v-tab href="#email"
-                ><v-icon left>mdi-email-outline</v-icon>Order Emails</v-tab
+                ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
               >
               <v-tab href="#manufacturers"
-                ><v-icon left>mdi-factory</v-icon>Manfacturer Options</v-tab
+                ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
+                Options</v-tab
               >
 
-              <v-card-text
-                class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
-                >Templates</v-card-text
-              >
+              <v-card-title class="title pt-7 pl-2">Templates</v-card-title>
               <v-tab href="#template"
-                ><v-icon left>mdi-palette-outline</v-icon>Style Templates</v-tab
+                ><v-icon left size="17">mdi-palette-outline</v-icon>Style
+                Templates</v-tab
               >
               <v-tab href="#measurement_template"
-                ><v-icon left>mdi-human-male-height</v-icon>Try-on Sizes</v-tab
+                ><v-icon left size="17">mdi-human-male-height</v-icon>Try-on
+                Sizes</v-tab
               >
-              <v-card-text
-                class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
-                >Fabrics</v-card-text
-              >
+              <v-card-title class="title pt-7 pl-2">Fabrics</v-card-title>
               <v-tab href="#fabrics"
-                ><v-icon left>mdi-select-inverse</v-icon>Fabric Options</v-tab
+                ><v-icon left size="17">mdi-select-inverse</v-icon>Fabric
+                Options</v-tab
               >
               <v-tab href="#fabric_pos" v-if="isPOEnabled">
-                <v-icon left>mdi-file-table-outline</v-icon>Fabric POs
+                <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
               </v-tab>
-              <v-card-text
-                class="pt-7 pb-2 pl-7 font-weight-bold grey--text text--darken-4"
-                >Data Management</v-card-text
-              >
-              <v-tab href="#status"
-                ><v-icon left>mdi-timeline-clock</v-icon>Garment Status</v-tab
-              >
-              <v-tab href="#tags"
-                ><v-icon left>mdi-tag-multiple</v-icon>Tags</v-tab
+              <v-card-title class="title pt-7 pl-2"
+                >Data Management</v-card-title
               >
               <v-tab href="#users"
-                ><v-icon left>mdi-account-multiple</v-icon>Team Members</v-tab
+                ><v-icon left size="17">mdi-account-multiple</v-icon>Team
+                Members</v-tab
+              >
+              <v-tab href="#status"
+                ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
+                Status</v-tab
+              >
+              <v-tab href="#tags"
+                ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
               >
             </v-card>
           </template>
           <template v-else>
             <v-tab href="#forms"
-              ><v-icon left>mdi-file-document-outline</v-icon>Order Forms</v-tab
+              ><v-icon left size="17">mdi-file-document-outline</v-icon>Order
+              Forms</v-tab
             >
             <v-tab href="#email"
-              ><v-icon left>mdi-email-outline</v-icon>Order Emails</v-tab
+              ><v-icon left size="17">mdi-email-outline</v-icon>Order
+              Emails</v-tab
             >
             <v-tab href="#manufacturers"
-              ><v-icon left>mdi-factory</v-icon>Manfacturer Options</v-tab
+              ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
+              Options</v-tab
             >
             <v-tab href="#template"
-              ><v-icon left>mdi-palette-outline</v-icon>Style Templates</v-tab
+              ><v-icon left size="17">mdi-palette-outline</v-icon>Style
+              Templates</v-tab
             >
             <v-tab href="#measurement_template"
-              ><v-icon left>mdi-human-male-height</v-icon>Measurement
+              ><v-icon left size="17">mdi-human-male-height</v-icon>Measurement
               Templates</v-tab
             >
             <v-tab href="#fabrics"
-              ><v-icon left>mdi-select-inverse</v-icon>Fabric Options</v-tab
+              ><v-icon left size="17">mdi-select-inverse</v-icon>Fabric
+              Options</v-tab
             >
             <v-tab href="#fabric_pos" v-if="isPOEnabled">
-              <v-icon left>mdi-file-table-outline</v-icon>Fabric POs
+              <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
             </v-tab>
             <v-tab href="#status"
-              ><v-icon left>mdi-timeline-clock</v-icon>Garment Status</v-tab
+              ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
+              Status</v-tab
             >
             <v-tab href="#tags"
-              ><v-icon left>mdi-tag-multiple</v-icon>Tags</v-tab
+              ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
             >
             <v-tab href="#users"
-              ><v-icon left>mdi-account-multiple</v-icon>Team Members</v-tab
+              ><v-icon left size="17">mdi-account-multiple</v-icon>Team
+              Members</v-tab
             >
           </template>
           <v-tabs-items :value="tab">
-            <v-tab-item
-              value="forms"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="forms" class="mb-10" :transition="false">
               <Forms></Forms>
             </v-tab-item>
-            <v-tab-item
-              value="template"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="template" class="mb-10" :transition="false">
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
-            <v-tab-item
-              value="email"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="email" class="mb-10" :transition="false">
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
-            <v-tab-item
-              value="manufacturers"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="manufacturers" class="mb-10" :transition="false">
               <Manufacturers ref="manufacturer"></Manufacturers>
             </v-tab-item>
-            <v-tab-item
-              value="status"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
             </v-tab-item>
-            <v-tab-item
-              value="users"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="users" class="mb-10" :transition="false">
               <Users ref="users"></Users>
             </v-tab-item>
-            <v-tab-item
-              value="tags"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="tags" class="mb-10" :transition="false">
               <Tags ref="tags"></Tags>
             </v-tab-item>
-            <v-tab-item
-              value="fabrics"
-              class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
-            >
+            <v-tab-item value="fabrics" class="mb-10" :transition="false">
               <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
             <v-tab-item
               value="fabric_pos"
               class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
+              :transition="false"
               v-if="isPOEnabled"
             >
               <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
@@ -175,8 +138,7 @@
             <v-tab-item
               value="measurement_template"
               class="mb-10"
-              transition="fade-up"
-              reverse-transition="fade-up"
+              :transition="false"
             >
               <manage-measurement-templates
                 ref="measurementTemplates"
@@ -251,6 +213,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.v-card__title.title::v-deep {
+  // font-size: 1.18rem !important;
+}
 .v-tabs.vertical::v-deep .v-tab {
   height: auto;
   padding: 12px 32px 12px 24px;

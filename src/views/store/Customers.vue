@@ -1,10 +1,10 @@
 <template>
   <v-container class="customers-page">
     <v-card flat>
-      <v-card-title class="headline pb-10"> Clients </v-card-title>
+      <v-card-title class="headline pb-7"> Clients </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-0"
+        class="pb-3"
       >
         <v-btn
           color="primary"
@@ -22,7 +22,7 @@
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         >
-          <v-icon dark left size="18">mdi-plus-box-multiple-outline</v-icon>Add
+          <v-icon dark left size="17">mdi-plus-box-multiple-outline</v-icon>Add
           Multiple Clients
         </v-btn>
         <v-text-field

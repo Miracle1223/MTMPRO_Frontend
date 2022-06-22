@@ -13,7 +13,7 @@
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
       </v-card-text> -->
-      <v-card-title class="title pb-0">Fabric Sources</v-card-title>
+      <v-card-title class="title pb-1">Fabric Sources</v-card-title>
       <v-card-text class="pb-5 pt-0">
         <div class="pb-7">Add and manage your fabric suppliers</div>
         <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
@@ -27,7 +27,7 @@
           >
             <v-icon left size="17" dark>mdi-plus</v-icon>Fabric Source
           </v-btn>
-          <v-text-field
+          <!-- <v-text-field
             placeholder="Search Fabric Source"
             v-model="search"
             solo
@@ -36,7 +36,7 @@
             hide-details
             prepend-inner-icon="mdi-magnify"
             :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-          ></v-text-field>
+          ></v-text-field> -->
         </div>
       </v-card-text>
 
@@ -77,7 +77,7 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-title class="title pb-0">Default Fabric Quantities</v-card-title>
+      <v-card-title class="title pb-2">Default Fabric Quantities</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-7">
           Add a default fabric quantity for any garment. The designated quantity

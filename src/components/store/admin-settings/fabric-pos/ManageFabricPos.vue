@@ -3,8 +3,8 @@
     <v-card flat>
       <v-card-title class="headline">Fabric Purchase Orders</v-card-title>
       <v-card-text class="pt-2 pb-75">
-        Set up POs to be automatically sent on a schedule and provide important
-        information for shipment and email sending.
+        Set up everything needed to automatically send fabric puchase orders to
+        all of your Fabric Sources.
       </v-card-text>
 
       <!-- <v-card-text>
@@ -128,7 +128,7 @@
       <v-card-text class="pt-0">
         <div class="pt-3 pb-6">
           Enter the reply email address to receive responses from your Fabric
-          Sources.
+          Sources. This field is required to send POs.
         </div>
         <div class="d-flex align-start">
           <form autocomplete="off">
@@ -155,7 +155,7 @@
           </v-btn>
         </div>
         <div class="pt-3 pb-6">
-          Enter the email addresses where you would like to send you fabric POs
+          Enter the email addresses where you would like to send your fabric POs
           for each Fabric Source. Fabric Sources with no email address cannot be
           sent through the system.
         </div>
@@ -260,7 +260,8 @@
       <v-card-title class="title pt-7 pb-0">Shipping Info</v-card-title>
       <v-card-text class="pt-3 pb-7">
         Include your manufacturers shipping address, email, or other important
-        information to be incuded on your fabric POs.
+        information to be incuded on your fabric POs. The field is required to
+        send POs.
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
@@ -269,7 +270,7 @@
           :items-per-page="-1"
           sort-by="name"
           :loading="manufacturers === null"
-          no-data-text="Show all store Fabric Sources here with edit button that opens EditShippingModal"
+          no-data-text="No manufacturer shipping info available. Please add order forms to get started."
           :mobile-breakpoint="200"
           :search="search"
           hide-default-footer
