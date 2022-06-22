@@ -36,7 +36,7 @@
         </v-col>
       </v-row>
     </template>
-    <v-row
+    <v-row class="pt-7"
       ><v-col>
         <div class="d-flex align-center">
           <v-btn
@@ -70,7 +70,7 @@
         <v-card outlined class="hover-card-outline">
           <v-card-title class="title">
             Recent Orders
-            <!-- <v-icon size="17" color="grey" class="ml-2" style="margin-top:3px">mdi-information-outline</v-icon> -->
+            <!-- <v-icon size="17" color="grey" class="ml-2" style="margin-top:3px">mdi-information-outline-outline</v-icon> -->
           </v-card-title>
           <v-card-text>
             <v-data-table
@@ -120,7 +120,7 @@
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
-                      size="17"
+                      size="15"
                       color="grey"
                       class="ml-2"
                       style="margin-top: 3px"
@@ -184,7 +184,7 @@
                   <template v-slot:activator="{ on }">
                     <v-icon
                       v-on="on"
-                      size="17"
+                      size="15"
                       color="grey"
                       class="ml-2"
                       style="margin-top: 3px"
@@ -237,7 +237,7 @@
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
-                      size="17"
+                      size="15"
                       color="grey"
                       class="ml-2"
                       style="margin-top: 3px"
@@ -304,7 +304,7 @@
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
-                      size="17"
+                      size="15"
                       color="grey"
                       class="ml-2"
                       style="margin-top: 3px"

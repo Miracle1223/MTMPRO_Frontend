@@ -4,14 +4,13 @@
       <v-card-title class="headline pb-4">Style Templates</v-card-title>
       <v-card-text>
         Create pre-loaded templates to quickly apply styles to your garments.
-        You can search template names when applying templates.
-        <a
+        <!-- <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
           class="ml-2"
           >Learn more</a
         >
-        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
       </v-card-text>
       <v-card-text
         class="pb-3"

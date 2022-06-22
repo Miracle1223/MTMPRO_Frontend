@@ -1,10 +1,9 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Try-on Size</v-card-title>
+      <v-card-title class="headline pb-4">Try-on Sizes</v-card-title>
       <v-card-text>
-        Create try-on sizes that will apply pre-loaded measurements for any
-        garment.
+        Create try-on sizes to apply preselected measurements on any garment.
         <!-- <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
