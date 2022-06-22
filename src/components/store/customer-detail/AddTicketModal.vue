@@ -458,6 +458,7 @@ export default {
       selectedGarments: [],
       measurements: [],
       selectedMeasurements: [],
+      gtfsValues: [],
       search: "",
       fields: null,
     };
@@ -531,8 +532,11 @@ export default {
       const garmentId = garment.id;
       const manuId = garment.form.manufacturer.id;
       const totalFields = [];
+      console.log(garment);
 
       this.fields = await this.getFieldsData(garmentId, manuId);
+      this.gtfsValues = await this.getGTFS(garmentId);
+      console.log(this.fields);
 
       if (this.fields.compositeGarmentType) {
         for (const gt of this.fields.compositeGarmentType.garmentTypeData) {
@@ -544,9 +548,12 @@ export default {
         totalFields.push(...this.fields);
       }
       this.measurements = totalFields.filter(
-        (field) => field.type == "MEASUREMENT"
+        (field) =>
+          field.type == "MEASUREMENT" &&
+          field.name != "Height" &&
+          field.name != "Weight" &&
+          field.inputType != "IMAGE"
       );
-      console.log(this.measurements);
     },
     async getFieldsData(garmentId, manuId) {
       const vm = this;
@@ -562,6 +569,57 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         return false;
+      }
+    },
+    async getGTFS(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${garmentId}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    processLockedField(fields) {
+      if (this.garment && Object.keys(this.garment).length) {
+        this.backBookendMeasurements = [];
+        let childFields_MBB = [];
+        if (
+          this.garment.availableMMBookend &&
+          this.garment.garmentStatus !== "locked"
+        ) {
+          this.garment.availableMMBookend.map((el) => {
+            if (el.field.inputType === "IMAGE") {
+              el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
+              childFields_MBB.push(el.field);
+            }
+          });
+        }
+        if (
+          this.fields.compositeGarmentType &&
+          this.garment.form.compositeGarmentType &&
+          this.garment.form.compositeGarmentType.garmentTypeData &&
+          this.garment.garmentStatus !== "locked"
+        ) {
+          let { garmentTypeData } = this.garment.form.compositeGarmentType;
+          if (
+            garmentTypeData[0].availableMMBookend &&
+            garmentTypeData[0].availableMMBookend.length
+          ) {
+            garmentTypeData[0].availableMMBookend.map((el) => {
+              if (el.field.inputType === "IMAGE") {
+                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
+                childFields_MBB.push(el.field);
+              }
+            });
+          }
+        }
+        this.backBookendMeasurements = childFields_MBB;
       }
     },
   },
