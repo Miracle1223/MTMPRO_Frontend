@@ -848,12 +848,12 @@ export default {
     hasFabricInfo(item) {
       let firstFabric =
         isNotNullish(item.fabric_source_id) &&
-        isNotNullish(item.fabric_number) &&
-        isNotNullish(item.fabric_length);
+        !!item.fabric_number &&
+        (isNotNullish(item.fabric_length) || item.is_stock_1);
       let secondFabric =
         isNotNullish(item.fabric_source_id2) &&
-        isNotNullish(item.fabric_number2) &&
-        isNotNullish(item.fabric_length2);
+        !!item.fabric_number2 &&
+        (isNotNullish(item.fabric_length2) || item.is_stock_2);
 
       if (item.fabric_source_id2) {
         return firstFabric && secondFabric;
