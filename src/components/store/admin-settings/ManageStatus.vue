@@ -46,16 +46,29 @@
                 @change="onChangeSetting(status)"
               ></v-switch>
             </v-list-item-action>
-            <v-list-item-action style="width: 100px">
+            <v-list-item-action class="timer-toggle ml-1">
               <v-switch
                 dense
                 inset
                 color="black"
                 label="Timer"
-                v-model="status.isTime"
+                v-model="status.isTimer"
                 @change="onChangeTimer(status)"
                 v-show="status.isVisible"
               ></v-switch>
+            </v-list-item-action>
+            <v-list-item-action style="width: 100px">
+              <v-text-field
+                v-model="status.timer"
+                style="width: 270px !important"
+                height="20px"
+                outlined
+                dense
+                clearable
+                hide-details
+                v-on:keydown.enter.prevent
+                v-if="status.isTimer"
+              ></v-text-field>
             </v-list-item-action>
           </template>
           <template v-else>
@@ -68,16 +81,29 @@
             <v-list-item-content class="justify-end">
               Visible
             </v-list-item-content>
-            <v-list-item-action style="width: 100px">
+            <v-list-item-action class="timer-toggle ml-1">
               <v-switch
                 dense
                 inset
                 color="black"
                 label="Timer"
-                v-model="status.isTime"
+                v-model="status.isTimer"
                 @change="onChangeTimer(status)"
                 v-show="status.isVisible"
               ></v-switch>
+            </v-list-item-action>
+            <v-list-item-action style="width: 100px">
+              <v-text-field
+                v-model="status.timer"
+                style="width: 270px !important"
+                height="20px"
+                outlined
+                dense
+                clearable
+                hide-details
+                v-on:keydown.enter.prevent
+                v-if="status.isTimer"
+              ></v-text-field>
             </v-list-item-action>
           </template>
         </v-list-item>
@@ -107,7 +133,7 @@ export default {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
       obj.isTimer = false;
-      obj.time = 1;
+      obj.timer = 1;
 
       if (
         this.importantStatuses.find(
@@ -183,4 +209,8 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.timer-toggle {
+  width: 100px;
+}
+</style>
