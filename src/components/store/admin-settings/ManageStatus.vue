@@ -46,6 +46,17 @@
                 @change="onChangeSetting(status)"
               ></v-switch>
             </v-list-item-action>
+            <v-list-item-action style="width: 100px">
+              <v-switch
+                dense
+                inset
+                color="black"
+                label="Timer"
+                v-model="status.isTime"
+                @change="onChangeTimer(status)"
+                v-show="status.isVisible"
+              ></v-switch>
+            </v-list-item-action>
           </template>
           <template v-else>
             <v-list-item-icon class="mr-3">
@@ -57,6 +68,17 @@
             <v-list-item-content class="justify-end">
               Visible
             </v-list-item-content>
+            <v-list-item-action style="width: 100px">
+              <v-switch
+                dense
+                inset
+                color="black"
+                label="Timer"
+                v-model="status.isTime"
+                @change="onChangeTimer(status)"
+                v-show="status.isVisible"
+              ></v-switch>
+            </v-list-item-action>
           </template>
         </v-list-item>
       </v-list>
@@ -84,6 +106,8 @@ export default {
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
+      obj.isTimer = false;
+      obj.time = 1;
 
       if (
         this.importantStatuses.find(
@@ -109,6 +133,7 @@ export default {
           );
           if (index != -1 && this.statuses[index].isVisible != 2) {
             this.statuses[index].isVisible = item.isVisible;
+            this.statuses[index].isTimer = item.isVisible;
           }
         });
       } catch (error) {
@@ -150,6 +175,9 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    onChangeTimer(status) {
+      status.isTeam = !status.isTeam;
     },
   },
 };
