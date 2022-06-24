@@ -46,7 +46,7 @@
                 @change="onChangeSetting(status)"
               ></v-switch>
             </v-list-item-action>
-            <v-list-item-action class="timer-toggle ml-1">
+            <!-- <v-list-item-action class="timer-toggle ml-1">
               <v-switch
                 dense
                 inset
@@ -69,7 +69,7 @@
                 v-on:keydown.enter.prevent
                 v-if="status.isTimer"
               ></v-text-field>
-            </v-list-item-action>
+            </v-list-item-action> -->
           </template>
           <template v-else>
             <v-list-item-icon class="mr-3">
@@ -81,7 +81,7 @@
             <v-list-item-content class="justify-end">
               Visible
             </v-list-item-content>
-            <v-list-item-action class="timer-toggle ml-1">
+            <!-- <v-list-item-action class="timer-toggle ml-1">
               <v-switch
                 dense
                 inset
@@ -104,7 +104,7 @@
                 v-on:keydown.enter.prevent
                 v-if="status.isTimer"
               ></v-text-field>
-            </v-list-item-action>
+            </v-list-item-action> -->
           </template>
         </v-list-item>
       </v-list>
