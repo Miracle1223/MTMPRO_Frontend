@@ -596,6 +596,10 @@ export default {
           customerName: customerName,
           date: filters.filteredDate(currentDate),
           garments: filteredGarments, //,
+          clothier:
+            this.$auth.user["https://api.mtmpro.com/firstName"] +
+            " " +
+            this.$auth.user["https://api.mtmpro.com/lastName"],
           //token: "Bearer " + this.$auth.accessToken,
           //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
         };
