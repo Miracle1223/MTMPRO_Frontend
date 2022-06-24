@@ -842,7 +842,7 @@ export default {
     },
     hasShippingInfo(manuId) {
       return this.shippingAddresses.some((shipping) => {
-        return shipping.manu.id == manuId;
+        return shipping.manu.id == manuId && !!shipping.shippingAddress;
       });
     },
     hasFabricInfo(item) {
