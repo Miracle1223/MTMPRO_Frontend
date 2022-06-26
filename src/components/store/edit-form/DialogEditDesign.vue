@@ -1244,7 +1244,8 @@ export default {
             if (
               val.fabricSource &&
               this.garment.form.default_quantity != "-1" &&
-              (el.selected == "" || isNullish(el.selected))
+              (el.selected == "" || isNullish(el.selected)) &&
+              !val.isStockFabric
             ) {
               el.selected = this.garment.form.default_quantity;
             }

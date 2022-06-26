@@ -250,13 +250,13 @@
             </v-container>
           </v-tab-item>
 
-          <!--Measurements-->
-          <v-tab-item value="alterations" transition="fade-up">
+          <!--Alterations-->
+          <!-- <v-tab-item value="alterations" transition="fade-up">
             <v-container class="py-0">
               <CustomerAlterations />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
-          </v-tab-item>
+          </v-tab-item> -->
 
           <!--Wardrobe-->
           <v-tab-item value="wardrobe" transition="fade-up">
@@ -471,7 +471,7 @@
 import { openSupportSite } from "@/utils/supportSite";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
-import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
+// import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
 import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
 import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
@@ -483,7 +483,7 @@ export default {
     DialogCustomerInfo,
     CustomerOrdersListTable,
     CustomerMeasurementsListTable,
-    CustomerAlterations,
+    // CustomerAlterations,
     CustomerWardrobe,
   },
   props: {
