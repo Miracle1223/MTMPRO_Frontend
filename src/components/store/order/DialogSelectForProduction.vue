@@ -610,9 +610,6 @@ export default {
         try {
           this.updateGarmentStatus(garments);
 
-          // emit for multiple-lock
-          // this.$emit("callMultipleLock", lockGarmentIds);
-
           await this.$http.post(
             `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
             payload,
