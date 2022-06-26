@@ -425,6 +425,11 @@ const garmentStatuses = [
     icon: "mdi-package-variant",
     prependIcon: "mdi-numeric-2",
   },
+  {
+    name: "Client Contacted",
+    color: "#333333",
+    icon: "mdi-chat-alert",
+  },
   { name: "In Alterations", color: "#887227", icon: "mdi-tag-outline" },
   {
     name: "Alterations Complete",
