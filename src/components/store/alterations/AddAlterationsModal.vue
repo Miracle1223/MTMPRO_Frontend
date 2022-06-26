@@ -22,48 +22,31 @@
           style="background: transparent"
         >
           <v-card-text class="pa-0 customerDetailDesign"
-            ><div>Alteratuions</div>          >
+            ><div>Alteratuions</div>
+          </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
-       
-     
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
-        <v-col class="col-12 col-sm-5 col-md-5 container-left design">
-        
-            
-        </v-col>
-
+        <v-col class="col-12 col-sm-5 col-md-5 container-left design"></v-col>
       </v-row>
     </v-card>
   </v-dialog>
 </template>
-
 <script>
-
 export default {
-  props: {
-    
-  },
-  components: {
-    
-  },
+  props: {},
+  components: {},
   data() {
     return {
-   isOpen: true,
+      isOpen: true,
     };
   },
- 
-  mounted() {
-    
-  },
-  
-  computed: {
-  },
-
+  mounted() {},
+  computed: {},
   methods: {
-open() {
+    open() {
       this.isOpen = true;
     },
     close() {
@@ -72,5 +55,4 @@ open() {
   },
 };
 </script>
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>
