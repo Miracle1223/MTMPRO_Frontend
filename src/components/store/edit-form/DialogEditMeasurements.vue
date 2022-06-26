@@ -89,9 +89,11 @@
                   style="flex: auto"
                   clearable
                   ref="searchFields"
+                  class="search"
                   prepend-inner-icon="mdi-magnify"
                   @keydown.ctrl.70="focusSearch"
-                  class="search"
+                  @focus="hasFocus = true"
+                  @blur="hasFocus = false"
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
@@ -99,6 +101,7 @@
               </form>
               <v-chip
                 v-if="
+                  !hasFocus &&
                   displaySearchHint &&
                   !searchFields &&
                   $vuetify.breakpoint.mdAndUp
@@ -502,6 +505,7 @@ export default {
       templateGarmentName: null,
       refreshRequired: false,
       enableDeviation: false,
+      hasFocus: false,
     };
   },
   watch: {

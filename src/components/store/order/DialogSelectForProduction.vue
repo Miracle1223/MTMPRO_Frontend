@@ -596,6 +596,10 @@ export default {
           customerName: customerName,
           date: filters.filteredDate(currentDate),
           garments: filteredGarments, //,
+          clothier:
+            this.$auth.user["https://api.mtmpro.com/firstName"] +
+            " " +
+            this.$auth.user["https://api.mtmpro.com/lastName"],
           //token: "Bearer " + this.$auth.accessToken,
           //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
         };
@@ -605,9 +609,6 @@ export default {
         };
         try {
           this.updateGarmentStatus(garments);
-
-          // emit for multiple-lock
-          // this.$emit("callMultipleLock", lockGarmentIds);
 
           await this.$http.post(
             `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
@@ -842,18 +843,18 @@ export default {
     },
     hasShippingInfo(manuId) {
       return this.shippingAddresses.some((shipping) => {
-        return shipping.manu.id == manuId;
+        return shipping.manu.id == manuId && !!shipping.shippingAddress;
       });
     },
     hasFabricInfo(item) {
       let firstFabric =
         isNotNullish(item.fabric_source_id) &&
-        isNotNullish(item.fabric_number) &&
-        isNotNullish(item.fabric_length);
+        !!item.fabric_number &&
+        (isNotNullish(item.fabric_length) || item.is_stock_1);
       let secondFabric =
         isNotNullish(item.fabric_source_id2) &&
-        isNotNullish(item.fabric_number2) &&
-        isNotNullish(item.fabric_length2);
+        !!item.fabric_number2 &&
+        (isNotNullish(item.fabric_length2) || item.is_stock_2);
 
       if (item.fabric_source_id2) {
         return firstFabric && secondFabric;
