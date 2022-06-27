@@ -40,7 +40,25 @@
               :custom-sort="customSort"
               flat
               no-data-text="No Data"
+              group-by="garmentType"
             >
+              <template
+                v-slot:group.header="{ group, headers, toggle, isOpen }"
+              >
+                <td :colspan="headers.length">
+                  <v-btn
+                    @click="toggle"
+                    small
+                    icon
+                    :ref="group"
+                    :data-open="isOpen"
+                  >
+                    <v-icon v-if="isOpen">mdi-chevron-up</v-icon>
+                    <v-icon v-else>mdi-chevron-down</v-icon>
+                  </v-btn>
+                  {{ group }}
+                </td>
+              </template>
               <template v-slot:expanded-item="{ headers, item }">
                 <td :colspan="headers.length">
                   More info about {{ item.name }}
@@ -57,7 +75,7 @@
                 </div>
               </template>
               <template v-slot:[`item.manf`]="{ item }">
-                <!-- <span>{{ item.form.manufacturer.showName }}</span> -->
+                <span>{{ item.form.manufacturer.showName }}</span>
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
@@ -375,7 +393,7 @@ export default {
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
-        // { text: "Fabric #", value: "fabricNumber" },
+        { text: "Garment Type", value: "garmentType", align: "d-none" },
       ],
       header1: [
         { text: "Measurement", value: "name" },
