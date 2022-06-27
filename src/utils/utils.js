@@ -5,6 +5,15 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const getParsedJson = function (v) {
+  try {
+    return JSON.parse(v);
+  } catch (err) {
+    console.log(err.message);
+    return v;
+  }
+};
+
 const isSelectedMS = function (v) {
   const { options, selected } = v;
   const result = options
@@ -680,6 +689,7 @@ const SECOND_FABRIC = {
 export {
   isNotNullish,
   isNullish,
+  getParsedJson,
   inputTypeMap,
   formInputRules,
   filters,
