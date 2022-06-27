@@ -474,7 +474,7 @@ export default {
           }
         });
         setTimeout(() => {
-          vm.$refs.editDesign.open();
+          vm.$refs.editDesign.open(vm.manufacturer.id);
         }, 0);
       }
     },

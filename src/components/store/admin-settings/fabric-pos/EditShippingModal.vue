@@ -1,18 +1,17 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Edit Shipping Address</v-card-title>
+      <v-card-title>Shipping Address for {{ fabricSourceName }}</v-card-title>
       <v-card-text class="pt-0">
-        {{ fabricSourceName }}
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-textarea
               autofocus
               hide-details
               auto-grow
-              placeholder="Shipping Address ..."
+              placeholder="Enter the complete shipping address for your fabric sources to ship fabric to this manufacturer."
               v-model="shippingAddress"
-              rows="3"
+              rows="5"
             ></v-textarea>
           </div>
         </v-form>

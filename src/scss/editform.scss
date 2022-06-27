@@ -1,5 +1,7 @@
 $sub-font-size: 1.3rem;
 $sub-font-color: #444;
+$manf-code-font-size: .9rem;
+$manf-code-color: #aaa;
 $divider: #f1f1f1;
 
 // TOOLBAR
@@ -203,6 +205,11 @@ $divider: #f1f1f1;
 .container-right {
   overflow: auto;
 
+  .manf-code {
+  font-size: $manf-code-font-size !important;
+  color: $manf-code-color !important;
+  }
+
   .headline {
   // 	font-size: 2.2rem !important;
   // 	font-family: 'Montserrat' !important;
@@ -225,6 +232,12 @@ $divider: #f1f1f1;
       font-size: $sub-font-size;
       color: $sub-font-color;
       white-space: normal; //word wrap for options
+
+        .manf-code {
+          font-size: $manf-code-font-size !important;
+          color: $manf-code-color;
+          margin-top: 4px;
+        }
     }
     .v-list-item__action {
       margin-right: 22px !important;
@@ -402,6 +415,7 @@ $divider: #f1f1f1;
     -webkit-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
     -moz-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
     box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.75);
+
     .v-input::v-deep .v-input__slot {
       padding-left: 0 !important;
     }
@@ -418,6 +432,7 @@ $divider: #f1f1f1;
 
       .v-list-item__content {
         font-size: 1.1rem;
+
       }
       .v-list-item__action {
         margin-right: 18px !important;

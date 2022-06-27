@@ -2,14 +2,16 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Manufacturer Options</v-card-title>
     <v-card-text class="pb-3">
-      Manage display names and automatic order numbering for your manufacturers
-      <!-- <a
+      Manage display names, automatic order numbering, and other options for
+      each of yourmanufacturers.
+
+      <!--<a
         href="https://my.mtmpro.com/support-site#/109"
         target="_blank"
         class="ml-2"
         >Learn more</a
-      > -->
-      <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
+      >
+      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <v-card-text class="pt-3">
       <v-data-table
@@ -47,7 +49,7 @@
 </template>
 
 <script lang="ts">
-import ManufModal from "@/components/store/admin-settings/manufacturer-options/DialogManufacturer.vue";
+import ManufModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerModal.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
@@ -74,10 +76,13 @@ export default {
     async ManageManf(data) {
       data.prefix = "";
       data.isAutomatic = true;
+      data.showManuCode = false;
       await this.getEmails(data.id);
-      let { prefix, isAutomatic } = await this.getManufacturerPrefixes(data.id);
+      let { prefix, isAutomatic, showManuCode } =
+        await this.getManufacturerPrefixes(data.id);
       data.prefix = prefix;
       data.isAutomatic = isAutomatic;
+      data.showManuCode = showManuCode;
       this.$refs.manageManfModal.open(data);
     },
     newManufacturerCreated(manu) {

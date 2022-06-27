@@ -18,7 +18,7 @@ html {
     padding-top: 16px;
   }
   &:not(.with-help-bar) {
-    padding-top: 42px;
+    padding-top: 28px;
   }
 }
 .v-menu__content {
@@ -97,9 +97,9 @@ html {
 
   &.headline {
     // font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
-    font-size: 2.5rem !important;
+    font-size: 2.37rem !important;
     font-weight: 300;
-    letter-spacing: 0.02rem !important;
+    letter-spacing: 0.03rem !important;
   }
 }
 // .v-card__subtitle {
@@ -340,18 +340,26 @@ nav.v-navigation-drawer {
     margin-top: 0px;
     transition: all 0.3s ease;
 
+
+    .v-tabs-slider-wrapper {
+      transition: none;
+    }
     // &.v-tab--active {
     // 	background: rgba(0, 0, 0, 0.03);
     // }
     &.v-tab--active {
-      color: #333 !important;
+      // color: #333 !important;
+      color: var(--v-primary-base) !important;
       > .theme--light.v-icon {
-        // color: var(--v-primary-base) !important;
-        color: #333 !important;
+        color: var(--v-primary-base) !important;
+        // color: #333 !important;
+      }
+      &:before {
+        opacity: .07 !important;
       }
     }
     > .theme--light.v-icon {
-      color: #aaa !important;
+      // color: #aaa !important;
     }
     &:not(.v-tabs--icons-and-text) .v-tab > .theme--light.v-icon {
       margin-bottom: -2px;
@@ -399,7 +407,6 @@ nav.v-navigation-drawer {
   &.vertical {
     &.v-tabs--vertical .v-tabs-slider-wrapper {
       width: 5px !important;
-      color: #333 !important;
     }
     .v-tabs-bar__content {
       margin-top: 10px;
@@ -421,15 +428,6 @@ nav.v-navigation-drawer {
     }
   }
 }
-//Tab active icon color
-.v-tab.v-tab--active::v-deep > .theme--light.v-icon {
-  color: var(--v-primary-base) !important;
-}
-.v-tab::v-deep > .theme--light.v-icon {
-  color: #aaa !important;
-  margin-bottom: -2px;
-}
-
 // Stepper
 .v-stepper__step--inactive,
 .v-stepper__label {
@@ -797,7 +795,8 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
   letter-spacing: 0.02rem;
 }
 .v-btn:not(.v-btn--round).v-size--default {
-  height: 32px;
+  height: 31px;
+  padding: 0 14px;
 }
 // icon colors
 .theme--light.v-icon,

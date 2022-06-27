@@ -13,7 +13,7 @@
         <v-row>
           <!-- Height and weight -->
           <v-col
-            class="col-12 col-sm-6 col-md-6 pb-0"
+            class="col-12 col-sm-3 col-md-3 pb-0"
             v-for="(i, index) in bookend_measurement_top"
             :key="index"
             :class="{ highlighter: !i.value }"
@@ -85,7 +85,7 @@
               "
             >
               <template v-if="hasLastLockedField(item)">
-                <span class="font-weight-bold">{{ item.selectedItem }}</span>
+                <span class="highlighted-field">{{ item.selectedItem }}</span>
                 <br />
                 <span class="locked-field">{{ getLastLockedField(item) }}</span>
               </template>
@@ -102,7 +102,7 @@
                   <li
                     v-for="(val, index1) in item.selectedItem"
                     :key="index1"
-                    class="font-weight-bold"
+                    class="highlighted-field"
                   >
                     {{ val.value }}
                     <div class="text-caption grey--text">{{ val.mfCode }}</div>
@@ -114,8 +114,10 @@
                     :key="index1"
                     class="locked-field"
                   >
-                    {{ val.value }}
-                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                    {{ val | selectValue }}
+                    <div class="text-caption grey--text">
+                      {{ val | selectMfCode }}
+                    </div>
                   </li>
                 </ul>
               </template>
@@ -133,22 +135,22 @@
               v-else-if="item.inputType === 'SINGLE_SELECT'"
             >
               <template v-if="hasLastLockedField(item)">
-                <span class="font-weight-bold">
-                  {{ item.selectedItem ? item.selectedItem.value : "" }}
+                <span class="highlighted-field">
+                  {{ item.selectedItem | selectValue }}
                   <span class="text-caption grey--text">{{
                     item.selectedItem ? item.selectedItem.mfCode : ""
                   }}</span>
                 </span>
                 <br />
                 <span class="locked-field">
-                  {{ getLastLockedField(item) }}
+                  {{ getLastLockedField(item) | selectValue }}
                   <span class="text-caption grey--text">{{
                     item.selectedItem ? item.selectedItem.mfCode : ""
                   }}</span>
                 </span>
               </template>
               <template v-else>
-                {{ item.selectedItem ? item.selectedItem.value : "" }}
+                {{ item.selectedItem | selectValue }}
                 <span class="text-caption grey--text">{{
                   item.selectedItem ? item.selectedItem.mfCode : ""
                 }}</span>
@@ -170,7 +172,7 @@
             </v-list-item-content>
             <template v-if="hasLastLockedField(item)">
               <v-list-item-content
-                class="field-value align-self-start pt-0 text-area-content"
+                class="field-value align-self-start pt-0 text-area-content highlighted-field"
                 v-html="item.selectedItem"
               >
               </v-list-item-content>
@@ -227,7 +229,7 @@ import { filters } from "@/utils/utils";
 export default {
   data: function () {
     return {
-      cols: 3,
+      cols: 2,
     };
   },
   name: "",
@@ -327,14 +329,14 @@ export default {
           field.selectedItem &&
           this.status === "locked"
         ) {
-          if (!field.selectedItem.value) {
-            const selectedVal = field.selectedItem.split("->");
-            let obj = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            field.selectedItem = obj;
-          }
+          // if (!field.selectedItem.value) {
+          //   const selectedVal = field.selectedItem.split("->");
+          //   let obj = {
+          //     value: selectedVal[0],
+          //     mfCode: selectedVal[1] ? selectedVal[1] : "",
+          //   };
+          //   field.selectedItem = obj;
+          // }
         }
       });
       for (let col = 0; col < this.cols; col++) {
@@ -408,7 +410,8 @@ export default {
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            lockedField.value != field.selectedItem.value
+            this.$options.filters.selectValue(lockedField.value) !=
+              this.$options.filters.selectValue(field.selectedItem)
         );
       }
       if (field.inputType == "MULTI_SELECT") {
@@ -424,11 +427,12 @@ export default {
             return true;
           }
           return field.selectedItem.some(
-            (item, index) => item.value != values[index].value
+            (item, index) =>
+              this.$options.filters.selectValue(item) !=
+              this.$options.filters.selectValue(values[index])
           );
         });
       }
-
       return this.lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name &&

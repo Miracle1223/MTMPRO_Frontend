@@ -35,9 +35,8 @@
         <v-card-text class="pt-0">
           <div class="pb-0">
             MTMPRO can automatically generate a unique garment number for each
-            new
-            {{ manufacturer.name }} garment. Garment numbers can be edited after
-            they are generated.
+            new {{ manufacturer.name }} garment. Garment numbers can be edited
+            after they are generated.
           </div>
           <v-radio-group
             dense
@@ -46,23 +45,26 @@
             v-model="manufacturer.isAutomatic"
           >
             <v-radio
-              :value="true"
-              label="Automatically generate an garment number for each new garment"
-              color="black"
-            >
-            </v-radio>
-            <v-radio
               :value="false"
               label="Leave garment numbers blank and edit manually"
               color="black"
             >
             </v-radio>
+            <v-radio
+              :value="true"
+              label="Automatically generate a garment number for each new garment"
+              color="black"
+            >
+            </v-radio>
           </v-radio-group>
           <v-scroll-x-transition>
-            <div :style="manufacturer.isAutomatic ? '' : 'opacity: .6'">
+            <div
+              v-if="manufacturer.isAutomatic"
+              :style="manufacturer.isAutomatic ? '' : 'opacity: .6'"
+            >
               <div class="pt-4 pb-5">
                 Add a custom prefix to your garment numbers. For example, a
-                prefix of ABC will create a garment number of ABC-xxxx
+                prefix of ABC will create a garment number of ABC-xxxx-x
               </div>
               <v-text-field
                 v-if="manufacturer.isAutomatic"
@@ -87,6 +89,40 @@
             </div>
           </v-scroll-x-transition>
         </v-card-text>
+
+        <!-- ShowManuCode Option -->
+        <v-card-title class="title pt-8 pb-3"
+          >Show Manufacturer Codes</v-card-title
+        >
+        <div class="d-flex pr-7">
+          <div class="d-inline-block">
+            <v-card-text class="pt-0">
+              <div class="pb-0">
+                Showing manufacturer codes will display the code below each
+                option when styling a garment.
+              </div>
+              <v-switch
+                inset
+                class="mt-5"
+                color="black"
+                dense
+                v-model="manufacturer.showManuCode"
+                :true-value="true"
+                :false-value="false"
+                label="Show manufacturer codes when selecting options"
+              ></v-switch>
+            </v-card-text>
+          </div>
+          <div class="d-inline-block mt-n10 mb-5">
+            <v-card-text class="pa-0 pb-1 grey--text">Example</v-card-text>
+            <v-card elevation="5" height="190" width="160">
+              <img
+                :src="require('../../../../assets/imgs/manfcodes_example.png')"
+                height="180"
+              />
+            </v-card>
+          </div>
+        </div>
       </div>
 
       <v-card-actions class="pb-5">
@@ -114,6 +150,7 @@ export default {
       manufacturer: {
         isAutomatic: true,
         prefix: "",
+        showManuCode: false,
       },
       displayName: "",
       autoNumber: false,
@@ -183,6 +220,7 @@ export default {
       const payload = {
         isAutomatic: this.manufacturer.isAutomatic,
         prefix: this.manufacturer.prefix,
+        showManuCode: this.manufacturer.showManuCode,
         storeId: this.storeId,
       };
       return this.$http.put(
@@ -196,6 +234,7 @@ export default {
   },
 };
 </script>
+
 <style scoped lang="scss">
 .recipient-email::v-deep .v-input__append-outer .v-icon {
   color: var(--v-error-base) !important;

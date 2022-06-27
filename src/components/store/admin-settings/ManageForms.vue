@@ -3,14 +3,14 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Order Forms</v-card-title>
       <v-card-text>
-        Add and customize order forms for your garments and manufacturers
-        <a
+        Add and customize order forms for all of your manufacturers.
+        <!-- <a
           href="https://my.mtmpro.com/support-site#/103"
           target="_blank"
           class="ml-2"
           >Learn more</a
         >
-        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
       </v-card-text>
       <v-card-text
         class="pb-5"
@@ -24,7 +24,8 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Order Forms
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer Order
+          Forms
         </v-btn>
         <v-text-field
           placeholder="Search Forms"
