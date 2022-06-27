@@ -26,7 +26,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <AddAlterationsModal ref="addAltsModal"> </AddAlterationsModal>
+    <AddAlterationsModal ref="addAltsModal"></AddAlterationsModal>
   </v-container>
 </template>
 
