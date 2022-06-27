@@ -1392,7 +1392,7 @@
 </template>
 
 <script>
-import { filters } from "@/utils/utils";
+import { filters, getParsedJson } from "@/utils/utils";
 import { SECOND_FABRIC } from "@/utils/utils";
 import _ from "lodash";
 
@@ -1527,7 +1527,7 @@ export default {
           if (el.inputType === "MULTI_SELECT" && el.value) {
             let gtfselArray;
             if (el.value.charAt(0) === "[") {
-              gtfselArray = JSON.parse(el.value);
+              gtfselArray = getParsedJson(el.value);
             } else {
               gtfselArray = el.value.split(",");
             }
@@ -1570,7 +1570,7 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            // el.value = JSON.parse(el.value);
+            // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal ? selectedVal[0] : "",
@@ -1639,7 +1639,7 @@ export default {
           ) {
             let gtfselArray;
             if (el.value.charAt(0) === "[") {
-              gtfselArray = JSON.parse(el.value);
+              gtfselArray = getParsedJson(el.value);
             } else {
               gtfselArray = el.value.split(",");
             }
@@ -1678,7 +1678,7 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
-            // el.value = JSON.parse(el.value);
+            // el.value = getParsedJson(el.value);
             const selectedVal = el.value.split("->");
             let obj = {
               value: selectedVal ? selectedVal[0] : "",
@@ -1777,7 +1777,7 @@ export default {
             typeof el.value == "string" &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = JSON.parse(el.value);
+            el.value = getParsedJson(el.value);
             // const selectedArray = [];
             // el.value.forEach((element) => {
             //   const selectedVal = element.split("->");
@@ -1804,7 +1804,7 @@ export default {
             this.garment.garmentStatus === "locked" &&
             typeOF !== "object"
           ) {
-            // el.value = JSON.parse(el.value);
+            // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal[0],
@@ -1862,7 +1862,7 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             if (el.value.charAt(0) === "[") {
-              el.value = JSON.parse(el.value);
+              el.value = getParsedJson(el.value);
               const selectedArray = [];
               el.value.forEach((element) => {
                 const selectedVal = element.split("->");
@@ -1903,7 +1903,7 @@ export default {
             this.garment.garmentStatus === "locked" &&
             typeOF !== "object"
           ) {
-            // el.value = JSON.parse(el.value);
+            // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
             let obj = {
               value: selectedVal[0],
@@ -2186,7 +2186,7 @@ export default {
           if (lockedField.name != field.name) {
             return false;
           }
-          let values = JSON.parse(lockedField.value);
+          let values = getParsedJson(lockedField.value);
           let fieldValues = field.value;
           if (values.length != fieldValues.length) {
             return true;
@@ -2213,7 +2213,7 @@ export default {
         return "";
       }
       if (field.inputType == "MULTI_SELECT") {
-        return JSON.parse(curLockedField.value);
+        return getParsedJson(curLockedField.value);
       }
       return curLockedField.value;
     },

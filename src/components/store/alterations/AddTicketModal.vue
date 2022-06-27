@@ -441,7 +441,7 @@ export default {
       garmentTypes: [],
       header: [
         { text: "Date", value: "created" },
-        { text: "Garment", value: "garmentType" },
+        { text: "Creator", value: "garmentType" },
         { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },

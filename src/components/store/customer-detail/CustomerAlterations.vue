@@ -64,7 +64,7 @@
 </template>
 
 <script>
-import AddTicketModal from "@/components/store/customer-detail/AddTicketModal";
+import AddTicketModal from "@/components/store/alterations/AddTicketModal";
 import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
 export default {
