@@ -3,10 +3,18 @@
     <v-card>
       <v-card-title class="title"
         >Welcome
-        {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
+        {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}!</v-card-title
       >
-      <v-card-text class="pt-2 pb-7">
-        <div class="mb-5 d-flex">
+      <v-card-text class="pt-0 pb-7">
+        <div class="pb-3">
+          <p>Your life just got a little easier.</p>
+          <p>
+            With MTMPRO, you can rapidly digitize orders, place orders for
+            garments and fabrics, as well as track garments through the entire
+            MTM or bespoke lifecycle.
+          </p>
+        </div>
+        <!-- <div class="mb-5 d-flex">
           <div class="pr-4">
             <img
               :src="require('../../assets/imgs/slack.png')"
@@ -23,8 +31,9 @@
               >
             </div>
           </div>
-        </div>
-        <div class="mt-10">
+        </div> -->
+        <!-- <div class="mt-10"> -->
+        <div>
           <v-hover v-slot:default="{ hover }">
             <v-btn
               v-if="
@@ -48,7 +57,8 @@
               depressed
               class="mt-3 d-flex justify-start"
               @click="goProfile()"
-              ><v-icon left size="20">mdi-account-edit</v-icon>Update my profile
+              ><v-icon left size="20">mdi-account-edit</v-icon>Update your
+              profile
               <v-slide-x-transition>
                 <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
               </v-slide-x-transition></v-btn
@@ -61,7 +71,7 @@
               block
               depressed
               @click="goHome()"
-              class="d-flex justify-start"
+              class="d-flex justify-start mt-3"
               ><v-icon left>mdi-home</v-icon>Go to the dashboard
               <v-slide-x-transition>
                 <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
