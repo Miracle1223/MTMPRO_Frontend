@@ -62,7 +62,6 @@
     <add-ticket-modal ref="createModal" :garments="garments"></add-ticket-modal>
   </div>
 </template>
-
 <script>
 import AddTicketModal from "@/components/store/alterations/AddTicketModal";
 import { filters } from "@/utils/utils";
