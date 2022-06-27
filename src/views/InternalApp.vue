@@ -463,11 +463,11 @@ export default Vue.extend({
       //   path: "/calendar",
       //   icon: "mdi-calendar-today",
       // },
-      {
-        title: "Alterations",
-        path: "/alterations",
-        icon: "mdi-tag",
-      },
+      // {
+      //   title: "Alterations",
+      //   path: "/alterations",
+      //   icon: "mdi-tag",
+      // },
     ],
     drawer: false,
     storeName: localStorage.getItem("storeName") || "",

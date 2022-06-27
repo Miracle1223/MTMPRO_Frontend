@@ -203,7 +203,7 @@
             </div>
           </v-stepper-content>
           <v-stepper-content step="2">
-            <v-data-table
+            <!-- <v-data-table
               v-model="selectedMeasurements"
               class="status-check"
               show-select
@@ -231,7 +231,6 @@
                 </div>
               </template>
               <template v-slot:[`item.manf`]="{ item }">
-                <!-- <span>{{ item.form.manufacturer.showName }}</span> -->
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
@@ -276,64 +275,6 @@
                     <div>{{ item.fabricNumber }}</div>
                   </div>
                 </div>
-              </template>
-              <template v-slot:[`item.status`]="{ item }">
-                <v-chip
-                  class="px-2"
-                  dark
-                  small
-                  label
-                  :color="item.statuses.color"
-                  v-if="item.statuses"
-                  @click="
-                    $refs.garmentStatusTimeline.open(
-                      item.garmentId,
-                      item.submittedUser,
-                      item.createdBy,
-                      item.garmentType,
-                      item.fabric.fabricImage,
-                      item.garmentNumber,
-                      item.form &&
-                        item.form.manufacturer &&
-                        item.form.manufacturer.showName
-                    )
-                  "
-                >
-                  <!-- <v-icon
-                    class="mr-1"
-                    size="14"
-                    style="opacity: 0.5"
-                    v-if="item.statuses"
-                    >{{ item.statuses.icon }}</v-icon
-                  >
-                  <v-icon
-                    size="13"
-                    style="
-                      position: absolute;
-                      margin-left: 3px;
-                      margin-top: -4px;
-                      opacity: 0.6;
-                    "
-                    v-if="item.statuses.prependIcon"
-                  >
-                    {{ item.statuses.prependIcon }}
-                  </v-icon> -->
-                  <span> {{ item.statuses.name }}</span>
-                </v-chip>
-              </template>
-              <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip bottom>
-                  <template v-slot:activator="{ on }">
-                    <v-avatar size="28" v-on="on">
-                      <img
-                        alt="Avatar"
-                        :src="item.createdBy"
-                        class="img-optimize user"
-                      />
-                    </v-avatar>
-                  </template>
-                  <span>{{ item.createdByName }}</span>
-                </v-tooltip>
               </template>
               <template v-slot:[`item.created`]="{ item }">
                 {{ item.created | twoformatyear1 }}
@@ -393,19 +334,7 @@
                   </v-card>
                 </v-menu>
               </template>
-
-              <!-- <template v-slot:[`item.status`]="{ item }">
-                  <v-chip
-                    outlined
-                    small
-                    label
-                    color="blue"
-                    @click="$refs.garmentStatusTimeline.open()"
-                  >
-                    Status Label
-                  </v-chip>
-                </template> -->
-            </v-data-table>
+            </v-data-table> -->
 
             <div class="d-flex justify-space-between">
               <v-btn text @click="formStep = 1"> Back </v-btn>
@@ -441,7 +370,7 @@ export default {
       garmentTypes: [],
       header: [
         { text: "Date", value: "created" },
-        { text: "Creator", value: "garmentType" },
+        { text: "Creator", value: "createdBy" },
         { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
