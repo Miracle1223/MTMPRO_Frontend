@@ -40,9 +40,9 @@
               :custom-sort="customSort"
               flat
               no-data-text="No Data"
-              group-by="garmentType"
             >
-              <template
+              <!-- group-by="garmentType" -->
+              <!-- <template
                 v-slot:group.header="{ group, headers, toggle, isOpen }"
               >
                 <td :colspan="headers.length">
@@ -61,7 +61,7 @@
                     Load More
                   </v-btn>
                 </td>
-              </template>
+              </template> -->
               <template v-slot:expanded-item="{ headers, item }">
                 <td :colspan="headers.length">
                   More info about {{ item.name }}
@@ -146,6 +146,9 @@
                 {{ item.expectedBy | twoformatyear1 }}
               </template>
             </v-data-table>
+            <div class="d-flex align-center justify-center mb-3">
+              <v-btn @click="loadMore()" class="mr-3">Load More</v-btn>
+            </div>
             <div class="d-flex justify-space-between">
               <v-btn text @click="reset()">Cancel</v-btn>
               <v-btn
