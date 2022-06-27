@@ -217,7 +217,7 @@
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
         <v-tab href="#orders"> Orders </v-tab>
         <v-tab href="#measurements"> Measurements </v-tab>
-        <v-tab href="#alterations"> Alterations </v-tab>
+        <!-- <v-tab href="#alterations"> Alterations </v-tab> -->
         <v-tab href="#wardrobe">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
@@ -251,12 +251,12 @@
           </v-tab-item>
 
           <!--Alterations-->
-          <!-- <v-tab-item value="alterations" transition="fade-up">
+          <v-tab-item value="alterations" transition="fade-up">
             <v-container class="py-0">
-              <CustomerAlterations />
+              <CustomerAlterations :customer="customer" :garments="garments" />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
-          </v-tab-item> -->
+          </v-tab-item>
 
           <!--Wardrobe-->
           <v-tab-item value="wardrobe" transition="fade-up">
@@ -471,11 +471,11 @@
 import { openSupportSite } from "@/utils/supportSite";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
-// import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
+import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
 import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
 import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { isNullish, filters } from "@/utils/utils";
+import { isNullish, filters, updateDisplayName } from "@/utils/utils";
 
 export default {
   name: "CustomerDetails",
@@ -483,7 +483,7 @@ export default {
     DialogCustomerInfo,
     CustomerOrdersListTable,
     CustomerMeasurementsListTable,
-    // CustomerAlterations,
+    CustomerAlterations,
     CustomerWardrobe,
   },
   props: {
@@ -506,6 +506,7 @@ export default {
       assignLabel: "Unassigned",
       selectedTags: [],
       tags: [],
+      garments: [],
       loadingCustomer: false,
     };
   },
@@ -526,6 +527,8 @@ export default {
           this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
+        } else if (tab == "alterations") {
+          this.getCustomerWardobe();
         } else if (tab === "wardrobe") {
           this.getCustomerWardobe();
         }
@@ -566,6 +569,9 @@ export default {
       this.getCustomerOrder();
       this.fetchGarmentType();
       this.setCMLT();
+    } else if (this.tab == "alterations") {
+      this.getCustomer();
+      this.getCustomerWardobe();
     } else {
       this.getCustomer();
     }
@@ -768,6 +774,25 @@ export default {
         return 0;
       });
       vm.customerWardobe = output;
+      vm.garments = [];
+      const preGarments = [];
+      output.forEach((group) => {
+        preGarments.push(...group.garments);
+      });
+      preGarments.forEach((garment) => {
+        let obj = {};
+        vm.updateGarment(obj, garment);
+        vm.garments.push(obj);
+      });
+      vm.garments.sort((a, b) => {
+        if (a.created == null) {
+          return 1;
+        }
+        if (b.created == null) {
+          return -1;
+        }
+        return b.created.getTime() - a.created.getTime();
+      });
     },
     async getStoreUsers() {
       const vm = this;
@@ -907,6 +932,53 @@ export default {
       this.$refs.tagsInput.input = (
         this.$refs.tagsInput.input || ""
       ).toLowerCase();
+    },
+    updateGarment(obj, item) {
+      obj.id = item.id;
+      obj.order = item.order;
+      if (item.order.orderDate) {
+        obj.created = new Date(item.order.orderDate);
+      } else {
+        obj.created = null;
+      }
+      obj.created_org = item.order.orderDate;
+      obj.garmentId = item.id;
+      obj.submittedUser = item.submittedUser;
+      obj.status = item.statusWorkflow;
+      // obj.statuses = this.garmentStatuses.find(
+      //   (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+      // );
+      obj.fabricName = item.fabric_source;
+      obj.fabricSourceId = item.fabric_source_id;
+      obj.fabricNumber = item.fabric_number;
+      obj.fabric = { fabricImage: item.garmentImage };
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.customer_id = item.order.customer.id;
+      if (item.expected_by) {
+        obj.expectedBy = new Date(item.expected_by);
+      } else {
+        obj.expectedBy = null;
+      }
+      obj.garmentType = item.form
+        ? item.form.garmentType
+          ? item.form.garmentType.name
+          : item.form.compositeGarmentType.name
+        : item.garmentTypeName;
+      obj.customer =
+        item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.customerObj = item.order.customer;
+      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.createdBy = item.storeUserPicture;
+      obj.createdByName =
+        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.garmentStatus = item.garmentStatus;
+      obj.priority = item.priority;
+      obj.productionStatus = item.productionStatus;
+      obj.form = item.form;
+      obj.status_date = item.status_date;
+      obj.showName = item.showName;
+      obj.storeUserFirstName = item.storeUserFirstName;
+      updateDisplayName(obj, this.storeId);
     },
   },
   watch: {

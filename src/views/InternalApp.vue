@@ -446,15 +446,27 @@ export default Vue.extend({
         path: "/orders",
         icon: "mdi-folder-open",
       },
+
       {
         title: "Garments",
         path: "/garments",
         icon: "mdi-hanger",
       },
+
       {
         title: "Fabric Orders",
         path: "/fabric-orders",
         icon: "mdi-file-table",
+      },
+      // {
+      //   title: "Calendar",
+      //   path: "/calendar",
+      //   icon: "mdi-calendar-today",
+      // },
+      {
+        title: "Alterations",
+        path: "/alterations",
+        icon: "mdi-tag",
       },
     ],
     drawer: false,

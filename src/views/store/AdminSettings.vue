@@ -28,6 +28,9 @@
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
               >
+              <v-tab href="#a6lterations"
+                ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
+              >
 
               <v-card-title class="title pt-7 pl-2">Templates</v-card-title>
               <v-tab href="#template"
@@ -46,16 +49,20 @@
               <v-tab href="#fabric_pos" v-if="isPOEnabled">
                 <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
               </v-tab>
+              <v-card-title class="title pt-7 pl-2">Tracking</v-card-title>
+              <v-tab href="#status"
+                ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
+                Status</v-tab
+              >
+              <!-- <v-tab href="#tasks"
+                ><v-icon left size="17">mdi-checkbox-marked-circle-outline</v-icon>Tasks</v-tab
+              > -->
               <v-card-title class="title pt-7 pl-2"
                 >Data Management</v-card-title
               >
               <v-tab href="#users"
                 ><v-icon left size="17">mdi-account-multiple</v-icon>Team
                 Members</v-tab
-              >
-              <v-tab href="#status"
-                ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
-                Status</v-tab
               >
               <v-tab href="#tags"
                 ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
@@ -75,6 +82,9 @@
               ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
               Options</v-tab
             >
+            <v-tab href="#alterations"
+              ><v-icon left size="17">mdi-tag</v-icon>Alterations
+            </v-tab>
             <v-tab href="#template"
               ><v-icon left size="17">mdi-palette-outline</v-icon>Style
               Templates</v-tab
@@ -106,14 +116,20 @@
             <v-tab-item value="forms" class="mb-10" :transition="false">
               <Forms></Forms>
             </v-tab-item>
-            <v-tab-item value="template" class="mb-10" :transition="false">
-              <ManageTemplates ref="templates"></ManageTemplates>
-            </v-tab-item>
             <v-tab-item value="email" class="mb-10" :transition="false">
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
             <v-tab-item value="manufacturers" class="mb-10" :transition="false">
               <Manufacturers ref="manufacturer"></Manufacturers>
+            </v-tab-item>
+            <v-tab-item value="alterations" class="mb-10" :transition="false">
+              <Alterations ref="alterations"></Alterations>
+            </v-tab-item>
+            <v-tab-item value="template" class="mb-10" :transition="false">
+              <ManageTemplates ref="templates"></ManageTemplates>
+            </v-tab-item>
+            <v-tab-item value="fabrics" class="mb-10" :transition="false">
+              <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
@@ -123,9 +139,6 @@
             </v-tab-item>
             <v-tab-item value="tags" class="mb-10" :transition="false">
               <Tags ref="tags"></Tags>
-            </v-tab-item>
-            <v-tab-item value="fabrics" class="mb-10" :transition="false">
-              <manage-fabrics ref="manageFabrics"></manage-fabrics>
             </v-tab-item>
             <v-tab-item
               value="fabric_pos"
@@ -154,6 +167,7 @@
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
 import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOptions";
+import Alterations from "@/components/store/admin-settings/alterations/ManageAlterations";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
@@ -178,6 +192,7 @@ export default {
     ManageFabricPos,
     Tags,
     ManageMeasurementTemplates,
+    Alterations,
   },
   data() {
     return {
