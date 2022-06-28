@@ -20,7 +20,7 @@
           clearable
         >
           <template v-slot:no-data>
-            <v-list-item @click="open()">
+            <v-list-item @click="goToClientPage()">
               <v-list-item-icon class="mr-0"
                 ><v-icon left size="17" color="primary"
                   >mdi-plus</v-icon
@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 export default {
   props: {
     activator: String,
@@ -94,6 +94,9 @@ export default {
     },
   },
   methods: {
+    ...mapActions({
+      setAddModal: "customer/setAddModal",
+    }),
     clearCustomer() {
       this.searchInput = "";
       this.customerId = null;
@@ -178,6 +181,10 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    goToClientPage() {
+      this.setAddModal(true);
+      this.$router.push("/clients");
     },
   },
 };

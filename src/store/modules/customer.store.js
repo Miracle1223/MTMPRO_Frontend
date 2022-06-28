@@ -3,6 +3,7 @@ import { http } from "@/plugins/http";
 const state = {
   customer: {},
   garmentTypes: [],
+  isAddModal: false,
 };
 
 const getters = {
@@ -11,6 +12,9 @@ const getters = {
   },
   getGarmentTypes(state) {
     return state.garmentTypes;
+  },
+  isAddModal(state) {
+    return state.isAddModal;
   },
 };
 
@@ -67,6 +71,9 @@ const actions = {
       return error;
     }
   },
+  setAddModal({ rootState, dispatch, commit }, data) {
+    commit("SET_ADD_MODAL", data);
+  },
 };
 
 const mutations = {
@@ -75,6 +82,9 @@ const mutations = {
   },
   SET_GARMENT_TYPES(state, data) {
     state.garmentTypes = data;
+  },
+  SET_ADD_MODAL(state, data) {
+    state.isAddModal = data;
   },
 };
 export default {
