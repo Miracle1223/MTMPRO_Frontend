@@ -40,7 +40,7 @@
           @click="saveOption()"
           :loading="loading"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
-          :disabled="checkToDisable"
+          :disabled="!customerId"
           depressed
           ref="saveButton"
         >
@@ -92,27 +92,22 @@ export default {
       }
       return searchResult.slice(0, 5).sort(compare);
     },
-    checkToDisable() {
-      let returnBoolean = true;
-      if (this.customerId) {
-        returnBoolean = false;
-      } else return;
-      return returnBoolean;
-    },
   },
   methods: {
     clearCustomer() {
       this.searchInput = "";
-      this.checkToDisable = false;
+      this.customerId = null;
     },
     open() {
       this.getCustomers();
       this.isOpen = true;
+      this.loading = false;
+      this.customerId = null;
     },
     cancel() {
       this.customers = [];
-      this.checkToDisable = false;
       this.isOpen = false;
+      this.customerId = null;
     },
     async getCustomers() {
       const vm = this;
@@ -132,10 +127,15 @@ export default {
       return vm.customers;
     },
     async saveOption() {
-      this.loading = true;
       const date = new Date().toISOString().substr(0, 10);
       const createdDate = this.formatDate(date);
       const vm = this;
+
+      if (!vm.customerId) {
+        return;
+      }
+
+      this.loading = true;
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
         ? this.$auth.user["https://api.mtmpro.com/firstName"]
         : "firstName";
