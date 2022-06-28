@@ -41,6 +41,27 @@
               flat
               no-data-text="No Data"
             >
+              <!-- group-by="garmentType" -->
+              <!-- <template
+                v-slot:group.header="{ group, headers, toggle, isOpen }"
+              >
+                <td :colspan="headers.length">
+                  <v-btn
+                    @click="toggle"
+                    small
+                    icon
+                    :ref="group"
+                    :data-open="isOpen"
+                  >
+                    <v-icon v-if="isOpen">mdi-chevron-up</v-icon>
+                    <v-icon v-else>mdi-chevron-down</v-icon>
+                  </v-btn>
+                  {{ group }}
+                  <v-btn @click="loadMore(group)" small icon class="mr-3">
+                    Load More
+                  </v-btn>
+                </td>
+              </template> -->
               <template v-slot:expanded-item="{ headers, item }">
                 <td :colspan="headers.length">
                   More info about {{ item.name }}
@@ -57,7 +78,7 @@
                 </div>
               </template>
               <template v-slot:[`item.manf`]="{ item }">
-                <!-- <span>{{ item.form.manufacturer.showName }}</span> -->
+                <span>{{ item.form.manufacturer.showName }}</span>
               </template>
               <template v-slot:[`item.fabric`]="{ item }">
                 <div class="d-flex align-center">
@@ -87,8 +108,9 @@
                           color="grey lighten-2"
                           class="swatch"
                           v-else
-                          ><img class="img-optimize"
-                        /></v-avatar>
+                        >
+                          <img class="img-optimize" />
+                        </v-avatar>
                       </template>
                       <v-card
                         height="230"
@@ -123,71 +145,10 @@
               <template v-slot:[`item.expectedBy`]="{ item }">
                 {{ item.expectedBy | twoformatyear1 }}
               </template>
-              <template v-slot:[`item.status_date`]="{ item }">
-                {{ diffDate(item.status_date) }}
-              </template>
-              <template v-slot:[`item.action`]="{ item }">
-                <v-menu
-                  offset-x
-                  left
-                  transition="slide-x-reverse-transition"
-                  nudge-top="4"
-                >
-                  <template v-slot:activator="{ on: onMenu }">
-                    <v-btn
-                      icon
-                      :small="$vuetify.breakpoint.smAndUp"
-                      class="float-right"
-                      v-on="onMenu"
-                    >
-                      <v-icon size="20">mdi-dots-vertical</v-icon>
-                    </v-btn>
-                  </template>
-                  <v-card>
-                    <v-list dense class="py-0">
-                      <v-list-item
-                        class="pl-4 pr-10"
-                        @click="navToOrderDetail(item.order, item.customer_id)"
-                      >
-                        <v-list-item-icon class="mr-3">
-                          <v-icon size="19">mdi-arrow-right-thin</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-title>Go to order</v-list-item-title>
-                      </v-list-item>
-
-                      <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
-                        <v-list-item-icon class="mr-3">
-                          <v-icon size="19">mdi-file-document-outline</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-title>Preview</v-list-item-title>
-                      </v-list-item>
-
-                      <v-list-item
-                        class="pl-4 pr-10"
-                        @click="downloadPdf(item)"
-                      >
-                        <v-list-item-icon class="mr-3">
-                          <v-icon size="19">mdi-tray-arrow-down</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-title>Download PDF</v-list-item-title>
-                      </v-list-item>
-                    </v-list>
-                  </v-card>
-                </v-menu>
-              </template>
-
-              <!-- <template v-slot:[`item.status`]="{ item }">
-                  <v-chip
-                    outlined
-                    small
-                    label
-                    color="blue"
-                    @click="$refs.garmentStatusTimeline.open()"
-                  >
-                    Status Label
-                  </v-chip>
-                </template> -->
             </v-data-table>
+            <div class="d-flex align-center justify-center mb-3">
+              <v-btn @click="loadMore()" class="mr-3">Load More</v-btn>
+            </div>
             <div class="d-flex justify-space-between">
               <v-btn text @click="reset()">Cancel</v-btn>
               <v-btn
@@ -197,145 +158,11 @@
                 @click="goToSecondStep()"
                 class="mr-2"
               >
-                <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
                 Next
               </v-btn>
             </div>
           </v-stepper-content>
           <v-stepper-content step="2">
-            <!-- <v-data-table
-              v-model="selectedMeasurements"
-              class="status-check"
-              show-select
-              :headers="header1"
-              :items="measurements"
-              :items-per-page="10"
-              :search="search"
-              :custom-sort="customSort"
-              flat
-              no-data-text="No Data"
-            >
-              <template v-slot:expanded-item="{ headers, item }">
-                <td :colspan="headers.length">
-                  More info about {{ item.name }}
-                </td>
-              </template>
-              <template v-slot:[`item.customer`]="{ item }">
-                <div class="d-flex align-center">
-                  <router-link
-                    class="hover-links"
-                    :to="'/clients/' + item.customerObj.id + '?tab=orders'"
-                  >
-                    {{ item.customer }}
-                  </router-link>
-                </div>
-              </template>
-              <template v-slot:[`item.manf`]="{ item }">
-              </template>
-              <template v-slot:[`item.fabric`]="{ item }">
-                <div class="d-flex align-center">
-                  <div>
-                    <v-menu
-                      offset-x
-                      open-on-hover
-                      nudge-top="96"
-                      transition="slide-x-transition"
-                    >
-                      <template v-slot:activator="{ on, attrs }">
-                        <v-avatar
-                          tile
-                          size="42"
-                          class="swatch"
-                          v-if="item.fabric && item.fabric.fabricImage"
-                          v-on="on"
-                          v-bind="attrs"
-                        >
-                          <img
-                            :src="UpdateFabricURL(item.fabric.fabricImage)"
-                          />
-                        </v-avatar>
-                        <v-avatar
-                          tile
-                          size="42"
-                          color="grey lighten-2"
-                          class="swatch"
-                          v-else
-                          ><img class="img-optimize"
-                        /></v-avatar>
-                      </template>
-                      <v-card
-                        height="230"
-                        width="230"
-                        :img="item.fabric && item.fabric.fabricImage"
-                      ></v-card>
-                    </v-menu>
-                  </div>
-                  <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
-                    <div>{{ item.fabricName }}</div>
-                    <div>{{ item.fabricNumber }}</div>
-                  </div>
-                </div>
-              </template>
-              <template v-slot:[`item.created`]="{ item }">
-                {{ item.created | twoformatyear1 }}
-              </template>
-              <template v-slot:[`item.expectedBy`]="{ item }">
-                {{ item.expectedBy | twoformatyear1 }}
-              </template>
-              <template v-slot:[`item.status_date`]="{ item }">
-                {{ diffDate(item.status_date) }}
-              </template>
-              <template v-slot:[`item.action`]="{ item }">
-                <v-menu
-                  offset-x
-                  left
-                  transition="slide-x-reverse-transition"
-                  nudge-top="4"
-                >
-                  <template v-slot:activator="{ on: onMenu }">
-                    <v-btn
-                      icon
-                      :small="$vuetify.breakpoint.smAndUp"
-                      class="float-right"
-                      v-on="onMenu"
-                    >
-                      <v-icon size="20">mdi-dots-vertical</v-icon>
-                    </v-btn>
-                  </template>
-                  <v-card>
-                    <v-list dense class="py-0">
-                      <v-list-item
-                        class="pl-4 pr-10"
-                        @click="navToOrderDetail(item.order, item.customer_id)"
-                      >
-                        <v-list-item-icon class="mr-3">
-                          <v-icon size="19">mdi-arrow-right-thin</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-title>Go to order</v-list-item-title>
-                      </v-list-item>
-
-                      <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
-                        <v-list-item-icon class="mr-3">
-                          <v-icon size="19">mdi-file-document-outline</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-title>Preview</v-list-item-title>
-                      </v-list-item>
-
-                      <v-list-item
-                        class="pl-4 pr-10"
-                        @click="downloadPdf(item)"
-                      >
-                        <v-list-item-icon class="mr-3">
-                          <v-icon size="19">mdi-tray-arrow-down</v-icon>
-                        </v-list-item-icon>
-                        <v-list-item-title>Download PDF</v-list-item-title>
-                      </v-list-item>
-                    </v-list>
-                  </v-card>
-                </v-menu>
-              </template>
-            </v-data-table> -->
-
             <div class="d-flex justify-space-between">
               <v-btn text @click="formStep = 1"> Back </v-btn>
               <v-btn elevation="0" color="primary" class="mr-2">Next</v-btn>
@@ -375,7 +202,7 @@ export default {
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
-        // { text: "Fabric #", value: "fabricNumber" },
+        { text: "Garment Type", value: "garmentType", align: "d-none" },
       ],
       header1: [
         { text: "Measurement", value: "name" },
@@ -401,8 +228,8 @@ export default {
   methods: {
     open() {
       this.dialog = true;
+      this.closeAll();
     },
-    resetManf() {},
     reset() {
       this.selectedGarments = [];
       this.dialog = false;
@@ -461,11 +288,9 @@ export default {
       const garmentId = garment.id;
       const manuId = garment.form.manufacturer.id;
       const totalFields = [];
-      console.log(garment);
 
       this.fields = await this.getFieldsData(garmentId, manuId);
       this.gtfsValues = await this.getGTFS(garmentId);
-      console.log(this.fields);
 
       if (this.fields.compositeGarmentType) {
         for (const gt of this.fields.compositeGarmentType.garmentTypeData) {
@@ -551,6 +376,30 @@ export default {
         this.backBookendMeasurements = childFields_MBB;
       }
     },
+    toggleAll() {
+      Object.keys(this.$refs).forEach((k) => {
+        //console.log(this.$refs[k])
+        this.$refs[k].$el.click();
+      });
+    },
+    closeAll() {
+      Object.keys(this.$refs).forEach((k) => {
+        // console.log(this.$refs[k]);
+        if (this.$refs[k] && this.$refs[k].$attrs["data-open"]) {
+          this.$refs[k].$el.click();
+        }
+      });
+    },
+    openAll() {
+      Object.keys(this.$refs).forEach((k) => {
+        if (this.$refs[k] && !this.$refs[k].$attrs["data-open"]) {
+          this.$refs[k].$el.click();
+        }
+      });
+    },
+    loadMore(group) {
+      console.log(group);
+    },
   },
   watch: {
     dialog: {
@@ -565,13 +414,16 @@ export default {
     font-family: "Lato";
     color: rgba(0, 0, 0, 0.38) !important;
   }
+
   .v-stepper__step--active {
     padding-bottom: 12px;
   }
+
   .v-stepper__content {
     padding-top: 0;
   }
 }
+
 .garment-list {
   -webkit-columns: 3;
   -moz-columns: 3;
@@ -580,18 +432,22 @@ export default {
   -moz-column-gap: 0;
   column-gap: 0;
 }
+
 .garment-item {
   &:hover {
     background: rgba(0, 0, 0, 0.05);
   }
+
   border-radius: $border-radius-root;
   min-height: 26px;
   overflow: visible;
   min-width: -webkit-fill-available;
 }
+
 .v-input--checkbox::v-deep {
   margin-top: 1px;
   padding-top: 0;
+
   .v-input--selection-controls__ripple:before {
     display: none;
   }
@@ -600,9 +456,11 @@ export default {
 .v-stepper__header {
   box-shadow: none;
 }
+
 .stepper-caption {
   font-size: 0.9rem;
 }
+
 .v-divider {
   border-color: white !important;
 }
