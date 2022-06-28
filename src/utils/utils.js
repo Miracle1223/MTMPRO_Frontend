@@ -5,6 +5,15 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const getParsedJson = function (v) {
+  try {
+    return JSON.parse(v);
+  } catch (err) {
+    console.log(err.message);
+    return v;
+  }
+};
+
 const isSelectedMS = function (v) {
   const { options, selected } = v;
   const result = options
@@ -425,6 +434,11 @@ const garmentStatuses = [
     icon: "mdi-package-variant",
     prependIcon: "mdi-numeric-2",
   },
+  {
+    name: "Client Contacted",
+    color: "#333333",
+    icon: "mdi-chat-alert",
+  },
   { name: "In Alterations", color: "#887227", icon: "mdi-tag-outline" },
   {
     name: "Alterations Complete",
@@ -675,6 +689,7 @@ const SECOND_FABRIC = {
 export {
   isNotNullish,
   isNullish,
+  getParsedJson,
   inputTypeMap,
   formInputRules,
   filters,

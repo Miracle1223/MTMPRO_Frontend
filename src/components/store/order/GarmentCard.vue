@@ -2556,7 +2556,10 @@ export default {
       );
       if (fabricSource) {
         this.fabric.fabric_unit = fabricSource.unit;
-        if (this.garment.form.default_quantity != "-1") {
+        if (
+          this.garment.form.default_quantity != "-1" &&
+          !fabricSource.isStockFabric
+        ) {
           this.fabric.fabric_length = this.garment.form.default_quantity;
         }
       } else {
