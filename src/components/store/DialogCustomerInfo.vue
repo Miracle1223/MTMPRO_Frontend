@@ -278,7 +278,10 @@
             color="error"
             text
             class="mt-8"
-            @click="$refs.deletecustomer.open()"
+            @click="
+              loading = false;
+              $refs.deletecustomer.open();
+            "
           >
             <v-icon left>mdi-trash-can-outline</v-icon>
             Delete Client (Admin)
@@ -319,6 +322,7 @@
       </v-sheet>
       <customer-delete-prompt-modal
         @delete="deleteCustomer()"
+        :isLoading="loading"
         ref="deletecustomer"
       />
     </template>
@@ -414,18 +418,28 @@ export default {
       const vm = this;
       vm.loading = true;
       try {
-        const resp = await vm.$http.delete("/customers/" + vm.id);
+        const resp = await vm.$http.delete("/customers/" + vm.form.id);
+        if (resp.data == "failed") {
+          const obj = {
+            message: `Failed to delete client`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loading = false;
+          return;
+        }
+
         const obj = {
-          message: `Customer deleted`,
+          message: `Client deleted`,
           color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
         vm.$refs.deletecustomer.cancel();
-        vm.$router.push("/customers");
+        vm.$router.push("/clients");
       } catch (error) {
         const obj = {
-          message: `Client record deleted`,
+          message: `Failed to delete record`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
