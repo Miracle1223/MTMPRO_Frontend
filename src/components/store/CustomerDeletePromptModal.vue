@@ -33,7 +33,9 @@
           ></v-checkbox>
         </div>
         <div class="mt-5">
-          Please type "DELETE" below to confirm (case sensitive)<v-text-field
+          Please type "DELETE" below to confirm (case sensitive)
+          <v-text-field
+            v-model="confirmInputText"
             outlined
             dense
             placeholder="DELETE"
@@ -51,7 +53,12 @@
           Go Back
         </v-btn>
         <v-btn
-          :disabled="!promptContact || !promptOrders || !promptMeasurements"
+          :disabled="
+            !promptContact ||
+            !promptOrders ||
+            !promptMeasurements ||
+            !isConfirmed
+          "
           depressed
           color="error"
           @click="removeItem"
@@ -88,7 +95,13 @@ export default {
       promptContact: false,
       promptOrders: false,
       promptMeasurements: false,
+      confirmInputText: "",
     };
+  },
+  computed: {
+    isConfirmed() {
+      return this.confirmInputText == "DELETE";
+    },
   },
   methods: {
     open() {
@@ -100,6 +113,7 @@ export default {
         this.promptContact = false;
         this.promptOrders = false;
         this.promptMeasurements = false;
+        this.confirmInputText = "";
       }, 200);
     },
     removeItem() {
