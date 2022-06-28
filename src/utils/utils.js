@@ -308,7 +308,7 @@ const filters = {
           let arr = value.split("->");
           return arr[1];
         }
-        return value || "";
+        return "";
       }
     } else if (typeof value == "object") {
       return value.mfCode;
