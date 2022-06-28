@@ -321,21 +321,11 @@ export default {
     return {
       manufacturers: [],
       headers: [
-        { text: "Fabric Source", value: "showName" },
+        { text: "Manufacturer", value: "name" },
         { text: "Shipping Address", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
       fabricSources: [],
-      headersForDefaultQuantity: [
-        {
-          text: "Manufacturer Name",
-          value: "manufacturer.showName",
-          width: "40%",
-        },
-        { text: "Garment", value: "garmentName", width: "30%" },
-        { text: "Default Quantity", value: "default_quantity", width: "30%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
-      ],
       times,
       am_pm,
       timezones,

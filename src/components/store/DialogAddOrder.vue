@@ -20,8 +20,15 @@
           clearable
         >
           <template v-slot:no-data>
-            <v-list-item>
-              <v-list-item-title>Client not found</v-list-item-title>
+            <v-list-item @click="open()">
+              <v-list-item-icon class="mr-0"
+                ><v-icon left size="17" color="primary"
+                  >mdi-plus</v-icon
+                ></v-list-item-icon
+              >
+              <v-list-item-title>
+                <span class="primary--text">Add new client</span>
+              </v-list-item-title>
             </v-list-item>
           </template>
         </v-autocomplete>
