@@ -204,8 +204,8 @@ export default {
       ],
       headersForDefaultQuantity: [
         {
-          text: "Manufacturer Name",
-          value: "manufacturer.showName",
+          text: "Manufacturer",
+          value: "manufacturer.name",
           width: "40%",
         },
         { text: "Garment", value: "garmentName", width: "30%" },
