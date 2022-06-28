@@ -273,16 +273,16 @@
 
             <small class="py-2">*indicates required field</small>
           </v-form>
-          <!-- <v-btn
-          v-if="!$auth.isStoreUser"
-          color="error"
-          text
-          class="right d-flex ml-auto mt-10"
-          @click="$refs.deletecustomer.open()"
-        >
-          <v-icon left>mdi-delete</v-icon>
-          Delete Customer (Admin)
-        </v-btn> -->
+          <v-btn
+            v-if="!$auth.isStoreUser && editing"
+            color="error"
+            text
+            class="mt-8"
+            @click="$refs.deletecustomer.open()"
+          >
+            <v-icon left>mdi-trash-can-outline</v-icon>
+            Delete Client (Admin)
+          </v-btn>
         </v-card-text>
       </v-card>
     </div>
@@ -425,7 +425,7 @@ export default {
         vm.$router.push("/customers");
       } catch (error) {
         const obj = {
-          message: `Customer record deleted`,
+          message: `Client record deleted`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
