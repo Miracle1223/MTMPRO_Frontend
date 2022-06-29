@@ -342,8 +342,142 @@
                 color="primary"
                 class="mr-2"
                 :disabled="!exampleSelectedAlterations.length"
+                @click="goToThirdStep()"
               >
                 Next
+              </v-btn>
+            </div>
+          </v-stepper-content>
+          <!-- Step 3 -->
+          <v-stepper-content step="3">
+            <v-data-table
+              :headers="header1"
+              :items="measurements"
+              :items-per-page="5"
+              :search="search"
+              :custom-sort="customSort"
+              flat
+              no-data-text="No Data"
+            >
+            </v-data-table>
+            <v-row class="mb-3">
+              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                <v-card
+                  :outlined="!isFocused"
+                  :flat="isFocused"
+                  :class="
+                    ($vuetify.breakpoint.mdAndUp
+                      ? 'ml-4'
+                      : $vuetify.breakpoint.sm
+                      ? 'ml-0'
+                      : '') && !isFocused
+                      ? 'hover-card-outline'
+                      : ''
+                  "
+                  style="min-height: 152px"
+                >
+                  <v-card-text
+                    v-if="!isFocused"
+                    @click="focusNotes()"
+                    class="notes-text"
+                  >
+                    <span v-html="notes ? notes : 'General Notes...'"></span>
+                  </v-card-text>
+                  <div v-if="isFocused">
+                    <tiptap-vuetify
+                      :card-props="{ flat: true }"
+                      ref="tipTap"
+                      placeholder=""
+                      :extensions="extensions"
+                      :class="{ 'tiptap-focus': isFocused }"
+                      v-model="notes"
+                      @blur="saveNotes()"
+                    />
+                    <div style="position: absolute; bottom: 10px; left: 12px">
+                      <v-btn
+                        small
+                        depressed
+                        color="primary"
+                        @click="saveNotes()"
+                      >
+                        Save
+                      </v-btn>
+                    </div>
+                  </div>
+                </v-card>
+              </v-col>
+              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                <v-row class="mb-5 justify-center align-center">
+                  <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
+                    >
+                      <template v-slot:activator="{ on }">
+                        <!-- prepend-inner-icon="mdi-calendar-star" -->
+                        <v-text-field
+                          v-model="expectedBy"
+                          label="Need By"
+                          readonly
+                          v-on="on"
+                          clearable
+                          class="mt-1"
+                          tabindex="3"
+                          hide-details
+                          ref="groupRef"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.groupRef.focus()"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                  </v-col>
+                  <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                    <v-checkbox
+                      v-model="isRush"
+                      class="pt-2"
+                      color="error"
+                      label="Mark as Rush"
+                      hide-details
+                    ></v-checkbox>
+                  </v-col>
+                </v-row>
+                <v-checkbox
+                  v-model="isPlaceGarment"
+                  class="pb-2"
+                  color="error"
+                  label="Place garment in Alterations status"
+                  hide-details
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="isDownload"
+                  class="pb-2"
+                  color="error"
+                  label="Download alteration ticket on finish"
+                  hide-details
+                ></v-checkbox>
+              </v-col>
+            </v-row>
+            <div class="d-flex justify-space-between">
+              <v-btn text @click="formStep = 2">Back</v-btn>
+              <v-btn
+                color="primary"
+                elevation="0"
+                :disabled="!selectedGarments.length"
+                class="mr-2"
+              >
+                Finish
               </v-btn>
             </div>
           </v-stepper-content>
@@ -356,8 +490,29 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import { filters, formatFabricLengthForAlterations } from "@/utils/utils";
+import {
+  TiptapVuetify,
+  Heading,
+  Bold,
+  Italic,
+  Strike,
+  Underline,
+  Code,
+  Paragraph,
+  BulletList,
+  OrderedList,
+  ListItem,
+  Link,
+  Blockquote,
+  HardBreak,
+  HorizontalRule,
+  History,
+} from "tiptap-vuetify";
 
 export default {
+  components: {
+    TiptapVuetify,
+  },
   props: {
     activator: String,
     garments: {
@@ -386,7 +541,7 @@ export default {
       ],
       header1: [
         { text: "Measurement", value: "name" },
-        { text: "Garment", value: "value" },
+        { text: "", value: "value" },
         { text: "Alteration", value: "manf" },
         { text: "Update Master", value: "garmentNumber" },
         { text: "Notes", value: "fabric" },
@@ -481,6 +636,23 @@ export default {
       amount: 0,
       cost: 0,
       isManuError: false,
+      isFocused: false,
+      extensions: [
+        Link,
+        Bold,
+        Underline,
+        Strike,
+        ListItem,
+        BulletList,
+        OrderedList,
+      ],
+      notes: "",
+      isRush: true,
+      isPlaceGarment: true,
+      isDownload: true,
+      expectedBymenu: false,
+      defaultFormatDate: "",
+      expectedBy: "",
     };
   },
   computed: {
@@ -578,6 +750,9 @@ export default {
           field.name != "Weight" &&
           field.inputType != "IMAGE"
       );
+    },
+    goToThirdStep() {
+      this.formStep = 3;
     },
     async getFieldsData(garmentId, manuId) {
       const vm = this;
@@ -717,10 +892,36 @@ export default {
         this.exampleSelectedAlterations.splice(index, 1);
       }
     },
+    focusNotes() {
+      this.isFocused = true;
+      setTimeout(() => {
+        const el = this.$refs.tipTap.$el.querySelector(".ProseMirror");
+        // el.classList.add("ProseMirror-focused");
+        el.focus();
+      }, 100);
+    },
+    saveNotes() {
+      this.isFocused = false;
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
+    },
   },
   watch: {
     dialog: {
       async handler(open) {},
+    },
+    defaultFormatDate(value) {
+      this.expectedBy = this.formatDate(value);
+    },
+    expectedBy(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      } else if (val && this.$refs.expectedBymenu) {
+        this.$refs.expectedBymenu.save(val);
+      }
     },
   },
 };
