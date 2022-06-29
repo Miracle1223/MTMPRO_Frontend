@@ -184,7 +184,7 @@
                         active-class="selected"
                         v-for="(action, i) in actions"
                         :key="i"
-                        @click="action()"
+                        @click="handleClickAction(action)"
                       >
                         <v-list-item-icon class="mr-4">
                           <v-icon
@@ -221,7 +221,7 @@
                         active-class="selected"
                         v-for="(garmentAlteration, i) in garmentAlterations"
                         :key="i"
-                        @click="action()"
+                        @click="handleClickAlteration(garmentAlteration)"
                       >
                         <v-list-item-content>
                           <v-list-item-title>{{
@@ -245,13 +245,21 @@
                       hide-details
                       dense
                       class="pb-3"
+                      v-model="amount"
                     ></v-text-field>
-                    <v-btn fab icon outlined small disabled class="mr-2">
-                      <v-icon>mdi-minus</v-icon></v-btn
+                    <v-btn
+                      fab
+                      icon
+                      outlined
+                      small
+                      class="mr-2"
+                      @click="handleMinus"
                     >
-                    <v-btn fab icon outlined small
-                      ><v-icon>mdi-plus</v-icon></v-btn
-                    >
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                    <v-btn fab icon outlined small @click="handlePlus">
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
                   </div>
                   <!-- Cost -->
                   <div class="pt-7">
@@ -261,16 +269,27 @@
                       hide-details
                       dense
                       class="pb-3"
+                      v-model="cost"
                     ></v-text-field>
                   </div>
                   <!-- Mnfr Error -->
                   <div class="pt-3">
-                    <v-checkbox label="Manufacturer Error"></v-checkbox>
+                    <v-checkbox
+                      label="Manufacturer Error"
+                      v-model="isManuError"
+                    ></v-checkbox>
                   </div>
                   <!-- Add Button -->
                   <div class="pt-5">
-                    <v-btn large color="success" dark depressed block
-                      >Add
+                    <v-btn
+                      large
+                      color="success"
+                      dark
+                      depressed
+                      block
+                      @click="addToList"
+                    >
+                      Add
                       <v-icon right>mdi-chevron-right</v-icon>
                     </v-btn>
                   </div>
@@ -300,13 +319,16 @@
                         <v-list-item-title>{{
                           exampleSelectedAlteration.amount
                         }}</v-list-item-title>
-                        <v-list-item-action class="my-1"
-                          ><v-btn icon
-                            ><v-icon color="error" size="17"
-                              >mdi-trash-can-outline</v-icon
-                            ></v-btn
-                          ></v-list-item-action
-                        >
+                        <v-list-item-action class="my-1">
+                          <v-btn
+                            icon
+                            @click="removeAlteration(exampleSelectedAlteration)"
+                          >
+                            <v-icon color="error" size="17">
+                              mdi-trash-can-outline
+                            </v-icon>
+                          </v-btn>
+                        </v-list-item-action>
                       </v-list-item>
                     </v-list>
                   </v-card>
@@ -315,7 +337,14 @@
             </div>
             <div class="d-flex justify-space-between">
               <v-btn text @click="formStep = 1"> Back </v-btn>
-              <v-btn elevation="0" color="primary" class="mr-2">Next</v-btn>
+              <v-btn
+                elevation="0"
+                color="primary"
+                class="mr-2"
+                :disabled="!exampleSelectedAlterations.length"
+              >
+                Next
+              </v-btn>
             </div>
           </v-stepper-content>
         </v-stepper-items>
@@ -326,7 +355,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, formatFabricLengthForAlterations } from "@/utils/utils";
 
 export default {
   props: {
@@ -447,6 +476,11 @@ export default {
         { action: "Let out", alteration: "Center Seam", amount: ".75" },
         { action: "Lower", alteration: "Collar", amount: ".5" },
       ],
+      curAction: null,
+      curAlteration: null,
+      amount: 0,
+      cost: 0,
+      isManuError: false,
     };
   },
   computed: {
@@ -462,6 +496,8 @@ export default {
       });
       this.isLoadMore = true;
       this.dialog = true;
+      this.curAction = null;
+      this.curAlteration = null;
       this.closeAll();
     },
     reset() {
@@ -636,6 +672,50 @@ export default {
       this.garments.forEach((item) => {
         item.isShow = true;
       });
+    },
+    handleClickAction(action) {
+      this.curAction = action;
+    },
+    handleClickAlteration(alteration) {
+      this.curAlteration = alteration;
+    },
+    addToList() {
+      if (!this.curAction) {
+        const obj = {
+          message: `Please choose an action`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+        return;
+      }
+      if (!this.curAlteration) {
+        const obj = {
+          message: `Please choose an alteration`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+        return;
+      }
+
+      this.exampleSelectedAlterations.push({
+        action: this.curAction.text,
+        alteration: this.curAlteration.text,
+        amount: this.amount,
+        cost: this.cost,
+        isManuError: this.isManuError,
+      });
+    },
+    handleMinus() {
+      this.amount = formatFabricLengthForAlterations(this.amount, true);
+    },
+    handlePlus() {
+      this.amount = formatFabricLengthForAlterations(this.amount, false);
+    },
+    removeAlteration(alteration) {
+      let index = this.exampleSelectedAlterations.indexOf(alteration);
+      if (index != -1) {
+        this.exampleSelectedAlterations.splice(index, 1);
+      }
     },
   },
   watch: {
