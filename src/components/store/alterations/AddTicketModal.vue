@@ -128,7 +128,7 @@
                 </div>
               </template>
               <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip bottom>
+                <!-- <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-avatar size="24" v-on="on">
                       <img
@@ -139,7 +139,7 @@
                     </v-avatar>
                   </template>
                   <span>{{ item.createdByName }}</span>
-                </v-tooltip>
+                </v-tooltip> -->
               </template>
               <template v-slot:[`item.created`]="{ item }">
                 {{ item.created | twoformatyear1 }}
@@ -148,7 +148,10 @@
                 {{ item.expectedBy | twoformatyear1 }}
               </template>
             </v-data-table>
-            <div class="d-flex align-center justify-center mb-3">
+            <div
+              class="d-flex align-center justify-center mb-3"
+              v-if="isLoadMore"
+            >
               <v-btn @click="loadMore()" class="mr-3">Load More</v-btn>
             </div>
             <div class="d-flex justify-space-between">
@@ -339,6 +342,7 @@ export default {
       formStep: 1,
       dialog: false,
       loading: false,
+      isLoadMore: false,
       manufacturerId: null,
       isVerified: false,
       garmentTypes: [],
@@ -448,11 +452,15 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     filteredGarments() {
-      return this.garments;
+      return this.garments.filter((item) => item.isShow);
     },
   },
   methods: {
     open() {
+      this.garments.forEach((item, index) => {
+        item.isShow = index < 5;
+      });
+      this.isLoadMore = true;
       this.dialog = true;
       this.closeAll();
     },
@@ -623,8 +631,11 @@ export default {
         }
       });
     },
-    loadMore(group) {
-      console.log(group);
+    loadMore() {
+      this.isLoadMore = false;
+      this.garments.forEach((item) => {
+        item.isShow = true;
+      });
     },
   },
   watch: {
