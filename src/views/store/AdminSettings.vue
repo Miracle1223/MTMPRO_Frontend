@@ -28,7 +28,7 @@
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
               >
-              <v-tab href="#a6lterations"
+              <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               >
 
