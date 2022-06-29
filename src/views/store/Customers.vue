@@ -128,6 +128,12 @@ export default {
     await this.fetchCustomer();
     await this.fetchStoreTags();
   },
+  mounted() {
+    if (this.isAddModal) {
+      this.setAddModal(false);
+      this.$refs.DialogCustomerInfo.open();
+    }
+  },
   data() {
     return {
       customers: [],
@@ -144,7 +150,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters({
+      storeId: "storeId",
+      isAddModal: "customer/isAddModal",
+    }),
     filteredCustomers() {
       const vm = this;
       let customers = this.customers;
@@ -173,7 +182,10 @@ export default {
     },
   },
   methods: {
-    ...mapActions(["setLoading"]),
+    ...mapActions({
+      setLoading: "setLoading",
+      setAddModal: "customer/setAddModal",
+    }),
     manageDefaultTemplate(gt) {
       this.$refs.mt.open(gt);
     },

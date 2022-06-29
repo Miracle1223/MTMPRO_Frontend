@@ -1,33 +1,45 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="white--text error"
-        >Permanently Delete (CUSTOMER FIRST AND LAST NAME)?</v-card-title
-      >
+      <v-card-title class="title white--text error">
+        Delete Records for (CUSTOMER {{ firstName }} {{ lastName }})?
+      </v-card-title>
       <v-card-text>
         <div>
-          This action will permanently delete all records for this customer.
+          This action will permanently delete all records for this client.
         </div>
         <div class="mt-3">
-          <span class="font-weight-bold">Delete all...</span>
+          <span class="font-weight-bold">Select all items to delete</span>
           <v-checkbox
             v-model="promptContact"
             color="error"
             hide-details
             label="Contact Details"
-          ></v-checkbox>
-          <v-checkbox
-            v-model="promptOrders"
-            color="error"
-            hide-details
-            label="Orders"
+            class="mt-3 pt-0"
           ></v-checkbox>
           <v-checkbox
             v-model="promptMeasurements"
             color="error"
             hide-details
-            label="Measurements"
+            label="All Measurements"
+            class="mt-3 pt-0"
           ></v-checkbox>
+          <v-checkbox
+            v-model="promptOrders"
+            color="error"
+            hide-details
+            :label="orders + ' Orders'"
+            class="mt-3 pt-0"
+          ></v-checkbox>
+        </div>
+        <div class="mt-5">
+          Please type "DELETE" below to confirm (case sensitive)
+          <v-text-field
+            v-model="confirmInputText"
+            outlined
+            dense
+            placeholder="DELETE"
+          ></v-text-field>
         </div>
       </v-card-text>
 
@@ -35,22 +47,25 @@
         <v-spacer></v-spacer>
         <v-btn
           text
-          large
           @click="cancel"
-          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-12'"
+          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
         >
           Go Back
         </v-btn>
         <v-btn
-          :disabled="!promptContact || !promptOrders || !promptMeasurements"
+          :disabled="
+            !promptContact ||
+            !promptOrders ||
+            !promptMeasurements ||
+            !isConfirmed
+          "
           depressed
-          large
           color="error"
           @click="removeItem"
           :loading="isLoading"
-          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-12'"
+          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
         >
-          Delete Customer
+          Delete Client
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -80,11 +95,24 @@ export default {
       promptContact: false,
       promptOrders: false,
       promptMeasurements: false,
+      confirmInputText: "",
+      firstName: "",
+      lastName: "",
+      orders: 0,
     };
   },
+  computed: {
+    isConfirmed() {
+      return this.confirmInputText == "DELETE";
+    },
+  },
   methods: {
-    open() {
+    open(customer) {
+      console.log(customer);
       this.isOpen = true;
+      this.firstName = customer.firstName;
+      this.lastName = customer.lastName;
+      this.orders = customer.orderCount;
     },
     cancel() {
       this.isOpen = false;
@@ -92,6 +120,10 @@ export default {
         this.promptContact = false;
         this.promptOrders = false;
         this.promptMeasurements = false;
+        this.confirmInputText = "";
+        this.firstName = "";
+        this.lastName = "";
+        this.orders = 0;
       }, 200);
     },
     removeItem() {
@@ -100,17 +132,4 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss">
-.v-card__title::v-deep {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--v-error-base),
-    var(--v-error-base) 30px,
-    #914e4f 30px,
-    #914e4f 60px
-  );
-}
-.v-input::v-deep .v-label {
-  font-weight: 600;
-}
-</style>
+<style scoped lang="scss"></style>
