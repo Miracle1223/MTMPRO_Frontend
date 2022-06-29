@@ -1,9 +1,9 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="title white--text error"
-        >Delete Records for (CUSTOMER FIRST AND LAST NAME)?</v-card-title
-      >
+      <v-card-title class="title white--text error">
+        Delete Records for (CUSTOMER {{ firstName }} {{ lastName }})?
+      </v-card-title>
       <v-card-text>
         <div>
           This action will permanently delete all records for this client.
@@ -28,7 +28,7 @@
             v-model="promptOrders"
             color="error"
             hide-details
-            label="X Orders"
+            :label="orders + ' Orders'"
             class="mt-3 pt-0"
           ></v-checkbox>
         </div>
@@ -96,6 +96,9 @@ export default {
       promptOrders: false,
       promptMeasurements: false,
       confirmInputText: "",
+      firstName: "",
+      lastName: "",
+      orders: 0,
     };
   },
   computed: {
@@ -104,8 +107,12 @@ export default {
     },
   },
   methods: {
-    open() {
+    open(customer) {
+      console.log(customer);
       this.isOpen = true;
+      this.firstName = customer.firstName;
+      this.lastName = customer.lastName;
+      this.orders = customer.orderCount;
     },
     cancel() {
       this.isOpen = false;
@@ -114,6 +121,9 @@ export default {
         this.promptOrders = false;
         this.promptMeasurements = false;
         this.confirmInputText = "";
+        this.firstName = "";
+        this.lastName = "";
+        this.orders = 0;
       }, 200);
     },
     removeItem() {

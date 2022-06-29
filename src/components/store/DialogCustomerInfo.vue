@@ -280,7 +280,7 @@
             class="mt-8"
             @click="
               loading = false;
-              $refs.deletecustomer.open();
+              $refs.deletecustomer.open(form);
             "
           >
             <v-icon left>mdi-trash-can-outline</v-icon>
