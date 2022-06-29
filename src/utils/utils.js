@@ -535,6 +535,14 @@ const formatFabricLengthForAlterations = (cur, dec) => {
 
   newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
 
+  if (newV < 0) {
+    return "";
+  }
+
+  if (newV && newV < 1) {
+    return newV.substring(1);
+  }
+
   if (parseInt(newV) == newV) {
     return parseInt(newV);
   } else {

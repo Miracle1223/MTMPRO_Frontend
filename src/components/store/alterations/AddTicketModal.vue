@@ -254,6 +254,7 @@
                       small
                       class="mr-2"
                       @click="handleMinus"
+                      :disabled="amount < 0 || !amount"
                     >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
@@ -447,7 +448,6 @@
                     <v-checkbox
                       v-model="isRush"
                       class="pt-2"
-                      color="error"
                       label="Mark as Rush"
                       hide-details
                     ></v-checkbox>
@@ -456,14 +456,12 @@
                 <v-checkbox
                   v-model="isPlaceGarment"
                   class="pb-2"
-                  color="error"
                   label="Place garment in Alterations status"
                   hide-details
                 ></v-checkbox>
                 <v-checkbox
                   v-model="isDownload"
                   class="pb-2"
-                  color="error"
                   label="Download alteration ticket on finish"
                   hide-details
                 ></v-checkbox>
@@ -633,7 +631,7 @@ export default {
       ],
       curAction: null,
       curAlteration: null,
-      amount: 0,
+      amount: "",
       cost: 0,
       isManuError: false,
       isFocused: false,
@@ -881,9 +879,11 @@ export default {
       });
     },
     handleMinus() {
+      console.log(this.amount);
       this.amount = formatFabricLengthForAlterations(this.amount, true);
     },
     handlePlus() {
+      console.log(this.amount);
       this.amount = formatFabricLengthForAlterations(this.amount, false);
     },
     removeAlteration(alteration) {
