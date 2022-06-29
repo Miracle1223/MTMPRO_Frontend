@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1200">
     <v-card class="pt-3 pl-3 pr-5 pb-5">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
@@ -12,8 +12,8 @@
         <v-icon>mdi-close</v-icon>
       </v-btn>
 
-      <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
-        <v-stepper-header>
+      <v-stepper v-model="formStep" style="box-shadow: none">
+        <v-stepper-header class="mb-7">
           <v-stepper-step :complete="formStep > 1" step="1">
             <span class="stepper-caption">Select Garment</span>
           </v-stepper-step>
@@ -26,7 +26,9 @@
             <span class="stepper-caption">Review and Finalize</span>
           </v-stepper-step>
         </v-stepper-header>
+        <!-- <v-divider></v-divider> -->
         <v-stepper-items>
+          <!-- Step 1 -->
           <v-stepper-content step="1">
             <v-data-table
               v-model="selectedGarments"
@@ -128,7 +130,7 @@
               <template v-slot:[`item.createdBy`]="{ item }">
                 <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
-                    <v-avatar size="28" v-on="on">
+                    <v-avatar size="24" v-on="on">
                       <img
                         alt="Avatar"
                         :src="item.createdBy"
@@ -162,7 +164,152 @@
               </v-btn>
             </div>
           </v-stepper-content>
+          <!-- Step 2 -->
           <v-stepper-content step="2">
+            <v-divider></v-divider>
+            <div>
+              <div class="d-flex flex-row">
+                <!-- action -->
+                <div
+                  class="d-flex px-3"
+                  style="min-width: 200px; max-width: 280px"
+                >
+                  <v-list style="width: 100%">
+                    <v-list-item-group>
+                      <v-list-item
+                        selectable
+                        active-class="selected"
+                        v-for="(action, i) in actions"
+                        :key="i"
+                        @click="action()"
+                      >
+                        <v-list-item-icon class="mr-4">
+                          <v-icon
+                            :size="action.iconSize"
+                            style="position: absolute"
+                            :style="action.style"
+                            >{{ action.icon }}</v-icon
+                          >
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                          <v-list-item-title>{{
+                            action.text
+                          }}</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list-item-group>
+                  </v-list>
+                </div>
+
+                <!-- alteration list -->
+                <div
+                  class="d-flex px-3 custom-scroll"
+                  style="
+                    min-width: 200px;
+                    max-width: 280px;
+                    max-height: 560px;
+                    overflow-y: auto;
+                  "
+                >
+                  <v-list style="width: 100%">
+                    <v-list-item-group>
+                      <v-list-item
+                        selectable
+                        active-class="selected"
+                        v-for="(garmentAlteration, i) in garmentAlterations"
+                        :key="i"
+                        @click="action()"
+                      >
+                        <v-list-item-content>
+                          <v-list-item-title>{{
+                            garmentAlteration.text
+                          }}</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list-item-group>
+                  </v-list>
+                </div>
+                <v-divider vertical></v-divider>
+                <div
+                  class="d-flex flex-column pl-7 pr-12"
+                  style="min-width: 200px; max-width: 280px"
+                >
+                  <!-- Amount -->
+                  <div class="pt-4">
+                    <v-card-text class="pa-0">Amount</v-card-text>
+                    <v-text-field
+                      outlined
+                      hide-details
+                      dense
+                      class="pb-3"
+                    ></v-text-field>
+                    <v-btn fab icon outlined small disabled class="mr-2">
+                      <v-icon>mdi-minus</v-icon></v-btn
+                    >
+                    <v-btn fab icon outlined small
+                      ><v-icon>mdi-plus</v-icon></v-btn
+                    >
+                  </div>
+                  <!-- Cost -->
+                  <div class="pt-7">
+                    <v-card-text class="pa-0">Cost</v-card-text>
+                    <v-text-field
+                      outlined
+                      hide-details
+                      dense
+                      class="pb-3"
+                    ></v-text-field>
+                  </div>
+                  <!-- Mnfr Error -->
+                  <div class="pt-3">
+                    <v-checkbox label="Manufacturer Error"></v-checkbox>
+                  </div>
+                  <!-- Add Button -->
+                  <div class="pt-5">
+                    <v-btn large color="success" dark depressed block
+                      >Add
+                      <v-icon right>mdi-chevron-right</v-icon>
+                    </v-btn>
+                  </div>
+                </div>
+                <v-divider vertical></v-divider>
+                <!-- added alterations table -->
+                <div
+                  class="d-flex flex-column w-100 px-7"
+                  style="background: #f7f7f7"
+                >
+                  <v-card outlined class="mt-5">
+                    <v-list dense class="py-0">
+                      <v-list-item
+                        class="my-0"
+                        style="border-bottom: 1px solid grey"
+                        v-for="(
+                          exampleSelectedAlteration, i
+                        ) in exampleSelectedAlterations"
+                        :key="i"
+                      >
+                        <v-list-item-title
+                          >{{ exampleSelectedAlteration.action }}
+                        </v-list-item-title>
+                        <v-list-item-title>{{
+                          exampleSelectedAlteration.alteration
+                        }}</v-list-item-title>
+                        <v-list-item-title>{{
+                          exampleSelectedAlteration.amount
+                        }}</v-list-item-title>
+                        <v-list-item-action class="my-1"
+                          ><v-btn icon
+                            ><v-icon color="error" size="17"
+                              >mdi-trash-can-outline</v-icon
+                            ></v-btn
+                          ></v-list-item-action
+                        >
+                      </v-list-item>
+                    </v-list>
+                  </v-card>
+                </div>
+              </div>
+            </div>
             <div class="d-flex justify-space-between">
               <v-btn text @click="formStep = 1"> Back </v-btn>
               <v-btn elevation="0" color="primary" class="mr-2">Next</v-btn>
@@ -217,6 +364,85 @@ export default {
       gtfsValues: [],
       search: "",
       fields: null,
+      actions: [
+        {
+          text: "Take in",
+          icon: "mdi-format-horizontal-align-center",
+          iconSize: 24,
+          style: "margin-top: -3px",
+        },
+
+        {
+          text: "Let Out",
+          icon: "mdi-arrow-expand-horizontal",
+          iconSize: 24,
+          style: "margin-top: -2px",
+        },
+        {
+          text: "Shorten",
+          icon: "mdi-arrow-expand-up",
+          iconSize: 20,
+          style: "margin-left: 2px",
+        },
+        {
+          text: "Lengthen",
+          icon: "mdi-arrow-expand-down",
+          iconSize: 20,
+          style: "margin-left: 2px",
+        },
+        {
+          text: "Take Up",
+          icon: "mdi-arrow-collapse-up",
+          iconSize: 20,
+          style: "margin-left: 2px",
+        },
+        {
+          text: "Lower",
+          icon: "mdi-arrow-collapse-down",
+          iconSize: 20,
+          style: "margin-left: 2px",
+        },
+        {
+          text: "Add",
+          icon: "mdi-plus",
+          iconSize: 27,
+          style: "margin-left: -1px; margin-top:-5px",
+        },
+        {
+          text: "Remove",
+          icon: "mdi-close",
+          iconSize: 24,
+          style: "margin-top: -1px; margin-left:1px",
+        },
+
+        {
+          text: "Rotate",
+          icon: "mdi-reload",
+          iconSize: 22,
+          style: "margin-top: -1px; margin-left: 4px",
+        },
+      ],
+      garmentAlterations: [
+        { text: "Left Sleeve" },
+        { text: "Right Sleeve" },
+        { text: "Both Sleeves" },
+        { text: "Chest" },
+        { text: "Waist" },
+        { text: "Coat Length" },
+        { text: "Left Shoulder" },
+        { text: "Right Shoulder" },
+        { text: "Both Shoulders" },
+        { text: "Button" },
+        { text: "Pockets" },
+        { text: "Test" },
+        { text: "Test" },
+        { text: "Other" },
+      ],
+      exampleSelectedAlterations: [
+        { action: "Shorten", alteration: "Left Sleeve", amount: ".25" },
+        { action: "Let out", alteration: "Center Seam", amount: ".75" },
+        { action: "Lower", alteration: "Collar", amount: ".5" },
+      ],
     };
   },
   computed: {
@@ -409,6 +635,16 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.selected {
+  // outline: 1px solid var(--v-primary-base);
+  border-radius: 5px;
+  background: $highlight-background-color !important;
+  color: black !important;
+  &::before {
+    background: transparent !important;
+    opacity: 0 !important;
+  }
+}
 .v-stepper::v-deep {
   .step-subtitle {
     font-family: "Lato";
@@ -459,9 +695,5 @@ export default {
 
 .stepper-caption {
   font-size: 0.9rem;
-}
-
-.v-divider {
-  border-color: white !important;
 }
 </style>

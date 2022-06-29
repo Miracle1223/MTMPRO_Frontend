@@ -20,7 +20,7 @@
           clearable
         >
           <template v-slot:no-data>
-            <v-list-item @click="open()">
+            <v-list-item @click="goToClientPage()">
               <v-list-item-icon class="mr-0"
                 ><v-icon left size="17" color="primary"
                   >mdi-plus</v-icon
@@ -40,7 +40,7 @@
           @click="saveOption()"
           :loading="loading"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
-          :disabled="checkToDisable"
+          :disabled="!customerId"
           depressed
           ref="saveButton"
         >
@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 export default {
   props: {
     activator: String,
@@ -92,27 +92,25 @@ export default {
       }
       return searchResult.slice(0, 5).sort(compare);
     },
-    checkToDisable() {
-      let returnBoolean = true;
-      if (this.customerId) {
-        returnBoolean = false;
-      } else return;
-      return returnBoolean;
-    },
   },
   methods: {
+    ...mapActions({
+      setAddModal: "customer/setAddModal",
+    }),
     clearCustomer() {
       this.searchInput = "";
-      this.checkToDisable = false;
+      this.customerId = null;
     },
     open() {
       this.getCustomers();
       this.isOpen = true;
+      this.loading = false;
+      this.customerId = null;
     },
     cancel() {
       this.customers = [];
-      this.checkToDisable = false;
       this.isOpen = false;
+      this.customerId = null;
     },
     async getCustomers() {
       const vm = this;
@@ -132,10 +130,15 @@ export default {
       return vm.customers;
     },
     async saveOption() {
-      this.loading = true;
       const date = new Date().toISOString().substr(0, 10);
       const createdDate = this.formatDate(date);
       const vm = this;
+
+      if (!vm.customerId) {
+        return;
+      }
+
+      this.loading = true;
       const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
         ? this.$auth.user["https://api.mtmpro.com/firstName"]
         : "firstName";
@@ -178,6 +181,10 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    goToClientPage() {
+      this.setAddModal(true);
+      this.$router.push("/clients");
     },
   },
 };
