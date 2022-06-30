@@ -25,7 +25,7 @@
               small
               depressed
               id="manage-manufacturer-displayName"
-              @click="ManageManf(item)"
+              @click="editAlteration(item)"
               class="float-right primary--text"
             >
               <v-icon size="15" class="mr-2">mdi-cog</v-icon>
@@ -36,14 +36,19 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+    <edit-alteration-modal ref="editAlterationModal"></edit-alteration-modal>
   </div>
 </template>
 <script>
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
+import EditAlterationModal from "@/components/store/admin-settings/alterations/EditAlterationModal.vue";
 
 export default {
   name: "manageAlterations",
+  components: {
+    EditAlterationModal,
+  },
   mixins: [mixin],
   data() {
     return {
@@ -60,6 +65,7 @@ export default {
       btnloader: false,
       loadingRemove: false,
       garmentTypes: null,
+      manufacturers: [],
     };
   },
   created() {
@@ -75,8 +81,6 @@ export default {
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
         const respManu = await vm.$http.get("/manufacturers");
 
-        console.log(resp.data);
-        console.log(respManu.data);
         this.manufacturers = respManu.data;
         let singleGarment = [];
         let compositeGarment = [];
@@ -185,6 +189,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    editAlteration(item) {
+      this.$refs.editAlterationModal.open(item);
     },
   },
 };
