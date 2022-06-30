@@ -128,7 +128,7 @@
                 </div>
               </template>
               <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip bottom>
+                <!-- <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-avatar size="24" v-on="on">
                       <img
@@ -139,7 +139,7 @@
                     </v-avatar>
                   </template>
                   <span>{{ item.createdByName }}</span>
-                </v-tooltip>
+                </v-tooltip> -->
               </template>
               <template v-slot:[`item.created`]="{ item }">
                 {{ item.created | twoformatyear1 }}
@@ -148,7 +148,10 @@
                 {{ item.expectedBy | twoformatyear1 }}
               </template>
             </v-data-table>
-            <div class="d-flex align-center justify-center mb-3">
+            <div
+              class="d-flex align-center justify-center mb-3"
+              v-if="isLoadMore"
+            >
               <v-btn @click="loadMore()" class="mr-3">Load More</v-btn>
             </div>
             <div class="d-flex justify-space-between">
@@ -181,7 +184,7 @@
                         active-class="selected"
                         v-for="(action, i) in actions"
                         :key="i"
-                        @click="action()"
+                        @click="handleClickAction(action)"
                       >
                         <v-list-item-icon class="mr-4">
                           <v-icon
@@ -218,7 +221,7 @@
                         active-class="selected"
                         v-for="(garmentAlteration, i) in garmentAlterations"
                         :key="i"
-                        @click="action()"
+                        @click="handleClickAlteration(garmentAlteration)"
                       >
                         <v-list-item-content>
                           <v-list-item-title>{{
@@ -242,13 +245,22 @@
                       hide-details
                       dense
                       class="pb-3"
+                      v-model="amount"
                     ></v-text-field>
-                    <v-btn fab icon outlined small disabled class="mr-2">
-                      <v-icon>mdi-minus</v-icon></v-btn
+                    <v-btn
+                      fab
+                      icon
+                      outlined
+                      small
+                      class="mr-2"
+                      @click="handleMinus"
+                      :disabled="amount < 0 || !amount"
                     >
-                    <v-btn fab icon outlined small
-                      ><v-icon>mdi-plus</v-icon></v-btn
-                    >
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                    <v-btn fab icon outlined small @click="handlePlus">
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
                   </div>
                   <!-- Cost -->
                   <div class="pt-7">
@@ -258,16 +270,27 @@
                       hide-details
                       dense
                       class="pb-3"
+                      v-model="cost"
                     ></v-text-field>
                   </div>
                   <!-- Mnfr Error -->
                   <div class="pt-3">
-                    <v-checkbox label="Manufacturer Error"></v-checkbox>
+                    <v-checkbox
+                      label="Manufacturer Error"
+                      v-model="isManuError"
+                    ></v-checkbox>
                   </div>
                   <!-- Add Button -->
                   <div class="pt-5">
-                    <v-btn large color="success" dark depressed block
-                      >Add
+                    <v-btn
+                      large
+                      color="success"
+                      dark
+                      depressed
+                      block
+                      @click="addToList"
+                    >
+                      Add
                       <v-icon right>mdi-chevron-right</v-icon>
                     </v-btn>
                   </div>
@@ -297,13 +320,16 @@
                         <v-list-item-title>{{
                           exampleSelectedAlteration.amount
                         }}</v-list-item-title>
-                        <v-list-item-action class="my-1"
-                          ><v-btn icon
-                            ><v-icon color="error" size="17"
-                              >mdi-trash-can-outline</v-icon
-                            ></v-btn
-                          ></v-list-item-action
-                        >
+                        <v-list-item-action class="my-1">
+                          <v-btn
+                            icon
+                            @click="removeAlteration(exampleSelectedAlteration)"
+                          >
+                            <v-icon color="error" size="17">
+                              mdi-trash-can-outline
+                            </v-icon>
+                          </v-btn>
+                        </v-list-item-action>
                       </v-list-item>
                     </v-list>
                   </v-card>
@@ -312,7 +338,145 @@
             </div>
             <div class="d-flex justify-space-between">
               <v-btn text @click="formStep = 1"> Back </v-btn>
-              <v-btn elevation="0" color="primary" class="mr-2">Next</v-btn>
+              <v-btn
+                elevation="0"
+                color="primary"
+                class="mr-2"
+                :disabled="!exampleSelectedAlterations.length"
+                @click="goToThirdStep()"
+              >
+                Next
+              </v-btn>
+            </div>
+          </v-stepper-content>
+          <!-- Step 3 -->
+          <v-stepper-content step="3">
+            <v-data-table
+              :headers="header1"
+              :items="measurements"
+              :items-per-page="5"
+              :search="search"
+              :custom-sort="customSort"
+              flat
+              no-data-text="No Data"
+            >
+            </v-data-table>
+            <v-row class="mb-3">
+              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                <v-card
+                  :outlined="!isFocused"
+                  :flat="isFocused"
+                  :class="
+                    ($vuetify.breakpoint.mdAndUp
+                      ? 'ml-4'
+                      : $vuetify.breakpoint.sm
+                      ? 'ml-0'
+                      : '') && !isFocused
+                      ? 'hover-card-outline'
+                      : ''
+                  "
+                  style="min-height: 152px"
+                >
+                  <v-card-text
+                    v-if="!isFocused"
+                    @click="focusNotes()"
+                    class="notes-text"
+                  >
+                    <span v-html="notes ? notes : 'General Notes...'"></span>
+                  </v-card-text>
+                  <div v-if="isFocused">
+                    <tiptap-vuetify
+                      :card-props="{ flat: true }"
+                      ref="tipTap"
+                      placeholder=""
+                      :extensions="extensions"
+                      :class="{ 'tiptap-focus': isFocused }"
+                      v-model="notes"
+                      @blur="saveNotes()"
+                    />
+                    <div style="position: absolute; bottom: 10px; left: 12px">
+                      <v-btn
+                        small
+                        depressed
+                        color="primary"
+                        @click="saveNotes()"
+                      >
+                        Save
+                      </v-btn>
+                    </div>
+                  </div>
+                </v-card>
+              </v-col>
+              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                <v-row class="mb-5 justify-center align-center">
+                  <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
+                    >
+                      <template v-slot:activator="{ on }">
+                        <!-- prepend-inner-icon="mdi-calendar-star" -->
+                        <v-text-field
+                          v-model="expectedBy"
+                          label="Need By"
+                          readonly
+                          v-on="on"
+                          clearable
+                          class="mt-1"
+                          tabindex="3"
+                          hide-details
+                          ref="groupRef"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.groupRef.focus()"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                  </v-col>
+                  <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+                    <v-checkbox
+                      v-model="isRush"
+                      class="pt-2"
+                      label="Mark as Rush"
+                      hide-details
+                    ></v-checkbox>
+                  </v-col>
+                </v-row>
+                <v-checkbox
+                  v-model="isPlaceGarment"
+                  class="pb-2"
+                  label="Place garment in Alterations status"
+                  hide-details
+                ></v-checkbox>
+                <v-checkbox
+                  v-model="isDownload"
+                  class="pb-2"
+                  label="Download alteration ticket on finish"
+                  hide-details
+                ></v-checkbox>
+              </v-col>
+            </v-row>
+            <div class="d-flex justify-space-between">
+              <v-btn text @click="formStep = 2">Back</v-btn>
+              <v-btn
+                color="primary"
+                elevation="0"
+                :disabled="!selectedGarments.length"
+                class="mr-2"
+              >
+                Finish
+              </v-btn>
             </div>
           </v-stepper-content>
         </v-stepper-items>
@@ -323,9 +487,30 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, formatFabricLengthForAlterations } from "@/utils/utils";
+import {
+  TiptapVuetify,
+  Heading,
+  Bold,
+  Italic,
+  Strike,
+  Underline,
+  Code,
+  Paragraph,
+  BulletList,
+  OrderedList,
+  ListItem,
+  Link,
+  Blockquote,
+  HardBreak,
+  HorizontalRule,
+  History,
+} from "tiptap-vuetify";
 
 export default {
+  components: {
+    TiptapVuetify,
+  },
   props: {
     activator: String,
     garments: {
@@ -339,6 +524,7 @@ export default {
       formStep: 1,
       dialog: false,
       loading: false,
+      isLoadMore: false,
       manufacturerId: null,
       isVerified: false,
       garmentTypes: [],
@@ -353,7 +539,7 @@ export default {
       ],
       header1: [
         { text: "Measurement", value: "name" },
-        { text: "Garment", value: "value" },
+        { text: "", value: "value" },
         { text: "Alteration", value: "manf" },
         { text: "Update Master", value: "garmentNumber" },
         { text: "Notes", value: "fabric" },
@@ -443,17 +629,45 @@ export default {
         { action: "Let out", alteration: "Center Seam", amount: ".75" },
         { action: "Lower", alteration: "Collar", amount: ".5" },
       ],
+      curAction: null,
+      curAlteration: null,
+      amount: "",
+      cost: 0,
+      isManuError: false,
+      isFocused: false,
+      extensions: [
+        Link,
+        Bold,
+        Underline,
+        Strike,
+        ListItem,
+        BulletList,
+        OrderedList,
+      ],
+      notes: "",
+      isRush: true,
+      isPlaceGarment: true,
+      isDownload: true,
+      expectedBymenu: false,
+      defaultFormatDate: "",
+      expectedBy: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
     filteredGarments() {
-      return this.garments;
+      return this.garments.filter((item) => item.isShow);
     },
   },
   methods: {
     open() {
+      this.garments.forEach((item, index) => {
+        item.isShow = index < 5;
+      });
+      this.isLoadMore = true;
       this.dialog = true;
+      this.curAction = null;
+      this.curAlteration = null;
       this.closeAll();
     },
     reset() {
@@ -534,6 +748,9 @@ export default {
           field.name != "Weight" &&
           field.inputType != "IMAGE"
       );
+    },
+    goToThirdStep() {
+      this.formStep = 3;
     },
     async getFieldsData(garmentId, manuId) {
       const vm = this;
@@ -623,13 +840,88 @@ export default {
         }
       });
     },
-    loadMore(group) {
-      console.log(group);
+    loadMore() {
+      this.isLoadMore = false;
+      this.garments.forEach((item) => {
+        item.isShow = true;
+      });
+    },
+    handleClickAction(action) {
+      this.curAction = action;
+    },
+    handleClickAlteration(alteration) {
+      this.curAlteration = alteration;
+    },
+    addToList() {
+      if (!this.curAction) {
+        const obj = {
+          message: `Please choose an action`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+        return;
+      }
+      if (!this.curAlteration) {
+        const obj = {
+          message: `Please choose an alteration`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+        return;
+      }
+
+      this.exampleSelectedAlterations.push({
+        action: this.curAction.text,
+        alteration: this.curAlteration.text,
+        amount: this.amount,
+        cost: this.cost,
+        isManuError: this.isManuError,
+      });
+    },
+    handleMinus() {
+      console.log(this.amount);
+      this.amount = formatFabricLengthForAlterations(this.amount, true);
+    },
+    handlePlus() {
+      console.log(this.amount);
+      this.amount = formatFabricLengthForAlterations(this.amount, false);
+    },
+    removeAlteration(alteration) {
+      let index = this.exampleSelectedAlterations.indexOf(alteration);
+      if (index != -1) {
+        this.exampleSelectedAlterations.splice(index, 1);
+      }
+    },
+    focusNotes() {
+      this.isFocused = true;
+      setTimeout(() => {
+        const el = this.$refs.tipTap.$el.querySelector(".ProseMirror");
+        // el.classList.add("ProseMirror-focused");
+        el.focus();
+      }, 100);
+    },
+    saveNotes() {
+      this.isFocused = false;
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     },
   },
   watch: {
     dialog: {
       async handler(open) {},
+    },
+    defaultFormatDate(value) {
+      this.expectedBy = this.formatDate(value);
+    },
+    expectedBy(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      } else if (val && this.$refs.expectedBymenu) {
+        this.$refs.expectedBymenu.save(val);
+      }
     },
   },
 };
