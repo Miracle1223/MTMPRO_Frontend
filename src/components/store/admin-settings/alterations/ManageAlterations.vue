@@ -43,13 +43,13 @@ import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 
 export default {
-  name: "manageTemplates",
+  name: "manageAlterations",
   mixins: [mixin],
   data() {
     return {
       stores: null,
       headers: [
-        { text: "Garment Name", value: "name" },
+        { text: "Garment Name", value: "garmentType" },
         { value: "action", sortable: false, align: "right" },
       ],
       loadingModal: false,
@@ -74,10 +74,35 @@ export default {
       try {
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
         const respManu = await vm.$http.get("/manufacturers");
+
+        console.log(resp.data);
+        console.log(respManu.data);
         this.manufacturers = respManu.data;
         let singleGarment = [];
         let compositeGarment = [];
 
+        this.manufacturers.forEach((el) => {
+          el["showName"] = "";
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                el.showName = ele.displayName;
+              }
+            });
+          } else {
+            el.showName = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+        resp.data.forEach((el) => {
+          const manus = this.manufacturers.filter(
+            (ele) =>
+              ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
+          );
+          el.manufacturer = manus[0];
+        });
         resp.data.forEach((element) => {
           if (element.garmentType) {
             let obj = {};
@@ -106,6 +131,9 @@ export default {
           });
           if (existing.length) {
             let existingIndex = output.indexOf(existing[0]);
+            if (existingIndex == -1) {
+              return;
+            }
             output[existingIndex].manufacturer = output[
               existingIndex
             ].manufacturer.concat({
