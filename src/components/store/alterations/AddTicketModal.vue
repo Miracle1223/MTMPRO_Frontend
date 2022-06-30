@@ -263,6 +263,17 @@
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
                   </div>
+                  <!-- Note -->
+                  <div class="pt-7">
+                    <v-card-text class="pa-0">Note</v-card-text>
+                    <v-text-field
+                      outlined
+                      hide-details
+                      dense
+                      class="pb-3"
+                      v-model="note"
+                    ></v-text-field>
+                  </div>
                   <!-- Cost -->
                   <div class="pt-7">
                     <v-card-text class="pa-0">Cost</v-card-text>
@@ -321,14 +332,9 @@
                         <v-list-item-title>{{
                           exampleSelectedAlteration.amount
                         }}</v-list-item-title>
-                        <v-list-item-title>
-                          <v-text-field
-                            outlined
-                            hide-details
-                            dense
-                            v-model="exampleSelectedAlteration.note"
-                          ></v-text-field>
-                        </v-list-item-title>
+                        <v-list-item-title>{{
+                          exampleSelectedAlteration.note
+                        }}</v-list-item-title>
                         <v-list-item-action class="my-1">
                           <v-btn
                             icon
@@ -656,6 +662,7 @@ export default {
       curAlteration: null,
       curAlterationIndex: null,
       amount: "",
+      note: "",
       cost: "",
       isManuError: false,
       isFocused: false,
@@ -695,6 +702,7 @@ export default {
       this.curAlterationIndex = null;
       this.isManuError = false;
       this.amount = "";
+      this.note = "";
       this.cost = "";
     },
     initStatesForStep3() {
@@ -891,7 +899,7 @@ export default {
         amount: this.amount,
         cost: this.cost,
         isManuError: this.isManuError,
-        note: "",
+        note: this.note,
       });
 
       this.initStatesForStep2();
