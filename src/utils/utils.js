@@ -464,6 +464,7 @@ const garmentStatuses = [
 const importantStatuses = [
   "New",
   "Garment Submitted",
+  "In Alterations",
   "Issue",
   "Delivered to Client",
 ];
