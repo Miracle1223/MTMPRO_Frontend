@@ -42,6 +42,7 @@
               :custom-sort="customSort"
               flat
               no-data-text="No Data"
+              @click:row="handleSelectGarment"
             >
               <!-- group-by="garmentType" -->
               <!-- <template
@@ -128,7 +129,7 @@
                 </div>
               </template>
               <template v-slot:[`item.createdBy`]="{ item }">
-                <!-- <v-tooltip bottom>
+                <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-avatar size="24" v-on="on">
                       <img
@@ -139,7 +140,7 @@
                     </v-avatar>
                   </template>
                   <span>{{ item.createdByName }}</span>
-                </v-tooltip> -->
+                </v-tooltip>
               </template>
               <template v-slot:[`item.created`]="{ item }">
                 {{ item.created | twoformatyear1 }}
@@ -178,7 +179,7 @@
                   style="min-width: 200px; max-width: 280px"
                 >
                   <v-list style="width: 100%">
-                    <v-list-item-group>
+                    <v-list-item-group v-model="curActionIndex">
                       <v-list-item
                         selectable
                         active-class="selected"
@@ -215,7 +216,7 @@
                   "
                 >
                   <v-list style="width: 100%">
-                    <v-list-item-group>
+                    <v-list-item-group v-model="curAlterationIndex">
                       <v-list-item
                         selectable
                         active-class="selected"
@@ -320,6 +321,14 @@
                         <v-list-item-title>{{
                           exampleSelectedAlteration.amount
                         }}</v-list-item-title>
+                        <v-list-item-title>
+                          <v-text-field
+                            outlined
+                            hide-details
+                            dense
+                            v-model="exampleSelectedAlteration.note"
+                          ></v-text-field>
+                        </v-list-item-title>
                         <v-list-item-action class="my-1">
                           <v-btn
                             icon
@@ -353,7 +362,7 @@
           <v-stepper-content step="3">
             <v-data-table
               :headers="header1"
-              :items="measurements"
+              :items="exampleSelectedAlterations"
               :items-per-page="5"
               :search="search"
               :custom-sort="customSort"
@@ -538,14 +547,12 @@ export default {
         { text: "Garment Type", value: "garmentType", align: "d-none" },
       ],
       header1: [
-        { text: "Measurement", value: "name" },
-        { text: "", value: "value" },
-        { text: "Alteration", value: "manf" },
-        { text: "Update Master", value: "garmentNumber" },
-        { text: "Notes", value: "fabric" },
+        { text: "Action", value: "action" },
+        { text: "alteration", value: "alteration" },
+        { text: "Amount", value: "amount" },
+        { text: "Notes", value: "note" },
       ],
       selectedGarments: [],
-      measurements: [],
       selectedMeasurements: [],
       gtfsValues: [],
       search: "",
@@ -625,14 +632,31 @@ export default {
         { text: "Other" },
       ],
       exampleSelectedAlterations: [
-        { action: "Shorten", alteration: "Left Sleeve", amount: ".25" },
-        { action: "Let out", alteration: "Center Seam", amount: ".75" },
-        { action: "Lower", alteration: "Collar", amount: ".5" },
+        {
+          action: "Shorten",
+          alteration: "Left Sleeve",
+          amount: ".25",
+          note: "",
+        },
+        {
+          action: "Let out",
+          alteration: "Center Seam",
+          amount: ".75",
+          note: "",
+        },
+        {
+          action: "Lower",
+          alteration: "Collar",
+          amount: ".5",
+          note: "",
+        },
       ],
       curAction: null,
+      curActionIndex: null,
       curAlteration: null,
+      curAlterationIndex: null,
       amount: "",
-      cost: 0,
+      cost: "",
       isManuError: false,
       isFocused: false,
       extensions: [
@@ -645,7 +669,7 @@ export default {
         OrderedList,
       ],
       notes: "",
-      isRush: true,
+      isRush: false,
       isPlaceGarment: true,
       isDownload: true,
       expectedBymenu: false,
@@ -660,14 +684,31 @@ export default {
     },
   },
   methods: {
+    initStatesForStep1() {
+      this.isLoadMore = true;
+      this.dialog = true;
+    },
+    initStatesForStep2() {
+      this.curAction = null;
+      this.curActionIndex = null;
+      this.curAlteration = null;
+      this.curAlterationIndex = null;
+      this.isManuError = false;
+      this.amount = "";
+      this.cost = "";
+    },
+    initStatesForStep3() {
+      this.isRush = false;
+      this.isPlaceGarment = true;
+      this.isDownload = true;
+    },
     open() {
       this.garments.forEach((item, index) => {
         item.isShow = index < 5;
       });
-      this.isLoadMore = true;
-      this.dialog = true;
-      this.curAction = null;
-      this.curAlteration = null;
+      this.initStatesForStep1();
+      this.initStatesForStep2();
+      this.initStatesForStep3();
       this.closeAll();
     },
     reset() {
@@ -722,32 +763,6 @@ export default {
         return;
       }
       this.formStep = 2;
-      this.measurements = [];
-
-      const garment = this.selectedGarments[0];
-      const garmentId = garment.id;
-      const manuId = garment.form.manufacturer.id;
-      const totalFields = [];
-
-      this.fields = await this.getFieldsData(garmentId, manuId);
-      this.gtfsValues = await this.getGTFS(garmentId);
-
-      if (this.fields.compositeGarmentType) {
-        for (const gt of this.fields.compositeGarmentType.garmentTypeData) {
-          totalFields.push(...gt.childFields);
-        }
-      } else if (this.fields.garmentType) {
-        totalFields.push(...this.fields.garmentType.childFields);
-      } else {
-        totalFields.push(...this.fields);
-      }
-      this.measurements = totalFields.filter(
-        (field) =>
-          field.type == "MEASUREMENT" &&
-          field.name != "Height" &&
-          field.name != "Weight" &&
-          field.inputType != "IMAGE"
-      );
     },
     goToThirdStep() {
       this.formStep = 3;
@@ -876,14 +891,15 @@ export default {
         amount: this.amount,
         cost: this.cost,
         isManuError: this.isManuError,
+        note: "",
       });
+
+      this.initStatesForStep2();
     },
     handleMinus() {
-      console.log(this.amount);
       this.amount = formatFabricLengthForAlterations(this.amount, true);
     },
     handlePlus() {
-      console.log(this.amount);
       this.amount = formatFabricLengthForAlterations(this.amount, false);
     },
     removeAlteration(alteration) {
@@ -907,6 +923,9 @@ export default {
       if (!date) return null;
       const [year, month, day] = date.split("-");
       return `${month}/${day}/${year}`;
+    },
+    handleSelectGarment(item, row) {
+      row.select(true);
     },
   },
   watch: {

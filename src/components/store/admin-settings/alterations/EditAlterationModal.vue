@@ -3,12 +3,22 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="1000"
+    max-width="700"
     content-class="hide-overflow-x"
   >
     <v-card>
       <v-card-title>Jacket Alteration Options</v-card-title>
-      <v-card-text class="pt-3 mx-5">
+      <v-card-text>
+        <v-btn
+          color="primary"
+          depressed
+          @click="updateNote()"
+          :loading="updatingNote"
+        >
+          Add Option
+        </v-btn>
+      </v-card-text>
+      <v-card-text class="pt-3">
         <draggable
           :list="fields"
           animation="200"
@@ -88,13 +98,9 @@
                   v-if="$vuetify.breakpoint.smAndUp"
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!dragItem">
-                    <v-btn
-                      class="mr-2 primary--text"
-                      small
-                      depressed
-                    >
+                    <v-btn class="mr-2 primary--text" small depressed>
                       <v-icon left size="15">mdi-pencil</v-icon>
-                      Edit Field
+                      Rename
                     </v-btn>
                     <v-btn
                       icon
@@ -266,36 +272,10 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.v-list-item__title::v-deep {
-  font-size: 0.875rem;
+.field {
+  border-top: 1px solid #878278;
 }
-.add-field-target {
-  // background: rgba(0, 0, 0, 0.5);
-  height: 32px;
-  width: 34px;
-  position: absolute;
-  margin: -14px 0 0 -35px;
-  cursor: pointer;
-  z-index: 3;
-}
-.add-field-show {
-  position: absolute;
-  width: -webkit-fill-available;
-  padding: 0;
-  z-index: 2;
-  margin-left: -32px;
-  margin-top: -10px;
-
-  .v-icon {
-    // margin-left: -3px;
-    margin-top: -18px;
-  }
-  .divider {
-    width: calc(100% - 18px);
-    margin-left: 18px;
-    margin-top: -22px;
-    height: 2px;
-    background: var(--v-accent-base);
-  }
+.field:last-child {
+  border-bottom: 1px solid #878278;
 }
 </style>

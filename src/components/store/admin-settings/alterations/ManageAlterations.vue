@@ -83,7 +83,6 @@ export default {
 
         this.manufacturers = respManu.data;
         let singleGarment = [];
-        let compositeGarment = [];
 
         this.manufacturers.forEach((el) => {
           el["showName"] = "";
@@ -115,17 +114,6 @@ export default {
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
             singleGarment.push(obj);
-          } else {
-            element.manufacturer["manufacturer"] =
-              element.manufacturer.showName;
-            element.manufacturer["formId"] = element.id;
-            element.manufacturer["quantity"] = 0;
-            let obj = {};
-            obj["garmentType"] = element.compositeGarmentType.name;
-            obj["manufacturer"] = [element.manufacturer];
-            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
-            obj["formId"] = element.id;
-            compositeGarment.push(JSON.parse(JSON.stringify(obj)));
           }
         });
         let output = [];
@@ -161,17 +149,8 @@ export default {
             output.push(item);
           }
         });
-        compositeGarment = compositeGarment.reduce((acc, curr) => {
-          const te = acc.findIndex((el) => el.garmentType === curr.garmentType);
-          if (te > -1) {
-            acc[te].manufacturer.push(...curr.manufacturer);
-            return acc;
-          }
-          acc.push(curr);
-          return acc;
-        }, []);
         vm.garmentTypes = output;
-        vm.garmentTypes = [...vm.garmentTypes, ...compositeGarment];
+        vm.garmentTypes = [...vm.garmentTypes];
         vm.garmentTypes.sort(function (a, b) {
           if (a.garmentType < b.garmentType) {
             return -1;
