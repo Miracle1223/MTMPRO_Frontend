@@ -536,7 +536,7 @@ const formatFabricLengthForAlterations = (cur, dec) => {
 
   newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
 
-  if (newV < 0) {
+  if (newV <= 0) {
     return "";
   }
 
