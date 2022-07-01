@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1200">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="1200"
+    @keydown.enter="tryToAddToList"
+  >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
@@ -311,13 +317,8 @@
                       depressed
                       block
                       @click="addToList"
-                      @keydown.enter="addToList"
-                      :disabled="!(curActionIndex && curAlterationIndex)"
-                      :class="
-                        curActionIndex && curAlterationIndex
-                          ? 'white--text'
-                          : ''
-                      "
+                      :disabled="!(curAction && curAlteration)"
+                      :class="curAction && curAlteration ? 'white--text' : ''"
                     >
                       Add
                       <v-icon right>mdi-subdirectory-arrow-right</v-icon>
@@ -339,8 +340,8 @@
                       <transition-group name="slide-x-transition" tag="div">
                         <v-list-item
                           class="my-0 selected-alts-item"
-                          v-for="(SelectedAlteration, i) in SelectedAlterations"
-                          :key="i"
+                          v-for="SelectedAlteration in selectedAlterations"
+                          :key="SelectedAlteration.key"
                         >
                           <v-list-item-title
                             >{{ SelectedAlteration.garmentType }}
@@ -384,7 +385,7 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                :disabled="!SelectedAlterations.length"
+                :disabled="!selectedAlterations.length"
                 @click="goToThirdStep()"
                 large
               >
@@ -401,7 +402,7 @@
                 <v-col class="col-md-7"
                   ><v-data-table
                     :headers="header1"
-                    :items="SelectedAlterations"
+                    :items="selectedAlterations"
                     :items-per-page="5"
                     :search="search"
                     :custom-sort="customSort"
@@ -419,7 +420,12 @@
                       height="120"
                       class="hover-card-outline d-flex justify-center align-center"
                     >
-                      <v-icon size="26">mdi-camera-plus</v-icon>
+                      <v-avatar tile size="115" v-show="imgFile1">
+                        <img ref="img1" />
+                      </v-avatar>
+                      <v-icon size="26" v-show="!imgFile1">
+                        mdi-camera-plus
+                      </v-icon>
                     </v-card>
                     <v-card
                       @click="addPhoto2()"
@@ -428,7 +434,12 @@
                       height="120"
                       class="hover-card-outline d-flex justify-center align-center"
                     >
-                      <v-icon size="26">mdi-camera-plus</v-icon>
+                      <v-avatar tile size="115" v-show="imgFile2">
+                        <img ref="img2" />
+                      </v-avatar>
+                      <v-icon size="26" v-show="!imgFile2">
+                        mdi-camera-plus
+                      </v-icon>
                     </v-card>
                     <v-card
                       @click="addPhoto3()"
@@ -437,7 +448,12 @@
                       height="120"
                       class="hover-card-outline d-flex justify-center align-center"
                     >
-                      <v-icon size="26">mdi-camera-plus</v-icon>
+                      <v-avatar tile size="115" v-show="imgFile3">
+                        <img ref="img3" />
+                      </v-avatar>
+                      <v-icon size="26" v-show="!imgFile3">
+                        mdi-camera-plus
+                      </v-icon>
                     </v-card>
                   </div>
                 </v-col>
@@ -559,6 +575,10 @@
         </v-stepper-items>
       </v-stepper>
     </v-card>
+    <dialog-capture-image
+      ref="captureImage"
+      @update="updatePhoto"
+    ></dialog-capture-image>
   </v-dialog>
 </template>
 
@@ -583,10 +603,12 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import DialogCaptureImage from "@/components/store/alterations/DialogCaptureImage.vue";
 
 export default {
   components: {
     TiptapVuetify,
+    DialogCaptureImage,
   },
   props: {
     activator: String,
@@ -615,6 +637,7 @@ export default {
         { text: "Fabric Number", value: "fabricNumber", align: " d-none" },
       ],
       header1: [
+        { text: "Garment Type", value: "garmentType" },
         { text: "Action", value: "action" },
         { text: "alteration", value: "alteration" },
         { text: "Amount", value: "amount" },
@@ -699,11 +722,11 @@ export default {
         { text: "Test" },
         { text: "Other" },
       ],
-      SelectedAlterations: [],
+      selectedAlterations: [],
       curAction: null,
-      curActionIndex: null,
+      curActionIndex: -1,
       curAlteration: null,
-      curAlterationIndex: null,
+      curAlterationIndex: -1,
       amount: "",
       note: "",
       cost: "",
@@ -725,6 +748,10 @@ export default {
       expectedBymenu: false,
       defaultFormatDate: "",
       expectedBy: "",
+      counter: 1,
+      imgFile1: null,
+      imgFile2: null,
+      imgFile3: null,
     };
   },
   computed: {
@@ -737,12 +764,13 @@ export default {
     initStatesForStep1() {
       this.isLoadMore = true;
       this.dialog = true;
+      this.selectedAlterations = [];
     },
     initStatesForStep2() {
       this.curAction = null;
-      this.curActionIndex = null;
+      this.curActionIndex = -1;
       this.curAlteration = null;
-      this.curAlterationIndex = null;
+      this.curAlterationIndex = -1;
       this.isManuError = false;
       this.amount = "";
       this.note = "";
@@ -752,6 +780,15 @@ export default {
       this.isRush = false;
       this.isPlaceGarment = true;
       this.isDownload = true;
+      if (this.$refs.img1) {
+        this.$refs.img1.src = "";
+      }
+      if (this.$refs.img2) {
+        this.$refs.img2.src = "";
+      }
+      if (this.$refs.img3) {
+        this.$refs.img3.src = "";
+      }
     },
     open() {
       this.garments.forEach((item, index) => {
@@ -894,14 +931,22 @@ export default {
     closeAll() {
       Object.keys(this.$refs).forEach((k) => {
         // console.log(this.$refs[k]);
-        if (this.$refs[k] && this.$refs[k].$attrs["data-open"]) {
+        if (
+          this.$refs[k] &&
+          this.$refs[k].$attrs &&
+          this.$refs[k].$attrs["data-open"]
+        ) {
           this.$refs[k].$el.click();
         }
       });
     },
     openAll() {
       Object.keys(this.$refs).forEach((k) => {
-        if (this.$refs[k] && !this.$refs[k].$attrs["data-open"]) {
+        if (
+          this.$refs[k] &&
+          this.$refs[k].$attrs &&
+          !this.$refs[k].$attrs["data-open"]
+        ) {
           this.$refs[k].$el.click();
         }
       });
@@ -917,6 +962,16 @@ export default {
     },
     handleClickAlteration(alteration) {
       this.curAlteration = alteration;
+    },
+    tryToAddToList() {
+      // debugger;
+      if (this.formStep != 2) {
+        return;
+      }
+      if (!this.curAction || !this.curAlteration) {
+        return;
+      }
+      this.addToList();
     },
     addToList() {
       if (!this.curAction) {
@@ -936,7 +991,15 @@ export default {
         return;
       }
 
-      this.SelectedAlterations.push({
+      let garmentType = "";
+
+      if (this.selectedGarments.length) {
+        garmentType = this.selectedGarments[0].garmentType;
+      }
+
+      this.selectedAlterations.push({
+        key: this.counter++,
+        garmentType: garmentType,
         action: this.curAction.text,
         alteration: this.curAlteration.text,
         amount: this.amount,
@@ -954,9 +1017,9 @@ export default {
       this.amount = formatFabricLengthForAlterations(this.amount, false);
     },
     removeAlteration(alteration) {
-      let index = this.SelectedAlterations.indexOf(alteration);
+      let index = this.selectedAlterations.indexOf(alteration);
       if (index != -1) {
-        this.SelectedAlterations.splice(index, 1);
+        this.selectedAlterations.splice(index, 1);
       }
     },
     focusNotes() {
@@ -977,6 +1040,37 @@ export default {
     },
     handleSelectGarment(item, row) {
       row.select(true);
+    },
+    addPhoto1() {
+      this.$refs.captureImage.open(1);
+    },
+    addPhoto2() {
+      this.$refs.captureImage.open(2);
+    },
+    addPhoto3() {
+      this.$refs.captureImage.open(3);
+    },
+    updatePhoto(imageFile, index) {
+      if (imageFile) {
+        const fr = new FileReader();
+        fr.onload = () => {
+          if (index == 1) {
+            this.$refs.img1.src = fr.result;
+          } else if (index == 2) {
+            this.$refs.img2.src = fr.result;
+          } else if (index == 3) {
+            this.$refs.img3.src = fr.result;
+          }
+        };
+        fr.readAsDataURL(imageFile);
+      }
+      if (index == 1) {
+        this.imgFile1 = imageFile;
+      } else if (index == 2) {
+        this.imgFile2 = imageFile;
+      } else if (index == 3) {
+        this.imgFile3 = imageFile;
+      }
     },
   },
   watch: {
