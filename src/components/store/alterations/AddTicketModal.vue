@@ -560,6 +560,7 @@
         </v-stepper-items>
       </v-stepper>
     </v-card>
+    <dialog-capture-image ref="captureImage"></dialog-capture-image>
   </v-dialog>
 </template>
 
@@ -584,10 +585,12 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import DialogCaptureImage from "@/components/store/alterations/DialogCaptureImage.vue";
 
 export default {
   components: {
     TiptapVuetify,
+    DialogCaptureImage,
   },
   props: {
     activator: String,
@@ -998,6 +1001,15 @@ export default {
     },
     handleSelectGarment(item, row) {
       row.select(true);
+    },
+    addPhoto1() {
+      this.$refs.captureImage.open();
+    },
+    addPhoto2() {
+      this.$refs.captureImage.open();
+    },
+    addPhoto3() {
+      this.$refs.captureImage.open();
     },
   },
   watch: {
