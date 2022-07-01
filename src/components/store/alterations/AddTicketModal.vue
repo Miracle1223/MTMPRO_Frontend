@@ -312,12 +312,8 @@
                       block
                       @click="addToList"
                       @keydown.enter="addToList"
-                      :disabled="!(curActionIndex && curAlterationIndex)"
-                      :class="
-                        curActionIndex && curAlterationIndex
-                          ? 'white--text'
-                          : ''
-                      "
+                      :disabled="!(curAction && curAlteration)"
+                      :class="curAction && curAlteration ? 'white--text' : ''"
                     >
                       Add
                       <v-icon right>mdi-subdirectory-arrow-right</v-icon>
@@ -339,8 +335,8 @@
                       <transition-group name="slide-x-transition" tag="div">
                         <v-list-item
                           class="my-0 selected-alts-item"
-                          v-for="(SelectedAlteration, i) in SelectedAlterations"
-                          :key="i"
+                          v-for="SelectedAlteration in SelectedAlterations"
+                          :key="SelectedAlteration.key"
                         >
                           <v-list-item-title
                             >{{ SelectedAlteration.garmentType }}
@@ -725,6 +721,7 @@ export default {
       expectedBymenu: false,
       defaultFormatDate: "",
       expectedBy: "",
+      counter: 1,
     };
   },
   computed: {
@@ -747,6 +744,7 @@ export default {
       this.amount = "";
       this.note = "";
       this.cost = "";
+      this.counter = 1;
     },
     initStatesForStep3() {
       this.isRush = false;
@@ -936,7 +934,15 @@ export default {
         return;
       }
 
+      let garmentType = "";
+
+      if (this.selectedGarments.length) {
+        garmentType = this.selectedGarments[0].garmentType;
+      }
+
       this.SelectedAlterations.push({
+        key: this.counter++,
+        garmentType: garmentType,
         action: this.curAction.text,
         alteration: this.curAlteration.text,
         amount: this.amount,
