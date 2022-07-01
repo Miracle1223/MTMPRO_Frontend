@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1200">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="1200"
+    @keydown.enter="tryToAddToList"
+  >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
@@ -311,7 +317,6 @@
                       depressed
                       block
                       @click="addToList"
-                      @keydown.enter="addToList"
                       :disabled="!(curAction && curAlteration)"
                       :class="curAction && curAlteration ? 'white--text' : ''"
                     >
@@ -611,6 +616,7 @@ export default {
         { text: "Fabric Number", value: "fabricNumber", align: " d-none" },
       ],
       header1: [
+        { text: "Garment Type", value: "garmentType" },
         { text: "Action", value: "action" },
         { text: "alteration", value: "alteration" },
         { text: "Amount", value: "amount" },
@@ -697,9 +703,9 @@ export default {
       ],
       SelectedAlterations: [],
       curAction: null,
-      curActionIndex: null,
+      curActionIndex: -1,
       curAlteration: null,
-      curAlterationIndex: null,
+      curAlterationIndex: -1,
       amount: "",
       note: "",
       cost: "",
@@ -737,14 +743,13 @@ export default {
     },
     initStatesForStep2() {
       this.curAction = null;
-      this.curActionIndex = null;
+      this.curActionIndex = -1;
       this.curAlteration = null;
-      this.curAlterationIndex = null;
+      this.curAlterationIndex = -1;
       this.isManuError = false;
       this.amount = "";
       this.note = "";
       this.cost = "";
-      this.counter = 1;
     },
     initStatesForStep3() {
       this.isRush = false;
@@ -915,6 +920,16 @@ export default {
     },
     handleClickAlteration(alteration) {
       this.curAlteration = alteration;
+    },
+    tryToAddToList() {
+      // debugger;
+      if (this.formStep != 2) {
+        return;
+      }
+      if (!this.curAction || !this.curAlteration) {
+        return;
+      }
+      this.addToList();
     },
     addToList() {
       if (!this.curAction) {
