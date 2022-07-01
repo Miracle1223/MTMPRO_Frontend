@@ -143,20 +143,20 @@
       <!-- <v-divider></v-divider> -->
       <v-card-actions>
         <v-spacer></v-spacer>
-        <!-- <v-btn
+        <v-btn depressed text @click="clearField()" v-if="url">
+          <v-icon left size="18">mdi-trash-can-outline</v-icon>
+          Delete</v-btn
+        >
+        <v-btn
           color="primary"
-          @click="saveFabricImage"
+          @click="ok()"
           :loading="loading"
           :disabled="!url"
           elevation="0"
         >
           Save
-        </v-btn> -->
-        <v-btn depressed text @click="clearField()" v-if="url">
-          <v-icon left size="18">mdi-trash-can-outline</v-icon>
-          Delete</v-btn
-        >
-        <v-btn text @click="cancel()">Close</v-btn>
+        </v-btn>
+        <v-btn text @click="cancel()">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -190,6 +190,7 @@ export default {
       camera: null,
       deviceId: null,
       devices: [],
+      index: -1,
     };
   },
   mounted() {
@@ -197,9 +198,6 @@ export default {
     this.checkCamera();
   },
   watch: {
-    imageFile() {
-      this.update();
-    },
     camera(id) {
       this.deviceId = id;
     },
@@ -213,8 +211,12 @@ export default {
     },
   },
   methods: {
-    open() {
+    open(index) {
+      this.imageFile = "";
+      this.imageUrl = "";
+      this.url = "";
       this.isOpen = true;
+      this.index = index;
     },
     cancel() {
       this.isOpen = false;
@@ -312,10 +314,9 @@ export default {
           this.showWebcam = false;
         }, 100);
     },
-    update() {
-      let updatedVal = this.item;
-      updatedVal["selected"] = this.imageFile;
-      this.$emit("update", updatedVal);
+    ok() {
+      this.isOpen = false;
+      this.$emit("update", this.imageFile, this.index);
     },
     setDefault() {
       // if (Object.keys(this.item).length) {
@@ -335,7 +336,7 @@ export default {
       this.imageName = "";
       this.imageFile = "";
       this.imageUrl = "";
-      (this.url = ""), (this.showWebcam = false), this.update();
+      (this.url = ""), (this.showWebcam = false);
     },
   },
 };
