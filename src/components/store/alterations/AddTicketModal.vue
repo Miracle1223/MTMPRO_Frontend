@@ -5,6 +5,7 @@
     :activator="activator"
     max-width="1200"
     @keydown.enter="tryToAddToList"
+    fullscreen
   >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
@@ -19,7 +20,7 @@
       </v-btn>
 
       <v-stepper v-model="formStep" style="box-shadow: none">
-        <v-stepper-header class="my-2 px-7">
+        <v-stepper-header class="px-7">
           <v-stepper-step :complete="formStep > 1" step="1">
             <span class="stepper-caption">Select Garment</span>
           </v-stepper-step>
@@ -37,14 +38,14 @@
           <!-- Step 1 -->
           <v-stepper-content step="1" class="step-content">
             <div
-              style="
-                max-width: 910px;
-                max-height: 650px;
-                overflow-y: auto;
-                margin: 0 auto;
-              "
+              style="max-height: 650px; overflow-y: auto"
+              class="custom-scroll d-flex justify-center"
             >
-              <v-card outlined class="mt-12 pt-3">
+              <v-card
+                outlined
+                class="mt-12 pt-3 d-flex flex-column"
+                style="max-width: 910px"
+              >
                 <v-data-table
                   v-model="selectedGarments"
                   class="status-check"
@@ -178,7 +179,10 @@
                 </div>
               </v-card>
             </div>
-            <div class="d-flex justify-space-between">
+            <div
+              class="d-flex justify-space-between"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
+            >
               <v-btn depressed large @click="reset()">Cancel</v-btn>
               <v-btn
                 color="primary"
@@ -192,11 +196,13 @@
               </v-btn>
             </div>
           </v-stepper-content>
-          <!-- Step 2 -->
+
+          <!-- STEP 2 -->
+
           <v-stepper-content step="2">
             <v-divider></v-divider>
             <div class="pl-7">
-              <div class="d-flex flex-row">
+              <div class="d-flex flex-row h-100">
                 <!-- action -->
                 <div
                   class="d-flex pr-3"
@@ -232,16 +238,16 @@
 
                 <!-- alteration list -->
                 <div
-                  class="d-flex pl-0 pr-3 custom-scroll"
+                  class="d-flex pl-0 pb-7 pr-3 custom-scroll"
                   style="
                     min-width: 200px;
                     max-width: 280px;
-                    max-height: 560px;
+                    max-height: calc(100vh - 72px);
                     overflow-y: auto;
                     z-index: 2;
                   "
                 >
-                  <v-list style="width: 100%">
+                  <v-list color="w-100" style="height: fit-content">
                     <v-list-item-group v-model="curAlterationIndex">
                       <v-list-item
                         selectable
@@ -259,7 +265,7 @@
                     </v-list-item-group>
                   </v-list>
                 </div>
-                <v-divider vertical></v-divider>
+                <v-divider vertical class="d-flex flex-column"></v-divider>
                 <!-- notes and add col -->
 
                 <div
@@ -405,7 +411,7 @@
             </div>
             <div
               class="d-flex justify-space-between"
-              style="position: absolute; bottom: 20px; left: 20px; right: 20px"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
             >
               <v-btn depressed @click="formStep = 1" large>
                 <v-icon left>mdi-chevron-left</v-icon> Back
@@ -423,23 +429,77 @@
             </div>
           </v-stepper-content>
 
-          <!-- Step 3 -->
+          <!-- STEP 3 -->
+
           <v-stepper-content step="3">
-            <div>
+            <div class="px-9 pt-7">
               <v-row>
-                <v-col class="col-md-7"
+                <v-col class="col-md-8"
                   ><v-data-table
                     :headers="header1"
                     :items="selectedAlterations"
-                    :items-per-page="5"
+                    :items-per-page="-1"
                     :search="search"
                     :custom-sort="customSort"
                     flat
                     no-data-text="No Data"
+                    hide-default-footer
                   >
                   </v-data-table
                 ></v-col>
-                <v-col class="col-md-5">
+                <v-col class="col-md-4">
+                  <!-- general notes -->
+                  <div>
+                    <v-card
+                      :outlined="!isFocused"
+                      :flat="isFocused"
+                      :class="
+                        ($vuetify.breakpoint.mdAndUp
+                          ? 'ml-4'
+                          : $vuetify.breakpoint.sm
+                          ? 'ml-0'
+                          : '') && !isFocused
+                          ? 'hover-card-outline'
+                          : ''
+                      "
+                      style="min-height: 110px"
+                    >
+                      <v-card-text
+                        v-if="!isFocused"
+                        @click="focusNotes()"
+                        class="notes-text"
+                      >
+                        <span
+                          v-html="notes ? notes : 'Add general notes...'"
+                        ></span>
+                      </v-card-text>
+                      <div v-if="isFocused">
+                        <tiptap-vuetify
+                          :card-props="{ flat: true }"
+                          ref="tipTap"
+                          placeholder=""
+                          :extensions="extensions"
+                          :class="{ 'tiptap-focus': isFocused }"
+                          v-model="notes"
+                          @blur="saveNotes()"
+                        />
+                        <div
+                          style="position: absolute; bottom: 10px; left: 12px"
+                        >
+                          <v-btn
+                            small
+                            depressed
+                            color="primary"
+                            @click="saveNotes()"
+                          >
+                            Save
+                          </v-btn>
+                        </div>
+                      </div>
+                    </v-card>
+                  </div>
+
+                  <!-- photos -->
                   <div class="d-flex flex-row">
                     <v-card
                       @click="addPhoto1()"
@@ -484,117 +544,89 @@
                       </v-icon>
                     </v-card>
                   </div>
+                  <!-- date -->
+                  <div>
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
+                      max-width="290"
+                    >
+                      <template v-slot:activator="{ on }">
+                        <!-- prepend-inner-icon="mdi-calendar-star" -->
+                        <v-text-field
+                          v-model="expectedBy"
+                          label="Need By"
+                          readonly
+                          outlined
+                          v-on="on"
+                          clearable
+                          class="mt-1"
+                          tabindex="3"
+                          hide-details
+                          ref="groupRef"
+                          dense
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.groupRef.focus()"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                    <v-checkbox
+                      v-model="isRush"
+                      class="pt-2"
+                      label="Mark as Rush"
+                      hide-details
+                    ></v-checkbox>
+                    <v-checkbox
+                      v-model="isPlaceGarment"
+                      class="pb-2"
+                      label="Place garment in Alterations status"
+                      hide-details
+                    ></v-checkbox>
+                    <v-checkbox
+                      v-model="isDownload"
+                      class="pb-2"
+                      label="Download alteration ticket on finish"
+                      hide-details
+                    ></v-checkbox>
+                  </div>
                 </v-col>
               </v-row>
             </div>
 
-            <v-row class="mb-3">
-              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
-                <v-card
-                  :outlined="!isFocused"
-                  :flat="isFocused"
-                  :class="
-                    ($vuetify.breakpoint.mdAndUp
-                      ? 'ml-4'
-                      : $vuetify.breakpoint.sm
-                      ? 'ml-0'
-                      : '') && !isFocused
-                      ? 'hover-card-outline'
-                      : ''
-                  "
-                  style="min-height: 152px"
-                >
-                  <v-card-text
-                    v-if="!isFocused"
-                    @click="focusNotes()"
-                    class="notes-text"
-                  >
-                    <span v-html="notes ? notes : 'General Notes...'"></span>
-                  </v-card-text>
-                  <div v-if="isFocused">
-                    <tiptap-vuetify
-                      :card-props="{ flat: true }"
-                      ref="tipTap"
-                      placeholder=""
-                      :extensions="extensions"
-                      :class="{ 'tiptap-focus': isFocused }"
-                      v-model="notes"
-                      @blur="saveNotes()"
-                    />
-                    <div style="position: absolute; bottom: 10px; left: 12px">
-                      <v-btn
-                        small
-                        depressed
-                        color="primary"
-                        @click="saveNotes()"
-                      >
-                        Save
-                      </v-btn>
-                    </div>
-                  </div>
-                </v-card>
-              </v-col>
-              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
-                <v-menu
-                  ref="expectedBymenu"
-                  v-model="expectedBymenu"
-                  :close-on-content-click="false"
-                  :return-value.sync="expectedBy"
-                  transition="scale-transition"
-                  offset-y
-                >
-                  <template v-slot:activator="{ on }">
-                    <!-- prepend-inner-icon="mdi-calendar-star" -->
-                    <v-text-field
-                      v-model="expectedBy"
-                      label="Need By"
-                      readonly
-                      v-on="on"
-                      clearable
-                      class="mt-1"
-                      tabindex="3"
-                      hide-details
-                      ref="groupRef"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    :min="new Date().toISOString().slice(0, 10)"
-                    ref="picker"
-                    v-model="defaultFormatDate"
-                    color="accent"
-                    no-title
-                    class="pb-3"
-                    @input="$refs.groupRef.focus()"
-                  >
-                  </v-date-picker>
-                </v-menu>
-                <v-checkbox
-                  v-model="isRush"
-                  class="pt-2"
-                  label="Mark as Rush"
-                  hide-details
-                ></v-checkbox>
-
-                <v-checkbox
-                  v-model="isPlaceGarment"
-                  class="pb-2"
-                  label="Place garment in Alterations status"
-                  hide-details
-                ></v-checkbox>
-                <v-checkbox
-                  v-model="isDownload"
-                  class="pb-2"
-                  label="Download alteration ticket on finish"
-                  hide-details
-                ></v-checkbox>
-              </v-col>
-            </v-row>
-            <div class="d-flex justify-space-between">
-              <v-btn text @click="formStep = 2">Back</v-btn>
+            <div
+              class="d-flex"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
+            >
+              <v-btn depressed large class="mr-auto" @click="formStep = 2"
+                ><v-icon left>mdi-chevron-left</v-icon>Back</v-btn
+              >
+              <v-btn
+                class="mr-2"
+                color="primary"
+                elevation="0"
+                :disabled="!selectedGarments.length"
+                large
+                outlined
+              >
+                Finish and Alter Another Garment
+              </v-btn>
               <v-btn
                 color="primary"
                 elevation="0"
                 :disabled="!selectedGarments.length"
+                large
               >
                 Finish
               </v-btn>
@@ -1121,8 +1153,12 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.v-stepper__content::v-deep {
-  padding: 0;
+@media only screen and (max-width: 1536px) {
+  .v-stepper::v-deep {
+    .v-stepper__content {
+      height: calc(100vh - 72px);
+    }
+  }
 }
 .selected-alts-item:not(:last-of-type) {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
@@ -1154,7 +1190,7 @@ export default {
   }
 
   .v-stepper__content {
-    padding-top: 0;
+    padding: 0;
     min-height: 600px;
   }
 }
