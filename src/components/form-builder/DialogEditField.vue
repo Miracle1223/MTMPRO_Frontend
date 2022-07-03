@@ -83,7 +83,10 @@
         >
           <template v-slot:item="inputType">
             <v-list class="py-0">
-              <v-list-item style="min-height: 64px; max-height: 64px">
+              <v-list-item
+                style="min-height: 64px; max-height: 64px"
+                class="pl-1"
+              >
                 <v-list-item-icon style="margin-top: 20px">
                   <v-icon size="22">{{ inputType.item.icon }}</v-icon>
                 </v-list-item-icon>
@@ -405,7 +408,7 @@ export default {
         {
           name: "Single Line of Text",
           type: "ALPHA_NUM",
-          hint: "Single line text box to enter characters like numbers, letters, etc.",
+          hint: "Single-line text box to enter characters like numbers, letters, etc.",
           icon: "mdi-form-textbox",
         },
         {
