@@ -29,8 +29,9 @@
                 class="mb-7"
                 tabindex="1"
                 required
-              ></v-text-field></form
-          ></v-col>
+              ></v-text-field>
+            </form>
+          </v-col>
           <!-- manufacturer code for field -->
           <v-col class="cols-12 cols-md-5" v-if="field.inputType != 'SECTION'">
             <form autocomplete="off">
@@ -48,7 +49,7 @@
                     <v-icon
                       v-on="on"
                       slot="append"
-                      size="17"
+                      size="15"
                       color="grey"
                       style="margin-top: 4px"
                       >mdi-information-outline</v-icon
@@ -56,8 +57,8 @@
                   </v-text-field>
                 </template>
                 <span
-                  >Optional code or info that is displayed next to the field
-                  name when printing and submitting orders</span
+                  >Optional text for codes, translations, etc. that is displayed
+                  next to the field name on finished orders</span
                 >
               </v-tooltip>
             </form></v-col
@@ -77,8 +78,23 @@
           :menu-props="{
             offsetY: true,
             nudgeBottom: 3,
+            maxHeight: 500,
           }"
-        ></v-select>
+        >
+          <template v-slot:item="inputType">
+            <v-list class="py-0">
+              <v-list-item style="min-height: 64px; max-height: 64px">
+                <v-list-item-icon style="margin-top: 20px">
+                  <v-icon size="22">{{ inputType.item.icon }}</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title style="margin-top: 3px">
+                  <div>{{ inputType.item.name }}</div>
+                  <div class="caption">{{ inputType.item.hint }}</div>
+                </v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </template>
+        </v-select>
 
         <!-- Required Switch -->
         <div
@@ -102,8 +118,8 @@
                   <template v-slot:activator="{ on }">
                     <v-icon
                       v-on="on"
-                      class="ml-2"
-                      size="17"
+                      class="ml-1"
+                      size="15"
                       color="grey"
                       style="margin-top: -1px"
                       >mdi-information-outline</v-icon
@@ -157,7 +173,7 @@
                             <v-icon
                               v-on="on"
                               slot="append"
-                              size="17"
+                              size="15"
                               color="grey"
                               style="margin-top: 4px"
                               >mdi-information-outline</v-icon
@@ -165,8 +181,8 @@
                           </v-text-field>
                         </template>
                         <span
-                          >Optional code or info that is displayed next to the
-                          selected option(s) when printing and submitting
+                          >Optional text for codes, translations, etc. that is
+                          displayed next to the selected option on finished
                           orders</span
                         >
                       </v-tooltip>
@@ -250,11 +266,11 @@
                           >
                         </v-list-item-icon>
 
-                        <!-- Option Name -->
+                        <!-- Option Nae -->
                         <v-list-item-content>
                           <v-card-text class="pa-0 black--text">
-                            <div>{{ opt.value }}</div>
-                            <div class="caption d-block">
+                            <div class="mb-n1">{{ opt.value }}</div>
+                            <div class="caption">
                               {{ opt.mfCode ? opt.mfCode : field.mfCode }}
                             </div>
                           </v-card-text>
@@ -365,32 +381,44 @@ export default {
       field: { name: "", inputType: null, options: [] },
       inputTypes: [
         {
-          name: "Number",
+          name: "Measurement",
           type: "NUMERIC",
+          hint: "Positive or negative number values",
+          icon: "mdi-numeric",
         },
         {
-          name: "Select Single",
+          name: "Select Single Option",
           type: "SINGLE_SELECT",
+          hint: "Select a single option from a list of options",
+          icon: "mdi-order-bool-descending-variant",
         },
         {
-          name: "Select Multiple",
+          name: "Select Multiple Options",
           type: "MULTI_SELECT",
+          hint: "Select multiple options from a list of options",
+          icon: "mdi-format-list-checkbox",
         },
         // {
         //   name: "Checkbox",
         //   type: "BOOLEAN"
         // },
         {
-          name: "Text Single-Line ",
+          name: "Single Line of Text",
           type: "ALPHA_NUM",
+          hint: "Single line text box to enter characters like numbers, letters, etc.",
+          icon: "mdi-form-textbox",
         },
         {
-          name: "Text Multiple-Lines",
+          name: "Formatted Notes",
           type: "TEXT",
+          hint: "Multi-line text area with bullet list and formatting options",
+          icon: "mdi-form-textarea",
         },
         {
-          name: "Section",
+          name: "Section Header",
           type: "SECTION",
+          hint: "Display a header section on finished orders",
+          icon: "mdi-format-size",
         },
       ],
       option: {
