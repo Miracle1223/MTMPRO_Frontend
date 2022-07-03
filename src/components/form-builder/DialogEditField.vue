@@ -49,7 +49,7 @@
                     <v-icon
                       v-on="on"
                       slot="append"
-                      size="17"
+                      size="15"
                       color="grey"
                       style="margin-top: 4px"
                       >mdi-information-outline</v-icon
@@ -57,8 +57,8 @@
                   </v-text-field>
                 </template>
                 <span
-                  >Optional code or info that is displayed next to the field
-                  name when printing and submitting orders</span
+                  >Optional text for codes, translations, etc. that is displayed
+                  next to the field name on finished orders</span
                 >
               </v-tooltip>
             </form></v-col
@@ -118,8 +118,8 @@
                   <template v-slot:activator="{ on }">
                     <v-icon
                       v-on="on"
-                      class="ml-2"
-                      size="17"
+                      class="ml-1"
+                      size="15"
                       color="grey"
                       style="margin-top: -1px"
                       >mdi-information-outline</v-icon
@@ -173,7 +173,7 @@
                             <v-icon
                               v-on="on"
                               slot="append"
-                              size="17"
+                              size="15"
                               color="grey"
                               style="margin-top: 4px"
                               >mdi-information-outline</v-icon
@@ -181,8 +181,8 @@
                           </v-text-field>
                         </template>
                         <span
-                          >Optional code or info that is displayed next to the
-                          selected option(s) when printing and submitting
+                          >Optional text for codes, translations, etc. that is
+                          displayed next to the selected option on finished
                           orders</span
                         >
                       </v-tooltip>
@@ -389,7 +389,7 @@ export default {
         {
           name: "Select Single Option",
           type: "SINGLE_SELECT",
-          hint: "Select a single option from a list of options.",
+          hint: "Select a single option from a list of options",
           icon: "mdi-order-bool-descending-variant",
         },
         {
