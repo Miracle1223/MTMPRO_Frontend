@@ -107,8 +107,8 @@
                 id="delete-form"
                 class="mr-2 primary--text"
               >
-                <v-icon size="15" left color="primary">mdi-cog</v-icon>
-                Customize Form
+                <v-icon size="17" left color="primary">mdi-table-edit</v-icon>
+                Edit Order Form
               </v-btn>
               <v-btn
                 small
