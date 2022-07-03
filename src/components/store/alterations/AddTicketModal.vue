@@ -5,6 +5,7 @@
     :activator="activator"
     max-width="1200"
     @keydown.enter="tryToAddToList"
+    fullscreen
   >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
@@ -19,7 +20,7 @@
       </v-btn>
 
       <v-stepper v-model="formStep" style="box-shadow: none">
-        <v-stepper-header class="mb-2 px-7">
+        <v-stepper-header class="px-7">
           <v-stepper-step :complete="formStep > 1" step="1">
             <span class="stepper-caption">Select Garment</span>
           </v-stepper-step>
@@ -35,138 +36,153 @@
         <!-- <v-divider></v-divider> -->
         <v-stepper-items>
           <!-- Step 1 -->
-          <v-stepper-content step="1">
-            <v-data-table
-              v-model="selectedGarments"
-              class="status-check"
-              show-select
-              single-select
-              :headers="header"
-              :items="filteredGarments"
-              :items-per-page="10"
-              :search="search"
-              :custom-sort="customSort"
-              flat
-              no-data-text="No garments available"
-              @click:row="handleSelectGarment"
+          <v-stepper-content step="1" class="step-content">
+            <div
+              style="max-height: 650px; overflow-y: auto"
+              class="custom-scroll d-flex justify-center"
             >
-              <!-- group-by="garmentType" -->
-              <!-- <template
-                v-slot:group.header="{ group, headers, toggle, isOpen }"
+              <v-card
+                outlined
+                class="mt-12 pt-3 d-flex flex-column"
+                style="max-width: 910px"
               >
-                <td :colspan="headers.length">
-                  <v-btn
-                    @click="toggle"
-                    small
-                    icon
-                    :ref="group"
-                    :data-open="isOpen"
-                  >
-                    <v-icon v-if="isOpen">mdi-chevron-up</v-icon>
-                    <v-icon v-else>mdi-chevron-down</v-icon>
-                  </v-btn>
-                  {{ group }}
-                  <v-btn @click="loadMore(group)" small icon class="mr-3">
-                    Load More
-                  </v-btn>
-                </td>
-              </template> -->
-              <template v-slot:expanded-item="{ headers, item }">
-                <td :colspan="headers.length">
-                  More info about {{ item.name }}
-                </td>
-              </template>
-              <template v-slot:[`item.customer`]="{ item }">
-                <div class="d-flex align-center">
-                  <router-link
-                    class="hover-links"
-                    :to="'/clients/' + item.customerObj.id + '?tab=orders'"
-                  >
-                    {{ item.customer }}
-                  </router-link>
-                </div>
-              </template>
-              <template v-slot:[`item.manf`]="{ item }">
-                <span>{{ item.form.manufacturer.showName }}</span>
-              </template>
-              <template v-slot:[`item.fabric`]="{ item }">
-                <div class="d-flex align-center">
-                  <div>
-                    <v-menu
-                      offset-x
-                      open-on-hover
-                      nudge-top="96"
-                      transition="slide-x-transition"
+                <v-data-table
+                  v-model="selectedGarments"
+                  class="status-check"
+                  show-select
+                  single-select
+                  :headers="header"
+                  :items="filteredGarments"
+                  :items-per-page="-1"
+                  :search="search"
+                  :custom-sort="customSort"
+                  flat
+                  no-data-text="No garments available"
+                  @click:row="handleSelectGarment"
+                  hide-default-footer
+                >
+                  <!-- group-by="garmentType" -->
+                  <!-- <template
+                  v-slot:group.header="{ group, headers, toggle, isOpen }"
+                >
+                  <td :colspan="headers.length">
+                    <v-btn
+                      @click="toggle"
+                      small
+                      icon
+                      :ref="group"
+                      :data-open="isOpen"
                     >
-                      <template v-slot:activator="{ on, attrs }">
-                        <v-avatar
-                          tile
-                          size="46"
-                          class="swatch"
-                          v-if="item.fabric && item.fabric.fabricImage"
-                          v-on="on"
-                          v-bind="attrs"
+                      <v-icon v-if="isOpen">mdi-chevron-up</v-icon>
+                      <v-icon v-else>mdi-chevron-down</v-icon>
+                    </v-btn>
+                    {{ group }}
+                    <v-btn @click="loadMore(group)" small icon class="mr-3">
+                      Load More
+                    </v-btn>
+                  </td>
+                </template> -->
+                  <template v-slot:expanded-item="{ headers, item }">
+                    <td :colspan="headers.length">
+                      More info about {{ item.name }}
+                    </td>
+                  </template>
+                  <template v-slot:[`item.customer`]="{ item }">
+                    <div class="d-flex align-center">
+                      <router-link
+                        class="hover-links"
+                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                      >
+                        {{ item.customer }}
+                      </router-link>
+                    </div>
+                  </template>
+                  <template v-slot:[`item.manf`]="{ item }">
+                    <span>{{ item.form.manufacturer.showName }}</span>
+                  </template>
+                  <template v-slot:[`item.fabric`]="{ item }">
+                    <div class="d-flex align-center">
+                      <div>
+                        <v-menu
+                          offset-x
+                          open-on-hover
+                          nudge-top="96"
+                          transition="slide-x-transition"
                         >
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-avatar
+                              tile
+                              size="46"
+                              class="swatch"
+                              v-if="item.fabric && item.fabric.fabricImage"
+                              v-on="on"
+                              v-bind="attrs"
+                            >
+                              <img
+                                :src="UpdateFabricURL(item.fabric.fabricImage)"
+                              />
+                            </v-avatar>
+                            <v-avatar
+                              tile
+                              size="46"
+                              color="grey lighten-2"
+                              class="swatch"
+                              v-else
+                            >
+                              <img class="img-optimize" />
+                            </v-avatar>
+                          </template>
+                          <v-card
+                            height="230"
+                            width="230"
+                            :img="item.fabric && item.fabric.fabricImage"
+                          ></v-card>
+                        </v-menu>
+                      </div>
+                      <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
+                        <div>
+                          {{ item.fabricName
+                          }}<span class="pl-1" v-if="item.fabricNumber">#</span
+                          >{{ item.fabricNumber }}
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                  <template v-slot:[`item.createdBy`]="{ item }">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="{ on }">
+                        <v-avatar size="24" v-on="on">
                           <img
-                            :src="UpdateFabricURL(item.fabric.fabricImage)"
+                            alt="Avatar"
+                            :src="item.createdBy"
+                            class="img-optimize user"
                           />
                         </v-avatar>
-                        <v-avatar
-                          tile
-                          size="46"
-                          color="grey lighten-2"
-                          class="swatch"
-                          v-else
-                        >
-                          <img class="img-optimize" />
-                        </v-avatar>
                       </template>
-                      <v-card
-                        height="230"
-                        width="230"
-                        :img="item.fabric && item.fabric.fabricImage"
-                      ></v-card>
-                    </v-menu>
-                  </div>
-                  <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
-                    <div>
-                      {{ item.fabricName
-                      }}<span class="pl-1" v-if="item.fabricNumber">#</span
-                      >{{ item.fabricNumber }}
-                    </div>
-                  </div>
-                </div>
-              </template>
-              <template v-slot:[`item.createdBy`]="{ item }">
-                <v-tooltip bottom>
-                  <template v-slot:activator="{ on }">
-                    <v-avatar size="24" v-on="on">
-                      <img
-                        alt="Avatar"
-                        :src="item.createdBy"
-                        class="img-optimize user"
-                      />
-                    </v-avatar>
+                      <span>{{ item.createdByName }}</span>
+                    </v-tooltip>
                   </template>
-                  <span>{{ item.createdByName }}</span>
-                </v-tooltip>
-              </template>
-              <template v-slot:[`item.created`]="{ item }">
-                {{ item.created | twoformatyear1 }}
-              </template>
-              <template v-slot:[`item.expectedBy`]="{ item }">
-                {{ item.expectedBy | twoformatyear1 }}
-              </template>
-            </v-data-table>
-            <div
-              class="d-flex align-center justify-center mb-3"
-              v-if="isLoadMore"
-            >
-              <v-btn @click="loadMore()" depressed class="primary--text"
-                >Load More Garments</v-btn
-              >
+                  <template v-slot:[`item.created`]="{ item }">
+                    {{ item.created | twoformatyear1 }}
+                  </template>
+                  <template v-slot:[`item.expectedBy`]="{ item }">
+                    {{ item.expectedBy | twoformatyear1 }}
+                  </template>
+                </v-data-table>
+                <div
+                  class="d-flex align-center justify-center mt-7 mb-5"
+                  v-if="isLoadMore"
+                >
+                  <v-btn @click="loadMore()" depressed class="primary--text"
+                    >Load More Garments</v-btn
+                  >
+                </div>
+              </v-card>
             </div>
-            <div class="d-flex justify-space-between">
+            <div
+              class="d-flex justify-space-between"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
+            >
               <v-btn depressed large @click="reset()">Cancel</v-btn>
               <v-btn
                 color="primary"
@@ -180,11 +196,13 @@
               </v-btn>
             </div>
           </v-stepper-content>
-          <!-- Step 2 -->
+
+          <!-- STEP 2 -->
+
           <v-stepper-content step="2">
             <v-divider></v-divider>
             <div class="pl-7">
-              <div class="d-flex flex-row">
+              <div class="d-flex flex-row h-100">
                 <!-- action -->
                 <div
                   class="d-flex pr-3"
@@ -220,16 +238,16 @@
 
                 <!-- alteration list -->
                 <div
-                  class="d-flex pl-0 pr-3 custom-scroll"
+                  class="d-flex pl-0 pb-7 pr-3 custom-scroll"
                   style="
                     min-width: 200px;
                     max-width: 280px;
-                    max-height: 560px;
+                    max-height: calc(100vh - 72px);
                     overflow-y: auto;
                     z-index: 2;
                   "
                 >
-                  <v-list style="width: 100%">
+                  <v-list color="w-100" style="height: fit-content">
                     <v-list-item-group v-model="curAlterationIndex">
                       <v-list-item
                         selectable
@@ -247,7 +265,7 @@
                     </v-list-item-group>
                   </v-list>
                 </div>
-                <v-divider vertical></v-divider>
+                <v-divider vertical class="d-flex flex-column"></v-divider>
                 <!-- notes and add col -->
 
                 <div
@@ -272,10 +290,18 @@
                       @click="handleMinus"
                       :disabled="amount < 0 || !amount"
                       class="mr-2"
+                      @keydown.enter.prevent
                     >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
-                    <v-btn fab icon outlined x-small @click="handlePlus">
+                    <v-btn
+                      @keydown.enter.prevent
+                      fab
+                      icon
+                      outlined
+                      x-small
+                      @click="handlePlus"
+                    >
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
                   </div>
@@ -334,50 +360,58 @@
                   class="d-flex flex-column w-100 px-7"
                   style="background: #f9f9f9"
                 >
-                  <v-card outlined class="mt-5">
-                    <!-- alterations list items -->
-                    <v-list dense class="py-0">
-                      <transition-group name="slide-x-transition" tag="div">
-                        <v-list-item
-                          class="my-0 selected-alts-item"
-                          v-for="SelectedAlteration in selectedAlterations"
-                          :key="SelectedAlteration.key"
-                        >
-                          <v-list-item-title
-                            >{{ SelectedAlteration.garmentType }}
-                          </v-list-item-title>
-                          <v-list-item-title
-                            >{{ SelectedAlteration.action }}
-                          </v-list-item-title>
-                          <v-list-item-title>{{
-                            SelectedAlteration.alteration
-                          }}</v-list-item-title>
-                          <v-list-item-title>{{
-                            SelectedAlteration.amount
-                          }}</v-list-item-title>
-                          <v-list-item-title>{{
-                            SelectedAlteration.note
-                          }}</v-list-item-title>
-                          <v-list-item-action class="my-1">
-                            <v-btn
-                              icon
-                              @click="removeAlteration(SelectedAlteration)"
-                            >
-                              <v-icon color="error" size="17">
-                                mdi-trash-can-outline
-                              </v-icon>
-                            </v-btn>
-                          </v-list-item-action>
-                        </v-list-item>
-                      </transition-group>
-                    </v-list>
-                  </v-card>
+                  <div v-if="selectedAlterations.length">
+                    <v-card outlined class="mt-5">
+                      <!-- alterations list items -->
+
+                      <v-list dense class="py-0">
+                        <transition-group name="slide-x-transition" tag="div">
+                          <v-list-item
+                            class="my-0 selected-alts-item"
+                            v-for="SelectedAlteration in selectedAlterations"
+                            :key="SelectedAlteration.key"
+                          >
+                            <v-list-item-title
+                              >{{ SelectedAlteration.garmentType }}
+                            </v-list-item-title>
+                            <v-list-item-title
+                              >{{ SelectedAlteration.action }}
+                            </v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.alteration
+                            }}</v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.amount
+                            }}</v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.note
+                            }}</v-list-item-title>
+                            <v-list-item-action class="my-1">
+                              <v-btn
+                                icon
+                                @click="removeAlteration(SelectedAlteration)"
+                              >
+                                <v-icon color="error" size="17">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                              </v-btn>
+                            </v-list-item-action>
+                          </v-list-item>
+                        </transition-group>
+                      </v-list>
+                    </v-card>
+                  </div>
+                  <div v-else>
+                    <v-card-text class="pt-7">
+                      Select an alteration at left then click 'Add'
+                    </v-card-text>
+                  </div>
                 </div>
               </div>
             </div>
             <div
               class="d-flex justify-space-between"
-              style="position: absolute; bottom: 20px; left: 20px; right: 20px"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
             >
               <v-btn depressed @click="formStep = 1" large>
                 <v-icon left>mdi-chevron-left</v-icon> Back
@@ -395,23 +429,77 @@
             </div>
           </v-stepper-content>
 
-          <!-- Step 3 -->
+          <!-- STEP 3 -->
+
           <v-stepper-content step="3">
-            <div>
+            <div class="px-9 pt-7">
               <v-row>
-                <v-col class="col-md-7"
+                <v-col class="col-md-8"
                   ><v-data-table
                     :headers="header1"
                     :items="selectedAlterations"
-                    :items-per-page="5"
+                    :items-per-page="-1"
                     :search="search"
                     :custom-sort="customSort"
                     flat
                     no-data-text="No Data"
+                    hide-default-footer
                   >
                   </v-data-table
                 ></v-col>
-                <v-col class="col-md-5">
+                <v-col class="col-md-4">
+                  <!-- general notes -->
+                  <div>
+                    <v-card
+                      :outlined="!isFocused"
+                      :flat="isFocused"
+                      :class="
+                        ($vuetify.breakpoint.mdAndUp
+                          ? 'ml-4'
+                          : $vuetify.breakpoint.sm
+                          ? 'ml-0'
+                          : '') && !isFocused
+                          ? 'hover-card-outline'
+                          : ''
+                      "
+                      style="min-height: 110px"
+                    >
+                      <v-card-text
+                        v-if="!isFocused"
+                        @click="focusNotes()"
+                        class="notes-text"
+                      >
+                        <span
+                          v-html="notes ? notes : 'Add general notes...'"
+                        ></span>
+                      </v-card-text>
+                      <div v-if="isFocused">
+                        <tiptap-vuetify
+                          :card-props="{ flat: true }"
+                          ref="tipTap"
+                          placeholder=""
+                          :extensions="extensions"
+                          :class="{ 'tiptap-focus': isFocused }"
+                          v-model="notes"
+                          @blur="saveNotes()"
+                        />
+                        <div
+                          style="position: absolute; bottom: 10px; left: 12px"
+                        >
+                          <v-btn
+                            small
+                            depressed
+                            color="primary"
+                            @click="saveNotes()"
+                          >
+                            Save
+                          </v-btn>
+                        </div>
+                      </div>
+                    </v-card>
+                  </div>
+
+                  <!-- photos -->
                   <div class="d-flex flex-row">
                     <v-card
                       @click="addPhoto1()"
@@ -456,117 +544,89 @@
                       </v-icon>
                     </v-card>
                   </div>
+                  <!-- date -->
+                  <div>
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
+                      max-width="290"
+                    >
+                      <template v-slot:activator="{ on }">
+                        <!-- prepend-inner-icon="mdi-calendar-star" -->
+                        <v-text-field
+                          v-model="expectedBy"
+                          label="Need By"
+                          readonly
+                          outlined
+                          v-on="on"
+                          clearable
+                          class="mt-1"
+                          tabindex="3"
+                          hide-details
+                          ref="groupRef"
+                          dense
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.groupRef.focus()"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                    <v-checkbox
+                      v-model="isRush"
+                      class="pt-2"
+                      label="Mark as Rush"
+                      hide-details
+                    ></v-checkbox>
+                    <v-checkbox
+                      v-model="isPlaceGarment"
+                      class="pb-2"
+                      label="Place garment in Alterations status"
+                      hide-details
+                    ></v-checkbox>
+                    <v-checkbox
+                      v-model="isDownload"
+                      class="pb-2"
+                      label="Download alteration ticket on finish"
+                      hide-details
+                    ></v-checkbox>
+                  </div>
                 </v-col>
               </v-row>
             </div>
 
-            <v-row class="mb-3">
-              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
-                <v-card
-                  :outlined="!isFocused"
-                  :flat="isFocused"
-                  :class="
-                    ($vuetify.breakpoint.mdAndUp
-                      ? 'ml-4'
-                      : $vuetify.breakpoint.sm
-                      ? 'ml-0'
-                      : '') && !isFocused
-                      ? 'hover-card-outline'
-                      : ''
-                  "
-                  style="min-height: 152px"
-                >
-                  <v-card-text
-                    v-if="!isFocused"
-                    @click="focusNotes()"
-                    class="notes-text"
-                  >
-                    <span v-html="notes ? notes : 'General Notes...'"></span>
-                  </v-card-text>
-                  <div v-if="isFocused">
-                    <tiptap-vuetify
-                      :card-props="{ flat: true }"
-                      ref="tipTap"
-                      placeholder=""
-                      :extensions="extensions"
-                      :class="{ 'tiptap-focus': isFocused }"
-                      v-model="notes"
-                      @blur="saveNotes()"
-                    />
-                    <div style="position: absolute; bottom: 10px; left: 12px">
-                      <v-btn
-                        small
-                        depressed
-                        color="primary"
-                        @click="saveNotes()"
-                      >
-                        Save
-                      </v-btn>
-                    </div>
-                  </div>
-                </v-card>
-              </v-col>
-              <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
-                <v-menu
-                  ref="expectedBymenu"
-                  v-model="expectedBymenu"
-                  :close-on-content-click="false"
-                  :return-value.sync="expectedBy"
-                  transition="scale-transition"
-                  offset-y
-                >
-                  <template v-slot:activator="{ on }">
-                    <!-- prepend-inner-icon="mdi-calendar-star" -->
-                    <v-text-field
-                      v-model="expectedBy"
-                      label="Need By"
-                      readonly
-                      v-on="on"
-                      clearable
-                      class="mt-1"
-                      tabindex="3"
-                      hide-details
-                      ref="groupRef"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    :min="new Date().toISOString().slice(0, 10)"
-                    ref="picker"
-                    v-model="defaultFormatDate"
-                    color="accent"
-                    no-title
-                    class="pb-3"
-                    @input="$refs.groupRef.focus()"
-                  >
-                  </v-date-picker>
-                </v-menu>
-                <v-checkbox
-                  v-model="isRush"
-                  class="pt-2"
-                  label="Mark as Rush"
-                  hide-details
-                ></v-checkbox>
-
-                <v-checkbox
-                  v-model="isPlaceGarment"
-                  class="pb-2"
-                  label="Place garment in Alterations status"
-                  hide-details
-                ></v-checkbox>
-                <v-checkbox
-                  v-model="isDownload"
-                  class="pb-2"
-                  label="Download alteration ticket on finish"
-                  hide-details
-                ></v-checkbox>
-              </v-col>
-            </v-row>
-            <div class="d-flex justify-space-between">
-              <v-btn text @click="formStep = 2">Back</v-btn>
+            <div
+              class="d-flex"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
+            >
+              <v-btn depressed large class="mr-auto" @click="formStep = 2"
+                ><v-icon left>mdi-chevron-left</v-icon>Back</v-btn
+              >
+              <v-btn
+                class="mr-2"
+                color="primary"
+                elevation="0"
+                :disabled="!selectedGarments.length"
+                large
+                outlined
+              >
+                Finish and Alter Another Garment
+              </v-btn>
               <v-btn
                 color="primary"
                 elevation="0"
                 :disabled="!selectedGarments.length"
+                large
               >
                 Finish
               </v-btn>
@@ -620,6 +680,7 @@ export default {
   filters,
   data() {
     return {
+      hasSelectedAlteration: false,
       formStep: 1,
       dialog: false,
       loading: false,
@@ -629,12 +690,13 @@ export default {
       garmentTypes: [],
       header: [
         { text: "Date", value: "created" },
-        // { text: "Clothier", value: "createdBy" },
+
         // { text: "Manufacturer", value: "form.manufacturer.showName" },
         { text: "Garment", value: "garmentType", align: "d-none" },
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Number", value: "fabricNumber", align: " d-none" },
+        { text: "Clothier", value: "createdBy" },
       ],
       header1: [
         { text: "Garment Type", value: "garmentType" },
@@ -1091,8 +1153,12 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.v-stepper__content::v-deep {
-  padding: 0;
+@media only screen and (max-width: 1536px) {
+  .v-stepper::v-deep {
+    .v-stepper__content {
+      height: calc(100vh - 72px);
+    }
+  }
 }
 .selected-alts-item:not(:last-of-type) {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
@@ -1113,7 +1179,7 @@ export default {
     cursor: pointer;
   }
   tbody tr.v-data-table__selected {
-    background: $highlight-background-color !important;
+    background: #f9f9f6 !important;
   }
 }
 
@@ -1124,7 +1190,8 @@ export default {
   }
 
   .v-stepper__content {
-    padding-top: 0;
+    padding: 0;
+    min-height: 600px;
   }
 }
 .garment-item {
