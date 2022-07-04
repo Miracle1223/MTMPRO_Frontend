@@ -100,7 +100,12 @@
                   v-if="$vuetify.breakpoint.smAndUp"
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!dragItem">
-                    <v-btn class="mr-2 primary--text" small depressed>
+                    <v-btn
+                      class="mr-2 primary--text"
+                      small
+                      depressed
+                      @click="editName(field)"
+                    >
                       <v-icon left size="15">mdi-pencil</v-icon>
                       Rename
                     </v-btn>
@@ -125,7 +130,7 @@
                     small
                     id="edit-option-button"
                     class="mr-4"
-                    @click="editField(field)"
+                    @click="editName(field)"
                     ><v-icon size="20">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn
@@ -166,12 +171,14 @@
         </v-btn>
       </v-card-actions>
     </v-card>
+    <edit-name-modal ref="editNameModal"></edit-name-modal>
   </v-dialog>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
+import EditNameModal from "@/components/store/admin-settings/alterations/EditNameModal.vue";
 
 export default {
   props: {
@@ -179,6 +186,7 @@ export default {
   },
   components: {
     draggable,
+    EditNameModal,
   },
   data() {
     return {
@@ -225,6 +233,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    editName(field) {
+      this.$refs.editNameModal.open(field);
     },
   },
 };
