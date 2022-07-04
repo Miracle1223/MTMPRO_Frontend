@@ -258,7 +258,7 @@
                       >
                         <v-list-item-content>
                           <v-list-item-title>{{
-                            garmentAlteration.text
+                            garmentAlteration.name
                           }}</v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
@@ -769,20 +769,20 @@ export default {
         },
       ],
       garmentAlterations: [
-        { text: "Left Sleeve" },
-        { text: "Right Sleeve" },
-        { text: "Both Sleeves" },
-        { text: "Chest" },
-        { text: "Waist" },
-        { text: "Coat Length" },
-        { text: "Left Shoulder" },
-        { text: "Right Shoulder" },
-        { text: "Both Shoulders" },
-        { text: "Button" },
-        { text: "Pockets" },
-        { text: "Test" },
-        { text: "Test" },
-        { text: "Other" },
+        // { text: "Left Sleeve" },
+        // { text: "Right Sleeve" },
+        // { text: "Both Sleeves" },
+        // { text: "Chest" },
+        // { text: "Waist" },
+        // { text: "Coat Length" },
+        // { text: "Left Shoulder" },
+        // { text: "Right Shoulder" },
+        // { text: "Both Shoulders" },
+        // { text: "Button" },
+        // { text: "Pockets" },
+        // { text: "Test" },
+        // { text: "Test" },
+        // { text: "Other" },
       ],
       selectedAlterations: [],
       curAction: null,
@@ -913,6 +913,7 @@ export default {
         return;
       }
       this.formStep = 2;
+      this.fetchAlterationFields();
     },
     goToThirdStep() {
       this.formStep = 3;
@@ -1132,6 +1133,26 @@ export default {
         this.imgFile2 = imageFile;
       } else if (index == 3) {
         this.imgFile3 = imageFile;
+      }
+    },
+    async fetchAlterationFields() {
+      const vm = this;
+      try {
+        const garmentTypeId = vm.selectedGarments[0].form.garmentType.id;
+        const resp = await vm.$http.get(
+          `/alteration-lists/get-fields/${vm.storeId}/${garmentTypeId}`
+        );
+        resp.data.sort((field1, field2) => {
+          return field1.sortOrder - field2.sortOrder;
+        });
+        this.garmentAlterations = resp.data;
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
