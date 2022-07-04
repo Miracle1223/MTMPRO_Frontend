@@ -14,7 +14,7 @@
         <v-btn
           color="primary"
           depressed
-          @click="updateFields()"
+          @click="addField()"
           :loading="updatingFields"
         >
           Add Option
@@ -172,6 +172,11 @@
       </v-card-actions>
     </v-card>
     <edit-name-modal ref="editNameModal"></edit-name-modal>
+    <dialog-delete-item
+      :item="'field'"
+      @remove="removeField()"
+      ref="removeModal"
+    />
   </v-dialog>
 </template>
 
@@ -179,6 +184,7 @@
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
 import EditNameModal from "@/components/store/admin-settings/alterations/EditNameModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {
   props: {
@@ -187,6 +193,7 @@ export default {
   components: {
     draggable,
     EditNameModal,
+    DialogDeleteItem,
   },
   data() {
     return {
@@ -225,6 +232,9 @@ export default {
           return field1.sortOrder - field2.sortOrder;
         });
         this.fields = resp.data;
+        this.fields.forEach((field) => {
+          field.isNew = false;
+        });
       } catch (error) {
         console.log(error);
         const obj = {
@@ -236,6 +246,62 @@ export default {
     },
     editName(field) {
       this.$refs.editNameModal.open(field);
+    },
+    async updateFields() {
+      const vm = this;
+      try {
+        vm.updatingFields = true;
+        const resp = await vm.$http.post(
+          `/alteration-lists/update-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`,
+          { fields: vm.fields }
+        );
+
+        vm.updatingFields = false;
+
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Failed to update fields",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+
+        const obj = {
+          message: "Alteration fields saved",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    addField() {
+      let newId = Math.max(...this.fields.map((field) => field.id)) + 1;
+      this.fields.unshift({
+        id: newId,
+        name: "New Field",
+        sortOrder: 1,
+        isNew: true,
+      });
+      this.$refs.editNameModal.open(this.fields[0]);
+    },
+    removeField() {
+      let index = this.fields.indexOf(this.fieldToBeRemoved);
+
+      if (index != -1) {
+        this.fields.splice(index, 1);
+      }
+      this.$refs.removeModal.cancel();
+    },
+    cancel() {
+      this.resetForm();
+      this.dialog = false;
     },
   },
 };
