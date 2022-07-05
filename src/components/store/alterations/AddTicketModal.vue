@@ -255,9 +255,16 @@
                         v-for="(garmentAlteration, i) in garmentAlterations"
                         :key="i"
                         @click="handleClickAlteration(garmentAlteration)"
+                        :disabled="garmentAlteration.title"
                       >
                         <v-list-item-content>
-                          <v-list-item-title>{{
+                          <v-list-item-title
+                            v-if="garmentAlteration.title"
+                            class="font-weight-bold"
+                          >
+                            <u>{{ garmentAlteration.name }}</u>
+                          </v-list-item-title>
+                          <v-list-item-title v-else>{{
                             garmentAlteration.name
                           }}</v-list-item-title>
                         </v-list-item-content>
@@ -842,7 +849,6 @@ export default {
     initStatesForStep1() {
       this.isLoadMore = true;
       this.dialog = true;
-      this.selectedAlterations = [];
     },
     initStatesForStep2() {
       this.curAction = null;
@@ -929,6 +935,7 @@ export default {
         return;
       }
       this.formStep = 2;
+      this.selectedAlterations = [];
       this.initStatesForStep2();
       this.fetchAlterationFields();
     },
@@ -1073,15 +1080,17 @@ export default {
 
       let garmentType = "";
 
-      if (this.selectedGarments.length) {
+      if (this.garmentTypes.length == 1) {
         garmentType = this.selectedGarments[0].garmentType;
+      } else {
+        garmentType = this.curAlteration.garmentType;
       }
 
       this.selectedAlterations.push({
         key: this.counter++,
         garmentType: garmentType,
         action: this.curAction.text,
-        alteration: this.curAlteration.text,
+        alteration: this.curAlteration.name,
         amount: this.amount,
         cost: this.cost,
         isManuError: this.isManuError,
@@ -1170,7 +1179,11 @@ export default {
           });
           this.garmentAlterations = resp.data;
         } else if (garment.form.compositeGarmentType) {
-          // const compositeGarmentTypeId = garment.form.compositeGarmentType.id;
+          const garmentTypeId = garment.form.compositeGarmentType.id;
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields-composite/${vm.storeId}/${garmentTypeId}`
+          );
+          this.garmentAlterations = resp.data;
         }
       } catch (error) {
         console.log(error);
