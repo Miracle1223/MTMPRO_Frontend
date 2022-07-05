@@ -7,14 +7,11 @@
     content-class="hide-overflow-x"
   >
     <v-card>
-      <v-card-title>Jacket Alteration Options</v-card-title>
+      <v-card-title
+        >{{ garmentType ? garmentType.garmentType : "" }} Alteration Options
+      </v-card-title>
       <v-card-text>
-        <v-btn
-          color="primary"
-          depressed
-          @click="updateNote()"
-          :loading="updatingNote"
-        >
+        <v-btn color="primary" depressed @click="addField()">
           Add Option
         </v-btn>
       </v-card-text>
@@ -98,7 +95,12 @@
                   v-if="$vuetify.breakpoint.smAndUp"
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!dragItem">
-                    <v-btn class="mr-2 primary--text" small depressed>
+                    <v-btn
+                      class="mr-2 primary--text"
+                      small
+                      depressed
+                      @click="editName(field)"
+                    >
                       <v-icon left size="15">mdi-pencil</v-icon>
                       Rename
                     </v-btn>
@@ -123,7 +125,7 @@
                     small
                     id="edit-option-button"
                     class="mr-4"
-                    @click="editField(field)"
+                    @click="editName(field)"
                     ><v-icon size="20">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn
@@ -148,8 +150,8 @@
         <v-btn
           color="primary"
           depressed
-          @click="updateNote()"
-          :loading="updatingNote"
+          @click="updateFields()"
+          :loading="updatingFields"
         >
           Save
         </v-btn>
@@ -164,12 +166,20 @@
         </v-btn>
       </v-card-actions>
     </v-card>
+    <edit-name-modal ref="editNameModal"></edit-name-modal>
+    <dialog-delete-item
+      :item="'field'"
+      @remove="removeField()"
+      ref="removeModal"
+    />
   </v-dialog>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
+import EditNameModal from "@/components/store/admin-settings/alterations/EditNameModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {
   props: {
@@ -177,88 +187,92 @@ export default {
   },
   components: {
     draggable,
+    EditNameModal,
+    DialogDeleteItem,
   },
   data() {
     return {
       dialog: false,
-      valid: false,
-      updatingNote: false,
-      fabricPO: null,
-      fabricPOId: 0,
-      note: "",
-      fields: [
-        { id: 1, name: "Sleeve Right" },
-        { id: 2, name: "Sleeve Left" },
-        { id: 3, name: "Sleeves Both" },
-        { id: 4, name: "Bicep" },
-        { id: 5, name: "Armhole" },
-        { id: 6, name: "Shoulder Left" },
-        { id: 7, name: "Shoulder Right" },
-        { id: 8, name: "Shoulders Both" },
-        { id: 9, name: "Chest" },
-        { id: 10, name: "Center Back" },
-        { id: 11, name: "Side Seams" },
-        { id: 12, name: "Button" },
-        { id: 13, name: "Pocket" },
-        { id: 14, name: "Coat Length" },
-        { id: 15, name: "Other" },
-      ],
+      updatingFields: false,
+      fields: [],
+      deletedIds: [],
       drag: false,
-      highlightHint: false,
       dragItem: false,
-      hoverMenu: false,
-      loadingRemove: false,
       fieldToBeRemoved: null,
-      fieldModalOpened: false,
-      hoverAddField: false,
-      addFieldAfter: null,
       hideFieldHint: false,
-      hoverTopField: false,
+      garmentType: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open(fabricPO) {
+    open(garmentType) {
       this.resetForm();
       this.dialog = true;
-      this.fabricPO = fabricPO;
-      this.note = fabricPO.note;
-      this.fabricPOId = fabricPO.id;
+      this.garmentType = garmentType;
+      this.fetchAlterationFields();
     },
     resetForm() {
-      this.updatingNote = false;
-      this.note = "";
-      this.fabricPOId = 0;
-      this.fabricPO = null;
+      this.fields = [];
+      this.deletedIds = [];
+      this.updatingFields = false;
     },
-    async updateNote() {
+    updateDragSortOrder() {},
+    async fetchAlterationFields() {
       const vm = this;
       try {
-        this.updatingNote = true;
-        const resp = await vm.$http.put(
-          `/fabric-po/update-note/${this.fabricPOId}`,
+        const resp = await vm.$http.get(
+          `/alteration-lists/get-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`
+        );
+        resp.data.sort((field1, field2) => {
+          return field1.sortOrder - field2.sortOrder;
+        });
+        this.fields = resp.data;
+        this.fields.forEach((field) => {
+          field.isNew = false;
+        });
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    editName(field) {
+      this.$refs.editNameModal.open(field);
+    },
+    async updateFields() {
+      const vm = this;
+      try {
+        vm.updatingFields = true;
+        const resp = await vm.$http.post(
+          `/alteration-lists/update-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`,
           {
-            note: this.note,
+            fields: vm.fields,
+            deletedIds: vm.deletedIds,
           }
         );
+
+        vm.updatingFields = false;
+
         if (resp.data == "failed") {
           const obj = {
-            message: "Cannot update note.",
+            message: "Failed to update fields",
             color: "error",
           };
           vm.$root.openSnackbar(obj);
           return;
         }
+
         const obj = {
-          message: "Note updated!",
+          message: "Alteration fields saved",
           color: "success",
         };
-        vm.updatingNote = false;
         vm.$root.openSnackbar(obj);
-        vm.dialog = false;
-        this.fabricPO.note = resp.data;
+        vm.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -267,7 +281,31 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    updateDragSortOrder() {},
+    addField() {
+      let newId = Math.max(0, ...this.fields.map((field) => field.id)) + 1;
+      this.fields.unshift({
+        id: newId,
+        name: "New Field",
+        sortOrder: 1,
+        isNew: true,
+      });
+      this.$refs.editNameModal.open(this.fields[0]);
+    },
+    removeField() {
+      let index = this.fields.indexOf(this.fieldToBeRemoved);
+
+      if (index != -1) {
+        this.fields.splice(index, 1);
+      }
+      if (this.fieldToBeRemoved && !this.fieldToBeRemoved.isNew) {
+        this.deletedIds.push(this.fieldToBeRemoved.id);
+      }
+      this.$refs.removeModal.cancel();
+    },
+    cancel() {
+      this.resetForm();
+      this.dialog = false;
+    },
   },
 };
 </script>
