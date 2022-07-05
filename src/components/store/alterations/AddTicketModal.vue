@@ -210,9 +210,9 @@
                 >
                   <v-list style="width: 100%">
                     <v-list-item-group v-model="curActionIndex">
+                      <!-- selectable
+                      active-class="selected" -->
                       <v-list-item
-                        selectable
-                        active-class="selected"
                         v-for="(action, i) in actions"
                         :key="i"
                         @click="handleClickAction(action)"
@@ -249,9 +249,9 @@
                 >
                   <v-list color="w-100" style="height: fit-content">
                     <v-list-item-group v-model="curAlterationIndex">
+                      <!-- selectable
+                      active-class="selected" -->
                       <v-list-item
-                        selectable
-                        active-class="selected"
                         v-for="(garmentAlteration, i) in garmentAlterations"
                         :key="i"
                         @click="handleClickAlteration(garmentAlteration)"
