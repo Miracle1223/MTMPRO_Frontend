@@ -687,7 +687,6 @@ export default {
       isLoadMore: false,
       manufacturerId: null,
       isVerified: false,
-      garmentTypes: [],
       header: [
         { text: "Date", value: "created" },
 
@@ -821,6 +820,23 @@ export default {
     filteredGarments() {
       return this.garments.filter((item) => item.isShow);
     },
+    selectedGarment() {
+      if (this.selectedGarments.length != 1) {
+        return null;
+      }
+      return this.selectedGarments[0];
+    },
+    garmentTypes() {
+      if (!this.selectedGarment) {
+        return [];
+      }
+      if (this.selectedGarment.form.garmentType) {
+        return [this.selectedGarment.form.garmentType];
+      } else if (this.selectedGarment.form.compositeGarmentType) {
+        return this.selectedGarment.form.compositeGarmentType.garmentTypeData;
+      }
+      return [];
+    },
   },
   methods: {
     initStatesForStep1() {
@@ -913,6 +929,7 @@ export default {
         return;
       }
       this.formStep = 2;
+      this.initStatesForStep2();
       this.fetchAlterationFields();
     },
     goToThirdStep() {
@@ -1138,14 +1155,23 @@ export default {
     async fetchAlterationFields() {
       const vm = this;
       try {
-        const garmentTypeId = vm.selectedGarments[0].form.garmentType.id;
-        const resp = await vm.$http.get(
-          `/alteration-lists/get-fields/${vm.storeId}/${garmentTypeId}`
-        );
-        resp.data.sort((field1, field2) => {
-          return field1.sortOrder - field2.sortOrder;
-        });
-        this.garmentAlterations = resp.data;
+        const garment = vm.selectedGarments[0];
+        if (!garment) {
+          return;
+        }
+
+        if (garment.form.garmentType) {
+          const garmentTypeId = garment.form.garmentType.id;
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields/${vm.storeId}/${garmentTypeId}`
+          );
+          resp.data.sort((field1, field2) => {
+            return field1.sortOrder - field2.sortOrder;
+          });
+          this.garmentAlterations = resp.data;
+        } else if (garment.form.compositeGarmentType) {
+          // const compositeGarmentTypeId = garment.form.compositeGarmentType.id;
+        }
       } catch (error) {
         console.log(error);
         const obj = {

@@ -11,12 +11,7 @@
         >{{ garmentType ? garmentType.garmentType : "" }} Alteration Options
       </v-card-title>
       <v-card-text>
-        <v-btn
-          color="primary"
-          depressed
-          @click="addField()"
-          :loading="updatingFields"
-        >
+        <v-btn color="primary" depressed @click="addField()">
           Add Option
         </v-btn>
       </v-card-text>
@@ -200,6 +195,7 @@ export default {
       dialog: false,
       updatingFields: false,
       fields: [],
+      deletedIds: [],
       drag: false,
       dragItem: false,
       fieldToBeRemoved: null,
@@ -219,6 +215,7 @@ export default {
     },
     resetForm() {
       this.fields = [];
+      this.deletedIds = [];
       this.updatingFields = false;
     },
     updateDragSortOrder() {},
@@ -253,7 +250,10 @@ export default {
         vm.updatingFields = true;
         const resp = await vm.$http.post(
           `/alteration-lists/update-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`,
-          { fields: vm.fields }
+          {
+            fields: vm.fields,
+            deletedIds: vm.deletedIds,
+          }
         );
 
         vm.updatingFields = false;
@@ -282,7 +282,7 @@ export default {
       }
     },
     addField() {
-      let newId = Math.max(...this.fields.map((field) => field.id)) + 1;
+      let newId = Math.max(0, ...this.fields.map((field) => field.id)) + 1;
       this.fields.unshift({
         id: newId,
         name: "New Field",
@@ -296,6 +296,9 @@ export default {
 
       if (index != -1) {
         this.fields.splice(index, 1);
+      }
+      if (this.fieldToBeRemoved && !this.fieldToBeRemoved.isNew) {
+        this.deletedIds.push(this.fieldToBeRemoved.id);
       }
       this.$refs.removeModal.cancel();
     },
