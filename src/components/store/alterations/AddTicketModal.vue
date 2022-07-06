@@ -650,6 +650,7 @@
                 elevation="0"
                 :disabled="!selectedGarments.length"
                 large
+                @click="saveAlteration"
               >
                 Finish
               </v-btn>
@@ -1118,6 +1119,7 @@ export default {
         garmentType: garmentType,
         action: this.curAction.text,
         alteration: this.curAlteration.name,
+        fieldId: this.curAlteration.id,
         amount: this.amount,
         cost: this.cost,
         isManuError: this.isManuError,
@@ -1212,6 +1214,98 @@ export default {
           );
           this.garmentAlterations = resp.data;
         }
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleImgUpload(imagetobeuploaded) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+      try {
+        const formData = new FormData();
+        formData.append("image", imagetobeuploaded);
+        const resp = await vm.$http.post(
+          "/garment/upload-image",
+          formData,
+          options
+        );
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      } catch (error) {
+        const obj = {
+          message: "Error: Image exceeds the maximum file size of 7 megabytes",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAlteration() {
+      const vm = this;
+      try {
+        if (!vm.selectedGarment) {
+          return;
+        }
+        const garmentId = vm.selectedGarment.id;
+        let img1 = null,
+          img2 = null,
+          img3 = null;
+        if (vm.imgFile1) {
+          const resp = await vm.handleImgUpload(vm.imgFile1);
+          if (resp.imgUrl) {
+            img1 = resp.imgUrl;
+          }
+        }
+        if (vm.imgFile2) {
+          const resp = await vm.handleImgUpload(vm.imgFile2);
+          if (resp.imgUrl) {
+            img2 = resp.imgUrl;
+          }
+        }
+        if (vm.imgFile3) {
+          const resp = await vm.handleImgUpload(vm.imgFile3);
+          if (resp.imgUrl) {
+            img3 = resp.imgUrl;
+          }
+        }
+        const ticket = {
+          garmentId,
+          img1,
+          img2,
+          img3,
+          note: vm.note,
+          fields: vm.selectedAlterations,
+        };
+        await vm.$http.post(`/alteration-lists/create-ticket`, {
+          ticket,
+        });
+        const obj = {
+          message: "Ticket added",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.reset();
       } catch (error) {
         console.log(error);
         const obj = {
