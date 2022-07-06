@@ -248,7 +248,15 @@
                   "
                 >
                   <v-list color="w-100" style="height: fit-content">
-                    <v-list-item-group v-model="curAlterationIndex">
+                    <div v-if="isLoadingAlterations" class="text-center">
+                      <v-progress-circular
+                        indeterminate
+                        color="grey lighten-1"
+                        size="30"
+                        width="2"
+                      ></v-progress-circular>
+                    </div>
+                    <v-list-item-group v-model="curAlterationIndex" v-else>
                       <!-- selectable
                       active-class="selected" -->
                       <v-list-item
@@ -704,6 +712,7 @@ export default {
   filters,
   data() {
     return {
+      isLoadingAlterations: false,
       hasSelectedAlteration: false,
       formStep: 1,
       dialog: false,
@@ -1198,6 +1207,7 @@ export default {
           return;
         }
 
+        vm.isLoadingAlterations = true;
         if (garment.form.garmentType) {
           const garmentTypeId = garment.form.garmentType.id;
           const resp = await vm.$http.get(
@@ -1214,6 +1224,7 @@ export default {
           );
           this.garmentAlterations = resp.data;
         }
+        vm.isLoadingAlterations = false;
       } catch (error) {
         console.log(error);
         const obj = {
