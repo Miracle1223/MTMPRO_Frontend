@@ -44,11 +44,11 @@
               <v-card
                 outlined
                 class="mt-12 pt-3 d-flex flex-column"
-                style="max-width: 910px"
+                style="max-width: 910px; min-width: 700px"
               >
                 <v-data-table
                   v-model="selectedGarments"
-                  class="status-check"
+                  class="status-check select-garment"
                   show-select
                   single-select
                   :headers="header"
@@ -293,7 +293,7 @@
                       fab
                       icon
                       outlined
-                      x-small
+                      small
                       @click="handleMinus"
                       :disabled="amount < 0 || !amount"
                       class="mr-2"
@@ -306,7 +306,7 @@
                       fab
                       icon
                       outlined
-                      x-small
+                      small
                       @click="handlePlus"
                     >
                       <v-icon>mdi-plus</v-icon>
@@ -441,22 +441,54 @@
           <v-stepper-content step="3">
             <div class="px-9 pt-7">
               <v-row>
-                <v-col class="col-md-8"
-                  ><v-data-table
-                    :headers="header1"
-                    :items="selectedAlterations"
-                    :items-per-page="-1"
-                    :search="search"
-                    :custom-sort="customSort"
-                    flat
-                    no-data-text="No Data"
-                    hide-default-footer
-                  >
-                  </v-data-table
-                ></v-col>
-                <v-col class="col-md-4">
-                  <!-- general notes -->
+                <v-col class="col-md-4 px-7">
+                  <!-- date -->
                   <div>
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
+                      max-width="290"
+                    >
+                      <template v-slot:activator="{ on }">
+                        <!-- prepend-inner-icon="mdi-calendar" -->
+                        <v-text-field
+                          v-model="expectedBy"
+                          label="Need By"
+                          readonly
+                          outlined
+                          v-on="on"
+                          clearable
+                          class="mb-1"
+                          tabindex="3"
+                          hide-details
+                          ref="groupRef"
+                          dense
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.groupRef.focus()"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                    <v-checkbox
+                      v-model="isRush"
+                      class="pt-2"
+                      label="Mark as Rush"
+                      hide-details
+                    ></v-checkbox>
+                  </div>
+                  <!-- general notes -->
+                  <div class="mt-7">
                     <v-card
                       :outlined="!isFocused"
                       :flat="isFocused"
@@ -469,12 +501,13 @@
                           ? 'hover-card-outline'
                           : ''
                       "
+                      class="notes"
                       style="min-height: 110px"
                     >
                       <v-card-text
                         v-if="!isFocused"
                         @click="focusNotes()"
-                        class="notes-text"
+                        class="notes-text px-3"
                       >
                         <span
                           v-html="notes ? notes : 'Add general notes...'"
@@ -507,108 +540,91 @@
                   </div>
 
                   <!-- photos -->
-                  <div class="d-flex flex-row">
-                    <v-card
-                      @click="addPhoto1()"
-                      outlined
-                      width="120"
-                      height="120"
-                      class="hover-card-outline d-flex justify-center align-center"
-                    >
-                      <v-avatar tile size="115" v-show="imgFile1">
-                        <img ref="img1" />
-                      </v-avatar>
-                      <v-icon size="26" v-show="!imgFile1">
-                        mdi-camera-plus
-                      </v-icon>
-                    </v-card>
-                    <v-card
-                      @click="addPhoto2()"
-                      outlined
-                      width="120"
-                      height="120"
-                      class="hover-card-outline d-flex justify-center align-center"
-                    >
-                      <v-avatar tile size="115" v-show="imgFile2">
-                        <img ref="img2" />
-                      </v-avatar>
-                      <v-icon size="26" v-show="!imgFile2">
-                        mdi-camera-plus
-                      </v-icon>
-                    </v-card>
-                    <v-card
-                      @click="addPhoto3()"
-                      outlined
-                      width="120"
-                      height="120"
-                      class="hover-card-outline d-flex justify-center align-center"
-                    >
-                      <v-avatar tile size="115" v-show="imgFile3">
-                        <img ref="img3" />
-                      </v-avatar>
-                      <v-icon size="26" v-show="!imgFile3">
-                        mdi-camera-plus
-                      </v-icon>
-                    </v-card>
-                  </div>
-                  <!-- date -->
-                  <div>
-                    <v-menu
-                      ref="expectedBymenu"
-                      v-model="expectedBymenu"
-                      :close-on-content-click="false"
-                      :return-value.sync="expectedBy"
-                      transition="scale-transition"
-                      offset-y
-                      max-width="290"
-                    >
-                      <template v-slot:activator="{ on }">
-                        <!-- prepend-inner-icon="mdi-calendar-star" -->
-                        <v-text-field
-                          v-model="expectedBy"
-                          label="Need By"
-                          readonly
+                  <div class="d-flex flex-row mt-5">
+                    <v-row>
+                      <v-col class="col-md-4">
+                        <v-card
+                          @click="addPhoto1()"
                           outlined
-                          v-on="on"
-                          clearable
-                          class="mt-1"
-                          tabindex="3"
-                          hide-details
-                          ref="groupRef"
-                          dense
-                        ></v-text-field>
-                      </template>
-                      <v-date-picker
-                        :min="new Date().toISOString().slice(0, 10)"
-                        ref="picker"
-                        v-model="defaultFormatDate"
-                        color="accent"
-                        no-title
-                        class="pb-3"
-                        @input="$refs.groupRef.focus()"
+                          width="110"
+                          height="110"
+                          class="hover-card-outline d-flex justify-center align-center"
+                        >
+                          <v-avatar tile size="115" v-show="imgFile1">
+                            <img ref="img1" />
+                          </v-avatar>
+                          <v-icon size="26" v-show="!imgFile1">
+                            mdi-camera-plus
+                          </v-icon>
+                        </v-card></v-col
                       >
-                      </v-date-picker>
-                    </v-menu>
-                    <v-checkbox
-                      v-model="isRush"
-                      class="pt-2"
-                      label="Mark as Rush"
-                      hide-details
-                    ></v-checkbox>
+                      <v-col class="col-md-4"
+                        ><v-card
+                          @click="addPhoto2()"
+                          outlined
+                          width="110"
+                          height="110"
+                          class="hover-card-outline d-flex justify-center align-center"
+                        >
+                          <v-avatar tile size="115" v-show="imgFile2">
+                            <img ref="img2" />
+                          </v-avatar>
+                          <v-icon size="26" v-show="!imgFile2">
+                            mdi-camera-plus
+                          </v-icon>
+                        </v-card></v-col
+                      >
+                      <v-col class="col-md-4">
+                        <v-card
+                          @click="addPhoto3()"
+                          outlined
+                          width="110"
+                          height="110"
+                          class="hover-card-outline d-flex justify-center align-center"
+                        >
+                          <v-avatar tile size="115" v-show="imgFile3">
+                            <img ref="img3" />
+                          </v-avatar>
+                          <v-icon size="26" v-show="!imgFile3">
+                            mdi-camera-plus
+                          </v-icon>
+                        </v-card>
+                      </v-col>
+                    </v-row>
+                  </div>
+                  <!-- options checkboxes -->
+                  <div class="mt-7">
                     <v-checkbox
                       v-model="isPlaceGarment"
-                      class="pb-2"
+                      class=""
                       label="Place garment in Alterations status"
                       hide-details
+                      color="black"
                     ></v-checkbox>
                     <v-checkbox
                       v-model="isDownload"
-                      class="pb-2"
                       label="Download alteration ticket on finish"
                       hide-details
+                      color="black"
                     ></v-checkbox>
                   </div>
                 </v-col>
+                <v-divider vertical></v-divider>
+                <v-col class="col-md-8 px-7" style="background: #f9f9f9">
+                  <v-card outlined
+                    ><v-data-table
+                      :headers="header1"
+                      :items="selectedAlterations"
+                      :items-per-page="-1"
+                      :search="search"
+                      :custom-sort="customSort"
+                      flat
+                      no-data-text="No Data"
+                      hide-default-footer
+                      hide-default-header
+                    >
+                    </v-data-table> </v-card
+                ></v-col>
               </v-row>
             </div>
 
@@ -625,9 +641,9 @@
                 elevation="0"
                 :disabled="!selectedGarments.length"
                 large
-                outlined
+                text
               >
-                Finish and Alter Another Garment
+                Finish and Add Another Garment
               </v-btn>
               <v-btn
                 color="primary"
@@ -766,7 +782,18 @@ export default {
           iconSize: 24,
           style: "margin-top: -1px; margin-left:1px",
         },
-
+        {
+          text: "Ease",
+          icon: "mdi-arrow-expand-all",
+          iconSize: 18,
+          style: "margin-left: 2px",
+        },
+        {
+          text: "Rotate",
+          icon: "mdi-reload",
+          iconSize: 22,
+          style: "margin-top: -1px; margin-left: 4px",
+        },
         {
           text: "Rotate",
           icon: "mdi-reload",
@@ -1220,6 +1247,9 @@ export default {
     }
   }
 }
+// .v-card.notes::v-deep{
+// border: thin solid rgba(0, 0, 0, 0.32);
+// }
 .selected-alts-item:not(:last-of-type) {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
@@ -1234,7 +1264,7 @@ export default {
     opacity: 0 !important;
   }
 }
-.v-data-table::v-deep {
+.v-data-table.select-garment::v-deep {
   tr {
     cursor: pointer;
   }
