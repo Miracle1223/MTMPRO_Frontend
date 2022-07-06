@@ -110,6 +110,7 @@ export default {
           if (element.garmentType) {
             let obj = {};
             obj["garmentType"] = element.garmentType.name;
+            obj["garmentTypeId"] = element.garmentType.id;
             obj["manufacturer"] = element.manufacturer.showName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;

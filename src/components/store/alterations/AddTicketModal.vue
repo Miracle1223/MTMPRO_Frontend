@@ -210,9 +210,9 @@
                 >
                   <v-list style="width: 100%">
                     <v-list-item-group v-model="curActionIndex">
+                      <!-- selectable
+                      active-class="selected" -->
                       <v-list-item
-                        selectable
-                        active-class="selected"
                         v-for="(action, i) in actions"
                         :key="i"
                         @click="handleClickAction(action)"
@@ -249,16 +249,23 @@
                 >
                   <v-list color="w-100" style="height: fit-content">
                     <v-list-item-group v-model="curAlterationIndex">
+                      <!-- selectable
+                      active-class="selected" -->
                       <v-list-item
-                        selectable
-                        active-class="selected"
                         v-for="(garmentAlteration, i) in garmentAlterations"
                         :key="i"
                         @click="handleClickAlteration(garmentAlteration)"
+                        :disabled="garmentAlteration.title"
                       >
                         <v-list-item-content>
-                          <v-list-item-title>{{
-                            garmentAlteration.text
+                          <v-list-item-title
+                            v-if="garmentAlteration.title"
+                            class="font-weight-bold"
+                          >
+                            <u>{{ garmentAlteration.name }}</u>
+                          </v-list-item-title>
+                          <v-list-item-title v-else>{{
+                            garmentAlteration.name
                           }}</v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
@@ -703,7 +710,6 @@ export default {
       isLoadMore: false,
       manufacturerId: null,
       isVerified: false,
-      garmentTypes: [],
       header: [
         { text: "Date", value: "created" },
 
@@ -785,20 +791,20 @@ export default {
         },
       ],
       garmentAlterations: [
-        { text: "Left Sleeve" },
-        { text: "Right Sleeve" },
-        { text: "Both Sleeves" },
-        { text: "Chest" },
-        { text: "Waist" },
-        { text: "Coat Length" },
-        { text: "Left Shoulder" },
-        { text: "Right Shoulder" },
-        { text: "Both Shoulders" },
-        { text: "Button" },
-        { text: "Pockets" },
-        { text: "Test" },
-        { text: "Test" },
-        { text: "Other" },
+        // { text: "Left Sleeve" },
+        // { text: "Right Sleeve" },
+        // { text: "Both Sleeves" },
+        // { text: "Chest" },
+        // { text: "Waist" },
+        // { text: "Coat Length" },
+        // { text: "Left Shoulder" },
+        // { text: "Right Shoulder" },
+        // { text: "Both Shoulders" },
+        // { text: "Button" },
+        // { text: "Pockets" },
+        // { text: "Test" },
+        // { text: "Test" },
+        // { text: "Other" },
       ],
       selectedAlterations: [],
       curAction: null,
@@ -837,12 +843,28 @@ export default {
     filteredGarments() {
       return this.garments.filter((item) => item.isShow);
     },
+    selectedGarment() {
+      if (this.selectedGarments.length != 1) {
+        return null;
+      }
+      return this.selectedGarments[0];
+    },
+    garmentTypes() {
+      if (!this.selectedGarment) {
+        return [];
+      }
+      if (this.selectedGarment.form.garmentType) {
+        return [this.selectedGarment.form.garmentType];
+      } else if (this.selectedGarment.form.compositeGarmentType) {
+        return this.selectedGarment.form.compositeGarmentType.garmentTypeData;
+      }
+      return [];
+    },
   },
   methods: {
     initStatesForStep1() {
       this.isLoadMore = true;
       this.dialog = true;
-      this.selectedAlterations = [];
     },
     initStatesForStep2() {
       this.curAction = null;
@@ -929,6 +951,9 @@ export default {
         return;
       }
       this.formStep = 2;
+      this.selectedAlterations = [];
+      this.initStatesForStep2();
+      this.fetchAlterationFields();
     },
     goToThirdStep() {
       this.formStep = 3;
@@ -1071,15 +1096,17 @@ export default {
 
       let garmentType = "";
 
-      if (this.selectedGarments.length) {
+      if (this.garmentTypes.length == 1) {
         garmentType = this.selectedGarments[0].garmentType;
+      } else {
+        garmentType = this.curAlteration.garmentType;
       }
 
       this.selectedAlterations.push({
         key: this.counter++,
         garmentType: garmentType,
         action: this.curAction.text,
-        alteration: this.curAlteration.text,
+        alteration: this.curAlteration.name,
         amount: this.amount,
         cost: this.cost,
         isManuError: this.isManuError,
@@ -1148,6 +1175,39 @@ export default {
         this.imgFile2 = imageFile;
       } else if (index == 3) {
         this.imgFile3 = imageFile;
+      }
+    },
+    async fetchAlterationFields() {
+      const vm = this;
+      try {
+        const garment = vm.selectedGarments[0];
+        if (!garment) {
+          return;
+        }
+
+        if (garment.form.garmentType) {
+          const garmentTypeId = garment.form.garmentType.id;
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields/${vm.storeId}/${garmentTypeId}`
+          );
+          resp.data.sort((field1, field2) => {
+            return field1.sortOrder - field2.sortOrder;
+          });
+          this.garmentAlterations = resp.data;
+        } else if (garment.form.compositeGarmentType) {
+          const garmentTypeId = garment.form.compositeGarmentType.id;
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields-composite/${vm.storeId}/${garmentTypeId}`
+          );
+          this.garmentAlterations = resp.data;
+        }
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
