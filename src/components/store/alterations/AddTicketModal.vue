@@ -766,7 +766,18 @@ export default {
           iconSize: 24,
           style: "margin-top: -1px; margin-left:1px",
         },
-
+        {
+          text: "Ease",
+          icon: "mdi-arrow-expand-all",
+          iconSize: 18,
+          style: "margin-left: 2px",
+        },
+        {
+          text: "Rotate",
+          icon: "mdi-reload",
+          iconSize: 22,
+          style: "margin-top: -1px; margin-left: 4px",
+        },
         {
           text: "Rotate",
           icon: "mdi-reload",
