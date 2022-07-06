@@ -599,6 +599,9 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style lang="scss" scoped>
+.v-list-item:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen) {
+  background: none !important;
+}
 .field-type::v-deep .v-select__selection--comma {
   padding-bottom: 4px !important;
 }
