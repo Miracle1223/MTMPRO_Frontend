@@ -1230,6 +1230,11 @@ export default {
         }
 
         await vm.updateGarmentInfo();
+
+        if (vm.isPlaceGarment) {
+          await vm.placeGarmentInAlteration();
+        }
+
         const garmentId = vm.selectedGarment.id;
         let img1 = null,
           img2 = null,
@@ -1345,6 +1350,40 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async placeGarmentInAlteration() {
+      const vm = this;
+
+      if (!vm.selectedGarment) {
+        return;
+      }
+
+      try {
+        await this.$http.post(
+          "/garment/garmentworkflowhistory/" + parseInt(vm.selectedGarment.id),
+          {
+            note: "",
+            createdBy: vm.$auth.user.picture,
+            submittedUser: this.$auth.user.sub,
+            historyId: 0,
+            statusWorkflow: "In Alterations",
+            originalDate: new Date(),
+            isManualAction: true,
+          }
+        );
+        await this.$http.put(
+          "/garment/garmentworkflow/" +
+            "In Alterations" +
+            "/" +
+            parseInt(vm.selectedGarment.id)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    }
   },
   watch: {
     dialog: {
