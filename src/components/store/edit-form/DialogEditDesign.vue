@@ -706,7 +706,6 @@ export default {
     isOpen(isOpened) {
       if (isOpened) {
         this.preventDocScroll();
-        this.fetchFabricSourceInfo();
       } else {
         this.resetDocScroll();
       }
@@ -1128,13 +1127,15 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     async open(manuId = null) {
-      this.isOpen = true;
       this.secondFabric = false;
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
       this.showManuCode = false;
+      await this.fetchFabricSourceInfo();
+
+      this.isOpen = true;
       if (manuId) {
         this.getShowManuCode(manuId);
       }
