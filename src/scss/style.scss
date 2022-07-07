@@ -133,7 +133,10 @@ html {
   font-weight: 400 !important;
 }
 .v-list-item--highlighted {
-  background: #f9f9f6 !important;
+  background: $highlight-background-color !important;
+  &::before{
+    opacity: 0 !important;
+  }
 }
 
 // ELEMENTS
