@@ -2,7 +2,7 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
       <v-card-title class="title white--text error">
-        Delete Records for (CUSTOMER {{ firstName }} {{ lastName }})?
+        Delete Records for {{ firstName }} {{ lastName }}?
       </v-card-title>
       <v-card-text>
         <div>
