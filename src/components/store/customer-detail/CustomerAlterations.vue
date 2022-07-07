@@ -89,8 +89,10 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
-        { text: "Garments", value: "garments" },
+        { text: "Due Date", value: "expectedBy" },
+        { text: "Created by", value: "createdBy" },
+        { text: "Garment Type", value: "garmentType" },
+        { text: "Garment #", value: "garmentName" },
         { text: "Alterations", value: "notes" },
         { value: "action", sortable: false },
       ],

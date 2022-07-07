@@ -1383,7 +1383,7 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
-    }
+    },
   },
   watch: {
     dialog: {
