@@ -1228,6 +1228,8 @@ export default {
         if (!vm.selectedGarment) {
           return;
         }
+
+        await vm.updateGarmentInfo();
         const garmentId = vm.selectedGarment.id;
         let img1 = null,
           img2 = null,
@@ -1301,8 +1303,13 @@ export default {
     },
     async updateGarmentInfo() {
       const vm = this;
+
+      if (!vm.selectedGarment) {
+        return;
+      }
+
       const payload = {
-        status: vm.garment.garmentStatus,
+        status: vm.selectedGarment.garmentStatus,
         data: [],
       };
       const array = Object.entries(vm.garmentInfoData);
@@ -1310,35 +1317,23 @@ export default {
         let obj = { id: "", value: "", garmentId: "" };
         if (keyData[0] === "priority") {
           obj.id = keyData[1];
-          if (vm.priority) {
+          if (vm.isRush) {
             obj.value = "Rush";
           } else {
             obj.value = "Standard";
           }
-          obj.garmentId = vm.garment.id;
-        } else if (keyData[0] === "garment_number") {
-          obj.id = keyData[1];
-          obj.value = vm.garmentNumber;
-          obj.garmentId = vm.garment.id;
-        } else if (keyData[0] === "last_order") {
-          obj.id = keyData[1];
-          obj.value = vm.previousOrder;
-          obj.garmentId = vm.garment.id;
-        } else {
+          obj.garmentId = vm.selectedGarment.id;
+        } else if (keyData[0] === "expectedBy") {
           obj.id = keyData[1];
           obj.value = vm.expectedBy;
-          obj.garmentId = vm.garment.id;
+          obj.garmentId = vm.selectedGarment.id;
         }
         payload.data.push(obj);
       });
       try {
         await vm.$http.post("garment/designFields/add", payload);
-        vm.garment.garmentNumber = vm.garmentNumber;
-        vm.garment.priority = vm.priority ? "rush" : "standard";
-        vm.garment.expected_by = vm.expectedBy;
-        vm.garment.last_order = vm.previousOrder;
         const obj = {
-          message: "Order info updated",
+          message: "Garment info updated",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -1349,7 +1344,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.closeGarmentInfo();
     },
   },
   watch: {
