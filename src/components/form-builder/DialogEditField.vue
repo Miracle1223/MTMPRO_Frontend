@@ -63,6 +63,7 @@
           >
         </v-row>
 
+        <!-- Field Type -->
         <v-select
           dense
           v-model="field.inputType"
@@ -72,6 +73,7 @@
           label="Field Type*"
           class="field-type"
           tabindex="3"
+          hide-details
           :menu-props="{
             offsetY: true,
             nudgeBottom: 3,
