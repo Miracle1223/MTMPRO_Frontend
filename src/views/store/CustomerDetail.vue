@@ -779,9 +779,9 @@ export default {
       output.forEach((group) => {
         preGarments.push(...group.garments);
       });
-      preGarments.forEach((garment) => {
+      preGarments.forEach((garment, index) => {
         let obj = {};
-        vm.updateGarment(obj, garment);
+        vm.updateGarment(obj, garment, index);
         vm.garments.push(obj);
       });
       vm.garments.sort((a, b) => {
@@ -933,7 +933,7 @@ export default {
         this.$refs.tagsInput.input || ""
       ).toLowerCase();
     },
-    updateGarment(obj, item) {
+    updateGarment(obj, item, index) {
       obj.id = item.id;
       obj.order = item.order;
       if (item.order.orderDate) {
@@ -978,7 +978,7 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
-      obj.isShow = false;
+      obj.isShow = index < 5;
       updateDisplayName(obj, this.storeId);
     },
   },

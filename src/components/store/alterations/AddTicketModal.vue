@@ -811,22 +811,7 @@ export default {
           style: "margin-top: -1px; margin-left: 4px",
         },
       ],
-      garmentAlterations: [
-        // { text: "Left Sleeve" },
-        // { text: "Right Sleeve" },
-        // { text: "Both Sleeves" },
-        // { text: "Chest" },
-        // { text: "Waist" },
-        // { text: "Coat Length" },
-        // { text: "Left Shoulder" },
-        // { text: "Right Shoulder" },
-        // { text: "Both Shoulders" },
-        // { text: "Button" },
-        // { text: "Pockets" },
-        // { text: "Test" },
-        // { text: "Test" },
-        // { text: "Other" },
-      ],
+      garmentAlterations: [],
       selectedAlterations: [],
       curAction: null,
       curActionIndex: -1,
@@ -857,6 +842,7 @@ export default {
       imgFile1: null,
       imgFile2: null,
       imgFile3: null,
+      garmentInfoData: {},
     };
   },
   computed: {
@@ -975,6 +961,7 @@ export default {
       this.selectedAlterations = [];
       this.initStatesForStep2();
       this.fetchAlterationFields();
+      this.getGarmentIds();
     },
     goToThirdStep() {
       this.formStep = 3;
@@ -1007,43 +994,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         return false;
-      }
-    },
-    processLockedField(fields) {
-      if (this.garment && Object.keys(this.garment).length) {
-        this.backBookendMeasurements = [];
-        let childFields_MBB = [];
-        if (
-          this.garment.availableMMBookend &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          this.garment.availableMMBookend.map((el) => {
-            if (el.field.inputType === "IMAGE") {
-              el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-              childFields_MBB.push(el.field);
-            }
-          });
-        }
-        if (
-          this.fields.compositeGarmentType &&
-          this.garment.form.compositeGarmentType &&
-          this.garment.form.compositeGarmentType.garmentTypeData &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          let { garmentTypeData } = this.garment.form.compositeGarmentType;
-          if (
-            garmentTypeData[0].availableMMBookend &&
-            garmentTypeData[0].availableMMBookend.length
-          ) {
-            garmentTypeData[0].availableMMBookend.map((el) => {
-              if (el.field.inputType === "IMAGE") {
-                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-                childFields_MBB.push(el.field);
-              }
-            });
-          }
-        }
-        this.backBookendMeasurements = childFields_MBB;
       }
     },
     toggleAll() {
@@ -1325,6 +1275,81 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async getGarmentIds() {
+      const vm = this;
+      if (!vm.selectedGarment) {
+        return;
+      }
+      const manufacturerId = vm.selectedGarment.form
+        ? vm.selectedGarment.form.manufacturer.id
+        : vm.selectedGarment.manufacturerId;
+      if (manufacturerId) {
+        try {
+          const resp = await vm.$http.get(
+            `/garment/designFields-rush-expectedby/${vm.storeId}/${vm.selectedGarment.id}/${manufacturerId}`
+          );
+          vm.garmentInfoData = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+    },
+    async updateGarmentInfo() {
+      const vm = this;
+      const payload = {
+        status: vm.garment.garmentStatus,
+        data: [],
+      };
+      const array = Object.entries(vm.garmentInfoData);
+      array.forEach((keyData: any) => {
+        let obj = { id: "", value: "", garmentId: "" };
+        if (keyData[0] === "priority") {
+          obj.id = keyData[1];
+          if (vm.priority) {
+            obj.value = "Rush";
+          } else {
+            obj.value = "Standard";
+          }
+          obj.garmentId = vm.garment.id;
+        } else if (keyData[0] === "garment_number") {
+          obj.id = keyData[1];
+          obj.value = vm.garmentNumber;
+          obj.garmentId = vm.garment.id;
+        } else if (keyData[0] === "last_order") {
+          obj.id = keyData[1];
+          obj.value = vm.previousOrder;
+          obj.garmentId = vm.garment.id;
+        } else {
+          obj.id = keyData[1];
+          obj.value = vm.expectedBy;
+          obj.garmentId = vm.garment.id;
+        }
+        payload.data.push(obj);
+      });
+      try {
+        await vm.$http.post("garment/designFields/add", payload);
+        vm.garment.garmentNumber = vm.garmentNumber;
+        vm.garment.priority = vm.priority ? "rush" : "standard";
+        vm.garment.expected_by = vm.expectedBy;
+        vm.garment.last_order = vm.previousOrder;
+        const obj = {
+          message: "Order info updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.closeGarmentInfo();
     },
   },
   watch: {
