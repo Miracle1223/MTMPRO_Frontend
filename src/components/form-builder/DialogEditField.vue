@@ -28,7 +28,6 @@
                 hide-details
                 tabindex="2"
                 required
-                class="font-weight-bold"
               ></v-text-field>
             </form>
           </v-col>
@@ -64,6 +63,7 @@
           >
         </v-row>
 
+        <!-- Field Type -->
         <v-select
           dense
           v-model="field.inputType"
@@ -73,6 +73,7 @@
           label="Field Type*"
           class="field-type"
           tabindex="3"
+          hide-details
           :menu-props="{
             offsetY: true,
             nudgeBottom: 3,
@@ -98,7 +99,7 @@
         </v-select>
 
         <!-- Field Hint -->
-        <v-text-field
+        <!-- <v-text-field
           @keydown.enter.prevent
           label="Display Hint"
           tabindex="4"
@@ -116,8 +117,7 @@
             </template>
             <span>Reminders or instructions related to this field</span>
           </v-tooltip>
-        </v-text-field>
-        <!-- Field Type -->
+        </v-text-field> -->
 
         <!-- Required Switch -->
         <div
@@ -167,7 +167,8 @@
                 >Manage Options</v-card-title
               >
 
-              <v-row>
+              <!-- Gallery Option -->
+              <!-- <v-row>
                 <v-col class="col-5">
                   <v-radio-group
                     dense
@@ -215,9 +216,10 @@
                     </v-col>
                   </v-row>
                 </v-col></v-row
-              >
+              > -->
+
               <!-- Search Bar -->
-              <div class="mt-5 mb-5" style="max-width: fit-content">
+              <!-- <div class="mt-5 mb-5" style="max-width: fit-content">
                 <v-switch
                   class="ma-0"
                   color="black"
@@ -228,8 +230,9 @@
                   label="Display search bar"
                 >
                 </v-switch>
-              </div>
+              </div> -->
 
+              <!-- Add Option -->
               <div @keydown.enter="addOption">
                 <v-row>
                   <v-col class="col-12 col-md-7">
@@ -358,7 +361,7 @@
                             >
                           </v-list-item-icon>
 
-                          <!-- Option Nae -->
+                          <!-- Option Name -->
                           <v-list-item-content>
                             <v-card-text class="pa-0 black--text">
                               <div class="mb-n1">{{ opt.value }}</div>
@@ -694,6 +697,9 @@ export default {
 <style lang="scss" scoped>
 .v-list-item:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen) {
   background: none !important;
+  .v-list {
+    background: none !important;
+  }
 }
 .field-type::v-deep .v-select__selection--comma {
   padding-bottom: 4px !important;

@@ -153,7 +153,11 @@
                         >*</span
                       >
                     </div>
-                    <div class="caption mt-n1" v-if="field.mfCode">
+                    <div
+                      class="caption"
+                      style="margin-top: -2px"
+                      v-if="field.mfCode"
+                    >
                       {{ field.mfCode }}
                     </div>
                   </v-card-text>

@@ -5,7 +5,7 @@
     :activator="activator"
     max-width="1200"
     @keydown.enter="tryToAddToList"
-    fullscreen
+    :fullscreen="$vuetify.breakpoint.lgAndDown"
   >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
@@ -43,7 +43,7 @@
             >
               <v-card
                 outlined
-                class="mt-12 pt-3 d-flex flex-column"
+                class="mt-7 pt-3 d-flex flex-column"
                 style="max-width: 910px; min-width: 700px"
               >
                 <v-data-table
@@ -208,21 +208,19 @@
                   class="d-flex pr-3"
                   style="min-width: 200px; max-width: 280px"
                 >
-                  <v-list style="width: 100%">
+                  <v-list style="width: 100%" class="actions-list">
                     <v-list-item-group v-model="curActionIndex">
-                      <!-- selectable
-                      active-class="selected" -->
                       <v-list-item
                         v-for="(action, i) in actions"
                         :key="i"
                         @click="handleClickAction(action)"
+                        active-class="selected"
                       >
                         <v-list-item-icon class="mr-5">
                           <v-icon
                             :size="action.iconSize"
                             style="position: absolute"
                             :style="action.style"
-                            color="grey lighten-1"
                             >{{ action.icon }}</v-icon
                           >
                         </v-list-item-icon>
@@ -239,12 +237,16 @@
                 <!-- alteration list -->
                 <div
                   class="d-flex pl-0 pb-7 pr-3 custom-scroll"
+                  :style="
+                    $vuetify.breakpoint.lgAndDown
+                      ? 'max-height: calc(100vh - 73px)'
+                      : 'max-height: 599px'
+                  "
                   style="
                     min-width: 200px;
                     max-width: 280px;
-                    max-height: calc(100vh - 72px);
-                    overflow-y: auto;
                     z-index: 2;
+                    overflow-y: auto;
                   "
                 >
                   <v-list color="w-100" style="height: fit-content">
@@ -264,13 +266,16 @@
                         :key="i"
                         @click="handleClickAlteration(garmentAlteration)"
                         :disabled="garmentAlteration.title"
+                        active-class="selected"
                       >
                         <v-list-item-content>
                           <v-list-item-title
                             v-if="garmentAlteration.title"
-                            class="font-weight-bold"
+                            class="title"
                           >
-                            <u>{{ garmentAlteration.name }}</u>
+                            <v-card-title class="title px-0 pb-0 pt-5">
+                              {{ garmentAlteration.name }}</v-card-title
+                            >
                           </v-list-item-title>
                           <v-list-item-title v-else>{{
                             garmentAlteration.name
@@ -280,12 +285,12 @@
                     </v-list-item-group>
                   </v-list>
                 </div>
-                <v-divider vertical class="d-flex flex-column"></v-divider>
+                <div><v-divider vertical></v-divider></div>
                 <!-- notes and add col -->
 
                 <div
                   class="d-flex flex-column pl-7 pr-7"
-                  style="min-width: 200px; width: 420px"
+                  style="min-width: 200px; width: 300px"
                 >
                   <!-- Amount -->
                   <div class="pt-4">
@@ -305,18 +310,10 @@
                       @click="handleMinus"
                       :disabled="amount < 0 || !amount"
                       class="mr-2"
-                      @keydown.enter.prevent
                     >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
-                    <v-btn
-                      @keydown.enter.prevent
-                      fab
-                      icon
-                      outlined
-                      small
-                      @click="handlePlus"
-                    >
+                    <v-btn fab icon outlined small @click="handlePlus">
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
                   </div>
@@ -366,10 +363,12 @@
                     </v-btn>
                   </div>
                 </div>
-                <v-divider
-                  vertical
-                  style="z-index: 1; border-color: rgba(0, 0, 0, 0.06)"
-                ></v-divider>
+                <div>
+                  <v-divider
+                    vertical
+                    style="border-color: rgba(0, 0, 0, 0.1)"
+                  ></v-divider>
+                </div>
                 <!-- added alterations table -->
                 <div
                   class="d-flex flex-column w-100 px-7"
@@ -445,11 +444,11 @@
           </v-stepper-content>
 
           <!-- STEP 3 -->
-
+          <v-divider style="z-index: 2"></v-divider>
           <v-stepper-content step="3">
-            <div class="px-9 pt-7">
+            <div class="h-100 d-flex flex-row">
               <v-row>
-                <v-col class="col-md-4 px-7">
+                <v-col class="col-md-4 pl-12 pr-9 pt-10">
                   <!-- date -->
                   <div>
                     <v-menu
@@ -462,10 +461,10 @@
                       max-width="290"
                     >
                       <template v-slot:activator="{ on }">
-                        <!-- prepend-inner-icon="mdi-calendar" -->
                         <v-text-field
+                          prepend-inner-icon="mdi-calendar"
                           v-model="expectedBy"
-                          label="Need By"
+                          label="Due Date"
                           readonly
                           outlined
                           v-on="on"
@@ -493,6 +492,7 @@
                       class="pt-2"
                       label="Mark as Rush"
                       hide-details
+                      color="error"
                     ></v-checkbox>
                   </div>
                   <!-- general notes -->
@@ -617,8 +617,17 @@
                     ></v-checkbox>
                   </div>
                 </v-col>
-                <v-divider vertical></v-divider>
-                <v-col class="col-md-8 px-7" style="background: #f9f9f9">
+
+                <div><v-divider vertical></v-divider></div>
+                <v-col
+                  class="col-md-8 px-7 pt-9"
+                  style="background: #f9f9f9"
+                  :style="
+                    $vuetify.breakpoint.lgAndDown
+                      ? 'height: calc(100vh - 49px)'
+                      : ''
+                  "
+                >
                   <v-card outlined
                     ><v-data-table
                       :headers="header1"
@@ -635,7 +644,6 @@
                 ></v-col>
               </v-row>
             </div>
-
             <div
               class="d-flex"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
@@ -797,12 +805,6 @@ export default {
           icon: "mdi-arrow-expand-all",
           iconSize: 18,
           style: "margin-left: 2px",
-        },
-        {
-          text: "Rotate",
-          icon: "mdi-reload",
-          iconSize: 22,
-          style: "margin-top: -1px; margin-left: 4px",
         },
         {
           text: "Rotate",
@@ -1406,7 +1408,7 @@ export default {
 @media only screen and (max-width: 1536px) {
   .v-stepper::v-deep {
     .v-stepper__content {
-      height: calc(100vh - 72px);
+      height: calc(100vh - 73px);
     }
   }
 }
@@ -1416,17 +1418,27 @@ export default {
 .selected-alts-item:not(:last-of-type) {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
-
+.actions-list::v-deep {
+  i {
+    color: #bdbdbd;
+  }
+  .selected {
+    i {
+      opacity: 0.6 !important;
+      color: white !important;
+    }
+  }
+}
 .selected {
-  // outline: 1px solid var(--v-primary-base);
   border-radius: 5px;
-  background: $highlight-background-color !important;
-  color: black !important;
+  background: #668da6 !important;
+  color: white !important;
   &::before {
     background: transparent !important;
     opacity: 0 !important;
   }
 }
+
 .v-data-table.select-garment::v-deep {
   tr {
     cursor: pointer;

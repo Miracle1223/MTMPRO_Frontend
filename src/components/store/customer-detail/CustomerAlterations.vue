@@ -4,7 +4,6 @@
       <v-card-text class="pb-2">
         <v-btn
           color="primary"
-          :loading="isloadingCO"
           id="add-orders-button"
           @click="$refs.createModal.open()"
           class="btn-xs-100 elevation-0"
@@ -16,10 +15,10 @@
       <v-card-text class="pt-0">
         <v-data-table
           class="custom-action-icon"
-          :loading="loadingCOLT"
+          :loading="isLoadingAlterationTickets"
           loading-text="Loading... please wait"
           :headers="headers"
-          :items="items"
+          :items="alterationTickets"
           :items-per-page="-1"
           no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
           hide-default-footer
@@ -40,6 +39,9 @@
                 {{ item.createdByLastName }}</span
               >
             </v-tooltip>
+          </template>
+          <template v-slot:[`item.created`]="{ item }">
+            <span>{{ item.createdDate | twoformatyear1 }}</span>
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <span>show alterations list here, formatted (table?)</span>
@@ -74,15 +76,12 @@ export default {
       type: Object,
       default: () => {},
     },
-    loadingCOLT: {
-      type: Boolean,
-      default: false,
-    },
     garments: {
       type: Array,
       default: () => [],
     },
   },
+  filters,
   data() {
     return {
       hasNotes: true, //placeholder for item.notes condition
@@ -96,11 +95,19 @@ export default {
         { text: "Alterations", value: "notes" },
         { value: "action", sortable: false },
       ],
-      isloadingCO: false,
+      isLoadingAlterationTickets: false,
+      alterationTickets: [],
     };
   },
+  watch: {
+    customer(v) {
+      this.fetchAlterationTickets();
+    },
+  },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters({
+      storeId: "storeId",
+    }),
     items() {
       let items = [];
       if (
@@ -133,51 +140,32 @@ export default {
     },
   },
   methods: {
-    async showTicketModal() {
-      const date = new Date().toISOString().substr(0, 10);
-      const createdDate = this.formatDate(date);
+    async fetchAlterationTickets() {
       const vm = this;
-      vm.isloadingCO = true;
-      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
-        ? this.$auth.user["https://api.mtmpro.com/firstName"]
-        : "firstName";
-      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
-        ? this.$auth.user["https://api.mtmpro.com/lastName"]
-        : "lastName";
+      vm.isLoadingAlterationTickets = true;
       try {
-        const resp = await vm.$http.post("/orders", {
-          customerId: parseInt(vm.$router.currentRoute.params.id),
-          storeId: vm.storeId,
-          storeUserName: this.$auth.user.name,
-          storeUserFirstName: fname,
-          storeUserLastName: lname,
-          storeUserNickName: this.$auth.user.nickname,
-          storeUserPicture: this.$auth.user.picture,
-          storeUserEmail: this.$auth.user.email,
-          storeUserId: this.$auth.user.sub,
-          orderDate: createdDate,
+        const resp = await vm.$http.get(
+          `/alteration-lists/get-tickets/${vm.customer.id}`
+        );
+
+        resp.data.forEach((item) => {
+          item.createdDate = new Date(item.createdDate);
         });
-        if (resp.status === 201) {
-          vm.navToOrderDetail(resp.data);
-        }
-        vm.isloadingCO = false;
+
+        vm.alterationTickets = resp.data;
+        vm.isLoadingAlterationTickets = false;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
-        vm.isloadingCO = false;
+        vm.isLoadingAlterationTickets = false;
       }
     },
     navToOrderDetail(order) {
       // localStorage.setItem("orderId", order.id);
       this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-    },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
     },
   },
 };
