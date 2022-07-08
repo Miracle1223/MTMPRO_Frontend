@@ -14,7 +14,9 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          class="custom-action-icon"
+          show-expand
+          single-expand
+          class="custom-action-icon elevation-1"
           :loading="isLoadingAlterationTickets"
           loading-text="Loading... please wait"
           :headers="headers"
@@ -49,34 +51,103 @@
               <span>{{ item.garmentObj.createdByName }}</span>
             </v-tooltip>
           </template>
-          <template v-slot:[`item.notes`]="{ item }">
-            <span>show alterations list here, formatted (table?)</span>
+          <template v-slot:[`item.note`]="{ item }">
+            <div v-html="item.note" class="note-text"></div>
+          </template>
+          <template v-slot:[`item.images`]="{ item }">
+            <div class="d-flex items-center justify-center">
+              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
+                <img
+                  alt="Image 1"
+                  :src="item.img1"
+                  class="img-optimize"
+                  v-if="item.img1"
+                />
+              </v-avatar>
+              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
+                <img
+                  alt="Image 2"
+                  :src="item.img2"
+                  class="img-optimize"
+                  v-if="item.img2"
+                />
+              </v-avatar>
+              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
+                <img
+                  alt="Image 3"
+                  :src="item.img3"
+                  class="img-optimize"
+                  v-if="item.img3"
+                />
+              </v-avatar>
+            </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <!-- <v-btn
-              small
-              depressed
-              @click="navToOrderDetail(item)"
-              class="primary--text float-right"
-            >
-              Go to order
-              <v-icon right size="16">mdi-arrow-right</v-icon>
-            </v-btn> -->
+            <v-btn icon small @click="showRemoveTicketModal(item)">
+              <v-icon size="16" color="error">mdi-trash-can-outline</v-icon>
+            </v-btn>
+          </template>
+          <template v-slot:expanded-item="{ headers, item }">
+            <td :colspan="headers.length">
+              <v-list dense class="py-0">
+                <!-- <transition-group name="slide-x-transition" tag="div"> -->
+                <v-list-item
+                  class="my-0 selected-alts-item"
+                  v-for="alteration in item.fields"
+                  :key="alteration.id"
+                >
+                  <v-list-item-title
+                    >{{ alteration.garmentType }}
+                  </v-list-item-title>
+                  <v-list-item-title
+                    >{{ alteration.action }}
+                  </v-list-item-title>
+                  <v-list-item-title>{{
+                    alteration.alteration
+                  }}</v-list-item-title>
+                  <v-list-item-title>{{ alteration.amount }}</v-list-item-title>
+                  <v-list-item-title>{{ alteration.note }}</v-list-item-title>
+                  <!-- <v-list-item-action class="my-1">
+                    <v-btn icon @click="removeAlteration(alteration)">
+                      <v-icon color="error" size="17">
+                        mdi-trash-can-outline
+                      </v-icon>
+                    </v-btn>
+                  </v-list-item-action> -->
+                </v-list-item>
+                <!-- </transition-group> -->
+              </v-list>
+            </td>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
 
-    <add-ticket-modal ref="createModal" :garments="garments"></add-ticket-modal>
+    <add-ticket-modal
+      ref="createModal"
+      :garments="garments"
+      @added="$emit('fetch-tickets')"
+    ></add-ticket-modal>
+    <dialog-delete-item
+      :isLoading="loadingRemove"
+      :item="'field'"
+      @remove="removeTicket()"
+      ref="removeModal"
+    />
   </div>
 </template>
 <script>
 import AddTicketModal from "@/components/store/alterations/AddTicketModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
+
 export default {
   name: "CustomerAlterations",
-  components: { AddTicketModal },
+  components: {
+    AddTicketModal,
+    DialogDeleteItem,
+  },
   props: {
     customer: {
       type: Object,
@@ -102,10 +173,14 @@ export default {
         { text: "Created by", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },
         { text: "Garment #", value: "garmentNumber" },
-        { text: "Alterations", value: "notes" },
-        { value: "action", sortable: false },
+        { text: "Note", value: "note" },
+        { text: "Image", value: "images", align: "center" },
+        { value: "action", sortable: false, width: 30 },
+        { text: "", value: "data-table-expand", align: "center" },
       ],
       isLoadingAlterationTickets: false,
+      loadingRemove: false,
+      curTicket: null,
     };
   },
   computed: {
@@ -113,15 +188,47 @@ export default {
       storeId: "storeId",
     }),
   },
-  methods: {},
+  methods: {
+    showRemoveTicketModal(ticket) {
+      this.curTicket = ticket;
+      this.$refs.removeModal.open();
+    },
+    async removeTicket() {
+      const vm = this;
+
+      if (!vm.curTicket) {
+        return;
+      }
+
+      try {
+        vm.loadingRemove = true;
+        await vm.$http.delete(
+          `/alteration-lists/delete-ticket/${vm.curTicket.id}`
+        );
+        const obj = {
+          message: "Ticket removed",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("fetch-tickets");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+    },
+    removeAlteration() {},
+  },
 };
 </script>
-
-<style lang="scss" scoped>
+<style scoped lang="scss">
 .v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 148px;
+  .note-text p {
+    margin: 0;
   }
 }
 </style>

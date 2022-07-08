@@ -1264,7 +1264,7 @@ export default {
           img1,
           img2,
           img3,
-          note: vm.note,
+          note: vm.notes,
           fields: vm.selectedAlterations,
         };
         await vm.$http.post(`/alteration-lists/create-ticket`, {
@@ -1276,6 +1276,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.reset();
+        vm.$emit("added");
       } catch (error) {
         console.log(error);
         const obj = {

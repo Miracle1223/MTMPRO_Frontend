@@ -257,6 +257,7 @@
                 :customer="customer"
                 :garments="garments"
                 :alterationTickets="alterationTickets"
+                @fetch-tickets="getAlterationData"
               />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
