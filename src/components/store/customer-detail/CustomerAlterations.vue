@@ -23,39 +23,45 @@
           no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
           hide-default-footer
         >
+          <template v-slot:[`item.created`]="{ item }">
+            <span>{{ item.createdDate | twoformatyear1 }}</span>
+          </template>
+          <template v-slot:[`item.expectedBy`]="{ item }">
+            <span>{{ item.garmentObj.expectedBy | twoformatyear1 }}</span>
+          </template>
+          <template v-slot:[`item.garmentType`]="{ item }">
+            <span>{{ item.garmentObj.garmentType }}</span>
+          </template>
+          <template v-slot:[`item.garmentNumber`]="{ item }">
+            <span>{{ item.garmentObj.garmentNumber }}</span>
+          </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
                 <v-avatar size="28" class="mr-2" v-on="on">
                   <img
                     alt="Avatar"
-                    :src="item.createdBy"
+                    :src="item.garmentObj.createdBy"
                     class="img-optimize"
                   />
                 </v-avatar>
               </template>
-              <span
-                >{{ item.createdByFirstName }}
-                {{ item.createdByLastName }}</span
-              >
+              <span>{{ item.garmentObj.createdByName }}</span>
             </v-tooltip>
-          </template>
-          <template v-slot:[`item.created`]="{ item }">
-            <span>{{ item.createdDate | twoformatyear1 }}</span>
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <span>show alterations list here, formatted (table?)</span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn
+            <!-- <v-btn
               small
               depressed
               @click="navToOrderDetail(item)"
               class="primary--text float-right"
             >
               Go to order
-              <!-- <v-icon right size="16">mdi-arrow-right</v-icon> -->
-            </v-btn>
+              <v-icon right size="16">mdi-arrow-right</v-icon>
+            </v-btn> -->
           </template>
         </v-data-table>
       </v-card-text>
@@ -95,7 +101,7 @@ export default {
         { text: "Due Date", value: "expectedBy" },
         { text: "Created by", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },
-        { text: "Garment #", value: "garmentName" },
+        { text: "Garment #", value: "garmentNumber" },
         { text: "Alterations", value: "notes" },
         { value: "action", sortable: false },
       ],
@@ -106,43 +112,8 @@ export default {
     ...mapGetters({
       storeId: "storeId",
     }),
-    items() {
-      let items = [];
-      if (
-        Object.keys(this.customer).length &&
-        this.customer.orders &&
-        this.customer.orders.length
-      ) {
-        this.customer.orders.forEach((item) => {
-          let obj = {};
-          (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate)),
-            (obj.normalcreated = filters.normalDate(obj.created)),
-            // obj.createdBy =
-            //   item.storeUserFirstName + " " + item.storeUserLastName,
-            (obj.createdBy = item.storeUserPicture),
-            (obj.createdByFirstName = item.storeUserFirstName),
-            (obj.createdByLastName = item.storeUserLastName),
-            (obj.reference = item.reference ? item.reference : "N/A"),
-            (obj.garments = item.garmentCount);
-          obj.aliasId = item.aliasId;
-          items.push(obj);
-        });
-        items.sort((a, b) => {
-          return new Date(b.created).getTime() - new Date(a.created).getTime();
-        });
-        return items;
-      } else {
-        return items;
-      }
-    },
   },
-  methods: {
-    navToOrderDetail(order) {
-      // localStorage.setItem("orderId", order.id);
-      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-    },
-  },
+  methods: {},
 };
 </script>
 

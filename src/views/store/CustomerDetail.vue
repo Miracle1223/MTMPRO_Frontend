@@ -604,7 +604,7 @@ export default {
     },
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
+      fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
       fetchGarmentType: "customer/fetchGarmentType",
     }),
     ...mapMutations({
@@ -1000,6 +1000,9 @@ export default {
 
         resp.data.forEach((item) => {
           item.createdDate = new Date(item.createdDate);
+          item.garmentObj = vm.garments.find(
+            (garment) => garment.id == item.garment.id
+          );
         });
 
         vm.alterationTickets = resp.data;
