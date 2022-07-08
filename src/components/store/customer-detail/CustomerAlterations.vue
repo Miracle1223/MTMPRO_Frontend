@@ -69,7 +69,7 @@ import AddTicketModal from "@/components/store/alterations/AddTicketModal";
 import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
 export default {
-  name: "CustomerOrderListTable",
+  name: "CustomerAlterations",
   components: { AddTicketModal },
   props: {
     customer: {
@@ -77,6 +77,10 @@ export default {
       default: () => {},
     },
     garments: {
+      type: Array,
+      default: () => [],
+    },
+    alterationTickets: {
       type: Array,
       default: () => [],
     },
@@ -96,13 +100,7 @@ export default {
         { value: "action", sortable: false },
       ],
       isLoadingAlterationTickets: false,
-      alterationTickets: [],
     };
-  },
-  watch: {
-    customer(v) {
-      this.fetchAlterationTickets();
-    },
   },
   computed: {
     ...mapGetters({
@@ -140,29 +138,6 @@ export default {
     },
   },
   methods: {
-    async fetchAlterationTickets() {
-      const vm = this;
-      vm.isLoadingAlterationTickets = true;
-      try {
-        const resp = await vm.$http.get(
-          `/alteration-lists/get-tickets/${vm.customer.id}`
-        );
-
-        resp.data.forEach((item) => {
-          item.createdDate = new Date(item.createdDate);
-        });
-
-        vm.alterationTickets = resp.data;
-        vm.isLoadingAlterationTickets = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.isLoadingAlterationTickets = false;
-      }
-    },
     navToOrderDetail(order) {
       // localStorage.setItem("orderId", order.id);
       this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);

@@ -253,7 +253,11 @@
           <!--Alterations-->
           <v-tab-item value="alterations" transition="fade-up">
             <v-container class="py-0">
-              <CustomerAlterations :customer="customer" :garments="garments" />
+              <CustomerAlterations
+                :customer="customer"
+                :garments="garments"
+                :alterationTickets="alterationTickets"
+              />
               <v-spacer class="pb-10"></v-spacer>
             </v-container>
           </v-tab-item>
@@ -507,6 +511,7 @@ export default {
       selectedTags: [],
       tags: [],
       garments: [],
+      alterationTickets: [],
       loadingCustomer: false,
     };
   },
@@ -528,7 +533,7 @@ export default {
           this.fetchGarmentType();
           this.setCMLT();
         } else if (tab == "alterations") {
-          this.getCustomerWardobe();
+          this.getAlterationData();
         } else if (tab === "wardrobe") {
           this.getCustomerWardobe();
         }
@@ -570,8 +575,8 @@ export default {
       this.fetchGarmentType();
       this.setCMLT();
     } else if (this.tab == "alterations") {
-      this.getCustomer();
-      this.getCustomerWardobe();
+      await this.getCustomer();
+      await this.getAlterationData();
     } else {
       this.getCustomer();
     }
@@ -980,6 +985,33 @@ export default {
       obj.storeUserFirstName = item.storeUserFirstName;
       obj.isShow = index < 5;
       updateDisplayName(obj, this.storeId);
+    },
+    async getAlterationData() {
+      await this.getCustomerWardobe();
+      await this.fetchAlterationTickets();
+    },
+    async fetchAlterationTickets() {
+      const vm = this;
+      vm.isLoadingAlterationTickets = true;
+      try {
+        const resp = await vm.$http.get(
+          `/alteration-lists/get-tickets/${vm.customer.id}`
+        );
+
+        resp.data.forEach((item) => {
+          item.createdDate = new Date(item.createdDate);
+        });
+
+        vm.alterationTickets = resp.data;
+        vm.isLoadingAlterationTickets = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.isLoadingAlterationTickets = false;
+      }
     },
   },
   watch: {
