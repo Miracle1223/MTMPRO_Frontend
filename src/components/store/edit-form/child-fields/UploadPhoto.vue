@@ -141,7 +141,6 @@
     </div>
   </div>
 </template>
-
 <script>
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";

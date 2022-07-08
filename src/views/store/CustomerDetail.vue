@@ -978,6 +978,7 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
+      obj.isShow = false;
       updateDisplayName(obj, this.storeId);
     },
   },

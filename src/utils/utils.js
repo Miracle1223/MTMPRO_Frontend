@@ -464,6 +464,7 @@ const garmentStatuses = [
 const importantStatuses = [
   "New",
   "Garment Submitted",
+  "In Alterations",
   "Issue",
   "Delivered to Client",
 ];
@@ -520,6 +521,29 @@ const formatFabricLengthForAttrs = (fabric_length, dec) => {
   if (newV < 0) {
     return fabric_length;
   }
+  if (parseInt(newV) == newV) {
+    return parseInt(newV);
+  } else {
+    return newV;
+  }
+};
+
+const formatFabricLengthForAlterations = (cur, dec) => {
+  let v = parseFloat(cur);
+  let m = dec ? -1 : 1;
+  v = isNaN(v) ? 0 : v;
+  let newV = parseFloat(v + m * 0.25).toFixed(2);
+
+  newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
+
+  if (newV <= 0) {
+    return "";
+  }
+
+  if (newV && newV < 1) {
+    return newV.substring(1);
+  }
+
   if (parseInt(newV) == newV) {
     return parseInt(newV);
   } else {
@@ -700,6 +724,7 @@ export {
   isEmptyNote,
   formatFabricLength,
   formatFabricLengthForAttrs,
+  formatFabricLengthForAlterations,
   times,
   am_pm,
   timezones,

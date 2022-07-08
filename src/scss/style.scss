@@ -53,6 +53,11 @@ html {
   font-size: 20px;
 }
 
+.caption {
+	opacity: 0.6;
+	margin-top: 2px;
+}
+
 //container for table and text area links
 .hover-link, //HOVER LINK CLASS FOR EXCEPTIONS
 	.v-card__text a:not(.v-tab):not(.v-btn),
@@ -118,6 +123,7 @@ html {
   color: rgba(0, 0, 0, 0.72);
 }
 
+// V-LIST
 // dense list item fonts size
 .v-list-item--dense .v-list-item__title,
 .v-list-item--dense .v-list-item__subtitle,
@@ -125,6 +131,12 @@ html {
 .v-list--dense .v-list-item .v-list-item__subtitle {
   font-size: 0.875rem !important;
   font-weight: 400 !important;
+}
+.v-list-item--highlighted {
+  background: $highlight-background-color !important;
+  &::before{
+    opacity: 0 !important;
+  }
 }
 
 // ELEMENTS
@@ -921,4 +933,7 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
 .fade-right-leave-to {
   opacity: 0;
   left: 200px;
+}
+.hide-overflow-x {
+  overflow-x: hidden;
 }
