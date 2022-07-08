@@ -141,19 +141,25 @@
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
                   <v-card-text class="pa-0 black--text">
-                    <span
-                      class="font-weight-bold"
-                      v-if="field.inputType == 'SECTION'"
+                    <div>
+                      <span
+                        class="font-weight-bold"
+                        v-if="field.inputType == 'SECTION'"
+                      >
+                        {{ field.name }}
+                      </span>
+                      <span v-else>{{ field.name }}</span>
+                      <span v-if="field.required" style="margin-left: 1px"
+                        >*</span
+                      >
+                    </div>
+                    <div
+                      class="caption"
+                      style="margin-top: -2px"
+                      v-if="field.mfCode"
                     >
-                      {{ field.name }}
-                    </span>
-                    <span v-else>{{ field.name }}</span>
-                    <span v-if="field.required" style="margin-left: 1px"
-                      >*</span
-                    >
-                    <span class="caption d-block" v-if="field.mfCode">
                       {{ field.mfCode }}
-                    </span>
+                    </div>
                   </v-card-text>
                 </v-list-item-content>
                 <!-- field type -->
@@ -163,22 +169,26 @@
                     style="font-size: 0.82rem"
                   >
                     <div v-if="field.inputType == 'ALPHA_NUM'">
-                      Text Single-Line
+                      Single Line of Text
                     </div>
                     <div v-else-if="field.inputType == 'TEXT'">
-                      Text Multiple-Lines
+                      Formatted Notes
                     </div>
                     <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                      Select Single
+                      Select Single Option
                     </div>
                     <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                      Select Multiple
+                      Select Multiple Options
                     </div>
-                    <div v-else-if="field.inputType == 'NUMERIC'">Number</div>
+                    <div v-else-if="field.inputType == 'NUMERIC'">
+                      Measurement
+                    </div>
                     <div v-else-if="field.inputType == 'BOOLEAN'">
                       BOOLEAN (Depreciated)
                     </div>
-                    <div v-else-if="field.inputType == 'SECTION'">Section</div>
+                    <div v-else-if="field.inputType == 'SECTION'">
+                      Section Header
+                    </div>
                   </v-card-text></v-list-item-content
                 >
 

@@ -18,8 +18,7 @@
                 >Order Management</v-card-title
               >
               <v-tab href="#forms"
-                ><v-icon left size="17">mdi-file-document-outline</v-icon>Order
-                Forms</v-tab
+                ><v-icon left size="18">mdi-table</v-icon>Order Forms</v-tab
               >
               <v-tab href="#email"
                 ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
@@ -28,7 +27,7 @@
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
               >
-              <!-- <v-tab href="#a6lterations"
+              <!-- <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               > -->
 

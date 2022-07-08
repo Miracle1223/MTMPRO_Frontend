@@ -1,12 +1,21 @@
 @import "./utils.scss";
 
+//BREAKPOINTS
+$grid-breakpoints: (
+  'xs': 0,
+  'sm': 340px,
+  'md': 540px, 
+  'lg': 960px, // - 24px, 
+  'xl': 1536px, // - 24px //1536px
+);
+
 //GLOBALS
 $border-radius-root: 4px; //3px
 $body-font-family: "Lato", sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
 $hover-row-background-color: rgba(0, 0, 0, 0.015);
-$highlight-background-color: #f1f1ea; //rgba(146,177,213,.12)
+$highlight-background-color: #eeeeea; //f1f1ea
 
 //TOOLBAR
 $toolbar-elevation: 0 !default; //4 default
