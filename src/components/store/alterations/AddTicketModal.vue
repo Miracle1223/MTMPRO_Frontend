@@ -250,7 +250,17 @@
                   "
                 >
                   <v-list color="w-100" style="height: fit-content">
-                    <v-list-item-group v-model="curAlterationIndex">
+                    <div v-if="isLoadingAlterations" class="text-center">
+                      <v-progress-circular
+                        indeterminate
+                        color="grey lighten-1"
+                        size="30"
+                        width="2"
+                      ></v-progress-circular>
+                    </div>
+                    <v-list-item-group v-model="curAlterationIndex" v-else>
+                      <!-- selectable
+                      active-class="selected" -->
                       <v-list-item
                         v-for="(garmentAlteration, i) in garmentAlterations"
                         :key="i"
@@ -656,6 +666,7 @@
                 elevation="0"
                 :disabled="!selectedGarments.length"
                 large
+                @click="saveAlteration"
               >
                 Finish
               </v-btn>
@@ -709,6 +720,7 @@ export default {
   filters,
   data() {
     return {
+      isLoadingAlterations: false,
       hasSelectedAlteration: false,
       formStep: 1,
       dialog: false,
@@ -801,22 +813,7 @@ export default {
           style: "margin-top: -1px; margin-left: 4px",
         },
       ],
-      garmentAlterations: [
-        // { text: "Left Sleeve" },
-        // { text: "Right Sleeve" },
-        // { text: "Both Sleeves" },
-        // { text: "Chest" },
-        // { text: "Waist" },
-        // { text: "Coat Length" },
-        // { text: "Left Shoulder" },
-        // { text: "Right Shoulder" },
-        // { text: "Both Shoulders" },
-        // { text: "Button" },
-        // { text: "Pockets" },
-        // { text: "Test" },
-        // { text: "Test" },
-        // { text: "Other" },
-      ],
+      garmentAlterations: [],
       selectedAlterations: [],
       curAction: null,
       curActionIndex: -1,
@@ -847,6 +844,7 @@ export default {
       imgFile1: null,
       imgFile2: null,
       imgFile3: null,
+      garmentInfoData: {},
     };
   },
   computed: {
@@ -965,6 +963,7 @@ export default {
       this.selectedAlterations = [];
       this.initStatesForStep2();
       this.fetchAlterationFields();
+      this.getGarmentIds();
     },
     goToThirdStep() {
       this.formStep = 3;
@@ -997,43 +996,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         return false;
-      }
-    },
-    processLockedField(fields) {
-      if (this.garment && Object.keys(this.garment).length) {
-        this.backBookendMeasurements = [];
-        let childFields_MBB = [];
-        if (
-          this.garment.availableMMBookend &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          this.garment.availableMMBookend.map((el) => {
-            if (el.field.inputType === "IMAGE") {
-              el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-              childFields_MBB.push(el.field);
-            }
-          });
-        }
-        if (
-          this.fields.compositeGarmentType &&
-          this.garment.form.compositeGarmentType &&
-          this.garment.form.compositeGarmentType.garmentTypeData &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          let { garmentTypeData } = this.garment.form.compositeGarmentType;
-          if (
-            garmentTypeData[0].availableMMBookend &&
-            garmentTypeData[0].availableMMBookend.length
-          ) {
-            garmentTypeData[0].availableMMBookend.map((el) => {
-              if (el.field.inputType === "IMAGE") {
-                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-                childFields_MBB.push(el.field);
-              }
-            });
-          }
-        }
-        this.backBookendMeasurements = childFields_MBB;
       }
     },
     toggleAll() {
@@ -1118,6 +1080,7 @@ export default {
         garmentType: garmentType,
         action: this.curAction.text,
         alteration: this.curAlteration.name,
+        fieldId: this.curAlteration.id,
         amount: this.amount,
         cost: this.cost,
         isManuError: this.isManuError,
@@ -1196,6 +1159,7 @@ export default {
           return;
         }
 
+        vm.isLoadingAlterations = true;
         if (garment.form.garmentType) {
           const garmentTypeId = garment.form.garmentType.id;
           const resp = await vm.$http.get(
@@ -1212,6 +1176,7 @@ export default {
           );
           this.garmentAlterations = resp.data;
         }
+        vm.isLoadingAlterations = false;
       } catch (error) {
         console.log(error);
         const obj = {
@@ -1219,6 +1184,207 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleImgUpload(imagetobeuploaded) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+      try {
+        const formData = new FormData();
+        formData.append("image", imagetobeuploaded);
+        const resp = await vm.$http.post(
+          "/garment/upload-image",
+          formData,
+          options
+        );
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      } catch (error) {
+        const obj = {
+          message: "Error: Image exceeds the maximum file size of 7 megabytes",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAlteration() {
+      const vm = this;
+      try {
+        if (!vm.selectedGarment) {
+          return;
+        }
+
+        await vm.updateGarmentInfo();
+
+        if (vm.isPlaceGarment) {
+          await vm.placeGarmentInAlteration();
+        }
+
+        const garmentId = vm.selectedGarment.id;
+        let img1 = null,
+          img2 = null,
+          img3 = null;
+        if (vm.imgFile1) {
+          const resp = await vm.handleImgUpload(vm.imgFile1);
+          if (resp.imgUrl) {
+            img1 = resp.imgUrl;
+          }
+        }
+        if (vm.imgFile2) {
+          const resp = await vm.handleImgUpload(vm.imgFile2);
+          if (resp.imgUrl) {
+            img2 = resp.imgUrl;
+          }
+        }
+        if (vm.imgFile3) {
+          const resp = await vm.handleImgUpload(vm.imgFile3);
+          if (resp.imgUrl) {
+            img3 = resp.imgUrl;
+          }
+        }
+        const ticket = {
+          garmentId,
+          img1,
+          img2,
+          img3,
+          note: vm.notes,
+          fields: vm.selectedAlterations,
+        };
+        await vm.$http.post(`/alteration-lists/create-ticket`, {
+          ticket,
+        });
+        const obj = {
+          message: "Ticket added",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.reset();
+        vm.$emit("added");
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getGarmentIds() {
+      const vm = this;
+      if (!vm.selectedGarment) {
+        return;
+      }
+      const manufacturerId = vm.selectedGarment.form
+        ? vm.selectedGarment.form.manufacturer.id
+        : vm.selectedGarment.manufacturerId;
+      if (manufacturerId) {
+        try {
+          const resp = await vm.$http.get(
+            `/garment/designFields-rush-expectedby/${vm.storeId}/${vm.selectedGarment.id}/${manufacturerId}`
+          );
+          vm.garmentInfoData = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+    },
+    async updateGarmentInfo() {
+      const vm = this;
+
+      if (!vm.selectedGarment) {
+        return;
+      }
+
+      const payload = {
+        status: vm.selectedGarment.garmentStatus,
+        data: [],
+      };
+      const array = Object.entries(vm.garmentInfoData);
+      array.forEach((keyData: any) => {
+        let obj = { id: "", value: "", garmentId: "" };
+        if (keyData[0] === "priority") {
+          obj.id = keyData[1];
+          if (vm.isRush) {
+            obj.value = "Rush";
+          } else {
+            obj.value = "Standard";
+          }
+          obj.garmentId = vm.selectedGarment.id;
+        } else if (keyData[0] === "expectedBy") {
+          obj.id = keyData[1];
+          obj.value = vm.expectedBy;
+          obj.garmentId = vm.selectedGarment.id;
+        }
+        payload.data.push(obj);
+      });
+      try {
+        await vm.$http.post("garment/designFields/add", payload);
+        const obj = {
+          message: "Garment info updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async placeGarmentInAlteration() {
+      const vm = this;
+
+      if (!vm.selectedGarment) {
+        return;
+      }
+
+      try {
+        await this.$http.post(
+          "/garment/garmentworkflowhistory/" + parseInt(vm.selectedGarment.id),
+          {
+            note: "",
+            createdBy: vm.$auth.user.picture,
+            submittedUser: this.$auth.user.sub,
+            historyId: 0,
+            statusWorkflow: "In Alterations",
+            originalDate: new Date(),
+            isManualAction: true,
+          }
+        );
+        await this.$http.put(
+          "/garment/garmentworkflow/" +
+            "In Alterations" +
+            "/" +
+            parseInt(vm.selectedGarment.id)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
   },

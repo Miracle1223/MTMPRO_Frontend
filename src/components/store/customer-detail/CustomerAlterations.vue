@@ -4,7 +4,6 @@
       <v-card-text class="pb-2">
         <v-btn
           color="primary"
-          :loading="isloadingCO"
           id="add-orders-button"
           @click="$refs.createModal.open()"
           class="btn-xs-100 elevation-0"
@@ -15,177 +14,221 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          class="custom-action-icon"
-          :loading="loadingCOLT"
+          show-expand
+          single-expand
+          class="custom-action-icon elevation-1"
+          :loading="isLoadingAlterationTickets"
           loading-text="Loading... please wait"
           :headers="headers"
-          :items="items"
+          :items="alterationTickets"
           :items-per-page="-1"
           no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
           hide-default-footer
         >
+          <template v-slot:[`item.created`]="{ item }">
+            <span>{{ item.createdDate | twoformatyear1 }}</span>
+          </template>
+          <template v-slot:[`item.expectedBy`]="{ item }">
+            <span>{{ item.garmentObj.expectedBy | twoformatyear1 }}</span>
+          </template>
+          <template v-slot:[`item.garmentType`]="{ item }">
+            <span>{{ item.garmentObj.garmentType }}</span>
+          </template>
+          <template v-slot:[`item.garmentNumber`]="{ item }">
+            <span>{{ item.garmentObj.garmentNumber }}</span>
+          </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
                 <v-avatar size="28" class="mr-2" v-on="on">
                   <img
                     alt="Avatar"
-                    :src="item.createdBy"
+                    :src="item.garmentObj.createdBy"
                     class="img-optimize"
                   />
                 </v-avatar>
               </template>
-              <span
-                >{{ item.createdByFirstName }}
-                {{ item.createdByLastName }}</span
-              >
+              <span>{{ item.garmentObj.createdByName }}</span>
             </v-tooltip>
           </template>
-          <template v-slot:[`item.notes`]="{ item }">
-            <span>show alterations list here, formatted (table?)</span>
+          <template v-slot:[`item.note`]="{ item }">
+            <div v-html="item.note" class="note-text"></div>
+          </template>
+          <template v-slot:[`item.images`]="{ item }">
+            <div class="d-flex items-center justify-center">
+              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
+                <img
+                  alt="Image 1"
+                  :src="item.img1"
+                  class="img-optimize"
+                  v-if="item.img1"
+                />
+              </v-avatar>
+              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
+                <img
+                  alt="Image 2"
+                  :src="item.img2"
+                  class="img-optimize"
+                  v-if="item.img2"
+                />
+              </v-avatar>
+              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
+                <img
+                  alt="Image 3"
+                  :src="item.img3"
+                  class="img-optimize"
+                  v-if="item.img3"
+                />
+              </v-avatar>
+            </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn
-              small
-              depressed
-              @click="navToOrderDetail(item)"
-              class="primary--text float-right"
-            >
-              Go to order
-              <!-- <v-icon right size="16">mdi-arrow-right</v-icon> -->
+            <v-btn icon small @click="showRemoveTicketModal(item)">
+              <v-icon size="16" color="error">mdi-trash-can-outline</v-icon>
             </v-btn>
+          </template>
+          <template v-slot:expanded-item="{ headers, item }">
+            <td :colspan="headers.length">
+              <v-list dense class="py-0">
+                <!-- <transition-group name="slide-x-transition" tag="div"> -->
+                <v-list-item
+                  class="my-0 selected-alts-item"
+                  v-for="alteration in item.fields"
+                  :key="alteration.id"
+                >
+                  <v-list-item-title
+                    >{{ alteration.garmentType }}
+                  </v-list-item-title>
+                  <v-list-item-title
+                    >{{ alteration.action }}
+                  </v-list-item-title>
+                  <v-list-item-title>{{
+                    alteration.alteration
+                  }}</v-list-item-title>
+                  <v-list-item-title>{{ alteration.amount }}</v-list-item-title>
+                  <v-list-item-title>{{ alteration.note }}</v-list-item-title>
+                  <!-- <v-list-item-action class="my-1">
+                    <v-btn icon @click="removeAlteration(alteration)">
+                      <v-icon color="error" size="17">
+                        mdi-trash-can-outline
+                      </v-icon>
+                    </v-btn>
+                  </v-list-item-action> -->
+                </v-list-item>
+                <!-- </transition-group> -->
+              </v-list>
+            </td>
           </template>
         </v-data-table>
       </v-card-text>
     </v-card>
 
-    <add-ticket-modal ref="createModal" :garments="garments"></add-ticket-modal>
+    <add-ticket-modal
+      ref="createModal"
+      :garments="garments"
+      @added="$emit('fetch-tickets')"
+    ></add-ticket-modal>
+    <dialog-delete-item
+      :isLoading="loadingRemove"
+      :item="'field'"
+      @remove="removeTicket()"
+      ref="removeModal"
+    />
   </div>
 </template>
 <script>
 import AddTicketModal from "@/components/store/alterations/AddTicketModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
+
 export default {
-  name: "CustomerOrderListTable",
-  components: { AddTicketModal },
+  name: "CustomerAlterations",
+  components: {
+    AddTicketModal,
+    DialogDeleteItem,
+  },
   props: {
     customer: {
       type: Object,
       default: () => {},
     },
-    loadingCOLT: {
-      type: Boolean,
-      default: false,
-    },
     garments: {
       type: Array,
       default: () => [],
     },
+    alterationTickets: {
+      type: Array,
+      default: () => [],
+    },
   },
+  filters,
   data() {
     return {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
-        { text: "Garments", value: "garments" },
-        { text: "Alterations", value: "notes" },
-        { value: "action", sortable: false },
+        { text: "Due Date", value: "expectedBy" },
+        { text: "Created by", value: "createdBy" },
+        { text: "Garment Type", value: "garmentType" },
+        { text: "Garment #", value: "garmentNumber" },
+        { text: "Note", value: "note" },
+        { text: "Image", value: "images", align: "center" },
+        { value: "action", sortable: false, width: 30 },
+        { text: "", value: "data-table-expand", align: "center" },
       ],
-      isloadingCO: false,
+      isLoadingAlterationTickets: false,
+      loadingRemove: false,
+      curTicket: null,
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
-    items() {
-      let items = [];
-      if (
-        Object.keys(this.customer).length &&
-        this.customer.orders &&
-        this.customer.orders.length
-      ) {
-        this.customer.orders.forEach((item) => {
-          let obj = {};
-          (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate)),
-            (obj.normalcreated = filters.normalDate(obj.created)),
-            // obj.createdBy =
-            //   item.storeUserFirstName + " " + item.storeUserLastName,
-            (obj.createdBy = item.storeUserPicture),
-            (obj.createdByFirstName = item.storeUserFirstName),
-            (obj.createdByLastName = item.storeUserLastName),
-            (obj.reference = item.reference ? item.reference : "N/A"),
-            (obj.garments = item.garmentCount);
-          obj.aliasId = item.aliasId;
-          items.push(obj);
-        });
-        items.sort((a, b) => {
-          return new Date(b.created).getTime() - new Date(a.created).getTime();
-        });
-        return items;
-      } else {
-        return items;
-      }
-    },
+    ...mapGetters({
+      storeId: "storeId",
+    }),
   },
   methods: {
-    async showTicketModal() {
-      const date = new Date().toISOString().substr(0, 10);
-      const createdDate = this.formatDate(date);
+    showRemoveTicketModal(ticket) {
+      this.curTicket = ticket;
+      this.$refs.removeModal.open();
+    },
+    async removeTicket() {
       const vm = this;
-      vm.isloadingCO = true;
-      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
-        ? this.$auth.user["https://api.mtmpro.com/firstName"]
-        : "firstName";
-      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
-        ? this.$auth.user["https://api.mtmpro.com/lastName"]
-        : "lastName";
+
+      if (!vm.curTicket) {
+        return;
+      }
+
       try {
-        const resp = await vm.$http.post("/orders", {
-          customerId: parseInt(vm.$router.currentRoute.params.id),
-          storeId: vm.storeId,
-          storeUserName: this.$auth.user.name,
-          storeUserFirstName: fname,
-          storeUserLastName: lname,
-          storeUserNickName: this.$auth.user.nickname,
-          storeUserPicture: this.$auth.user.picture,
-          storeUserEmail: this.$auth.user.email,
-          storeUserId: this.$auth.user.sub,
-          orderDate: createdDate,
-        });
-        if (resp.status === 201) {
-          vm.navToOrderDetail(resp.data);
-        }
-        vm.isloadingCO = false;
+        vm.loadingRemove = true;
+        await vm.$http.delete(
+          `/alteration-lists/delete-ticket/${vm.curTicket.id}`
+        );
+        const obj = {
+          message: "Ticket removed",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("fetch-tickets");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
-        vm.isloadingCO = false;
       }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
     },
-    navToOrderDetail(order) {
-      // localStorage.setItem("orderId", order.id);
-      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-    },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
-    },
+    removeAlteration() {},
   },
 };
 </script>
-
-<style lang="scss" scoped>
+<style scoped lang="scss">
 .v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 148px;
+  .note-text p {
+    margin: 0;
   }
 }
 </style>
