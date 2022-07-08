@@ -27,9 +27,9 @@
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
               >
-              <!-- <v-tab href="#alterations"
+              <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
-              > -->
+              >
 
               <v-card-title class="title pt-7 pl-2">Templates</v-card-title>
               <v-tab href="#template"
@@ -53,9 +53,11 @@
                 ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
                 Status</v-tab
               >
-              <!-- <v-tab href="#tasks"
-                ><v-icon left size="17">mdi-checkbox-marked-circle-outline</v-icon>Tasks</v-tab
-              > -->
+              <v-tab href="#tasks"
+                ><v-icon left size="17"
+                  >mdi-checkbox-marked-circle-outline</v-icon
+                >Tasks</v-tab
+              >
               <v-card-title class="title pt-7 pl-2"
                 >Data Management</v-card-title
               >
@@ -81,9 +83,9 @@
               ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
               Options</v-tab
             >
-            <!-- <v-tab href="#alterations"
+            <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations
-            </v-tab> -->
+            </v-tab>
             <v-tab href="#template"
               ><v-icon left size="17">mdi-palette-outline</v-icon>Style
               Templates</v-tab
