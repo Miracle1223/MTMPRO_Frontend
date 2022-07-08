@@ -18,8 +18,7 @@
                 >Order Management</v-card-title
               >
               <v-tab href="#forms"
-                ><v-icon left size="17">mdi-file-document-outline</v-icon>Order
-                Forms</v-tab
+                ><v-icon left size="18">mdi-table</v-icon>Order Forms</v-tab
               >
               <v-tab href="#email"
                 ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
@@ -54,9 +53,11 @@
                 ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
                 Status</v-tab
               >
-              <!-- <v-tab href="#tasks"
-                ><v-icon left size="17">mdi-checkbox-marked-circle-outline</v-icon>Tasks</v-tab
-              > -->
+              <v-tab href="#tasks"
+                ><v-icon left size="17"
+                  >mdi-checkbox-marked-circle-outline</v-icon
+                >Tasks</v-tab
+              >
               <v-card-title class="title pt-7 pl-2"
                 >Data Management</v-card-title
               >
