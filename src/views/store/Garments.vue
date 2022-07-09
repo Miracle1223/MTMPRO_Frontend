@@ -4,39 +4,14 @@
       width="250"
       class="custom-scroll"
       app
-      permanent
+      :permanent="$vuetify.breakpoint.mdAndUp"
+      :temporary="$vuetify.breakpoint.smAndDown"
+      v-model="showFilters"
       clipped
       style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
     >
       <v-card flat>
         <v-card-text class="px-3 pt-5 pb-0">
-          <!-- Search -->
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on }">
-              <v-text-field
-                class="mb-2"
-                outlined
-                placeholder="Search"
-                prepend-inner-icon="mdi-magnify"
-                v-model="search"
-                hide-details
-                dense
-                clearable
-                v-on="on"
-              ></v-text-field>
-            </template>
-            <span style="line-height: 1.3rem">
-              Search by:
-              <ul>
-                <li>Customer Name</li>
-                <li>Garment Type</li>
-                <li>Garment #</li>
-                <li>Fabric Source</li>
-                <li>Fabric #</li>
-              </ul></span
-            >
-          </v-tooltip>
-
           <v-expansion-panels v-model="panel">
             <v-expansion-panel>
               <v-expansion-panel-header class="px-1 py-0">
@@ -291,7 +266,49 @@
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="py-0">
+          <!-- Show filter mobile -->
+          <div class="pb-3 pt-3" v-if="$vuetify.breakpoint.smAndDown">
+            <v-btn
+              outlined
+              color="primary"
+              @click.stop="showFilters = !showFilters"
+            >
+              <v-icon left>mdi-filter-variant</v-icon>
+              View Filters
+            </v-btn>
+          </div>
           <div class="pt-3 d-flex align-center">
+            <!-- Search -->
+            <div class="d-flex">
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-text-field
+                    class="mr-12"
+                    outlined
+                    placeholder="Search"
+                    prepend-inner-icon="mdi-magnify"
+                    v-model="search"
+                    hide-details
+                    dense
+                    clearable
+                    v-on="on"
+                    style="max-width: 185px"
+                  ></v-text-field>
+                </template>
+                <span style="line-height: 1.3rem">
+                  Search by:
+                  <ul>
+                    <li>Customer Name</li>
+                    <li>Garment Type</li>
+                    <li>Garment #</li>
+                    <li>Fabric Source</li>
+                    <li>Fabric #</li>
+                  </ul></span
+                >
+              </v-tooltip>
+            </div>
+
+            <!-- Show # of garments selected -->
             <div class="d-flex mr-4">
               {{ selectedGarments.length }} garments selected
             </div>
@@ -324,34 +341,50 @@
             </template>
             <template v-slot:[`item.customer`]="{ item }">
               <div class="d-flex align-center">
-                <router-link
-                  class="hover-links"
-                  :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                <v-menu
+                  right
+                  open-on-hover
+                  offset-x
+                  transition="slide-y-reverse-transition"
+                  nudge-top="4"
+                  min-width="300"
+                  close-on-click
+                  :close-on-content-click="false"
+                  v-model="item.showCustomerPreviewCard"
                 >
-                  {{ item.customer }}
-                </router-link>
-                <div class="hover-part">
-                  <v-menu
-                    right
-                    transition="slide-y-reverse-transition"
-                    nudge-top="4"
-                    min-width="300"
-                    close-on-click
-                    :close-on-content-click="false"
-                    v-model="item.showCustomerPreviewCard"
-                  >
-                    <template v-slot:activator="{ on: onMenu }">
-                      <v-icon size="20" v-on="onMenu" class="ml-1"
-                        >mdi-account-box-outline</v-icon
+                  <template v-slot:activator="{ on: onMenu }">
+                    <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
+                        >mdi-account-circle</v-icon
+                      > -->
+                    <!-- show preview on hover -->
+                    <div
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      v-on="onMenu"
+                      class="customer-name"
+                    >
+                      <router-link
+                        class="hover-links"
+                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
                       >
-                    </template>
-                    <customer-preview-card
-                      :customer="item.customerObj"
-                      :tags="tags"
-                      @close="item.showCustomerPreviewCard = false"
-                    />
-                  </v-menu>
-                </div>
+                        {{ item.customer }}
+                      </router-link>
+                    </div>
+                    <!-- else smAndDown do not show on hover -->
+                    <div v-else class="customer-name">
+                      <router-link
+                        class="hover-links"
+                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                      >
+                        {{ item.customer }}
+                      </router-link>
+                    </div>
+                  </template>
+                  <customer-preview-card
+                    :customer="item.customerObj"
+                    :tags="tags"
+                    @close="item.showCustomerPreviewCard = false"
+                  />
+                </v-menu>
               </div>
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
@@ -400,7 +433,7 @@
               <v-chip
                 class="px-2"
                 dark
-                small
+                x-small
                 label
                 :color="item.statuses.color"
                 v-if="item.statuses"
@@ -586,6 +619,7 @@ export default {
   },
   data() {
     return {
+      showFilters: false,
       selectGarments: false,
       panel: 0,
       modelPlaceholder: null,
@@ -596,7 +630,7 @@ export default {
           text: "Client Name",
           value: "customer",
           cellClass: "customer-name",
-          width: "180px",
+          // width: "180px",
         },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
@@ -1507,7 +1541,10 @@ export default {
     opacity: 0.3;
   }
 }
-
+.customer-name {
+  width: max-content;
+  max-width: 240px;
+}
 .hover-check {
   border-radius: 5px;
   &:hover {
@@ -1556,18 +1593,6 @@ export default {
         width: 24px;
         left: -7px;
         top: -7px;
-      }
-    }
-
-    .customer-name {
-      .hover-part {
-        visibility: hidden;
-      }
-
-      &:hover {
-        .hover-part {
-          visibility: visible;
-        }
       }
     }
   }

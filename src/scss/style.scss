@@ -24,7 +24,12 @@ html {
 .v-menu__content {
   will-change: auto;
 }
-//container overwrites vuetify.css 25684
+//container overwrites vuetify.css
+@media (min-width: 960px) {
+  .container {
+    max-width: 1100px;
+  }
+}
 @media (min-width: 1904px) {
   .container {
     max-width: 1185px;
@@ -473,6 +478,12 @@ nav.v-navigation-drawer {
 .v-chip.v-size--default {
   font-size: 0.82rem;
 }
+.v-chip.v-size--x-small {
+    border-radius: 8px;
+    // font-size: 11px;
+    height: 22px;
+    font-size: .75rem;
+}
 //status chip
 .v-chip.status-chip {
   border: none !important;
@@ -601,6 +612,10 @@ nav.v-navigation-drawer {
 // 	}
 // }
 
+// Non-mobile row divider color
+.theme--light.v-data-table > .v-data-table__wrapper > table > tbody > tr:not(:last-child) > td:not(.v-data-table__mobile-row), .theme--light.v-data-table > .v-data-table__wrapper > table > tbody > tr:not(:last-child) > th:not(.v-data-table__mobile-row) {
+    border-bottom: thin solid rgba(0, 0, 0, 0.058);
+}
 // table row hover color
 .theme--light.v-data-table
   > .v-data-table__wrapper
@@ -609,6 +624,7 @@ nav.v-navigation-drawer {
   > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
   background: $hover-row-background-color;
 }
+
 
 //mobile
 .v-data-table-header-mobile__wrapper .v-chip__content {
@@ -654,6 +670,15 @@ nav.v-navigation-drawer {
 .v-text-field.v-input--dense:not(.v-text-field--outlined) input {
   padding: 4px 0 2px;
 }
+//outlined dense field height
+.v-text-field--outlined.v-input--dense.v-text-field--outlined > .v-input__control > .v-input__slot, .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled > .v-input__control > .v-input__slot {
+    min-height: 33px !important;
+    height: 33px !important;
+    i {
+      margin-top: -6px !important;
+    }
+}
+
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;
@@ -771,9 +796,9 @@ nav.v-navigation-drawer {
 //   }
 
 /*Hotjar label*/
-div#_hj-f5b2a1eb-9b07_feedback_minimized {
-  bottom: 10vh !important;
-}
+// div#_hj-f5b2a1eb-9b07_feedback_minimized {
+//   bottom: 10vh !important;
+// }
 
 // BUTTONS
 .v-btn.v-btn--outlined:after {
@@ -810,9 +835,14 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
   letter-spacing: 0.02rem;
 }
 .v-btn:not(.v-btn--round).v-size--default {
-  height: 31px;
   padding: 0 14px;
 }
+@media only screen and (min-width: 601px) {
+  .v-btn:not(.v-btn--round).v-size--default {
+  height: 31px;
+}
+}
+
 // icon colors
 .theme--light.v-icon,
 .theme--light.v-btn.v-btn--icon {
@@ -875,6 +905,14 @@ div#_hj-f5b2a1eb-9b07_feedback_minimized {
   }
   .v-data-table .v-data-table__mobile-row:nth-child(1) {
     margin-top: 10px;
+  }
+  // hide row hover on mobile {}
+.theme--light.v-data-table
+  > .v-data-table__wrapper
+  > table
+  > tbody
+  > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
+  background: none;
   }
 }
 //TRANSITIONS

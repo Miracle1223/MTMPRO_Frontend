@@ -1,7 +1,16 @@
 <template>
   <div>
     <v-card-text class="py-2 breadcrumb justify-center">
-      <v-container class="py-0 pl-10">
+      <v-container
+        class="py-0"
+        :class="
+          $vuetify.breakpoint.mdAndUp
+            ? 'px-10'
+            : $vuetify.breakpoint.xs
+            ? 'px-0'
+            : ''
+        "
+      >
         <router-link class="customer-name text--link" :to="'../../clients'"
           >Clients</router-link
         >
@@ -15,7 +24,7 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-7'">
+        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-5'">
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->
@@ -34,7 +43,7 @@
                   :size="$vuetify.breakpoint.smAndDown ? 76 : 60"
                   :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
                   :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: -10px'
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: -4px'
                   "
                   class="mr-5 d-flex"
                   style="filter: saturate(0.75)"
@@ -47,7 +56,7 @@
                   size="60"
                   class="mr-3 d-flex"
                   color="grey lighten-2"
-                  style="margin-top: -10px"
+                  style="margin-top: -4px"
                 >
                   mdi-account-circle
                 </v-icon>
@@ -107,7 +116,16 @@
                       }}</span>
                     </div>
                     <!-- Tagging -->
-                    <div class="mt-4 mb-7 d-flex">
+                    <div
+                      class="mt-4 d-flex"
+                      :class="
+                        $vuetify.breakpoint.smAndUp
+                          ? 'mb-7'
+                          : $vuetify.breakpoint.xs
+                          ? 'mb-5'
+                          : ''
+                      "
+                    >
                       <v-icon
                         class=""
                         color="grey"
@@ -145,7 +163,9 @@
             >
               <v-card-text
                 class="pa-0 d-flex"
-                :class="$vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2'"
+                :class="
+                  $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
+                "
               >
                 <div class="d-flex">
                   <div>
@@ -228,7 +248,7 @@
 
         <v-tabs-items :value="tab">
           <!--Orders-->
-          <v-tab-item value="orders" transition="fade-up">
+          <v-tab-item value="orders" :transition="false">
             <v-container class="py-0">
               <CustomerOrdersListTable
                 :customer="customerOrder"
@@ -239,7 +259,7 @@
           </v-tab-item>
 
           <!--Measurements-->
-          <v-tab-item value="measurements" transition="fade-up">
+          <v-tab-item value="measurements" :transition="false">
             <v-container class="py-0">
               <CustomerMeasurementsListTable
                 @updateOngoingCustomer="getCustomer()"
@@ -251,7 +271,7 @@
           </v-tab-item>
 
           <!--Alterations-->
-          <v-tab-item value="alterations" transition="fade-up">
+          <v-tab-item value="alterations" :transition="false">
             <v-container class="py-0">
               <CustomerAlterations
                 :customer="customer"
@@ -264,7 +284,7 @@
           </v-tab-item>
 
           <!--Wardrobe-->
-          <v-tab-item value="wardrobe" transition="fade-up">
+          <v-tab-item value="wardrobe" :transition="false">
             <v-container class="py-0">
               <CustomerWardrobe :customerWardobe="customerWardobe" />
               <v-spacer class="pb-10"></v-spacer>
@@ -272,11 +292,7 @@
           </v-tab-item>
 
           <!--Details-->
-          <v-tab-item
-            value="details"
-            transition="fade-up"
-            reverse-transition="fade-up"
-          >
+          <v-tab-item value="details" :transition="false">
             <v-container class="py-0">
               <v-card flat>
                 <v-card-title class="title">
@@ -1117,7 +1133,7 @@ export default {
 }
 @media (min-width: 960px) {
   .v-tabs::v-deep .v-slide-group__wrapper {
-    max-width: 1185px;
+    max-width: 1100px;
   }
 }
 .v-chip::v-deep.v-size--default {

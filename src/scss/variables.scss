@@ -2,11 +2,11 @@
 
 //BREAKPOINTS
 $grid-breakpoints: (
-  'xs': 0,
-  'sm': 340px,
-  'md': 540px, 
-  'lg': 960px, // - 24px, 
-  'xl': 1536px, // - 24px //1536px
+  'xs': 0, //mobile phone
+  'sm': 600px, //tablet
+  'md': 960px, //default:1264 laptop, small desktop
+  'lg': 1536px, // - 24px, Hi res laptop of desktop
+  'xl': 1904px, // - 24px //1536px large desktop
 );
 
 //GLOBALS
