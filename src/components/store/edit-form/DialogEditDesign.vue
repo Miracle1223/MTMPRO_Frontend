@@ -494,10 +494,7 @@
         </v-col>
 
         <!--right container-->
-        <v-col
-          class="container-right col-md-7 custom-scroll"
-          :class="$vuetify.breakpoint.smAndUp ? 'white' : 'white'"
-        >
+        <v-col class="container-right col-md-7 custom-scroll white">
           <div v-if="selectedChildElement">
             <!--field card-->
             <v-card
@@ -516,7 +513,7 @@
                 class="text-capitalize"
                 :class="
                   $vuetify.breakpoint.smAndUp
-                    ? 'headline pb-7 px-0'
+                    ? 'headline pb-7 px-3'
                     : $vuetify.breakpoint.xs
                     ? 'pt-2 pb-0'
                     : ''
@@ -526,13 +523,21 @@
                 <br />
               </v-card-title>
               <v-card-subtitle
-                class="pl-1 manf-code"
+                class="px-3 manf-code"
                 style="margin-top: -22px"
                 v-if="(garment && garment.showManuCode) || showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
-              <v-card-text class="pa-0">
+              <v-card-text
+                :class="
+                  $vuetify.breakpoint.smAndUp
+                    ? 'ma-0 px-3'
+                    : $vuetify.breakpoint.xs
+                    ? 'px-6'
+                    : ''
+                "
+                >>
                 <component
                   v-if="showComponent"
                   :is="isComponent"
