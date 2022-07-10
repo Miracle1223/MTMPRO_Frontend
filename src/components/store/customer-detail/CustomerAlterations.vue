@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text class="pb-2">
+      <v-card-text class="pb-2 pt-7">
         <v-btn
           color="primary"
           id="add-orders-button"
@@ -16,7 +16,7 @@
         <v-data-table
           show-expand
           single-expand
-          class="custom-action-icon elevation-1"
+          class="custom-action-icon elevation-0"
           :loading="isLoadingAlterationTickets"
           loading-text="Loading... please wait"
           :headers="headers"
@@ -51,34 +51,34 @@
               <span>{{ item.garmentObj.createdByName }}</span>
             </v-tooltip>
           </template>
-          <template v-slot:[`item.note`]="{ item }">
-            <div v-html="item.note" class="note-text"></div>
-          </template>
           <template v-slot:[`item.images`]="{ item }">
             <div class="d-flex items-center justify-center">
-              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
-                <img
-                  alt="Image 1"
-                  :src="item.img1"
-                  class="img-optimize"
-                  v-if="item.img1"
-                />
+              <v-avatar
+                v-if="item.img1"
+                tile
+                size="28"
+                class="mr-2"
+                color="grey lighten-2"
+              >
+                <img alt="Image 1" :src="item.img1" class="img-optimize" />
               </v-avatar>
-              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
-                <img
-                  alt="Image 2"
-                  :src="item.img2"
-                  class="img-optimize"
-                  v-if="item.img2"
-                />
+              <v-avatar
+                v-if="item.img2"
+                tile
+                size="28"
+                class="mr-2"
+                color="grey lighten-2"
+              >
+                <img alt="Image 2" :src="item.img2" class="img-optimize" />
               </v-avatar>
-              <v-avatar tile size="28" class="mr-2" color="grey lighten-2">
-                <img
-                  alt="Image 3"
-                  :src="item.img3"
-                  class="img-optimize"
-                  v-if="item.img3"
-                />
+              <v-avatar
+                v-if="item.img3"
+                tile
+                size="28"
+                class="mr-2"
+                color="grey lighten-2"
+              >
+                <img alt="Image 3" :src="item.img3" class="img-optimize" />
               </v-avatar>
             </div>
           </template>
@@ -89,34 +89,49 @@
           </template>
           <template v-slot:expanded-item="{ headers, item }">
             <td :colspan="headers.length">
-              <v-list dense class="py-0">
-                <!-- <transition-group name="slide-x-transition" tag="div"> -->
-                <v-list-item
-                  class="my-0 selected-alts-item"
-                  v-for="alteration in item.fields"
-                  :key="alteration.id"
-                >
-                  <v-list-item-title
-                    >{{ alteration.garmentType }}
-                  </v-list-item-title>
-                  <v-list-item-title
-                    >{{ alteration.action }}
-                  </v-list-item-title>
-                  <v-list-item-title>{{
-                    alteration.alteration
-                  }}</v-list-item-title>
-                  <v-list-item-title>{{ alteration.amount }}</v-list-item-title>
-                  <v-list-item-title>{{ alteration.note }}</v-list-item-title>
-                  <!-- <v-list-item-action class="my-1">
-                    <v-btn icon @click="removeAlteration(alteration)">
-                      <v-icon color="error" size="17">
-                        mdi-trash-can-outline
-                      </v-icon>
-                    </v-btn>
-                  </v-list-item-action> -->
-                </v-list-item>
-                <!-- </transition-group> -->
-              </v-list>
+              <v-row class="my-5 mx-0">
+                <v-col cols="8">
+                  Alterations
+                  <v-card outlined class="">
+                    <v-list dense class="py-0">
+                      <!-- <transition-group name="slide-x-transition" tag="div"> -->
+                      <v-list-item
+                        class="my-0 selected-alts-item"
+                        v-for="alteration in item.fields"
+                        :key="alteration.id"
+                      >
+                        <v-list-item-title
+                          >{{ alteration.garmentType }}
+                        </v-list-item-title>
+                        <v-list-item-title
+                          >{{ alteration.action }}
+                        </v-list-item-title>
+                        <v-list-item-title>{{
+                          alteration.alteration
+                        }}</v-list-item-title>
+                        <v-list-item-title>{{
+                          alteration.amount
+                        }}</v-list-item-title>
+                        <v-list-item-title>{{
+                          alteration.note
+                        }}</v-list-item-title>
+                        <!-- <v-list-item-action class="my-1">
+                        <v-btn icon @click="removeAlteration(alteration)">
+                          <v-icon color="error" size="17">
+                            mdi-trash-can-outline
+                          </v-icon>
+                        </v-btn>
+                      </v-list-item-action> -->
+                      </v-list-item>
+                      <!-- </transition-group> -->
+                    </v-list>
+                  </v-card>
+                </v-col>
+                <v-col cols="3">
+                  Notes:
+                  <div v-html="item.note" class="note-text"></div>
+                </v-col>
+              </v-row>
             </td>
           </template>
         </v-data-table>
@@ -168,15 +183,15 @@ export default {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
+        { text: "", value: "data-table-expand", align: "center" },
         { text: "Date", value: "created" },
         { text: "Due Date", value: "expectedBy" },
         { text: "Created by", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },
         { text: "Garment #", value: "garmentNumber" },
-        { text: "Note", value: "note" },
+        // { text: "Note", value: "note" },
         { text: "Image", value: "images", align: "center" },
         { value: "action", sortable: false, width: 30 },
-        { text: "", value: "data-table-expand", align: "center" },
       ],
       isLoadingAlterationTickets: false,
       loadingRemove: false,
@@ -229,6 +244,21 @@ export default {
 .v-data-table::v-deep {
   .note-text p {
     margin: 0;
+  }
+  > .v-data-table__wrapper tbody tr.v-data-table__expanded__content {
+    box-shadow: none;
+  }
+  .v-data-table__expanded__row {
+    transition: all 0.3s ease;
+    background: $highlight-background-color;
+
+    &:hover {
+      transition: all 0.3s ease;
+      background: $highlight-background-color !important;
+    }
+    td:not(.v-data-table__mobile-row) {
+      border-bottom: none !important;
+    }
   }
 }
 </style>

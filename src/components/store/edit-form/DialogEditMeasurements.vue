@@ -156,19 +156,14 @@
 
                     <!-- Manufacturer Name -->
                     <v-card-text
-                      class="pa-0 ml-4"
-                      style="
-                        width: fit-content;
-                        font-family: Lato;
-                        margin-bottom: -7px;
-                      "
+                      class="pa-0 ml-4 manf-name"
                       v-if="cf.manufacturer"
                       >{{ cf.manufacturer.showName }}</v-card-text
                     >
 
                     <v-spacer></v-spacer>
 
-                    <!-- template menu -->
+                    <!-- try-on size -->
                     <v-menu
                       left
                       offset-y
@@ -179,7 +174,9 @@
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
                         !previewMode &&
-                        !searchFields
+                        !searchFields &&
+                        templates &&
+                        templates.length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -1040,6 +1037,10 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.manf-name {
+  width: fit-content;
+  margin-bottom: -7px;
+}
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
 }

@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text class="pb-2">
+      <v-card-text class="pb-2 pt-7">
         <v-btn
           color="primary"
           :loading="isloadingCO"
@@ -78,7 +78,7 @@
               class="primary--text float-right"
             >
               Go to order
-              <v-icon right size="16">mdi-arrow-right-thin</v-icon>
+              <!-- <v-icon right size="16">mdi-arrow-right-thin</v-icon> -->
             </v-btn>
           </template>
         </v-data-table>

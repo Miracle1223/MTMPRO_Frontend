@@ -43,7 +43,7 @@
                   :size="$vuetify.breakpoint.smAndDown ? 76 : 60"
                   :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
                   :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: -4px'
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 0px'
                   "
                   class="mr-5 d-flex"
                   style="filter: saturate(0.75)"
@@ -68,8 +68,8 @@
                     {{ customer | name }}
 
                     <v-icon
-                      size="18"
-                      color="grey lighten-1"
+                      size="16"
+                      color="grey"
                       @click="$refs.DialogCustomerInfo.open(customer)"
                       class="ml-2 align-self-end"
                       >mdi-pencil</v-icon

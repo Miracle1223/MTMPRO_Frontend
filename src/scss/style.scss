@@ -82,7 +82,17 @@ html {
 }
 .v-card__subtitle {
   color: rgba(0, 0, 0, 0.9) !important;
+  &.caps {
+    text-transform: uppercase;
+    font-size: .82rem !important;
+    font-weight: 600;
+    letter-spacing: .13rem !important;
+    word-spacing: 0.2rem;
+    color: rgba(0, 0, 0, 0.4) !important;
+    font-family: 'Montserrat';
 }
+}
+
 //card element padding
 .v-card__subtitle,
 .v-card__text,
@@ -375,7 +385,7 @@ nav.v-navigation-drawer {
         // color: #333 !important;
       }
       &:before {
-        opacity: .07 !important;
+        opacity: .05 !important;
       }
     }
     > .theme--light.v-icon {
@@ -483,6 +493,9 @@ nav.v-navigation-drawer {
     // font-size: 11px;
     height: 22px;
     font-size: .75rem;
+    .v-chip__content {
+      margin-top: -1px;
+    }
 }
 //status chip
 .v-chip.status-chip {
@@ -553,6 +566,22 @@ nav.v-navigation-drawer {
 }
 
 // TABLES
+
+
+// table row hover color
+.theme--light.v-data-table
+  > .v-data-table__wrapper
+  > table
+  > tbody
+  > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
+  background: $hover-row-background-color;
+}
+// row highlight color
+.theme--light.v-data-table tbody tr.v-data-table__selected {
+background: $highlight-background-color !important;
+//f5f5f1
+}
+
 //progress bar height
 .v-data-table > .v-data-table__wrapper > table > thead .v-progress-bar {
   height: 3px !important;
@@ -615,14 +644,6 @@ nav.v-navigation-drawer {
 // Non-mobile row divider color
 .theme--light.v-data-table > .v-data-table__wrapper > table > tbody > tr:not(:last-child) > td:not(.v-data-table__mobile-row), .theme--light.v-data-table > .v-data-table__wrapper > table > tbody > tr:not(:last-child) > th:not(.v-data-table__mobile-row) {
     border-bottom: thin solid rgba(0, 0, 0, 0.058);
-}
-// table row hover color
-.theme--light.v-data-table
-  > .v-data-table__wrapper
-  > table
-  > tbody
-  > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
-  background: $hover-row-background-color;
 }
 
 
