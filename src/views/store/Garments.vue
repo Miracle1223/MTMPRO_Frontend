@@ -340,10 +340,12 @@
               'items-per-page-options': [25, 50, 100, -1],
             }"
             :search="search"
-            :custom-sort="customSort"
+            :options.sync="options"
+            :server-items-length="total"
             flat
             no-data-text="No Data"
           >
+            <!-- :custom-sort="customSort" -->
             <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
@@ -642,12 +644,12 @@ export default {
         },
         { text: "Garment", value: "garmentType" },
         // { text: "Manf", value: "manf" },
-        { text: "Garment #", value: "garmentNumber" },
-        { text: "Fabric", value: "fabric" },
+        { text: "Garment #", value: "garmentNumber", sortable: false },
+        { text: "Fabric", value: "fabric", sortable: false },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
-        { text: "Status", value: "status" },
+        { text: "Status", value: "status", sortable: false },
         {
           text: "Days in Status",
           value: "status_date",
@@ -693,7 +695,23 @@ export default {
       tags: [],
       curTag: null,
       showCustomerPreviewCard: false,
+      options: {
+        groupBy: [],
+        groupDesc: [],
+        itemsPerPage: 25,
+        multiSort: false,
+        mustSort: false,
+        page: 1,
+        sortBy: [],
+        sortDesc: [],
+      },
+      total: 0,
     };
+  },
+  watch: {
+    options(v) {
+      this.fetchAllOrders();
+    },
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -834,9 +852,9 @@ export default {
           });
         }
 
-        items.sort((a, b) => {
-          return new Date(b.created).getTime() - new Date(a.created).getTime();
-        });
+        // items.sort((a, b) => {
+        //   return new Date(b.created).getTime() - new Date(a.created).getTime();
+        // });
         return items;
       } else {
         return items;
@@ -916,27 +934,51 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    // async fetchAllOrders() {
+    //   const vm = this;
+    //   vm.setLoading(true);
+    //   try {
+    //     const resp = await vm.$http.get(
+    //       "/garment/store/" + parseInt(vm.storeId)
+    //     );
+    //     resp.data.forEach((item) => {
+    //       item.showCustomerPreviewCard = false;
+    //     });
+    //     vm.orders = resp.data;
+    //     this.updateManufactureShowName();
+    //     this.getCountsPerStatus();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   } finally {
+    //     vm.setLoading(false);
+    //   }
+    // },
     async fetchAllOrders() {
       const vm = this;
-      vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(
-          "/garment/store/" + parseInt(vm.storeId)
+        const resp = await vm.$http.post(
+          "/garment/store/" + parseInt(vm.storeId),
+          { options: vm.options }
         );
-        resp.data.forEach((item) => {
+
+        const { total, garments } = resp.data;
+        garments.forEach((item) => {
           item.showCustomerPreviewCard = false;
         });
-        vm.orders = resp.data;
-        this.updateManufactureShowName();
-        this.getCountsPerStatus();
+        vm.orders = garments;
+        vm.total = total;
+        vm.updateManufactureShowName();
+        vm.getCountsPerStatus();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
-      } finally {
-        vm.setLoading(false);
       }
     },
     async fetchGarment(garmentId) {
@@ -1041,30 +1083,30 @@ export default {
       const secondDate = new Date();
       return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
     },
-    customSort(items, index, isDesc) {
-      if (index[0] != "status_date") {
-        items.sort((a, b) => {
-          if (isDesc[0]) {
-            return a[index] < b[index] ? -1 : 1;
-          } else {
-            return b[index] < a[index] ? -1 : 1;
-          }
-        });
-      } else {
-        items.sort((a, b) => {
-          let da = this.diffDate(a[index]),
-            db = this.diffDate(b[index]);
+    // customSort(items, index, isDesc) {
+    //   if (index[0] != "status_date") {
+    //     items.sort((a, b) => {
+    //       if (isDesc[0]) {
+    //         return a[index] < b[index] ? -1 : 1;
+    //       } else {
+    //         return b[index] < a[index] ? -1 : 1;
+    //       }
+    //     });
+    //   } else {
+    //     items.sort((a, b) => {
+    //       let da = this.diffDate(a[index]),
+    //         db = this.diffDate(b[index]);
 
-          if (isDesc[0]) {
-            return da < db ? -1 : 1;
-          } else {
-            return db < da ? -1 : 1;
-          }
-        });
-      }
+    //       if (isDesc[0]) {
+    //         return da < db ? -1 : 1;
+    //       } else {
+    //         return db < da ? -1 : 1;
+    //       }
+    //     });
+    //   }
 
-      return items;
-    },
+    //   return items;
+    // },
     replaceGarment(garment) {
       let order = this.orders.find((order) => order.id == garment.id);
 
@@ -1091,12 +1133,12 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
-      if (item.order.orderDate) {
-        obj.created = new Date(item.order.orderDate);
+      if (item.createdDate) {
+        obj.created = new Date(item.createdDate);
       } else {
         obj.created = null;
       }
-      obj.created_org = item.order.orderDate;
+      obj.created_org = item.createdDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
