@@ -422,12 +422,6 @@ export default {
           "/garment/garmentworkflowhistory/" + parseInt(garmentId)
         );
 
-        let deliveredIndex = resp.data.findIndex(
-          (workflowStatus) =>
-            workflowStatus.statusWorkflow.toUpperCase() ==
-            "Delivered to Client".toUpperCase()
-        );
-
         for (const workflowStatus of resp.data) {
           let status = this.garmentStatuses.find(
             (o) =>
@@ -446,7 +440,10 @@ export default {
             daysPassed = diffDate(new Date(workflowStatus.createdDate));
           }
 
-          if (this.workflowStatuses.length <= deliveredIndex) {
+          if (
+            workflowStatus.statusWorkflow.toUpperCase() ==
+            "Delivered to Client".toUpperCase()
+          ) {
             daysPassed = -1;
           }
 
