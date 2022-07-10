@@ -208,7 +208,7 @@
                   class="d-flex pr-3"
                   style="min-width: 200px; max-width: 280px"
                 >
-                  <v-list style="width: 100%" class="actions-list">
+                  <v-list style="width: 100%" class="select-list">
                     <v-list-item-group v-model="curActionIndex">
                       <v-list-item
                         v-for="(action, i) in actions"
@@ -249,7 +249,11 @@
                     overflow-y: auto;
                   "
                 >
-                  <v-list color="w-100" style="height: fit-content">
+                  <v-list
+                    color="w-100"
+                    style="height: fit-content; margin-left: 1px"
+                    class="select-list"
+                  >
                     <div v-if="isLoadingAlterations" class="text-center">
                       <v-progress-circular
                         indeterminate
@@ -1419,24 +1423,24 @@ export default {
 .selected-alts-item:not(:last-of-type) {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
-.actions-list::v-deep {
+.select-list::v-deep {
   i {
     color: #bdbdbd;
   }
   .selected {
-    i {
-      opacity: 0.6 !important;
-      color: white !important;
+    border-radius: 3px;
+    background: $highlight-background-color !important;
+    // border-left: 6px solid var(--v-primary-base);
+    outline: thin solid var(--v-primary-base);
+
+    &::before {
+      background: transparent !important;
+      opacity: 0 !important;
     }
-  }
-}
-.selected {
-  border-radius: 5px;
-  background: #668da6 !important;
-  color: white !important;
-  &::before {
-    background: transparent !important;
-    opacity: 0 !important;
+    i {
+      opacity: 0.8 !important;
+      color: #000;
+    }
   }
 }
 

@@ -2,11 +2,11 @@
 
 //BREAKPOINTS
 $grid-breakpoints: (
-  'xs': 0,
-  'sm': 340px,
-  'md': 540px, 
-  'lg': 960px, // - 24px, 
-  'xl': 1536px, // - 24px //1536px
+  'xs': 0, //mobile phone
+  'sm': 600px, //tablet
+  'md': 960px, //default:1264 laptop, small desktop
+  'lg': 1536px, // - 24px, Hi res laptop of desktop
+  'xl': 1904px, // - 24px //1536px large desktop
 );
 
 //GLOBALS
@@ -15,7 +15,7 @@ $body-font-family: "Lato", sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
 $hover-row-background-color: rgba(0, 0, 0, 0.015);
-$highlight-background-color: #eeeeea; //f1f1ea
+$highlight-background-color: #f5f5f1; //eeeeea; //f1f1ea
 
 //TOOLBAR
 $toolbar-elevation: 0 !default; //4 default

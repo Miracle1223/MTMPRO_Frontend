@@ -167,9 +167,9 @@
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
+                <!-- <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
                   link.icon
-                }}</v-icon>
+                }}</v-icon> -->
                 {{ link.title }}
               </v-btn>
             </template>
