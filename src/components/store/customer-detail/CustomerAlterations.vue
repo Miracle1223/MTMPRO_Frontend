@@ -40,7 +40,7 @@
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
-                <v-avatar size="28" class="mr-2" v-on="on">
+                <v-avatar size="25" class="mr-2" v-on="on">
                   <img
                     alt="Avatar"
                     :src="item.garmentObj.createdBy"
