@@ -1130,9 +1130,11 @@ export default {
     margin-left: 36px !important;
   }
 }
-@media (min-width: 1264px) {
-  .v-tabs::v-deep .v-slide-group__wrapper {
-    max-width: 1185px;
+@media (min-width: 1904px) {
+  .v-tabs::v-deep {
+    .v-slide-group__wrapper {
+      max-width: 1185px !important;
+    }
   }
 }
 @media (min-width: 960px) {

@@ -364,8 +364,12 @@
                           <!-- Option Name -->
                           <v-list-item-content>
                             <v-card-text class="pa-0 black--text">
-                              <div class="mb-n1">{{ opt.value }}</div>
-                              <div class="caption">
+                              <div
+                                :style="field.mfCode ? 'margin-top: 2px' : ''"
+                              >
+                                {{ opt.value }}
+                              </div>
+                              <div class="caption" style="margin-top: -2px">
                                 {{ opt.mfCode ? opt.mfCode : field.mfCode }}
                               </div>
                             </v-card-text>
@@ -701,8 +705,13 @@ export default {
     background: none !important;
   }
 }
-.field-type::v-deep .v-select__selection--comma {
-  padding-bottom: 4px !important;
+.field-type::v-deep {
+  .v-list--dense .v-list-item {
+    height: auto;
+  }
+  .v-select__selection--comma {
+    padding-bottom: 4px !important;
+  }
 }
 nav::v-deep {
   will-change: auto;
