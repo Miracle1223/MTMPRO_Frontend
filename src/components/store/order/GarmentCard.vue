@@ -332,13 +332,11 @@
         </div>
 
         <v-divider class="grey lighten-4"></v-divider>
+
         <!-- Card Header -->
         <div class="d-flex justify-space-between align-start mt-1">
           <!--Garment Type-->
-          <v-card-title
-            class="title pt-2 pb-2 pr-2"
-            style="font-size: 1.26rem !important; line-height: 1.3"
-          >
+          <v-card-title class="title pt-2 pb-4 pr-2" style="line-height: 1.3">
             <span v-if="garment.form && garment.form.garmentType">
               {{ garment.form.garmentType.name }}
             </span>
@@ -887,7 +885,7 @@
         </v-card-text> -->
 
         <!--Name and Garment Number-->
-        <v-card-text class="pb-0">
+        <v-card-text class="pt-0 pb-0">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -908,7 +906,7 @@
         </v-card-text>
         <!-- Status Chip -->
         <v-chip
-          small
+          x-small
           label
           dark
           :color="getColor(garment.statusWorkflow)"
@@ -939,7 +937,7 @@
         <!-- Rush Status -->
         <v-chip
           v-if="garment.priority === 'rush'"
-          small
+          x-small
           outlined
           label
           color="error"

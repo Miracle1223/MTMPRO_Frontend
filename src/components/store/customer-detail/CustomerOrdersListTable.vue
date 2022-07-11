@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text class="pb-2 pt-7">
+      <v-card-text class="pt-7">
         <v-btn
           color="primary"
           :loading="isloadingCO"
@@ -28,7 +28,7 @@
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
-                <v-avatar size="28" class="mr-2" v-on="on">
+                <v-avatar size="24" class="mr-2" v-on="on">
                   <img
                     alt="Avatar"
                     :src="item.createdBy"
@@ -108,7 +108,7 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
+        { text: "Clothier", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         { value: "action", sortable: false },
