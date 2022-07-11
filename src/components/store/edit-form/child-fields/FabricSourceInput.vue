@@ -65,6 +65,12 @@ export default {
     );
   },
   watch: {
+    "item.selected"() {
+      this.fabricSourceId = this.item.selected;
+      this.index = this.fabricSources.findIndex(
+        (fs) => fs.id == this.fabricSourceId
+      );
+    },
     fabricSourceId() {
       this.update();
     },

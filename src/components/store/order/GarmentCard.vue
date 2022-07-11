@@ -887,7 +887,7 @@
         </v-card-text> -->
 
         <!--Name and Garment Number-->
-        <v-card-text class="pb-0">
+        <v-card-text class="pt-0 pb-0">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
@@ -908,7 +908,7 @@
         </v-card-text>
         <!-- Status Chip -->
         <v-chip
-          small
+          x-small
           label
           dark
           :color="getColor(garment.statusWorkflow)"
@@ -939,7 +939,7 @@
         <!-- Rush Status -->
         <v-chip
           v-if="garment.priority === 'rush'"
-          small
+          x-small
           outlined
           label
           color="error"

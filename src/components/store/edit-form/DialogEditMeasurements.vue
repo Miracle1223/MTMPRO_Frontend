@@ -156,19 +156,14 @@
 
                     <!-- Manufacturer Name -->
                     <v-card-text
-                      class="pa-0 ml-4"
-                      style="
-                        width: fit-content;
-                        font-family: Lato;
-                        margin-bottom: -7px;
-                      "
+                      class="pa-0 ml-4 manf-name"
                       v-if="cf.manufacturer"
                       >{{ cf.manufacturer.showName }}</v-card-text
                     >
 
                     <v-spacer></v-spacer>
 
-                    <!-- template menu -->
+                    <!-- try-on size -->
                     <v-menu
                       left
                       offset-y
@@ -179,7 +174,9 @@
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
                         !previewMode &&
-                        !searchFields
+                        !searchFields &&
+                        templates &&
+                        templates.length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -351,10 +348,7 @@
         </v-col>
 
         <!-- right container -->
-        <v-col
-          class="container-right col-md-7 custom-scroll"
-          :class="$vuetify.breakpoint.smAndUp ? 'background' : 'white'"
-        >
+        <v-col class="container-right col-md-7 custom-scroll white">
           <div
             v-if="selectedChildElement"
             :class="{ zoomed: isZoomed }"
@@ -362,22 +356,21 @@
           >
             <!--field card-->
             <v-card
-              :outlined="$vuetify.breakpoint.smAndUp"
-              :flat="$vuetify.breakpoint.xs"
-              class="px-2 pt-3 pb-4"
+              flat
+              class="pa-0"
               :class="
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
                   ? 'mt-5 mx-5 pad-bottom'
-                  : 'mt-12 mx-12 pad-bottom'
+                  : 'mt-6 mx-10 pad-bottom'
               "
             >
               <v-card-title
                 class="text-capitalize"
                 :class="
                   $vuetify.breakpoint.smAndUp
-                    ? 'headline pb-7'
+                    ? 'headline pb-7 px-3'
                     : $vuetify.breakpoint.xs
                     ? 'pt-2 pb-0'
                     : ''
@@ -385,7 +378,22 @@
               >
                 {{ selectedChildElement.name }}
               </v-card-title>
-              <v-card-text>
+              <!-- <v-card-subtitle
+                class="px-3 manf-code"
+                style="margin-top: -22px"
+                v-if="(garment && garment.showManuCode) || showManuCode"
+              >
+                {{ selectedChildElement.mfCode }}
+              </v-card-subtitle> -->
+              <v-card-text
+                :class="
+                  $vuetify.breakpoint.smAndUp
+                    ? 'ma-0 px-3'
+                    : $vuetify.breakpoint.xs
+                    ? 'px-6'
+                    : ''
+                "
+              >
                 <component
                   v-if="showComponent"
                   :is="isComponent"
@@ -1029,6 +1037,10 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.manf-name {
+  width: fit-content;
+  margin-bottom: -7px;
+}
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
 }

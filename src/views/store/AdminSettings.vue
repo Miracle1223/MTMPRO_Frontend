@@ -11,11 +11,12 @@
           ref="tabs"
           :vertical="$vuetify.breakpoint.mdAndUp"
           :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'"
+          color="#444"
         >
           <template v-if="$vuetify.breakpoint.mdAndUp">
             <v-card class="mr-12" flat>
-              <v-card-title class="title pl-2 pt-1"
-                >Order Management</v-card-title
+              <v-card-subtitle class="caps pb-2 pl-2 pt-1"
+                >Order Management</v-card-subtitle
               >
               <v-tab href="#forms"
                 ><v-icon left size="18">mdi-table</v-icon>Order Forms</v-tab
@@ -27,11 +28,13 @@
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
               >
-              <!-- <v-tab href="#alterations"
+              <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
-              > -->
+              >
 
-              <v-card-title class="title pt-7 pl-2">Templates</v-card-title>
+              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
+                >Templates</v-card-subtitle
+              >
               <v-tab href="#template"
                 ><v-icon left size="17">mdi-palette-outline</v-icon>Style
                 Templates</v-tab
@@ -40,7 +43,9 @@
                 ><v-icon left size="17">mdi-human-male-height</v-icon>Try-on
                 Sizes</v-tab
               >
-              <v-card-title class="title pt-7 pl-2">Fabrics</v-card-title>
+              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
+                >Fabrics</v-card-subtitle
+              >
               <v-tab href="#fabrics"
                 ><v-icon left size="17">mdi-select-inverse</v-icon>Fabric
                 Options</v-tab
@@ -48,16 +53,20 @@
               <v-tab href="#fabric_pos" v-if="isPOEnabled">
                 <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
               </v-tab>
-              <v-card-title class="title pt-7 pl-2">Tracking</v-card-title>
+              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
+                >Tracking</v-card-subtitle
+              >
               <v-tab href="#status"
                 ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
                 Status</v-tab
               >
               <!-- <v-tab href="#tasks"
-                ><v-icon left size="17">mdi-checkbox-marked-circle-outline</v-icon>Tasks</v-tab
+                ><v-icon left size="17"
+                  >mdi-checkbox-marked-circle-outline</v-icon
+                >Tasks</v-tab
               > -->
-              <v-card-title class="title pt-7 pl-2"
-                >Data Management</v-card-title
+              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
+                >Data Management</v-card-subtitle
               >
               <v-tab href="#users"
                 ><v-icon left size="17">mdi-account-multiple</v-icon>Team
@@ -81,9 +90,9 @@
               ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
               Options</v-tab
             >
-            <!-- <v-tab href="#alterations"
+            <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations
-            </v-tab> -->
+            </v-tab>
             <v-tab href="#template"
               ><v-icon left size="17">mdi-palette-outline</v-icon>Style
               Templates</v-tab
