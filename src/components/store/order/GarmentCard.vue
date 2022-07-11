@@ -332,13 +332,11 @@
         </div>
 
         <v-divider class="grey lighten-4"></v-divider>
+
         <!-- Card Header -->
         <div class="d-flex justify-space-between align-start mt-1">
           <!--Garment Type-->
-          <v-card-title
-            class="title pt-2 pb-2 pr-2"
-            style="font-size: 1.26rem !important; line-height: 1.3"
-          >
+          <v-card-title class="title pt-2 pb-4 pr-2" style="line-height: 1.3">
             <span v-if="garment.form && garment.form.garmentType">
               {{ garment.form.garmentType.name }}
             </span>
