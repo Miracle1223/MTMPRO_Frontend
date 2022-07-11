@@ -662,6 +662,7 @@
                 :disabled="!selectedGarments.length"
                 large
                 text
+                @click="saveAlteration(true)"
               >
                 Finish and Add Another Garment
               </v-btn>
@@ -670,7 +671,7 @@
                 elevation="0"
                 :disabled="!selectedGarments.length"
                 large
-                @click="saveAlteration"
+                @click="saveAlteration(false)"
               >
                 Finish
               </v-btn>
@@ -1228,7 +1229,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async saveAlteration() {
+    async saveAlteration(bAgain) {
       const vm = this;
       try {
         if (!vm.selectedGarment) {
@@ -1279,8 +1280,14 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        vm.reset();
         vm.$emit("added");
+
+        if (bAgain) {
+          vm.open();
+          vm.formStep = 1;
+        } else {
+          vm.reset();
+        }
       } catch (error) {
         console.log(error);
         const obj = {
