@@ -537,7 +537,7 @@
                     ? 'px-6'
                     : ''
                 "
-                >>
+              >
                 <component
                   v-if="showComponent"
                   :is="isComponent"
