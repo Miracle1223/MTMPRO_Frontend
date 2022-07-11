@@ -50,7 +50,7 @@
                 >
                   <!-- Title -->
                   <div>
-                    <v-card-title class="px-0 pt-0 pb-2 headline"
+                    <v-card-title class="px-0 pt-0 pb-0 headline"
                       >Order</v-card-title
                     >
                     <v-card-title class="pa-0 mb-5 title">{{

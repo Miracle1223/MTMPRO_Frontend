@@ -167,9 +167,9 @@
                 :to="link.path"
                 :disabled="storeId === null"
               >
-                <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
+                <!-- <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
                   link.icon
-                }}</v-icon>
+                }}</v-icon> -->
                 {{ link.title }}
               </v-btn>
             </template>
@@ -188,7 +188,7 @@
               class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': helpDrawer }"
             >
-              <v-icon dark color="white" size="18"
+              <v-icon dark color="white" size="16"
                 >mdi-help-circle-outline</v-icon
               >
             </v-btn>
@@ -207,10 +207,10 @@
               class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': fullscreen }"
             >
-              <v-icon v-if="!fullscreen" dark color="background" size="21"
+              <v-icon v-if="!fullscreen" dark color="background" size="20"
                 >mdi-fullscreen</v-icon
               >
-              <v-icon v-else dark color="background" size="21"
+              <v-icon v-else dark color="background" size="20"
                 >mdi-fullscreen-exit</v-icon
               >
             </v-btn>
@@ -229,7 +229,7 @@
               :disabled="storeId === null"
               class="toolbar-btn"
             >
-              <v-icon size="18">mdi-cog</v-icon>
+              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
             </v-btn>
           </template>
           Settings
@@ -240,11 +240,12 @@
           offset-y
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
+          open-on-hover
         >
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar
-              size="36"
+              size="30"
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
@@ -660,8 +661,8 @@ export default Vue.extend({
 .store-name {
   font-family: "Montserrat";
   text-transform: uppercase;
-  letter-spacing: 0.15rem;
-  font-size: 1.1rem;
+  letter-spacing: 0.18rem;
+  font-size: 1rem;
   font-weight: 300;
   // text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
@@ -688,7 +689,7 @@ export default Vue.extend({
 .theme--dark.v-btn--active:before,
 .theme--dark.v-btn--active:hover:before,
 .theme--dark.v-btn:focus:before {
-  opacity: 0.4 !important;
+  opacity: 1 !important; //0.4
   background-color: black !important;
 }
 

@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="title"> Pending Purchase Orders </v-card-title>
+      <v-card-title class="headline"> Pending Orders </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -116,7 +116,7 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-title class="title pt-12">Fabrics</v-card-title>
+      <v-card-title class="headline pt-12">Fabrics</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"

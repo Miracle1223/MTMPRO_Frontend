@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text class="pb-2">
+      <v-card-text class="pt-7">
         <v-btn
           color="primary"
           :loading="isloadingCO"
@@ -15,19 +15,20 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          class="custom-action-icon"
+          class="action-icon"
           :loading="loadingCOLT"
           loading-text="Loading... please wait"
           :headers="headers"
           :items="items"
           :items-per-page="-1"
+          sort-by="created"
           no-data-text="This customer has no orders. Click 'Add New Order' to create one."
           hide-default-footer
         >
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
-                <v-avatar size="28" class="mr-2" v-on="on">
+                <v-avatar size="24" class="mr-2" v-on="on">
                   <img
                     alt="Avatar"
                     :src="item.createdBy"
@@ -77,7 +78,7 @@
               class="primary--text float-right"
             >
               Go to order
-              <!-- <v-icon right size="16">mdi-arrow-right</v-icon> -->
+              <!-- <v-icon right size="16">mdi-arrow-right-thin</v-icon> -->
             </v-btn>
           </template>
         </v-data-table>
@@ -107,7 +108,7 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
+        { text: "Clothier", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         { value: "action", sortable: false },

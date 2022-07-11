@@ -89,7 +89,7 @@
               <template v-slot:[`item.createdBy`]="{ item }">
                 <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
-                    <v-avatar size="28" v-on="on">
+                    <v-avatar size="24" v-on="on">
                       <img
                         alt="Avatar"
                         :src="item.createdByImg"
@@ -486,7 +486,7 @@ export default {
       headersStatuses: [{ text: "Status", value: "garmentStatus.name" }],
       headersrecentOrders: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
+        { text: "Clothier", value: "createdBy" },
         { text: "Client", value: "user" },
         { text: "Garments", value: "garments" },
 
@@ -500,7 +500,7 @@ export default {
       ],
       headersUnsubmitted: [
         { text: "Date", value: "created" },
-        { text: "Client", value: "Customer" },
+        { text: "Clothier", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber" },
         {

@@ -1,10 +1,10 @@
 <template>
-  <v-container class="customers-page">
+  <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-7"> Clients </v-card-title>
+      <v-card-title class="headline"> Clients </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-3"
+        class="pb-5"
       >
         <v-btn
           color="primary"
@@ -312,12 +312,9 @@ export default {
     }
   }
 }
-
-.customers-page {
-  .phone-type {
-    text-transform: lowercase;
-    margin-left: 6px;
-    color: rgba(0, 0, 0, 0.6);
-  }
+.phone-type {
+  text-transform: lowercase;
+  margin-left: 6px;
+  color: rgba(0, 0, 0, 0.6);
 }
 </style>
