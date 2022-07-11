@@ -1131,8 +1131,13 @@ export default {
   }
 }
 @media (min-width: 1264px) {
-  .v-tabs::v-deep .v-slide-group__wrapper {
-    max-width: 1185px;
+  .v-tabs::v-deep {
+    .v-slide-group__wrapper {
+      max-width: 1185px;
+    }
+    .v-slide-group__content {
+      margin-left: 0px !important;
+    }
   }
 }
 @media (min-width: 960px) {
