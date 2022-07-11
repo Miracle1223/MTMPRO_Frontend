@@ -65,7 +65,6 @@
 
         <!-- Field Type -->
         <v-select
-          dense
           v-model="field.inputType"
           :items="inputTypes"
           item-text="name"
@@ -82,15 +81,14 @@
         >
           <template v-slot:item="inputType">
             <v-list class="py-0">
-              <v-list-item
-                style="min-height: 64px; max-height: 64px"
-                class="pl-1"
-              >
+              <v-list-item class="pl-1" style="height: 64px; min-height: 64px">
                 <v-list-item-icon style="margin-top: 20px">
                   <v-icon size="22">{{ inputType.item.icon }}</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title style="margin-top: 3px">
-                  <div>{{ inputType.item.name }}</div>
+                  <div style="font-size: 0.875rem">
+                    {{ inputType.item.name }}
+                  </div>
                   <div class="caption">{{ inputType.item.hint }}</div>
                 </v-list-item-title>
               </v-list-item>
@@ -706,9 +704,6 @@ export default {
   }
 }
 .field-type::v-deep {
-  .v-list--dense .v-list-item {
-    height: auto;
-  }
   .v-select__selection--comma {
     padding-bottom: 4px !important;
   }
