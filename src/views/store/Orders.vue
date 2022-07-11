@@ -1,10 +1,10 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-7"> Orders </v-card-title>
+      <v-card-title class="headline"> Orders </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-0"
+        class="pb-5"
       >
         <v-btn
           color="primary"
@@ -26,7 +26,7 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field>
       </v-card-text>
-      <v-card-text class="pt-2">
+      <v-card-text>
         <v-data-table
           :fields="'Date'"
           :headers="headers"
@@ -129,8 +129,8 @@ export default {
     return {
       headers: [
         { text: "Date", value: "created" },
-        { text: "User", value: "createdBy" },
-        { text: "Customer", value: "user" },
+        { text: "Clothier", value: "createdBy" },
+        { text: "Client", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         {
