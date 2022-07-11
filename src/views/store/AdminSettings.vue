@@ -11,6 +11,7 @@
           ref="tabs"
           :vertical="$vuetify.breakpoint.mdAndUp"
           :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'"
+          color="#444"
         >
           <template v-if="$vuetify.breakpoint.mdAndUp">
             <v-card class="mr-12" flat>
