@@ -14,12 +14,12 @@ html {
   overflow-y: auto;
 }
 .container {
-  &.with-help-bar {
-    padding-top: 16px;
-  }
-  &:not(.with-help-bar) {
-    padding-top: 28px;
-  }
+  padding-top: 20px;
+  // &.with-help-bar {
+  //   padding-top: 16px;
+  // }
+  // &:not(.with-help-bar) {
+  // }
 }
 .v-menu__content {
   will-change: auto;
@@ -84,12 +84,12 @@ html {
   color: rgba(0, 0, 0, 0.9) !important;
   &.caps {
     text-transform: uppercase;
-    font-size: .82rem !important;
+    font-size: .76rem !important;
     font-weight: 600;
-    letter-spacing: .13rem !important;
+    letter-spacing: .12rem !important;
     word-spacing: 0.2rem;
-    color: rgba(0, 0, 0, 0.4) !important;
-    font-family: 'Montserrat';
+    color: rgba(0, 0, 0, 0.46) !important;
+    // font-family: 'Montserrat';
 }
 }
 
@@ -105,9 +105,9 @@ html {
   word-break: break-word;
 
   &.title {
-    font-size: 1.34rem !important;
+    font-size: 1.2rem !important;
     letter-spacing: 0;
-    font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
+    font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
     font-weight: 400;
 
     &.large {
@@ -117,9 +117,14 @@ html {
 
   &.headline {
     // font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
-    font-size: 2.37rem !important;
+    // font-size: 2.37rem !important;
+    // font-weight: 300;
+    // letter-spacing: 0.03rem !important;
+    font-size: 1.6rem !important;
     font-weight: 300;
-    letter-spacing: 0.03rem !important;
+    text-transform: uppercase;
+    font-family: "Montserrat" !important;
+    letter-spacing: 0.1rem !important;
   }
 }
 // .v-card__subtitle {
@@ -155,6 +160,10 @@ html {
   .v-list {
     background: transparent !important;
   }
+}
+.v-list-item--dense, .v-list--dense .v-list-item {
+    // min-height: 40px;
+    height: 40px;
 }
 
 // ELEMENTS
@@ -401,18 +410,23 @@ nav.v-navigation-drawer {
       border-top-left-radius: 3x;
       border-top-right-radius: 3px;
     }
+    .v-tabs-bar {height:42px !important}
     .v-tab {
-      padding: 0 26px;
+      height: 42px;
+      padding: 0 24px;
       border-top-left-radius: 3px;
       border-top-right-radius: 3px;
+      padding-bottom: 3px;
+      
       &::before {
         border-top-left-radius: 3px;
         border-top-right-radius: 3px;
         padding-bottom: 0px;
       }
-      // &.v-tab--active {
-      // 	padding-bottom: 5px !important;
-      // }
+      
+      &.v-tab--active {
+      	color: rgba(0, 0, 0, 0.68) !important;
+      }
     }
     .v-tabs-slider-wrapper {
       height: 3px !important;
@@ -492,7 +506,7 @@ nav.v-navigation-drawer {
     border-radius: 8px;
     // font-size: 11px;
     height: 22px;
-    font-size: .75rem;
+    font-size: .72rem;
     .v-chip__content {
       margin-top: -1px;
     }
@@ -566,8 +580,15 @@ nav.v-navigation-drawer {
 }
 
 // TABLES
-
-
+.v-data-table-header {
+background: linear-gradient(0deg, rgba(250,250,250,1) 0%, rgba(255,255,255,1) 100%) !important;
+}
+// header row height
+.v-data-table > .v-data-table__wrapper > table > tbody > tr > th, .v-data-table > .v-data-table__wrapper > table > thead > tr > th, .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
+    height: 36px !important;
+    padding: 0 6px 8px 6px !important;
+    vertical-align: bottom;
+}
 // table row hover color
 .theme--light.v-data-table
   > .v-data-table__wrapper
@@ -589,8 +610,8 @@ background: $highlight-background-color !important;
 //horizontal cell padding
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
-.v-data-table > .v-data-table__wrapper > table > thead > tr > td,
-.v-data-table > .v-data-table__wrapper > table > thead > tr > th,
+// .v-data-table > .v-data-table__wrapper > table > thead > tr > td,
+// .v-data-table > .v-data-table__wrapper > table > thead > tr > th,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
   padding: 0 6px !important;
@@ -620,8 +641,10 @@ background: $highlight-background-color !important;
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
-  font-size: 0.82rem;
-  color: rgba(0, 0, 0, 0.8) !important; //override sortable inactive
+  font-size: 0.78rem;
+  color: rgba(0, 0, 0, 0.8) !important;
+  // text-transform: uppercase;
+  letter-spacing: .008rem;
 }
 //table sort icon
 .theme--light.v-data-table
@@ -847,6 +870,7 @@ background: $highlight-background-color !important;
 .v-btn {
   font-family: $body-font-family;
   font-size: 0.8rem !important;
+  letter-spacing: 0.0071428571em !important;
 }
 .v-btn:not(.v-btn--round).v-size--small {
   height: 26px;

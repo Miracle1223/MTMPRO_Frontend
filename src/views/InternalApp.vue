@@ -240,11 +240,12 @@
           offset-y
           v-if="$auth.isAuthenticated"
           transition="slide-y-transition"
+          open-on-hover
         >
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar
-              size="36"
+              size="30"
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
@@ -660,8 +661,8 @@ export default Vue.extend({
 .store-name {
   font-family: "Montserrat";
   text-transform: uppercase;
-  letter-spacing: 0.15rem;
-  font-size: 1.1rem;
+  letter-spacing: 0.18rem;
+  font-size: 1rem;
   font-weight: 300;
   // text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
@@ -688,7 +689,7 @@ export default Vue.extend({
 .theme--dark.v-btn--active:before,
 .theme--dark.v-btn--active:hover:before,
 .theme--dark.v-btn:focus:before {
-  opacity: 0.4 !important;
+  opacity: 1 !important; //0.4
   background-color: black !important;
 }
 

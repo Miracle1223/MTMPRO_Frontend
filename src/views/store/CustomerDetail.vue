@@ -24,7 +24,9 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-5'">
+        <v-card-title
+          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-5 pt-3'"
+        >
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->
@@ -40,12 +42,12 @@
                 style="width: 100%"
               >
                 <v-avatar
-                  :size="$vuetify.breakpoint.smAndDown ? 76 : 60"
+                  :size="$vuetify.breakpoint.smAndDown ? 76 : 64"
                   :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
                   :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 0px'
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 4px;'
                   "
-                  class="mr-5 d-flex"
+                  class="mr-5 d-flex elevation-3"
                   style="filter: saturate(0.75)"
                   v-if="customer.profilePicUrl"
                 >
@@ -62,7 +64,7 @@
                 </v-icon>
                 <div class="d-flex flex-column" style="height: 100%">
                   <v-card-title
-                    class="headline pl-0 pr-0 pt-0 pb-4 d-flex align-self-start"
+                    class="headline pl-0 pr-0 pt-0 pb-3 d-flex align-self-start"
                     style="flex-wrap: nowrap"
                   >
                     {{ customer | name }}
@@ -72,13 +74,14 @@
                       color="grey"
                       @click="$refs.DialogCustomerInfo.open(customer)"
                       class="ml-2 align-self-end"
+                      style="margin-bottom: 4px"
                       >mdi-pencil</v-icon
                     >
                   </v-card-title>
                   <v-card-text class="pa-0">
                     <div
                       data-private
-                      class="d-flex grey--text text--darken-1 align-center"
+                      class="d-flex align-center"
                       style="white-space: nowrap"
                     >
                       <span>{{ customer.title }}</span>
@@ -127,11 +130,11 @@
                       "
                     >
                       <v-icon
-                        class=""
                         color="grey"
-                        size="22"
+                        size="18"
+                        style="margin-top: 0.2em"
                         v-if="!selectedTags.length"
-                        >mdi-tag-multiple</v-icon
+                        >mdi-tag</v-icon
                       >
                       <tags-input
                         class="pt-0"
@@ -169,15 +172,13 @@
               >
                 <div class="d-flex">
                   <div>
-                    <div
-                      class="ml-3 grey--text"
-                      style="font-size: 0.875rem; width: 270px"
-                    >
-                      Assigned to
-                    </div>
+                    <v-card-subtitle class="ml-3 caps pa-0">
+                      Permission Visibility
+                    </v-card-subtitle>
                     <div style="max-width: 280px">
                       <v-select
                         dense
+                        color="grey darken-4"
                         v-model="selectedAssignee"
                         :label="assignLabel"
                         :items="users"
@@ -201,17 +202,19 @@
                           <div>
                             <v-chip
                               v-if="index === 0"
-                              color="grey lighten-4"
+                              color="grey lighten-2"
                               class="ml-n1 mr-2"
                               style="cursor: pointer"
+                              small
                             >
                               {{ item.name }}</v-chip
                             >
                             <v-chip
                               v-if="index === 1"
-                              color="grey lighten-4"
+                              color="grey lighten-2"
                               class="ml-n1 mr-2"
                               style="cursor: pointer"
+                              small
                             >
                               <span>
                                 +{{ selectedAssignee.length - 1 }}
@@ -1077,8 +1080,8 @@ export default {
   .tags-input-badge {
     position: relative;
     display: inline-block;
-    padding: 5px 8px;
-    font-size: 0.875rem;
+    padding: 4px 8px 5px;
+    font-size: 0.82rem;
     font-weight: 400;
     border-radius: 5px;
     background: #ede7f0;
@@ -1086,7 +1089,7 @@ export default {
     margin-bottom: 4px;
   }
   .tags-input-badge-selected-default {
-    padding: 5px 20px 5px 8px;
+    padding: 4px 20px 5px 8px;
   }
   .tags-input-badge-selected-default,
   .tags-input-typeahead-item-highlighted-default {
@@ -1099,8 +1102,9 @@ export default {
   .tags-input-remove:before,
   .tags-input-remove:after {
     width: 10px;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.6);
     margin-top: 0;
+    height: 1px !important;
   }
   input[type="text"] {
     font-size: 0.875rem;
