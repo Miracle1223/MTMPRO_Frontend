@@ -1025,7 +1025,7 @@ export default {
           }
         );
 
-        const { total, garments } = resp.data;
+        const { total, garments, statuses } = resp.data;
         garments.forEach((item) => {
           item.showCustomerPreviewCard = false;
         });
@@ -1039,7 +1039,7 @@ export default {
 
         vm.total = total;
         vm.updateManufactureShowName();
-        vm.getCountsPerStatus();
+        vm.getCountsPerStatus(statuses);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1376,12 +1376,11 @@ export default {
       // await this.fetchGarmentType();
       // this.setGarForMeasurements(customerId);
     },
-    getCountsPerStatus() {
+    getCountsPerStatus(statuses) {
       this.statuses.forEach((status) => {
-        let count = this.orders.reduce((cnt, order) => {
+        let count = statuses.reduce((cnt, statusWorkflow) => {
           return (
-            cnt +
-            (order.statusWorkflow.toUpperCase() == status.name.toUpperCase())
+            cnt + (statusWorkflow.toUpperCase() == status.name.toUpperCase())
           );
         }, 0);
 
