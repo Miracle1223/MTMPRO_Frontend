@@ -141,7 +141,7 @@
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
                   <v-card-text class="pa-0 black--text">
-                    <div>
+                    <div :class="field.mfCode ? 'mt-1' : ''">
                       <span
                         class="font-weight-bold"
                         v-if="field.inputType == 'SECTION'"
