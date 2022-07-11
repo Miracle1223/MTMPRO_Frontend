@@ -382,19 +382,24 @@ nav.v-navigation-drawer {
 
     .v-tabs-slider-wrapper {
       transition: none;
+        .v-tabs-slider {
+        background-color: #444 !important;
+      }
     }
     // &.v-tab--active {
     // 	background: rgba(0, 0, 0, 0.03);
     // }
     &.v-tab--active {
       // color: #333 !important;
-      color: var(--v-primary-base) !important;
+      // color: var(--v-primary-base) !important;
+       color: #444 !important;
       > .theme--light.v-icon {
-        color: var(--v-primary-base) !important;
+        // color: var(--v-primary-base) !important;
+        color: #444 !important;
         // color: #333 !important;
       }
       &:before {
-        opacity: .05 !important;
+        opacity: .04 !important;
       }
     }
     > .theme--light.v-icon {

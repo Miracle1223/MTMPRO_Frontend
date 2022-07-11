@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text class="pb-2 pt-7">
+      <v-card-text class="pt-7">
         <v-btn
           color="primary"
           :loading="isloadingCO"

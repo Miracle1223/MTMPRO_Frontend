@@ -188,7 +188,7 @@
               class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': helpDrawer }"
             >
-              <v-icon dark color="white" size="18"
+              <v-icon dark color="white" size="16"
                 >mdi-help-circle-outline</v-icon
               >
             </v-btn>
@@ -207,10 +207,10 @@
               class="toolbar-btn mr-2"
               :class="{ 'v-btn--active': fullscreen }"
             >
-              <v-icon v-if="!fullscreen" dark color="background" size="21"
+              <v-icon v-if="!fullscreen" dark color="background" size="20"
                 >mdi-fullscreen</v-icon
               >
-              <v-icon v-else dark color="background" size="21"
+              <v-icon v-else dark color="background" size="20"
                 >mdi-fullscreen-exit</v-icon
               >
             </v-btn>
@@ -229,7 +229,7 @@
               :disabled="storeId === null"
               class="toolbar-btn"
             >
-              <v-icon size="18">mdi-cog</v-icon>
+              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
             </v-btn>
           </template>
           Settings
