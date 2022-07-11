@@ -620,7 +620,7 @@ export default {
   filters,
   async created() {
     this.fetchStatuses();
-    this.fetchAllOrders();
+    // this.fetchAllOrders();
     this.getStoreUsers();
     this.fetchSelectedFabricSources();
     this.getManufacturers();
@@ -722,6 +722,7 @@ export default {
   },
   watch: {
     options(v) {
+      console.log("options");
       this.fetchAllOrders();
     },
     selectedStatuses() {
