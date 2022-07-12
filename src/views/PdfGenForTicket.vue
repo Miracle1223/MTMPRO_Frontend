@@ -67,11 +67,64 @@
           }}
         </span>
       </div>
-      <div class="mt-4" v-for="(garmentType, index) in garmentTypes" :key="index">
+      <div
+        class="mt-4"
+        v-for="(garmentType, index) in garmentTypes"
+        :key="index"
+      >
         <div class="label">{{ garmentType }}</div>
         <span v-if="getFields(garmentType).length == 0">No Alterations</span>
-        <div v-else></div>
+        <div v-else>
+          <table class="alt-table">
+            <tr v-for="(alt, i) in getFields(garmentType)" :key="i">
+              <td>{{ alt.action }}</td>
+              <td>{{ alt.listField.name }}</td>
+              <td>{{ alt.amount }}</td>
+              <td>{{ alt.note }}</td>
+            </tr>
+          </table>
+        </div>
       </div>
+      <v-row class="mt-5">
+        <div class="print-container w-100">
+          <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
+            <div
+              v-if="ticket.img1"
+              class="photo-container d-flex justify-center align-center"
+            >
+              <img
+                :class="{ rotate: rotate1 }"
+                :src="ticket.img1"
+                class="photo img-optimize fabric pdffabric"
+              />
+            </div>
+          </v-col>
+          <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
+            <div
+              v-if="ticket.img2"
+              class="photo-container d-flex justify-center align-center"
+            >
+              <img
+                :class="{ rotate: rotate2 }"
+                :src="ticket.img2"
+                class="photo img-optimize fabric pdffabric"
+              />
+            </div>
+          </v-col>
+          <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
+            <div
+              v-if="ticket.img3"
+              class="photo-container d-flex justify-center align-center"
+            >
+              <img
+                :class="{ rotate: rotate3 }"
+                :src="ticket.img3"
+                class="photo img-optimize fabric pdffabric"
+              />
+            </div>
+          </v-col>
+        </div>
+      </v-row>
     </div>
   </v-container>
 </template>
@@ -89,6 +142,9 @@ export default {
       ticket: null,
       garment: null,
       garmentTypes: [],
+      rotate1: false,
+      rotate2: false,
+      rotate3: false,
     };
   },
   filters,
@@ -122,6 +178,7 @@ export default {
         vm.ticket = ticket;
         vm.garment = garment;
         vm.addGarmentTypes();
+        vm.updateImageUrls();
       } catch (error) {
         // const obj = {
         //   message: `${error.response.statusText}`,
@@ -149,6 +206,11 @@ export default {
       return this.ticket.fields.filter((field) => {
         return field.listField.list.garmentType.name == garmentType;
       });
+    },
+    updateImageUrls() {
+      this.ticket.img1 = this.UpdateURL(this.ticket.img1);
+      this.ticket.img2 = this.UpdateURL(this.ticket.img2);
+      this.ticket.img3 = this.UpdateURL(this.ticket.img3);
     },
     async fitFabricImage(imgSrc) {
       if (imgSrc) {
@@ -233,5 +295,17 @@ body {
 
 .ticket-content {
   font-size: 20px;
+}
+
+.ticket-content .alt-table {
+  width: 100%;
+  font-size: 16px;
+  border-collapse: collapse;
+
+  td {
+    width: 25%;
+    border: 1px solid black;
+    padding-left: 5px;
+  }
 }
 </style>

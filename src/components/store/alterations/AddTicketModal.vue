@@ -684,6 +684,7 @@
       ref="captureImage"
       @update="updatePhoto"
     ></dialog-capture-image>
+    <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
   </v-dialog>
 </template>
 
@@ -709,11 +710,13 @@ import {
   History,
 } from "tiptap-vuetify";
 import DialogCaptureImage from "@/components/store/alterations/DialogCaptureImage.vue";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
 
 export default {
   components: {
     TiptapVuetify,
     DialogCaptureImage,
+    DownloadPdfSnack,
   },
   props: {
     activator: String,
@@ -912,6 +915,9 @@ export default {
       this.initStatesForStep2();
       this.initStatesForStep3();
       this.closeAll();
+      if (this.$refs.downloadPdfSnack) {
+        this.$refs.downloadPdfSnack.close();
+      }
     },
     reset() {
       this.selectedGarments = [];
@@ -1183,7 +1189,6 @@ export default {
         }
         vm.isLoadingAlterations = false;
       } catch (error) {
-        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -1273,7 +1278,7 @@ export default {
           fields: vm.selectedAlterations,
           createdUser: vm.$auth.user.sub,
         };
-        await vm.$http.post(`/alteration-lists/create-ticket`, {
+        const resp = await vm.$http.post(`/alteration-lists/create-ticket`, {
           ticket,
         });
         const obj = {
@@ -1281,6 +1286,11 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
+
+        if (resp.data && vm.isDownload) {
+          await vm.downloadTicketPDF(resp.data);
+        }
+
         vm.$emit("added");
 
         if (bAgain) {
@@ -1290,7 +1300,6 @@ export default {
           vm.reset();
         }
       } catch (error) {
-        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -1401,6 +1410,37 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async downloadTicketPDF(ticketId) {
+      try {
+        this.$refs.downloadPdfSnack.open();
+        const garment = this.selectedGarment;
+        const location = window.location.origin;
+        const resp = await this.$http.post(
+          `/garment/download-ticket-pdf/${ticketId}`,
+          { location: location }
+        );
+        const arr = new Uint8Array(resp.data.data);
+        const blob = new Blob([arr], { type: "application/pdf" });
+        const a = document.createElement("a");
+        a.style.display = "none";
+        const url = window.URL.createObjectURL(blob);
+
+        a.href = url;
+        let date = new Date().toISOString().substr(0, 10);
+        const mmddyyyy = this.formatDate(date);
+        a.download = `Alteration(${garment.garmentNumber}, ${garment.garmentType})_${mmddyyyy}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      } finally {
+        this.$refs.downloadPdfSnack.close();
       }
     },
   },
