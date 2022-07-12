@@ -1271,6 +1271,7 @@ export default {
           img3,
           note: vm.notes,
           fields: vm.selectedAlterations,
+          createdUser: vm.$auth.user.sub,
         };
         await vm.$http.post(`/alteration-lists/create-ticket`, {
           ticket,
@@ -1375,13 +1376,17 @@ export default {
         await this.$http.post(
           "/garment/garmentworkflowhistory/" + parseInt(vm.selectedGarment.id),
           {
-            note: "",
-            createdBy: vm.$auth.user.picture,
-            submittedUser: this.$auth.user.sub,
-            historyId: 0,
-            statusWorkflow: "In Alterations",
-            originalDate: new Date(),
-            isManualAction: true,
+            statuses: [
+              {
+                note: "",
+                createdBy: vm.$auth.user.picture,
+                submittedUser: this.$auth.user.sub,
+                historyId: 0,
+                statusWorkflow: "In Alterations",
+                originalDate: new Date(),
+                isManualAction: true,
+              },
+            ],
           }
         );
         await this.$http.put(

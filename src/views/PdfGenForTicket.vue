@@ -54,7 +54,7 @@
       <div class="mt-4">
         <span class="font-weight-bold label">Ticket By:</span>&nbsp;
         <span class="value">
-          {{ "Michael Barone" }}
+          {{ ticket.storeUserFirstName + " " + ticket.storeUserLastName }}
         </span>
       </div>
       <div class="mt-1">
@@ -66,6 +66,11 @@
             garment.order.storeUserLastName
           }}
         </span>
+      </div>
+      <div class="mt-4" v-for="(garmentType, index) in garmentTypes" :key="index">
+        <div class="label">{{ garmentType }}</div>
+        <span v-if="getFields(garmentType).length == 0">No Alterations</span>
+        <div v-else></div>
       </div>
     </div>
   </v-container>
@@ -83,6 +88,7 @@ export default {
       finishedRendering: false,
       ticket: null,
       garment: null,
+      garmentTypes: [],
     };
   },
   filters,
@@ -115,7 +121,7 @@ export default {
         ticket.createdDate = new Date(ticket.createdDate);
         vm.ticket = ticket;
         vm.garment = garment;
-        console.log(resp.data);
+        vm.addGarmentTypes();
       } catch (error) {
         // const obj = {
         //   message: `${error.response.statusText}`,
@@ -130,6 +136,19 @@ export default {
           vm.finishedRendering = true;
         });
       }
+    },
+    addGarmentTypes() {
+      this.ticket.fields.forEach((field) => {
+        let garmentType = field.listField.list.garmentType.name;
+        if (this.garmentTypes.indexOf(garmentType) == -1) {
+          this.garmentTypes.push(garmentType);
+        }
+      });
+    },
+    getFields(garmentType) {
+      return this.ticket.fields.filter((field) => {
+        return field.listField.list.garmentType.name == garmentType;
+      });
     },
     async fitFabricImage(imgSrc) {
       if (imgSrc) {
