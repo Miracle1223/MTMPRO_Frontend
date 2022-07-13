@@ -57,6 +57,10 @@ const newR = [
     component: () => import("@/views/PdfGen.vue"),
   },
   {
+    path: "/pdf-gen-ticket",
+    component: () => import("@/views/PdfGenForTicket.vue"),
+  },
+  {
     path: "/confirm",
     component: () => import("@/views/vendor/FabricPoConfirm.vue"),
   },

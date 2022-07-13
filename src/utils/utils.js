@@ -303,6 +303,10 @@ const filters = {
     }
   },
   selectMfCode(value) {
+    if (value === undefined || value === null) {
+      return "";
+    }
+
     if (typeof value == "string") {
       try {
         let obj = JSON.parse(value);
