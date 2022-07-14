@@ -266,7 +266,7 @@
                       <!-- selectable
                       active-class="selected" -->
                       <v-list-item
-                        v-for="(garmentAlteration, i) in garmentAlterations"
+                        v-for="(garmentAlteration, i) in curFields"
                         :key="i"
                         @click="handleClickAlteration(garmentAlteration)"
                         :disabled="garmentAlteration.title"
@@ -690,7 +690,11 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters, formatFabricLengthForAlterations } from "@/utils/utils";
+import {
+  filters,
+  formatFabricLengthForAlterations,
+  isNullish,
+} from "@/utils/utils";
 import {
   TiptapVuetify,
   Heading,
@@ -711,6 +715,7 @@ import {
 } from "tiptap-vuetify";
 import DialogCaptureImage from "@/components/store/alterations/DialogCaptureImage.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
+import { alterationActions } from "@/utils/utils";
 
 export default {
   components: {
@@ -758,69 +763,7 @@ export default {
       gtfsValues: [],
       search: "",
       fields: null,
-      actions: [
-        {
-          text: "Take in",
-          icon: "mdi-format-horizontal-align-center",
-          iconSize: 22,
-          style: "margin-top: -3px",
-        },
-
-        {
-          text: "Let Out",
-          icon: "mdi-arrow-expand-horizontal",
-          iconSize: 22,
-          style: "margin-top: -2px",
-        },
-        {
-          text: "Shorten",
-          icon: "mdi-arrow-expand-up",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Lengthen",
-          icon: "mdi-arrow-expand-down",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Take Up",
-          icon: "mdi-arrow-collapse-up",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Lower",
-          icon: "mdi-arrow-collapse-down",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Add",
-          icon: "mdi-plus",
-          iconSize: 25,
-          style: "margin-left: -1px; margin-top:-5px",
-        },
-        {
-          text: "Remove",
-          icon: "mdi-close",
-          iconSize: 24,
-          style: "margin-top: -1px; margin-left:1px",
-        },
-        {
-          text: "Ease",
-          icon: "mdi-arrow-expand-all",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Rotate",
-          icon: "mdi-reload",
-          iconSize: 22,
-          style: "margin-top: -1px; margin-left: 4px",
-        },
-      ],
+      actions: alterationActions,
       garmentAlterations: [],
       selectedAlterations: [],
       curAction: null,
@@ -876,6 +819,24 @@ export default {
         return this.selectedGarment.form.compositeGarmentType.garmentTypeData;
       }
       return [];
+    },
+    curFields() {
+      if (!this.selectedGarment) {
+        return [];
+      }
+      if (this.curActionIndex == -1 || isNullish(this.curActionIndex)) {
+        return [];
+      }
+      const curAction = this.actions[this.curActionIndex];
+      return this.garmentAlterations.filter((alteration) => {
+        if (
+          this.selectedGarment.form.compositeGarmentType &&
+          alteration.title
+        ) {
+          return true;
+        }
+        return curAction.text == alteration.action;
+      });
     },
   },
   methods: {
