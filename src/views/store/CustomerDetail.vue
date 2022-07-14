@@ -240,7 +240,7 @@
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
         <v-tab href="#orders"> Orders </v-tab>
         <v-tab href="#measurements"> Measurements </v-tab>
-        <v-tab href="#alterations"> Alterations </v-tab>
+        <!-- <v-tab href="#alterations"> Alterations </v-tab> -->
         <v-tab href="#wardrobe">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
