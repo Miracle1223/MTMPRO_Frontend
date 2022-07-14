@@ -101,13 +101,13 @@
                         :key="alteration.id"
                       >
                         <v-list-item-title
-                          >{{ alteration.garmentType }}
+                          >{{ alteration.listField.list.garmentType.name }}
                         </v-list-item-title>
                         <v-list-item-title
                           >{{ alteration.action }}
                         </v-list-item-title>
                         <v-list-item-title>{{
-                          alteration.alteration
+                          alteration.listField.name
                         }}</v-list-item-title>
                         <v-list-item-title>{{
                           alteration.amount

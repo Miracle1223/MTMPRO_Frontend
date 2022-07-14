@@ -509,7 +509,7 @@ nav.v-navigation-drawer {
   font-size: 0.82rem;
 }
 .v-chip.v-size--x-small {
-    border-radius: 3px !important;
+    border-radius: 4px !important;
     height: 22px !important;
     font-size: .72rem !important;
     .v-chip__content {
@@ -766,7 +766,7 @@ background: $highlight-background-color !important;
 }
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
-  transform: scale(0.86);
+  transform: scale(0.8);
 }
 //adjust for cleaner text-field underline
 .v-input {
