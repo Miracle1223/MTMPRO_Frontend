@@ -152,7 +152,7 @@
                   <div>{{ workflowStatus.statusWorkflow }}</div>
                   <v-spacer></v-spacer>
 
-                  <div class="d-inline">
+                  <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
                     {{ workflowStatus.daysPassed }} days
                   </div>
                   <v-icon color="white" class="status-icon">{{
@@ -359,7 +359,6 @@ export default {
           createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
           daysPassed: diffDate(new Date()),
           originalDate: new Date(),
-          isManualAction: true,
           transitionKey:
             moment(String(new Date())).format("M/D/YY h:mma") +
             `-${this.workflowStatuses.length + 1}`,
@@ -367,43 +366,43 @@ export default {
       }, 300);
     },
     async saveCard() {
-      if (this.workflowStatuses.length > 0) {
-        for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
-          const statusWorkflow = this.workflowStatuses[i];
+      const payload = [];
 
-          try {
-            const resp = await this.$http.post(
-              "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
-              {
-                note: statusWorkflow.note,
-                createdBy: statusWorkflow.createdBy,
-                submittedUser: statusWorkflow.submittedUser,
-                historyId: statusWorkflow.historyId,
-                statusWorkflow: statusWorkflow.statusWorkflow,
-                originalDate: statusWorkflow.originalDate.toISOString(),
-                isManualAction: statusWorkflow.isManualAction,
-              }
-            );
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            this.$root.openSnackbar(obj);
-          }
-        }
+      for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
+        const statusWorkflow = this.workflowStatuses[i];
+        payload.push({
+          note: statusWorkflow.note,
+          createdBy: statusWorkflow.createdBy,
+          submittedUser: statusWorkflow.submittedUser,
+          historyId: statusWorkflow.historyId,
+          statusWorkflow: statusWorkflow.statusWorkflow,
+          originalDate: statusWorkflow.originalDate.toISOString(),
+        });
       }
-      this.lastStatusWorkflow =
-        this.workflowStatuses.length > 0
-          ? this.workflowStatuses[0].statusWorkflow
-          : "New";
+
       try {
-        const resp = await this.$http.put(
-          "/garment/garmentworkflow/" +
-            this.lastStatusWorkflow +
-            "/" +
-            parseInt(this.garmentId)
-        );
+        if (payload.length) {
+          await this.$http.post(
+            "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
+            { statuses: payload }
+          );
+
+          this.lastStatusWorkflow =
+            this.workflowStatuses.length > 0
+              ? this.workflowStatuses[0].statusWorkflow
+              : "New";
+          await this.$http.put(
+            "/garment/garmentworkflow/" +
+              this.lastStatusWorkflow +
+              "/" +
+              parseInt(this.garmentId)
+          );
+          const obj = {
+            message: "Workflow history updated",
+            color: "info",
+          };
+          this.$root.openSnackbar(obj);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -411,6 +410,7 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+
       this.$emit("fetch-data", this.garmentId);
     },
     async fetchAllWorkflowStatuses(garmentId) {
@@ -429,6 +429,24 @@ export default {
               workflowStatus.statusWorkflow.toUpperCase()
           );
 
+          let daysPassed = 0;
+          if (this.workflowStatuses.length) {
+            const lastStatus = resp.data[this.workflowStatuses.length - 1];
+            daysPassed = diffDate(
+              new Date(workflowStatus.createdDate),
+              new Date(lastStatus.createdDate)
+            );
+          } else {
+            daysPassed = diffDate(new Date(workflowStatus.createdDate));
+          }
+
+          if (
+            workflowStatus.statusWorkflow.toUpperCase() ==
+            "Delivered to Client".toUpperCase()
+          ) {
+            daysPassed = -1;
+          }
+
           this.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
             note: workflowStatus.note,
@@ -442,7 +460,7 @@ export default {
             createdDate: moment(
               String(new Date(workflowStatus.createdDate))
             ).format("MM/DD/YYYY hh:mma"),
-            daysPassed: diffDate(new Date(workflowStatus.createdDate)),
+            daysPassed: daysPassed,
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,
             transitionKey:
@@ -542,8 +560,8 @@ export default {
     },
   },
 };
-function diffDate(arg0: Date) {
-  const secondDate = new Date();
+function diffDate(arg0: Date, arg1: Date = null) {
+  const secondDate = arg1 ? arg1 : new Date();
   return Math.round(Math.abs(+arg0 - +secondDate) / 8.64e7);
 }
 </script>

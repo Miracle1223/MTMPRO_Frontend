@@ -60,7 +60,7 @@ html {
 
 .caption {
 	opacity: 0.6;
-	margin-top: 2px;
+  line-height: 1.5rem !important;
 }
 
 //container for table and text area links
@@ -270,6 +270,7 @@ html {
 .custom-scroll,
 .custom-scroll > .v-navigation-drawer__content {
   &::-webkit-scrollbar {
+    -webkit-appearance: none; //show on MacOS
     width: 17px;
   }
   &::-webkit-scrollbar-track {
@@ -765,7 +766,7 @@ background: $highlight-background-color !important;
 }
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
-  transform: scale(0.86);
+  transform: scale(0.8);
 }
 //adjust for cleaner text-field underline
 .v-input {

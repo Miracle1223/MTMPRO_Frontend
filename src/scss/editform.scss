@@ -87,7 +87,7 @@ $divider: #f1f1f1;
   // sticky header
   .stickyHeader {
     font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
-    font-size: 1.4rem !important;
+    font-size: 1.3rem !important;
     background: white;
     border-bottom: 1px #000000 dotted;
     position: sticky;
@@ -95,7 +95,7 @@ $divider: #f1f1f1;
     padding-top: 48px;
     top: 0;
     text-transform: capitalize;
-    font-weight: 400;
+    // font-weight: 400;
     // letter-spacing: 0.02rem !important;
     span {
       font-size: 0.8em;
@@ -211,9 +211,9 @@ $divider: #f1f1f1;
   }
 
   .headline {
-  // 	font-size: 2.2rem !important;
+  	font-size: 2.2rem !important;
   // 	font-family: 'Montserrat' !important;
-  // 	letter-spacing: -.06rem !important;
+  	letter-spacing: -.01rem !important;
   line-height: 2.6rem;
   }
 

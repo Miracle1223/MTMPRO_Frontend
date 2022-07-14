@@ -33,8 +33,15 @@
               >mdi-information-outline</v-icon
             >
             This form automatically includes fabric information and design
-            photos</v-card-text
-          >
+            photos
+
+            <!-- <div><v-switch dense inset color="grey darken-4" label="Display fabric information for this garment">
+            </v-switch></div> 
+            <div><v-icon size="19" class="mr-1" style="margin-top: -3px"
+              >mdi-information-outline</v-icon
+            >
+            This form automatically includes a place to capture 4 design photos</div> -->
+          </v-card-text>
         </div>
         <div v-else>
           <v-btn
@@ -141,7 +148,7 @@
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
                   <v-card-text class="pa-0 black--text">
-                    <div>
+                    <div :class="field.mfCode ? 'mt-1' : ''">
                       <span
                         class="font-weight-bold"
                         v-if="field.inputType == 'SECTION'"
