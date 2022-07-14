@@ -662,7 +662,7 @@ export default {
   methods: {
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer", // will setOngoingCustomer
+      fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
     }),
     diffDate(arg0) {
       if (!arg0) {
@@ -689,6 +689,7 @@ export default {
             (obj.garmentNumber = el.garmentNumber ? el.garmentNumber : ""),
             (obj.orderId = el.order.id),
             (obj.aliasId = el.order.aliasId);
+          obj.customerId = el.order.customer.id;
           this.unSubmittedData.push(obj);
         });
         this.unSubmittedData.sort((a, b) => {
@@ -728,22 +729,12 @@ export default {
       }
     },
     async routeToOrderPage(param) {
-      // localStorage.setItem("orderId", param.orderId);
-      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
-        this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
-      } else {
-        await this.fetchCustomer({ customerId: param.customerId });
-        this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
-      }
+      await this.fetchCustomer({ customerId: param.customerId });
+      this.$router.push(`/orders/${this.storeId}/${param.aliasId}`);
     },
     async routeToOrderPageForIssued(param) {
-      // localStorage.setItem("orderId", param.orderId);
-      if (this.ongoingCustomer && Object.keys(this.ongoingCustomer).length) {
-        this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
-      } else {
-        await this.fetchCustomer({ customerId: param.order.customer.id });
-        this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
-      }
+      await this.fetchCustomer({ customerId: param.order.customer.id });
+      this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
     },
     routeToCustomerPage(cust) {
       this.$router.push("/clients/" + cust.id + "?tab=details");
