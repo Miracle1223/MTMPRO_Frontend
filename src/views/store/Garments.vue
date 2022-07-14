@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-navigation-drawer
-      width="260"
+      width="240"
       class="custom-scroll"
       app
       :permanent="$vuetify.breakpoint.mdAndUp"
@@ -14,7 +14,7 @@
         <v-card-subtitle class="caps px-5 pb-3">
           Status Filters
         </v-card-subtitle>
-        <v-card-text class="px-5">
+        <v-card-text class="pr-4 pl-4">
           <!-- status filters -->
           <div
             v-for="(status, i) in statuses"
@@ -58,7 +58,7 @@
         ></v-card-text>
         <v-divider></v-divider>
         <v-card-subtitle class="px-5 pb-0 caps">More Filters</v-card-subtitle>
-        <v-card-text class="px-5 pt-5 pb-0">
+        <v-card-text class="px-5 pt-5 pb-9">
           <div>
             <!-- Manufactuer -->
             <v-autocomplete
@@ -269,7 +269,10 @@
     <v-container class="pt-2">
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
-        <v-card-text class="py-0">
+        <v-card-text
+          class="py-0"
+          :class="$vuetify.breakpoint.lgAndDown ? 'px-0' : ''"
+        >
           <!-- Show filter mobile -->
           <div class="pb-3 pt-3" v-if="$vuetify.breakpoint.smAndDown">
             <v-btn

@@ -50,6 +50,12 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
+    path: "/calendar",
+    name: "calendar",
+    component: () => import("../views/store/Calendar.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
     path: "/alterations",
     name: "alterations",
     component: () => import("../views/store/Alterations.vue"),
