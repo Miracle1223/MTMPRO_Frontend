@@ -368,7 +368,8 @@
                                 {{ opt.value }}
                               </div>
                               <div class="caption" style="margin-top: -2px">
-                                {{ opt.mfCode ? opt.mfCode : field.mfCode }}
+                                <!-- {{ opt.mfCode ? opt.mfCode : field.mfCode }} -->
+                                {{ opt.mfCode ? opt.mfCode : "" }}
                               </div>
                             </v-card-text>
                           </v-list-item-content>
