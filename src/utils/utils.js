@@ -720,19 +720,6 @@ const SECOND_FABRIC = {
 
 const alterationActions = [
   {
-    text: "Take in",
-    icon: "mdi-format-horizontal-align-center",
-    iconSize: 22,
-    style: "margin-top: -3px",
-  },
-
-  {
-    text: "Let Out",
-    icon: "mdi-arrow-expand-horizontal",
-    iconSize: 22,
-    style: "margin-top: -2px",
-  },
-  {
     text: "Shorten",
     icon: "mdi-arrow-expand-up",
     iconSize: 18,
@@ -757,29 +744,42 @@ const alterationActions = [
     style: "margin-left: 2px",
   },
   {
+    text: "Take in",
+    icon: "mdi-format-horizontal-align-center",
+    iconSize: 22,
+    style: "margin-top: -3px",
+  },
+
+  {
+    text: "Let Out",
+    icon: "mdi-arrow-expand-horizontal",
+    iconSize: 22,
+    style: "margin-top: -2px",
+  },
+  {
     text: "Add",
     icon: "mdi-plus",
     iconSize: 25,
     style: "margin-left: -1px; margin-top:-5px",
   },
-  {
-    text: "Remove",
-    icon: "mdi-close",
-    iconSize: 24,
-    style: "margin-top: -1px; margin-left:1px",
-  },
-  {
-    text: "Ease",
-    icon: "mdi-arrow-expand-all",
-    iconSize: 18,
-    style: "margin-left: 2px",
-  },
-  {
-    text: "Rotate",
-    icon: "mdi-reload",
-    iconSize: 22,
-    style: "margin-top: -1px; margin-left: 4px",
-  },
+  // {
+  //   text: "Remove",
+  //   icon: "mdi-close",
+  //   iconSize: 24,
+  //   style: "margin-top: -1px; margin-left:1px",
+  // },
+  // {
+  //   text: "Ease",
+  //   icon: "mdi-arrow-expand-all",
+  //   iconSize: 18,
+  //   style: "margin-left: 2px",
+  // },
+  // {
+  //   text: "Rotate",
+  //   icon: "mdi-reload",
+  //   iconSize: 22,
+  //   style: "margin-top: -1px; margin-left: 4px",
+  // },
   {
     text: "Other",
     // icon: "mdi-reload",

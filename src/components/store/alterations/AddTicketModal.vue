@@ -863,6 +863,7 @@ export default {
     initStatesForStep1() {
       this.isLoadMore = true;
       this.dialog = true;
+      this.selectedGarments = [];
     },
     initStatesForStep2() {
       this.curAction = null;
@@ -1272,12 +1273,11 @@ export default {
           await vm.downloadTicketPDF(resp.data);
         }
 
-        vm.$emit("added");
-
         if (bAgain) {
-          vm.open();
           vm.formStep = 1;
+          vm.open();
         } else {
+          vm.$emit("added");
           vm.reset();
         }
       } catch (error) {
