@@ -282,109 +282,122 @@
                           <!-- v-else -->
                           <!-- selectable
                               active-class="selected" -->
-
-                          <v-list-item
-                            v-for="(garmentAlteration, i) in curFields"
-                            :key="i"
-                            @click="handleClickAlteration(garmentAlteration)"
-                            :disabled="garmentAlteration.title"
-                            active-class="selected"
-                          >
-                            <v-list-item-content>
-                              <v-list-item-title v-if="garmentAlteration.title">
-                                <v-card-subtitle class="caps pa-0">
-                                  {{ garmentAlteration.name }}</v-card-subtitle
+                          <transition-group name="slide-x-transition" tag="div">
+                            <v-list-item
+                              v-for="garmentAlteration in curFields"
+                              :key="garmentAlteration.id"
+                              @click="handleClickAlteration(garmentAlteration)"
+                              :disabled="garmentAlteration.title"
+                              active-class="selected"
+                            >
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  v-if="garmentAlteration.title"
                                 >
-                              </v-list-item-title>
-                              <v-list-item-title v-else>{{
-                                garmentAlteration.name
-                              }}</v-list-item-title>
-                            </v-list-item-content>
-                          </v-list-item>
+                                  <v-card-subtitle class="caps pa-0">
+                                    {{
+                                      garmentAlteration.name
+                                    }}</v-card-subtitle
+                                  >
+                                </v-list-item-title>
+                                <v-list-item-title v-else>{{
+                                  garmentAlteration.name
+                                }}</v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                          </transition-group>
                         </v-list-item-group>
                       </v-list>
                     </div>
                   </v-col>
                   <!-- notes and add col -->
                   <v-col class="cols-md-4">
-                    <v-card
-                      flat
-                      v-show="curAction && curAlteration"
-                      class="pl-3"
-                    >
-                      <!-- Amount -->
-                      <div class="pt-6">
-                        <v-card-subtitle class="caps pa-0"
-                          >Amount</v-card-subtitle
-                        >
-                        <v-text-field
-                          hide-details
-                          class="pb-3"
-                          v-model="amount"
-                        ></v-text-field>
-                        <v-btn
-                          fab
-                          icon
-                          outlined
-                          small
-                          @click="handleMinus"
-                          :disabled="amount < 0 || !amount"
-                          class="mr-2"
-                        >
-                          <v-icon>mdi-minus</v-icon>
-                        </v-btn>
-                        <v-btn fab icon outlined small @click="handlePlus">
-                          <v-icon>mdi-plus</v-icon>
-                        </v-btn>
-                      </div>
-                      <!-- Note -->
-                      <div class="pt-7">
-                        <v-card-subtitle class="caps pa-0"
-                          >Note</v-card-subtitle
-                        >
-                        <v-text-field
-                          hide-details
-                          class="pb-3"
-                          v-model="note"
-                        ></v-text-field>
-                      </div>
-                      <!-- Cost -->
-                      <!-- <div class="pt-7">
-                            <v-card-text class="pa-0">Cost</v-card-text>
-                            <v-text-field
-                              outlined
-                              hide-details
-                              dense
-                              class="pb-3"
-                              v-model="cost"
-                            ></v-text-field>
-                          </div> -->
-                      <!-- Mnfr Error -->
-                      <!-- <div class="pt-3">
-                            <v-checkbox
-                              label="Manufacturer Error"
-                              v-model="isManuError"
-                              color="error"
-                            ></v-checkbox>
-                          </div> -->
-                      <!-- Add Button -->
-                      <div class="pt-5">
-                        <v-btn
-                          large
-                          color="grey darken-3"
-                          depressed
-                          block
-                          @click="addToList"
-                          :class="
-                            curAction && curAlteration ? 'white--text' : ''
-                          "
-                        >
-                          Add
-                          <v-icon right>mdi-subdirectory-arrow-right</v-icon>
-                        </v-btn>
-                        <!-- :disabled="!(curAction && curAlteration)" -->
-                      </div>
-                    </v-card>
+                    <transition-group name="slide-x-transition" tag="div">
+                      <v-card
+                        flat
+                        v-show="
+                          curAction &&
+                          curAlterationIndex !== undefined &&
+                          curAlterationIndex !== null &&
+                          curAlterationIndex != -1
+                        "
+                        class="pl-3"
+                        key="input-group"
+                      >
+                        <!-- Amount -->
+                        <div class="pt-6">
+                          <v-card-subtitle class="caps pa-0"
+                            >Amount</v-card-subtitle
+                          >
+                          <v-text-field
+                            hide-details
+                            class="pb-3"
+                            v-model="amount"
+                          ></v-text-field>
+                          <v-btn
+                            fab
+                            icon
+                            outlined
+                            small
+                            @click="handleMinus"
+                            :disabled="amount < 0 || !amount"
+                            class="mr-2"
+                          >
+                            <v-icon>mdi-minus</v-icon>
+                          </v-btn>
+                          <v-btn fab icon outlined small @click="handlePlus">
+                            <v-icon>mdi-plus</v-icon>
+                          </v-btn>
+                        </div>
+                        <!-- Note -->
+                        <div class="pt-7">
+                          <v-card-subtitle class="caps pa-0"
+                            >Note</v-card-subtitle
+                          >
+                          <v-text-field
+                            hide-details
+                            class="pb-3"
+                            v-model="note"
+                          ></v-text-field>
+                        </div>
+                        <!-- Cost -->
+                        <!-- <div class="pt-7">
+                              <v-card-text class="pa-0">Cost</v-card-text>
+                              <v-text-field
+                                outlined
+                                hide-details
+                                dense
+                                class="pb-3"
+                                v-model="cost"
+                              ></v-text-field>
+                            </div> -->
+                        <!-- Mnfr Error -->
+                        <!-- <div class="pt-3">
+                              <v-checkbox
+                                label="Manufacturer Error"
+                                v-model="isManuError"
+                                color="error"
+                              ></v-checkbox>
+                            </div> -->
+                        <!-- Add Button -->
+                        <div class="pt-5">
+                          <v-btn
+                            large
+                            color="grey darken-3"
+                            depressed
+                            block
+                            @click="addToList"
+                            :class="
+                              curAction && curAlteration ? 'white--text' : ''
+                            "
+                          >
+                            Add
+                            <v-icon right>mdi-subdirectory-arrow-right</v-icon>
+                          </v-btn>
+                          <!-- :disabled="!(curAction && curAlteration)" -->
+                        </div>
+                      </v-card>
+                    </transition-group>
                   </v-col>
                 </v-row>
               </v-col>
