@@ -288,7 +288,7 @@
                           >
                             <v-list-item
                               v-for="(garmentAlteration, i) in curFields"
-                              :key="i"
+                              :key="'alt' + i"
                               @click="handleClickAlteration(garmentAlteration)"
                               :disabled="garmentAlteration.title"
                               active-class="selected"
