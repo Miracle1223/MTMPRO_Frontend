@@ -282,10 +282,7 @@
                           <!-- v-else -->
                           <!-- selectable
                               active-class="selected" -->
-                          <transition-group
-                            name="slide-x-reverse-transition"
-                            tag="div"
-                          >
+                          <transition-group name="slide-x-transition" tag="div">
                             <v-list-item
                               v-for="(garmentAlteration, i) in curFields"
                               :key="'alt' + i"
@@ -315,10 +312,7 @@
                   </v-col>
                   <!-- notes and add col -->
                   <v-col class="cols-md-4">
-                    <transition-group
-                      name="slide-x-reverse-transition"
-                      tag="div"
-                    >
+                    <transition-group name="slide-x-transition" tag="div">
                       <v-card
                         flat
                         v-show="
