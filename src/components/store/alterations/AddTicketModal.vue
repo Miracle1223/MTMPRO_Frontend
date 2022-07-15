@@ -287,8 +287,8 @@
                             tag="div"
                           >
                             <v-list-item
-                              v-for="garmentAlteration in curFields"
-                              :key="garmentAlteration.id"
+                              v-for="(garmentAlteration, i) in curFields"
+                              :key="i"
                               @click="handleClickAlteration(garmentAlteration)"
                               :disabled="garmentAlteration.title"
                               active-class="selected"
