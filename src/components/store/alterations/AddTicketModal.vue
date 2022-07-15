@@ -874,6 +874,9 @@ export default {
   },
   methods: {
     initStatesForStep1() {
+      this.imgFile1 = null;
+      this.imgFile2 = null;
+      this.imgFile3 = null;
       this.isLoadMore = true;
       this.dialog = true;
       this.selectedGarments = [];
