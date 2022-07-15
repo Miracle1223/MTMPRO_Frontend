@@ -37,9 +37,9 @@
                 Add Option
               </v-btn>
             </div>
-            <div>
+            <div v-if="curActionIndex != -1">
               <draggable
-                :list="fields"
+                :list="fields[curActionIndex]"
                 animation="200"
                 :options="{ animation: 200, scroll: true }"
                 @start="
@@ -56,7 +56,11 @@
               >
                 <transition-group name="field" tag="div">
                   <!-- Form Fields -->
-                  <div v-for="field in fields" :key="field.id" class="field">
+                  <div
+                    v-for="field in fields[curActionIndex]"
+                    :key="field.id"
+                    class="field"
+                  >
                     <v-list-item>
                       <v-list-item-icon
                         @mousedown="dragItem = true"
@@ -88,8 +92,7 @@
                           </span>
                         </v-card-text>
                       </v-list-item-content>
-                      <!-- field type -->
-                      <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
+                      <!-- <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
                         ><v-card-text
                           class="pa-0 grey--text"
                           style="font-size: 0.82rem"
@@ -116,7 +119,7 @@
                             Section
                           </div>
                         </v-card-text></v-list-item-content
-                      >
+                      > -->
 
                       <v-list-item-icon
                         class="field-buttons"
@@ -213,6 +216,7 @@ import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
 import EditNameModal from "@/components/store/admin-settings/alterations/EditNameModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import { alterationActions } from "@/utils/utils";
 
 export default {
   props: {
@@ -232,77 +236,10 @@ export default {
       drag: false,
       dragItem: false,
       fieldToBeRemoved: null,
+      curActionIndex: 0,
       hideFieldHint: false,
       garmentType: null,
-      actions: [
-        {
-          text: "Take in",
-          icon: "mdi-format-horizontal-align-center",
-          iconSize: 22,
-          style: "margin-top: -3px",
-        },
-
-        {
-          text: "Let Out",
-          icon: "mdi-arrow-expand-horizontal",
-          iconSize: 22,
-          style: "margin-top: -2px",
-        },
-        {
-          text: "Shorten",
-          icon: "mdi-arrow-expand-up",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Lengthen",
-          icon: "mdi-arrow-expand-down",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Take Up",
-          icon: "mdi-arrow-collapse-up",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Lower",
-          icon: "mdi-arrow-collapse-down",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Add",
-          icon: "mdi-plus",
-          iconSize: 25,
-          style: "margin-left: -1px; margin-top:-5px",
-        },
-        {
-          text: "Remove",
-          icon: "mdi-close",
-          iconSize: 24,
-          style: "margin-top: -1px; margin-left:1px",
-        },
-        {
-          text: "Ease",
-          icon: "mdi-arrow-expand-all",
-          iconSize: 18,
-          style: "margin-left: 2px",
-        },
-        {
-          text: "Rotate",
-          icon: "mdi-reload",
-          iconSize: 22,
-          style: "margin-top: -1px; margin-left: 4px",
-        },
-        {
-          text: "Other",
-          // icon: "mdi-reload",
-          // iconSize: 22,
-          // style: "margin-top: -1px; margin-left: 4px",
-        },
-      ],
+      actions: alterationActions,
     };
   },
   computed: {
@@ -311,6 +248,7 @@ export default {
   methods: {
     open(garmentType) {
       this.resetForm();
+      this.curActionIndex = 0;
       this.dialog = true;
       this.garmentType = garmentType;
       this.fetchAlterationFields();
@@ -330,9 +268,12 @@ export default {
         resp.data.sort((field1, field2) => {
           return field1.sortOrder - field2.sortOrder;
         });
-        this.fields = resp.data;
-        this.fields.forEach((field) => {
+        resp.data.forEach((field) => {
           field.isNew = false;
+        });
+        vm.actions.forEach((action) => {
+          const list = resp.data.filter((field) => field.action == action.text);
+          vm.fields.push(list);
         });
       } catch (error) {
         console.log(error);
@@ -350,10 +291,14 @@ export default {
       const vm = this;
       try {
         vm.updatingFields = true;
+        const payload = [];
+        vm.fields.forEach((fs) => {
+          payload.push(...fs);
+        });
         const resp = await vm.$http.post(
           `/alteration-lists/update-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`,
           {
-            fields: vm.fields,
+            fields: payload,
             deletedIds: vm.deletedIds,
           }
         );
@@ -384,20 +329,29 @@ export default {
       }
     },
     addField() {
-      let newId = Math.max(0, ...this.fields.map((field) => field.id)) + 1;
-      this.fields.unshift({
+      if (this.curActionIndex == -1) {
+        return;
+      }
+      const curFields = this.fields[this.curActionIndex];
+      const newId = Math.max(0, ...curFields.map((field) => field.id)) + 1;
+      curFields.unshift({
         id: newId,
         name: "New Field",
+        action: this.actions[this.curActionIndex].text,
         sortOrder: 1,
         isNew: true,
       });
-      this.$refs.editNameModal.open(this.fields[0]);
+      this.$refs.editNameModal.open(curFields[0]);
     },
     removeField() {
-      let index = this.fields.indexOf(this.fieldToBeRemoved);
+      if (this.curActionIndex == -1) {
+        return;
+      }
+      const curFields = this.fields[this.curActionIndex];
+      const index = curFields.indexOf(this.fieldToBeRemoved);
 
       if (index != -1) {
-        this.fields.splice(index, 1);
+        curFields.splice(index, 1);
       }
       if (this.fieldToBeRemoved && !this.fieldToBeRemoved.isNew) {
         this.deletedIds.push(this.fieldToBeRemoved.id);

@@ -28,9 +28,9 @@
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
               >
-              <!-- <v-tab href="#alterations"
+              <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
-              > -->
+              >
 
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Templates</v-card-subtitle
@@ -90,9 +90,9 @@
               ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
               Options</v-tab
             >
-            <!-- <v-tab href="#alterations"
+            <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations
-            </v-tab> -->
+            </v-tab>
             <v-tab href="#template"
               ><v-icon left size="17">mdi-palette-outline</v-icon>Style
               Templates</v-tab
