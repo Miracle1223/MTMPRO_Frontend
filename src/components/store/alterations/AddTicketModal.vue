@@ -202,21 +202,20 @@
           <v-stepper-content step="2">
             <v-divider></v-divider>
 
-            <div class="pl-7">
-              <v-row>
-                <v-col class="cols-md-6">
-                  <v-row no-gutters>
-                    <!-- action -->
-                    <v-col class="cols-md-4">
-                      <!-- style="min-width: 200px; max-width: 280px" -->
-                      <div class="pr-3">
-                        <v-list style="width: 100%" class="select-list">
-                          <v-list-item-group v-model="curActionIndex">
+            <v-row>
+              <v-col class="cols-md-6">
+                <v-row no-gutters>
+                  <!-- action -->
+                  <v-col class="cols-md-4">
+                    <!-- style="min-width: 200px; max-width: 280px" -->
+                    <div class="pr-3">
+                      <v-list style="width: 100%" class="select-list">
+                        <v-list-item-group v-model="curActionIndex">
+                          <div v-for="(action, i) in actions" :key="i">
                             <v-list-item
-                              v-for="(action, i) in actions"
-                              :key="i"
                               @click="handleClickAction(action)"
                               active-class="selected"
+                              class="ml-7"
                             >
                               <v-list-item-icon class="mr-5">
                                 <v-icon
@@ -232,121 +231,125 @@
                                 }}</v-list-item-title>
                               </v-list-item-content>
                             </v-list-item>
-                          </v-list-item-group>
-                        </v-list>
-                      </div>
-                    </v-col>
-                    <!-- alteration list -->
-                    <v-col class="cols-md-4">
-                      <!-- style="
+                            <v-divider
+                              v-if="
+                                action.text == 'Lengthen' ||
+                                action.text == 'Let Out' ||
+                                action.text == 'Lower' ||
+                                action.text == 'Add'
+                              "
+                              :key="`${i}-divider`"
+                              style="margin: 10px 0"
+                            ></v-divider>
+                          </div>
+                        </v-list-item-group>
+                      </v-list>
+                    </div>
+                  </v-col>
+                  <!-- alteration list -->
+                  <v-col class="cols-md-4">
+                    <!-- style="
                             min-width: 200px;
                             max-width: 280px;
                             z-index: 2;
                             overflow-y: auto;
                           " -->
-                      <div
-                        class="pl-0 pb-7 pr-3 custom-scroll"
-                        :style="
-                          $vuetify.breakpoint.lgAndDown
-                            ? 'max-height: calc(100vh - 73px)'
-                            : 'max-height: 599px'
-                        "
+                    <div
+                      class="pl-0 pb-7 pr-3 custom-scroll"
+                      :style="
+                        $vuetify.breakpoint.lgAndDown
+                          ? 'max-height: calc(100vh - 73px)'
+                          : 'max-height: 599px'
+                      "
+                    >
+                      <v-list
+                        color="w-100"
+                        style="height: fit-content; margin-left: 1px"
+                        class="select-list"
                       >
-                        <v-list
-                          color="w-100"
-                          style="height: fit-content; margin-left: 1px"
-                          class="select-list"
+                        <div
+                          v-if="isLoadingAlterations && curAlteration"
+                          class="text-center"
                         >
-                          <div
-                            v-if="isLoadingAlterations && curAlteration"
-                            class="text-center"
-                          >
-                            <v-progress-circular
-                              indeterminate
-                              color="grey lighten-1"
-                              size="30"
-                              width="2"
-                            ></v-progress-circular>
-                          </div>
-                          <v-list-item-group
-                            v-else
-                            v-model="curAlterationIndex"
-                          >
-                            <!-- v-else -->
-                            <!-- selectable
+                          <v-progress-circular
+                            indeterminate
+                            color="grey lighten-1"
+                            size="30"
+                            width="2"
+                          ></v-progress-circular>
+                        </div>
+                        <v-list-item-group v-else v-model="curAlterationIndex">
+                          <!-- v-else -->
+                          <!-- selectable
                               active-class="selected" -->
 
-                            <v-list-item
-                              v-for="(garmentAlteration, i) in curFields"
-                              :key="i"
-                              @click="handleClickAlteration(garmentAlteration)"
-                              :disabled="garmentAlteration.title"
-                              active-class="selected"
-                            >
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  v-if="garmentAlteration.title"
+                          <v-list-item
+                            v-for="(garmentAlteration, i) in curFields"
+                            :key="i"
+                            @click="handleClickAlteration(garmentAlteration)"
+                            :disabled="garmentAlteration.title"
+                            active-class="selected"
+                          >
+                            <v-list-item-content>
+                              <v-list-item-title v-if="garmentAlteration.title">
+                                <v-card-subtitle class="caps pa-0">
+                                  {{ garmentAlteration.name }}</v-card-subtitle
                                 >
-                                  <v-card-subtitle class="caps pa-0">
-                                    {{
-                                      garmentAlteration.name
-                                    }}</v-card-subtitle
-                                  >
-                                </v-list-item-title>
-                                <v-list-item-title v-else>{{
-                                  garmentAlteration.name
-                                }}</v-list-item-title>
-                              </v-list-item-content>
-                            </v-list-item>
-                          </v-list-item-group>
-                        </v-list>
+                              </v-list-item-title>
+                              <v-list-item-title v-else>{{
+                                garmentAlteration.name
+                              }}</v-list-item-title>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </v-list-item-group>
+                      </v-list>
+                    </div>
+                  </v-col>
+                  <!-- notes and add col -->
+                  <v-col class="cols-md-4">
+                    <v-card
+                      flat
+                      v-show="curAction && curAlteration"
+                      class="pl-3"
+                    >
+                      <!-- Amount -->
+                      <div class="pt-6">
+                        <v-card-subtitle class="caps pa-0"
+                          >Amount</v-card-subtitle
+                        >
+                        <v-text-field
+                          hide-details
+                          class="pb-3"
+                          v-model="amount"
+                        ></v-text-field>
+                        <v-btn
+                          fab
+                          icon
+                          outlined
+                          small
+                          @click="handleMinus"
+                          :disabled="amount < 0 || !amount"
+                          class="mr-2"
+                        >
+                          <v-icon>mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn fab icon outlined small @click="handlePlus">
+                          <v-icon>mdi-plus</v-icon>
+                        </v-btn>
                       </div>
-                    </v-col>
-                    <!-- notes and add col -->
-                    <v-col class="cols-md-4">
-                      <v-card
-                        flat
-                        v-show="curAction && curAlteration"
-                        class="pl-3"
-                      >
-                        <!-- Amount -->
-                        <div class="pt-6">
-                          <v-card-subtitle class="caps pa-0"
-                            >Amount</v-card-subtitle
-                          >
-                          <v-text-field
-                            hide-details
-                            class="pb-3"
-                            v-model="amount"
-                          ></v-text-field>
-                          <v-btn
-                            fab
-                            icon
-                            outlined
-                            small
-                            @click="handleMinus"
-                            :disabled="amount < 0 || !amount"
-                            class="mr-2"
-                          >
-                            <v-icon>mdi-minus</v-icon>
-                          </v-btn>
-                          <v-btn fab icon outlined small @click="handlePlus">
-                            <v-icon>mdi-plus</v-icon>
-                          </v-btn>
-                        </div>
-                        <!-- Note -->
-                        <div class="pt-7">
-                          <v-card-subtitle class="caps pa-0"
-                            >Note</v-card-subtitle
-                          >
-                          <v-text-field
-                            hide-details
-                            class="pb-3"
-                            v-model="note"
-                          ></v-text-field>
-                        </div>
-                        <!-- Cost -->
-                        <!-- <div class="pt-7">
+                      <!-- Note -->
+                      <div class="pt-7">
+                        <v-card-subtitle class="caps pa-0"
+                          >Note</v-card-subtitle
+                        >
+                        <v-text-field
+                          hide-details
+                          class="pb-3"
+                          v-model="note"
+                        ></v-text-field>
+                      </div>
+                      <!-- Cost -->
+                      <!-- <div class="pt-7">
                             <v-card-text class="pa-0">Cost</v-card-text>
                             <v-text-field
                               outlined
@@ -356,97 +359,96 @@
                               v-model="cost"
                             ></v-text-field>
                           </div> -->
-                        <!-- Mnfr Error -->
-                        <!-- <div class="pt-3">
+                      <!-- Mnfr Error -->
+                      <!-- <div class="pt-3">
                             <v-checkbox
                               label="Manufacturer Error"
                               v-model="isManuError"
                               color="error"
                             ></v-checkbox>
                           </div> -->
-                        <!-- Add Button -->
-                        <div class="pt-5">
-                          <v-btn
-                            large
-                            color="grey darken-3"
-                            depressed
-                            block
-                            @click="addToList"
-                            :class="
-                              curAction && curAlteration ? 'white--text' : ''
-                            "
-                          >
-                            Add
-                            <v-icon right>mdi-subdirectory-arrow-right</v-icon>
-                          </v-btn>
-                          <!-- :disabled="!(curAction && curAlteration)" -->
-                        </div>
-                      </v-card>
-                    </v-col>
-                  </v-row>
-                </v-col>
-                <v-col class="cols-md-6">
-                  <!-- added alterations table -->
-                  <div
-                    class="d-flex"
-                    style="background: #f9f9f9; height: calc(100vh - 37px)"
-                  >
-                    <div>
-                      <v-divider
-                        vertical
-                        style="border-color: rgba(0, 0, 0, 0.1)"
-                      ></v-divider>
-                    </div>
-
-                    <div v-if="selectedAlterations.length" class="w-100 pa-7">
-                      <v-card outlined>
-                        <!-- alterations list items -->
-                        <v-list dense class="py-0">
-                          <transition-group name="slide-x-transition" tag="div">
-                            <v-list-item
-                              class="my-0 selected-alts-item"
-                              v-for="SelectedAlteration in selectedAlterations"
-                              :key="SelectedAlteration.key"
-                            >
-                              <v-list-item-title
-                                >{{ SelectedAlteration.garmentType }}
-                              </v-list-item-title>
-                              <v-list-item-title
-                                >{{ SelectedAlteration.action }}
-                              </v-list-item-title>
-                              <v-list-item-title>{{
-                                SelectedAlteration.alteration
-                              }}</v-list-item-title>
-                              <v-list-item-title>{{
-                                SelectedAlteration.amount
-                              }}</v-list-item-title>
-                              <v-list-item-title>{{
-                                SelectedAlteration.note
-                              }}</v-list-item-title>
-                              <v-list-item-action class="my-1">
-                                <v-btn
-                                  icon
-                                  @click="removeAlteration(SelectedAlteration)"
-                                >
-                                  <v-icon color="error" size="17">
-                                    mdi-trash-can-outline
-                                  </v-icon>
-                                </v-btn>
-                              </v-list-item-action>
-                            </v-list-item>
-                          </transition-group>
-                        </v-list>
-                      </v-card>
-                    </div>
-                    <div v-else>
-                      <v-card-text class="pt-7">
-                        Select an alteration at left then click 'Add'
-                      </v-card-text>
-                    </div>
+                      <!-- Add Button -->
+                      <div class="pt-5">
+                        <v-btn
+                          large
+                          color="grey darken-3"
+                          depressed
+                          block
+                          @click="addToList"
+                          :class="
+                            curAction && curAlteration ? 'white--text' : ''
+                          "
+                        >
+                          Add
+                          <v-icon right>mdi-subdirectory-arrow-right</v-icon>
+                        </v-btn>
+                        <!-- :disabled="!(curAction && curAlteration)" -->
+                      </div>
+                    </v-card>
+                  </v-col>
+                </v-row>
+              </v-col>
+              <v-col class="cols-md-6">
+                <!-- added alterations table -->
+                <div
+                  class="d-flex"
+                  style="background: #f9f9f9; height: calc(100vh - 37px)"
+                >
+                  <div>
+                    <v-divider
+                      vertical
+                      style="border-color: rgba(0, 0, 0, 0.1)"
+                    ></v-divider>
                   </div>
-                </v-col>
-              </v-row>
-            </div>
+
+                  <div v-if="selectedAlterations.length" class="w-100 pa-7">
+                    <v-card outlined>
+                      <!-- alterations list items -->
+                      <v-list dense class="py-0">
+                        <transition-group name="slide-x-transition" tag="div">
+                          <v-list-item
+                            class="my-0 selected-alts-item"
+                            v-for="SelectedAlteration in selectedAlterations"
+                            :key="SelectedAlteration.key"
+                          >
+                            <v-list-item-title
+                              >{{ SelectedAlteration.garmentType }}
+                            </v-list-item-title>
+                            <v-list-item-title
+                              >{{ SelectedAlteration.action }}
+                            </v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.alteration
+                            }}</v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.amount
+                            }}</v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.note
+                            }}</v-list-item-title>
+                            <v-list-item-action class="my-1">
+                              <v-btn
+                                icon
+                                @click="removeAlteration(SelectedAlteration)"
+                              >
+                                <v-icon color="error" size="17">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                              </v-btn>
+                            </v-list-item-action>
+                          </v-list-item>
+                        </transition-group>
+                      </v-list>
+                    </v-card>
+                  </div>
+                  <div v-else>
+                    <v-card-text class="pt-7">
+                      Select an alteration at left then click 'Add'
+                    </v-card-text>
+                  </div>
+                </div>
+              </v-col>
+            </v-row>
             <div
               class="d-flex justify-space-between"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
@@ -1455,11 +1457,16 @@ export default {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
 .select-list::v-deep {
+  .v-list-item {
+    border-radius: 3px !important;
+    &::before {
+      border-radius: 3px !important;
+    }
+  }
   i {
     color: #bdbdbd;
   }
   .selected {
-    border-radius: 3px;
     background: $highlight-background-color !important;
     // border-left: 6px solid var(--v-primary-base);
     outline: thin solid var(--v-primary-base);
