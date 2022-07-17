@@ -427,7 +427,7 @@ export default {
   async created() {
     this.setLoading(true);
     try {
-      const reqStore = this.$http.get(`/garment/storeGarments/${this.storeId}`);
+      const reqStore = this.$http.get(`/garment/rush/${this.storeId}`);
       const reqOrders = this.$http.get(
         "/orders/store/" + parseInt(this.storeId) + "?limit=14"
       );
@@ -530,8 +530,8 @@ export default {
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Client", value: "Customer" },
-        { text: "Garment", value: "garmentTypeName" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "",
           value: "action",
@@ -568,6 +568,7 @@ export default {
       },
       unSubmittedTotal: 0,
       issuedGarments: [],
+      // rushArrivals: [],
     };
   },
   watch: {
@@ -580,9 +581,9 @@ export default {
       console.log("hi!");
       this.$refs.welcome.open();
     }
-    await this.calcTimeOfDay();
-    await this.checkIos();
-    await this.getIussedGarments();
+    this.calcTimeOfDay();
+    this.checkIos();
+    this.getIssuedGarments();
     // await this.getUnSubmittedGarments();
   },
   computed: {
@@ -791,7 +792,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async getIussedGarments() {
+    async getIssuedGarments() {
       try {
         const resp = await this.$http.get(`garment/issued/${this.storeId}`);
         const issuedGarments = resp.data;
