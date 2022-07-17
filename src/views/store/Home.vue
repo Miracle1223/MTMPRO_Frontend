@@ -203,6 +203,8 @@
             <v-data-table
               :items="unSubmittedData"
               :headers="headersUnsubmitted"
+              :options.sync="unSubmittedOptions"
+              :server-items-length="unSubmittedTotal"
               :items-per-page="5"
               no-data-text="No unsubmitted garments"
               :mobile-breakpoint="200"
@@ -502,7 +504,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "Clothier", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
-        { text: "Garment #", value: "garmentNumber" },
+        { text: "Garment #", value: "garmentNumber", sortable: false },
         {
           text: "",
           value: "action",
@@ -554,9 +556,24 @@ export default {
       rushArrivalsDays: "next",
       expectedArrivalsDays: "next",
       birthdaysCustDays: "next",
+      unSubmittedOptions: {
+        groupBy: [],
+        groupDesc: [],
+        itemsPerPage: 5,
+        multiSort: false,
+        mustSort: false,
+        page: 1,
+        sortBy: [],
+        sortDesc: [],
+      },
+      unSubmittedTotal: 0,
     };
   },
-
+  watch: {
+    unSubmittedOptions() {
+      this.getUnSubmittedGarments();
+    },
+  },
   async mounted() {
     if (this.$route.params.path == "welcome") {
       console.log("hi!");
@@ -675,8 +692,15 @@ export default {
     // get last 30 days unsumbitted garments
     async getUnSubmittedGarments() {
       try {
-        const resp = await this.$http.get(`garment/last30days/${this.storeId}`);
-        resp.data.forEach((el) => {
+        const resp = await this.$http.post(
+          `garment/last30days/${this.storeId}`,
+          {
+            searchOption: this.unSubmittedOptions,
+          }
+        );
+        const { total, garments } = resp.data;
+        this.unSubmittedData = [];
+        garments.forEach((el) => {
           let obj = {};
           (obj.created = filters.filteredDate(el.createdDate)),
             (obj.Customer =
@@ -692,6 +716,7 @@ export default {
           obj.customerId = el.order.customer.id;
           this.unSubmittedData.push(obj);
         });
+        this.unSubmittedTotal = total;
         // this.unSubmittedData.sort((a, b) => {
         //   return new Date(b.created).getTime() - new Date(a.created).getTime();
         // });
