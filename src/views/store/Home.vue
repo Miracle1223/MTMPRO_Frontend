@@ -448,20 +448,20 @@ export default {
           );
         }
 
-        this.expectedData.issuedGarments.forEach((garment) => {
-          garment.customer =
-            garment.order.customer.firstName +
-            " " +
-            garment.order.customer.lastName;
-          garment.garmentTypeName = garment.form
-            ? garment.form.garmentType
-              ? garment.form.garmentType.name
-              : garment.form.compositeGarmentType.name
-            : garment.garmentTypeName;
-        });
-        this.expectedData.issuedGarments.sort((g1, g2) => {
-          return new Date(g2.status_date) - new Date(g1.status_date);
-        });
+        // this.expectedData.issuedGarments.forEach((garment) => {
+        //   garment.customer =
+        //     garment.order.customer.firstName +
+        //     " " +
+        //     garment.order.customer.lastName;
+        //   garment.garmentTypeName = garment.form
+        //     ? garment.form.garmentType
+        //       ? garment.form.garmentType.name
+        //       : garment.form.compositeGarmentType.name
+        //     : garment.garmentTypeName;
+        // });
+        // this.expectedData.issuedGarments.sort((g1, g2) => {
+        //   return new Date(g2.status_date) - new Date(g1.status_date);
+        // });
       }
       this.setLoading(false);
     } catch (error) {
@@ -567,6 +567,7 @@ export default {
         sortDesc: [],
       },
       unSubmittedTotal: 0,
+      issuedGarments: [],
     };
   },
   watch: {
@@ -581,7 +582,8 @@ export default {
     }
     await this.calcTimeOfDay();
     await this.checkIos();
-    await this.getUnSubmittedGarments();
+    await this.getIussedGarments();
+    // await this.getUnSubmittedGarments();
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -672,9 +674,9 @@ export default {
     //   });
     //   return updatedArray;
     // },
-    issuedGarments() {
-      return this.expectedData ? this.expectedData.issuedGarments : [];
-    },
+    // issuedGarments() {
+    //   return this.expectedData ? this.expectedData.issuedGarments : [];
+    // },
   },
   methods: {
     ...mapActions({
@@ -784,6 +786,33 @@ export default {
         const obj = {
           message:
             "Please contact your company administrator to see your clients",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async getIussedGarments() {
+      try {
+        const resp = await this.$http.get(`garment/issued/${this.storeId}`);
+        const issuedGarments = resp.data;
+        issuedGarments.forEach((garment) => {
+          garment.customer =
+            garment.order.customer.firstName +
+            " " +
+            garment.order.customer.lastName;
+          garment.garmentTypeName = garment.form
+            ? garment.form.garmentType
+              ? garment.form.garmentType.name
+              : garment.form.compositeGarmentType.name
+            : garment.garmentTypeName;
+        });
+        issuedGarments.sort((g1, g2) => {
+          return new Date(g2.status_date) - new Date(g1.status_date);
+        });
+        this.issuedGarments = issuedGarments;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
           color: "error",
         };
         this.$root.openSnackbar(obj);
