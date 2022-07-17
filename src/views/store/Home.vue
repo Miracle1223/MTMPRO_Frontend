@@ -692,9 +692,9 @@ export default {
           obj.customerId = el.order.customer.id;
           this.unSubmittedData.push(obj);
         });
-        this.unSubmittedData.sort((a, b) => {
-          return new Date(b.created).getTime() - new Date(a.created).getTime();
-        });
+        // this.unSubmittedData.sort((a, b) => {
+        //   return new Date(b.created).getTime() - new Date(a.created).getTime();
+        // });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
