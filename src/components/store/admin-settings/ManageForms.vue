@@ -52,7 +52,7 @@
           :group-desc="false"
           sort-by="garmentName"
         >
-          <template v-slot:[`group.header`]="{ group, toggle }">
+          <template v-slot:[`group.header`]="{ group }">
             <td>
               <span class="font-weight-bold">{{ group }}</span>
               <!-- <span v-if="item.manufacturer.hasManagedForms">(Preloaded Forms)</span> -->
@@ -68,7 +68,7 @@
                 v-model="toggles[group]"
                 :label="toggles[group] ? 'Active' : 'Inactive'"
                 @change="update"
-                @click="toggle"
+                @click="updateManufacturerShow(group)"
               ></v-switch>
             </td>
 
@@ -313,13 +313,24 @@ export default {
       const vm = this;
       vm.setLoading(true);
       try {
-        const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
         resp.data.forEach((item) => {
-          vm.toggles[item.manufacturer.name] = true;
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id == item.manufacturer.id
+          );
+          if (manuShow) {
+            vm.toggles[item.manufacturer.name] = manuShow.isShow;
+          } else {
+            vm.toggles[item.manufacturer.name] = true;
+          }
         });
         vm.forms = resp.data.filter((el) => el.garmentType);
         vm.formsfortable = resp.data;
         vm.setLoading(false);
+        vm.update();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -330,6 +341,28 @@ export default {
     },
     update() {
       this.$forceUpdate();
+    },
+    async updateManufacturerShow(manuName) {
+      const vm = this;
+
+      try {
+        const form = vm.formsfortable.find(
+          (item) => item.manufacturer.name == manuName
+        );
+        if (!form) {
+          return;
+        }
+        const manuId = form.manufacturer.id;
+        await this.$http.post(`/manufacturers/show/${vm.storeId}/${manuId}`, {
+          isShow: vm.toggles[manuName],
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

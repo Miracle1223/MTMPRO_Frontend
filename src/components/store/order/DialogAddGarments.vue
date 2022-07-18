@@ -303,14 +303,33 @@ export default {
       try {
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
         const respManu = await vm.$http.get("/manufacturers");
-        this.manufacturers = respManu.data;
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        let manuShows = respShows.data;
+        vm.manufacturers = respManu.data.filter((manu) => {
+          const manuShow = manuShows.find((item) => item.manu.id == manu.id);
+          if (!manuShow) {
+            return true;
+          }
+          return manuShow.isShow;
+        });
+        resp.data = resp.data.filter((form) => {
+          const manuShow = manuShows.find(
+            (item) => item.manu.id == form.manufacturer.id
+          );
+          if (!manuShow) {
+            return true;
+          }
+          return manuShow.isShow;
+        });
         let singleGarment = [];
         let compositeGarment = [];
-        this.manufacturers.forEach((el) => {
+        vm.manufacturers.forEach((el) => {
           el["showName"] = "";
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
+              if (ele.storeId === vm.storeId) {
                 el.showName = ele.displayName;
               }
             });
@@ -322,7 +341,7 @@ export default {
           }
         });
         resp.data.forEach((el) => {
-          const manus = this.manufacturers.filter(
+          const manus = vm.manufacturers.filter(
             (ele) =>
               ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
           );
@@ -400,6 +419,7 @@ export default {
           return 0;
         });
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
