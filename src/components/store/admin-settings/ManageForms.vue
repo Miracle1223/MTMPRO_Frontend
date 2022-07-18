@@ -52,11 +52,24 @@
           :group-desc="false"
           sort-by="garmentName"
         >
-          <template v-slot:[`group.header`]="{ group }">
+          <template v-slot:[`group.header`]="{ group, toggle }">
             <td>
               <span class="font-weight-bold">{{ group }}</span>
               <!-- <span v-if="item.manufacturer.hasManagedForms">(Preloaded Forms)</span> -->
-              <!-- <v-switch dense style="position:absolute; display:inline-block; left:180px; margin-top:-4px" v-model="value" label="Active">Active</v-switch></td> -->
+              <v-switch
+                dense
+                style="
+                  position: absolute;
+                  display: inline-block;
+                  right: 48px;
+                  margin-top: -4px;
+                "
+                :class="!toggles[group] ? 'inactive-toggle' : ''"
+                v-model="toggles[group]"
+                :label="toggles[group] ? 'Active' : 'Inactive'"
+                @change="update"
+                @click="toggle"
+              ></v-switch>
             </td>
 
             <td></td>
@@ -189,6 +202,7 @@ export default {
         },
       ],
       search: "",
+      toggles: {},
       deleteForm: false,
       manufacturer: null,
       garmentType: null,
@@ -300,6 +314,9 @@ export default {
       vm.setLoading(true);
       try {
         const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
+        resp.data.forEach((item) => {
+          vm.toggles[item.manufacturer.name] = true;
+        });
         vm.forms = resp.data.filter((el) => el.garmentType);
         vm.formsfortable = resp.data;
         vm.setLoading(false);
@@ -311,11 +328,17 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    update() {
+      this.$forceUpdate();
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
+.inactive-toggle {
+  right: 36px !important;
+}
 @media only screen and (max-width: 600px) {
   .theme--light.v-data-table
     > .v-data-table__wrapper
