@@ -17,7 +17,6 @@ export default {
     // Prevent multiple refreshes
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (this.refreshing) return;
-      alert("updated");
       this.refreshing = true;
       // Here the actual reload of the page occurs
       window.location.reload();
