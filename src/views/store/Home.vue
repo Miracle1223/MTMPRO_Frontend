@@ -203,6 +203,8 @@
             <v-data-table
               :items="unSubmittedData"
               :headers="headersUnsubmitted"
+              :options.sync="unSubmittedOptions"
+              :server-items-length="unSubmittedTotal"
               :items-per-page="5"
               no-data-text="No unsubmitted garments"
               :mobile-breakpoint="200"
@@ -425,7 +427,7 @@ export default {
   async created() {
     this.setLoading(true);
     try {
-      const reqStore = this.$http.get(`/garment/storeGarments/${this.storeId}`);
+      const reqStore = this.$http.get(`/garment/rush/${this.storeId}`);
       const reqOrders = this.$http.get(
         "/orders/store/" + parseInt(this.storeId) + "?limit=14"
       );
@@ -446,20 +448,20 @@ export default {
           );
         }
 
-        this.expectedData.issuedGarments.forEach((garment) => {
-          garment.customer =
-            garment.order.customer.firstName +
-            " " +
-            garment.order.customer.lastName;
-          garment.garmentTypeName = garment.form
-            ? garment.form.garmentType
-              ? garment.form.garmentType.name
-              : garment.form.compositeGarmentType.name
-            : garment.garmentTypeName;
-        });
-        this.expectedData.issuedGarments.sort((g1, g2) => {
-          return new Date(g2.status_date) - new Date(g1.status_date);
-        });
+        // this.expectedData.issuedGarments.forEach((garment) => {
+        //   garment.customer =
+        //     garment.order.customer.firstName +
+        //     " " +
+        //     garment.order.customer.lastName;
+        //   garment.garmentTypeName = garment.form
+        //     ? garment.form.garmentType
+        //       ? garment.form.garmentType.name
+        //       : garment.form.compositeGarmentType.name
+        //     : garment.garmentTypeName;
+        // });
+        // this.expectedData.issuedGarments.sort((g1, g2) => {
+        //   return new Date(g2.status_date) - new Date(g1.status_date);
+        // });
       }
       this.setLoading(false);
     } catch (error) {
@@ -502,7 +504,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "Clothier", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
-        { text: "Garment #", value: "garmentNumber" },
+        { text: "Garment #", value: "garmentNumber", sortable: false },
         {
           text: "",
           value: "action",
@@ -528,8 +530,8 @@ export default {
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
         { text: "Client", value: "Customer" },
-        { text: "Garment", value: "garmentTypeName" },
-        { text: "Order #", value: "garmentNumber" },
+        { text: "Type", value: "garmentTypeName" },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "",
           value: "action",
@@ -554,17 +556,35 @@ export default {
       rushArrivalsDays: "next",
       expectedArrivalsDays: "next",
       birthdaysCustDays: "next",
+      unSubmittedOptions: {
+        groupBy: [],
+        groupDesc: [],
+        itemsPerPage: 5,
+        multiSort: false,
+        mustSort: false,
+        page: 1,
+        sortBy: [],
+        sortDesc: [],
+      },
+      unSubmittedTotal: 0,
+      issuedGarments: [],
+      // rushArrivals: [],
     };
   },
-
+  watch: {
+    unSubmittedOptions() {
+      this.getUnSubmittedGarments();
+    },
+  },
   async mounted() {
     if (this.$route.params.path == "welcome") {
       console.log("hi!");
       this.$refs.welcome.open();
     }
-    await this.calcTimeOfDay();
-    await this.checkIos();
-    await this.getUnSubmittedGarments();
+    this.calcTimeOfDay();
+    this.checkIos();
+    this.getIssuedGarments();
+    // await this.getUnSubmittedGarments();
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -655,9 +675,9 @@ export default {
     //   });
     //   return updatedArray;
     // },
-    issuedGarments() {
-      return this.expectedData ? this.expectedData.issuedGarments : [];
-    },
+    // issuedGarments() {
+    //   return this.expectedData ? this.expectedData.issuedGarments : [];
+    // },
   },
   methods: {
     ...mapActions({
@@ -675,8 +695,15 @@ export default {
     // get last 30 days unsumbitted garments
     async getUnSubmittedGarments() {
       try {
-        const resp = await this.$http.get(`garment/last30days/${this.storeId}`);
-        resp.data.forEach((el) => {
+        const resp = await this.$http.post(
+          `garment/last30days/${this.storeId}`,
+          {
+            searchOption: this.unSubmittedOptions,
+          }
+        );
+        const { total, garments } = resp.data;
+        this.unSubmittedData = [];
+        garments.forEach((el) => {
           let obj = {};
           (obj.created = filters.filteredDate(el.createdDate)),
             (obj.Customer =
@@ -692,9 +719,10 @@ export default {
           obj.customerId = el.order.customer.id;
           this.unSubmittedData.push(obj);
         });
-        this.unSubmittedData.sort((a, b) => {
-          return new Date(b.created).getTime() - new Date(a.created).getTime();
-        });
+        this.unSubmittedTotal = total;
+        // this.unSubmittedData.sort((a, b) => {
+        //   return new Date(b.created).getTime() - new Date(a.created).getTime();
+        // });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -759,6 +787,33 @@ export default {
         const obj = {
           message:
             "Please contact your company administrator to see your clients",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async getIssuedGarments() {
+      try {
+        const resp = await this.$http.get(`garment/issued/${this.storeId}`);
+        const issuedGarments = resp.data;
+        issuedGarments.forEach((garment) => {
+          garment.customer =
+            garment.order.customer.firstName +
+            " " +
+            garment.order.customer.lastName;
+          garment.garmentTypeName = garment.form
+            ? garment.form.garmentType
+              ? garment.form.garmentType.name
+              : garment.form.compositeGarmentType.name
+            : garment.garmentTypeName;
+        });
+        issuedGarments.sort((g1, g2) => {
+          return new Date(g2.status_date) - new Date(g1.status_date);
+        });
+        this.issuedGarments = issuedGarments;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
           color: "error",
         };
         this.$root.openSnackbar(obj);

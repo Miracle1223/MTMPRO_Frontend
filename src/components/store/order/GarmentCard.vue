@@ -2251,7 +2251,7 @@ export default {
             vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
           }
           setTimeout(() => {
-            vm.$refs.addMeasurementsModal.open();
+            vm.$refs.addMeasurementsModal.open(vm.garment.showManuCode);
           }, 0);
         }
         if (

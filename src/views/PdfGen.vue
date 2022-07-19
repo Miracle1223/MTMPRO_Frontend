@@ -410,10 +410,7 @@
                           >{{ item.name }}</span
                         >
 
-                        <span
-                          v-if="item.value && item.mfCode"
-                          class="mfCode d-inline-block"
-                        >
+                        <span v-if="item.mfCode" class="mfCode d-inline-block">
                           {{ item.mfCode }}
                         </span>
                       </div>
@@ -519,10 +516,7 @@
                           >{{ item.name }}</span
                         >
 
-                        <span
-                          class="mfCode d-inline-block"
-                          v-if="item.value && item.mfCode"
-                        >
+                        <span class="mfCode d-inline-block" v-if="item.mfCode">
                           {{ item.mfCode }}
                         </span>
                       </div>
@@ -718,10 +712,7 @@
                           >{{ item.name }}</span
                         >
 
-                        <span
-                          class="mfCode d-inline-block"
-                          v-if="item.value && item.mfCode"
-                        >
+                        <span class="mfCode d-inline-block" v-if="item.mfCode">
                           {{ item.mfCode }}
                         </span>
                       </div>
@@ -899,7 +890,7 @@
                           >
 
                           <span
-                            v-if="item.value && item.value.mfCode"
+                            v-if="item.value.mfCode"
                             class="mfCode d-inline-block"
                           >
                             {{ item.value.mfCode }}
@@ -994,7 +985,7 @@
                           >
 
                           <span
-                            v-if="item.value && item.mfCode"
+                            v-if="item.mfCode"
                             class="mfCode d-inline-block"
                           >
                             {{ item.mfCode }}
@@ -1306,7 +1297,7 @@
                             >{{ item.name }}</span
                           >
                           <span
-                            v-if="item.value && item.mfCode"
+                            v-if="item.mfCode"
                             class="mfCode d-inline-block"
                           >
                             {{ item.mfCode }}
