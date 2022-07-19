@@ -63,16 +63,19 @@
             <!--Field Name-->
             <v-list-item-content class="field-name align-self-start">
               {{ item.name }}
-              <div
+              <span class="grey--text">
+                {{ item.mfCode }}
+              </span>
+              <!-- <div
                 v-if="
                   item.inputType === 'SINGLE_SELECT' ||
                   item.inputType === 'MULTI_SELECT'
                 "
               >
-                <span class="text-caption grey--text">
+                <span class="grey--text">
                   {{ item.mfCode }}
                 </span>
-              </div>
+              </div> -->
             </v-list-item-content>
 
             <!--Field Value-->
@@ -105,7 +108,7 @@
                     class="highlighted-field"
                   >
                     {{ val.value }}
-                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                    <div class="grey--text">{{ val.mfCode }}</div>
                   </li>
                 </ul>
                 <ul>
@@ -115,7 +118,7 @@
                     class="locked-field"
                   >
                     {{ val | selectValue }}
-                    <div class="text-caption grey--text">
+                    <div class="grey--text">
                       {{ val | selectMfCode }}
                     </div>
                   </li>
@@ -125,7 +128,7 @@
                 <ul>
                   <li v-for="(val, index1) in item.selectedItem" :key="index1">
                     {{ val ? val.value : "" }}
-                    <div class="text-caption grey--text">{{ val.mfCode }}</div>
+                    <div class="grey--text">{{ val.mfCode }}</div>
                   </li>
                 </ul>
               </template>
@@ -138,21 +141,21 @@
                 <span class="highlighted-field">
                   <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
                   {{ item.selectedItem | selectValue }}
-                  <span class="text-caption grey--text">{{
+                  <span class="grey--text">{{
                     item.selectedItem | selectMfCode
                   }}</span>
                 </span>
                 <br />
                 <span class="locked-field">
                   {{ getLastLockedField(item) | selectValue }}
-                  <span class="text-caption grey--text">{{
+                  <span class="grey--text">{{
                     item.selectedItem | selectMfCode
                   }}</span>
                 </span>
               </template>
               <template v-else>
                 {{ item.selectedItem | selectValue }}
-                <span class="text-caption grey--text">{{
+                <span class="grey--text">{{
                   item.selectedItem | selectMfCode
                 }}</span>
               </template>
@@ -166,7 +169,7 @@
             <v-list-item-content class="field-name align-self-start">
               {{ item.name }}
               <div>
-                <span class="text-caption grey--text">
+                <span class="grey--text">
                   {{ item.mfCode }}
                 </span>
               </div>
@@ -201,7 +204,7 @@
           </v-list-item>
           <!-- <v-list-item-content v-else class="field-value"
 							><span v-html="item.selectedItem"></span
-							><span v-if="manfCodeOption" class="text-caption grey--text"
+							><span v-if="manfCodeOption" class="grey--text"
 								>Code Option</span
 							>
 						</v-list-item-content> -->
@@ -462,7 +465,6 @@ export default {
   display: flex;
   flex-direction: column;
 }
-
 // .edit:hover {
 //   cursor: pointer;
 // }
