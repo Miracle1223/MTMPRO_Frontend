@@ -455,7 +455,7 @@ export default {
           this.garment[1].name = vm.garmentType;
         }
         setTimeout(() => {
-          vm.$refs.editMeasurements.open();
+          vm.$refs.editMeasurements.open(false, vm.manufacturer.id);
         }, 0);
       } else if (vm.tab === "design") {
         vm.fields = {
