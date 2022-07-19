@@ -58,6 +58,7 @@
               <!-- <span v-if="item.manufacturer.hasManagedForms">(Preloaded Forms)</span> -->
               <v-switch
                 dense
+                color="primary darken-1"
                 style="
                   position: absolute;
                   display: inline-block;
