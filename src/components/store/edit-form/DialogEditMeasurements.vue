@@ -378,13 +378,13 @@
               >
                 {{ selectedChildElement.name }}
               </v-card-title>
-              <!-- <v-card-subtitle
+              <v-card-subtitle
                 class="px-3 manf-code"
                 style="margin-top: -22px"
-                v-if="(garment && garment.showManuCode) || showManuCode"
+                v-if="showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
-              </v-card-subtitle> -->
+              </v-card-subtitle>
               <v-card-text
                 :class="
                   $vuetify.breakpoint.smAndUp
@@ -402,6 +402,7 @@
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
                   @blur="istaf = false"
+                  :showManuCode="showManuCode"
                 />
               </v-card-text>
             </v-card>
@@ -455,6 +456,8 @@ import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/N
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
+import { mapGetters } from "vuex";
+
 export default {
   name: "EditMeasurementModal",
   mixins: [mixin],
@@ -514,6 +517,7 @@ export default {
       refreshRequired: false,
       enableDeviation: false,
       hasFocus: false,
+      showManuCode: false,
     };
   },
   watch: {
@@ -594,6 +598,7 @@ export default {
     window.addEventListener("keydown", this.keyNav);
   },
   computed: {
+    ...mapGetters(["storeId"]),
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
@@ -810,12 +815,16 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    open() {
+    open(showManuCode = false, manuId) {
       this.isOpen = true;
       this.enableDeviation = false;
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
+      this.showManuCode = showManuCode;
+      if (manuId) {
+        this.getShowManuCode(manuId);
+      }
     },
     close() {
       this.isOpen = false;
@@ -1030,6 +1039,22 @@ export default {
         return str.substring(2);
       }
       return str;
+    },
+    async getShowManuCode(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `garment/get-show-manu-code/${this.storeId}/${manuId}`
+        );
+        if (resp.data) {
+          this.showManuCode = resp.data.showManuCode;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
   filters,
