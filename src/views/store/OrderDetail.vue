@@ -206,13 +206,13 @@
                 style="min-height: 152px"
               >
                 <v-card-text
-                  v-if="!isFocused"
+                  v-show="!isFocused"
                   @click="focusNotes()"
                   class="notes-text"
                 >
                   <span v-html="notes ? notes : 'Add internal notes...'"></span>
                 </v-card-text>
-                <div v-if="isFocused">
+                <div v-show="isFocused">
                   <tiptap-vuetify
                     :card-props="{ flat: true }"
                     ref="tipTap"
@@ -220,10 +220,16 @@
                     :extensions="extensions"
                     :class="{ 'tiptap-focus': isFocused }"
                     v-model="notes"
-                    @blur="saveNotes()"
-                  />
+                    @blur="saveNotes"
+                  >
+                    <!-- <template #toolbar="{ buttons, commands, isActive }">
+                      <pre>{{ buttons }}</pre>
+                    </template> -->
+                  </tiptap-vuetify>
+                  <!-- @blur="saveNotes()" -->
+                  <!-- v-click-outside="saveNotes()" -->
                   <div style="position: absolute; bottom: 10px; left: 12px">
-                    <v-btn small depressed color="primary" @click="saveNotes()">
+                    <v-btn small depressed color="primary" @click="saveNotes">
                       Save</v-btn
                     >
                   </div>
@@ -1335,7 +1341,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async saveNotes() {
+    async saveNotes(e) {
+      if (e.relatedTarget) {
+        const toolbar = this.$refs.tipTap.$el.querySelector(
+          ".v-toolbar__content>div"
+        );
+        if (toolbar == e.relatedTarget.parentElement) {
+          return;
+        }
+      }
       const vm = this;
       vm.isFocused = false;
       if (vm.notes && vm.notes[3] === "<" && vm.notes[4] === "/") {

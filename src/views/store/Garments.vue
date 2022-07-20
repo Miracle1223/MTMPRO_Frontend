@@ -599,6 +599,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
+import _ from "lodash";
 import {
   garmentStatuses,
   updateDisplayName,
@@ -1029,7 +1030,15 @@ export default {
           }
         );
 
-        const { total, garments, statuses } = resp.data;
+        const { total, garments, statuses, options, extra } = resp.data;
+
+        if (
+          !_.isEqual(options, vm.options) ||
+          !_.isEqual(extra, vm.extraOptions)
+        ) {
+          return;
+        }
+
         garments.forEach((item) => {
           item.showCustomerPreviewCard = false;
         });

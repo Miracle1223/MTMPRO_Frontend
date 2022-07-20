@@ -488,6 +488,13 @@ export default Vue.extend({
     LogRocket.identify(this.getLogRocketName(), {
       storeId: this.storeId,
     });
+
+    // @ts-ignore
+    window.usetifulTags = {
+      userId: this.getFullName(),
+      role: this.getRole(),
+    };
+    this.loadUsetifulScript();
     this.detectAdblocker();
   },
   methods: {
@@ -592,6 +599,32 @@ export default Vue.extend({
         " " +
         this.$auth.user["https://api.mtmpro.com/lastName"]
       );
+    },
+    getFullName() {
+      return (
+        this.$auth.user["https://api.mtmpro.com/firstName"] +
+        " " +
+        this.$auth.user["https://api.mtmpro.com/lastName"]
+      );
+    },
+    getRole() {
+      return this.$auth.user["https://api.mtmpro.com/roles"].includes(
+        "mtmproGlobalAdmin"
+      )
+        ? "Admin"
+        : "Non-Admin";
+    },
+    loadUsetifulScript() {
+      (function (w, d, s) {
+        var a = d.getElementsByTagName("head")[0];
+        var r = d.createElement("script");
+        // @ts-ignore
+        r.async = 1;
+        r.src = s;
+        r.setAttribute("id", "usetifulScript");
+        r.dataset.token = "535cbc1a447441083bad089ad1da5581";
+        a.appendChild(r);
+      })(window, document, "https://www.usetiful.com/dist/usetiful.js");
     },
     async detectAdblocker() {
       const isDetected = await detectAnyAdblocker();
