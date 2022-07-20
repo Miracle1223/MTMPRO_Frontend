@@ -37,7 +37,7 @@
       <v-card flat class="mb-8">
         <v-card-text>
           <v-row>
-            <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <v-col class="col-12 col-md-7 col-sm-7 col-xs-12">
               <div
                 id="container"
                 class="d-flex flex-column flex-wrap"
@@ -131,9 +131,9 @@
                       v-if="garForMeasurement.length"
                       elevation="0"
                     >
-                      <v-icon left size="19">mdi-human-male-height</v-icon>
-                      <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
-                      >Measurements
+                      <v-icon left size="16">mdi-ruler</v-icon>
+                      Measure All
+                      <!-- <span v-if="$vuetify.breakpoint.mdAndUp">&nbsp;Garments</span> -->
                     </v-btn>
 
                     <!-- Send to Production -->
@@ -146,7 +146,7 @@
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
-                      class="responsive-button primary--text"
+                      class="responsive-button"
                       @click="openSOModal"
                       :block="$vuetify.breakpoint.xs"
                       :class="
@@ -158,10 +158,15 @@
                       "
                     >
                       <!-- :disabled="!$auth.isGlobalAdmin" -->
-                      <v-icon :left="!$vuetify.breakpoint.sm" size="21"
+                      <v-icon
+                        :left="$vuetify.breakpoint.mdAndUp"
+                        size="20"
+                        color="success"
                         >mdi-progress-check</v-icon
                       >
-                      <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
+                      <span
+                        v-if="$vuetify.breakpoint.mdAndUp"
+                        class="prog-text grey--text text--darken-1"
                         >Select for Production</span
                       >
                     </v-btn>
@@ -185,7 +190,7 @@
                 </div>
               </div>
             </v-col>
-            <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <v-col class="col-12 col-md-5 col-sm-5 col-xs-12">
               <v-card
                 :outlined="!isFocused"
                 :flat="isFocused"
@@ -1389,7 +1394,7 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 56px !important; //90
+    min-height: 60px !important; //90
     margin: 6px 12px 42px !important;
   }
 }
@@ -1401,7 +1406,7 @@ export default {
   min-width: 40px !important;
 }
 .md-progress::v-deep {
-  @media screen and (max-width: 1264px) {
+  @media screen and (max-width: 960px) {
     padding: 0px !important;
     min-width: 40px !important;
     span.prog-text {

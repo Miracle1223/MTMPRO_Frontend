@@ -11,10 +11,11 @@
       <template v-if="itemsForMeasurements.length !== 0">
         <v-card-title class="title pb-3">Add Measurements</v-card-title>
         <v-card-text class="pb-5 pt-0">
-          <v-icon size="19" class="mr-1" style="margin-top: -3px"
+          <!-- <v-icon size="16" class="mr-2" style="margin-top: -3px"
             >mdi-information-outline</v-icon
-          >Select garments in the sequence you would like them to be
-          displayed</v-card-text
+          > -->
+          Select garments in the sequence you would like them to be displayed
+          when recording measurements</v-card-text
         >
         <v-card-text class="scrollable pt-0">
           <v-data-table
