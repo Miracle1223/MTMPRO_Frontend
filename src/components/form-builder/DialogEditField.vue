@@ -14,7 +14,7 @@
         editing ? "Edit Field" : "Add Field"
       }}</v-card-title>
       <v-card-text class="pt-2">
-        <v-row class="mb-7">
+        <v-row class="mb-5">
           <!-- Field Name -->
           <v-col class="col-12 col-md-7"
             ><form autocomplete="off">
@@ -47,15 +47,15 @@
                     <v-icon
                       v-on="on"
                       slot="append"
-                      size="17"
+                      size="16"
                       color="grey"
                       style="margin-top: 4px"
                       >mdi-information-outline</v-icon
                     >
                   </template>
                   <span
-                    >Code or info that is displayed next to the field name when
-                    submitting or printing orders</span
+                    >Additional code or information that is displayed next to
+                    the field name when reviewing and submitting orders</span
                   >
                 </v-tooltip>
               </v-text-field>
@@ -70,7 +70,7 @@
           item-text="name"
           item-value="type"
           label="Field Type*"
-          class="field-type"
+          class="field-type mb-7"
           tabindex="3"
           hide-details
           :menu-props="{
@@ -97,9 +97,9 @@
         </v-select>
 
         <!-- Field Hint -->
-        <!-- <v-text-field
+        <v-text-field
           @keydown.enter.prevent
-          label="Display Hint"
+          label="Field Hint"
           tabindex="4"
           hide-details
           ><v-tooltip slot="append" left max-width="200">
@@ -113,13 +113,16 @@
                 >mdi-information-outline</v-icon
               >
             </template>
-            <span>Reminders or instructions related to this field</span>
+            <span
+              >Reminders or instructions that are displayed when viewing the
+              field</span
+            >
           </v-tooltip>
-        </v-text-field> -->
+        </v-text-field>
 
         <!-- Required Switch -->
         <div
-          class="mt-6"
+          class="mt-7"
           style="max-width: fit-content"
           v-if="field.inputType != 'SECTION'"
         >
@@ -220,7 +223,7 @@
               <div class="mt-5 mb-5" style="max-width: fit-content">
                 <v-switch
                   class="ma-0"
-                  color="black"
+                  color="primary darken-1"
                   dense
                   inset
                   hide-details
@@ -269,8 +272,8 @@
                           </v-text-field>
                         </template>
                         <span
-                          >Optional text for codes, translations, etc. that is
-                          displayed next to the selected option on finished
+                          >Additional code or information that is displayed next
+                          to the selected option when reviewing and submitting
                           orders</span
                         >
                       </v-tooltip>
@@ -373,6 +376,13 @@
                               </div>
                             </v-card-text>
                           </v-list-item-content>
+                          <v-list-item-icon
+                            v-if="$vuetify.breakpoint.smAndUp"
+                            style="margin-top: 14px"
+                            ><div v-if="!dragItem && !drag">
+                              <v-icon left size="18">mdi-image</v-icon>
+                            </div>
+                          </v-list-item-icon>
                           <v-list-item-icon
                             class="field-buttons"
                             v-if="$vuetify.breakpoint.smAndUp"
