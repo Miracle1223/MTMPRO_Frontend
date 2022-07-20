@@ -55,6 +55,7 @@
           @done="addMasterMeasurements"
           @beforeExit="saveIndividual"
           :linearLoading="linearLoading"
+          :templates="measurementTemplates"
           ref="addMeasurementsModal"
         />
       </v-card-text>
@@ -115,6 +116,7 @@ export default {
       childFields: [],
       loadingEMModal: false,
       linearLoading: 0,
+      measurementTemplates: [],
     };
   },
   computed: {
@@ -205,6 +207,10 @@ export default {
       vm.loadingEMModal = true;
       let formIds = [];
       let childfieldsData = [];
+      if (item.length) {
+        console.log(item[0].manufacturer);
+        vm.fetchMeasurementTemplates(item[0].manufacturer);
+      }
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -685,6 +691,26 @@ export default {
       }
 
       vm.$emit("updateOngoingCustomer");
+    },
+    async fetchMeasurementTemplates(param) {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/measurement-template/details/${vm.storeId}?manu=${param.id}`
+        );
+        vm.measurementTemplates = resp.data;
+        // if (vm.garment.form.garmentType) {
+        //   vm.measurementTemplates = vm.measurementTemplates.filter(
+        //     (el) => el.garmentType.name === vm.garment.form.garmentType.name
+        //   );
+        // }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
