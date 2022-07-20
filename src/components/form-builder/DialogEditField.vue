@@ -166,7 +166,7 @@
               >
 
               <!-- Gallery Option -->
-              <!-- <v-row>
+              <v-row>
                 <v-col class="col-5">
                   <v-radio-group
                     dense
@@ -214,10 +214,10 @@
                     </v-col>
                   </v-row>
                 </v-col></v-row
-              > -->
+              >
 
               <!-- Search Bar -->
-              <!-- <div class="mt-5 mb-5" style="max-width: fit-content">
+              <div class="mt-5 mb-5" style="max-width: fit-content">
                 <v-switch
                   class="ma-0"
                   color="black"
@@ -228,7 +228,7 @@
                   label="Display search bar"
                 >
                 </v-switch>
-              </div> -->
+              </div>
 
               <!-- Add Option -->
               <div @keydown.enter="addOption">

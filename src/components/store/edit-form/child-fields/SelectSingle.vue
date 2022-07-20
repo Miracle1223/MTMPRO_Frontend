@@ -1,28 +1,81 @@
 <template>
   <div>
-    <v-list flat class="py-0 mx-n8">
-      <v-list-item-group v-model="settings" :multiple="false" class="options">
-        <v-list-item
+    <template v-if="$vuetify.breakpoint.mdAndUp && galleryView">
+      <v-row class="mb-7">
+        <v-col
           v-for="(op, index) in item.options"
           :key="index"
           tabindex="-1"
-          class="pl-8"
-          v-ripple="{ class: `primary--text`, center: true }"
+          :class="
+            gallerySize == 'sm'
+              ? 'col-md-3'
+              : gallerySize == 'md'
+              ? 'col-md-6'
+              : gallerySize == 'lg'
+              ? 'col-md-1'
+              : ''
+          "
         >
-          <template v-slot:default="{ active }">
-            <v-list-item-action style="align-self: center">
-              <v-checkbox :input-value="active" color="primary"></v-checkbox>
-            </v-list-item-action>
-            <v-list-item-content>
+          <v-card
+            :input-value="active"
+            @click="something()"
+            outlined
+            class="hover-card-outline"
+            active-class="gallery-selected"
+          >
+            <div
+              style="
+                background-image: url(https://cdn.vuetifyjs.com/images/cards/cooking.png);
+                background-size: contain;
+              "
+              :style="
+                gallerySize == 'sm'
+                  ? 'height:100px'
+                  : gallerySize == 'md'
+                  ? 'height: 300px'
+                  : gallerySize == 'lg'
+                  ? 'height: 500px'
+                  : ''
+              "
+            >
+              <!-- I will adjust height based on sm md lg -->
+            </div>
+            <v-card-text class="py-2 px-4">
               <div>{{ op.value }}</div>
               <div class="manf-code" v-if="showManuCode">
                 {{ op.mfCode }}
-              </div>
-            </v-list-item-content>
-          </template>
-        </v-list-item>
-      </v-list-item-group>
-    </v-list>
+              </div></v-card-text
+            >
+          </v-card>
+        </v-col></v-row
+      >
+    </template>
+    <template v-else>
+      <v-list flat class="py-0 mx-n8">
+        <v-list-item-group v-model="settings" :multiple="false" class="options">
+          <v-list-item
+            v-for="(op, index) in item.options"
+            :key="index"
+            tabindex="-1"
+            class="pl-8"
+            v-ripple="{ class: `primary--text`, center: true }"
+          >
+            <template v-slot:default="{ active }">
+              <v-list-item-action style="align-self: center">
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.value }}</div>
+                <div class="manf-code" v-if="showManuCode">
+                  {{ op.mfCode }}
+                </div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
+        </v-list-item-group>
+      </v-list>
+    </template>
+
     <div class="w-100 text-right">
       <v-btn
         depressed
@@ -58,8 +111,11 @@ export default {
   },
   data() {
     return {
+      galleryView: true,
+      gallerySize: "sm",
       settings: null,
       initialVal: null,
+      hint: true,
     };
   },
   mounted() {
@@ -100,5 +156,8 @@ export default {
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
   content: "\F0766";
+}
+.selected {
+  outline: 2px blue solid !important;
 }
 </style>
