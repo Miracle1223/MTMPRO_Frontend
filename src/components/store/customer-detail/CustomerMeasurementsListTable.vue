@@ -207,8 +207,8 @@ export default {
       vm.loadingEMModal = true;
       let formIds = [];
       let childfieldsData = [];
+      let manuIds = [];
       if (item.length) {
-        console.log(item[0].manufacturer);
         vm.fetchMeasurementTemplates(item[0].manufacturer);
       }
       try {
@@ -225,6 +225,7 @@ export default {
                   item[0].manufacturer.id == el.manufacturer.id
                 ) {
                   formIds.push(el.id);
+                  manuIds.push(el.manufacturer.id);
                   item[0]["garmentType"] = { id: el.garmentType.id };
                 }
               }
@@ -238,6 +239,7 @@ export default {
                     data.manufacturer.id == el.manufacturer.id
                   ) {
                     formIds.push(el.id);
+                    manuIds.push(el.manufacturer.id);
                   }
                 }
               }
@@ -332,6 +334,9 @@ export default {
             });
           });
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          manuIds = [...new Set(manuIds)];
+          console.log(manuIds);
+          await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           vm.loadingEMModal = false;
           vm.$refs.addMeasurementsModal.open();
         }
@@ -341,6 +346,26 @@ export default {
           color: "error",
         };
         vm.loadingEMModal = false;
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchMeasurementTemplatesByManuIds(manuIds) {
+      const vm = this;
+      if (!manuIds.length) {
+        return;
+      }
+      try {
+        const resp = await this.$http.get(
+          `/measurement-template/details/${vm.storeId}?manuIds=${manuIds.join(
+            ","
+          )}`
+        );
+        vm.measurementTemplates = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
         vm.$root.openSnackbar(obj);
       }
     },

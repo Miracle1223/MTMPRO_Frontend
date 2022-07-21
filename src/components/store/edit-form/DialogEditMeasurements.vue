@@ -176,7 +176,8 @@
                         !previewMode &&
                         !searchFields &&
                         templates &&
-                        templates.length
+                        templates.length &&
+                        getMeasurementTemplateForManu(cf).length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -214,8 +215,9 @@
                         <v-list dense>
                           <v-list-item
                             class="pl-4 pr-10"
-                            v-for="(template, index) in sortedTemplates"
-                            v-show="template.garmentType.name === cf.name"
+                            v-for="(
+                              template, index
+                            ) in getMeasurementTemplateForManu(cf)"
                             :key="index"
                             @click="selectedTemplate(template)"
                           >
@@ -1055,6 +1057,14 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    getMeasurementTemplateForManu(cf) {
+      return this.sortedTemplates.filter((template) => {
+        return (
+          template.garmentType.name === cf.name &&
+          template.manufacturer.id == cf.manufacturer.id
+        );
+      });
     },
   },
   filters,
