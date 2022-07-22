@@ -339,6 +339,7 @@
         @done="editMasterMeasurements"
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
+        :templates="measurementTemplates"
         ref="addMeasurementsModal"
       />
     </v-container>
@@ -438,6 +439,7 @@ export default {
       ],
       orderId: null,
       fabricSources: [],
+      measurementTemplates: [],
     };
   },
   computed: {
@@ -779,6 +781,7 @@ export default {
       const vm = this;
       let formIds = [];
       let childfieldsData = [];
+      let manuIds = [];
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -795,6 +798,7 @@ export default {
                   val.manufacturer.id == el.manufacturer.id
                 ) {
                   formIds.push(el.id);
+                  manuIds.push(el.manufacturer.id);
                   val["garmentType"] = { id: el.garmentType.id };
                 }
               }
@@ -885,8 +889,30 @@ export default {
             });
           });
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          manuIds = [...new Set(manuIds)];
+          await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           vm.$refs.addMeasurementsModal.open();
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchMeasurementTemplatesByManuIds(manuIds) {
+      const vm = this;
+      if (!manuIds.length) {
+        return;
+      }
+      try {
+        const resp = await this.$http.get(
+          `/measurement-template/details/${vm.storeId}?manuIds=${manuIds.join(
+            ","
+          )}`
+        );
+        vm.measurementTemplates = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
