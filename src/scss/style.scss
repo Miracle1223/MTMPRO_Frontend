@@ -173,7 +173,7 @@ html {
 .hover-card-outline {
   transition: all 0.3s ease;
   &:hover {
-    border: thin solid rgba(0, 0, 0, 1) !important;
+    border: 1px solid rgba(0, 0, 0, 1) !important;
   }
 }
 
@@ -204,10 +204,21 @@ html {
 }
 
 //tooltip
-.v-tooltip__content::v-deep {
-  line-height: 1.3rem;
-  font-weight: 300;
+.v-tooltip__content {
+    // background: #fff;
+    // color: #333;
+    // opacity: 1 !important;
+    border-radius: 3px ;//$card-border-radius;
+    font-size: 0.9rem;
+    line-height: 1.2rem;
+    padding: 6px 10px !important;
+    line-height: 1.3rem;
+    font-weight: 400;
+
+    // -webkit-box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 5px 8px 0px rgb(0 0 0 / 14%), 0px 1px 14px 0px rgb(0 0 0 / 12%) !important;
+    // box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 5px 8px 0px rgb(0 0 0 / 14%), 0px 1px 14px 0px rgb(0 0 0 / 12%) !important;
 }
+
 
 //notice
 .notice-info {
@@ -539,20 +550,20 @@ nav.v-navigation-drawer {
 
 // Tiptap
 .tiptap-vuetify-editor {
-  border-radius: 5px;
+  border-radius: $card-border-radius;
   border: 2px solid;
-  border-color: transparent;
+  border-color: transparent !important;
   .v-card {
     box-shadow: none !important;
-    outline: 1px #999 solid;
+    outline: 2px #999 solid;
   }
   &.tiptap-focus {
     border-color: var(--v-primary-base);
   }
   .tiptap-vuetify-editor__toolbar header.v-sheet.v-toolbar {
     padding: 0 5px;
-    border-top-left-radius: 5px;
-    border-top-right-radius: 5px;
+    border-top-left-radius: $card-border-radius;
+    border-top-right-radius: $card-border-radius;
   }
   .v-btn--icon.v-size--small .v-icon {
     height: 20px;
