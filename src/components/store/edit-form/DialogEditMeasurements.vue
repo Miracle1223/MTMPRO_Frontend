@@ -176,7 +176,8 @@
                         !previewMode &&
                         !searchFields &&
                         templates &&
-                        templates.length
+                        templates.length &&
+                        getMeasurementTemplateForManu(cf).length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -214,8 +215,9 @@
                         <v-list dense>
                           <v-list-item
                             class="pl-4 pr-10"
-                            v-for="(template, index) in sortedTemplates"
-                            v-show="template.garmentType.name === cf.name"
+                            v-for="(
+                              template, index
+                            ) in getMeasurementTemplateForManu(cf)"
                             :key="index"
                             @click="selectedTemplate(template)"
                           >
@@ -254,7 +256,8 @@
                       <v-list-item
                         class="px-7 d-block"
                         :class="[
-                          cfsubitem.tid === item
+                          cfsubitem.tid === item &&
+                          cfsubitem.inputType != 'SECTION'
                             ? 'active-form-item'
                             : (!cfsubitem.selected ||
                                 (Array.isArray(cfsubitem.selected) &&
@@ -268,6 +271,7 @@
                         @click="selectedItem(cfsubitem)"
                         :key="i"
                         :ripple="{ class: `primary--text` }"
+                        :disabled="cfsubitem.inputType == 'SECTION'"
                       >
                         <div
                           class="scroll-target"
@@ -277,7 +281,14 @@
                         <!-- field content -->
                         <div class="d-flex">
                           <v-list-item-content class="align-self-start">
-                            <div class="text-capitalize label">
+                            <div
+                              class="text-capitalize label"
+                              :class="
+                                cfsubitem.inputType == 'SECTION'
+                                  ? 'grey--text text--lighten-1'
+                                  : ''
+                              "
+                            >
                               {{ cfsubitem.name }}
                               <span
                                 v-if="cfsubitem.required"
@@ -655,7 +666,7 @@ export default {
               //   tcounter += 1;
               // }
               if (field.inputType == "SECTION") {
-                field.toShow = false;
+                field.toShow = true;
                 field.tid = 0;
               } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
@@ -682,7 +693,7 @@ export default {
               //   tcounter += 1;
               // }
               if (field.inputType == "SECTION") {
-                field.toShow = false;
+                field.toShow = true;
                 field.tid = 0;
               } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
@@ -1055,6 +1066,14 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    getMeasurementTemplateForManu(cf) {
+      return this.sortedTemplates.filter((template) => {
+        return (
+          template.garmentType.name === cf.name &&
+          template.manufacturer.id == cf.manufacturer.id
+        );
+      });
     },
   },
   filters,

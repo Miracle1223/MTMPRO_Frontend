@@ -37,7 +37,7 @@
       <v-card flat class="mb-8">
         <v-card-text>
           <v-row>
-            <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <v-col class="col-12 col-md-7 col-sm-7 col-xs-12">
               <div
                 id="container"
                 class="d-flex flex-column flex-wrap"
@@ -131,9 +131,9 @@
                       v-if="garForMeasurement.length"
                       elevation="0"
                     >
-                      <v-icon left size="19">mdi-human-male-height</v-icon>
-                      <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
-                      >Measurements
+                      <v-icon left size="16">mdi-ruler</v-icon>
+                      Measure All
+                      <!-- <span v-if="$vuetify.breakpoint.mdAndUp">&nbsp;Garments</span> -->
                     </v-btn>
 
                     <!-- Send to Production -->
@@ -146,7 +146,7 @@
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
-                      class="responsive-button primary--text"
+                      class="responsive-button"
                       @click="openSOModal"
                       :block="$vuetify.breakpoint.xs"
                       :class="
@@ -158,10 +158,15 @@
                       "
                     >
                       <!-- :disabled="!$auth.isGlobalAdmin" -->
-                      <v-icon :left="!$vuetify.breakpoint.sm" size="21"
+                      <v-icon
+                        :left="$vuetify.breakpoint.mdAndUp"
+                        size="20"
+                        color="success"
                         >mdi-progress-check</v-icon
                       >
-                      <span v-if="!$vuetify.breakpoint.sm" class="prog-text"
+                      <span
+                        v-if="$vuetify.breakpoint.mdAndUp"
+                        class="prog-text grey--text text--darken-1"
                         >Select for Production</span
                       >
                     </v-btn>
@@ -185,7 +190,7 @@
                 </div>
               </div>
             </v-col>
-            <v-col class="col-12 col-md-6 col-sm-6 col-xs-12">
+            <v-col class="col-12 col-md-5 col-sm-5 col-xs-12">
               <v-card
                 :outlined="!isFocused"
                 :flat="isFocused"
@@ -201,13 +206,13 @@
                 style="min-height: 152px"
               >
                 <v-card-text
-                  v-if="!isFocused"
+                  v-show="!isFocused"
                   @click="focusNotes()"
                   class="notes-text"
                 >
                   <span v-html="notes ? notes : 'Add internal notes...'"></span>
                 </v-card-text>
-                <div v-if="isFocused">
+                <div v-show="isFocused">
                   <tiptap-vuetify
                     :card-props="{ flat: true }"
                     ref="tipTap"
@@ -215,10 +220,16 @@
                     :extensions="extensions"
                     :class="{ 'tiptap-focus': isFocused }"
                     v-model="notes"
-                    @blur="saveNotes()"
-                  />
+                    @blur="saveNotes"
+                  >
+                    <!-- <template #toolbar="{ buttons, commands, isActive }">
+                      <pre>{{ buttons }}</pre>
+                    </template> -->
+                  </tiptap-vuetify>
+                  <!-- @blur="saveNotes()" -->
+                  <!-- v-click-outside="saveNotes()" -->
                   <div style="position: absolute; bottom: 10px; left: 12px">
-                    <v-btn small depressed color="primary" @click="saveNotes()">
+                    <v-btn small depressed color="primary" @click="saveNotes">
                       Save</v-btn
                     >
                   </div>
@@ -328,6 +339,7 @@
         @done="editMasterMeasurements"
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
+        :templates="measurementTemplates"
         ref="addMeasurementsModal"
       />
     </v-container>
@@ -427,6 +439,7 @@ export default {
       ],
       orderId: null,
       fabricSources: [],
+      measurementTemplates: [],
     };
   },
   computed: {
@@ -768,6 +781,7 @@ export default {
       const vm = this;
       let formIds = [];
       let childfieldsData = [];
+      let manuIds = [];
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -784,6 +798,7 @@ export default {
                   val.manufacturer.id == el.manufacturer.id
                 ) {
                   formIds.push(el.id);
+                  manuIds.push(el.manufacturer.id);
                   val["garmentType"] = { id: el.garmentType.id };
                 }
               }
@@ -874,8 +889,30 @@ export default {
             });
           });
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          manuIds = [...new Set(manuIds)];
+          await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           vm.$refs.addMeasurementsModal.open();
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchMeasurementTemplatesByManuIds(manuIds) {
+      const vm = this;
+      if (!manuIds.length) {
+        return;
+      }
+      try {
+        const resp = await this.$http.get(
+          `/measurement-template/details/${vm.storeId}?manuIds=${manuIds.join(
+            ","
+          )}`
+        );
+        vm.measurementTemplates = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1330,7 +1367,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async saveNotes() {
+    async saveNotes(e) {
+      if (e.relatedTarget) {
+        const toolbar = this.$refs.tipTap.$el.querySelector(
+          ".v-toolbar__content>div"
+        );
+        if (toolbar == e.relatedTarget.parentElement) {
+          return;
+        }
+      }
       const vm = this;
       vm.isFocused = false;
       if (vm.notes && vm.notes[3] === "<" && vm.notes[4] === "/") {
@@ -1389,7 +1434,7 @@ export default {
     font-size: 21px;
   }
   .ProseMirror {
-    min-height: 56px !important; //90
+    min-height: 60px !important; //90
     margin: 6px 12px 42px !important;
   }
 }
@@ -1401,7 +1446,7 @@ export default {
   min-width: 40px !important;
 }
 .md-progress::v-deep {
-  @media screen and (max-width: 1264px) {
+  @media screen and (max-width: 960px) {
     padding: 0px !important;
     min-width: 40px !important;
     span.prog-text {
