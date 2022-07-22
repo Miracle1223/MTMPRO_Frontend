@@ -256,7 +256,8 @@
                       <v-list-item
                         class="px-7 d-block"
                         :class="[
-                          cfsubitem.tid === item
+                          cfsubitem.tid === item &&
+                          cfsubitem.inputType != 'SECTION'
                             ? 'active-form-item'
                             : (!cfsubitem.selected ||
                                 (Array.isArray(cfsubitem.selected) &&
@@ -270,6 +271,7 @@
                         @click="selectedItem(cfsubitem)"
                         :key="i"
                         :ripple="{ class: `primary--text` }"
+                        :disabled="cfsubitem.inputType == 'SECTION'"
                       >
                         <div
                           class="scroll-target"
@@ -279,7 +281,14 @@
                         <!-- field content -->
                         <div class="d-flex">
                           <v-list-item-content class="align-self-start">
-                            <div class="text-capitalize label">
+                            <div
+                              class="text-capitalize label"
+                              :class="
+                                cfsubitem.inputType == 'SECTION'
+                                  ? 'grey--text text--lighten-1'
+                                  : ''
+                              "
+                            >
                               {{ cfsubitem.name }}
                               <span
                                 v-if="cfsubitem.required"
@@ -657,7 +666,7 @@ export default {
               //   tcounter += 1;
               // }
               if (field.inputType == "SECTION") {
-                field.toShow = false;
+                field.toShow = true;
                 field.tid = 0;
               } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
@@ -684,7 +693,7 @@ export default {
               //   tcounter += 1;
               // }
               if (field.inputType == "SECTION") {
-                field.toShow = false;
+                field.toShow = true;
                 field.tid = 0;
               } else if (field.toShow) {
                 sectionContainsRequiredFields = true;

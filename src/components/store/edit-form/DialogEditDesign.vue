@@ -437,6 +437,7 @@
                 v-for="(cfsubitem, i) in cf.form"
                 :key="i"
                 v-ripple="{ class: `primary--text` }"
+                :disabled="cfsubitem.inputType == 'SECTION'"
               >
                 <div
                   class="scroll-target"
@@ -446,7 +447,14 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-                    <div class="text-capitalize label">
+                    <div
+                      class="text-capitalize label"
+                      :class="
+                        cfsubitem.inputType == 'SECTION'
+                          ? 'grey--text text--lighten-1'
+                          : ''
+                      "
+                    >
                       <template v-if="isFabricFields(index)">
                         {{ cfsubitem.name | updateFabricName }}
                       </template>
@@ -820,7 +828,7 @@ export default {
           return acc;
         }, []);
         const filteredCf = singleGarmentFields.filter(
-          (el) => el.type === "DESIGN_OPTION" && el.inputType != "SECTION"
+          (el) => el.type === "DESIGN_OPTION"
         );
         if (vm.templateData && vm.templateData.length && vm.useTemplate) {
           filteredCf.map((mapel) => {
