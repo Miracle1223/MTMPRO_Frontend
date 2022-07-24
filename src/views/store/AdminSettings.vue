@@ -50,10 +50,10 @@
                 ><v-icon left size="17">mdi-sheep</v-icon>Mills and
                 Distributors</v-tab
               >
-              <v-tab href="#fabric_quantities" v-if="isPOEnabled">
+              <v-tab href="#fabric_quantities">
                 <v-icon left size="17">mdi-scissors-cutting</v-icon>Quantities
               </v-tab>
-              <v-tab href="#fabric_pos" v-if="isPOEnabled">
+              <v-tab href="#fabric_pos">
                 <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric
                 Ordering
               </v-tab>
@@ -112,7 +112,7 @@
             <v-tab href="#fabric_quantities">
               <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
             </v-tab>
-            <v-tab href="#fabric_pos" v-if="isPOEnabled">
+            <v-tab href="#fabric_pos">
               <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
             </v-tab>
             <v-tab href="#status"
@@ -164,12 +164,7 @@
                 ref="fabricQuantities"
               ></manage-fabric-quantities>
             </v-tab-item>
-            <v-tab-item
-              value="fabric_pos"
-              class="mb-10"
-              :transition="false"
-              v-if="isPOEnabled"
-            >
+            <v-tab-item value="fabric_pos" class="mb-10" :transition="false">
               <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
             </v-tab-item>
             <v-tab-item
@@ -231,7 +226,7 @@ export default {
     }, 1000);
   },
   computed: {
-    ...mapGetters(["isPOEnabled"]),
+    // ...mapGetters(["isPOEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {

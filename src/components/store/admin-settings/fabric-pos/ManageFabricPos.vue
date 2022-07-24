@@ -1,13 +1,14 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline">Fabric Purchase Orders</v-card-title>
-      <v-card-text class="pt-2 pb-75">
-        Set up everything needed to automatically send fabric puchase orders to
-        all of your Fabric Sources.
-      </v-card-text>
+      <v-card-title class="headline">Fabric Ordering</v-card-title>
+      <template v-if="isPOEnabled">
+        <v-card-text class="pt-2 pb-75">
+          Set up everything needed to automatically send fabric puchase orders
+          to all of your Fabric Sources.
+        </v-card-text>
 
-      <!-- <v-card-text>
+        <!-- <v-card-text>
         Manage fabric stuff!
         <a
           href="https://my.mtmpro.com/support-site#/103"
@@ -17,281 +18,293 @@
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
       </v-card-text> -->
-      <v-card-title class="title pb-2">Schedule Automatic Sending</v-card-title>
-      <v-card-text class="pt-0">
-        <div class="pb-0">
-          Select times when fabric POs will automatically be sent from MTMPRO.
-          POs can also be sent manually at any time from the 'Fabric PO' screen
-          in addition to scheduled sending.
-        </div>
-        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <div class="pt-0 ml-n3">
-            <v-list max-width="480">
-              <!-- Timezone -->
-              <div class="pb-5 pl-0 pr-2">
-                <v-select
-                  label="Timezone"
-                  outlined
-                  :items="timezones"
-                  item-text="timezone"
-                  item-value="value"
-                  v-model="timezone"
-                  autocomplete
-                  hide-details
-                  dense
-                  clearable
-                  :menu-props="{ offsetY: true }"
-                  class="mx-2 mt-4"
-                  :rules="[rules.required]"
-                ></v-select>
-              </div>
-              <!-- Day of Week Item -->
-              <v-list-item
-                class="d-flex align-center ml-n2"
-                v-for="(week, i) in weeks"
-                :key="i"
-              >
-                <v-list-item-content class="py-0">
-                  <v-switch
-                    inset
-                    dense
-                    class="my-1 pa-0 mr-n2 ml-1"
-                    hide-details
-                    v-model="week.enabled"
-                    color="grey darken-4"
-                  ></v-switch>
-                  {{ week.day }}
-                </v-list-item-content>
-                <v-list-item-content class="d-flex align-center py-0">
-                  <!-- Time -->
-                  <v-select
-                    v-if="week.enabled"
-                    outlined
-                    :items="times"
-                    item-text="time"
-                    item-value="value"
-                    v-model="week.time"
-                    autocomplete
-                    placeholder="Select Time"
-                    hide-details
-                    dense
-                    clearable
-                    :menu-props="{ offsetY: true }"
-                    :rules="[rules.required]"
-                    :disabled="!week.enabled"
-                  ></v-select>
-                  <v-select
-                    v-else
-                    outlined
-                    :items="times"
-                    item-text="time"
-                    item-value="value"
-                    v-model="week.time"
-                    autocomplete
-                    placeholder="Select Time"
-                    hide-details
-                    dense
-                    clearable
-                    :menu-props="{ offsetY: true }"
-                    :disabled="!week.enabled"
-                  ></v-select>
-                </v-list-item-content>
-                <v-list-item-content
-                  class="d-flex align-center py-0 am-dropdown ml-2"
-                >
-                  <!-- AM/PM Dropdown -->
-                  <v-select
-                    outlined
-                    :items="am_pm"
-                    item-text="text"
-                    item-value="value"
-                    v-model="weeks[i].am"
-                    autocomplete
-                    placeholder=""
-                    hide-details
-                    dense
-                    :menu-props="{ offsetY: true }"
-                    :disabled="!week.enabled"
-                  ></v-select>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </div>
-          <div class="mt-2">
-            <v-btn color="primary" @click="saveSchedule()" elevation="0">
-              Save Schedule
-            </v-btn>
-          </div>
-        </v-form>
-      </v-card-text>
-      <v-card-title class="title mt-5 pb-0">Email Management</v-card-title>
-      <v-card-text class="pt-0">
-        <div class="pt-3 pb-6">
-          Enter the reply email address to receive responses from your Fabric
-          Sources. This field is required to send POs.
-        </div>
-        <div class="d-flex align-start">
-          <form autocomplete="off">
-            <v-text-field
-              v-model="replyEmail"
-              style="width: 270px !important"
-              outlined
-              dense
-              name="name"
-              placeholder="reply@mycompany.com"
-              :rules="[rules.email]"
-              clearable
-              v-on:keydown.enter.prevent
-            ></v-text-field>
-          </form>
-          <v-btn
-            color="primary"
-            @click="saveReplyEmail"
-            elevation="0"
-            class="ml-2"
-            style="margin-top: 2px"
-          >
-            Save Reply Email
-          </v-btn>
-        </div>
-        <div class="pt-3 pb-6">
-          Enter the email addresses where you would like to send your fabric POs
-          for each Fabric Source. Fabric Sources with no email address cannot be
-          sent through the system.
-        </div>
-        <v-expansion-panels>
-          <v-expansion-panel
-            v-for="(fabricSource, index) in fabricSources"
-            :key="fabricSource.id"
-          >
-            <v-expansion-panel-header>
-              {{ fabricSource.name }}
-            </v-expansion-panel-header>
-            <v-expansion-panel-content class="pt-5">
-              <div class="mt-n5 mb-4">
-                <v-row class="py-3">
-                  <v-col class="col-12 col-md-4">
-                    <v-radio-group
-                      v-model="fabricSource.carbonType"
-                      dense
-                      hide-details
-                      class="mt-0 pt-0"
-                    >
-                      <v-radio :value="'cc'" label="CC"> </v-radio>
-                      <v-card-text class="pa-0 explainer mb-5"
-                        >All recipients are included on one email and can see
-                        other recipients</v-card-text
-                      >
-                      <v-radio :value="'bcc'" label="BCC"></v-radio>
-                      <v-card-text class="pa-0 explainer"
-                        >Each recipient receives a separate email and cannot see
-                        other recipients</v-card-text
-                      >
-                    </v-radio-group>
-                  </v-col>
-                  <v-divider vertical></v-divider>
-                  <v-col class="col-12 col-md-8">
-                    <v-card-text class="pt-0 pr-2">
-                      <form autocomplete="off">
-                        <transition-group name="slide-x-transition" tag="div">
-                          <v-text-field
-                            :autofocus="
-                              indexE === fabricSource.emails.length - 1
-                            "
-                            :ref="'newField'"
-                            dense
-                            outlined
-                            v-for="(email, indexE) in fabricSource.emails"
-                            v-on:keydown.enter.prevent
-                            :key="email + indexE"
-                            v-model="email.email"
-                            class="recipient-email"
-                            placeholder="Recipient Email"
-                            prepend-inner-icon="mdi-email"
-                            append-outer-icon="mdi-trash-can-outline"
-                            @click:append-outer="
-                              deleteEmailField(email, index, indexE)
-                            "
-                            :rules="[rules.email]"
-                          >
-                            <template v-slot:append-outer>
-                              <v-btn
-                                icon
-                                small
-                                @click="deleteEmailField(email, index, indexE)"
-                              >
-                                <v-icon color="error" size="16"
-                                  >mdi-trash-can-outline</v-icon
-                                >
-                              </v-btn>
-                            </template></v-text-field
-                          >
-                        </transition-group>
-                      </form>
-                      <v-btn
-                        text
-                        color="primary"
-                        @click="addEmailField(index)"
-                        class="mb-4 mt-n2"
-                      >
-                        <v-icon size="18" left>mdi-plus</v-icon>
-                        Add Recipient
-                      </v-btn>
-                    </v-card-text>
-                  </v-col>
-                </v-row>
-                <v-card-actions
-                  class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8"
-                >
-                  <v-btn
-                    color="primary"
-                    @click="saveEmails(fabricSource)"
-                    elevation="0"
-                    class="px-4"
-                  >
-                    Save email recipients for {{ fabricSource.name }}
-                  </v-btn>
-                </v-card-actions>
-              </div>
-            </v-expansion-panel-content>
-          </v-expansion-panel>
-        </v-expansion-panels>
-      </v-card-text>
-      <v-card-title class="title pt-7 pb-0">Shipping Info</v-card-title>
-      <v-card-text class="pt-3 pb-7">
-        Include your manufacturers shipping address, email, or other important
-        information to be incuded on your fabric POs. The field is required to
-        send POs.
-      </v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          :headers="headers"
-          :items="manufacturers ? manufacturers : []"
-          :items-per-page="-1"
-          sort-by="name"
-          :loading="manufacturers === null"
-          no-data-text="No manufacturer shipping info available. Please add order forms to get started."
-          :mobile-breakpoint="200"
-          :search="search"
-          hide-default-footer
+        <v-card-title class="title pb-2"
+          >Schedule Automatic Sending</v-card-title
         >
-          <template v-slot:[`item.shippingAddress`]="{ item }">
-            <div class="show-note" v-html="item.shippingAddress"></div>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
+        <v-card-text class="pt-0">
+          <div class="pb-0">
+            Select times when fabric POs will automatically be sent from MTMPRO.
+            POs can also be sent manually at any time from the 'Fabric PO'
+            screen in addition to scheduled sending.
+          </div>
+          <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+            <div class="pt-0 ml-n3">
+              <v-list max-width="480">
+                <!-- Timezone -->
+                <div class="pb-5 pl-0 pr-2">
+                  <v-select
+                    label="Timezone"
+                    outlined
+                    :items="timezones"
+                    item-text="timezone"
+                    item-value="value"
+                    v-model="timezone"
+                    autocomplete
+                    hide-details
+                    dense
+                    clearable
+                    :menu-props="{ offsetY: true }"
+                    class="mx-2 mt-4"
+                    :rules="[rules.required]"
+                  ></v-select>
+                </div>
+                <!-- Day of Week Item -->
+                <v-list-item
+                  class="d-flex align-center ml-n2"
+                  v-for="(week, i) in weeks"
+                  :key="i"
+                >
+                  <v-list-item-content class="py-0">
+                    <v-switch
+                      inset
+                      dense
+                      class="my-1 pa-0 mr-n2 ml-1"
+                      hide-details
+                      v-model="week.enabled"
+                      color="grey darken-4"
+                    ></v-switch>
+                    {{ week.day }}
+                  </v-list-item-content>
+                  <v-list-item-content class="d-flex align-center py-0">
+                    <!-- Time -->
+                    <v-select
+                      v-if="week.enabled"
+                      outlined
+                      :items="times"
+                      item-text="time"
+                      item-value="value"
+                      v-model="week.time"
+                      autocomplete
+                      placeholder="Select Time"
+                      hide-details
+                      dense
+                      clearable
+                      :menu-props="{ offsetY: true }"
+                      :rules="[rules.required]"
+                      :disabled="!week.enabled"
+                    ></v-select>
+                    <v-select
+                      v-else
+                      outlined
+                      :items="times"
+                      item-text="time"
+                      item-value="value"
+                      v-model="week.time"
+                      autocomplete
+                      placeholder="Select Time"
+                      hide-details
+                      dense
+                      clearable
+                      :menu-props="{ offsetY: true }"
+                      :disabled="!week.enabled"
+                    ></v-select>
+                  </v-list-item-content>
+                  <v-list-item-content
+                    class="d-flex align-center py-0 am-dropdown ml-2"
+                  >
+                    <!-- AM/PM Dropdown -->
+                    <v-select
+                      outlined
+                      :items="am_pm"
+                      item-text="text"
+                      item-value="value"
+                      v-model="weeks[i].am"
+                      autocomplete
+                      placeholder=""
+                      hide-details
+                      dense
+                      :menu-props="{ offsetY: true }"
+                      :disabled="!week.enabled"
+                    ></v-select>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </div>
+            <div class="mt-2">
+              <v-btn color="primary" @click="saveSchedule()" elevation="0">
+                Save Schedule
+              </v-btn>
+            </div>
+          </v-form>
+        </v-card-text>
+        <v-card-title class="title mt-5 pb-0">Email Management</v-card-title>
+        <v-card-text class="pt-0">
+          <div class="pt-3 pb-6">
+            Enter the reply email address to receive responses from your Fabric
+            Sources. This field is required to send POs.
+          </div>
+          <div class="d-flex align-start">
+            <form autocomplete="off">
+              <v-text-field
+                v-model="replyEmail"
+                style="width: 270px !important"
+                outlined
+                dense
+                name="name"
+                placeholder="reply@mycompany.com"
+                :rules="[rules.email]"
+                clearable
+                v-on:keydown.enter.prevent
+              ></v-text-field>
+            </form>
             <v-btn
-              small
-              depressed
-              id="manage-manufacturer-displayName"
-              class="mr-2 primary--text"
-              @click="editShippingAddress(item)"
+              color="primary"
+              @click="saveReplyEmail"
+              elevation="0"
+              class="ml-2"
+              style="margin-top: 2px"
             >
-              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Shipping Address
+              Save Reply Email
             </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
+          </div>
+          <div class="pt-3 pb-6">
+            Enter the email addresses where you would like to send your fabric
+            POs for each Fabric Source. Fabric Sources with no email address
+            cannot be sent through the system.
+          </div>
+          <v-expansion-panels>
+            <v-expansion-panel
+              v-for="(fabricSource, index) in fabricSources"
+              :key="fabricSource.id"
+            >
+              <v-expansion-panel-header>
+                {{ fabricSource.name }}
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="pt-5">
+                <div class="mt-n5 mb-4">
+                  <v-row class="py-3">
+                    <v-col class="col-12 col-md-4">
+                      <v-radio-group
+                        v-model="fabricSource.carbonType"
+                        dense
+                        hide-details
+                        class="mt-0 pt-0"
+                      >
+                        <v-radio :value="'cc'" label="CC"> </v-radio>
+                        <v-card-text class="pa-0 explainer mb-5"
+                          >All recipients are included on one email and can see
+                          other recipients</v-card-text
+                        >
+                        <v-radio :value="'bcc'" label="BCC"></v-radio>
+                        <v-card-text class="pa-0 explainer"
+                          >Each recipient receives a separate email and cannot
+                          see other recipients</v-card-text
+                        >
+                      </v-radio-group>
+                    </v-col>
+                    <v-divider vertical></v-divider>
+                    <v-col class="col-12 col-md-8">
+                      <v-card-text class="pt-0 pr-2">
+                        <form autocomplete="off">
+                          <transition-group name="slide-x-transition" tag="div">
+                            <v-text-field
+                              :autofocus="
+                                indexE === fabricSource.emails.length - 1
+                              "
+                              :ref="'newField'"
+                              dense
+                              outlined
+                              v-for="(email, indexE) in fabricSource.emails"
+                              v-on:keydown.enter.prevent
+                              :key="email + indexE"
+                              v-model="email.email"
+                              class="recipient-email"
+                              placeholder="Recipient Email"
+                              prepend-inner-icon="mdi-email"
+                              append-outer-icon="mdi-trash-can-outline"
+                              @click:append-outer="
+                                deleteEmailField(email, index, indexE)
+                              "
+                              :rules="[rules.email]"
+                            >
+                              <template v-slot:append-outer>
+                                <v-btn
+                                  icon
+                                  small
+                                  @click="
+                                    deleteEmailField(email, index, indexE)
+                                  "
+                                >
+                                  <v-icon color="error" size="16"
+                                    >mdi-trash-can-outline</v-icon
+                                  >
+                                </v-btn>
+                              </template></v-text-field
+                            >
+                          </transition-group>
+                        </form>
+                        <v-btn
+                          text
+                          color="primary"
+                          @click="addEmailField(index)"
+                          class="mb-4 mt-n2"
+                        >
+                          <v-icon size="18" left>mdi-plus</v-icon>
+                          Add Recipient
+                        </v-btn>
+                      </v-card-text>
+                    </v-col>
+                  </v-row>
+                  <v-card-actions
+                    class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8"
+                  >
+                    <v-btn
+                      color="primary"
+                      @click="saveEmails(fabricSource)"
+                      elevation="0"
+                      class="px-4"
+                    >
+                      Save email recipients for {{ fabricSource.name }}
+                    </v-btn>
+                  </v-card-actions>
+                </div>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
+        </v-card-text>
+        <v-card-title class="title pt-7 pb-0">Shipping Info</v-card-title>
+        <v-card-text class="pt-3 pb-7">
+          Include your manufacturers shipping address, email, or other important
+          information to be incuded on your fabric POs. The field is required to
+          send POs.
+        </v-card-text>
+        <v-card-text class="pt-0">
+          <v-data-table
+            :headers="headers"
+            :items="manufacturers ? manufacturers : []"
+            :items-per-page="-1"
+            sort-by="name"
+            :loading="manufacturers === null"
+            no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+            :mobile-breakpoint="200"
+            :search="search"
+            hide-default-footer
+          >
+            <template v-slot:[`item.shippingAddress`]="{ item }">
+              <div class="show-note" v-html="item.shippingAddress"></div>
+            </template>
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn
+                small
+                depressed
+                id="manage-manufacturer-displayName"
+                class="mr-2 primary--text"
+                @click="editShippingAddress(item)"
+              >
+                <v-icon size="15" class="mr-2" color="primary"
+                  >mdi-pencil</v-icon
+                >
+                Shipping Address
+              </v-btn>
+            </template>
+          </v-data-table>
+        </v-card-text>
+      </template>
+      <template v-else>
+        Use MTMPRO to automatically place orders for to any fabric mill or
+        distributor. <a href="mailto:info@mtmpro.com">Contact us</a> to upgrade
+        your account and enable this functionality.
+      </template>
     </v-card>
 
     <add-note-modal ref="editShippingModal" />
@@ -353,6 +366,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(["isPOEnabled"]),
     ...mapGetters(["storeId"]),
   },
   methods: {
