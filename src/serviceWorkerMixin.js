@@ -9,6 +9,8 @@ export default {
   },
 
   created() {
+    alert("alert");
+    window.alert("window.alert");
     // Listen for our custom event from the SW registration
     document.addEventListener("swUpdated", this.updateAvailable, {
       once: true,
