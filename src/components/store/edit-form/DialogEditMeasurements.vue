@@ -285,7 +285,7 @@
                               class="text-capitalize label"
                               :class="
                                 cfsubitem.inputType == 'SECTION'
-                                  ? 'grey--text text--lighten-1'
+                                  ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
                                   : ''
                               "
                             >
@@ -300,6 +300,7 @@
                             </div>
                           </v-list-item-content>
                           <v-list-item-content
+                            v-if="cfsubitem.inputType !== 'SECTION'"
                             class="align-self-start"
                             :class="
                               cf.garmentId && enableDeviation

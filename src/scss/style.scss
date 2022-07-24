@@ -83,7 +83,7 @@ html {
 .v-card__subtitle {
   color: rgba(0, 0, 0, 0.9) !important;
   &.caps {
-    text-transform: uppercase;
+    text-transform: uppercase !important;
     font-size: .76rem !important;
     font-weight: 600;
     letter-spacing: .12rem !important;
