@@ -18,6 +18,7 @@ export default {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (this.refreshing) return;
       this.refreshing = true;
+
       // Here the actual reload of the page occurs
       window.alert("pwa update");
       window.location.reload();
