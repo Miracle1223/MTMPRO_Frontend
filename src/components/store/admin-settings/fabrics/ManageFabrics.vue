@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabric Options</v-card-title>
+      <v-card-title class="headline pb-4">Mills and Distributors</v-card-title>
 
       <!-- <v-card-text>
         Manage fabric stuff!
@@ -13,9 +13,12 @@
         >
         <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
       </v-card-text> -->
-      <v-card-title class="title pb-1">Fabric Sources</v-card-title>
       <v-card-text class="pb-5 pt-0">
-        <div class="pb-7">Add and manage your fabric suppliers</div>
+        <div class="pb-7">
+          Referred to as 'Fabric Sources' in MTMPRO, you can add your preferred
+          mills or distributors here. We recommend adding each line you carry as
+          a unique source, regardless of a designated distributor.
+        </div>
         <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
           <v-btn
             color="primary"
@@ -77,68 +80,6 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-title class="title pb-2">Default Fabric Quantities</v-card-title>
-      <v-card-text class="pt-0">
-        <div class="pb-7">
-          Add a default fabric quantity for any garment. The designated quantity
-          will automatically load when a new garment is created and a fabric
-          source is selected.
-        </div>
-        <div class="pb-7">
-          <v-btn
-            depressed
-            color="primary"
-            @click="$refs.defaultQuantityModal.open()"
-          >
-            <v-icon left size="17" dark>mdi-plus</v-icon>
-            Default Quantity
-          </v-btn>
-        </div>
-        <div class="pt-0">
-          <v-data-table
-            :headers="headersForDefaultQuantity"
-            :items="dataforTable"
-            :loading="false"
-            no-data-text="Click '+ Default Quantity' to add a default fabric quantity for any garment"
-            :search="search"
-            :items-per-page="-1"
-            hide-default-footer
-            :sort-by="['garmentName']"
-            :sort-desc="[false]"
-          >
-            <template v-slot:[`group.header`]="{ group }">
-              <td class="font-weight-bold">{{ group }}</td>
-              <td></td>
-              <td></td>
-            </template>
-
-            <template v-slot:[`item.action`]="{ item }">
-              <v-btn
-                small
-                depressed
-                class="mr-2 primary--text"
-                @click="editDefaultQuantity(item)"
-                :loading="btnloader === item.id"
-              >
-                <v-icon size="15" class="mr-2" color="primary">
-                  mdi-pencil
-                </v-icon>
-                Edit
-              </v-btn>
-              <v-btn
-                small
-                v-if="item.garmentType"
-                @click="deleteSelectedDefaultQuantity(item)"
-                color="error"
-                icon
-              >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
-                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-              </v-btn>
-            </template>
-          </v-data-table>
-        </div>
-      </v-card-text>
     </v-card>
 
     <select-fabric-source-modal
@@ -146,30 +87,11 @@
       @selected="fetchSelectedFabricSourcesForUnit"
     >
     </select-fabric-source-modal>
-    <edit-unit-modal
-      ref="editUnitModal"
-      @updated="fetchSelectedFabricSourcesForUnit"
-    ></edit-unit-modal>
     <dialog-delete-item
       :item="'fabric source'"
       :isLoading="loadingRemove"
       @remove="doRemoveSelectedFabricSource()"
       ref="removeModal"
-    />
-    <dialog-delete-item
-      :item="'default quantity'"
-      :isLoading="loadingRemove"
-      @remove="doRemoveDefaultQuantity()"
-      ref="removeModalForDQ"
-    />
-    <add-default-quantity-modal
-      @updated="fetchForms"
-      :garmentTypesForStore="garmentTypesForStore"
-      ref="defaultQuantityModal"
-    />
-    <edit-default-quantity-modal
-      ref="editDefaultQuantityModal"
-      @updated="fetchForms"
     />
   </div>
 </template>
@@ -178,17 +100,11 @@
 import { mapActions, mapGetters } from "vuex";
 import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
-import EditDefaultQuantityModal from "@/components/store/admin-settings/fabrics/EditDefaultQuantityModal.vue";
-import AddDefaultQuantityModal from "@/components/store/admin-settings/fabrics/AddDefaultQuantityModal.vue";
 
 export default {
   components: {
     SelectFabricSourceModal,
     DialogDeleteItem,
-    EditUnitModal,
-    AddDefaultQuantityModal,
-    EditDefaultQuantityModal,
   },
   async created() {
     await this.fetchSelectedFabricSourcesForUnit();
