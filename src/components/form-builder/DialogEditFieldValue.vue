@@ -20,6 +20,16 @@
             hide-details
             dense
           ></v-text-field>
+          <v-file-input
+            class="pt-0 mt-0"
+            show-size
+            @keydown.enter.prevent
+            prepend-inner-icon="mdi-image"
+            prepend-icon=""
+            hint="File size limit 5mb"
+            persistent-hint
+            placeholder="Option Image"
+          ></v-file-input>
         </form>
       </v-card-text>
 
