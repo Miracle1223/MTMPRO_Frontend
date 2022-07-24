@@ -2,7 +2,7 @@
   <v-card outlined>
     <v-card-title class="headline">
       <v-row>
-        <v-col> Stores </v-col>
+        <v-col> Stores* </v-col>
         <v-col class="text-end">
           <v-btn id="create-store-button" color="primary">
             <v-icon left size="17">mdi-plus</v-icon>New Store</v-btn
