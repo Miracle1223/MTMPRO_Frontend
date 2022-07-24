@@ -9,8 +9,6 @@ export default {
   },
 
   created() {
-    alert("alert");
-    window.alert("window.alert");
     // Listen for our custom event from the SW registration
     document.addEventListener("swUpdated", this.updateAvailable, {
       once: true,
@@ -41,7 +39,7 @@ export default {
     // Called when the user accepts the update
     refreshApp() {
       this.updateExists = false;
-      console.log(this.registration);
+      window.alert(this.registration);
       // Make sure we only send a 'skip waiting' message if the SW is waiting
       if (this.registration || this.registration.waiting) {
         // send message to SW to skip the waiting and activate the new SW
