@@ -16,12 +16,10 @@ export default {
 
     // Prevent multiple refreshes
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      window.alert("pwa update1");
       if (this.refreshing) return;
       this.refreshing = true;
 
       // Here the actual reload of the page occurs
-      window.alert("pwa update2");
       window.location.reload();
     });
   },
@@ -39,9 +37,8 @@ export default {
     // Called when the user accepts the update
     refreshApp() {
       this.updateExists = false;
-      window.alert(this.registration);
       // Make sure we only send a 'skip waiting' message if the SW is waiting
-      if (this.registration || this.registration.waiting) {
+      if (this.registration && this.registration.waiting) {
         // send message to SW to skip the waiting and activate the new SW
         this.registration.waiting.postMessage({ type: "SKIP_WAITING" });
       }
