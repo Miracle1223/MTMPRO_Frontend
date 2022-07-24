@@ -7,14 +7,14 @@
     @keydown.enter="selectFabricSource(true)"
   >
     <v-card>
-      <v-card-title class="title">Add Fabric Source</v-card-title>
+      <v-card-title>Add Fabric Source</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-autocomplete
             :items="fabricSources"
             item-text="name"
             item-value="id"
-            label="Select a mill or distributor"
+            label="Select fabric source"
             v-model="fabricSourceId"
             outlined
             dense
@@ -42,7 +42,6 @@
           depressed
           @click="selectFabricSource()"
           :loading="savingFabricSource"
-          :disabled="!fabricSourceId"
         >
           Save
         </v-btn>
@@ -144,7 +143,7 @@ export default {
             return;
           }
           const obj = {
-            message: "Fabric source selected",
+            message: "Fabric source selected!",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
