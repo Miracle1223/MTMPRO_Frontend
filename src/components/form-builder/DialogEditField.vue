@@ -384,9 +384,13 @@
                               <v-icon left size="18" v-if="!opt.image">
                                 mdi-image
                               </v-icon>
-                              <span v-else-if="typeof opt.image == 'string'">
-                                saved url
-                              </span>
+                              <v-avatar
+                                tile
+                                size="25"
+                                v-else-if="typeof opt.image == 'string'"
+                              >
+                                <img :src="opt.image" />
+                              </v-avatar>
                               <v-avatar tile size="25" v-else>
                                 <img :src="opt.image_url" />
                               </v-avatar>
@@ -633,6 +637,18 @@ export default {
           "Content-Type": "application/json",
         },
       };
+      try {
+        for (const opt of vm.field.options) {
+          if (opt.image instanceof File) {
+            const resp = await vm.handleImgUpload(opt.image);
+            if (resp.imgUrl) {
+              opt.image = resp.imgUrl;
+            }
+          }
+        }
+      } catch (err) {
+        console.log(err.message);
+      }
       if (vm.editing) {
         vm.field.options = vm.field.options
           ? vm.field.options.map((o, i) => {
@@ -716,6 +732,44 @@ export default {
       this.isOpen = false;
       this.editing = false;
       this.field.inputType = null;
+    },
+    async handleImgUpload(imagetobeuploaded) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+      try {
+        const formData = new FormData();
+        formData.append("image", imagetobeuploaded);
+        const resp = await vm.$http.post(
+          "/garment/upload-image",
+          formData,
+          options
+        );
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      } catch (error) {
+        const obj = {
+          message: "Error: Image exceeds the maximum file size of 5 megabytes",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   computed: {
