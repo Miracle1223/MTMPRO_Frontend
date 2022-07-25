@@ -36,7 +36,7 @@
                 >Templates</v-card-subtitle
               >
               <v-tab href="#template"
-                ><v-icon left size="17">mdi-palette-outline</v-icon>Style
+                ><v-icon left size="17">mdi-palette-swatch</v-icon>Style
                 Templates</v-tab
               >
               <v-tab href="#measurement_template"
@@ -47,11 +47,15 @@
                 >Fabrics</v-card-subtitle
               >
               <v-tab href="#fabrics"
-                ><v-icon left size="17">mdi-select-inverse</v-icon>Fabric
-                Options</v-tab
+                ><v-icon left size="17">mdi-sheep</v-icon>Mills and
+                Distributors</v-tab
               >
-              <v-tab href="#fabric_pos" v-if="isPOEnabled">
-                <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
+              <v-tab href="#fabric_quantities">
+                <v-icon left size="17">mdi-scissors-cutting</v-icon>Quantities
+              </v-tab>
+              <v-tab href="#fabric_pos">
+                <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric
+                Ordering
               </v-tab>
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Tracking</v-card-subtitle
@@ -105,7 +109,10 @@
               ><v-icon left size="17">mdi-select-inverse</v-icon>Fabric
               Options</v-tab
             >
-            <v-tab href="#fabric_pos" v-if="isPOEnabled">
+            <v-tab href="#fabric_quantities">
+              <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
+            </v-tab>
+            <v-tab href="#fabric_pos">
               <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
             </v-tab>
             <v-tab href="#status"
@@ -149,11 +156,15 @@
               <Tags ref="tags"></Tags>
             </v-tab-item>
             <v-tab-item
-              value="fabric_pos"
+              value="fabric_quantities"
               class="mb-10"
               :transition="false"
-              v-if="isPOEnabled"
             >
+              <manage-fabric-quantities
+                ref="fabricQuantities"
+              ></manage-fabric-quantities>
+            </v-tab-item>
+            <v-tab-item value="fabric_pos" class="mb-10" :transition="false">
               <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
             </v-tab-item>
             <v-tab-item
@@ -183,6 +194,7 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
+import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import { openSupportSite } from "@/utils/supportSite";
 import { mapGetters } from "vuex";
@@ -198,6 +210,7 @@ export default {
     Users,
     ManageFabrics,
     ManageFabricPos,
+    ManageFabricQuantities,
     Tags,
     ManageMeasurementTemplates,
     Alterations,
@@ -213,7 +226,7 @@ export default {
     }, 1000);
   },
   computed: {
-    ...mapGetters(["isPOEnabled"]),
+    // ...mapGetters(["isPOEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {

@@ -7,7 +7,7 @@
     @keydown.enter="selectFabricSource(true)"
   >
     <v-card>
-      <v-card-title>Add Fabric Source</v-card-title>
+      <v-card-title class="title">Add Fabric Source</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-autocomplete
