@@ -185,9 +185,9 @@
                   <v-row no-gutters v-if="gallery">
                     <v-col class="cols-md-2 px-1">
                       <v-card
-                        @click="gallerySize = 'small'"
+                        @click="gallerySize = 'sm'"
                         outlined
-                        :class="{ card_select: gallerySize === 'small' }"
+                        :class="{ card_select: gallerySize === 'sm' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-comfy</v-icon>
                         <v-card-text class="pa-0">Small</v-card-text></v-card
@@ -195,10 +195,10 @@
                     </v-col>
                     <v-col class="cols-md-2 px-1">
                       <v-card
-                        @click="gallerySize = 'med'"
+                        @click="gallerySize = 'md'"
                         flat
                         outlined
-                        :class="{ card_select: gallerySize === 'med' }"
+                        :class="{ card_select: gallerySize === 'md' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-grid</v-icon>
                         <v-card-text class="pa-0">Medium</v-card-text></v-card
@@ -229,6 +229,7 @@
                   hide-details
                   tabindex="5"
                   label="Display search bar"
+                  v-model="isDisplaySearch"
                 >
                 </v-switch>
               </div>
@@ -381,9 +382,7 @@
                             v-if="$vuetify.breakpoint.smAndUp"
                             style="margin-top: 14px"
                             ><div v-if="!dragItem && !drag">
-                              <v-icon left size="18" v-if="!opt.image">
-                                mdi-image
-                              </v-icon>
+                              <span v-if="!opt.image"></span>
                               <v-avatar
                                 tile
                                 size="25"
@@ -498,7 +497,8 @@ export default {
   data() {
     return {
       gallery: false,
-      gallerySize: "med",
+      gallerySize: "md",
+      isDisplaySearch: false,
       drag: false,
       dragItem: false,
       isOpen: false,
@@ -568,6 +568,7 @@ export default {
       } else return;
     },
     open(field, isGlobalEdit) {
+      this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
       }
@@ -643,12 +644,14 @@ export default {
             const resp = await vm.handleImgUpload(opt.image);
             if (resp.imgUrl) {
               opt.image = resp.imgUrl;
+              opt.image_url = "";
             }
           }
         }
       } catch (err) {
         console.log(err.message);
       }
+      vm.field.extra = vm.generateExtraField();
       if (vm.editing) {
         vm.field.options = vm.field.options
           ? vm.field.options.map((o, i) => {
@@ -770,6 +773,18 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    generateExtraField() {
+      const gallery = this.gallery ? "gallery" : "list";
+      const size = this.gallerySize;
+      const display = this.isDisplaySearch ? "display" : "none";
+      return `${gallery},${size},${display}`;
+    },
+    parseExtraField(field) {
+      const arr = (field.extra || "").split(",");
+      this.gallery = arr[0] == "gallery";
+      this.gallerySize = arr[1] || "md";
+      this.isDisplaySearch = arr[2] == "display";
     },
   },
   computed: {

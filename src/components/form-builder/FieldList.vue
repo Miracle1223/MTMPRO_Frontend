@@ -409,6 +409,7 @@ export default {
           el.inputType = field.inputType;
           el.options = field.options;
           el.mfCode = field.mfCode;
+          el.extra = field.extra;
           el.required = field.required;
         }
       });

@@ -12,30 +12,30 @@
               : gallerySize == 'md'
               ? 'col-md-6'
               : gallerySize == 'lg'
-              ? 'col-md-1'
+              ? 'col-md-12'
               : ''
           "
         >
           <v-card
             :input-value="active"
-            @click="something()"
+            @click="select(index)"
             outlined
             class="hover-card-outline"
-            active-class="gallery-selected"
+            :class="index === settings ? 'gallery-selected' : ''"
           >
             <div
-              style="
-                background-image: url(https://cdn.vuetifyjs.com/images/cards/cooking.png);
-                background-size: contain;
-              "
+              style="background-size: contain"
               :style="
-                gallerySize == 'sm'
-                  ? 'height:100px'
+                (gallerySize == 'sm'
+                  ? 'height:100px;'
                   : gallerySize == 'md'
-                  ? 'height: 300px'
+                  ? 'height: 300px;'
                   : gallerySize == 'lg'
-                  ? 'height: 500px'
-                  : ''
+                  ? 'height: 500px;'
+                  : '') +
+                'background-image: url(' +
+                op.image +
+                ')'
               "
             >
               <!-- I will adjust height based on sm md lg -->
@@ -116,6 +116,7 @@ export default {
       settings: null,
       initialVal: null,
       hint: true,
+      active: "",
     };
   },
   mounted() {
@@ -133,6 +134,7 @@ export default {
       this.$emit("update", updatedVal);
     },
     setDefault() {
+      this.parseExtraField(this.item);
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
         const typeOfSelectedVal = typeof this.item.selected;
@@ -143,6 +145,19 @@ export default {
           this.initialVal = this.item.selected >= 0 ? this.item.selected : -1;
         }
         this.$forceUpdate();
+      }
+    },
+    parseExtraField(field) {
+      const arr = (field.extra || "").split(",");
+      this.galleryView = arr[0] == "gallery";
+      this.gallerySize = arr[1] || "md";
+      // this.hint = arr[2] == "display";
+    },
+    select(index) {
+      if (this.settings == index) {
+        this.settings = undefined;
+      } else {
+        this.settings = index;
       }
     },
   },
