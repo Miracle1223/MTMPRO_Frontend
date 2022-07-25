@@ -1,28 +1,80 @@
 <template>
   <div>
-    <v-list flat class="py-0 mx-n8">
-      <v-list-item-group v-model="settings" :multiple="true">
-        <v-list-item
+    <template v-if="$vuetify.breakpoint.mdAndUp && galleryView">
+      <v-row class="mb-7">
+        <v-col
           v-for="(op, index) in item.options"
           :key="index"
           tabindex="-1"
-          class="pl-8"
+          :class="
+            gallerySize == 'sm'
+              ? 'col-md-3'
+              : gallerySize == 'md'
+              ? 'col-md-6'
+              : gallerySize == 'lg'
+              ? 'col-md-12'
+              : ''
+          "
         >
-          <template v-slot:default="{ active }">
-            <v-list-item-action style="align-self: center">
-              <v-checkbox :input-value="active" color="primary"></v-checkbox>
-            </v-list-item-action>
-
-            <v-list-item-content>
+          <v-card
+            :input-value="active"
+            @click="select(index)"
+            outlined
+            class="hover-card-outline"
+            :class="settings.indexOf(index) >= 0 ? 'gallery-selected' : ''"
+          >
+            <div
+              style="background-size: contain"
+              :style="
+                (gallerySize == 'sm'
+                  ? 'height:100px;'
+                  : gallerySize == 'md'
+                  ? 'height: 300px;'
+                  : gallerySize == 'lg'
+                  ? 'height: 500px;'
+                  : '') +
+                'background-image: url(' +
+                op.image +
+                ')'
+              "
+            >
+              <!-- I will adjust height based on sm md lg -->
+            </div>
+            <v-card-text class="py-2 px-4">
               <div>{{ op.value }}</div>
               <div class="manf-code" v-if="showManuCode">
                 {{ op.mfCode }}
-              </div>
-            </v-list-item-content>
-          </template>
-        </v-list-item>
-      </v-list-item-group>
-    </v-list>
+              </div></v-card-text
+            >
+          </v-card>
+        </v-col></v-row
+      >
+    </template>
+    <template v-else>
+      <v-list flat class="py-0 mx-n8">
+        <v-list-item-group v-model="settings" :multiple="true">
+          <v-list-item
+            v-for="(op, index) in item.options"
+            :key="index"
+            tabindex="-1"
+            class="pl-8"
+          >
+            <template v-slot:default="{ active }">
+              <v-list-item-action style="align-self: center">
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+
+              <v-list-item-content>
+                <div>{{ op.value }}</div>
+                <div class="manf-code" v-if="showManuCode">
+                  {{ op.mfCode }}
+                </div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
+        </v-list-item-group>
+      </v-list>
+    </template>
     <div class="w-100 text-right">
       <v-btn depressed text v-if="showclear" @click="(settings = []), update()">
         <v-icon left>mdi-close</v-icon>
@@ -53,8 +105,11 @@ export default {
   },
   data() {
     return {
+      galleryView: true,
+      gallerySize: "sm",
       settings: [],
       initialVal: null,
+      active: "",
     };
   },
   mounted() {
@@ -72,6 +127,7 @@ export default {
       this.$emit("update", updatedVal);
     },
     setDefault() {
+      this.parseExtraField(this.item);
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
         // this.initialVal = this.item.selected ? this.item.selected : [-1];
@@ -82,6 +138,20 @@ export default {
           this.initialVal = this.item.selected ? this.item.selected : [-1];
         }
         this.$forceUpdate();
+      }
+    },
+    parseExtraField(field) {
+      const arr = (field.extra || "").split(",");
+      this.galleryView = arr[0] == "gallery";
+      this.gallerySize = arr[1] || "md";
+      // this.hint = arr[2] == "display";
+    },
+    select(index) {
+      let pos = this.settings.indexOf(index);
+      if (pos == -1) {
+        this.settings.push(index);
+      } else {
+        this.settings.splice(pos, 1);
       }
     },
   },

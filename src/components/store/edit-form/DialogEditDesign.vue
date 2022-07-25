@@ -532,7 +532,7 @@
               <v-card-text class="pl-3"
                 ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                   >mdi-lightbulb-on-outline</v-icon
-                >Here is the hint information</v-card-text
+                >{{ selectedChildElement.hint }}</v-card-text
               >
               <v-card-text
                 :class="

@@ -102,6 +102,7 @@
           label="Field Hint"
           tabindex="4"
           hide-details
+          v-model="field.hint"
           ><v-tooltip slot="append" left max-width="200">
             <template v-slot:activator="{ on }">
               <v-icon

@@ -410,6 +410,7 @@ export default {
           el.options = field.options;
           el.mfCode = field.mfCode;
           el.extra = field.extra;
+          el.hint = field.hint;
           el.required = field.required;
         }
       });
