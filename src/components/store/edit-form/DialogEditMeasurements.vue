@@ -1061,6 +1061,10 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    isDisplaySearch(field) {
+      const arr = (field.extra || "").split(",");
+      return arr[2] == "display";
+    },
   },
   filters,
 };

@@ -21,7 +21,9 @@
             @click="select(index)"
             outlined
             class="hover-card-outline"
-            :class="settings.indexOf(index) >= 0 ? 'gallery-selected' : ''"
+            :class="
+              (settings || []).indexOf(index) >= 0 ? 'gallery-selected' : ''
+            "
           >
             <div
               style="background-size: contain"
