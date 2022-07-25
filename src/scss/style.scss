@@ -83,7 +83,7 @@ html {
 .v-card__subtitle {
   color: rgba(0, 0, 0, 0.9) !important;
   &.caps {
-    text-transform: uppercase;
+    text-transform: uppercase !important;
     font-size: .76rem !important;
     font-weight: 600;
     letter-spacing: .12rem !important;
@@ -523,9 +523,9 @@ nav.v-navigation-drawer {
     border-radius: 4px !important;
     height: 22px !important;
     font-size: .72rem !important;
-    .v-chip__content {
-      margin-top: -1px;
-    }
+    // .v-chip__content {
+    //   margin-top: -1px;
+    // }
 }
 //status chip
 .v-chip.status-chip {

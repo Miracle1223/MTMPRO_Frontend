@@ -3,11 +3,8 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Alterations</v-card-title>
       <v-card-text>
-        Set up how you want to capture alterations and print alteration tags.
+        Set up which alterations are recorded for different garments.
       </v-card-text>
-      <v-card-subtitle style="font-size: 1.2rem">
-        Alteration options
-      </v-card-subtitle>
       <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"

@@ -180,6 +180,7 @@
         </v-tabs-items>
       </template>
 
+      <!-- show if no forms available -->
       <template v-else>
         <v-card-title> Garment Form Required </v-card-title>
         <v-card-text class="pt-0 pb-8">

@@ -451,7 +451,7 @@
                       class="text-capitalize label"
                       :class="
                         cfsubitem.inputType == 'SECTION'
-                          ? 'grey--text text--lighten-1'
+                          ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
                           : ''
                       "
                     >
@@ -470,7 +470,10 @@
                       </span>
                     </div>
                   </v-list-item-content>
-                  <v-list-item-content class="align-self-start">
+                  <v-list-item-content
+                    class="align-self-start"
+                    v-if="cfsubitem.inputType !== 'SECTION'"
+                  >
                     <span
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
