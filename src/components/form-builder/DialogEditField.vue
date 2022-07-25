@@ -518,7 +518,7 @@ export default {
         {
           name: "Section Header",
           type: "SECTION",
-          hint: "Display a header section on finished orders",
+          hint: "Display a section header that helps to better organize the order form",
           icon: "mdi-format-size",
         },
       ],

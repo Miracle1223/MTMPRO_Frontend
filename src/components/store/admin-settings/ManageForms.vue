@@ -59,7 +59,7 @@
               <v-switch
                 dense
                 inset
-                color="primary darken-1"
+                color="success"
                 style="
                   position: absolute;
                   display: inline-block;

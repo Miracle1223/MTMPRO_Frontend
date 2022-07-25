@@ -16,8 +16,7 @@
       <v-card-text class="pb-5 pt-0">
         <div class="pb-7">
           Referred to as 'Fabric Sources' in MTMPRO, you can add your preferred
-          mills or distributors here. We recommend adding each line you carry as
-          a unique source, regardless of a designated distributor.
+          mills or distributors here.
         </div>
         <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
           <v-btn
