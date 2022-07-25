@@ -291,6 +291,7 @@
                         hint="File size limit 5mb"
                         persistent-hint
                         placeholder="Option Image"
+                        v-model="option.image"
                       ></v-file-input>
                     </form>
                   </v-col>
@@ -380,7 +381,15 @@
                             v-if="$vuetify.breakpoint.smAndUp"
                             style="margin-top: 14px"
                             ><div v-if="!dragItem && !drag">
-                              <v-icon left size="18">mdi-image</v-icon>
+                              <v-icon left size="18" v-if="!opt.image">
+                                mdi-image
+                              </v-icon>
+                              <span v-else-if="typeof opt.image == 'string'">
+                                saved url
+                              </span>
+                              <v-avatar tile size="25" v-else>
+                                <img :src="opt.image_url" />
+                              </v-avatar>
                             </div>
                           </v-list-item-icon>
                           <v-list-item-icon
@@ -535,6 +544,7 @@ export default {
       option: {
         name: "",
         mfCode: "",
+        image: null,
       },
       editing: false,
       loading: false,
@@ -562,6 +572,9 @@ export default {
         field.globalFieldId === field.id;
         field.id = null;
       }
+      field.options.forEach((opt) => {
+        opt.image_url = "";
+      });
       this.field = Object.assign({}, field);
       this.isOpen = true;
     },
@@ -569,13 +582,30 @@ export default {
       if (this.option.name === "") {
         return;
       }
-      this.field.options.push({
+      let newField = {
         value: this.option.name,
         mfCode: this.option.mfCode,
-      });
+        image: this.option.image,
+        image_url: "",
+      };
+      if (newField.image) {
+        const fr = new FileReader();
+        fr.onload = () => {
+          // @ts-ignore
+          newField.image_url = fr.result;
+          this.addToOptionList(newField);
+        };
+        fr.readAsDataURL(newField.image);
+      } else {
+        this.addToOptionList(newField);
+      }
+    },
+    addToOptionList(newField) {
+      this.field.options.push(newField);
       this.option = {
         name: "",
         mfCode: "",
+        image: null,
       };
       this.$refs.optionName.focus();
     },
@@ -583,13 +613,14 @@ export default {
       this.$refs.optionModal.open(param);
     },
     optionUpdated(option) {
-      if (option.id) {
-        this.field.options.forEach((ele) => {
-          if (ele.id === option.id) {
-            ele.value = option.value;
-          }
-        });
-      }
+      this.$forceUpdate();
+      // if (option.id) {
+      //   this.field.options.forEach((ele) => {
+      //     if (ele.id === option.id) {
+      //       ele.value = option.value;
+      //     }
+      //   });
+      // }
     },
     removeOption(i) {
       this.field.options.splice(i, 1);
