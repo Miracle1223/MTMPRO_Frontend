@@ -391,31 +391,36 @@ const stateAbbrs = [
 const garmentStatuses = [
   { name: "New", color: "#4b7c77", icon: "mdi-hexagram" },
   {
+    name: "Ready for Review",
+    color: "#e6bb58",
+    icon: "mdi-clipboard-check-outline",
+  },
+  {
     name: "Garment Submitted",
-    color: "#353f54",
+    color: "#696a80",
     icon: "mdi-email-check-outline",
   },
   {
     name: "Fabric Ordered",
-    color: "#363f57",
+    color: "#98a29e",
     icon: "mdi-clipboard-check-outline",
   },
-  { name: "Fabric Shipped", color: "#363f57", icon: "mdi-cube-send" },
-  { name: "In Production", color: "#596679", icon: "mdi-content-cut" },
+  { name: "Fabric Shipped", color: "#97ab92", icon: "mdi-cube-send" },
+  { name: "In Production", color: "#4a6462", icon: "mdi-content-cut" },
   {
     name: "In Rush Production",
     color: "#672635",
     icon: "mdi-clock-alert-outline",
   },
-  { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
+  { name: "Shipped from Mfr", color: "#746774", icon: "mdi-airplane" },
   {
     name: "Received at Store",
-    color: "#25363e",
+    color: "#113d3a",
     icon: "mdi-package-variant",
   },
   {
     name: "Fitting Scheduled",
-    color: "#333333",
+    color: "#25363e",
     icon: "mdi-calendar",
   },
   {
@@ -453,20 +458,20 @@ const garmentStatuses = [
     color: "#958550",
     icon: "mdi-tag-text-outline",
   },
-  {
-    name: "Shipped to Client",
-    color: "#333333",
-    icon: "mdi-truck-check",
-  },
+  // {
+  //   name: "Shipped to Client",
+  //   color: "#333333",
+  //   icon: "mdi-truck-check",
+  // },
   {
     name: "Delivered to Client",
-    color: "#397652",
+    color: "#2a674d",
     icon: "mdi-check-bold",
   },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
-  { name: "Cancelled", color: "#333333", icon: "mdi-cancel" },
+  { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
 const importantStatuses = [

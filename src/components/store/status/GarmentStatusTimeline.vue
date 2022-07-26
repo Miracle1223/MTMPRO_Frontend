@@ -71,18 +71,23 @@
               "
               style="min-height: 40px; height: 40px"
               class="d-flex align-center pl-9"
+              dark
+              :color="status.color"
             >
-              <v-list-item-icon class="mr-5">
+              <!-- <v-list-item-icon class="mr-5">
                 <div class="d-flex align-center justify-center">
                   <v-icon size="22" :color="status.color">{{
                     status.icon
                   }}</v-icon>
                 </div>
-              </v-list-item-icon>
+              </v-list-item-icon> -->
               <v-list-item-content
                 class="d-flex align-center"
                 style="font-size: 0.9rem"
-                >{{ status.name }}
+              >
+                <v-chip label dark :color="status.color">
+                  {{ status.name }}
+                </v-chip>
               </v-list-item-content>
             </v-list-item>
             <v-divider
