@@ -107,7 +107,7 @@
               class="mb-9"
               :small="!workflowStatus.isManualAction"
             >
-              <template v-slot:icon v-if="!workflowStatus.isManualAction">
+              <template v-slot:icon v-if="workflowStatus.isManualAction">
                 <v-avatar class="elevation-0" size="36">
                   <img v-bind:src="workflowStatus.createdBy" />
                 </v-avatar>
