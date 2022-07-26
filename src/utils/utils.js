@@ -389,84 +389,90 @@ const stateAbbrs = [
 ];
 
 const garmentStatuses = [
-  { name: "New", color: "#4b7c77", icon: "mdi-hexagram" },
+  { name: "New", color: "#cdcdcd", icon: "mdi-hexagram" },
+  {
+    name: "Ready for Review",
+    color: "#c0b335", // c1aa56 cda038
+    icon: "mdi-clipboard-search-outline",
+  },
   {
     name: "Garment Submitted",
-    color: "#353f54",
-    icon: "mdi-email-check-outline",
+    color: "#506b8c", //365d59 46706c
+    icon: "mdi-email-check",
   },
-  {
-    name: "Fabric Ordered",
-    color: "#363f57",
-    icon: "mdi-clipboard-check-outline",
-  },
-  { name: "Fabric Shipped", color: "#363f57", icon: "mdi-cube-send" },
-  { name: "In Production", color: "#596679", icon: "mdi-content-cut" },
-  {
-    name: "In Rush Production",
-    color: "#672635",
-    icon: "mdi-clock-alert-outline",
-  },
-  { name: "Shipped from Mfr", color: "#333333", icon: "mdi-airplane" },
+  // {
+  //   name: "Fabric Ordered",
+  //   color: "#365d59",
+  //   icon: "mdi-clipboard-check-outline",
+  // },
+  { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
+  { name: "In Production", color: "#366fa5", icon: "mdi-content-cut" },
+  // {
+  //   name: "In Rush Production",
+  //   color: "#672635",
+  //   icon: "mdi-clock-alert-outline",
+  // },
+  { name: "Shipped from Mfr", color: "#373e76", icon: "mdi-airplane" },
   {
     name: "Received at Store",
-    color: "#25363e",
+    color: "#705c94",
     icon: "mdi-package-variant",
-  },
-  {
-    name: "Fitting Scheduled",
-    color: "#333333",
-    icon: "mdi-calendar",
-  },
-  {
-    name: "Second Fitting Shipped to Mfr",
-    color: "#333333",
-    icon: "mdi-package-variant-closed",
-    prependIcon: "mdi-numeric-2",
-  },
-  {
-    name: "Second Fitting in Production",
-    color: "#333333",
-    icon: "mdi-content-cut",
-    prependIcon: "mdi-numeric-2",
-  },
-  {
-    name: "Second Fitting Shipped from Mfr",
-    color: "#333333",
-    icon: "mdi-airplane",
-    prependIcon: "mdi-numeric-2",
-  },
-  {
-    name: "Second Fitting Received at Store",
-    color: "#516658",
-    icon: "mdi-package-variant",
-    prependIcon: "mdi-numeric-2",
   },
   {
     name: "Client Contacted",
-    color: "#333333",
-    icon: "mdi-chat-alert",
+    color: "#3f767d", //386270
+    icon: "mdi-chat-processing",
   },
-  { name: "In Alterations", color: "#887227", icon: "mdi-tag-outline" },
+  {
+    name: "Fitting Scheduled",
+    color: "#658d89",
+    icon: "mdi-calendar",
+  },
+  // {
+  //   name: "Second Fitting Shipped to Mfr",
+  //   color: "#333333",
+  //   icon: "mdi-package-variant-closed",
+  //   prependIcon: "mdi-numeric-2",
+  // },
+  // {
+  //   name: "Second Fitting in Production",
+  //   color: "#333333",
+  //   icon: "mdi-content-cut",
+  //   prependIcon: "mdi-numeric-2",
+  // },
+  // {
+  //   name: "Second Fitting Shipped from Mfr",
+  //   color: "#333333",
+  //   icon: "mdi-airplane",
+  //   prependIcon: "mdi-numeric-2",
+  // },
+  // {
+  //   name: "Second Fitting Received at Store",
+  //   color: "#516658",
+  //   icon: "mdi-package-variant",
+  //   prependIcon: "mdi-numeric-2",
+  // },
+
+  { name: "In Alterations", color: "#bba724", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alterations Complete",
-    color: "#958550",
-    icon: "mdi-tag-text-outline",
+    color: "#d0ba26",
+    icon: "mdi-tag-check",
   },
-  {
-    name: "Shipped to Client",
-    color: "#333333",
-    icon: "mdi-truck-check",
-  },
+  // {
+  //   name: "Shipped to Client",
+  //   color: "#333333",
+  //   icon: "mdi-truck-check",
+  // },
   {
     name: "Delivered to Client",
-    color: "#397652",
+    color: "#55a490",
     icon: "mdi-check-bold",
   },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
-  { name: "Cancelled", color: "#333333", icon: "mdi-cancel" },
+  { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
 const importantStatuses = [
