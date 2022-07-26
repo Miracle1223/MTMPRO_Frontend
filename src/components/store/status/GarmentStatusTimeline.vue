@@ -105,8 +105,9 @@
               v-for="(workflowStatus, i) in workflowStatuses"
               :key="workflowStatus.transitionKey"
               class="mb-9"
+              :small="!workflowStatus.isManualAction"
             >
-              <template v-slot:icon>
+              <template v-slot:icon v-if="!workflowStatus.isManualAction">
                 <v-avatar class="elevation-0" size="36">
                   <img v-bind:src="workflowStatus.createdBy" />
                 </v-avatar>
@@ -584,7 +585,14 @@ function diffDate(arg0: Date, arg1: Date = null) {
     box-shadow: none;
     height: 36px;
     width: 36px;
+    &.v-timeline-item__dot--small .v-timeline-item__inner-dot {
+      height: 12px;
+      margin: 12px;
+      width: 12px;
+      background: #ccc !important;
+    }
   }
+
   .v-timeline-item__body {
     margin-top: 5px;
 

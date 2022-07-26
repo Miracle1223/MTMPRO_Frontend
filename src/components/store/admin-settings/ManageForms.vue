@@ -58,12 +58,13 @@
               <!-- <span v-if="item.manufacturer.hasManagedForms">(Preloaded Forms)</span> -->
               <v-switch
                 dense
-                color="primary darken-1"
+                inset
+                color="success"
                 style="
                   position: absolute;
                   display: inline-block;
                   right: 48px;
-                  margin-top: -4px;
+                  margin-top: -6px;
                 "
                 :class="!toggles[group] ? 'inactive-toggle' : ''"
                 v-model="toggles[group]"

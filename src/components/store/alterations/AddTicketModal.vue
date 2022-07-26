@@ -566,7 +566,7 @@
                           :extensions="extensions"
                           :class="{ 'tiptap-focus': isFocused }"
                           v-model="notes"
-                          @blur="saveNotes()"
+                          @blur="saveNotes"
                         />
                         <div
                           style="position: absolute; bottom: 10px; left: 12px"
@@ -575,7 +575,7 @@
                             small
                             depressed
                             color="primary"
-                            @click="saveNotes()"
+                            @click="saveNotes"
                           >
                             Save
                           </v-btn>
@@ -1118,7 +1118,15 @@ export default {
         el.focus();
       }, 100);
     },
-    saveNotes() {
+    saveNotes(e) {
+      if (e.relatedTarget) {
+        const toolbar = this.$refs.tipTap.$el.querySelector(
+          ".v-toolbar__content>div"
+        );
+        if (toolbar == e.relatedTarget.parentElement) {
+          return;
+        }
+      }
       this.isFocused = false;
     },
     formatDate(date) {
