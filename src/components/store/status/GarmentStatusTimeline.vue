@@ -374,6 +374,7 @@ export default {
           createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
           daysPassed: diffDate(new Date()),
           originalDate: new Date(),
+          isManualAction: true,
           transitionKey:
             moment(String(new Date())).format("M/D/YY h:mma") +
             `-${this.workflowStatuses.length + 1}`,

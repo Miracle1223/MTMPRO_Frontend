@@ -1172,7 +1172,8 @@ export default {
       return output;
     },
     fetchData(garmentId) {
-      this.fetchGarment(garmentId);
+      // this.fetchGarment(garmentId);
+      this.fetchAllOrders();
     },
     diffDate(arg0) {
       if (!arg0) {
@@ -1207,27 +1208,24 @@ export default {
     //   return items;
     // },
     replaceGarment(garment) {
-      let order = this.orders.find((order) => order.id == garment.id);
-
-      if (!order) {
-        return false;
-      }
-
-      let skippedAttrs = [
-        "storeUserEmail",
-        "storeUserFirstName",
-        "storeUserLastName",
-        "storeUserName",
-        "storeUserNickName",
-        "storeUserPicture",
-      ];
-
-      Object.keys(order).forEach((key) => {
-        if (skippedAttrs.indexOf(key) == -1) {
-          order[key] = garment[key];
-        }
-      });
-      this.getCountsPerStatus();
+      // let order = this.orders.find((order) => order.id == garment.id);
+      // if (!order) {
+      //   return false;
+      // }
+      // let skippedAttrs = [
+      //   "storeUserEmail",
+      //   "storeUserFirstName",
+      //   "storeUserLastName",
+      //   "storeUserName",
+      //   "storeUserNickName",
+      //   "storeUserPicture",
+      // ];
+      // Object.keys(order).forEach((key) => {
+      //   if (skippedAttrs.indexOf(key) == -1) {
+      //     order[key] = garment[key];
+      //   }
+      // });
+      // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
       obj.id = item.id;
