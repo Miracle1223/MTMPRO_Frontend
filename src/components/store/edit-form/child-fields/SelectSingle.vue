@@ -4,6 +4,7 @@
       <v-row class="mb-7">
         <v-col
           v-for="(op, index) in item.options"
+          v-show="isVisible(op)"
           :key="index"
           tabindex="-1"
           :class="
@@ -108,6 +109,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    search: {
+      type: String,
+      default: "",
+    },
   },
   data() {
     return {
@@ -159,6 +164,10 @@ export default {
       } else {
         this.settings = index;
       }
+    },
+    isVisible(opt) {
+      const regex = new RegExp(this.search, "i");
+      return opt.value.search(regex) >= 0;
     },
   },
 };

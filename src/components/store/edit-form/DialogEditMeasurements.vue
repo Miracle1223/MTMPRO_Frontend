@@ -377,6 +377,16 @@
                 "
               >
                 {{ selectedChildElement.name }}
+                <br />
+                <v-text-field
+                  placeholder="Search options"
+                  v-model="search"
+                  hide-details
+                  class="search-options"
+                  prepend-inner-icon="mdi-magnify"
+                  :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
+                  v-if="isDisplaySearch(selectedChildElement)"
+                ></v-text-field>
               </v-card-title>
               <v-card-subtitle
                 class="px-3 manf-code"
@@ -408,6 +418,7 @@
                   @focus="istaf = true"
                   @blur="istaf = false"
                   :showManuCode="showManuCode"
+                  :search="search"
                 />
               </v-card-text>
             </v-card>
@@ -523,6 +534,7 @@ export default {
       enableDeviation: false,
       hasFocus: false,
       showManuCode: false,
+      search: "",
     };
   },
   watch: {
@@ -869,6 +881,7 @@ export default {
     },
     setComponent() {
       this.showComponent = false;
+      this.search = "";
       switch (this.selectedChildElement.inputType) {
         case "BOOLEAN":
           this.isComponent = "EditDesignSelectBoolean";
@@ -1083,6 +1096,18 @@ export default {
   margin-top: 15px;
   font-size: 0.82rem;
   color: #a5a5a5 !important;
+}
+.search-options {
+  position: absolute;
+  right: 30px;
+}
+
+.container-right {
+  .v-input::v-deep {
+    input {
+      font-size: 1rem;
+    }
+  }
 }
 // .zoomed {
 //   zoom: 140%;

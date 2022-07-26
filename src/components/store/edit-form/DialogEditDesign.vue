@@ -525,9 +525,6 @@
                   placeholder="Search options"
                   v-model="search"
                   hide-details
-                  dense
-                  solo
-                  flat
                   class="search-options"
                   prepend-inner-icon="mdi-magnify"
                   :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
@@ -571,6 +568,7 @@
                   :showManuCode="
                     (garment && garment.showManuCode) || showManuCode
                   "
+                  :search="search"
                 />
               </v-card-text>
             </v-card>
@@ -1214,6 +1212,7 @@ export default {
     },
     setComponent() {
       this.showComponent = false;
+      this.search = "";
       if (this.selectedChildElement.name == "source") {
         this.isComponent = "EditDesignFabricSourceInput";
       } else if (this.selectedChildElement.name == "fabric length") {

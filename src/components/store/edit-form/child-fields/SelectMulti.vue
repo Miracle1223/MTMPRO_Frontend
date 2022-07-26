@@ -4,6 +4,7 @@
       <v-row class="mb-7">
         <v-col
           v-for="(op, index) in item.options"
+          v-show="isVisible(op)"
           :key="index"
           tabindex="-1"
           :class="
@@ -21,9 +22,7 @@
             @click="select(index)"
             outlined
             class="hover-card-outline"
-            :class="
-              (settings || []).indexOf(index) >= 0 ? 'gallery-selected' : ''
-            "
+            :class="settings.indexOf(index) >= 0 ? 'gallery-selected' : ''"
           >
             <div
               style="background-size: contain"
@@ -104,6 +103,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    search: {
+      type: String,
+      default: "",
+    },
   },
   data() {
     return {
@@ -131,7 +134,7 @@ export default {
     setDefault() {
       this.parseExtraField(this.item);
       if (Object.keys(this.item).length) {
-        this.settings = this.item.selected;
+        this.settings = this.item.selected || [];
         // this.initialVal = this.item.selected ? this.item.selected : [-1];
         const typeOfSelectedVal = typeof this.item.selected;
         if (typeOfSelectedVal !== "object") {
@@ -155,6 +158,10 @@ export default {
       } else {
         this.settings.splice(pos, 1);
       }
+    },
+    isVisible(opt) {
+      const regex = new RegExp(this.search, "i");
+      return opt.value.search(regex) >= 0;
     },
   },
 };
