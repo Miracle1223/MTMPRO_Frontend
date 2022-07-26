@@ -1,6 +1,8 @@
 <template>
   <div>
-    <template v-if="$vuetify.breakpoint.mdAndUp && galleryView">
+    <template
+      v-if="$vuetify.breakpoint.mdAndUp && galleryView && isGalleryEnabled"
+    >
       <v-row class="mb-7">
         <v-col
           v-for="(op, index) in item.options"
@@ -93,6 +95,8 @@
 
 <script>
 import mixin from "@/utils/mixin";
+import { mapGetters } from "vuex";
+
 export default {
   name: "EditDesignSelectField",
   mixins: [mixin],
@@ -131,6 +135,11 @@ export default {
     settings() {
       this.update();
     },
+  },
+  computed: {
+    ...mapGetters({
+      isGalleryEnabled: "isGalleryEnabled",
+    }),
   },
   methods: {
     update() {

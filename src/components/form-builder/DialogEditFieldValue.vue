@@ -31,6 +31,7 @@
             persistent-hint
             placeholder="Option Image"
             v-model="option.image"
+            v-if="isGalleryEnabled"
           ></v-file-input>
         </form>
       </v-card-text>
@@ -69,6 +70,7 @@
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
 import * as _ from "lodash";
 
 export default {
@@ -88,6 +90,11 @@ export default {
       oldValue: null,
       oldField: null,
     };
+  },
+  computed: {
+    ...mapGetters({
+      isGalleryEnabled: "isGalleryEnabled",
+    }),
   },
   created() {
     window.addEventListener("keydown", this.saveKey);

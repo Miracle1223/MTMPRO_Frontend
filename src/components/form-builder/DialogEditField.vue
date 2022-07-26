@@ -179,7 +179,11 @@
                     hide-details
                   >
                     <v-radio label="List" :value="false"></v-radio>
-                    <v-radio label="Gallery" :value="true"></v-radio>
+                    <v-radio
+                      label="Gallery"
+                      :value="true"
+                      :disabled="!isGalleryEnabled"
+                    ></v-radio>
                   </v-radio-group>
                 </v-col>
                 <v-col class="col-7">
@@ -281,7 +285,10 @@
                       </v-tooltip>
                     </form></v-col
                   >
-                  <v-col class="col-12 col-md-12" v-if="gallery">
+                  <v-col
+                    class="col-12 col-md-12"
+                    v-if="gallery && isGalleryEnabled"
+                  >
                     <!-- Add Option Image -->
                     <form autocomplete="off">
                       <v-file-input
@@ -382,7 +389,7 @@
                           <v-list-item-icon
                             v-if="$vuetify.breakpoint.smAndUp"
                             style="margin-top: 14px"
-                            ><div v-if="!dragItem && !drag">
+                            ><div v-if="!dragItem && !drag && isGalleryEnabled">
                               <span v-if="!opt.image"></span>
                               <v-avatar
                                 tile
@@ -792,6 +799,7 @@ export default {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
       storeId: "storeId",
+      isGalleryEnabled: "isGalleryEnabled",
     }),
     isValid() {
       return (
