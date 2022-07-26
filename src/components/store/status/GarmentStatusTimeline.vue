@@ -7,6 +7,7 @@
     app
     temporary
     stateless
+    right
   >
     <!-- Prepend top area -->
     <template v-slot:prepend>
@@ -65,30 +66,40 @@
           <template v-for="(status, i) in statuses">
             <v-list-item
               :key="i"
-              @click="
-                selectUpdateStatus();
-                addCard(status.name, status.color, status.icon);
-              "
-              style="min-height: 40px; height: 40px"
+              style="min-height: 32px; height: 32px"
               class="d-flex align-center pl-9"
+              dark
+              :color="status.color"
             >
-              <v-list-item-icon class="mr-5">
-                <div class="d-flex align-center justify-center">
-                  <v-icon size="22" :color="status.color">{{
-                    status.icon
-                  }}</v-icon>
-                </div>
-              </v-list-item-icon>
               <v-list-item-content
                 class="d-flex align-center"
                 style="font-size: 0.9rem"
-                >{{ status.name }}
+              >
+                <v-chip
+                  label
+                  dark
+                  :color="status.color"
+                  @click="
+                    selectUpdateStatus();
+                    addCard(status.name, status.color, status.icon);
+                  "
+                >
+                  <v-icon
+                    size="17"
+                    color="white"
+                    class="mr-4"
+                    style="opacity: 0.6"
+                    >{{ status.icon }}</v-icon
+                  >
+
+                  {{ status.name }}
+                </v-chip>
               </v-list-item-content>
             </v-list-item>
             <v-divider
               v-if="status.name == 'Delivered to Client'"
               :key="`${i}-divider`"
-              class="my-2"
+              class="my-3"
             ></v-divider>
           </template>
         </v-list>
@@ -107,9 +118,12 @@
               class="mb-9"
               :small="!workflowStatus.isManualAction"
             >
-              <template v-slot:icon v-if="!workflowStatus.isManualAction">
+              <template v-slot:icon>
                 <v-avatar class="elevation-0" size="36">
-                  <img v-bind:src="workflowStatus.createdBy" />
+                  <img
+                    v-if="workflowStatus.isManualAction"
+                    v-bind:src="workflowStatus.createdBy"
+                  />
                 </v-avatar>
               </template>
               <div class="status-overline d-flex align-center">
