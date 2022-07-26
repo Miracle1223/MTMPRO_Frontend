@@ -61,15 +61,6 @@ export default {
       lastStatusWorkflow: "",
       currentStatus: null,
       activator: false,
-      extensions: [
-        Link,
-        Bold,
-        Underline,
-        ListItem,
-        BulletList,
-        OrderedList,
-        History,
-      ],
       garmentStatuses,
       statuses: [],
     };
