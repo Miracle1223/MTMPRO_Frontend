@@ -253,7 +253,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters, isEmptyNote } from "@/utils/utils";
+import { filters, isEmptyNote, importantStatuses } from "@/utils/utils";
 import moment from "moment";
 import {
   TiptapVuetify,
@@ -312,6 +312,7 @@ export default {
       ],
       garmentStatuses,
       statuses: [],
+      importantStatuses,
     };
   },
   mounted() {
@@ -327,6 +328,14 @@ export default {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
 
         this.statuses = this.garmentStatuses.filter((item) => {
+          if (
+            this.importantStatuses.find(
+              (status) => status.toUpperCase() == item.name.toUpperCase()
+            )
+          ) {
+            return true;
+          }
+
           let status = resp.data.find(
             (st) => st.name.toUpperCase() == item.name.toUpperCase()
           );
