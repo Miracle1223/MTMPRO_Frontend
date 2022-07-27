@@ -499,6 +499,9 @@
                 <v-card>
                   <GarmentStatusList
                     ref="garmentStatusList"
+                    :createdBy="item.createdBy"
+                    :submittedUser="item.submittedUser"
+                    :garmentId="item.garmentId"
                     @fetch-data="fetchData"
                 /></v-card>
               </v-menu>
