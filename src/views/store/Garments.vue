@@ -402,7 +402,11 @@
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex align-center">
-                <div>
+                <div>{{ item.fabricName }}</div>
+                <div v-if="item.fabricNumber">
+                  &nbsp;#{{ item.fabricNumber }}
+                </div>
+                <!-- <div>
                   <v-menu
                     offset-x
                     open-on-hover
@@ -435,36 +439,21 @@
                       :img="item.fabric.fabricImage"
                     ></v-card>
                   </v-menu>
-                </div>
-                <div v-if="$vuetify.breakpoint.smAndUp" class="ml-2">
-                  <div>{{ item.fabricName }}</div>
-                  <div>{{ item.fabricNumber }}</div>
-                </div>
+                </div> -->
               </div>
             </template>
             <template v-slot:[`item.status`]="{ item }">
-              <v-chip
-                class="px-2"
-                dark
-                x-small
-                label
-                :color="item.statuses.color"
-                v-if="item.statuses"
-                @click="
-                  $refs.garmentStatusTimeline.open(
-                    item.garmentId,
-                    item.submittedUser,
-                    item.createdBy,
-                    item.garmentType,
-                    item.fabric.fabricImage,
-                    item.garmentNumber,
-                    item.form &&
-                      item.form.manufacturer &&
-                      item.form.manufacturer.showName
-                  )
-                "
-              >
-                <!-- <v-icon
+              <v-menu offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-chip
+                    class="px-0"
+                    dark
+                    small
+                    label
+                    :color="item.statuses.color"
+                    v-if="item.statuses"
+                  >
+                    <!-- <v-icon
                   class="mr-1"
                   size="14"
                   style="opacity: 0.5"
@@ -483,8 +472,46 @@
                 >
                   {{ item.statuses.prependIcon }}
                 </v-icon> -->
-                <span> {{ item.statuses.name }}</span>
-              </v-chip>
+
+                    <div class="status-dropdown" v-on="onMenu">
+                      <v-icon color="white" size="15">mdi-menu-down</v-icon>
+                    </div>
+                    <div
+                      class="status-button d-flex align-center"
+                      @click="
+                        $refs.garmentStatusTimeline.open(
+                          item.garmentId,
+                          item.submittedUser,
+                          item.createdBy,
+                          item.garmentType,
+                          item.fabric.fabricImage,
+                          item.garmentNumber,
+                          item.form &&
+                            item.form.manufacturer &&
+                            item.form.manufacturer.showName
+                        )
+                      "
+                    >
+                      {{ item.statuses.name }}
+                    </div>
+                  </v-chip>
+                </template>
+                <v-card>
+                  <GarmentStatusList
+                    ref="garmentStatusList"
+                    :garmentId="item.garmentId"
+                    @fetch-data="fetchData"
+                /></v-card>
+              </v-menu>
+              <v-icon
+                color="error"
+                size="18"
+                class="ml-1"
+                v-if="item.priority == 'rush'"
+              >
+                mdi-clock-alert
+              </v-icon>
+              <!-- <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon> -->
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -605,8 +632,10 @@ import {
   updateDisplayName,
   importantStatuses,
   filters,
+  invalidStatus,
 } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
@@ -616,6 +645,7 @@ export default {
   name: "Garments",
   components: {
     GarmentStatusTimeline,
+    GarmentStatusList,
     CustomerPreviewCard,
     DialogUpdateStatus,
     ReviewAndLock,
@@ -1153,7 +1183,8 @@ export default {
       return output;
     },
     fetchData(garmentId) {
-      this.fetchGarment(garmentId);
+      // this.fetchGarment(garmentId);
+      this.fetchAllOrders();
     },
     diffDate(arg0) {
       if (!arg0) {
@@ -1188,27 +1219,24 @@ export default {
     //   return items;
     // },
     replaceGarment(garment) {
-      let order = this.orders.find((order) => order.id == garment.id);
-
-      if (!order) {
-        return false;
-      }
-
-      let skippedAttrs = [
-        "storeUserEmail",
-        "storeUserFirstName",
-        "storeUserLastName",
-        "storeUserName",
-        "storeUserNickName",
-        "storeUserPicture",
-      ];
-
-      Object.keys(order).forEach((key) => {
-        if (skippedAttrs.indexOf(key) == -1) {
-          order[key] = garment[key];
-        }
-      });
-      this.getCountsPerStatus();
+      // let order = this.orders.find((order) => order.id == garment.id);
+      // if (!order) {
+      //   return false;
+      // }
+      // let skippedAttrs = [
+      //   "storeUserEmail",
+      //   "storeUserFirstName",
+      //   "storeUserLastName",
+      //   "storeUserName",
+      //   "storeUserNickName",
+      //   "storeUserPicture",
+      // ];
+      // Object.keys(order).forEach((key) => {
+      //   if (skippedAttrs.indexOf(key) == -1) {
+      //     order[key] = garment[key];
+      //   }
+      // });
+      // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
       obj.id = item.id;
@@ -1225,6 +1253,9 @@ export default {
       obj.statuses = this.garmentStatuses.find(
         (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
       );
+      if (!obj.statuses) {
+        obj.statuses = { ...invalidStatus };
+      }
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
@@ -1243,6 +1274,7 @@ export default {
         : item.garmentTypeName;
       obj.customer =
         item.order.customer.firstName + " " + item.order.customer.lastName;
+
       obj.customerObj = item.order.customer;
       obj.storeUserId = item.order ? item.order.storeUserId : "";
       obj.createdBy = item.storeUserPicture;
@@ -1634,6 +1666,23 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.status-dropdown {
+  height: -webkit-fill-available;
+  padding: 0 3px 0 3px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+.status-button {
+  height: -webkit-fill-available;
+  padding: 0 8px 0 8px;
+  cursor: pointer;
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
 .v-expansion-panel::v-deep {
   .v-expansion-panel-header {
     font-weight: 600;

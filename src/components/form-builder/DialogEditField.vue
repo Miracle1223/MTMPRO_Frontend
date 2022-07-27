@@ -14,7 +14,7 @@
         editing ? "Edit Field" : "Add Field"
       }}</v-card-title>
       <v-card-text class="pt-2">
-        <v-row class="mb-7">
+        <v-row class="mb-5">
           <!-- Field Name -->
           <v-col class="col-12 col-md-7"
             ><form autocomplete="off">
@@ -47,15 +47,15 @@
                     <v-icon
                       v-on="on"
                       slot="append"
-                      size="17"
+                      size="16"
                       color="grey"
                       style="margin-top: 4px"
                       >mdi-information-outline</v-icon
                     >
                   </template>
                   <span
-                    >Code or info that is displayed next to the field name when
-                    submitting or printing orders</span
+                    >Additional code or information that is displayed next to
+                    the field name when reviewing and submitting orders</span
                   >
                 </v-tooltip>
               </v-text-field>
@@ -70,7 +70,7 @@
           item-text="name"
           item-value="type"
           label="Field Type*"
-          class="field-type"
+          class="field-type mb-7"
           tabindex="3"
           hide-details
           :menu-props="{
@@ -97,11 +97,12 @@
         </v-select>
 
         <!-- Field Hint -->
-        <!-- <v-text-field
+        <v-text-field
           @keydown.enter.prevent
-          label="Display Hint"
+          label="Field Hint"
           tabindex="4"
           hide-details
+          v-model="field.hint"
           ><v-tooltip slot="append" left max-width="200">
             <template v-slot:activator="{ on }">
               <v-icon
@@ -113,13 +114,16 @@
                 >mdi-information-outline</v-icon
               >
             </template>
-            <span>Reminders or instructions related to this field</span>
+            <span
+              >Reminders or instructions that are displayed when viewing the
+              field</span
+            >
           </v-tooltip>
-        </v-text-field> -->
+        </v-text-field>
 
         <!-- Required Switch -->
         <div
-          class="mt-6"
+          class="mt-7"
           style="max-width: fit-content"
           v-if="field.inputType != 'SECTION'"
         >
@@ -166,7 +170,7 @@
               >
 
               <!-- Gallery Option -->
-              <!-- <v-row>
+              <v-row>
                 <v-col class="col-5">
                   <v-radio-group
                     dense
@@ -175,16 +179,27 @@
                     hide-details
                   >
                     <v-radio label="List" :value="false"></v-radio>
-                    <v-radio label="Gallery" :value="true"></v-radio>
+                    <v-radio :value="true" :disabled="!isGalleryEnabled">
+                      <template v-slot:label>
+                        <span>Gallery</span
+                        ><v-chip
+                          v-if="!isGalleryEnabled"
+                          small
+                          color="success"
+                          class="ml-2"
+                          >Upgrade</v-chip
+                        >
+                      </template>
+                    </v-radio>
                   </v-radio-group>
                 </v-col>
                 <v-col class="col-7">
                   <v-row no-gutters v-if="gallery">
                     <v-col class="cols-md-2 px-1">
                       <v-card
-                        @click="gallerySize = 'small'"
+                        @click="gallerySize = 'sm'"
                         outlined
-                        :class="{ card_select: gallerySize === 'small' }"
+                        :class="{ card_select: gallerySize === 'sm' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-comfy</v-icon>
                         <v-card-text class="pa-0">Small</v-card-text></v-card
@@ -192,10 +207,10 @@
                     </v-col>
                     <v-col class="cols-md-2 px-1">
                       <v-card
-                        @click="gallerySize = 'med'"
+                        @click="gallerySize = 'md'"
                         flat
                         outlined
-                        :class="{ card_select: gallerySize === 'med' }"
+                        :class="{ card_select: gallerySize === 'md' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-grid</v-icon>
                         <v-card-text class="pa-0">Medium</v-card-text></v-card
@@ -214,21 +229,22 @@
                     </v-col>
                   </v-row>
                 </v-col></v-row
-              > -->
+              >
 
               <!-- Search Bar -->
-              <!-- <div class="mt-5 mb-5" style="max-width: fit-content">
+              <div class="mt-5 mb-5" style="max-width: fit-content">
                 <v-switch
                   class="ma-0"
-                  color="black"
+                  color="primary darken-1"
                   dense
                   inset
                   hide-details
                   tabindex="5"
                   label="Display search bar"
+                  v-model="isDisplaySearch"
                 >
                 </v-switch>
-              </div> -->
+              </div>
 
               <!-- Add Option -->
               <div @keydown.enter="addOption">
@@ -269,14 +285,17 @@
                           </v-text-field>
                         </template>
                         <span
-                          >Optional text for codes, translations, etc. that is
-                          displayed next to the selected option on finished
+                          >Additional code or information that is displayed next
+                          to the selected option when reviewing and submitting
                           orders</span
                         >
                       </v-tooltip>
                     </form></v-col
                   >
-                  <v-col class="col-12 col-md-12" v-if="gallery">
+                  <v-col
+                    class="col-12 col-md-12"
+                    v-if="gallery && isGalleryEnabled"
+                  >
                     <!-- Add Option Image -->
                     <form autocomplete="off">
                       <v-file-input
@@ -288,6 +307,7 @@
                         hint="File size limit 5mb"
                         persistent-hint
                         placeholder="Option Image"
+                        v-model="option.image"
                       ></v-file-input>
                     </form>
                   </v-col>
@@ -373,6 +393,23 @@
                               </div>
                             </v-card-text>
                           </v-list-item-content>
+                          <v-list-item-icon
+                            v-if="$vuetify.breakpoint.smAndUp"
+                            style="margin-top: 14px"
+                            ><div v-if="!dragItem && !drag && isGalleryEnabled">
+                              <span v-if="!opt.image"></span>
+                              <v-avatar
+                                tile
+                                size="25"
+                                v-else-if="typeof opt.image == 'string'"
+                              >
+                                <img :src="opt.image" />
+                              </v-avatar>
+                              <v-avatar tile size="25" v-else>
+                                <img :src="opt.image_url" />
+                              </v-avatar>
+                            </div>
+                          </v-list-item-icon>
                           <v-list-item-icon
                             class="field-buttons"
                             v-if="$vuetify.breakpoint.smAndUp"
@@ -475,7 +512,8 @@ export default {
   data() {
     return {
       gallery: false,
-      gallerySize: "med",
+      gallerySize: "md",
+      isDisplaySearch: false,
       drag: false,
       dragItem: false,
       isOpen: false,
@@ -525,6 +563,7 @@ export default {
       option: {
         name: "",
         mfCode: "",
+        image: null,
       },
       editing: false,
       loading: false,
@@ -544,6 +583,7 @@ export default {
       } else return;
     },
     open(field, isGlobalEdit) {
+      this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
       }
@@ -552,6 +592,9 @@ export default {
         field.globalFieldId === field.id;
         field.id = null;
       }
+      field.options.forEach((opt) => {
+        opt.image_url = "";
+      });
       this.field = Object.assign({}, field);
       this.isOpen = true;
     },
@@ -559,13 +602,30 @@ export default {
       if (this.option.name === "") {
         return;
       }
-      this.field.options.push({
+      let newField = {
         value: this.option.name,
         mfCode: this.option.mfCode,
-      });
+        image: this.option.image,
+        image_url: "",
+      };
+      if (newField.image) {
+        const fr = new FileReader();
+        fr.onload = () => {
+          // @ts-ignore
+          newField.image_url = fr.result;
+          this.addToOptionList(newField);
+        };
+        fr.readAsDataURL(newField.image);
+      } else {
+        this.addToOptionList(newField);
+      }
+    },
+    addToOptionList(newField) {
+      this.field.options.push(newField);
       this.option = {
         name: "",
         mfCode: "",
+        image: null,
       };
       this.$refs.optionName.focus();
     },
@@ -573,13 +633,14 @@ export default {
       this.$refs.optionModal.open(param);
     },
     optionUpdated(option) {
-      if (option.id) {
-        this.field.options.forEach((ele) => {
-          if (ele.id === option.id) {
-            ele.value = option.value;
-          }
-        });
-      }
+      this.$forceUpdate();
+      // if (option.id) {
+      //   this.field.options.forEach((ele) => {
+      //     if (ele.id === option.id) {
+      //       ele.value = option.value;
+      //     }
+      //   });
+      // }
     },
     removeOption(i) {
       this.field.options.splice(i, 1);
@@ -592,6 +653,20 @@ export default {
           "Content-Type": "application/json",
         },
       };
+      try {
+        for (const opt of vm.field.options) {
+          if (opt.image instanceof File) {
+            const resp = await vm.handleImgUpload(opt.image);
+            if (resp.imgUrl) {
+              opt.image = resp.imgUrl;
+              opt.image_url = "";
+            }
+          }
+        }
+      } catch (err) {
+        console.log(err.message);
+      }
+      vm.field.extra = vm.generateExtraField();
       if (vm.editing) {
         vm.field.options = vm.field.options
           ? vm.field.options.map((o, i) => {
@@ -676,11 +751,62 @@ export default {
       this.editing = false;
       this.field.inputType = null;
     },
+    async handleImgUpload(imagetobeuploaded) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+      try {
+        const formData = new FormData();
+        formData.append("image", imagetobeuploaded);
+        const resp = await vm.$http.post(
+          "/garment/upload-image",
+          formData,
+          options
+        );
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      } catch (error) {
+        const obj = {
+          message: "Error: Image exceeds the maximum file size of 5 megabytes",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    generateExtraField() {
+      const gallery = this.gallery ? "gallery" : "list";
+      const size = this.gallerySize;
+      const display = this.isDisplaySearch ? "display" : "none";
+      return `${gallery},${size},${display}`;
+    },
+    parseExtraField(field) {
+      const arr = (field.extra || "").split(",");
+      this.gallery = arr[0] == "gallery";
+      this.gallerySize = arr[1] || "md";
+      this.isDisplaySearch = arr[2] == "display";
+    },
   },
   computed: {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
       storeId: "storeId",
+      isGalleryEnabled: "isGalleryEnabled",
     }),
     isValid() {
       return (

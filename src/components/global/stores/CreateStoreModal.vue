@@ -84,10 +84,16 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-            <v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
                 label="Fabric Purchase Ordering"
                 v-model="form.isPOEnabled"
+              ></v-switch>
+            </v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
+              <v-switch
+                label="Gallery View"
+                v-model="form.isGalleryEnabled"
               ></v-switch>
             </v-col>
           </v-row>
@@ -121,6 +127,7 @@ export default {
       zip: "",
       expirationDate: "",
       isPOEnabled: false,
+      isGalleryEnabled: false,
     });
     return {
       isOpen: false,
@@ -214,6 +221,7 @@ export default {
               ? vm.form.expirationDate
               : "not available",
             isPOEnabled: vm.form.isPOEnabled,
+            isGalleryEnabled: vm.form.isGalleryEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

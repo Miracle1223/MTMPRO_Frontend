@@ -17,9 +17,22 @@
           <v-text-field
             v-model="option.mfCode"
             label="Manufacturer Code"
+            class="mb-7"
             hide-details
             dense
           ></v-text-field>
+          <v-file-input
+            class="pt-0 mt-0"
+            show-size
+            @keydown.enter.prevent
+            prepend-inner-icon="mdi-image"
+            prepend-icon=""
+            hint="File size limit 5mb"
+            persistent-hint
+            placeholder="Option Image"
+            v-model="option.image"
+            v-if="isGalleryEnabled"
+          ></v-file-input>
         </form>
       </v-card-text>
 
@@ -57,6 +70,9 @@
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
+import * as _ from "lodash";
+
 export default {
   props: {
     activator: String,
@@ -72,7 +88,13 @@ export default {
       snackbarColor: null,
       timeout: 4000,
       oldValue: null,
+      oldField: null,
     };
+  },
+  computed: {
+    ...mapGetters({
+      isGalleryEnabled: "isGalleryEnabled",
+    }),
   },
   created() {
     window.addEventListener("keydown", this.saveKey);
@@ -88,17 +110,37 @@ export default {
       } else return;
     },
     open(editOption) {
-      this.option = editOption;
+      this.option = _.clone(editOption);
       this.oldValue = editOption.value;
+      this.oldField = editOption;
       this.isOpen = true;
     },
     resetForm() {
       this.isOpen = false;
       this.option.value = this.oldValue;
+      this.oldField = null;
     },
     saveOption() {
       if (this.option && this.option.value) {
-        this.$emit("optionUpdated", this.option);
+        // this.$emit("optionUpdated", this.option);
+        if (this.option.image && this.option.image != this.oldField.image) {
+          let oldField = this.oldField;
+          const fr = new FileReader();
+          fr.onload = () => {
+            oldField.value = this.option.value;
+            oldField.mfCode = this.option.mfCode;
+            oldField.image = this.option.image;
+            // @ts-ignore
+            oldField.image_url = fr.result;
+            this.$emit("optionUpdated", this.option);
+          };
+          fr.readAsDataURL(this.option.image);
+        } else {
+          this.oldField.value = this.option.value;
+          this.oldField.mfCode = this.option.mfCode;
+          this.oldField.image = this.option.image;
+          this.$emit("optionUpdated", this.option);
+        }
         const obj = {
           message: "Option updated",
           color: "info",

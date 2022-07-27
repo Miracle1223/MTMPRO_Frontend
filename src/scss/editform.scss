@@ -220,6 +220,11 @@ $divider: #f1f1f1;
   .pad-bottom {
     margin-bottom: 140px;
   }
+  // gallery
+  .gallery-selected {
+    outline: 2px solid var(--v-primary-base) !important;
+  }
+
   .v-list-item {
     touch-action: manipulation;
 
