@@ -62,47 +62,50 @@
     <!-- Select List -->
     <v-slide-y-transition mode="in-out" leave-absolute>
       <div v-show="selectStatus">
-        <v-list dense>
-          <template v-for="(status, i) in statuses">
-            <v-list-item
-              :key="i"
-              style="min-height: 32px; height: 32px"
-              class="d-flex align-center pl-9"
-              dark
-              :color="status.color"
-            >
-              <v-list-item-content
-                class="d-flex align-center"
-                style="font-size: 0.9rem"
+        <v-card flat class="ml-7 mr-3">
+          <v-list dense class="py-0 rounded-md">
+            <template v-for="(status, i) in statuses">
+              <v-list-item
+                :key="i"
+                style="min-height: 32px; height: 32px"
+                class="d-flex align-center px-0"
+                dark
+                :color="status.color"
               >
-                <v-chip
-                  label
-                  dark
-                  :color="status.color"
-                  @click="
-                    selectUpdateStatus();
-                    addCard(status.name, status.color, status.icon);
-                  "
+                <v-list-item-content
+                  class="d-flex align-center"
+                  style="font-size: 0.9rem"
                 >
-                  <v-icon
-                    size="17"
-                    color="white"
-                    class="mr-4"
-                    style="opacity: 0.6"
-                    >{{ status.icon }}</v-icon
+                  <v-chip
+                    label
+                    dark
+                    class="rounded-0"
+                    :color="status.color"
+                    @click="
+                      selectUpdateStatus();
+                      addCard(status.name, status.color, status.icon);
+                    "
                   >
+                    <v-icon
+                      size="17"
+                      color="white"
+                      class="mr-4"
+                      style="opacity: 0.6"
+                      >{{ status.icon }}</v-icon
+                    >
 
-                  {{ status.name }}
-                </v-chip>
-              </v-list-item-content>
-            </v-list-item>
-            <v-divider
+                    {{ status.name }}
+                  </v-chip>
+                </v-list-item-content>
+              </v-list-item>
+              <!-- <v-divider
               v-if="status.name == 'Delivered to Client'"
               :key="`${i}-divider`"
               class="my-3"
-            ></v-divider>
-          </template>
-        </v-list>
+            ></v-divider> -->
+            </template>
+          </v-list>
+        </v-card>
       </div>
     </v-slide-y-transition>
 
