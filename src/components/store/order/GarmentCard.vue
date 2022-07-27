@@ -442,7 +442,7 @@
                         hide-details
                         dense
                       ></v-checkbox>
-                      <v-checkbox
+                      <!-- <v-checkbox
                         class="mt-3 pb-1"
                         color="grey darken-4"
                         label="Ship to Client"
@@ -479,7 +479,7 @@
                           class="pb-3"
                         >
                         </v-date-picker>
-                      </v-menu>
+                      </v-menu> -->
                     </form>
                   </v-card-text>
                   <v-card-actions class="pt-7 px-6 pb-4">
