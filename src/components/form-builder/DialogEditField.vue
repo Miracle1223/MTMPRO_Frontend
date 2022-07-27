@@ -179,11 +179,18 @@
                     hide-details
                   >
                     <v-radio label="List" :value="false"></v-radio>
-                    <v-radio
-                      label="Gallery"
-                      :value="true"
-                      :disabled="!isGalleryEnabled"
-                    ></v-radio>
+                    <v-radio :value="true" :disabled="!isGalleryEnabled">
+                      <template v-slot:label>
+                        <span>Gallery</span
+                        ><v-chip
+                          v-if="!isGalleryEnabled"
+                          small
+                          color="success"
+                          class="ml-2"
+                          >Upgrade</v-chip
+                        >
+                      </template>
+                    </v-radio>
                   </v-radio-group>
                 </v-col>
                 <v-col class="col-7">

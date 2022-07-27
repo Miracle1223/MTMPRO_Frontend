@@ -389,10 +389,10 @@ const stateAbbrs = [
 ];
 
 const garmentStatuses = [
-  { name: "New", color: "#cdcdcd", icon: "mdi-hexagram" },
+  { name: "New", color: "#cdcdcd", icon: "mdi-leaf" },
   {
     name: "Ready for Review",
-    color: "#c0b335", // c1aa56 cda038
+    color: "#cdb223", // c1aa56 cda038
     icon: "mdi-clipboard-search-outline",
   },
   {
@@ -426,7 +426,7 @@ const garmentStatuses = [
   {
     name: "Fitting Scheduled",
     color: "#658d89",
-    icon: "mdi-calendar",
+    icon: "mdi-calendar-today",
   },
   // {
   //   name: "Second Fitting Shipped to Mfr",
@@ -453,10 +453,10 @@ const garmentStatuses = [
   //   prependIcon: "mdi-numeric-2",
   // },
 
-  { name: "In Alterations", color: "#bba724", icon: "mdi-tag" }, //#b9b532
+  { name: "In Alterations", color: "#8b1945", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alterations Complete",
-    color: "#d0ba26",
+    color: "#9f8734", //752626
     icon: "mdi-tag-check",
   },
   // {

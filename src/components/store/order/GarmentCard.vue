@@ -355,10 +355,10 @@
               :close-on-content-click="false"
               :close-on-click="false"
               offset-x
-              left
-              min-width="250"
+              right
+              min-width="275"
               transition="slide-y-reverse-transition"
-              nudge-top="90"
+              nudge-top="80"
               flat
             >
               <template v-slot:activator="{ on: onMenu }">
@@ -382,7 +382,7 @@
               <v-card>
                 <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
                 <div id="updateGarmentInfo" ref="updateGarmentDiv">
-                  <v-card-text class="pb-1">
+                  <v-card-text class="pb-1 pt-1">
                     <form autocomplete="off">
                       <v-text-field
                         v-model="garmentNumber"
@@ -390,14 +390,13 @@
                         hide-details
                         tabindex="1"
                         clearable
-                        :autofocus="!garmentNumber"
                       ></v-text-field>
                       <v-text-field
                         clearable
                         hide-details
                         v-model="previousOrder"
                         class="mt-1"
-                        label="Prev Garment #"
+                        label="Previous Garment #"
                         tabindex="2"
                       ></v-text-field>
                       <v-menu
@@ -412,7 +411,8 @@
                           <!-- prepend-inner-icon="mdi-calendar-star" -->
                           <v-text-field
                             v-model="expectedBy"
-                            label="Need By"
+                            label="Client Need-By Date"
+                            prepend-inner-icon="mdi-calendar-alert"
                             readonly
                             v-on="on"
                             clearable
@@ -434,31 +434,69 @@
                       </v-menu>
                       <v-checkbox
                         v-model="priority"
-                        class="pb-2"
+                        class="mt-4 pb-0"
                         color="error"
-                        label="Rush"
+                        label="Rush Order"
                         tabindex="4"
-                        style="width: min-content"
+                        style="width: max-content"
                         hide-details
+                        dense
                       ></v-checkbox>
+                      <v-checkbox
+                        class="mt-3 pb-1"
+                        color="grey darken-4"
+                        label="Ship to Client"
+                        tabindex="4"
+                        style="width: max-content"
+                        hide-details
+                        dense
+                      ></v-checkbox>
+                      <v-menu
+                        ref="expectedBymenu"
+                        v-model="expectedBymenu"
+                        :close-on-content-click="false"
+                        :return-value.sync="expectedBy"
+                        transition="scale-transition"
+                        offset-y
+                      >
+                        <template v-slot:activator="{ on }">
+                          <v-text-field
+                            label="Est. Shipping Date"
+                            prepend-inner-icon="mdi-airplane-clock"
+                            readonly
+                            v-on="on"
+                            clearable
+                            class="mt-0"
+                            tabindex="3"
+                            hide-details
+                          ></v-text-field>
+                        </template>
+                        <v-date-picker
+                          :min="new Date().toISOString().slice(0, 10)"
+                          ref="picker"
+                          color="accent"
+                          no-title
+                          class="pb-3"
+                        >
+                        </v-date-picker>
+                      </v-menu>
                     </form>
                   </v-card-text>
-                  <v-card-actions class="pt-2 px-6 pb-4">
+                  <v-card-actions class="pt-7 px-6 pb-4">
                     <v-btn
                       @click="updateGarmentInfo"
                       @submit="updateGarmentInfo"
                       color="primary"
-                      :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
-                      elevation="0"
+                      depressed
                     >
                       Save
-                      <v-chip
+                      <!-- <v-chip
                         v-if="$vuetify.breakpoint.mdAndUp"
                         class="keyboard-hint ml-4 white text white--text"
                         small
                         label
                         >Enter
-                      </v-chip>
+                      </v-chip> -->
                     </v-btn>
                     <v-btn @click="closeGarmentInfo" text> Cancel </v-btn>
                   </v-card-actions>
@@ -472,10 +510,9 @@
               :close-on-content-click="false"
               :close-on-click="false"
               offset-x
-              left
               :min-width="secondFabric ? 500 : 270"
               transition="slide-y-reverse-transition"
-              :nudge-top="110"
+              :nudge-top="80"
               flat
             >
               <template v-slot:activator="{ on: onFabricMenu }">

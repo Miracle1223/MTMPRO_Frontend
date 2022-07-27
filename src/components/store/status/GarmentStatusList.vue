@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Select List -->
-    <v-list dense>
+    <v-list dense class="py-0">
       <template v-for="(status, i) in statuses">
         <v-list-item
           :key="i"
@@ -9,25 +9,29 @@
             selectUpdateStatus();
             addCard(status.name, status.color, status.icon);
           "
-          style="min-height: 36px; height: 36px"
-          class="d-flex align-center pl-9"
+          style="min-height: 32px; height: 32px"
+          class="d-flex align-center px-0 py-0"
           dark
           :color="status.color"
         >
-          <v-list-item-content
-            class="d-flex align-center"
-            style="font-size: 0.9rem"
-          >
-            <v-chip label dark :color="status.color">
+          <v-list-item-content class="d-flex align-center">
+            <v-chip label dark :color="status.color" class="rounded-0 pointer">
+              <v-icon
+                size="17"
+                color="white"
+                class="mr-4"
+                style="opacity: 0.6"
+                >{{ status.icon }}</v-icon
+              >
               {{ status.name }}
             </v-chip>
           </v-list-item-content>
         </v-list-item>
-        <v-divider
+        <!-- <v-divider
           v-if="status.name == 'Delivered to Client'"
           :key="`${i}-divider`"
           class="my-2"
-        ></v-divider>
+        ></v-divider> -->
       </template>
     </v-list>
   </div>
@@ -37,7 +41,6 @@
 import { mapGetters } from "vuex";
 import { filters, isEmptyNote } from "@/utils/utils";
 import moment from "moment";
-import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
 import { garmentStatuses } from "@/utils/utils";
 
 export default {
@@ -332,154 +335,13 @@ function diffDate(arg0: Date, arg1: Date = null) {
 }
 </script>
 <style scoped lang="scss">
-.status-action {
-  position: absolute;
-  right: 0;
-  top: -3px;
-}
-.v-timeline::v-deep {
-  &:before {
-    height: calc(100% - 50px);
-    top: auto;
-    width: 1px;
-  }
-}
-.v-timeline-item::v-deep {
-  .v-timeline-item__dot {
-    -webkit-box-shadow: none;
-    box-shadow: none;
-    height: 36px;
-    width: 36px;
-    &.v-timeline-item__dot--small .v-timeline-item__inner-dot {
-      height: 12px;
-      margin: 12px;
-      width: 12px;
-      background: #ccc !important;
-    }
-  }
-
-  .v-timeline-item__body {
-    margin-top: 5px;
-
-    .status-card {
-      width: calc(100% - 34px);
-    }
-  }
-}
 .status-icon {
   position: absolute;
   right: 76px;
   opacity: 0.3;
   font-size: 34px;
 }
-.active {
-  background: rgba(129, 169, 216, 0.12);
-}
-.tiptap-vuetify-editor::v-deep {
-  border: none;
-  .tiptap-vuetify-editor__toolbar .v-toolbar {
-    padding: 0 5px;
-  }
-  .v-btn--icon.v-size--small .v-icon {
-    height: 20px;
-    font-size: 20px;
-    width: 20px;
-  }
-  .v-card {
-    box-shadow: none;
-    outline: none;
-  }
-  .ProseMirror {
-    min-height: 34px;
-    margin-top: 10px !important;
-  }
-}
-.status-overline {
-  margin: -30px 0 4px 24px !important;
-  color: #909090;
-  font-size: 0.85rem;
-}
-.v-progress-circular::v-deep {
-  .v-progress-circular__info {
-    font-size: 0.7rem;
-    font-weight: 400;
-  }
-}
-.v-tabs::v-deep .v-tabs-bar {
-  height: 70px;
-}
-.v-tab::v-deep {
-  padding-top: 8px;
-}
-.dup-panel::v-deep {
-  .dup-row:not(:first-of-type) {
-    border-top: 1px solid #eee;
-  }
-  .v-expansion-panel-content__wrap {
-    padding: 0;
-  }
-}
-nav::v-deep {
-  .v-navigation-drawer__append {
-    z-index: 1 !important;
-  }
-  .v-navigation-drawer__content {
-    overflow-y: scroll;
-  }
-}
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
-  > .v-expansion-panel--active {
-  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-}
-.v-expansion-panel-header--active::v-deep {
-  min-height: 48px;
-  transition: all 0.3s ease;
-  background-color: var(--v-secondary-base);
-  color: white;
-  i {
-    color: white !important;
-  }
-  &:before {
-    opacity: 0 !important;
-  }
-}
-.manf-panel::v-deep {
-  .manf-row {
-    border-top: 1px solid #eee;
-  }
-  > .v-expansion-panel-content__wrap {
-    padding: 0 !important;
-  }
-}
-.custom-text-field {
-  width: 40px;
-  min-height: 39px;
-  background: #d3d3d33d;
-  border-radius: 3px;
-  border: 1px solid #d3d3d33d;
-  &:focus {
-    outline: none;
-  }
-}
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
-  > .v-expansion-panel--next-active
-  .v-expansion-panel-header {
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
-}
-
-//:not(.v-item--active)
-.v-expansion-panel:before {
-  -webkit-box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
-  box-shadow: 0 0px 0px 1px rgba(0, 0, 0, 0.1) !important;
-}
-@media only screen and (max-width: 600px) {
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh !important;
-    min-width: 100% !important;
-  }
+.v-list-item__content::v-deep {
+  padding: 0 !important;
 }
 </style>
