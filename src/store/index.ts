@@ -58,6 +58,7 @@ export default new Vuex.Store({
     storeId: (state) => state.storeId,
     store: (state) => state.store,
     isPOEnabled: (state) => state.store && state.store.isPOEnabled,
+    isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,

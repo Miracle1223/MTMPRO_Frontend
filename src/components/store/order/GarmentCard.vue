@@ -355,10 +355,10 @@
               :close-on-content-click="false"
               :close-on-click="false"
               offset-x
-              left
-              min-width="250"
+              right
+              min-width="275"
               transition="slide-y-reverse-transition"
-              nudge-top="90"
+              nudge-top="80"
               flat
             >
               <template v-slot:activator="{ on: onMenu }">
@@ -382,7 +382,7 @@
               <v-card>
                 <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
                 <div id="updateGarmentInfo" ref="updateGarmentDiv">
-                  <v-card-text class="pb-1">
+                  <v-card-text class="pb-1 pt-1">
                     <form autocomplete="off">
                       <v-text-field
                         v-model="garmentNumber"
@@ -390,14 +390,13 @@
                         hide-details
                         tabindex="1"
                         clearable
-                        :autofocus="!garmentNumber"
                       ></v-text-field>
                       <v-text-field
                         clearable
                         hide-details
                         v-model="previousOrder"
                         class="mt-1"
-                        label="Prev Garment #"
+                        label="Previous Garment #"
                         tabindex="2"
                       ></v-text-field>
                       <v-menu
@@ -412,7 +411,8 @@
                           <!-- prepend-inner-icon="mdi-calendar-star" -->
                           <v-text-field
                             v-model="expectedBy"
-                            label="Need By"
+                            label="Client Need-By Date"
+                            prepend-inner-icon="mdi-calendar-alert"
                             readonly
                             v-on="on"
                             clearable
@@ -434,31 +434,69 @@
                       </v-menu>
                       <v-checkbox
                         v-model="priority"
-                        class="pb-2"
+                        class="mt-4 pb-0"
                         color="error"
-                        label="Rush"
+                        label="Rush Order"
                         tabindex="4"
-                        style="width: min-content"
+                        style="width: max-content"
                         hide-details
+                        dense
                       ></v-checkbox>
+                      <!-- <v-checkbox
+                        class="mt-3 pb-1"
+                        color="grey darken-4"
+                        label="Ship to Client"
+                        tabindex="4"
+                        style="width: max-content"
+                        hide-details
+                        dense
+                      ></v-checkbox>
+                      <v-menu
+                        ref="expectedBymenu"
+                        v-model="expectedBymenu"
+                        :close-on-content-click="false"
+                        :return-value.sync="expectedBy"
+                        transition="scale-transition"
+                        offset-y
+                      >
+                        <template v-slot:activator="{ on }">
+                          <v-text-field
+                            label="Est. Shipping Date"
+                            prepend-inner-icon="mdi-airplane-clock"
+                            readonly
+                            v-on="on"
+                            clearable
+                            class="mt-0"
+                            tabindex="3"
+                            hide-details
+                          ></v-text-field>
+                        </template>
+                        <v-date-picker
+                          :min="new Date().toISOString().slice(0, 10)"
+                          ref="picker"
+                          color="accent"
+                          no-title
+                          class="pb-3"
+                        >
+                        </v-date-picker>
+                      </v-menu> -->
                     </form>
                   </v-card-text>
-                  <v-card-actions class="pt-2 px-6 pb-4">
+                  <v-card-actions class="pt-7 px-6 pb-4">
                     <v-btn
                       @click="updateGarmentInfo"
                       @submit="updateGarmentInfo"
                       color="primary"
-                      :class="$vuetify.breakpoint.mdAndUp ? 'pl-4' : ''"
-                      elevation="0"
+                      depressed
                     >
                       Save
-                      <v-chip
+                      <!-- <v-chip
                         v-if="$vuetify.breakpoint.mdAndUp"
                         class="keyboard-hint ml-4 white text white--text"
                         small
                         label
                         >Enter
-                      </v-chip>
+                      </v-chip> -->
                     </v-btn>
                     <v-btn @click="closeGarmentInfo" text> Cancel </v-btn>
                   </v-card-actions>
@@ -472,10 +510,9 @@
               :close-on-content-click="false"
               :close-on-click="false"
               offset-x
-              left
               :min-width="secondFabric ? 500 : 270"
               transition="slide-y-reverse-transition"
-              :nudge-top="110"
+              :nudge-top="80"
               flat
             >
               <template v-slot:activator="{ on: onFabricMenu }">
@@ -905,7 +942,7 @@
           {{ garment.garmentNumber }}
         </v-card-text>
         <!-- Status Chip -->
-        <v-chip
+        <!-- <v-chip
           x-small
           label
           dark
@@ -925,11 +962,68 @@
             )
           "
         >
-          <!-- <v-icon left size="14" style="opacity: 0.5">
-            {{ getIcon(garment.statusWorkflow) }}
-          </v-icon> -->
           <span>{{ garment.statusWorkflow }}</span>
-        </v-chip>
+        </v-chip> -->
+
+        <v-menu offset-y transition="slide-y-transition">
+          <template v-slot:activator="{ on: onMenu }">
+            <v-chip
+              class="px-0 ml-6"
+              dark
+              small
+              label
+              :color="getColor(garment.statusWorkflow)"
+            >
+              <!-- <v-icon
+            class="mr-1"
+            size="14"
+            style="opacity: 0.5"
+            v-if="item.statuses"
+            >{{ item.statuses.icon }}</v-icon
+          >
+          <v-icon
+            size="13"
+            style="
+              position: absolute;
+              margin-left: 3px;
+              margin-top: -4px;
+              opacity: 0.6;
+            "
+            v-if="item.statuses.prependIcon"
+          >
+            {{ item.statuses.prependIcon }}
+          </v-icon> -->
+
+              <div class="status-dropdown" v-on="onMenu">
+                <v-icon color="white" size="15">mdi-menu-down</v-icon>
+              </div>
+              <div
+                class="status-button d-flex align-center"
+                @click="
+                  $refs.garmentStatusTimeline.open(
+                    garment.garmentId,
+                    garment.submittedUser,
+                    garment.createdBy,
+                    garment.garmentType,
+                    garment.fabric.fabricImage,
+                    garment.garmentNumber,
+                    garment.form &&
+                      garment.form.manufacturer &&
+                      garment.form.manufacturer.showName
+                  )
+                "
+              >
+                {{ getStatus(garment.statusWorkflow).name }}
+              </div>
+            </v-chip>
+          </template>
+          <v-card>
+            <GarmentStatusList
+              ref="garmentStatusList"
+              :garmentId="garment.id"
+              @fetch-data="fetchData"
+          /></v-card>
+        </v-menu>
         <!-- <span class="ml-2 grey--text" style="font-size: 0.85rem"
           >{{ diffDate(garment.status_date) }} days</span
         > -->
@@ -1114,8 +1208,9 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
+import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { filters, formatFabricLength } from "@/utils/utils";
+import { filters, formatFabricLength, invalidStatus } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
@@ -1143,6 +1238,7 @@ export default {
     DownloadPdfSnack,
     GarmentStatusTimeline,
     SecondFabricImageModal,
+    GarmentStatusList,
   },
   props: {
     garment: {
@@ -2478,6 +2574,15 @@ export default {
       }
       vm.$emit("updateCard");
     },
+    getStatus(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+      if (!status) {
+        return { ...invalidStatus };
+      }
+      return status;
+    },
     getColor(workflowStatus) {
       let status = garmentStatuses.find(
         (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
@@ -2711,5 +2816,22 @@ export default {
 }
 .v-card .right-image {
   border-top-right-radius: 5px !important;
+}
+.status-dropdown {
+  height: -webkit-fill-available;
+  padding: 0 3px 0 3px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+.status-button {
+  height: -webkit-fill-available;
+  padding: 0 8px 0 8px;
+  cursor: pointer;
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
 }
 </style>

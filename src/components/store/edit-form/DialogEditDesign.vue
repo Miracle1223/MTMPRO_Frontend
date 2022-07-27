@@ -532,6 +532,15 @@
               >
                 {{ selectedChildElement.name }}
                 <br />
+                <v-text-field
+                  placeholder="Search options"
+                  v-model="search"
+                  hide-details
+                  class="search-options"
+                  prepend-inner-icon="mdi-magnify"
+                  :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
+                  v-if="isDisplaySearch(selectedChildElement)"
+                ></v-text-field>
               </v-card-title>
               <v-card-subtitle
                 class="px-3 manf-code"
@@ -540,6 +549,11 @@
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
+              <v-card-text class="pl-3" v-if="selectedChildElement.hint"
+                ><v-icon size="18" class="mr-2" style="margin-top: -2px"
+                  >mdi-lightbulb-on-outline</v-icon
+                >{{ selectedChildElement.hint }}</v-card-text
+              >
               <v-card-text
                 :class="
                   $vuetify.breakpoint.smAndUp
@@ -565,6 +579,7 @@
                   :showManuCode="
                     (garment && garment.showManuCode) || showManuCode
                   "
+                  :search="search"
                 />
               </v-card-text>
             </v-card>
@@ -698,6 +713,7 @@ export default {
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       hasFocus: false,
       showManuCode: false,
+      search: "",
     };
   },
   watch: {
@@ -1207,6 +1223,7 @@ export default {
     },
     setComponent() {
       this.showComponent = false;
+      this.search = "";
       if (this.selectedChildElement.name == "source") {
         this.isComponent = "EditDesignFabricSourceInput";
       } else if (this.selectedChildElement.name == "fabric length") {
@@ -2139,6 +2156,10 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    isDisplaySearch(field) {
+      const arr = (field.extra || "").split(",");
+      return arr[2] == "display";
+    },
   },
   filters,
 };
@@ -2153,5 +2174,17 @@ export default {
   line-height: 1.1rem;
   font-size: 0.82rem;
   color: #a5a5a5 !important;
+}
+.search-options {
+  position: absolute;
+  right: 30px;
+}
+
+.container-right {
+  .v-input::v-deep {
+    input {
+      font-size: 1rem;
+    }
+  }
 }
 </style>
