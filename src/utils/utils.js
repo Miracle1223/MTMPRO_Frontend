@@ -389,30 +389,30 @@ const stateAbbrs = [
 ];
 
 const garmentStatuses = [
-  { name: "New", color: "#cdcdcd", icon: "mdi-leaf" },
+  { name: "New", color: "#cdcdcd", icon: "mdi-octagram" },
   {
     name: "Ready for Review",
-    color: "#cdb223", // c1aa56 cda038
+    color: "#d3a93e", // cdb223
     icon: "mdi-clipboard-search-outline",
   },
   {
     name: "Garment Submitted",
-    color: "#506b8c", //365d59 46706c
+    color: "#1c4b76", //365d59 46706c
     icon: "mdi-email-check",
   },
   // {
   //   name: "Fabric Ordered",
-  //   color: "#365d59",
-  //   icon: "mdi-clipboard-check-outline",
+  //   color: "#386a99", //365d59
+  //   icon: "mdi-sticker-check-outline",
   // },
-  { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
-  { name: "In Production", color: "#366fa5", icon: "mdi-content-cut" },
+  // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
+  { name: "In Production", color: "#507eab", icon: "mdi-content-cut" }, //638db5
   // {
   //   name: "In Rush Production",
   //   color: "#672635",
   //   icon: "mdi-clock-alert-outline",
   // },
-  { name: "Shipped from Mfr", color: "#373e76", icon: "mdi-airplane" },
+  { name: "Shipped from Mfr", color: "#39417e", icon: "mdi-airplane" },
   {
     name: "Received at Store",
     color: "#705c94",
@@ -420,12 +420,12 @@ const garmentStatuses = [
   },
   {
     name: "Client Contacted",
-    color: "#3f767d", //386270
+    color: "#36676d", //386270
     icon: "mdi-chat-processing",
   },
   {
     name: "Fitting Scheduled",
-    color: "#658d89",
+    color: "#4e847e",
     icon: "mdi-calendar-today",
   },
   // {
@@ -453,12 +453,6 @@ const garmentStatuses = [
   //   prependIcon: "mdi-numeric-2",
   // },
 
-  { name: "In Alterations", color: "#8b1945", icon: "mdi-tag" }, //#b9b532
-  {
-    name: "Alterations Complete",
-    color: "#9f8734", //752626
-    icon: "mdi-tag-check",
-  },
   // {
   //   name: "Shipped to Client",
   //   color: "#333333",
@@ -468,6 +462,12 @@ const garmentStatuses = [
     name: "Delivered to Client",
     color: "#55a490",
     icon: "mdi-check-bold",
+  },
+  { name: "In Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
+  {
+    name: "Alterations Complete",
+    color: "#99567a", //752626
+    icon: "mdi-tag-check",
   },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
