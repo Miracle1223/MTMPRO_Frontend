@@ -499,13 +499,19 @@
                 <v-card>
                   <GarmentStatusList
                     ref="garmentStatusList"
+                    :garmentId="item.garmentId"
                     @fetch-data="fetchData"
                 /></v-card>
               </v-menu>
-              <v-icon color="error" size="18" class="ml-1"
-                >mdi-clock-alert</v-icon
+              <v-icon
+                color="error"
+                size="18"
+                class="ml-1"
+                v-if="item.priority == 'rush'"
               >
-              <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon>
+                mdi-clock-alert
+              </v-icon>
+              <!-- <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon> -->
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -626,6 +632,7 @@ import {
   updateDisplayName,
   importantStatuses,
   filters,
+  invalidStatus,
 } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
@@ -1246,6 +1253,9 @@ export default {
       obj.statuses = this.garmentStatuses.find(
         (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
       );
+      if (!obj.statuses) {
+        obj.statuses = { ...invalidStatus };
+      }
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
