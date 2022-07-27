@@ -475,6 +475,11 @@ const garmentStatuses = [
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
+const invalidStatus = {
+  name: "Select Status",
+  color: "#333333",
+};
+
 const importantStatuses = [
   "New",
   "Garment Submitted",
@@ -804,6 +809,7 @@ export {
   stateAbbrs,
   garmentStatuses,
   importantStatuses,
+  invalidStatus,
   alterationActions,
   updateDisplayName,
   isEmptyNote,

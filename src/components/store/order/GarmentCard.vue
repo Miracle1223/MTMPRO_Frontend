@@ -973,7 +973,6 @@
               small
               label
               :color="getColor(garment.statusWorkflow)"
-              v-if="garment.statusWorkflow"
             >
               <!-- <v-icon
             class="mr-1"
@@ -1014,7 +1013,7 @@
                   )
                 "
               >
-                {{ garment.statusWorkflow }}
+                {{ getStatus(garment.statusWorkflow).name }}
               </div>
             </v-chip>
           </template>
@@ -1211,7 +1210,7 @@ import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { filters, formatFabricLength } from "@/utils/utils";
+import { filters, formatFabricLength, invalidStatus } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
@@ -2574,6 +2573,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.$emit("updateCard");
+    },
+    getStatus(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+      if (!status) {
+        return { ...invalidStatus };
+      }
+      return status;
     },
     getColor(workflowStatus) {
       let status = garmentStatuses.find(
