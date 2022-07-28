@@ -179,11 +179,14 @@
                     hide-details
                   >
                     <v-radio label="List" :value="false"></v-radio>
-                    <v-radio :value="true" :disabled="!isGalleryEnabled">
+                    <v-radio
+                      :value="true"
+                      :disabled="!isGalleryEnabled && storeId"
+                    >
                       <template v-slot:label>
                         <span>Gallery</span
                         ><v-chip
-                          v-if="!isGalleryEnabled"
+                          v-if="!isGalleryEnabled && storeId"
                           small
                           color="success"
                           class="ml-2"
@@ -294,7 +297,7 @@
                   >
                   <v-col
                     class="col-12 col-md-12"
-                    v-if="gallery && isGalleryEnabled"
+                    v-if="gallery && (isGalleryEnabled || !storeId)"
                   >
                     <!-- Add Option Image -->
                     <form autocomplete="off">
@@ -396,7 +399,13 @@
                           <v-list-item-icon
                             v-if="$vuetify.breakpoint.smAndUp"
                             style="margin-top: 14px"
-                            ><div v-if="!dragItem && !drag && isGalleryEnabled">
+                            ><div
+                              v-if="
+                                !dragItem &&
+                                !drag &&
+                                (isGalleryEnabled || !storeId)
+                              "
+                            >
                               <span v-if="!opt.image"></span>
                               <v-avatar
                                 tile
