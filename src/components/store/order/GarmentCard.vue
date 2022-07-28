@@ -558,7 +558,7 @@
                           </v-btn>
                           <v-autocomplete
                             label="Source"
-                            :items="fabricSources"
+                            :items="fabricSourcesForGarment"
                             item-text="name"
                             item-value="id"
                             v-model="fabric.fabric_source"
@@ -578,7 +578,9 @@
                                 v-on="on"
                                 class="flex-wrap"
                                 style="display: block; padding: 0"
-                                v-if="fabricSources.indexOf(item) == 0"
+                                v-if="
+                                  fabricSourcesForGarment.indexOf(item) == 0
+                                "
                               >
                                 <v-list-item-title style="padding: 10px 16px">{{
                                   item.name
@@ -706,7 +708,7 @@
                           </v-btn>
                           <v-autocomplete
                             label="Source"
-                            :items="fabricSources"
+                            :items="fabricSourcesForGarment"
                             item-text="name"
                             item-value="id"
                             v-model="fabric2.fabric_source"
@@ -726,7 +728,9 @@
                                 v-on="on"
                                 class="flex-wrap"
                                 style="display: block; padding: 0"
-                                v-if="fabricSources.indexOf(item) == 0"
+                                v-if="
+                                  fabricSourcesForGarment.indexOf(item) == 0
+                                "
                               >
                                 <v-list-item-title style="padding: 10px 16px">{{
                                   item.name
@@ -1196,6 +1200,7 @@
 </template>
 
 <script>
+import _ from "lodash";
 import FabricImageModal from "@/components/store/order/DialogFabricImage";
 import SecondFabricImageModal from "@/components/store/order/DialogSecondFabricImage";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
@@ -1277,6 +1282,7 @@ export default {
         openModal: true,
         action: "",
       },
+      fabricSourcesForGarment: [],
       templates: [],
       measurementTemplates: [],
       garmentInfoMenu: false,
@@ -1306,6 +1312,10 @@ export default {
         fabric_unit: 0,
       },
     };
+  },
+  mounted() {
+    this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
+    this.updateInStockFabricName();
   },
   computed: {
     ...mapGetters({
@@ -2719,6 +2729,16 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    updateInStockFabricName() {
+      const inStockFabric = this.fabricSourcesForGarment[0];
+      if (
+        inStockFabric &&
+        this.garment.form &&
+        this.garment.form.manufacturer
+      ) {
+        inStockFabric.name += ` (${this.garment.form.manufacturer.showName})`;
+      }
     },
   },
   filters,
