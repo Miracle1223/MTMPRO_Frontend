@@ -46,6 +46,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    showName: {
+      type: String,
+      default: "",
+    },
   },
   data() {
     return {
@@ -63,6 +67,7 @@ export default {
     this.index = this.fabricSources.findIndex(
       (fs) => fs.id == this.fabricSourceId
     );
+    this.updateInStockFabricName();
   },
   watch: {
     "item.selected"() {
@@ -127,6 +132,12 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    updateInStockFabricName() {
+      const inStockFabric = this.fabricSources[0];
+      if (inStockFabric && this.showName) {
+        inStockFabric.name += ` (${this.showName})`;
       }
     },
   },
