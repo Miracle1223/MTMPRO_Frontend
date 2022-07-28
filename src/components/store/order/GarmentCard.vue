@@ -1001,11 +1001,11 @@
                 class="status-button d-flex align-center"
                 @click="
                   $refs.garmentStatusTimeline.open(
-                    garment.garmentId,
+                    garment.id,
                     garment.submittedUser,
                     garment.createdBy,
                     garment.garmentType,
-                    garment.fabric.fabricImage,
+                    garment.garmentImage,
                     garment.garmentNumber,
                     garment.form &&
                       garment.form.manufacturer &&
