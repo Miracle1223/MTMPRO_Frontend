@@ -579,6 +579,11 @@
                   :showManuCode="
                     (garment && garment.showManuCode) || showManuCode
                   "
+                  :showName="
+                    garment && garment.form && garment.form.manufacturer
+                      ? garment.form.manufacturer.showName
+                      : ''
+                  "
                   :search="search"
                 />
               </v-card-text>
