@@ -482,6 +482,7 @@ const invalidStatus = {
 
 const importantStatuses = [
   "New",
+  "Ready for Review",
   "Garment Submitted",
   "In Alterations",
   "Issue",
