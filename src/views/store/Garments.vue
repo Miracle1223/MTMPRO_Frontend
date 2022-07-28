@@ -287,32 +287,17 @@
           <div class="pt-3 d-flex align-center">
             <!-- Search -->
             <div class="d-flex">
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-text-field
-                    class="mr-12"
-                    outlined
-                    placeholder="Search"
-                    prepend-inner-icon="mdi-magnify"
-                    v-model="search"
-                    hide-details
-                    dense
-                    clearable
-                    v-on="on"
-                    style="max-width: 185px"
-                  ></v-text-field>
-                </template>
-                <span style="line-height: 1.3rem">
-                  Search by:
-                  <ul>
-                    <li>Customer Name</li>
-                    <li>Garment Type</li>
-                    <li>Garment #</li>
-                    <li>Fabric Source</li>
-                    <li>Fabric #</li>
-                  </ul></span
-                >
-              </v-tooltip>
+              <v-text-field
+                class="mr-12"
+                outlined
+                placeholder="Search"
+                prepend-inner-icon="mdi-magnify"
+                v-model="search"
+                hide-details
+                dense
+                clearable
+                style="max-width: 200px"
+              ></v-text-field>
             </div>
 
             <!-- Show # of garments selected -->
@@ -516,7 +501,7 @@
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
-                  <v-avatar size="28" v-on="on">
+                  <v-avatar size="24" v-on="on">
                     <img
                       alt="Avatar"
                       :src="item.createdBy"
@@ -669,9 +654,9 @@ export default {
       modelPlaceholder: null,
       header: [
         { text: "Date", value: "created" },
-        // { text: "User", value: "createdBy" },
+        { text: "Clothier", value: "createdBy" },
         {
-          text: "Client Name",
+          text: "Client",
           value: "customer",
           cellClass: "customer-name",
           // width: "180px",
