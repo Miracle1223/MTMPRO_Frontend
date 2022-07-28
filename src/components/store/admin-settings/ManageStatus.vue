@@ -15,26 +15,32 @@
       <v-list outlined max-width="550">
         <v-list-item v-for="(status, i) in statuses" :key="i">
           <template v-if="status.isVisible != 2">
-            <v-list-item-icon class="mr-3">
-              <v-icon
-                size="16"
-                style="position: absolute; margin-left: 14px"
-                v-if="status.prependIcon"
-                :color="!status.isVisible ? 'grey' : status.color"
-              >
-                {{ status.prependIcon }}
-              </v-icon>
-              <v-icon :color="!status.isVisible ? 'grey' : status.color">
-                {{ status.icon }}
-              </v-icon>
-            </v-list-item-icon>
             <v-list-item-content>
-              <div
-                :class="{ 'grey--text': !status.isVisible }"
-                :style="{ color: status.color }"
+              <v-chip
+                label
+                dark
+                :color="!status.isVisible ? 'grey lighten-2' : status.color"
+                style="max-width: max-content"
               >
-                {{ status.name }}
-              </div>
+                <!-- <v-icon
+                  size="16"
+                  style="position: absolute; margin-left: 14px"
+                  v-if="status.prependIcon"
+                >
+                  {{ status.prependIcon }}
+                </v-icon> -->
+                <v-icon
+                  class="mr-2"
+                  color="white"
+                  size="17"
+                  style="opacity: 0.6"
+                >
+                  {{ status.icon }}
+                </v-icon>
+                <div class="text--white">
+                  {{ status.name }}
+                </div>
+              </v-chip>
             </v-list-item-content>
             <v-list-item-action>
               <v-switch
@@ -72,13 +78,37 @@
             </v-list-item-action> -->
           </template>
           <template v-else>
-            <v-list-item-icon class="mr-3">
-              <v-icon :color="status.color">
-                {{ status.icon }}
-              </v-icon>
-            </v-list-item-icon>
-            <v-list-item-content>{{ status.name }}</v-list-item-content>
-            <v-list-item-content class="justify-end">
+            <v-list-item-content>
+              <v-chip
+                label
+                dark
+                :color="status.color"
+                style="max-width: max-content"
+              >
+                <!-- <v-icon
+                  size="16"
+                  style="position: absolute; margin-left: 14px"
+                  v-if="status.prependIcon"
+                >
+                  {{ status.prependIcon }}
+                </v-icon> -->
+                <v-icon
+                  class="mr-2"
+                  color="white"
+                  size="17"
+                  style="opacity: 0.6"
+                >
+                  {{ status.icon }}
+                </v-icon>
+                <div class="text--white">
+                  {{ status.name }}
+                </div>
+              </v-chip></v-list-item-content
+            >
+            <v-list-item-content
+              class="justify-end theme--light v-label"
+              style="font-size: 0.875rem"
+            >
               Visible
             </v-list-item-content>
             <!-- <v-list-item-action class="timer-toggle ml-1">
@@ -210,6 +240,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-list-item::v-deep {
+  &:hover {
+    background: $hover-row-background-color;
+  }
+}
 .timer-toggle {
   width: 100px;
 }
