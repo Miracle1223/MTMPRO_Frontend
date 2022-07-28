@@ -31,7 +31,7 @@
             persistent-hint
             placeholder="Option Image"
             v-model="option.image"
-            v-if="isGalleryEnabled"
+            v-if="isGalleryEnabled || !storeId"
           ></v-file-input>
         </form>
       </v-card-text>
@@ -94,6 +94,7 @@ export default {
   computed: {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
+      storeId: "storeId",
     }),
   },
   created() {
