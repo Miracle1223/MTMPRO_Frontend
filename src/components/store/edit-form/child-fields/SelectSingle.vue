@@ -58,6 +58,7 @@
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <v-list-item
             v-for="(op, index) in item.options"
+            v-show="isVisible(op)"
             :key="index"
             tabindex="-1"
             class="pl-8"
@@ -176,7 +177,9 @@ export default {
     },
     isVisible(opt) {
       const regex = new RegExp(this.search, "i");
-      return opt.value.search(regex) >= 0;
+      const value = opt.value || "";
+      const mfCode = opt.mfCode || "";
+      return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
     },
   },
 };
