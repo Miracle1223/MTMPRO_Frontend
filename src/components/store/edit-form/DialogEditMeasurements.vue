@@ -378,41 +378,51 @@
                   : 'mt-6 mx-10 pad-bottom'
               "
             >
-              <v-card-title
-                class="text-capitalize"
-                :class="
-                  $vuetify.breakpoint.smAndUp
-                    ? 'headline pb-7 px-3'
-                    : $vuetify.breakpoint.xs
-                    ? 'pt-2 pb-0'
-                    : ''
-                "
-              >
-                {{ selectedChildElement.name }}
-                <br />
-                <v-text-field
-                  placeholder="Search options"
-                  v-model="search"
-                  hide-details
-                  class="search-options"
-                  prepend-inner-icon="mdi-magnify"
-                  :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
-                  v-if="isDisplaySearch(selectedChildElement)"
-                ></v-text-field>
-              </v-card-title>
+              <div class="d-flex flex-row justify-space-between">
+                <v-card-title
+                  style="min-width: fit-content"
+                  class="text-capitalize d-flex"
+                  :class="
+                    $vuetify.breakpoint.smAndUp
+                      ? 'headline pb-0 px-2'
+                      : $vuetify.breakpoint.xs
+                      ? 'pt-2 pb-0'
+                      : ''
+                  "
+                >
+                  {{ selectedChildElement.name }}
+                </v-card-title>
+                <!-- Search Field -->
+                <v-card-text class="pa-0">
+                  <v-text-field
+                    autofocus
+                    placeholder="Search Options"
+                    v-model="search"
+                    hide-details
+                    class="search-options"
+                    prepend-inner-icon="mdi-magnify"
+                    :style="
+                      $vuetify.breakpoint.smAndUp ? 'max-width:164px' : ''
+                    "
+                    v-if="isDisplaySearch(selectedChildElement)"
+                  ></v-text-field>
+                </v-card-text>
+              </div>
               <v-card-subtitle
-                class="px-3 manf-code"
-                style="margin-top: -22px"
+                class="pt-2 pb-5 px-3 manf-code"
                 v-if="showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
-              <v-card-text class="pl-3" v-if="selectedChildElement.hint"
+              <v-card-text
+                class="pt-5 pb-3 pl-3"
+                v-if="selectedChildElement.hint"
                 ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                   >mdi-lightbulb-on-outline</v-icon
                 >{{ selectedChildElement.hint }}</v-card-text
               >
               <v-card-text
+                class="pt-9"
                 :class="
                   $vuetify.breakpoint.smAndUp
                     ? 'ma-0 px-3'
