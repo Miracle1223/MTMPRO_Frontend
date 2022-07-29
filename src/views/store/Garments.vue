@@ -337,6 +337,7 @@
             <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
+            <!-- table select checkbox -->
             <template
               v-slot:item.data-table-select="{
                 on,
@@ -1897,7 +1898,7 @@ export default {
 }
 .indet-checkbox.v-simple-checkbox::v-deep {
   i {
-    color: #9e9e9e;
+    color: #b1b1b1;
   }
 }
 .swatch {
