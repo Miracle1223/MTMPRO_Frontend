@@ -27,7 +27,7 @@
             :class="settings.indexOf(index) >= 0 ? 'gallery-selected' : ''"
           >
             <div
-              style="background-size: contain"
+              style="background-size: contain; background-position: center"
               :style="
                 (gallerySize == 'sm'
                   ? 'height:100px;'
