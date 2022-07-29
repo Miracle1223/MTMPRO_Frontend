@@ -753,7 +753,7 @@ export default {
         search: "",
       },
       total: 0,
-      pressedTime: null,
+      curGarment: null,
       longPressed: false,
       longPressedTimer: null,
     };
@@ -1665,23 +1665,22 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    press() {
-      console.log("press");
-      this.pressedTime = new Date();
+    press(item, curState) {
+      this.curGarment = item;
       this.longPressed = false;
       this.longPressedTimer = setTimeout(() => {
         this.longPressed = true;
       }, LONG_TAP_TIMEOUT);
     },
     release() {
-      console.log("release");
-      if (!this.pressedTime) {
+      if (!this.curGarment) {
         return;
       }
       this.longPressed = false;
+      this.curGarment = null;
     },
     blur() {
-      this.pressedTime = null;
+      this.curGarment = null;
       this.longPressed = false;
       clearTimeout(this.longPressedTimer);
     },
