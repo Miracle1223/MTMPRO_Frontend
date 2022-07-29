@@ -351,15 +351,26 @@
                 v-bind="props"
                 v-on="on"
                 v-model="isSelected"
-                @click="select(isSelected)"
+                @click="
+                  select(isSelected);
+                  orderGarmentsSelected = false;
+                "
                 @mousedown="press(item, isSelected)"
                 @mouseup="release"
                 @mouseout="blur"
+                :class="
+                  longPressed &&
+                  curGarment &&
+                  curGarment.order.id == item.order.id
+                    ? 'indet-checkbox'
+                    : ''
+                "
                 :indeterminate="
                   longPressed &&
                   curGarment &&
                   curGarment.order.id == item.order.id
                 "
+                indeterminate-icon="mdi-checkbox-marked"
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.customer`]="{ item }">
@@ -784,6 +795,7 @@ export default {
       total: 0,
       curGarment: null,
       longPressed: false,
+      orderGarmentsSelected: false,
       longPressedTimer: null,
       isStandAlone: null,
     };
@@ -1717,15 +1729,18 @@ export default {
       }
       this.curGarment = item;
       this.longPressed = false;
+      this.orderGarmentsSelected = false;
+
       this.longPressedTimer = setTimeout(() => {
         this.longPressed = true;
       }, LONG_TAP_TIMEOUT);
     },
-    release() {
+    release(e) {
       if (!this.curGarment) {
         return;
       }
       if (this.longPressed) {
+        this.orderGarmentsSelected = true;
         this.selectedGarments = this.garments.filter((garment) => {
           return (
             garment !== this.curGarment &&
@@ -1740,6 +1755,7 @@ export default {
     blur() {
       this.curGarment = null;
       this.longPressed = false;
+      this.orderGarmentsSelected = false;
       clearTimeout(this.longPressedTimer);
     },
     checkStandAlone() {
@@ -1877,6 +1893,11 @@ export default {
   }
   .v-data-table__wrapper {
     padding-bottom: 50px;
+  }
+}
+.indet-checkbox.v-simple-checkbox::v-deep {
+  i {
+    color: #9e9e9e;
   }
 }
 .swatch {
