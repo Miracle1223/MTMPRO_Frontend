@@ -351,14 +351,19 @@
                 v-bind="props"
                 v-on="on"
                 v-model="isSelected"
-                @click="select(isSelected)"
+                @click="
+                  !orderGarmentsSelected && select(isSelected);
+                  orderGarmentsSelected = false;
+                "
                 @mousedown="press(item, isSelected)"
                 @mouseup="release"
                 @mouseout="blur"
-                :indeterminate="
+                :class="
                   longPressed &&
                   curGarment &&
                   curGarment.order.id == item.order.id
+                    ? 'indet-checkbox'
+                    : ''
                 "
               ></v-simple-checkbox>
             </template>
@@ -573,6 +578,7 @@
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Go to order</v-list-item-title>
+                    </v-list-item>
                     <v-list-item class="pl-4 pr-10">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-magnify-expand</v-icon>
@@ -770,6 +776,7 @@ export default {
       total: 0,
       curGarment: null,
       longPressed: false,
+      orderGarmentsSelected: false,
       longPressedTimer: null,
     };
   },
@@ -1686,21 +1693,25 @@ export default {
       }
       this.curGarment = item;
       this.longPressed = false;
+      this.orderGarmentsSelected = false;
+
       this.longPressedTimer = setTimeout(() => {
         this.longPressed = true;
+        this.selectedGarments = this.garments.filter((garment) => {
+          return garment.order.id == this.curGarment.order.id;
+          // return (
+          //   garment !== this.curGarment &&
+          //   garment.order.id == this.curGarment.order.id
+          // );
+        });
       }, LONG_TAP_TIMEOUT);
     },
-    release() {
+    release(e) {
       if (!this.curGarment) {
         return;
       }
       if (this.longPressed) {
-        this.selectedGarments = this.garments.filter((garment) => {
-          return (
-            garment !== this.curGarment &&
-            garment.order.id == this.curGarment.order.id
-          );
-        });
+        this.orderGarmentsSelected = true;
       }
       this.curGarment = null;
       this.longPressed = false;
@@ -1709,6 +1720,7 @@ export default {
     blur() {
       this.curGarment = null;
       this.longPressed = false;
+      this.orderGarmentsSelected = false;
       clearTimeout(this.longPressedTimer);
     },
   },
@@ -1836,6 +1848,11 @@ export default {
   }
   .v-data-table__wrapper {
     padding-bottom: 50px;
+  }
+}
+.indet-checkbox.v-simple-checkbox::v-deep {
+  i {
+    color: #9e9e9e;
   }
 }
 .swatch {
