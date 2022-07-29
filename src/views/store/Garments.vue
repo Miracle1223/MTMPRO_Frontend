@@ -338,7 +338,13 @@
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
             <template
-              v-slot:item.data-table-select="{ on, props, select, isSelected }"
+              v-slot:item.data-table-select="{
+                on,
+                props,
+                select,
+                isSelected,
+                item,
+              }"
             >
               <v-simple-checkbox
                 v-ripple
@@ -346,10 +352,14 @@
                 v-on="on"
                 v-model="isSelected"
                 @click="select(isSelected)"
-                @mousedown="press"
+                @mousedown="press(item, isSelected)"
                 @mouseup="release"
                 @mouseout="blur"
-                :indeterminate="longPressed"
+                :indeterminate="
+                  longPressed &&
+                  curGarment &&
+                  curGarment.order.id == item.order.id
+                "
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.customer`]="{ item }">
@@ -1666,6 +1676,9 @@ export default {
       }
     },
     press(item, curState) {
+      if (curState) {
+        return;
+      }
       this.curGarment = item;
       this.longPressed = false;
       this.longPressedTimer = setTimeout(() => {
@@ -1676,8 +1689,17 @@ export default {
       if (!this.curGarment) {
         return;
       }
-      this.longPressed = false;
+      if (this.longPressed) {
+        this.selectedGarments = this.garments.filter((garment) => {
+          return (
+            garment !== this.curGarment &&
+            garment.order.id == this.curGarment.order.id
+          );
+        });
+      }
       this.curGarment = null;
+      this.longPressed = false;
+      clearTimeout(this.longPressedTimer);
     },
     blur() {
       this.curGarment = null;
