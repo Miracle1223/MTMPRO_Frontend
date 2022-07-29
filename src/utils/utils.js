@@ -627,6 +627,7 @@ const timezones = [
   { timezone: "UTC+12", value: +12 },
 ];
 const PREFIX_CLOUDINARY = "http://res.cloudinary.com/mtmpro-dev/image/upload/";
+const LONG_TAP_TIMEOUT = 800;
 
 const SECOND_FABRIC = {
   header: "fabric 2",
@@ -822,4 +823,5 @@ export {
   timezones,
   PREFIX_CLOUDINARY,
   SECOND_FABRIC,
+  LONG_TAP_TIMEOUT,
 };
