@@ -316,6 +316,17 @@
             </div>
           </div>
 
+          <div class="pb-3 pt-3">
+            <v-btn
+              depressed
+              color="primary"
+              @click="cancelLookupMode"
+              v-if="lookupMode"
+            >
+              Clear Order
+            </v-btn>
+          </div>
+
           <v-data-table
             v-model="selectedGarments"
             class="status-check"
@@ -598,7 +609,7 @@
                         >
                       </v-list-item-title>
                     </v-list-item>
-                    <v-list-item class="pl-4 pr-10">
+                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="18">mdi-view-list</v-icon>
                       </v-list-item-icon>
@@ -798,6 +809,7 @@ export default {
       orderGarmentsSelected: false,
       longPressedTimer: null,
       isStandAlone: null,
+      lookupMode: false,
     };
   },
   watch: {
@@ -1767,6 +1779,12 @@ export default {
       if (isInStandaloneMode()) {
         this.isStandAlone = true;
       }
+    },
+    lookup(item) {
+      this.lookupMode = true;
+    },
+    cancelLookupMode() {
+      this.lookupMode = false;
     },
   },
 };
