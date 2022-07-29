@@ -572,16 +572,29 @@
                   <v-list dense class="py-0">
                     <v-list-item
                       class="pl-4 pr-10"
-                      @click="navToOrderDetail(item.order, item.customer_id)"
+                      @click="
+                        navToOrderDetailNewTab(item.order, item.customer_id)
+                      "
                     >
+                      <!-- @click="navToOrderDetail(item.order, item.customer_id) -->
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to order</v-list-item-title>
+                      <v-list-item-title
+                        >Go to Order
+                        <v-icon
+                          v-if="!isStandAlone"
+                          class="ml-2"
+                          style="margin-top: -2px"
+                          size="16"
+                          color="grey"
+                          >mdi-open-in-new</v-icon
+                        >
+                      </v-list-item-title>
                     </v-list-item>
                     <v-list-item class="pl-4 pr-10">
                       <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-magnify-expand</v-icon>
+                        <v-icon size="18">mdi-view-list</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Lookup Order</v-list-item-title>
                     </v-list-item>
@@ -778,6 +791,7 @@ export default {
       longPressed: false,
       orderGarmentsSelected: false,
       longPressedTimer: null,
+      isStandAlone: null,
     };
   },
   watch: {
@@ -1196,6 +1210,22 @@ export default {
       } else {
         await this.fetchCustomerWithNoLoading({ customerId: customer_id });
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      }
+    },
+    async navToOrderDetailNewTab(order, customer_id) {
+      // localStorage.setItem("orderId", order.id);
+      const ntLink = this.$router.resolve(
+        `/orders/${this.storeId}/${order.aliasId}`
+      );
+      if (
+        this.ongoingCustomer &&
+        Object.keys(this.ongoingCustomer).length &&
+        this.ongoingCustomer.id === customer_id
+      ) {
+        window.open(ntLink.href, "_blank");
+      } else {
+        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+        window.open(ntLink.href, "_blank");
       }
     },
     UpdateFabricURL(url) {
@@ -1722,6 +1752,16 @@ export default {
       this.longPressed = false;
       this.orderGarmentsSelected = false;
       clearTimeout(this.longPressedTimer);
+    },
+    checkStandAlone() {
+      // Detects if device is in standalone mode
+      const isInStandaloneMode = () =>
+        "standalone" in window.navigator && window.navigator.standalone;
+
+      // Checks if should display install popup notification:
+      if (isInStandaloneMode()) {
+        this.isStandAlone = true;
+      }
     },
   },
 };
