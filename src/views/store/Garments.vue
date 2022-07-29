@@ -352,7 +352,7 @@
                 v-on="on"
                 v-model="isSelected"
                 @click="
-                  !orderGarmentsSelected && select(isSelected);
+                  select(isSelected);
                   orderGarmentsSelected = false;
                 "
                 @mousedown="press(item, isSelected)"
@@ -365,6 +365,12 @@
                     ? 'indet-checkbox'
                     : ''
                 "
+                :indeterminate="
+                  longPressed &&
+                  curGarment &&
+                  curGarment.order.id == item.order.id
+                "
+                indeterminate-icon="mdi-checkbox-marked"
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.customer`]="{ item }">
@@ -1727,13 +1733,6 @@ export default {
 
       this.longPressedTimer = setTimeout(() => {
         this.longPressed = true;
-        this.selectedGarments = this.garments.filter((garment) => {
-          return garment.order.id == this.curGarment.order.id;
-          // return (
-          //   garment !== this.curGarment &&
-          //   garment.order.id == this.curGarment.order.id
-          // );
-        });
       }, LONG_TAP_TIMEOUT);
     },
     release(e) {
@@ -1742,6 +1741,12 @@ export default {
       }
       if (this.longPressed) {
         this.orderGarmentsSelected = true;
+        this.selectedGarments = this.garments.filter((garment) => {
+          return (
+            garment !== this.curGarment &&
+            garment.order.id == this.curGarment.order.id
+          );
+        });
       }
       this.curGarment = null;
       this.longPressed = false;
