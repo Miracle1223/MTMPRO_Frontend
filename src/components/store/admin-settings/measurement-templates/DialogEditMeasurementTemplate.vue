@@ -356,7 +356,7 @@
               <v-list-item
                 class="px-7 d-block"
                 :class="[
-                  cfsubitem.tid === item
+                  cfsubitem.tid === item && cfsubitem.inputType != 'SECTION'
                     ? 'active-form-item'
                     : (!cfsubitem.selected ||
                         (Array.isArray(cfsubitem.selected) &&
@@ -371,6 +371,7 @@
                 v-for="(cfsubitem, i) in cf.form"
                 :key="i"
                 v-ripple="{ class: `primary--text` }"
+                :disabled="cfsubitem.inputType == 'SECTION'"
               >
                 <div
                   class="scroll-target"
@@ -380,7 +381,14 @@
                 <!-- field content -->
                 <div class="d-flex">
                   <v-list-item-content class="align-self-start">
-                    <div class="text-capitalize label">
+                    <div
+                      class="text-capitalize label"
+                      :class="
+                        cfsubitem.inputType == 'SECTION'
+                          ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
+                          : ''
+                      "
+                    >
                       {{ cfsubitem.name }}
                       <span
                         v-if="cfsubitem.required"
@@ -391,7 +399,10 @@
                       </span>
                     </div>
                   </v-list-item-content>
-                  <v-list-item-content class="align-self-start">
+                  <v-list-item-content
+                    class="align-self-start"
+                    v-if="cfsubitem.inputType !== 'SECTION'"
+                  >
                     <span
                       v-if="
                         cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
@@ -594,7 +605,7 @@ export default {
         }
       });
       this.setComponent();
-      if (index < this.tcounter - 1) {
+      if (index < this.tcounter - 1 && this.$refs[`scroll-to-${index}`]) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           // container: ".scrollbox",
           container: vm.$refs.scrollbox,
@@ -747,6 +758,9 @@ export default {
         aoutput.forEach((el) => {
           return el.form.map((el) => {
             el["tid"] = tcounter++;
+            if (el.inputType == "SECTION") {
+              el["tid"] = 0;
+            }
           });
         });
         vm.tcounter = tcounter;
@@ -902,6 +916,9 @@ export default {
         aoutput.forEach((el) => {
           return el.form.map((el) => {
             el["tid"] = tcounter++;
+            if (el.inputType == "SECTION") {
+              el["tid"] = 0;
+            }
           });
         });
         vm.tcounter = tcounter;

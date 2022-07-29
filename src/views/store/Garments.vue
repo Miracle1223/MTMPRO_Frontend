@@ -337,6 +337,21 @@
             <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
+            <template
+              v-slot:item.data-table-select="{ on, props, select, isSelected }"
+            >
+              <v-simple-checkbox
+                v-ripple
+                v-bind="props"
+                v-on="on"
+                v-model="isSelected"
+                @click="select(isSelected)"
+                @mousedown="press"
+                @mouseup="release"
+                @mouseout="blur"
+                :indeterminate="longPressed"
+              ></v-simple-checkbox>
+            </template>
             <template v-slot:[`item.customer`]="{ item }">
               <div class="d-flex align-center">
                 <v-menu
@@ -618,6 +633,7 @@ import {
   importantStatuses,
   filters,
   invalidStatus,
+  LONG_TAP_TIMEOUT,
 } from "@/utils/utils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
@@ -737,6 +753,9 @@ export default {
         search: "",
       },
       total: 0,
+      curGarment: null,
+      longPressed: false,
+      longPressedTimer: null,
     };
   },
   watch: {
@@ -1645,6 +1664,25 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    press(item, curState) {
+      this.curGarment = item;
+      this.longPressed = false;
+      this.longPressedTimer = setTimeout(() => {
+        this.longPressed = true;
+      }, LONG_TAP_TIMEOUT);
+    },
+    release() {
+      if (!this.curGarment) {
+        return;
+      }
+      this.longPressed = false;
+      this.curGarment = null;
+    },
+    blur() {
+      this.curGarment = null;
+      this.longPressed = false;
+      clearTimeout(this.longPressedTimer);
     },
   },
 };
