@@ -1,6 +1,6 @@
 $sub-font-size: 1.3rem;
 $sub-font-color: #444;
-$manf-code-font-size: .9rem;
+$manf-code-font-size: 1rem;
 $manf-code-color: #aaa;
 $divider: #f1f1f1;
 
@@ -262,7 +262,7 @@ $divider: #f1f1f1;
   .input-border {
     border-bottom: 1px solid #eee;
   }
-  .v-input::v-deep {
+  .v-input:not(.search-options)::v-deep {
     &.theme--light input {
       color: $sub-font-color;
     }
