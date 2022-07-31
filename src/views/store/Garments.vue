@@ -803,6 +803,7 @@ export default {
         dates: [],
         selected: [],
         search: "",
+        orderId: null,
       },
       total: 0,
       curGarment: null,
@@ -1783,9 +1784,13 @@ export default {
     },
     lookup(item) {
       this.lookupMode = true;
+      this.extraOptions.orderId = item.order.id;
+      this.fetchAllOrders();
     },
     cancelLookupMode() {
       this.lookupMode = false;
+      this.extraOptions.orderId = null;
+      this.fetchAllOrders();
     },
   },
 };
