@@ -699,7 +699,7 @@ import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import DialogLookup from "@/components/store/DialogLookup";
+import DialogLookup from "@/components/store/garments/DialogLookup";
 
 export default {
   name: "Garments",
