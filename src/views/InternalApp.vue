@@ -430,6 +430,11 @@ export default Vue.extend({
         path: "/fabric-sources",
         icon: "mdi-tshirt-v-outline",
       },
+      {
+        title: "Alterations",
+        path: "/alterations",
+        icon: "mdi-tag",
+      },
     ],
     storeLinks: [
       {
