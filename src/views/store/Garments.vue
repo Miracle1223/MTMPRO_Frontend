@@ -316,6 +316,17 @@
             </div>
           </div>
 
+          <div class="pb-3 pt-3">
+            <v-btn
+              depressed
+              color="primary"
+              @click="cancelLookupMode"
+              v-if="lookupMode"
+            >
+              Back to all garments
+            </v-btn>
+          </div>
+
           <v-data-table
             v-model="selectedGarments"
             class="status-check"
@@ -599,7 +610,7 @@
                         >
                       </v-list-item-title>
                     </v-list-item>
-                    <v-list-item class="pl-4 pr-10">
+                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="18">mdi-view-list</v-icon>
                       </v-list-item-icon>
@@ -643,6 +654,12 @@
         :selectedGarments="selectedGarments"
         @update-garments="fetchGarments"
       />
+      <DialogLookup
+        ref="dialogLookup"
+        @lookup="lookup"
+        :selectedCount="selectedCount"
+        :totalCount="totalCount"
+      />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
@@ -682,6 +699,7 @@ import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
+import DialogLookup from "@/components/store/DialogLookup";
 
 export default {
   name: "Garments",
@@ -692,6 +710,7 @@ export default {
     DialogUpdateStatus,
     ReviewAndLock,
     DownloadPdfSnack,
+    DialogLookup,
   },
   filters,
   async created() {
@@ -792,6 +811,7 @@ export default {
         dates: [],
         selected: [],
         search: "",
+        orderId: null,
       },
       total: 0,
       curGarment: null,
@@ -799,6 +819,10 @@ export default {
       orderGarmentsSelected: false,
       longPressedTimer: null,
       isStandAlone: null,
+      lookupMode: false,
+      previousOptions: null,
+      selectedCount: 0,
+      totalCount: 0,
     };
   },
   watch: {
@@ -1014,6 +1038,69 @@ export default {
       if (!date) return null;
       const [month, day, year] = date.split("/");
       return `${year}-${month}-${day}`;
+    },
+    initOptions() {
+      this.options = {
+        groupBy: [],
+        groupDesc: [],
+        itemsPerPage: 25,
+        multiSort: false,
+        mustSort: false,
+        page: 1,
+        sortBy: [],
+        sortDesc: [],
+      };
+      this.extraOptions = {
+        statuses: [],
+        manuId: null,
+        garmentType: null,
+        fabricSourceId: null,
+        userId: null,
+        tagId: null,
+        dates: [],
+        selected: [],
+        search: "",
+        orderId: null,
+      };
+      this.selectedStatuses = [];
+      this.curManufacturer = null;
+      this.curGarmentType = null;
+      this.curFabricSource = null;
+      this.expectedBymenu = null;
+      this.dates = [];
+      this.selected = [];
+      this.search = "";
+      this.selectedGarments = [];
+    },
+    saveOptions() {
+      this.previousOptions = {
+        extraOptions: _.cloneDeep(this.extraOptions),
+        options: _.cloneDeep(this.options),
+        selectedStatuses: _.cloneDeep(this.selectedStatuses),
+        curManufacturer: _.cloneDeep(this.curManufacturer),
+        curGarmentType: _.cloneDeep(this.curGarmentType),
+        curFabricSource: _.cloneDeep(this.curFabricSource),
+        expectedBymenu: _.cloneDeep(this.expectedBymenu),
+        dates: _.cloneDeep(this.dates),
+        selected: _.cloneDeep(this.selected),
+        search: _.cloneDeep(this.search),
+        selectedGarments: _.cloneDeep(this.selectedGarments),
+      };
+    },
+    restoreOptions() {
+      if (this.previousOptions) {
+        this.options = this.previousOptions.options;
+        this.extraOptions = this.previousOptions.extraOptions;
+        this.selectedStatuses = this.previousOptions.selectedStatuses;
+        this.curManufacturer = this.previousOptions.curManufacturer;
+        this.curGarmentType = this.previousOptions.curGarmentType;
+        this.curFabricSource = this.previousOptions.curFabricSource;
+        this.expectedBymenu = this.previousOptions.expectedBymenu;
+        this.dates = this.previousOptions.dates;
+        this.selected = this.previousOptions.selected;
+        this.search = this.previousOptions.search;
+        this.selectedGarments = this.previousOptions.selectedGarments;
+      }
     },
     getDateRange(dateValues) {
       const vm = this;
@@ -1725,7 +1812,7 @@ export default {
       }
     },
     press(item, curState) {
-      if (curState) {
+      if (curState || this.lookupMode) {
         return;
       }
       this.curGarment = item;
@@ -1736,7 +1823,7 @@ export default {
         this.longPressed = true;
       }, LONG_TAP_TIMEOUT);
     },
-    release(e) {
+    release() {
       if (!this.curGarment) {
         return;
       }
@@ -1748,6 +1835,7 @@ export default {
             garment.order.id == this.curGarment.order.id
           );
         });
+        this.checkLookup(this.curGarment);
       }
       this.curGarment = null;
       this.longPressed = false;
@@ -1767,6 +1855,43 @@ export default {
       // Checks if should display install popup notification:
       if (isInStandaloneMode()) {
         this.isStandAlone = true;
+      }
+    },
+    async lookup(item) {
+      if (this.lookupMode) {
+        return;
+      }
+      this.saveOptions();
+      this.initOptions();
+      this.lookupMode = true;
+      this.extraOptions.orderId = item.order.id;
+      await this.fetchAllOrders();
+    },
+    cancelLookupMode() {
+      if (!this.lookupMode) {
+        return;
+      }
+      this.lookupMode = false;
+      this.restoreOptions();
+      this.fetchAllOrders();
+    },
+    async checkLookup(item) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post("/garment/checkLookup/", {
+          orderId: vm.curGarment.order.id,
+        });
+        if (resp.data != vm.selectedGarments.length) {
+          vm.selectedCount = vm.selectedGarments.length;
+          vm.totalCount = resp.data;
+          vm.$refs.dialogLookup.open(item);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
