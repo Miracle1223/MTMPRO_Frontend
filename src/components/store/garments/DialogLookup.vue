@@ -5,15 +5,15 @@
       <v-card-text class="pt-0">
         You currently have selected {{ selectedCount }} out of
         {{ totalCount }} garments on this order, would you like to lookup the
-        order to see all of the other garments
+        order to see all garments on this order?
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text @click="cancel">No Thanks</v-btn>
+        <v-btn text @click="cancel">Keep Current Selection</v-btn>
         <v-btn
           depressed
           dark
-          color="error"
+          color="primary"
           @click="lookupOrder"
           :loading="isLoading"
         >
