@@ -544,7 +544,7 @@
               >
                 mdi-clock-alert
               </v-icon>
-              <!-- <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon> -->
+              <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon>
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
