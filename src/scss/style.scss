@@ -26,13 +26,13 @@ html {
 }
 //container overwrites vuetify.css
 @media (min-width: 960px) {
-  .container {
-    max-width: 1100px;
+  .container:not(.container--fluid) {
+    max-width: 1260px;
   }
 }
 @media (min-width: 1904px) {
-  .container {
-    max-width: 1185px;
+  .container:not(.container--fluid) {
+    max-width: 1260px;
   }
 }
 //global background color
@@ -279,7 +279,8 @@ html {
 }
 // custom scrollbar
 .custom-scroll,
-.custom-scroll > .v-navigation-drawer__content {
+.custom-scroll > .v-navigation-drawer__content,
+.custom-scroll > .v-data-table__wrapper {
   &::-webkit-scrollbar {
     -webkit-appearance: none; //show on MacOS
     width: 17px;
