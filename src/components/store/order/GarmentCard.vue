@@ -479,6 +479,7 @@
                           color="accent"
                           no-title
                           class="pb-3"
+                          @input="$refs.updateGarmentDiv.focus()"
                         >
                         </v-date-picker>
                       </v-menu>
@@ -1553,11 +1554,17 @@ export default {
         payload.data.push(obj);
       });
       try {
+        payload.data.push({
+          id: -1,
+          value: vm.estShippingDate,
+          garmentId: vm.garment.id,
+        });
         await vm.$http.post("garment/designFields/add", payload);
         vm.garment.garmentNumber = vm.garmentNumber;
         vm.garment.priority = vm.priority ? "rush" : "standard";
         vm.garment.expected_by = vm.expectedBy;
         vm.garment.last_order = vm.previousOrder;
+        vm.garment.estShippingDate = vm.estShippingDate;
         const obj = {
           message: "Order info updated",
           color: "success",
@@ -2542,6 +2549,7 @@ export default {
       vm.previousOrder = vm.garment.last_order;
       vm.expectedBy = vm.garment.expected_by;
       vm.priority = vm.garment.priority === "rush" ? true : false;
+      vm.estShippingDate = vm.garment.estShippingDate;
       const manufacturerId = vm.garment.form
         ? vm.garment.form.manufacturer.id
         : vm.garment.manufacturerId;
