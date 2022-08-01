@@ -554,10 +554,17 @@
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex flex-column">
-                <div class="d-flex align-center">
+                <div class="d-flex justify-space-between align-center">
                   <div>{{ item.fabricName }}</div>
                   <div v-if="item.fabricNumber">
                     &nbsp;#{{ item.fabricNumber }}
+                  </div>
+                  <div>
+                    <fabric-order-status
+                      :isPOEnabled="isPOEnabled"
+                      :fabricStatus="item.firstFabricStatus"
+                      :sendDate="item.firstFabricSendDate"
+                    />
                   </div>
                   <!-- <div>
                     <v-menu
@@ -594,10 +601,17 @@
                     </v-menu>
                   </div> -->
                 </div>
-                <div class="d-flex align-center" v-if="item.fabricSourceId2">
+                <div class="d-flex justify-space-between align-center">
                   <div>{{ item.fabricName2 }}</div>
                   <div v-if="item.fabricNumber2">
                     &nbsp;#{{ item.fabricNumber2 }}
+                  </div>
+                  <div>
+                    <fabric-order-status
+                      :isPOEnabled="isPOEnabled"
+                      :fabricStatus="item.secondFabricStatus"
+                      :sendDate="item.secondFabricSendDate"
+                    />
                   </div>
                 </div>
               </div>
@@ -844,6 +858,7 @@ import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
+import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 
 export default {
   name: "Garments",
@@ -855,6 +870,7 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
+    FabricOrderStatus,
   },
   filters,
   async created() {
@@ -1020,7 +1036,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters(["storeId", "ongoingCustomer", "isPOEnabled"]),
     // items() {
     //   let items = [];
     //   if (
@@ -1585,6 +1601,10 @@ export default {
       obj.fabricName2 = item.fabric_source2;
       obj.fabricSourceId2 = item.fabric_source_id2;
       obj.fabricNumber2 = item.fabric_number2;
+      obj.firstFabricStatus = item.firstFabricStatus;
+      obj.firstFabricSendDate = item.firstFabricSendDate;
+      obj.secondFabricStatus = item.secondFabricStatus;
+      obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
