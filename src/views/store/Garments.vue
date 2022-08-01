@@ -553,45 +553,53 @@
               </div>
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
-              <div class="d-flex align-center">
-                <div>{{ item.fabricName }}</div>
-                <div v-if="item.fabricNumber">
-                  &nbsp;#{{ item.fabricNumber }}
+              <div class="d-flex flex-column">
+                <div class="d-flex align-center">
+                  <div>{{ item.fabricName }}</div>
+                  <div v-if="item.fabricNumber">
+                    &nbsp;#{{ item.fabricNumber }}
+                  </div>
+                  <!-- <div>
+                    <v-menu
+                      offset-x
+                      open-on-hover
+                      nudge-top="96"
+                      transition="slide-x-transition"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-avatar
+                          tile
+                          size="42"
+                          class="swatch"
+                          v-if="item.fabric.fabricImage"
+                          v-on="on"
+                          v-bind="attrs"
+                        >
+                          <img :src="UpdateFabricURL(item.fabric.fabricImage)" />
+                        </v-avatar>
+                        <v-avatar
+                          tile
+                          size="42"
+                          color="grey lighten-2"
+                          class="swatch"
+                          v-else
+                          ><img class="img-optimize"
+                        /></v-avatar>
+                      </template>
+                      <v-card
+                        height="230"
+                        width="230"
+                        :img="item.fabric.fabricImage"
+                      ></v-card>
+                    </v-menu>
+                  </div> -->
                 </div>
-                <!-- <div>
-                  <v-menu
-                    offset-x
-                    open-on-hover
-                    nudge-top="96"
-                    transition="slide-x-transition"
-                  >
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-avatar
-                        tile
-                        size="42"
-                        class="swatch"
-                        v-if="item.fabric.fabricImage"
-                        v-on="on"
-                        v-bind="attrs"
-                      >
-                        <img :src="UpdateFabricURL(item.fabric.fabricImage)" />
-                      </v-avatar>
-                      <v-avatar
-                        tile
-                        size="42"
-                        color="grey lighten-2"
-                        class="swatch"
-                        v-else
-                        ><img class="img-optimize"
-                      /></v-avatar>
-                    </template>
-                    <v-card
-                      height="230"
-                      width="230"
-                      :img="item.fabric.fabricImage"
-                    ></v-card>
-                  </v-menu>
-                </div> -->
+                <div class="d-flex align-center" v-if="item.fabricSourceId2">
+                  <div>{{ item.fabricName2 }}</div>
+                  <div v-if="item.fabricNumber2">
+                    &nbsp;#{{ item.fabricNumber2 }}
+                  </div>
+                </div>
               </div>
             </template>
             <template v-slot:[`item.status`]="{ item }">
@@ -1574,6 +1582,9 @@ export default {
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
+      obj.fabricName2 = item.fabric_source2;
+      obj.fabricSourceId2 = item.fabric_source_id2;
+      obj.fabricNumber2 = item.fabric_number2;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
