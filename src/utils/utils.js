@@ -745,6 +745,18 @@ const alterationActions = [
     style: "margin-left: 2px",
   },
   {
+    text: "Take in",
+    icon: "mdi-format-horizontal-align-center",
+    iconSize: 22,
+    style: "margin-top: -3px",
+  },
+  {
+    text: "Let Out",
+    icon: "mdi-arrow-expand-horizontal",
+    iconSize: 22,
+    style: "margin-top: -2px",
+  },
+  {
     text: "Take Up",
     icon: "mdi-arrow-collapse-up",
     iconSize: 18,
@@ -755,19 +767,6 @@ const alterationActions = [
     icon: "mdi-arrow-collapse-down",
     iconSize: 18,
     style: "margin-left: 2px",
-  },
-  {
-    text: "Take in",
-    icon: "mdi-format-horizontal-align-center",
-    iconSize: 22,
-    style: "margin-top: -3px",
-  },
-
-  {
-    text: "Let Out",
-    icon: "mdi-arrow-expand-horizontal",
-    iconSize: 22,
-    style: "margin-top: -2px",
   },
   {
     text: "Add",

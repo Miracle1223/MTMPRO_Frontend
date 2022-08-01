@@ -1,15 +1,16 @@
 <template>
   <div>
     <v-navigation-drawer
-      width="240"
+      width="300"
       class="custom-scroll"
       app
-      :permanent="$vuetify.breakpoint.mdAndUp"
-      :temporary="$vuetify.breakpoint.smAndDown"
+      temporary
       v-model="showFilters"
       clipped
       style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
     >
+      <!--       :permanent="$vuetify.breakpoint.mdAndUp"
+      :temporary="$vuetify.breakpoint.smAndDown" -->
       <v-card flat>
         <v-card-subtitle class="caps px-5 pb-3">
           Status Filters
@@ -273,18 +274,20 @@
           class="py-0"
           :class="$vuetify.breakpoint.lgAndDown ? 'px-0' : ''"
         >
-          <!-- Show filter mobile -->
-          <div class="pb-3 pt-3" v-if="$vuetify.breakpoint.smAndDown">
+          <div
+            class="pt-3 d-flex align-center"
+            style="z-index: 3; position: relative"
+          >
+            <!-- Filters -->
             <v-btn
               outlined
               color="primary"
+              class="mr-5"
               @click.stop="showFilters = !showFilters"
             >
               <v-icon left>mdi-filter-variant</v-icon>
               View Filters
             </v-btn>
-          </div>
-          <div class="pt-3 d-flex align-center">
             <!-- Search -->
             <div class="d-flex">
               <v-text-field
@@ -305,46 +308,112 @@
               {{ selectedGarments.length }} garments selected
             </div>
             <div class="d-flex">
-              <v-btn
-                depressed
-                color="primary"
-                @click="updateStatus()"
-                :disabled="!selectedGarments.length"
-              >
-                Update Status
-              </v-btn>
+              <v-menu offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn
+                    v-on="onMenu"
+                    depressed
+                    color="primary"
+                    :disabled="!selectedGarments.length"
+                  >
+                    <v-icon size="17" class="ml-n1 pr-1">mdi-menu-down</v-icon>
+                    Update Garments
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-list dense class="py-0">
+                    <v-list-item @click="updateStatus()">
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="17" color="grey darken-1"
+                          >mdi-timeline-text</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Status </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Need-by date -->
+                    <v-list-item>
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="17" color="grey darken-1"
+                          >mdi-calendar-alert</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Need-By Date </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Est shipping date -->
+                    <v-list-item>
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="18" color="grey darken-1"
+                          >mdi-airplane-clock</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          Est. Shipping Date
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Garment Number -->
+                    <v-list-item>
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="17" color="grey darken-1"
+                          >mdi-pound</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Garment Number </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Ship to Client -->
+                    <v-list-item>
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="17" color="grey darken-1"
+                          >mdi-truck</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Ship to Client </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item>
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="17" color="grey darken-1"
+                          >mdi-timer-alert</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Rush Status </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-card>
+              </v-menu>
             </div>
           </div>
-
-          <div class="pb-3 pt-3">
-            <v-btn
-              depressed
-              color="primary"
-              @click="cancelLookupMode"
-              v-if="lookupMode"
-            >
-              Back to all garments
-            </v-btn>
-          </div>
-
           <v-data-table
+            fixed-header
+            hide-default-footer
+            :height="tableResponsiveHeight"
             v-model="selectedGarments"
-            class="status-check"
+            class="status-check mt-n3 custom-scroll"
             show-select
             :headers="header"
             :items="garments"
-            :items-per-page="25"
-            :footer-props="{
-              'items-per-page-text': 'Garments per page',
-              'items-per-page-options': [25, 50, 100, -1],
-            }"
             :search="search"
             :options.sync="options"
             :server-items-length="total"
             flat
             no-data-text="No Data"
           >
-            <!-- :custom-sort="customSort" -->
+            <!-- :custom-sort="customSort"            
+                 :items-per-page="25"
+                 :footer-props="{
+                    'items-per-page-text': 'Garments per page',
+                    'items-per-page-options': [25, 50, 100, -1],
+                  }" -->
             <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
@@ -588,6 +657,12 @@
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
+                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="18">mdi-list-box-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Lookup Order</v-list-item-title>
+                    </v-list-item>
                     <v-list-item
                       class="pl-4 pr-10"
                       @click="
@@ -609,12 +684,6 @@
                           >mdi-open-in-new</v-icon
                         >
                       </v-list-item-title>
-                    </v-list-item>
-                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="18">mdi-view-list</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>Lookup Order</v-list-item-title>
                     </v-list-item>
 
                     <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
@@ -647,6 +716,16 @@
                 </v-chip>
               </template> -->
           </v-data-table>
+          <div
+            v-if="lookupMode"
+            class="mt-n5"
+            style="position: relative; z-index: 4"
+          >
+            <v-btn depressed class="primary--text" @click="cancelLookupMode">
+              <v-icon left>mdi-arrow-left</v-icon>
+              Back to all garments
+            </v-btn>
+          </div>
         </v-card-text>
       </v-card>
       <DialogUpdateStatus
@@ -699,7 +778,7 @@ import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import DialogLookup from "@/components/store/DialogLookup";
+import DialogLookup from "@/components/store/garments/DialogLookup";
 
 export default {
   name: "Garments",
@@ -1023,6 +1102,11 @@ export default {
     //     return items;
     //   }
     // },
+    tableResponsiveHeight() {
+      return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
+        ? "calc(100vh - 100px)"
+        : "100%";
+    },
   },
   methods: {
     updateStatus() {
