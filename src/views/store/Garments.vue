@@ -197,6 +197,45 @@
               </v-date-picker>
             </v-menu>
 
+            <!-- Est. Shipping Date -->
+            <v-menu
+              ref="estShippingDateMenu"
+              v-model="estShippingDateMenu"
+              :close-on-content-click="false"
+              :return-value.sync="dates1"
+              transition="slide-y"
+            >
+              <template v-slot:activator="{ on }">
+                <v-text-field
+                  class="mb-4"
+                  clearable
+                  dense
+                  v-model="dateRangeText1"
+                  label="Est. Shipping"
+                  readonly
+                  hide-details
+                  @click:clear="clearInput1()"
+                  v-on="on"
+                  append-icon="mdi-menu-down"
+                >
+                </v-text-field>
+              </template>
+              <v-date-picker range color="accent" v-model="dates1" no-title>
+                <v-card-actions class="text-right">
+                  <v-btn
+                    depressed
+                    small
+                    color="primary"
+                    @click="getDateRange1(dates1)"
+                    >OK</v-btn
+                  >
+                  <v-btn text color="primary" @click="cancelDateRange1()" small
+                    >Cancel</v-btn
+                  >
+                </v-card-actions>
+              </v-date-picker>
+            </v-menu>
+
             <!-- Checkbox -->
             <v-checkbox
               v-model="selected"
@@ -613,7 +652,7 @@
               >
                 mdi-clock-alert
               </v-icon>
-              <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon>
+              <!-- <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon> -->
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -823,6 +862,7 @@ export default {
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
+        { text: "Est. Shipping", value: "estShippingDate" },
         { text: "Status", value: "status", sortable: false },
         {
           text: "Days in Status",
@@ -837,10 +877,13 @@ export default {
       users: [],
       search: "",
       dates: [],
+      dates1: [],
       dateRangeText: "",
+      dateRangeText1: "",
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
+      estShippingDateMenu: false,
       UserFilter: true,
       selected: [],
       selectedStatuses: [],
@@ -888,6 +931,7 @@ export default {
         userId: null,
         tagId: null,
         dates: [],
+        dates1: [],
         selected: [],
         search: "",
         orderId: null,
@@ -906,51 +950,45 @@ export default {
   },
   watch: {
     options(v) {
-      console.log("options");
       this.fetchAllOrders();
     },
     selectedStatuses() {
-      console.log("selectedStatuses");
       this.extraOptions.statuses = this.selectedStatuses;
       this.fetchAllOrders();
     },
     curManufacturer() {
-      console.log("curManufacturer");
       this.extraOptions.manuId = this.curManufacturer;
       this.fetchAllOrders();
     },
     curGarmentType() {
-      console.log("curGarmentType");
       this.extraOptions.garmentType = this.curGarmentType;
       this.fetchAllOrders();
     },
     curFabricSource() {
-      console.log("curFabricSource");
       this.extraOptions.fabricSourceId = this.curFabricSource;
       this.fetchAllOrders();
     },
     selectedUserId() {
-      console.log("selectedUserId");
       this.extraOptions.userId = this.selectedUserId;
       this.fetchAllOrders();
     },
     curTag() {
-      console.log("curTag");
       this.extraOptions.tagId = this.curTag;
       this.fetchAllOrders();
     },
     dates() {
-      console.log("dates");
       this.extraOptions.dates = this.dates;
       this.fetchAllOrders();
     },
+    dates1() {
+      this.extraOptions.dates1 = this.dates1;
+      this.fetchAllOrders();
+    },
     selected() {
-      console.log("selected");
       this.extraOptions.selected = this.selected;
       this.fetchAllOrders();
     },
     search() {
-      console.log("search");
       this.extraOptions.search = this.search;
       this.fetchAllOrders();
     },
@@ -1142,6 +1180,7 @@ export default {
         userId: null,
         tagId: null,
         dates: [],
+        dates1: [],
         selected: [],
         search: "",
         orderId: null,
@@ -1152,6 +1191,7 @@ export default {
       this.curFabricSource = null;
       this.expectedBymenu = null;
       this.dates = [];
+      this.dates1 = [];
       this.selected = [];
       this.search = "";
       this.selectedGarments = [];
@@ -1166,6 +1206,7 @@ export default {
         curFabricSource: _.cloneDeep(this.curFabricSource),
         expectedBymenu: _.cloneDeep(this.expectedBymenu),
         dates: _.cloneDeep(this.dates),
+        dates1: _.cloneDeep(this.dates1),
         selected: _.cloneDeep(this.selected),
         search: _.cloneDeep(this.search),
         selectedGarments: _.cloneDeep(this.selectedGarments),
@@ -1181,6 +1222,7 @@ export default {
         this.curFabricSource = this.previousOptions.curFabricSource;
         this.expectedBymenu = this.previousOptions.expectedBymenu;
         this.dates = this.previousOptions.dates;
+        this.dates1 = this.previousOptions.dates1;
         this.selected = this.previousOptions.selected;
         this.search = this.previousOptions.search;
         this.selectedGarments = this.previousOptions.selectedGarments;
@@ -1198,6 +1240,18 @@ export default {
 
       vm.dateRangeText = newValues.join(" - ");
     },
+    getDateRange1(dateValues) {
+      const vm = this;
+      vm.$refs.estShippingDateMenu.save(dateValues);
+
+      const newValues = dateValues.map((date) => {
+        const [year, month, day] = date.split("-");
+        const formattedYear = year.substr(-2);
+        return `${month}/${day}/${formattedYear}`;
+      });
+
+      vm.dateRangeText1 = newValues.join(" - ");
+    },
     cancelDateRange() {
       const vm = this;
       vm.expectedBymenu = false;
@@ -1206,6 +1260,15 @@ export default {
       const vm = this;
       vm.dateRangeText = "";
       vm.dates = [];
+    },
+    cancelDateRange1() {
+      const vm = this;
+      vm.estShippingDateMenu = false;
+    },
+    clearInput1() {
+      const vm = this;
+      vm.dateRangeText1 = "";
+      vm.dates1 = [];
     },
     async fetchStatuses() {
       try {
@@ -1501,6 +1564,7 @@ export default {
       } else {
         obj.expectedBy = null;
       }
+      obj.estShippingDate = filters.normalDate1(item.estShippingDate);
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
