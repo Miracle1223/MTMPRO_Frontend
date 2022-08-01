@@ -442,7 +442,7 @@
                         hide-details
                         dense
                       ></v-checkbox>
-                      <v-checkbox
+                      <!-- <v-checkbox
                         class="mt-3 pb-1"
                         color="grey darken-4"
                         label="Ship to Client"
@@ -450,17 +450,18 @@
                         style="width: max-content"
                         hide-details
                         dense
-                      ></v-checkbox>
+                      ></v-checkbox> -->
                       <v-menu
-                        ref="expectedBymenu"
-                        v-model="expectedBymenu"
+                        ref="estShippingDateMenu"
+                        v-model="estShippingDateMenu"
                         :close-on-content-click="false"
-                        :return-value.sync="expectedBy"
+                        :return-value.sync="estShippingDate"
                         transition="scale-transition"
                         offset-y
                       >
                         <template v-slot:activator="{ on }">
                           <v-text-field
+                            v-model="estShippingDate"
                             label="Est. Shipping Date"
                             prepend-inner-icon="mdi-airplane-clock"
                             readonly
@@ -473,7 +474,8 @@
                         </template>
                         <v-date-picker
                           :min="new Date().toISOString().slice(0, 10)"
-                          ref="picker"
+                          v-model="defaultFormatDate1"
+                          ref="picker1"
                           color="accent"
                           no-title
                           class="pb-3"
@@ -1292,7 +1294,10 @@ export default {
       previousOrder: "",
       expectedBy: "",
       expectedBymenu: false,
+      estShippingDate: "",
+      estShippingDateMenu: false,
       defaultFormatDate: "",
+      defaultFormatDate1: "",
       priority: false,
       hoverFabric: false,
       fabric: {
@@ -1444,11 +1449,21 @@ export default {
     defaultFormatDate(value) {
       this.expectedBy = this.formatDate(value);
     },
+    defaultFormatDate1(value) {
+      this.estShippingDate = this.formatDate(value);
+    },
     expectedBy(val) {
       if (!val) {
         this.defaultFormatDate = "";
       } else if (val && this.$refs.expectedBymenu) {
         this.$refs.expectedBymenu.save(val);
+      }
+    },
+    estShippingDate(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      } else if (val && this.$refs.estShippingDateMenu) {
+        this.$refs.estShippingDateMenu.save(val);
       }
     },
     fabricInfoMenu(val) {
