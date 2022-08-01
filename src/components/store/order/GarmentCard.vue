@@ -442,7 +442,8 @@
                         hide-details
                         dense
                       ></v-checkbox>
-                      <!-- <v-checkbox
+                      <v-checkbox
+                        v-model="shipToClient"
                         class="mt-3 pb-1"
                         color="grey darken-4"
                         label="Ship to Client"
@@ -450,7 +451,7 @@
                         style="width: max-content"
                         hide-details
                         dense
-                      ></v-checkbox> -->
+                      ></v-checkbox>
                       <v-menu
                         ref="estShippingDateMenu"
                         v-model="estShippingDateMenu"
@@ -1046,6 +1047,15 @@
           >Rush {{ garment.expected_by | twoformatyear }}
         </v-chip>
 
+        <v-icon
+          color="#585858"
+          size="18"
+          class="ml-1"
+          v-if="garment.shipToClient"
+        >
+          mdi-truck
+        </v-icon>
+
         <v-card-text class="px-0 py-3">
           <v-hover v-slot:default="{ hover }">
             <v-btn
@@ -1300,6 +1310,7 @@ export default {
       defaultFormatDate: "",
       defaultFormatDate1: "",
       priority: false,
+      shipToClient: false,
       hoverFabric: false,
       fabric: {
         fabric_image: "",
@@ -1559,11 +1570,17 @@ export default {
           value: vm.estShippingDate,
           garmentId: vm.garment.id,
         });
+        payload.data.push({
+          id: -2,
+          value: vm.shipToClient,
+          garmentId: vm.garment.id,
+        });
         await vm.$http.post("garment/designFields/add", payload);
         vm.garment.garmentNumber = vm.garmentNumber;
         vm.garment.priority = vm.priority ? "rush" : "standard";
         vm.garment.expected_by = vm.expectedBy;
         vm.garment.last_order = vm.previousOrder;
+        vm.garment.shipToClient = vm.shipToClient;
         vm.garment.estShippingDate = vm.estShippingDate;
         const obj = {
           message: "Order info updated",
@@ -2550,6 +2567,7 @@ export default {
       vm.expectedBy = vm.garment.expected_by;
       vm.priority = vm.garment.priority === "rush" ? true : false;
       vm.estShippingDate = vm.garment.estShippingDate;
+      vm.shipToClient = vm.garment.shipToClient;
       const manufacturerId = vm.garment.form
         ? vm.garment.form.manufacturer.id
         : vm.garment.manufacturerId;

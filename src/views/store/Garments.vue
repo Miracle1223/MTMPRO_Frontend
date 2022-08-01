@@ -280,6 +280,17 @@
               color="primary"
               inset
               hide-details
+              label="Ship To Client"
+              value="Ship To Client"
+              class="mt-0 pt-0"
+            ></v-checkbox>
+            <v-checkbox
+              v-model="selected"
+              dense
+              flat
+              color="primary"
+              inset
+              hide-details
               label="Unlocked"
               value="Unlocked"
               class="mt-0 pt-0"
@@ -652,7 +663,14 @@
               >
                 mdi-clock-alert
               </v-icon>
-              <!-- <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon> -->
+              <v-icon
+                color="#585858"
+                size="18"
+                class="ml-1"
+                v-if="item.shipToClient"
+              >
+                mdi-truck
+              </v-icon>
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -1565,6 +1583,7 @@ export default {
         obj.expectedBy = null;
       }
       obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.shipToClient = item.shipToClient;
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
