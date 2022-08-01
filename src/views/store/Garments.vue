@@ -383,7 +383,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Need-by date -->
-                    <v-list-item>
+                    <v-list-item @click="openDatePickerModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-calendar-alert</v-icon
@@ -394,7 +394,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Est shipping date -->
-                    <v-list-item>
+                    <v-list-item @click="openDatePickerModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="18" color="grey darken-1"
                           >mdi-airplane-clock</v-icon
@@ -818,6 +818,7 @@
         :selectedCount="selectedCount"
         :totalCount="totalCount"
       />
+      <DialogDatePicker ref="dialogDatePicker" />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
@@ -858,6 +859,7 @@ import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
+import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 
 export default {
@@ -870,6 +872,7 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
+    DialogDatePicker,
     FabricOrderStatus,
   },
   filters,
@@ -1191,6 +1194,9 @@ export default {
   methods: {
     updateStatus() {
       this.$refs.dialogUpdateStatus.open();
+    },
+    openDatePickerModal() {
+      this.$refs.dialogDatePicker.open();
     },
     ...mapActions({
       setLoading: "setLoading",

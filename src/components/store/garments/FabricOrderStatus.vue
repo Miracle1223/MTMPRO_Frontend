@@ -62,6 +62,7 @@
 
 <script lang="ts">
 import { filters } from "@/utils/utils";
+
 export default {
   props: {
     activator: String,
