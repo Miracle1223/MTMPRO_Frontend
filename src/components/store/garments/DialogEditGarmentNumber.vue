@@ -72,7 +72,6 @@ export default {
       this.garmentNumber = "";
     },
     async updateGarmentNumber() {
-      alert();
       // const vm = this;
       // if (this.tag_name) {
       //   const payload = {
@@ -107,7 +106,6 @@ export default {
       //     };
       //     vm.$root.openSnackbar(obj);
       //   }
-
       //   vm.savingTag = false;
       // }
     },

@@ -418,7 +418,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Ship to Client -->
-                    <v-list-item>
+                    <v-list-item @click="openRadioModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-truck</v-icon
@@ -428,7 +428,7 @@
                         <v-list-item-title> Ship to Client </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
-                    <v-list-item>
+                    <v-list-item @click="openRadioModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-timer-alert</v-icon
@@ -813,6 +813,7 @@
         @update-garments="fetchGarments"
       />
       <DialogEditGarmentNumber ref="dialogEditGarmentNumber" />
+      <DialogRadio ref="dialogRadio" />
       <DialogLookup
         ref="dialogLookup"
         @lookup="lookup"
@@ -862,6 +863,7 @@ import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
 import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
+import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 
 export default {
@@ -876,6 +878,7 @@ export default {
     DialogLookup,
     DialogDatePicker,
     DialogEditGarmentNumber,
+    DialogRadio,
     FabricOrderStatus,
   },
   filters,
@@ -1203,6 +1206,9 @@ export default {
     },
     openEditGarmentNumberModal() {
       this.$refs.dialogEditGarmentNumber.open();
+    },
+    openRadioModal() {
+      this.$refs.dialogRadio.open();
     },
     ...mapActions({
       setLoading: "setLoading",
