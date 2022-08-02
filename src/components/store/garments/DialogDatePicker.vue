@@ -5,7 +5,7 @@
       <v-card-text class="pt-0">
         <v-date-picker
           :min="new Date().toISOString().slice(0, 10)"
-          v-model="defaultFormatDate1"
+          v-model="defaultFormatDate"
           color="accent"
           no-title
           class="pb-3"
@@ -19,7 +19,7 @@
           depressed
           dark
           color="primary"
-          @click="lookupOrder"
+          @click="save"
           :loading="isLoading"
         >
           Ok
@@ -49,21 +49,26 @@ export default {
   data() {
     return {
       isOpen: false,
-      item: null,
-      defaultFormatDate1: "",
+      defaultFormatDate: "",
     };
   },
   methods: {
-    open(item) {
+    open() {
       this.isOpen = true;
-      this.item = item;
+      this.defaultFormatDate = "";
     },
     cancel() {
       this.isOpen = false;
     },
-    lookupOrder() {
+    save() {
       this.isOpen = false;
-      this.$emit("lookup", this.item);
+      // console.log(this.defaultFormatDate);
+      this.$emit("update", this.formatDate(this.defaultFormatDate));
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     },
   },
 };

@@ -383,7 +383,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Need-by date -->
-                    <v-list-item @click="openDatePickerModal()">
+                    <v-list-item @click="openDatePickerModal1()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-calendar-alert</v-icon
@@ -394,7 +394,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Est shipping date -->
-                    <v-list-item @click="openDatePickerModal()">
+                    <v-list-item @click="openDatePickerModal2()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="18" color="grey darken-1"
                           >mdi-airplane-clock</v-icon
@@ -820,7 +820,11 @@
         :selectedCount="selectedCount"
         :totalCount="totalCount"
       />
-      <DialogDatePicker ref="dialogDatePicker" />
+      <DialogDatePicker
+        ref="dialogDatePicker1"
+        @update="updateExpectedByDate"
+      />
+      <DialogDatePicker ref="dialogDatePicker2" />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
@@ -1201,8 +1205,11 @@ export default {
     updateStatus() {
       this.$refs.dialogUpdateStatus.open();
     },
-    openDatePickerModal() {
-      this.$refs.dialogDatePicker.open();
+    openDatePickerModal1() {
+      this.$refs.dialogDatePicker1.open();
+    },
+    openDatePickerModal2() {
+      this.$refs.dialogDatePicker2.open();
     },
     openEditGarmentNumberModal() {
       this.$refs.dialogEditGarmentNumber.open();
@@ -2102,6 +2109,32 @@ export default {
           vm.totalCount = resp.data;
           vm.$refs.dialogLookup.open(item);
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateExpectedByDate(date) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-expected-by", {
+          ids,
+          date,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
