@@ -824,7 +824,10 @@
         ref="dialogDatePicker1"
         @update="updateExpectedByDate"
       />
-      <DialogDatePicker ref="dialogDatePicker2" />
+      <DialogDatePicker
+        ref="dialogDatePicker2"
+        @update="updateEstShippingDate"
+      />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         @fetch-data="fetchData"
@@ -2125,6 +2128,32 @@ export default {
           return;
         }
         const resp = await vm.$http.post("/garment/update-expected-by", {
+          ids,
+          date,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateEstShippingDate(date) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-est-shipping-date", {
           ids,
           date,
         });
