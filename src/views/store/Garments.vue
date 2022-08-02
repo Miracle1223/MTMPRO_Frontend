@@ -407,7 +407,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Garment Number -->
-                    <v-list-item>
+                    <v-list-item @click="openEditGarmentNumberModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-pound</v-icon
@@ -812,6 +812,7 @@
         :selectedGarments="selectedGarments"
         @update-garments="fetchGarments"
       />
+      <DialogEditGarmentNumber ref="dialogEditGarmentNumber" />
       <DialogLookup
         ref="dialogLookup"
         @lookup="lookup"
@@ -860,6 +861,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
 import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
+import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 
 export default {
@@ -873,6 +875,7 @@ export default {
     DownloadPdfSnack,
     DialogLookup,
     DialogDatePicker,
+    DialogEditGarmentNumber,
     FabricOrderStatus,
   },
   filters,
@@ -1197,6 +1200,9 @@ export default {
     },
     openDatePickerModal() {
       this.$refs.dialogDatePicker.open();
+    },
+    openEditGarmentNumberModal() {
+      this.$refs.dialogEditGarmentNumber.open();
     },
     ...mapActions({
       setLoading: "setLoading",
