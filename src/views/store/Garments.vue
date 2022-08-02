@@ -418,7 +418,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Ship to Client -->
-                    <v-list-item @click="openRadioModal()">
+                    <v-list-item @click="openShipToClientModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-truck</v-icon
@@ -428,7 +428,7 @@
                         <v-list-item-title> Ship to Client </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
-                    <v-list-item @click="openRadioModal()">
+                    <v-list-item @click="openRushStatusModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-timer-alert</v-icon
@@ -816,7 +816,16 @@
         ref="dialogEditGarmentNumber"
         @update="updateGarmentNumber"
       />
-      <DialogRadio ref="dialogRadio" />
+      <DialogRadio
+        ref="dialogRadio1"
+        title="Ship To Client"
+        @update="updateShipToClient"
+      />
+      <DialogRadio
+        ref="dialogRadio2"
+        title="Rush Status"
+        @update="updateRushStatus"
+      />
       <DialogLookup
         ref="dialogLookup"
         @lookup="lookup"
@@ -1220,8 +1229,11 @@ export default {
     openEditGarmentNumberModal() {
       this.$refs.dialogEditGarmentNumber.open();
     },
-    openRadioModal() {
-      this.$refs.dialogRadio.open();
+    openShipToClientModal() {
+      this.$refs.dialogRadio1.open();
+    },
+    openRushStatusModal() {
+      this.$refs.dialogRadio2.open();
     },
     ...mapActions({
       setLoading: "setLoading",
@@ -2185,6 +2197,58 @@ export default {
         const resp = await vm.$http.post("/garment/update-garment-number", {
           ids,
           garmentNumber,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateShipToClient(shipToClient) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-ship-to-client", {
+          ids,
+          shipToClient,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateRushStatus(rushStatus) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-rush-status", {
+          ids,
+          rushStatus,
         });
 
         const obj = {
