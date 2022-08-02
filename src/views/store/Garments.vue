@@ -812,7 +812,10 @@
         :selectedGarments="selectedGarments"
         @update-garments="fetchGarments"
       />
-      <DialogEditGarmentNumber ref="dialogEditGarmentNumber" />
+      <DialogEditGarmentNumber
+        ref="dialogEditGarmentNumber"
+        @update="updateGarmentNumber"
+      />
       <DialogRadio ref="dialogRadio" />
       <DialogLookup
         ref="dialogLookup"
@@ -2156,6 +2159,32 @@ export default {
         const resp = await vm.$http.post("/garment/update-est-shipping-date", {
           ids,
           date,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateGarmentNumber(garmentNumber) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-garment-number", {
+          ids,
+          garmentNumber,
         });
 
         const obj = {
