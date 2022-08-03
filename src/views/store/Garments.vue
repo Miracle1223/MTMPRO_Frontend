@@ -197,6 +197,45 @@
               </v-date-picker>
             </v-menu>
 
+            <!-- Est. Shipping Date -->
+            <v-menu
+              ref="estShippingDateMenu"
+              v-model="estShippingDateMenu"
+              :close-on-content-click="false"
+              :return-value.sync="dates1"
+              transition="slide-y"
+            >
+              <template v-slot:activator="{ on }">
+                <v-text-field
+                  class="mb-4"
+                  clearable
+                  dense
+                  v-model="dateRangeText1"
+                  label="Est. Shipping"
+                  readonly
+                  hide-details
+                  @click:clear="clearInput1()"
+                  v-on="on"
+                  append-icon="mdi-menu-down"
+                >
+                </v-text-field>
+              </template>
+              <v-date-picker range color="accent" v-model="dates1" no-title>
+                <v-card-actions class="text-right">
+                  <v-btn
+                    depressed
+                    small
+                    color="primary"
+                    @click="getDateRange1(dates1)"
+                    >OK</v-btn
+                  >
+                  <v-btn text color="primary" @click="cancelDateRange1()" small
+                    >Cancel</v-btn
+                  >
+                </v-card-actions>
+              </v-date-picker>
+            </v-menu>
+
             <!-- Checkbox -->
             <v-checkbox
               v-model="selected"
@@ -232,6 +271,17 @@
               hide-details
               label="Rush"
               value="Rush"
+              class="mt-0 pt-0"
+            ></v-checkbox>
+            <v-checkbox
+              v-model="selected"
+              dense
+              flat
+              color="primary"
+              inset
+              hide-details
+              label="Ship To Client"
+              value="Ship To Client"
               class="mt-0 pt-0"
             ></v-checkbox>
             <v-checkbox
@@ -333,7 +383,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Need-by date -->
-                    <v-list-item>
+                    <v-list-item @click="openDatePickerModal1()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-calendar-alert</v-icon
@@ -344,7 +394,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Est shipping date -->
-                    <v-list-item>
+                    <v-list-item @click="openDatePickerModal2()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="18" color="grey darken-1"
                           >mdi-airplane-clock</v-icon
@@ -357,7 +407,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Garment Number -->
-                    <v-list-item>
+                    <v-list-item @click="openEditGarmentNumberModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-pound</v-icon
@@ -368,7 +418,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Ship to Client -->
-                    <v-list-item>
+                    <v-list-item @click="openShipToClientModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-truck</v-icon
@@ -378,7 +428,7 @@
                         <v-list-item-title> Ship to Client </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
-                    <v-list-item>
+                    <v-list-item @click="openRushStatusModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="17" color="grey darken-1"
                           >mdi-timer-alert</v-icon
@@ -393,12 +443,29 @@
               </v-menu>
             </div>
           </div>
+          <!-- <v-overlay v-show="true" opacity="0.5" z-index="100">
+            <v-progress-circular
+              indeterminate
+              color="#f5f5f5"
+              size="62"
+              width="2"
+              class="d-flex align-center justify-center"
+              ><v-img
+                class="d-flex"
+                src="../../assets/imgs/load_ico.png"
+                max-height="18px"
+                max-width="24px"
+                style="margin-top: -4px"
+              ></v-img
+            ></v-progress-circular>
+          </v-overlay> -->
           <v-data-table
             fixed-header
             hide-default-footer
             :height="tableResponsiveHeight"
             v-model="selectedGarments"
             class="status-check mt-n3 custom-scroll"
+            disable-pagination
             show-select
             :headers="header"
             :items="garments"
@@ -503,45 +570,67 @@
               </div>
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
-              <div class="d-flex align-center">
-                <div>{{ item.fabricName }}</div>
-                <div v-if="item.fabricNumber">
-                  &nbsp;#{{ item.fabricNumber }}
+              <div class="d-flex flex-column">
+                <div class="d-flex justify-space-between align-center">
+                  <div>{{ item.fabricName }}</div>
+                  <div v-if="item.fabricNumber">
+                    &nbsp;#{{ item.fabricNumber }}
+                  </div>
+                  <div>
+                    <fabric-order-status
+                      :isPOEnabled="isPOEnabled"
+                      :fabricStatus="item.firstFabricStatus"
+                      :sendDate="item.firstFabricSendDate"
+                    />
+                  </div>
+                  <!-- <div>
+                    <v-menu
+                      offset-x
+                      open-on-hover
+                      nudge-top="96"
+                      transition="slide-x-transition"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-avatar
+                          tile
+                          size="42"
+                          class="swatch"
+                          v-if="item.fabric.fabricImage"
+                          v-on="on"
+                          v-bind="attrs"
+                        >
+                          <img :src="UpdateFabricURL(item.fabric.fabricImage)" />
+                        </v-avatar>
+                        <v-avatar
+                          tile
+                          size="42"
+                          color="grey lighten-2"
+                          class="swatch"
+                          v-else
+                          ><img class="img-optimize"
+                        /></v-avatar>
+                      </template>
+                      <v-card
+                        height="230"
+                        width="230"
+                        :img="item.fabric.fabricImage"
+                      ></v-card>
+                    </v-menu>
+                  </div> -->
                 </div>
-                <!-- <div>
-                  <v-menu
-                    offset-x
-                    open-on-hover
-                    nudge-top="96"
-                    transition="slide-x-transition"
-                  >
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-avatar
-                        tile
-                        size="42"
-                        class="swatch"
-                        v-if="item.fabric.fabricImage"
-                        v-on="on"
-                        v-bind="attrs"
-                      >
-                        <img :src="UpdateFabricURL(item.fabric.fabricImage)" />
-                      </v-avatar>
-                      <v-avatar
-                        tile
-                        size="42"
-                        color="grey lighten-2"
-                        class="swatch"
-                        v-else
-                        ><img class="img-optimize"
-                      /></v-avatar>
-                    </template>
-                    <v-card
-                      height="230"
-                      width="230"
-                      :img="item.fabric.fabricImage"
-                    ></v-card>
-                  </v-menu>
-                </div> -->
+                <div class="d-flex justify-space-between align-center">
+                  <div>{{ item.fabricName2 }}</div>
+                  <div v-if="item.fabricNumber2">
+                    &nbsp;#{{ item.fabricNumber2 }}
+                  </div>
+                  <div>
+                    <fabric-order-status
+                      :isPOEnabled="isPOEnabled"
+                      :fabricStatus="item.secondFabricStatus"
+                      :sendDate="item.secondFabricSendDate"
+                    />
+                  </div>
+                </div>
               </div>
             </template>
             <template v-slot:[`item.status`]="{ item }">
@@ -613,7 +702,14 @@
               >
                 mdi-clock-alert
               </v-icon>
-              <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon>
+              <v-icon
+                color="#585858"
+                size="18"
+                class="ml-1"
+                v-if="item.shipToClient"
+              >
+                mdi-truck
+              </v-icon>
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -716,6 +812,7 @@
                 </v-chip>
               </template> -->
           </v-data-table>
+          <Observer @intersect="onScroll" />
           <div
             v-if="lookupMode"
             class="mt-n5"
@@ -733,11 +830,33 @@
         :selectedGarments="selectedGarments"
         @update-garments="fetchGarments"
       />
+      <DialogEditGarmentNumber
+        ref="dialogEditGarmentNumber"
+        @update="updateGarmentNumber"
+      />
+      <DialogRadio
+        ref="dialogRadio1"
+        title="Ship To Client"
+        @update="updateShipToClient"
+      />
+      <DialogRadio
+        ref="dialogRadio2"
+        title="Rush Status"
+        @update="updateRushStatus"
+      />
       <DialogLookup
         ref="dialogLookup"
         @lookup="lookup"
         :selectedCount="selectedCount"
         :totalCount="totalCount"
+      />
+      <DialogDatePicker
+        ref="dialogDatePicker1"
+        @update="updateExpectedByDate"
+      />
+      <DialogDatePicker
+        ref="dialogDatePicker2"
+        @update="updateEstShippingDate"
       />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
@@ -779,6 +898,11 @@ import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
+import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
+import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
+import DialogRadio from "@/components/store/garments/DialogRadio";
+import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
+import Observer from "@/components/store/garments/Observer";
 
 export default {
   name: "Garments",
@@ -790,6 +914,11 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
+    DialogDatePicker,
+    DialogEditGarmentNumber,
+    DialogRadio,
+    FabricOrderStatus,
+    Observer,
   },
   filters,
   async created() {
@@ -823,6 +952,7 @@ export default {
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
+        { text: "Est. Shipping", value: "estShippingDate" },
         { text: "Status", value: "status", sortable: false },
         {
           text: "Days in Status",
@@ -837,10 +967,13 @@ export default {
       users: [],
       search: "",
       dates: [],
+      dates1: [],
       dateRangeText: "",
+      dateRangeText1: "",
       value: "",
       selectedUserId: "",
       expectedBymenu: false,
+      estShippingDateMenu: false,
       UserFilter: true,
       selected: [],
       selectedStatuses: [],
@@ -888,6 +1021,7 @@ export default {
         userId: null,
         tagId: null,
         dates: [],
+        dates1: [],
         selected: [],
         search: "",
         orderId: null,
@@ -906,57 +1040,51 @@ export default {
   },
   watch: {
     options(v) {
-      console.log("options");
       this.fetchAllOrders();
     },
     selectedStatuses() {
-      console.log("selectedStatuses");
       this.extraOptions.statuses = this.selectedStatuses;
       this.fetchAllOrders();
     },
     curManufacturer() {
-      console.log("curManufacturer");
       this.extraOptions.manuId = this.curManufacturer;
       this.fetchAllOrders();
     },
     curGarmentType() {
-      console.log("curGarmentType");
       this.extraOptions.garmentType = this.curGarmentType;
       this.fetchAllOrders();
     },
     curFabricSource() {
-      console.log("curFabricSource");
       this.extraOptions.fabricSourceId = this.curFabricSource;
       this.fetchAllOrders();
     },
     selectedUserId() {
-      console.log("selectedUserId");
       this.extraOptions.userId = this.selectedUserId;
       this.fetchAllOrders();
     },
     curTag() {
-      console.log("curTag");
       this.extraOptions.tagId = this.curTag;
       this.fetchAllOrders();
     },
     dates() {
-      console.log("dates");
       this.extraOptions.dates = this.dates;
       this.fetchAllOrders();
     },
+    dates1() {
+      this.extraOptions.dates1 = this.dates1;
+      this.fetchAllOrders();
+    },
     selected() {
-      console.log("selected");
       this.extraOptions.selected = this.selected;
       this.fetchAllOrders();
     },
     search() {
-      console.log("search");
       this.extraOptions.search = this.search;
       this.fetchAllOrders();
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters(["storeId", "ongoingCustomer", "isPOEnabled"]),
     // items() {
     //   let items = [];
     //   if (
@@ -1112,6 +1240,21 @@ export default {
     updateStatus() {
       this.$refs.dialogUpdateStatus.open();
     },
+    openDatePickerModal1() {
+      this.$refs.dialogDatePicker1.open();
+    },
+    openDatePickerModal2() {
+      this.$refs.dialogDatePicker2.open();
+    },
+    openEditGarmentNumberModal() {
+      this.$refs.dialogEditGarmentNumber.open();
+    },
+    openShipToClientModal() {
+      this.$refs.dialogRadio1.open();
+    },
+    openRushStatusModal() {
+      this.$refs.dialogRadio2.open();
+    },
     ...mapActions({
       setLoading: "setLoading",
       fetchGarmentType: "customer/fetchGarmentType",
@@ -1142,6 +1285,7 @@ export default {
         userId: null,
         tagId: null,
         dates: [],
+        dates1: [],
         selected: [],
         search: "",
         orderId: null,
@@ -1152,6 +1296,7 @@ export default {
       this.curFabricSource = null;
       this.expectedBymenu = null;
       this.dates = [];
+      this.dates1 = [];
       this.selected = [];
       this.search = "";
       this.selectedGarments = [];
@@ -1166,6 +1311,7 @@ export default {
         curFabricSource: _.cloneDeep(this.curFabricSource),
         expectedBymenu: _.cloneDeep(this.expectedBymenu),
         dates: _.cloneDeep(this.dates),
+        dates1: _.cloneDeep(this.dates1),
         selected: _.cloneDeep(this.selected),
         search: _.cloneDeep(this.search),
         selectedGarments: _.cloneDeep(this.selectedGarments),
@@ -1181,6 +1327,7 @@ export default {
         this.curFabricSource = this.previousOptions.curFabricSource;
         this.expectedBymenu = this.previousOptions.expectedBymenu;
         this.dates = this.previousOptions.dates;
+        this.dates1 = this.previousOptions.dates1;
         this.selected = this.previousOptions.selected;
         this.search = this.previousOptions.search;
         this.selectedGarments = this.previousOptions.selectedGarments;
@@ -1198,6 +1345,18 @@ export default {
 
       vm.dateRangeText = newValues.join(" - ");
     },
+    getDateRange1(dateValues) {
+      const vm = this;
+      vm.$refs.estShippingDateMenu.save(dateValues);
+
+      const newValues = dateValues.map((date) => {
+        const [year, month, day] = date.split("-");
+        const formattedYear = year.substr(-2);
+        return `${month}/${day}/${formattedYear}`;
+      });
+
+      vm.dateRangeText1 = newValues.join(" - ");
+    },
     cancelDateRange() {
       const vm = this;
       vm.expectedBymenu = false;
@@ -1206,6 +1365,15 @@ export default {
       const vm = this;
       vm.dateRangeText = "";
       vm.dates = [];
+    },
+    cancelDateRange1() {
+      const vm = this;
+      vm.estShippingDateMenu = false;
+    },
+    clearInput1() {
+      const vm = this;
+      vm.dateRangeText1 = "";
+      vm.dates1 = [];
     },
     async fetchStatuses() {
       try {
@@ -1493,6 +1661,13 @@ export default {
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
+      obj.fabricName2 = item.fabric_source2;
+      obj.fabricSourceId2 = item.fabric_source_id2;
+      obj.fabricNumber2 = item.fabric_number2;
+      obj.firstFabricStatus = item.firstFabricStatus;
+      obj.firstFabricSendDate = item.firstFabricSendDate;
+      obj.secondFabricStatus = item.secondFabricStatus;
+      obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
@@ -1501,6 +1676,8 @@ export default {
       } else {
         obj.expectedBy = null;
       }
+      obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.shipToClient = item.shipToClient;
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
@@ -1978,6 +2155,137 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async updateExpectedByDate(date) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-expected-by", {
+          ids,
+          date,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateEstShippingDate(date) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-est-shipping-date", {
+          ids,
+          date,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateGarmentNumber(garmentNumber) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-garment-number", {
+          ids,
+          garmentNumber,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateShipToClient(shipToClient) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-ship-to-client", {
+          ids,
+          shipToClient,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateRushStatus(rushStatus) {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/update-rush-status", {
+          ids,
+          rushStatus,
+        });
+
+        const obj = {
+          message: "Garment Info Updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    onScroll() {},
   },
 };
 </script>
