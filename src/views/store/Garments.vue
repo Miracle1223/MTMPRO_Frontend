@@ -443,12 +443,29 @@
               </v-menu>
             </div>
           </div>
+          <!-- <v-overlay v-show="true" opacity="0.5" z-index="100">
+            <v-progress-circular
+              indeterminate
+              color="#f5f5f5"
+              size="62"
+              width="2"
+              class="d-flex align-center justify-center"
+              ><v-img
+                class="d-flex"
+                src="../../assets/imgs/load_ico.png"
+                max-height="18px"
+                max-width="24px"
+                style="margin-top: -4px"
+              ></v-img
+            ></v-progress-circular>
+          </v-overlay> -->
           <v-data-table
             fixed-header
             hide-default-footer
             :height="tableResponsiveHeight"
             v-model="selectedGarments"
             class="status-check mt-n3 custom-scroll"
+            disable-pagination
             show-select
             :headers="header"
             :items="garments"
@@ -795,6 +812,7 @@
                 </v-chip>
               </template> -->
           </v-data-table>
+          <Observer @intersect="onScroll" />
           <div
             v-if="lookupMode"
             class="mt-n5"
@@ -884,6 +902,7 @@ import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
+import Observer from "@/components/store/garments/Observer";
 
 export default {
   name: "Garments",
@@ -899,6 +918,7 @@ export default {
     DialogEditGarmentNumber,
     DialogRadio,
     FabricOrderStatus,
+    Observer,
   },
   filters,
   async created() {
@@ -2265,6 +2285,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    onScroll() {},
   },
 };
 </script>
