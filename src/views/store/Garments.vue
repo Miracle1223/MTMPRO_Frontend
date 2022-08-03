@@ -443,7 +443,7 @@
               </v-menu>
             </div>
           </div>
-          <!-- <v-overlay v-show="true" opacity="0.5" z-index="100">
+          <v-overlay v-show="bShowOverlay" opacity="0.5" z-index="100">
             <v-progress-circular
               indeterminate
               color="#f5f5f5"
@@ -458,8 +458,9 @@
                 style="margin-top: -4px"
               ></v-img
             ></v-progress-circular>
-          </v-overlay> -->
+          </v-overlay>
           <v-data-table
+            ref="dataTable"
             fixed-header
             hide-default-footer
             :height="tableResponsiveHeight"
@@ -812,7 +813,6 @@
                 </v-chip>
               </template> -->
           </v-data-table>
-          <Observer @intersect="onScroll" />
           <div
             v-if="lookupMode"
             class="mt-n5"
@@ -902,7 +902,6 @@ import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
-import Observer from "@/components/store/garments/Observer";
 
 export default {
   name: "Garments",
@@ -918,7 +917,6 @@ export default {
     DialogEditGarmentNumber,
     DialogRadio,
     FabricOrderStatus,
-    Observer,
   },
   filters,
   async created() {
@@ -929,6 +927,10 @@ export default {
     this.getManufacturers();
     this.getGarmentTypes();
     this.fetchStoreTags();
+  },
+  mounted() {
+    const wrapper = this.$refs.dataTable.$el.children[0];
+    wrapper.addEventListener("scroll", this.onScroll);
   },
   data() {
     return {
@@ -1025,6 +1027,7 @@ export default {
         selected: [],
         search: "",
         orderId: null,
+        offset: 1,
       },
       total: 0,
       curGarment: null,
@@ -1036,6 +1039,7 @@ export default {
       previousOptions: null,
       selectedCount: 0,
       totalCount: 0,
+      bShowOverlay: false,
     };
   },
   watch: {
@@ -1435,8 +1439,13 @@ export default {
     //     vm.setLoading(false);
     //   }
     // },
-    async fetchAllOrders() {
+    async fetchAllOrders(bAppend = false) {
       const vm = this;
+      if (!bAppend) {
+        vm.extraOptions.offset = 1;
+      } else {
+        vm.extraOptions.offset++;
+      }
       try {
         const resp = await vm.$http.post(
           "/garment/store/" + parseInt(vm.storeId),
@@ -1447,6 +1456,7 @@ export default {
         );
 
         const { total, garments, statuses, options, extra } = resp.data;
+        vm.bShowOverlay = false;
 
         if (
           !_.isEqual(options, vm.options) ||
@@ -1459,12 +1469,23 @@ export default {
           item.showCustomerPreviewCard = false;
         });
 
-        vm.orders = garments;
-        vm.garments = garments.map((garment) => {
-          let obj = {};
-          vm.updateGarment(obj, garment);
-          return obj;
-        });
+        if (bAppend) {
+          vm.orders.push(...garments);
+          vm.garments.push(
+            ...garments.map((garment) => {
+              let obj = {};
+              vm.updateGarment(obj, garment);
+              return obj;
+            })
+          );
+        } else {
+          vm.orders = garments;
+          vm.garments = garments.map((garment) => {
+            let obj = {};
+            vm.updateGarment(obj, garment);
+            return obj;
+          });
+        }
 
         vm.total = total;
         vm.updateManufactureShowName();
@@ -2285,7 +2306,12 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    onScroll() {},
+    onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
+      if (scrollTop + clientHeight >= scrollHeight) {
+        this.bShowOverlay = true;
+        this.fetchAllOrders(true);
+      }
+    },
   },
 };
 </script>
