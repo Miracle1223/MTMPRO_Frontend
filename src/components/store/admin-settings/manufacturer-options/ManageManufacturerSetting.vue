@@ -11,15 +11,29 @@
           <GeneralSetting :manu="manu"></GeneralSetting>
         </v-container>
       </v-tab-item>
+      <v-tab-item value="orderForms" :transition="false">
+        <v-container class="py-0">
+          <OrderForms :manu="manu"></OrderForms>
+        </v-container>
+      </v-tab-item>
+      <v-tab-item value="emailManagement" :transition="false">
+        <v-container class="py-0">
+          <OrderEmails :manu="manu"></OrderEmails>
+        </v-container>
+      </v-tab-item>
     </v-tabs>
   </v-card>
 </template>
 <script>
 import GeneralSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerGeneralSetting";
+import OrderForms from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderForms";
+import OrderEmails from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderEmails";
 
 export default {
   components: {
     GeneralSetting,
+    OrderForms,
+    OrderEmails,
   },
   props: {
     manu: {

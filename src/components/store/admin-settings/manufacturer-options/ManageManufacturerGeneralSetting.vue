@@ -134,29 +134,10 @@ export default {
   async mounted() {
     this.active = this.manu.active;
     this.displayName = this.manu.showName;
-    let { prefix, isAutomatic } = await this.getManufacturerPrefixes(
-      this.manu.id
-    );
-    this.manufacturer.isAutomatic = isAutomatic;
-    this.manufacturer.prefix = prefix;
+    this.manufacturer.isAutomatic = this.manu.isAutomatic;
+    this.manufacturer.prefix = this.manu.prefix;
   },
   methods: {
-    async getManufacturerPrefixes(manuId) {
-      try {
-        const resp = await this.$http.get(
-          `/manufacturers/prefix/${this.storeId}/${manuId}`
-        );
-
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-      return null;
-    },
     close() {
       this.displayName = "";
     },

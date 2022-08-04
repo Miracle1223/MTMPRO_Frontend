@@ -178,7 +178,12 @@ export default {
       }
       return null;
     },
-    manageManu(item) {
+    async manageManu(item) {
+      let { prefix, isAutomatic, showManuCode } =
+        await this.getManufacturerPrefixes(item.id);
+      item.prefix = prefix;
+      item.isAutomatic = isAutomatic;
+      item.showManuCode = showManuCode;
       this.$emit("manage-manu", item);
     },
   },
