@@ -8,14 +8,19 @@
 
       <v-tab-item value="general" :transition="false">
         <v-container class="py-0">
-          general component----------------------
+          <GeneralSetting></GeneralSetting>
         </v-container>
       </v-tab-item>
     </v-tabs>
   </v-card>
 </template>
 <script>
+import GeneralSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerGeneralSetting";
+
 export default {
+  components: {
+    GeneralSetting,
+  },
   props: {
     curManu: {
       type: Object,
