@@ -24,10 +24,13 @@
               <v-tab href="#email"
                 ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
               >
-              <v-tab href="#manufacturers"
+              <!-- <v-tab href="#manufacturers"
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
-              >
+              > -->
+              <v-tab href="#manufacturers" @click="curManu = null"
+                ><v-icon left size="17">mdi-factory</v-icon>Manfacturers
+              </v-tab>
               <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               >
@@ -90,7 +93,7 @@
               ><v-icon left size="17">mdi-email-outline</v-icon>Order
               Emails</v-tab
             >
-            <v-tab href="#manufacturers"
+            <v-tab href="#manufacturers" @click="curManu = null"
               ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
               Options</v-tab
             >
@@ -135,7 +138,16 @@
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
             <v-tab-item value="manufacturers" class="mb-10" :transition="false">
-              <Manufacturers ref="manufacturer"></Manufacturers>
+              <ManageManufacturerSetting
+                ref="storeManufacturers"
+                v-if="curManu"
+                :manu="curManu"
+              ></ManageManufacturerSetting>
+              <ManageStoreManufacturers
+                ref="storeManufacturers"
+                @manage-manu="showManuDetailSetting"
+                v-else
+              ></ManageStoreManufacturers>
             </v-tab-item>
             <v-tab-item value="alterations" class="mb-10" :transition="false">
               <Alterations ref="alterations"></Alterations>
@@ -185,7 +197,8 @@
 
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
-import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOptions";
+import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
+import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
 import Alterations from "@/components/store/admin-settings/alterations/ManageAlterations";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
@@ -203,7 +216,8 @@ export default {
   name: "AdminSettings",
   components: {
     Forms,
-    Manufacturers,
+    ManageStoreManufacturers,
+    ManageManufacturerSetting,
     ManageTemplates,
     ManageOrderEmails,
     Status,
@@ -218,6 +232,7 @@ export default {
   data() {
     return {
       loading: false,
+      curManu: null,
     };
   },
   mounted() {
@@ -243,8 +258,16 @@ export default {
       },
     },
   },
+  watch: {
+    tab(v) {
+      this.curManu = null;
+    },
+  },
   methods: {
     openSupportSite,
+    showManuDetailSetting(manu) {
+      this.curManu = manu;
+    },
   },
 };
 </script>
