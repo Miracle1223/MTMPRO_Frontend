@@ -39,7 +39,7 @@
             small
             depressed
             id="manage-manufacturer-displayName"
-            @click="ManageManf(item)"
+            @click="manageManu(item)"
             class="float-right primary--text"
           >
             <v-icon size="15" class="mr-2">mdi-cog</v-icon>
@@ -177,6 +177,9 @@ export default {
         this.$root.openSnackbar(obj);
       }
       return null;
+    },
+    manageManu(item) {
+      this.$emit("manage-manu", item);
     },
   },
   computed: {
