@@ -24,10 +24,13 @@
               <v-tab href="#email"
                 ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
               >
-              <v-tab href="#manufacturers"
+              <!-- <v-tab href="#manufacturers"
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
-              >
+              > -->
+              <v-tab href="#manufacturers"
+                ><v-icon left size="17">mdi-factory</v-icon>Manfacturers
+              </v-tab>
               <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               >
@@ -185,7 +188,7 @@
 
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
-import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOptions";
+import Manufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
 import Alterations from "@/components/store/admin-settings/alterations/ManageAlterations";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
