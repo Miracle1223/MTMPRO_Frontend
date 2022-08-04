@@ -141,6 +141,7 @@
               <ManageManufacturerSetting
                 ref="storeManufacturers"
                 v-if="curManu"
+                :manu="curManu"
               ></ManageManufacturerSetting>
               <ManageStoreManufacturers
                 ref="storeManufacturers"

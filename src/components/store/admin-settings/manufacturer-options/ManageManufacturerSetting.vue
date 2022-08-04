@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">My Manufacturer</v-card-title>
+    <v-card-title class="headline pb-4">{{ manu.name }}</v-card-title>
     <v-tabs ref="tabs" v-model="tab" class="horizontal">
       <v-tab href="#general"> General Settings </v-tab>
       <v-tab href="#orderForms"> Order Forms </v-tab>
@@ -8,7 +8,7 @@
 
       <v-tab-item value="general" :transition="false">
         <v-container class="py-0">
-          <GeneralSetting></GeneralSetting>
+          <GeneralSetting :manu="manu"></GeneralSetting>
         </v-container>
       </v-tab-item>
     </v-tabs>
@@ -22,7 +22,7 @@ export default {
     GeneralSetting,
   },
   props: {
-    curManu: {
+    manu: {
       type: Object,
       default: () => {},
     },
