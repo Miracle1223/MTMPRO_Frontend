@@ -443,22 +443,6 @@
               </v-menu>
             </div>
           </div>
-          <v-overlay v-show="bShowOverlay" opacity="0.5" z-index="100">
-            <v-progress-circular
-              indeterminate
-              color="#f5f5f5"
-              size="62"
-              width="2"
-              class="d-flex align-center justify-center"
-              ><v-img
-                class="d-flex"
-                src="../../assets/imgs/load_ico.png"
-                max-height="18px"
-                max-width="24px"
-                style="margin-top: -4px"
-              ></v-img
-            ></v-progress-circular>
-          </v-overlay>
           <v-data-table
             ref="dataTable"
             fixed-header
@@ -473,6 +457,7 @@
             :search="search"
             :options.sync="options"
             :server-items-length="total"
+            :loading="isLoading"
             flat
             no-data-text="No Data"
           >
@@ -1008,7 +993,7 @@ export default {
       options: {
         groupBy: [],
         groupDesc: [],
-        itemsPerPage: 25,
+        itemsPerPage: 50,
         multiSort: false,
         mustSort: false,
         page: 1,
@@ -1039,7 +1024,8 @@ export default {
       previousOptions: null,
       selectedCount: 0,
       totalCount: 0,
-      bShowOverlay: false,
+      isLoading: false,
+      bAppend: false,
     };
   },
   watch: {
@@ -1441,12 +1427,21 @@ export default {
     // },
     async fetchAllOrders(bAppend = false) {
       const vm = this;
+      if (vm.bAppend && bAppend) {
+        return;
+      }
+      vm.bAppend = bAppend;
       if (!bAppend) {
         vm.extraOptions.offset = 1;
+        const wrapper = this.$refs.dataTable.$el.children[0];
+        if (wrapper) {
+          wrapper.scrollTop = 0;
+        }
       } else {
         vm.extraOptions.offset++;
       }
       try {
+        vm.isLoading = true;
         const resp = await vm.$http.post(
           "/garment/store/" + parseInt(vm.storeId),
           {
@@ -1456,7 +1451,8 @@ export default {
         );
 
         const { total, garments, statuses, options, extra } = resp.data;
-        vm.bShowOverlay = false;
+        vm.isLoading = false;
+        vm.bAppend = false;
 
         if (
           !_.isEqual(options, vm.options) ||
@@ -1497,6 +1493,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.bAppend = false;
     },
     async fetchGarment(garmentId) {
       const vm = this;
@@ -2308,7 +2305,6 @@ export default {
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
-        this.bShowOverlay = true;
         this.fetchAllOrders(true);
       }
     },
