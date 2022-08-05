@@ -18,12 +18,12 @@
               <v-card-subtitle class="caps pb-2 pl-2 pt-1"
                 >Order Management</v-card-subtitle
               >
-              <v-tab href="#forms"
+              <!-- <v-tab href="#forms"
                 ><v-icon left size="18">mdi-table</v-icon>Order Forms</v-tab
               >
               <v-tab href="#email"
                 ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
-              >
+              > -->
               <!-- <v-tab href="#manufacturers"
                 ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
                 Options</v-tab
@@ -85,14 +85,14 @@
             </v-card>
           </template>
           <template v-else>
-            <v-tab href="#forms"
+            <!-- <v-tab href="#forms"
               ><v-icon left size="17">mdi-file-document-outline</v-icon>Order
               Forms</v-tab
             >
             <v-tab href="#email"
               ><v-icon left size="17">mdi-email-outline</v-icon>Order
               Emails</v-tab
-            >
+            > -->
             <v-tab href="#manufacturers" @click="curManu = null"
               ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
               Options</v-tab

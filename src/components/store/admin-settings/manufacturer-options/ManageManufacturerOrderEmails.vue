@@ -40,114 +40,121 @@
         Recipients to be CC'd or BCC'd on orders sent by email
       </div>
 
-      <div class="mt-n5 mb-4" v-if="manufacturer">
-        <v-row class="py-5">
-          <v-col class="col-12 col-md-4">
-            <v-radio-group
-              v-model="manufacturer.carbonType"
-              dense
-              hide-details
-              class="mt-0 pt-0"
-            >
-              <v-radio :value="'cc'" label="CC"> </v-radio>
-              <v-card-text class="pa-0 explainer mb-5"
-                >All recipients are included on one email and can see other
-                recipients</v-card-text
+      <div
+        v-for="(manufacturer, index) in manufacturers"
+        :key="manufacturer.id"
+      >
+        <div class="mt-n5 mb-4">
+          <v-row class="py-5">
+            <v-col class="col-12 col-md-4">
+              <v-radio-group
+                v-model="manufacturer.carbonType"
+                dense
+                hide-details
+                class="mt-0 pt-0"
               >
-              <v-radio :value="'bcc'" label="BCC"></v-radio>
-              <v-card-text class="pa-0 explainer"
-                >Each recipient receives a separate email and cannot see other
-                recipients
-              </v-card-text>
-            </v-radio-group>
-          </v-col>
-          <v-divider vertical></v-divider>
-          <v-col class="col-12 col-md-8">
-            <v-card-text class="pt-0 pr-2">
-              <form autocomplete="off">
-                <v-text-field
-                  dense
-                  outlined
-                  :disabled="manufacturer.isSetByGlobalAdmin"
-                  :readonly="manufacturer.isSetByGlobalAdmin"
-                  v-model="manufacturer.fixedMail"
-                  class="recipient-email"
-                  placeholder="Recipient Email Address"
-                  prepend-inner-icon="mdi-email"
-                  v-on:keydown.enter.prevent
-                  @blur:rules="[rules.email]"
+                <v-radio :value="'cc'" label="CC"> </v-radio>
+                <v-card-text class="pa-0 explainer mb-5"
+                  >All recipients are included on one email and can see other
+                  recipients</v-card-text
                 >
-                  <template v-slot:append>
-                    <v-tooltip bottom max-width="200">
-                      <template
-                        v-slot:activator="{ on }"
-                        v-if="manufacturer.isSetByGlobalAdmin"
-                      >
-                        <v-icon
-                          v-on="on"
-                          size="18"
-                          color="grey"
-                          style="margin-top: 1px; cursor: pointer"
-                        >
-                          mdi-info-circle-outline
-                        </v-icon>
-                      </template>
-                      <span
-                        >This is the default email address for
-                        {{ manufacturer.name }}
-                        and cannot be changed
-                      </span>
-                    </v-tooltip>
-                  </template>
-                </v-text-field>
-                <transition-group name="slide-x-transition" tag="div">
+                <v-radio :value="'bcc'" label="BCC"></v-radio>
+                <v-card-text class="pa-0 explainer"
+                  >Each recipient receives a separate email and cannot see other
+                  recipients
+                </v-card-text>
+              </v-radio-group>
+            </v-col>
+            <v-divider vertical></v-divider>
+            <v-col class="col-12 col-md-8">
+              <v-card-text class="pt-0 pr-2">
+                <form autocomplete="off">
                   <v-text-field
-                    :autofocus="indexE === manufacturer.emails.length - 1"
-                    :ref="'newField'"
                     dense
                     outlined
-                    v-for="(email, indexE) in manufacturer.emails"
-                    v-on:keydown.enter.prevent
-                    :key="email + indexE"
-                    v-model="email.email"
+                    :disabled="manufacturer.isSetByGlobalAdmin"
+                    :readonly="manufacturer.isSetByGlobalAdmin"
+                    v-model="manufacturer.fixedMail"
                     class="recipient-email"
-                    placeholder="Recipient Email"
+                    placeholder="Recipient Email Address"
                     prepend-inner-icon="mdi-email"
-                    append-outer-icon="mdi-trash-can-outline"
-                    @click:append-outer="deleteEmailField(email, index, indexE)"
-                    :rules="[rules.email]"
+                    v-on:keydown.enter.prevent
+                    @blur:rules="[rules.email]"
                   >
-                    <template v-slot:append-outer>
-                      <v-btn
-                        icon
-                        small
-                        @click="deleteEmailField(email, index, indexE)"
-                      >
-                        <v-icon color="error" size="16"
-                          >mdi-trash-can-outline</v-icon
+                    <template v-slot:append>
+                      <v-tooltip bottom max-width="200">
+                        <template
+                          v-slot:activator="{ on }"
+                          v-if="manufacturer.isSetByGlobalAdmin"
                         >
-                      </v-btn>
-                    </template></v-text-field
-                  >
-                </transition-group>
-              </form>
-              <v-btn
-                text
-                color="primary"
-                @click="addEmailField(index)"
-                class="mb-4 mt-n2"
-              >
-                <v-icon size="18" left>mdi-plus</v-icon>
-                Add Recipient
-              </v-btn>
-            </v-card-text>
-          </v-col>
-        </v-row>
-        <v-card-actions class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8">
-          <v-btn color="primary" @click="saveEmails(index)" elevation="0">
-            Save
-          </v-btn>
-        </v-card-actions>
+                          <v-icon
+                            v-on="on"
+                            size="18"
+                            color="grey"
+                            style="margin-top: 1px; cursor: pointer"
+                          >
+                            mdi-info-circle-outline
+                          </v-icon>
+                        </template>
+                        <span
+                          >This is the default email address for
+                          {{ manufacturer.name }}
+                          and cannot be changed
+                        </span>
+                      </v-tooltip>
+                    </template>
+                  </v-text-field>
+                  <transition-group name="slide-x-transition" tag="div">
+                    <v-text-field
+                      :autofocus="indexE === manufacturer.emails.length - 1"
+                      :ref="'newField'"
+                      dense
+                      outlined
+                      v-for="(email, indexE) in manufacturer.emails"
+                      v-on:keydown.enter.prevent
+                      :key="email + indexE"
+                      v-model="email.email"
+                      class="recipient-email"
+                      placeholder="Recipient Email"
+                      prepend-inner-icon="mdi-email"
+                      append-outer-icon="mdi-trash-can-outline"
+                      @click:append-outer="
+                        deleteEmailField(email, index, indexE)
+                      "
+                      :rules="[rules.email]"
+                    >
+                      <template v-slot:append-outer>
+                        <v-btn
+                          icon
+                          small
+                          @click="deleteEmailField(email, index, indexE)"
+                        >
+                          <v-icon color="error" size="16"
+                            >mdi-trash-can-outline</v-icon
+                          >
+                        </v-btn>
+                      </template></v-text-field
+                    >
+                  </transition-group>
+                </form>
+                <v-btn
+                  text
+                  color="primary"
+                  @click="addEmailField(index)"
+                  class="mb-4 mt-n2"
+                >
+                  <v-icon size="18" left>mdi-plus</v-icon>
+                  Add Recipient
+                </v-btn>
+              </v-card-text>
+            </v-col>
+          </v-row>
+          <v-card-actions class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8">
+            <v-btn color="primary" @click="saveEmails(index)" elevation="0">
+              Save
+            </v-btn>
+          </v-card-actions>
+        </div>
       </div>
     </v-card-text>
   </v-card>
@@ -169,7 +176,6 @@ export default {
       tempManuf: [],
       rules: formInputRules,
       manufacturers: [],
-      manufacturer: null,
     };
   },
   async mounted() {
@@ -223,9 +229,7 @@ export default {
       // get all manufacturers
       const vm = this;
       try {
-        const resp = await vm.$http.get(
-          `/manufacturers?storeId=${this.storeId}`
-        );
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
         const dataArray = resp.data;
         for (const el of dataArray) {
           const emails = await vm.getAllEmails(el.id);
@@ -243,7 +247,7 @@ export default {
           }
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
+              if (ele.storeId === vm.storeId) {
                 el["showName"] = ele.displayName ? ele.displayName : null;
               }
             });
@@ -254,12 +258,9 @@ export default {
             el.showName = el.name;
           }
         }
-        this.manufacturers = [...dataArray];
-        this.manufacturer = this.manufacturers.find(
-          (manu) => this.manu.id == manu.id
-        );
+        vm.manufacturers = dataArray.filter((item) => item.id == vm.manu.id);
         // make a copy of manufacturers to check wether user added or modified order emails
-        this.tempManuf = JSON.parse(JSON.stringify([...this.manufacturers]));
+        vm.tempManuf = JSON.parse(JSON.stringify([...vm.manufacturers]));
       } catch (error) {
         const obj = {
           message: `${error}`,

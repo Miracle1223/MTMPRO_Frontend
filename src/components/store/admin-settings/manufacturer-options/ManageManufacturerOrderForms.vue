@@ -155,6 +155,7 @@
       @newForm="addNewForm"
       ref="createModal"
       :existingforms="forms"
+      :manu="manu"
     ></create-form-modal>
 
     <delete-form-modal
@@ -174,7 +175,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal";
+import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
 import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
 export default {
