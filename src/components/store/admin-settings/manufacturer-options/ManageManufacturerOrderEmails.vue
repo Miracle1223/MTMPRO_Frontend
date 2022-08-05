@@ -176,6 +176,7 @@ export default {
       tempManuf: [],
       rules: formInputRules,
       manufacturers: [],
+      isSaving: false,
     };
   },
   async mounted() {
@@ -311,7 +312,12 @@ export default {
     },
     // save Emails
     async saveEmails(index) {
+      if (this.isSaving) {
+        return;
+      }
+      console.log(this.isSaving);
       try {
+        this.isSaving = true;
         let addedMail = [];
         // if fixedEmail (primary email) is added
         if (
@@ -370,7 +376,7 @@ export default {
           color: "success",
         };
         this.$emit("updateData");
-        this.getManufacturers();
+        await this.getManufacturers();
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
@@ -379,6 +385,7 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+      this.isSaving = false;
     },
   },
 };
