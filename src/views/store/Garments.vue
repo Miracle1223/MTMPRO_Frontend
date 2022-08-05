@@ -457,7 +457,7 @@
             :search="search"
             :options.sync="options"
             :server-items-length="total"
-            loading
+            :loading="isLoading"
             loader-height="2"
             flat
             no-data-text="No Data"
@@ -2425,6 +2425,7 @@ export default {
   tr.v-data-table__progress > th.column {
     height: 0px !important;
     padding: 0px !important;
+    position: inherit;
   }
 
   .v-data-footer {
