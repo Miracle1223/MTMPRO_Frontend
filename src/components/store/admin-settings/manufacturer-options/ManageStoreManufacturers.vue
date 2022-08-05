@@ -9,6 +9,7 @@
       <v-btn
         color="primary"
         id="new-form"
+        @click="$refs.createModal.open()"
         :block="$vuetify.breakpoint.xs"
         :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         elevation="0"
@@ -55,15 +56,22 @@
       @updateData="updateData"
       ref="manageManfModal"
     ></ManufModal>
+    <create-form-modal
+      @newForm="addNewForm"
+      ref="createModal"
+      :existingforms="forms"
+    ></create-form-modal>
   </v-card>
 </template>
 
 <script lang="ts">
 import ManufModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerModal.vue";
+import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
     ManufModal,
+    CreateFormModal,
   },
   data() {
     return {
@@ -78,10 +86,12 @@ export default {
       editedIndex: -1,
       editingManu: null,
       emails: null,
+      forms: [],
     };
   },
   mounted() {
     this.getManufacturers();
+    this.fetchForms();
   },
   methods: {
     async ManageManf(data) {
@@ -120,6 +130,23 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchForms() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        vm.forms = resp.data.filter((el) => el.garmentType);
+        vm.update();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async getManufacturers() {
@@ -185,6 +212,29 @@ export default {
       item.isAutomatic = isAutomatic;
       item.showManuCode = showManuCode;
       this.$emit("manage-manu", item);
+    },
+    update() {
+      this.$forceUpdate();
+    },
+    addNewForm(item) {
+      this.getManufacturers();
+      item.forEach((item) => {
+        this.forms.push(item);
+        this.formsfortable.push(item);
+      });
+      const list = this.forms.map((el) => el.manufacturer.name);
+      const dupl = list.reduce((list, item, index, array) => {
+        if (
+          array.indexOf(item, index + 1) !== -1 &&
+          list.indexOf(item) === -1
+        ) {
+          list.push(item);
+        }
+        return list;
+      }, []);
+      if (dupl && dupl.length) {
+        this.fetchForms();
+      }
     },
   },
   computed: {
