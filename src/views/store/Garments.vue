@@ -366,7 +366,7 @@
                     color="primary"
                     :disabled="!selectedGarments.length"
                   >
-                    <v-icon size="17" class="ml-n1 pr-1">mdi-menu-down</v-icon>
+                    <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
                     Update Garments
                   </v-btn>
                 </template>
@@ -457,7 +457,8 @@
             :search="search"
             :options.sync="options"
             :server-items-length="total"
-            :loading="isLoading"
+            loading
+            loader-height="2"
             flat
             no-data-text="No Data"
           >
@@ -682,7 +683,7 @@
               </v-menu>
               <v-icon
                 color="error"
-                size="18"
+                size="16"
                 class="ml-1"
                 v-if="item.priority == 'rush'"
               >
@@ -690,7 +691,7 @@
               </v-icon>
               <v-icon
                 color="#585858"
-                size="18"
+                size="16"
                 class="ml-1"
                 v-if="item.shipToClient"
               >
@@ -2421,6 +2422,11 @@ export default {
       }
     }
   }
+  tr.v-data-table__progress > th.column {
+    height: 0px !important;
+    padding: 0px !important;
+  }
+
   .v-data-footer {
     position: fixed;
     bottom: 0;
