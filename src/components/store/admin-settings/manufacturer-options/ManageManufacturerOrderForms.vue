@@ -319,7 +319,7 @@ export default {
     },
     async fetchForms() {
       const vm = this;
-      vm.setLoading(true);
+      // vm.setLoading(true);
       try {
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
         vm.forms = resp.data.filter((el) => {
@@ -328,7 +328,7 @@ export default {
         vm.formsfortable = resp.data.filter((el) => {
           return el.manufacturer.id == this.manu.id;
         });
-        vm.setLoading(false);
+        // vm.setLoading(false);
         vm.update();
       } catch (error) {
         const obj = {
