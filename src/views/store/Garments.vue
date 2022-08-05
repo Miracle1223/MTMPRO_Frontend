@@ -374,7 +374,7 @@
                   <v-list dense class="py-0">
                     <v-list-item @click="updateStatus()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-timeline-text</v-icon
                         >
                       </v-list-item-icon>
@@ -385,7 +385,7 @@
                     <!-- Need-by date -->
                     <v-list-item @click="openDatePickerModal1()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-calendar-alert</v-icon
                         >
                       </v-list-item-icon>
@@ -396,7 +396,7 @@
                     <!-- Est shipping date -->
                     <v-list-item @click="openDatePickerModal2()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="18" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-airplane-clock</v-icon
                         >
                       </v-list-item-icon>
@@ -409,7 +409,7 @@
                     <!-- Garment Number -->
                     <v-list-item @click="openEditGarmentNumberModal()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-pound</v-icon
                         >
                       </v-list-item-icon>
@@ -420,7 +420,7 @@
                     <!-- Ship to Client -->
                     <v-list-item @click="openShipToClientModal()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-truck</v-icon
                         >
                       </v-list-item-icon>
@@ -430,7 +430,7 @@
                     </v-list-item>
                     <v-list-item @click="openRushStatusModal()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-timer-alert</v-icon
                         >
                       </v-list-item-icon>
@@ -558,12 +558,12 @@
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex flex-column">
-                <div class="d-flex justify-space-between align-center">
+                <div class="d-flex align-center">
                   <div>{{ item.fabricName }}</div>
                   <div v-if="item.fabricNumber">
-                    &nbsp;#{{ item.fabricNumber }}
+                    &nbsp;{{ item.fabricNumber }}
                   </div>
-                  <div>
+                  <div class="ml-auto">
                     <fabric-order-status
                       :isPOEnabled="isPOEnabled"
                       :fabricStatus="item.firstFabricStatus"
@@ -605,12 +605,12 @@
                     </v-menu>
                   </div> -->
                 </div>
-                <div class="d-flex justify-space-between align-center">
+                <div class="d-flex align-center">
                   <div>{{ item.fabricName2 }}</div>
                   <div v-if="item.fabricNumber2">
-                    &nbsp;#{{ item.fabricNumber2 }}
+                    &nbsp;{{ item.fabricNumber2 }}
                   </div>
-                  <div>
+                  <div class="ml-auto">
                     <fabric-order-status
                       :isPOEnabled="isPOEnabled"
                       :fabricStatus="item.secondFabricStatus"
@@ -687,7 +687,7 @@
                 class="ml-1"
                 v-if="item.priority == 'rush'"
               >
-                mdi-clock-alert
+                mdi-timer-alert
               </v-icon>
               <v-icon
                 color="#585858"
