@@ -442,7 +442,8 @@
                         hide-details
                         dense
                       ></v-checkbox>
-                      <!-- <v-checkbox
+                      <v-checkbox
+                        v-model="shipToClient"
                         class="mt-3 pb-1"
                         color="grey darken-4"
                         label="Ship to Client"
@@ -452,15 +453,16 @@
                         dense
                       ></v-checkbox>
                       <v-menu
-                        ref="expectedBymenu"
-                        v-model="expectedBymenu"
+                        ref="estShippingDateMenu"
+                        v-model="estShippingDateMenu"
                         :close-on-content-click="false"
-                        :return-value.sync="expectedBy"
+                        :return-value.sync="estShippingDate"
                         transition="scale-transition"
                         offset-y
                       >
                         <template v-slot:activator="{ on }">
                           <v-text-field
+                            v-model="estShippingDate"
                             label="Est. Shipping Date"
                             prepend-inner-icon="mdi-airplane-clock"
                             readonly
@@ -473,13 +475,15 @@
                         </template>
                         <v-date-picker
                           :min="new Date().toISOString().slice(0, 10)"
-                          ref="picker"
+                          v-model="defaultFormatDate1"
+                          ref="picker1"
                           color="accent"
                           no-title
                           class="pb-3"
+                          @input="$refs.updateGarmentDiv.focus()"
                         >
                         </v-date-picker>
-                      </v-menu> -->
+                      </v-menu>
                     </form>
                   </v-card-text>
                   <v-card-actions class="pt-7 px-6 pb-4">
@@ -1043,6 +1047,15 @@
           >Rush {{ garment.expected_by | twoformatyear }}
         </v-chip>
 
+        <v-icon
+          color="#585858"
+          size="18"
+          class="ml-1"
+          v-if="garment.shipToClient"
+        >
+          mdi-truck
+        </v-icon>
+
         <v-card-text class="px-0 py-3">
           <v-hover v-slot:default="{ hover }">
             <v-btn
@@ -1292,8 +1305,12 @@ export default {
       previousOrder: "",
       expectedBy: "",
       expectedBymenu: false,
+      estShippingDate: "",
+      estShippingDateMenu: false,
       defaultFormatDate: "",
+      defaultFormatDate1: "",
       priority: false,
+      shipToClient: false,
       hoverFabric: false,
       fabric: {
         fabric_image: "",
@@ -1444,11 +1461,21 @@ export default {
     defaultFormatDate(value) {
       this.expectedBy = this.formatDate(value);
     },
+    defaultFormatDate1(value) {
+      this.estShippingDate = this.formatDate(value);
+    },
     expectedBy(val) {
       if (!val) {
         this.defaultFormatDate = "";
       } else if (val && this.$refs.expectedBymenu) {
         this.$refs.expectedBymenu.save(val);
+      }
+    },
+    estShippingDate(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      } else if (val && this.$refs.estShippingDateMenu) {
+        this.$refs.estShippingDateMenu.save(val);
       }
     },
     fabricInfoMenu(val) {
@@ -1538,11 +1565,23 @@ export default {
         payload.data.push(obj);
       });
       try {
+        payload.data.push({
+          id: -1,
+          value: vm.estShippingDate,
+          garmentId: vm.garment.id,
+        });
+        payload.data.push({
+          id: -2,
+          value: vm.shipToClient,
+          garmentId: vm.garment.id,
+        });
         await vm.$http.post("garment/designFields/add", payload);
         vm.garment.garmentNumber = vm.garmentNumber;
         vm.garment.priority = vm.priority ? "rush" : "standard";
         vm.garment.expected_by = vm.expectedBy;
         vm.garment.last_order = vm.previousOrder;
+        vm.garment.shipToClient = vm.shipToClient;
+        vm.garment.estShippingDate = vm.estShippingDate;
         const obj = {
           message: "Order info updated",
           color: "success",
@@ -2527,6 +2566,8 @@ export default {
       vm.previousOrder = vm.garment.last_order;
       vm.expectedBy = vm.garment.expected_by;
       vm.priority = vm.garment.priority === "rush" ? true : false;
+      vm.estShippingDate = vm.garment.estShippingDate;
+      vm.shipToClient = vm.garment.shipToClient;
       const manufacturerId = vm.garment.form
         ? vm.garment.form.manufacturer.id
         : vm.garment.manufacturerId;

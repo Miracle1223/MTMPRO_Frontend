@@ -74,9 +74,9 @@
                     },
                   ]"
                 >
-                  <v-list-item-icon class="mr-4">
+                  <!-- <v-list-item-icon class="mr-4">
                     <v-icon>{{ link.icon }}</v-icon>
-                  </v-list-item-icon>
+                  </v-list-item-icon> -->
                   <v-list-item-content>
                     <v-list-item-title>{{ link.title }}</v-list-item-title>
                   </v-list-item-content>
@@ -115,14 +115,15 @@
           v-if="$route.path !== '/'"
           @click.stop="drawer = !drawer"
           icon
+          small
           :class="[
-            'mr-2',
+            'ml-0',
             { 'app-bar-hamburger': $auth.isGlobalAdmin },
             { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
             { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
           ]"
         >
-          <v-icon size="30">mdi-menu</v-icon>
+          <v-icon size="21">mdi-menu</v-icon>
         </v-btn>
 
         <!-- Store Name -->
@@ -429,6 +430,11 @@ export default Vue.extend({
         title: "Fabric Sources",
         path: "/fabric-sources",
         icon: "mdi-tshirt-v-outline",
+      },
+      {
+        title: "Alterations",
+        path: "/alterations",
+        icon: "mdi-tag",
       },
     ],
     storeLinks: [
