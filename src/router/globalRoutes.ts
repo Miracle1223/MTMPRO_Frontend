@@ -45,4 +45,10 @@ export const globalRoutes = [
     component: () => import("@/views/global/FabricSources.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
+  {
+    path: "/alterations",
+    name: "alterations",
+    component: () => import("@/views/global/ManageAlterations.vue"),
+    beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
+  },
 ];

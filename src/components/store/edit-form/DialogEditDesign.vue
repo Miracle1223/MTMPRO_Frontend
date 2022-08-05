@@ -555,11 +555,9 @@
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
-              <v-card-text
-                class="pt-5 pb-3 pl-3"
-                v-if="selectedChildElement.hint"
+              <v-card-text class="pl-3 pb-0" v-if="selectedChildElement.hint"
                 ><v-icon size="18" class="mr-2" style="margin-top: -2px"
-                  >mdi-lightbulb-on-outline</v-icon
+                  >mdi-information-outline</v-icon
                 >{{ selectedChildElement.hint }}</v-card-text
               >
               <v-card-text

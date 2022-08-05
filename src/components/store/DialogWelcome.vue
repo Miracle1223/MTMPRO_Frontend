@@ -102,7 +102,7 @@ export default {
       this.isOpen = false;
     },
     goSettings() {
-      this.$router.push("admin-settings?tab=forms");
+      this.$router.push("admin-settings?tab=manufacturers");
     },
     goProfile() {
       this.$router.push("profile");
