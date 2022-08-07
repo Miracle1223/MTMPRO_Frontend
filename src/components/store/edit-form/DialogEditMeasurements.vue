@@ -559,23 +559,9 @@ export default {
   },
   watch: {
     item(index) {
-      const vm = this;
-      let dataArray = JSON.parse(JSON.stringify(this.garment));
-      if (this.searchFields) {
-        const lowerSearch = this.searchFields.toLowerCase();
-        dataArray.forEach((el) => {
-          el.form = el.form.filter((field) =>
-            field.name.toLowerCase().includes(lowerSearch)
-          );
-        });
-      }
-      if (vm.checkForm) {
-        dataArray.forEach((el) => {
-          el.form = el.form.filter(
-            (field) => !field.selected && field.selected !== 0
-          );
-        });
-      }
+      // let dataArray = JSON.parse(JSON.stringify(this.garment));
+      let dataArray = this.childFields;
+
       if (!this.clickedSelected) {
         dataArray.forEach((element) => {
           let founditem = element.form.find((el) => el.tid === index);
@@ -595,7 +581,7 @@ export default {
         if (index < this.tcounter - 1) {
           this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
             // container: ".scrollbox",
-            container: vm.$refs.scrollbox,
+            container: this.$refs.scrollbox,
             easing: "easeOutQuad",
           });
           // this.$refs.scrollbox.scrollTop = 57.5 * index;
