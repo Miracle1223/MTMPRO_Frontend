@@ -23,9 +23,8 @@
       <v-card-title class="title pt-8 pb-2">Custom Name</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-5">
-          Setting a custom display name will replace the name '{{
-            manufacturer.name
-          }}' everywhere in MTMPRO.
+          Setting a custom display name will replace the name '{{ manu.name }}'
+          everywhere in MTMPRO.
         </div>
         <div class="d-flex align-center pt-2 pb-7">
           <v-text-field
@@ -46,9 +45,9 @@
       <v-card-text class="pt-0">
         <div class="pb-0">
           Automatically generates a unique garment number for each new
-          {{ manufacturer.name }} garment. Garment numbers can still be edited
-          after they are generated. Otherwise, garment numbers will be left
-          blank by default.
+          {{ manu.name }} garment. Garment numbers can still be edited after
+          they are generated. Otherwise, garment numbers will be left blank by
+          default.
         </div>
         <v-switch
           dense
@@ -56,7 +55,7 @@
           color="primary darken-1"
           v-model="manufacturer.isAutomatic"
           label="Automatically generate garment numbers"
-          @click="!manufacturer.isAutomatic && updateManufacturer()"
+          @click="updateManufacturer"
         ></v-switch>
         <!-- <v-radio-group
           dense
@@ -86,9 +85,8 @@
           >
           <div class="pb-6">
             Add a custom prefix to your garment numbers for
-            {{ manufacturer.name }}. For example, a prefix of ABC will create a
-            garment number of ABC-xxxx. Leave this field blank to omit this
-            option.
+            {{ manu.name }}. For example, a prefix of ABC will create a garment
+            number of ABC-xxxx. Leave this field blank to omit this option.
           </div>
           <div class="d-flex align-center">
             <v-text-field
