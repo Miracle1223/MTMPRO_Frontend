@@ -392,7 +392,6 @@ nav.v-navigation-drawer {
     margin-top: 0px;
     transition: all 0.3s ease;
 
-
     .v-tabs-slider-wrapper {
       transition: none;
         .v-tabs-slider {
@@ -468,8 +467,7 @@ nav.v-navigation-drawer {
 
   &.vertical {
     &.v-tabs--vertical .v-tabs-slider-wrapper {
-      /* width: 5px !important; */
-      width: 5px;
+      width: 3px !important;
     }
     .v-tabs-bar__content {
       margin-top: 10px;
@@ -485,10 +483,6 @@ nav.v-navigation-drawer {
       // border-bottom-right-radius: 5px;
       // border-top-right-radius: 5px;
       // }
-    }
-    .v-tabs-slider-wrapper {
-      /* width: 8px !important; */
-      width: 8px;
     }
   }
 }
@@ -744,7 +738,10 @@ background: $highlight-background-color !important;
       margin-top: -6px !important;
     }
 }
-
+//outline field height
+.v-text-field--outlined > .v-input__control > .v-input__slot {
+    min-height: 42px !important;
+}
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;
@@ -843,12 +840,13 @@ background: $highlight-background-color !important;
     // }
   }
 }
-// .v-input:not(.v-text-field--outlined) {
-// 	.v-label--active {
-// 		max-width: 133% !important;
-// 		transform: translateY(-24px) scale(0.9) !important;
-// 	}
-// }
+// .v-input:not(.v-text-field--outlined) 
+.v-text-field--outlined {
+	.v-label--active {
+		// max-width: 133% !important;
+		transform: translateY(-26px) scale(0.76) !important;
+	}
+}
 .v-input__icon--clear .v-icon {
   font-size: 16px;
 }

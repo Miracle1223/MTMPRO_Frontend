@@ -2,41 +2,45 @@
   <v-card ref="options" flat>
     <!-- <v-divider></v-divider> -->
     <div class="scrollable">
-      <v-card flat color="#F9F9F9">
-        <v-card-title>Status</v-card-title>
-        <v-card-text>
-          Displays the manufacturer garments when placing new orders in the
-          system.
-        </v-card-text>
-        <v-card-actions class="mx-3 py-0">
-          <v-switch
-            v-model="active"
-            dense
-            inset
-            color="success"
-            :label="true ? 'Active' : 'Inactive'"
-            class="my-0"
-          ></v-switch>
-        </v-card-actions>
-      </v-card>
-      <v-card-title class="title pb-3">Custom Display Name</v-card-title>
+      <v-card-title class="title pt-7 pb-2">Status</v-card-title>
+      <v-card-text class="pb-8">
+        <div>
+          An Active status will display the manufacturer when creating new
+          orders.
+        </div>
+        <v-switch
+          v-model="active"
+          dense
+          inset
+          color="success"
+          :label="true ? 'Active' : 'Inactive'"
+          class="pt-0"
+          hide-details
+        ></v-switch>
+      </v-card-text>
+      <v-divider></v-divider>
+      <v-card-title class="title pt-8 pb-2">Custom Name</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-5">
           Setting a custom display name will replace the name '{{
             manufacturer.name
           }}' everywhere in MTMPRO.
         </div>
-        <v-text-field
-          dense
-          v-model="displayName"
-          label="Display Name"
-          outlined
-          style="width: 50%"
-        ></v-text-field>
+        <div class="d-flex align-center pt-2 pb-7">
+          <v-text-field
+            v-model="displayName"
+            label="Display Name"
+            outlined
+            style="max-width: 350px"
+            hide-details
+          ></v-text-field>
+          <v-btn depressed class="ml-3" @click="saveDisplayName()">Save</v-btn>
+        </div>
       </v-card-text>
+      <v-divider></v-divider>
       <!-- Garment Numbers -->
-      <v-card-title class="title pt-0 pb-3"
-        >Automatic Garment Numbers</v-card-title
+      <v-card-title class="title pt-8 pb-2"
+        >Automatic Garment Numbering</v-card-title
       >
       <v-card-text class="pt-0">
         <div class="pb-0">
@@ -63,37 +67,37 @@
           >
           </v-radio>
         </v-radio-group>
-        <v-scroll-x-transition>
-          <div
-            v-if="manufacturer.isAutomatic"
-            :style="manufacturer.isAutomatic ? '' : 'opacity: .6'"
-          >
-            <div class="pt-4 pb-5">
-              Add a custom prefix to your garment numbers. For example, a prefix
-              of ABC will create a garment number of ABC-xxxx-x
-            </div>
-            <v-text-field
-              v-if="manufacturer.isAutomatic"
-              dense
-              label="Garment Number Prefix"
-              outlined
-              style="width: 50%"
-              v-model="manufacturer.prefix"
-              hide-details
-            >
-            </v-text-field>
-            <v-text-field
-              v-else
-              dense
-              label="Garment Number Prefix"
-              outlined
-              style="width: 50%"
-              hide-details
-              disabled
-            >
-            </v-text-field>
+        <div
+          v-if="manufacturer.isAutomatic"
+          :style="manufacturer.isAutomatic ? '' : 'opacity: .6'"
+          class="ml-9"
+        >
+          <v-card-subtitle class="caps">Number Prefix</v-card-subtitle>
+          <div class="pt-4 pb-5">
+            Add a custom prefix to your garment numbers. For example, a prefix
+            of ABC will create a garment number of ABC-xxxx-x
           </div>
-        </v-scroll-x-transition>
+          <v-text-field
+            v-if="manufacturer.isAutomatic"
+            dense
+            label="Garment Number Prefix"
+            outlined
+            style="width: 50%"
+            v-model="manufacturer.prefix"
+            hide-details
+          >
+          </v-text-field>
+          <v-text-field
+            v-else
+            dense
+            label="Garment Number Prefix"
+            outlined
+            style="width: 50%"
+            hide-details
+            disabled
+          >
+          </v-text-field>
+        </div>
       </v-card-text>
     </div>
 
@@ -168,7 +172,7 @@ export default {
         }
 
         const obj = {
-          message: `${this.manu.name} options saved`,
+          message: `${this.manu.name} settings updated`,
           color: "success",
         };
         this.$root.openSnackbar(obj);
