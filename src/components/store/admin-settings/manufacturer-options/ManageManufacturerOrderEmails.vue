@@ -52,6 +52,7 @@
                 dense
                 hide-details
                 class="mt-0 pt-0"
+                @change="saveEmails(index, true)"
               >
                 <v-radio :value="'cc'" label="CC"> </v-radio>
                 <v-card-text class="pa-0 explainer mb-5"
@@ -187,45 +188,6 @@ export default {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    async saveCompanyMail() {
-      if (this.companyMail && this.storeId) {
-        try {
-          const payload = {
-            storeId: this.storeId,
-            email: this.companyMail,
-          };
-          const resp = await this.$http.post("/stores/email", payload);
-          if (resp.data && resp.data.store) {
-            const obj = {
-              message: `Response email for ${resp.data.store.name} updated`,
-              color: "success",
-            };
-            this.$root.openSnackbar(obj);
-          }
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-        }
-      } else {
-        try {
-          const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
-          const obj = {
-            message: `${resp.data}`,
-            color: "success",
-          };
-          this.$root.openSnackbar(obj);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-        }
-      }
-    },
     async getManufacturers() {
       // get all manufacturers
       const vm = this;
@@ -311,11 +273,10 @@ export default {
       }
     },
     // save Emails
-    async saveEmails(index) {
+    async saveEmails(index, bCarbonSave = false) {
       if (this.isSaving) {
         return;
       }
-      console.log(this.isSaving);
       try {
         this.isSaving = true;
         let addedMail = [];
@@ -371,12 +332,13 @@ export default {
           };
           await this.$http.put("/manufacturers/email", payload2);
         }
-        const obj = {
-          message: `${this.manufacturers[index].name} details updated`,
-          color: "success",
-        };
         this.$emit("updateData");
         await this.getManufacturers();
+
+        const obj = {
+          message: bCarbonSave ? "Carbon type updated" : "Email info updated",
+          color: "success",
+        };
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
