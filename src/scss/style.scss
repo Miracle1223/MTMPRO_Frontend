@@ -446,7 +446,8 @@ nav.v-navigation-drawer {
       }
     }
     .v-tabs-slider-wrapper {
-      height: 3px !important;
+      /* height: 3px !important; */
+      height: 3px;
       .v-tabs-slider {
         background-color: #444 !important;
       }
@@ -467,7 +468,8 @@ nav.v-navigation-drawer {
 
   &.vertical {
     &.v-tabs--vertical .v-tabs-slider-wrapper {
-      width: 3px !important;
+      /* width: 3px !important; */
+      width: 3px;
     }
     .v-tabs-bar__content {
       margin-top: 10px;
