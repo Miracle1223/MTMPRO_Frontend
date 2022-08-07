@@ -1027,50 +1027,84 @@ export default {
       totalCount: 0,
       isLoading: false,
       bAppend: false,
+      initingOptions: false,
     };
   },
   watch: {
     options(v) {
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     selectedStatuses() {
       this.extraOptions.statuses = this.selectedStatuses;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curManufacturer() {
       this.extraOptions.manuId = this.curManufacturer;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curGarmentType() {
       this.extraOptions.garmentType = this.curGarmentType;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curFabricSource() {
       this.extraOptions.fabricSourceId = this.curFabricSource;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     selectedUserId() {
       this.extraOptions.userId = this.selectedUserId;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curTag() {
       this.extraOptions.tagId = this.curTag;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     dates() {
       this.extraOptions.dates = this.dates;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     dates1() {
       this.extraOptions.dates1 = this.dates1;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     selected() {
       this.extraOptions.selected = this.selected;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     search() {
       this.extraOptions.search = this.search;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
   },
@@ -1281,6 +1315,7 @@ export default {
         search: "",
         orderId: null,
       };
+
       this.selectedStatuses = [];
       this.curManufacturer = null;
       this.curGarmentType = null;
@@ -2141,19 +2176,32 @@ export default {
       if (this.lookupMode) {
         return;
       }
+      const wrapper = this.$refs.dataTable.$el.children[0];
+      if (wrapper) {
+        wrapper.scrollTop = 0;
+      }
+      this.initingOptions = true;
+
       this.saveOptions();
       this.initOptions();
       this.lookupMode = true;
       this.extraOptions.orderId = item.order.id;
-      await this.fetchAllOrders();
+      this.$nextTick(() => {
+        this.initingOptions = false;
+        this.fetchAllOrders();
+      });
     },
     cancelLookupMode() {
       if (!this.lookupMode) {
         return;
       }
       this.lookupMode = false;
+      this.initingOptions = true;
       this.restoreOptions();
-      this.fetchAllOrders();
+      this.$nextTick(() => {
+        this.initingOptions = false;
+        this.fetchAllOrders();
+      });
     },
     async checkLookup(item) {
       const vm = this;
@@ -2306,7 +2354,10 @@ export default {
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
-        this.fetchAllOrders(true);
+        console.log(scrollTop, clientHeight, scrollHeight);
+        if (scrollTop) {
+          this.fetchAllOrders(true);
+        }
       }
     },
   },
