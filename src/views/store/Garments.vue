@@ -2354,7 +2354,6 @@ export default {
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
-        console.log(scrollTop, clientHeight, scrollHeight);
         if (scrollTop) {
           this.fetchAllOrders(true);
         }
