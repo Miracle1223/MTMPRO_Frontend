@@ -12,6 +12,7 @@
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
+          :disabled="manu.hasManagedForms"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add More Order Forms
         </v-btn>
@@ -348,7 +349,15 @@ export default {
           showManuCode: vm.showManuCode,
           storeId: vm.storeId,
         };
-        return vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+        vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+
+        const obj = {
+          message: vm.showManuCode
+            ? "Manufacturer code activated"
+            : "Manufacturer code deactivated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

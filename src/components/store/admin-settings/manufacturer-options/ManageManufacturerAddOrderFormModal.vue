@@ -236,7 +236,7 @@
             >
               Add Order Forms
             </v-btn>
-            <v-btn text @click="formStep = 1"> Back </v-btn>
+            <!-- <v-btn text @click="formStep = 1"> Back </v-btn> -->
           </div>
         </v-stepper-content>
       </v-stepper>
@@ -263,7 +263,7 @@ export default {
   },
   data() {
     return {
-      formStep: 1,
+      formStep: 2,
       steps: 2,
       dialog: false,
       manufacturers: [],
@@ -328,7 +328,7 @@ export default {
       this.garmentTypeId = [];
       this.manufacturerName = null;
       this.isVerified = false;
-      this.formStep = 1;
+      this.formStep = 2;
     },
     async createForm() {
       const vm = this;
@@ -377,7 +377,7 @@ export default {
         vm.reset();
         vm.creating = false;
       }
-      this.formStep = 1;
+      this.formStep = 2;
     },
     alreadyExist(gt) {
       const vm = this;

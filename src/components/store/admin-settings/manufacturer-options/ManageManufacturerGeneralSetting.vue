@@ -10,6 +10,7 @@
         </div>
         <v-switch
           v-model="active"
+          @click="updateManufacturerShow"
           dense
           inset
           color="success"
@@ -55,6 +56,7 @@
           color="primary darken-1"
           v-model="manufacturer.isAutomatic"
           label="Automatically generate garment numbers"
+          @click="!manufacturer.isAutomatic && updateManufacturer()"
         ></v-switch>
         <!-- <v-radio-group
           dense
@@ -183,7 +185,7 @@ export default {
         }
 
         const obj = {
-          message: `${this.manu.name} settings updated`,
+          message: `Display name updated`,
           color: "success",
         };
         this.$root.openSnackbar(obj);
@@ -198,15 +200,21 @@ export default {
     async updateManufacturer() {
       const vm = this;
       try {
-        await vm.saveDisplayName();
-        await vm.updateManufacturerShow();
         const payload = {
           isAutomatic: vm.manufacturer.isAutomatic,
           prefix: vm.manufacturer.prefix,
           // showManuCode: this.manu.showManuCode,
           storeId: vm.storeId,
         };
-        return vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+        await vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+
+        const obj = {
+          message: vm.manufacturer.isAutomatic
+            ? "Number prefix saved"
+            : "Automatic info updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch {
         const obj = {
           message: `${error.response.statusText}`,
@@ -220,9 +228,14 @@ export default {
 
       try {
         const manuId = vm.manu.id;
-        await this.$http.post(`/manufacturers/show/${vm.storeId}/${manuId}`, {
+        await vm.$http.post(`/manufacturers/show/${vm.storeId}/${manuId}`, {
           isShow: vm.active,
         });
+        const obj = {
+          message: `Status updated`,
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
