@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Manufacturers</v-card-title>
     <v-card-text class="pb-3">
-      This is where all of your manufacturers are.
+      Manage all of your manufacturer settings and order forms.
     </v-card-text>
     <v-card-text class="pt-3">
       <!-- @click="$refs.createModal.open()" -->
@@ -17,9 +17,9 @@
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>
 
-      <div class="my-8 font-weight-bold">
+      <!-- <div class="my-8 font-weight-bold">
         {{ activeManu }}/{{ totalManu }} manufacturers are active
-      </div>
+      </div> -->
 
       <v-data-table
         :headers="headers"

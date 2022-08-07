@@ -272,28 +272,25 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.v-card__title.title::v-deep {
-  // font-size: 1.18rem !important;
-}
 .v-tabs.vertical::v-deep .v-tab {
   height: auto;
   padding: 12px 32px 12px 24px;
-
-  // &.v-tab--active {
-  //   color: #504156 !important;
-  //   > .theme--light.v-icon {
-  //     // color: var(--v-primary-base) !important;
-  //     color: #504156 !important;
-  //   }
-  // }
 }
+// .v-tab--active.v-tab:not(:focus)::before {
+//   opacity: 0.03;
+// }
+
+// &.v-tab--active {
+//   color: #504156 !important;
+//   > .theme--light.v-icon {
+//     // color: var(--v-primary-base) !important;
+//     color: #504156 !important;
+//   }
+// }
+// }
 // .v-tabs::v-deep .v-tabs-slider-wrapper {
 //       .v-tabs-slider {
 //         background-color: #504156 !important;
 //       }
 //     }
-
-.v-tab--active.v-tab:not(:focus)::before {
-  opacity: 0.03;
-}
 </style>
