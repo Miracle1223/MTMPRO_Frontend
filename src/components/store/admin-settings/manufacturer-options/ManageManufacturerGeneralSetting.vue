@@ -31,7 +31,7 @@
             v-model="displayName"
             label="Display Name"
             outlined
-            style="max-width: 350px"
+            style="max-width: 250px"
             hide-details
           ></v-text-field>
           <v-btn depressed class="ml-3" @click="saveDisplayName()">Save</v-btn>
@@ -44,11 +44,19 @@
       >
       <v-card-text class="pt-0">
         <div class="pb-0">
-          MTMPRO can automatically generate a unique garment number for each new
-          {{ manufacturer.name }} garment. Garment numbers can be edited after
-          they are generated.
+          Automatically generates a unique garment number for each new
+          {{ manufacturer.name }} garment. Garment numbers can still be edited
+          after they are generated. Otherwise, garment numbers will be left
+          blank by default.
         </div>
-        <v-radio-group
+        <v-switch
+          dense
+          inset
+          color="primary darken-1"
+          v-model="manufacturer.isAutomatic"
+          label="Automatically generate garment numbers"
+        ></v-switch>
+        <!-- <v-radio-group
           dense
           hide-details
           class="pt-0"
@@ -66,50 +74,53 @@
             color="black"
           >
           </v-radio>
-        </v-radio-group>
+        </v-radio-group> -->
         <div
           v-if="manufacturer.isAutomatic"
           :style="manufacturer.isAutomatic ? '' : 'opacity: .6'"
-          class="ml-9"
         >
-          <v-card-subtitle class="caps">Number Prefix</v-card-subtitle>
-          <div class="pt-4 pb-5">
-            Add a custom prefix to your garment numbers. For example, a prefix
-            of ABC will create a garment number of ABC-xxxx-x
+          <v-card-subtitle class="caps pl-0 pt-6 pb-1"
+            >Number Prefix</v-card-subtitle
+          >
+          <div class="pb-6">
+            Add a custom prefix to your garment numbers for
+            {{ manufacturer.name }}. For example, a prefix of ABC will create a
+            garment number of ABC-xxxx. Leave this field blank to omit this
+            option.
           </div>
-          <v-text-field
-            v-if="manufacturer.isAutomatic"
-            dense
-            label="Garment Number Prefix"
-            outlined
-            style="width: 50%"
-            v-model="manufacturer.prefix"
-            hide-details
-          >
-          </v-text-field>
-          <v-text-field
-            v-else
-            dense
-            label="Garment Number Prefix"
-            outlined
-            style="width: 50%"
-            hide-details
-            disabled
-          >
-          </v-text-field>
+          <div class="d-flex align-center">
+            <v-text-field
+              v-if="manufacturer.isAutomatic"
+              style="max-width: 250px"
+              v-model="manufacturer.prefix"
+              hide-details
+              outlined
+              placeholder="ABC"
+            >
+            </v-text-field>
+            <v-text-field
+              v-else
+              dense
+              outlined
+              style="max-width: 250px"
+              hide-details
+              disabled
+              placeholder="ABC"
+            >
+            </v-text-field>
+            <v-btn
+              depressed
+              class="primary--text ml-3"
+              @click="updateManufacturer"
+            >
+              Save
+            </v-btn>
+          </div>
         </div>
       </v-card-text>
     </div>
 
-    <v-card-actions class="pb-5">
-      <v-btn
-        elevation="0"
-        color="primary px-4 mx-4"
-        @click="updateManufacturer"
-      >
-        Save
-      </v-btn>
-    </v-card-actions>
+    <v-card-actions class="pb-5"> </v-card-actions>
   </v-card>
 </template>
 
