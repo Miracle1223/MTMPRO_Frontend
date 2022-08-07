@@ -374,7 +374,7 @@
                   <v-list dense class="py-0">
                     <v-list-item @click="updateStatus()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-timeline-text</v-icon
                         >
                       </v-list-item-icon>
@@ -385,7 +385,7 @@
                     <!-- Need-by date -->
                     <v-list-item @click="openDatePickerModal1()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-calendar-alert</v-icon
                         >
                       </v-list-item-icon>
@@ -396,7 +396,7 @@
                     <!-- Est shipping date -->
                     <v-list-item @click="openDatePickerModal2()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="18" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-airplane-clock</v-icon
                         >
                       </v-list-item-icon>
@@ -409,7 +409,7 @@
                     <!-- Garment Number -->
                     <v-list-item @click="openEditGarmentNumberModal()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-pound</v-icon
                         >
                       </v-list-item-icon>
@@ -420,7 +420,7 @@
                     <!-- Ship to Client -->
                     <v-list-item @click="openShipToClientModal()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-truck</v-icon
                         >
                       </v-list-item-icon>
@@ -430,7 +430,7 @@
                     </v-list-item>
                     <v-list-item @click="openRushStatusModal()">
                       <v-list-item-icon class="mr-2">
-                        <v-icon size="17" color="grey darken-1"
+                        <v-icon size="16" color="grey darken-1"
                           >mdi-timer-alert</v-icon
                         >
                       </v-list-item-icon>
@@ -558,12 +558,12 @@
             </template>
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex flex-column">
-                <div class="d-flex justify-space-between align-center">
+                <div class="d-flex align-center">
                   <div>{{ item.fabricName }}</div>
                   <div v-if="item.fabricNumber">
-                    &nbsp;#{{ item.fabricNumber }}
+                    &nbsp;{{ item.fabricNumber }}
                   </div>
-                  <div>
+                  <div class="ml-auto">
                     <fabric-order-status
                       :isPOEnabled="isPOEnabled"
                       :fabricStatus="item.firstFabricStatus"
@@ -605,12 +605,12 @@
                     </v-menu>
                   </div> -->
                 </div>
-                <div class="d-flex justify-space-between align-center">
+                <div class="d-flex align-center">
                   <div>{{ item.fabricName2 }}</div>
                   <div v-if="item.fabricNumber2">
-                    &nbsp;#{{ item.fabricNumber2 }}
+                    &nbsp;{{ item.fabricNumber2 }}
                   </div>
-                  <div>
+                  <div class="ml-auto">
                     <fabric-order-status
                       :isPOEnabled="isPOEnabled"
                       :fabricStatus="item.secondFabricStatus"
@@ -687,7 +687,7 @@
                 class="ml-1"
                 v-if="item.priority == 'rush'"
               >
-                mdi-clock-alert
+                mdi-timer-alert
               </v-icon>
               <v-icon
                 color="#585858"
@@ -1027,50 +1027,84 @@ export default {
       totalCount: 0,
       isLoading: false,
       bAppend: false,
+      initingOptions: false,
     };
   },
   watch: {
     options(v) {
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     selectedStatuses() {
       this.extraOptions.statuses = this.selectedStatuses;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curManufacturer() {
       this.extraOptions.manuId = this.curManufacturer;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curGarmentType() {
       this.extraOptions.garmentType = this.curGarmentType;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curFabricSource() {
       this.extraOptions.fabricSourceId = this.curFabricSource;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     selectedUserId() {
       this.extraOptions.userId = this.selectedUserId;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     curTag() {
       this.extraOptions.tagId = this.curTag;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     dates() {
       this.extraOptions.dates = this.dates;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     dates1() {
       this.extraOptions.dates1 = this.dates1;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     selected() {
       this.extraOptions.selected = this.selected;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
     search() {
       this.extraOptions.search = this.search;
+      if (this.initingOptions) {
+        return;
+      }
       this.fetchAllOrders();
     },
   },
@@ -1281,6 +1315,7 @@ export default {
         search: "",
         orderId: null,
       };
+
       this.selectedStatuses = [];
       this.curManufacturer = null;
       this.curGarmentType = null;
@@ -2141,19 +2176,32 @@ export default {
       if (this.lookupMode) {
         return;
       }
+      const wrapper = this.$refs.dataTable.$el.children[0];
+      if (wrapper) {
+        wrapper.scrollTop = 0;
+      }
+      this.initingOptions = true;
+
       this.saveOptions();
       this.initOptions();
       this.lookupMode = true;
       this.extraOptions.orderId = item.order.id;
-      await this.fetchAllOrders();
+      this.$nextTick(() => {
+        this.initingOptions = false;
+        this.fetchAllOrders();
+      });
     },
     cancelLookupMode() {
       if (!this.lookupMode) {
         return;
       }
       this.lookupMode = false;
+      this.initingOptions = true;
       this.restoreOptions();
-      this.fetchAllOrders();
+      this.$nextTick(() => {
+        this.initingOptions = false;
+        this.fetchAllOrders();
+      });
     },
     async checkLookup(item) {
       const vm = this;
@@ -2306,7 +2354,9 @@ export default {
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
-        this.fetchAllOrders(true);
+        if (scrollTop) {
+          this.fetchAllOrders(true);
+        }
       }
     },
   },
