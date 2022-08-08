@@ -2,7 +2,7 @@
   <v-card ref="options" flat>
     <!-- <v-divider></v-divider> -->
     <div class="scrollable">
-      <v-card-title class="title pt-7 pb-2">Status</v-card-title>
+      <v-card-title class="title pt-5 pb-2">Status</v-card-title>
       <v-card-text class="pb-8">
         <div>
           An Active status will display the manufacturer when creating new
@@ -23,16 +23,18 @@
       <v-card-title class="title pt-8 pb-2">Custom Name</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-5">
-          Setting a custom display name will replace the name '{{ manu.name }}'
-          everywhere in MTMPRO.
+          Setting a custom name will replace the name '{{ manu.name }}' in
+          MTMPRO. The original manufacturer name will still be visible in the
+          settings.
         </div>
         <div class="d-flex align-center pt-2 pb-7">
           <v-text-field
             v-model="displayName"
-            label="Display Name"
+            placeholder="Custom Name"
             outlined
             style="max-width: 250px"
             hide-details
+            clearable
           ></v-text-field>
           <v-btn depressed class="ml-3" @click="saveDisplayName()">Save</v-btn>
         </div>
@@ -44,10 +46,10 @@
       >
       <v-card-text class="pt-0">
         <div class="pb-0">
-          Automatically generates a unique garment number for each new
+          Automatically generate a unique garment number for each new
           {{ manu.name }} garment. Garment numbers can still be edited after
-          they are generated. Otherwise, garment numbers will be left blank by
-          default.
+          they are generated. If this option is not selected, garment numbers
+          will be blank by default.
         </div>
         <v-switch
           dense
@@ -183,7 +185,7 @@ export default {
         }
 
         const obj = {
-          message: `Display name updated`,
+          message: `Custom name updated`,
           color: "success",
         };
         this.$root.openSnackbar(obj);

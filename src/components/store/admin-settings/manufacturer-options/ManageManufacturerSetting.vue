@@ -1,13 +1,12 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">{{ manu.name }}</v-card-title>
-    <v-tabs ref="tabs" v-model="tab" class="horizontal">
+    <v-card-title class="headline pb-8">{{ manu.name }}</v-card-title>
+    <v-tabs ref="tabs2" v-model="tab2">
       <v-tab href="#general" id="general"> General Settings </v-tab>
       <v-tab href="#orderForms" id="order-forms"> Order Forms </v-tab>
       <v-tab href="#emailManagement" id="email-management">
-        Email Management
+        Order Emails
       </v-tab>
-
       <v-tab-item value="general" :transition="false">
         <GeneralSetting :manu="manu"></GeneralSetting>
       </v-tab-item>
@@ -39,7 +38,7 @@ export default {
   },
   data() {
     return {
-      tab: "general",
+      tab2: "general",
     };
   },
 };

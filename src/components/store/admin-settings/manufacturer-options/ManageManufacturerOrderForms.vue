@@ -1,155 +1,151 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-text
-        class="pb-5"
-        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-      >
-        <v-btn
-          color="primary"
-          id="new-form"
-          @click="$refs.createModal.open()"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-          elevation="0"
-          :disabled="manu.hasManagedForms"
-        >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add More Order Forms
-        </v-btn>
-        <v-text-field
-          placeholder="Search Forms"
-          v-model="search"
-          solo
-          flat
-          dense
-          hide-details
-          prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-        ></v-text-field>
-      </v-card-text>
-      <v-card-text class="headline">Customize Forms</v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          hide-default-header
-          :headers="headers"
-          :items="datafortable"
-          :loading="false"
-          no-data-text="'There are currently no forms. Click the 'Add Forms' button to get started.'"
-          :search="search"
-          :items-per-page="-1"
-          hide-default-footer
-          sort-by="garmentName"
-        >
-          <template v-slot:[`item.garmentName`]="{ item }">
-            <span v-if="item.garmentType"> {{ item.garmentType.name }}</span>
-            <span v-else>
-              {{ item.compositeGarmentType.name }}
-              <span
-                >(<span
-                  v-for="(gar, index) in item.compositeGarmentType
-                    .garmentTypeData"
-                  :key="index"
-                  >{{ gar.name
-                  }}<span
-                    v-if="
-                      index !==
-                      item.compositeGarmentType.garmentTypeData.length - 1
-                    "
-                    >,&nbsp;</span
-                  > </span
-                >)</span
+      <v-card-title class="title pt-5 pb-2"> Order Forms </v-card-title>
+      <v-card-text class="pt-0 pb-8">
+        <div class="mb-2">
+          <!-- <v-icon size="16" class="mr-1">mdi-information-outline</v-icon> -->
+          {{ manu.name }} order forms are preloaded and cannot be customized.
+          All available garments are displayed below.
+        </div>
+        <div class="mb-5">
+          <v-btn
+            v-if="!manu.hasManagedForms"
+            color="primary"
+            id="new-form"
+            @click="$refs.createModal.open()"
+            :block="$vuetify.breakpoint.xs"
+            :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+            elevation="0"
+          >
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Order Forms
+          </v-btn>
+        </div>
+        <div style="max-width: 550px">
+          <v-data-table
+            hide-default-header
+            :headers="headers"
+            :items="datafortable"
+            :loading="false"
+            no-data-text="'There are currently no forms. Click the 'Add Forms' button to get started.'"
+            :search="search"
+            :items-per-page="-1"
+            hide-default-footer
+            sort-by="garmentName"
+          >
+            <template v-slot:[`item.garmentName`]="{ item }">
+              <span v-if="item.garmentType"> {{ item.garmentType.name }}</span>
+              <span v-else>
+                {{ item.compositeGarmentType.name }}
+                <span
+                  >(<span
+                    v-for="(gar, index) in item.compositeGarmentType
+                      .garmentTypeData"
+                    :key="index"
+                    >{{ gar.name
+                    }}<span
+                      v-if="
+                        index !==
+                        item.compositeGarmentType.garmentTypeData.length - 1
+                      "
+                      >,&nbsp;</span
+                    > </span
+                  >)</span
+                >
+                <span
+                  v-if="!item.manufacturer.hasManagedForms"
+                  class="float-right grey--text"
+                >
+                  Automatically Generated
+                  <v-tooltip bottom max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        size="15"
+                        class="ml-1"
+                        style="margin-top: -2px"
+                        v-on="on"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    This form is automatically generated from the individual
+                    garments it uses. For example, a 2 Piece Suit is generated
+                    by combining Jacket and Pants forms.
+                  </v-tooltip>
+                </span>
+              </span>
+            </template>
+            <template v-slot:[`item.action`]="{ item }">
+              <div
+                v-if="item.garmentType && !item.manufacturer.hasManagedForms"
               >
-              <span
-                v-if="!item.manufacturer.hasManagedForms"
+                <v-btn
+                  :small="$vuetify.breakpoint.smAndUp"
+                  depressed
+                  :disabled="item.manufacturer.hasManagedForms ? true : false"
+                  v-if="item.garmentType"
+                  @click.stop="manageDefaultTemplate(item.garmentType, item)"
+                  id="delete-form"
+                  class="mr-2 primary--text"
+                >
+                  <v-icon size="17" left color="primary">mdi-table-edit</v-icon>
+                  Edit Order Form
+                </v-btn>
+                <v-btn
+                  small
+                  v-if="item.garmentType"
+                  @click="checkDelete(item)"
+                  id="delete-form"
+                  color="error"
+                  icon
+                >
+                  <v-icon size="16">mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </div>
+              <div
+                v-else-if="item.manufacturer.hasManagedForms"
                 class="float-right grey--text"
               >
-                Automatically Generated
-                <v-tooltip bottom max-width="300">
-                  <template v-slot:activator="{ on }">
-                    <v-icon
-                      size="15"
-                      class="ml-1"
-                      style="margin-top: -2px"
-                      v-on="on"
-                      >mdi-information-outline</v-icon
-                    >
-                  </template>
-                  This form is automatically generated from the individual
-                  garments it uses. For example, a 2 Piece Suit is generated by
-                  combining Jacket and Pants forms.
-                </v-tooltip>
-              </span>
-            </span>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
-            <div v-if="item.garmentType && !item.manufacturer.hasManagedForms">
-              <v-btn
-                :small="$vuetify.breakpoint.smAndUp"
-                depressed
-                :disabled="item.manufacturer.hasManagedForms ? true : false"
-                v-if="item.garmentType"
-                @click.stop="manageDefaultTemplate(item.garmentType, item)"
-                id="delete-form"
-                class="mr-2 primary--text"
-              >
-                <v-icon size="17" left color="primary">mdi-table-edit</v-icon>
-                Edit Order Form
-              </v-btn>
-              <v-btn
-                small
-                v-if="item.garmentType"
-                @click="checkDelete(item)"
-                id="delete-form"
-                color="error"
-                icon
-              >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
-              </v-btn>
-            </div>
-            <div
-              v-else-if="item.manufacturer.hasManagedForms"
-              class="float-right grey--text"
-            >
-              Preloaded
-            </div>
-          </template>
-        </v-data-table>
+                Preloaded
+              </div>
+            </template>
+          </v-data-table>
+        </div>
       </v-card-text>
-
+      <v-divider></v-divider>
       <!-- ShowManuCode Option -->
-      <v-card-title class="title pt-8 pb-3"
-        >Show Manufacturer Codes</v-card-title
-      >
-      <div class="d-flex pr-7">
-        <div class="d-inline-block">
-          <v-card-text class="pt-0">
-            <div class="pb-0">
-              Showing manufacturer codes will display the code below each option
-              when styling a garment.
+      <v-card-title class="title pt-8 pb-2">Manufacturer Codes</v-card-title>
+      <v-card-text class="pt-0 pb-7">
+        <v-row>
+          <v-col class="col-12 col-sm-8 col-xs-12">
+            <div class="pb-0 mr-5">
+              Manufacturer codes provide additional data for each field, such as
+              style numbers or language translations. When codes are present,
+              they will always be included on finished PDF orders. Optionally,
+              you can view this information when styling and measuring garments.
             </div>
             <v-switch
               inset
               class="mt-5"
-              color="black"
+              color="primary darken-1"
               dense
               v-model="showManuCode"
               :true-value="true"
               :false-value="false"
-              label="Show manufacturer codes when selecting options"
+              label="Display manufacturer codes when styling and measuring garments"
               @click="updateManufacturer"
             ></v-switch>
-          </v-card-text>
-        </div>
-        <div class="d-inline-block mt-n10 mb-5">
-          <v-card-text class="pa-0 pb-1 grey--text">Example</v-card-text>
-          <v-card elevation="5" height="190" width="160">
-            <img
-              :src="require('../../../../assets/imgs/manfcodes_example.png')"
-              height="180"
-            />
-          </v-card>
-        </div>
-      </div>
+          </v-col>
+          <v-col class="cols-12 col-sm-4 col-xs-12">
+            <v-card-text class="pa-0 pb-1 grey--text">Example</v-card-text>
+            <v-card elevation="2" height="190" width="160">
+              <img
+                :src="require('../../../../assets/imgs/manfcodes_example.png')"
+                height="180"
+              />
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-card-text>
     </v-card>
 
     <create-form-modal
@@ -371,23 +367,20 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.inactive-toggle {
-  right: 36px !important;
-}
-@media only screen and (max-width: 600px) {
-  .theme--light.v-data-table
-    > .v-data-table__wrapper
-    > table
-    > tbody
-    > tr:not(:last-child)
-    > td:last-child {
-    display: none;
-  }
-  .v-data-table::v-deep
-    > .v-data-table__wrapper
-    .v-data-table__mobile-row:last-child {
-    padding: 24px 0 22px;
-    margin-bottom: 0px;
-  }
-}
+// @media only screen and (max-width: 600px) {
+//   .theme--light.v-data-table
+//     > .v-data-table__wrapper
+//     > table
+//     > tbody
+//     > tr:not(:last-child)
+//     > td:last-child {
+//     display: none;
+//   }
+//   .v-data-table::v-deep
+//     > .v-data-table__wrapper
+//     .v-data-table__mobile-row:last-child {
+//     padding: 24px 0 22px;
+//     margin-bottom: 0px;
+//   }
+// }
 </style>
