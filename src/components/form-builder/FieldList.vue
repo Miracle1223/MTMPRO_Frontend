@@ -23,8 +23,8 @@
             class="primary--text mb-7"
             @click="activePreviewMode"
           >
-            <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
-              >mdi-view-dashboard</v-icon
+            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
+              >mdi-eye</v-icon
             >Preview Style Form</v-btn
           >
 
@@ -49,8 +49,8 @@
             class="primary--text mb-7"
             @click="activePreviewMode"
           >
-            <v-icon size="19" left v-if="$vuetify.breakpoint.smAndUp"
-              >mdi-view-dashboard</v-icon
+            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
+              >mdi-eye</v-icon
             >Preview Measurement Form</v-btn
           >
 
