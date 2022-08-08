@@ -1,39 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="title pb-2">
-      Email Address for Responses
-    </v-card-title>
-    <v-card-text>
-      <div class="mb-5">
-        This is your company's email address that will receive responses and
-        confirmations from your manufacturers
-      </div>
-      <div class="d-flex align-start">
-        <form autocomplete="v-input--selection-controls__inputoff">
-          <v-text-field
-            v-model="companyMail"
-            style="width: 270px !important"
-            outlined
-            dense
-            name="name"
-            placeholder="reply@mycompany.com"
-            :rules="[rules.email]"
-            clearable
-            v-on:keydown.enter.prevent
-          ></v-text-field>
-        </form>
-        <v-btn
-          color="primary"
-          @click="saveCompanyMail"
-          elevation="0"
-          class="ml-4"
-          style="margin-top: 2px"
-        >
-          Save
-        </v-btn>
-      </div>
-    </v-card-text>
-    <v-card-title class="title pt-5 pb-2">Order Email Recipients</v-card-title>
+    <v-card-title class="title pt-5 pb-2">Order Recipients</v-card-title>
     <v-card-text>
       <div>
         Enter the email address(es) of all recipients who will receive
@@ -159,6 +126,36 @@
             </v-radio>
           </v-radio-group>
         </div>
+      </div>
+    </v-card-text>
+    <v-divider></v-divider>
+    <v-card-title class="title pt-8 pb-2"> Reply Email </v-card-title>
+    <v-card-text>
+      <div class="mb-5">
+        Enter an email address that manufacturers will be instructed to reply
+        to. This email address will be the same for all orders sent through
+        MTMPRO.
+      </div>
+      <div class="d-flex align-start">
+        <form autocomplete="v-input--selection-controls__inputoff">
+          <v-text-field
+            v-model="companyMail"
+            style="width: 250px !important"
+            outlined
+            name="name"
+            placeholder="reply@mycompany.com"
+            :rules="[rules.email]"
+            v-on:keydown.enter.prevent
+          ></v-text-field>
+        </form>
+        <v-btn
+          depressed
+          @click="saveCompanyMail"
+          class="ml-3 primary--text"
+          style="margin-top: 5px"
+        >
+          Save
+        </v-btn>
       </div>
     </v-card-text>
   </v-card>
