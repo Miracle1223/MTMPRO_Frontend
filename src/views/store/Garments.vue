@@ -458,7 +458,6 @@
             :options.sync="options"
             :server-items-length="total"
             :loading="isLoading"
-            loader-height="2"
             flat
             no-data-text="No Data"
           >
@@ -2472,22 +2471,6 @@ export default {
       }
     }
   }
-  tr.v-data-table__progress > th.column {
-    height: 0px !important;
-    padding: 0px !important;
-    position: inherit;
-  }
-
-  .v-data-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: white;
-    .v-data-footer__select {
-      height: 50px;
-    }
-  }
   .v-data-table__wrapper {
     padding-bottom: 50px;
   }
@@ -2497,10 +2480,10 @@ export default {
     color: #b1b1b1;
   }
 }
-.swatch {
-  margin: 1px 0;
-  // border-radius: 5px !important;
-}
+// .swatch {
+//   margin: 1px 0;
+//   // border-radius: 5px !important;
+// }
 // .v-data-table::v-deep {
 //   td,
 //   th {

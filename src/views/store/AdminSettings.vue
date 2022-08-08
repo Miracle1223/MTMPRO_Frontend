@@ -10,26 +10,17 @@
           v-model="tab"
           ref="tabs"
           :vertical="$vuetify.breakpoint.mdAndUp"
-          :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'"
           color="#444"
+          :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
+          <!-- :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'" -->
           <template v-if="$vuetify.breakpoint.mdAndUp">
             <v-card class="mr-12" flat>
               <v-card-subtitle class="caps pb-2 pl-2 pt-1"
                 >Order Management</v-card-subtitle
               >
-              <!-- <v-tab href="#forms"
-                ><v-icon left size="18">mdi-table</v-icon>Order Forms</v-tab
-              >
-              <v-tab href="#email"
-                ><v-icon left size="17">mdi-email</v-icon>Order Emails</v-tab
-              > -->
-              <!-- <v-tab href="#manufacturers"
-                ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
-                Options</v-tab
-              > -->
               <v-tab href="#manufacturers" @click="curManu = null"
-                ><v-icon left size="17">mdi-factory</v-icon>Manfacturers
+                ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
               </v-tab>
               <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
@@ -271,26 +262,4 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss">
-.v-tabs.vertical::v-deep .v-tab {
-  height: auto;
-  padding: 12px 32px 12px 24px;
-}
-// .v-tab--active.v-tab:not(:focus)::before {
-//   opacity: 0.03;
-// }
-
-// &.v-tab--active {
-//   color: #504156 !important;
-//   > .theme--light.v-icon {
-//     // color: var(--v-primary-base) !important;
-//     color: #504156 !important;
-//   }
-// }
-// }
-// .v-tabs::v-deep .v-tabs-slider-wrapper {
-//       .v-tabs-slider {
-//         background-color: #504156 !important;
-//       }
-//     }
-</style>
+<style scoped lang="scss"></style>

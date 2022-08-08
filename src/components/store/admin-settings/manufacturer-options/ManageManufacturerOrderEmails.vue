@@ -1,161 +1,161 @@
 <template>
   <v-card flat>
-    <!-- <v-card-title class="title pb-2">
-      Email Address for Responses
-    </v-card-title>
+    <v-card-title class="title pt-5 pb-2">Order Recipients</v-card-title>
     <v-card-text>
-      <div class="mb-5">
-        This is your company's email address that will receive responses and
-        confirmations from your manufacturers
+      <div>
+        Enter the email address(es) of all recipients who will receive
+        {{ manu.name }} orders emailed through MTMPRO.
       </div>
-      <div class="d-flex align-start">
-        <form autocomplete="off">
-          <v-text-field
-            v-model="companyMail"
-            style="width: 270px !important"
-            outlined
-            dense
-            name="name"
-            placeholder="reply@mycompany.com"
-            :rules="[rules.email]"
-            clearable
-            v-on:keydown.enter.prevent
-          ></v-text-field>
-        </form>
-        <v-btn
-          color="primary"
-          @click="saveCompanyMail"
-          elevation="0"
-          class="ml-4"
-          style="margin-top: 2px"
-        >
-          Save
-        </v-btn>
-      </div>
-    </v-card-text> -->
-    <v-spacer style="height: 10px"></v-spacer>
-    <v-card-title class="title pb-2"> Recipient Email Addresses </v-card-title>
-    <v-card-text>
-      <div class="mb-5">
+      <!-- <div class="mb-5">
         Recipients to be CC'd or BCC'd on orders sent by email
-      </div>
-
+      </div> -->
       <div
         v-for="(manufacturer, index) in manufacturers"
         :key="manufacturer.id"
       >
-        <div class="mt-n5 mb-4">
-          <v-row class="py-5">
-            <v-col class="col-12 col-md-4">
-              <v-radio-group
-                v-model="manufacturer.carbonType"
-                dense
-                hide-details
-                class="mt-0 pt-0"
-                @change="saveEmails(index, true)"
-              >
-                <v-radio :value="'cc'" label="CC"> </v-radio>
-                <v-card-text class="pa-0 explainer mb-5"
-                  >All recipients are included on one email and can see other
-                  recipients</v-card-text
-                >
-                <v-radio :value="'bcc'" label="BCC"></v-radio>
-                <v-card-text class="pa-0 explainer"
-                  >Each recipient receives a separate email and cannot see other
-                  recipients
-                </v-card-text>
-              </v-radio-group>
-            </v-col>
-            <v-divider vertical></v-divider>
-            <v-col class="col-12 col-md-8">
-              <v-card-text class="pt-0 pr-2">
-                <form autocomplete="off">
-                  <v-text-field
-                    dense
-                    outlined
-                    :disabled="manufacturer.isSetByGlobalAdmin"
-                    :readonly="manufacturer.isSetByGlobalAdmin"
-                    v-model="manufacturer.fixedMail"
-                    class="recipient-email"
-                    placeholder="Recipient Email Address"
-                    prepend-inner-icon="mdi-email"
-                    v-on:keydown.enter.prevent
-                    @blur:rules="[rules.email]"
+        <div class="pt-5 pb-8" style="max-width: 350px">
+          <form autocomplete="off">
+            <v-text-field
+              outlined
+              :disabled="manufacturer.isSetByGlobalAdmin"
+              :readonly="manufacturer.isSetByGlobalAdmin"
+              v-model="manufacturer.fixedMail"
+              placeholder="Recipient Email"
+              v-on:keydown.enter.prevent
+              @blur:rules="[rules.email]"
+              dense
+              style="width: calc(350px - 37px)"
+            >
+              <template v-slot:append>
+                <v-tooltip bottom max-width="200">
+                  <template
+                    v-slot:activator="{ on }"
+                    v-if="manufacturer.isSetByGlobalAdmin"
                   >
-                    <template v-slot:append>
-                      <v-tooltip bottom max-width="200">
-                        <template
-                          v-slot:activator="{ on }"
-                          v-if="manufacturer.isSetByGlobalAdmin"
-                        >
-                          <v-icon
-                            v-on="on"
-                            size="18"
-                            color="grey"
-                            style="margin-top: 1px; cursor: pointer"
-                          >
-                            mdi-info-circle-outline
-                          </v-icon>
-                        </template>
-                        <span
-                          >This is the default email address for
-                          {{ manufacturer.name }}
-                          and cannot be changed
-                        </span>
-                      </v-tooltip>
-                    </template>
-                  </v-text-field>
-                  <transition-group name="slide-x-transition" tag="div">
-                    <v-text-field
-                      :autofocus="indexE === manufacturer.emails.length - 1"
-                      :ref="'newField'"
-                      dense
-                      outlined
-                      v-for="(email, indexE) in manufacturer.emails"
-                      v-on:keydown.enter.prevent
-                      :key="email + indexE"
-                      v-model="email.email"
-                      class="recipient-email"
-                      placeholder="Recipient Email"
-                      prepend-inner-icon="mdi-email"
-                      append-outer-icon="mdi-trash-can-outline"
-                      @click:append-outer="
-                        deleteEmailField(email, index, indexE)
-                      "
-                      :rules="[rules.email]"
+                    <v-icon
+                      v-on="on"
+                      size="18"
+                      color="grey"
+                      style="margin-top: 1px; cursor: pointer"
                     >
-                      <template v-slot:append-outer>
-                        <v-btn
-                          icon
-                          small
-                          @click="deleteEmailField(email, index, indexE)"
-                        >
-                          <v-icon color="error" size="16"
-                            >mdi-trash-can-outline</v-icon
-                          >
-                        </v-btn>
-                      </template></v-text-field
-                    >
-                  </transition-group>
-                </form>
+                      mdi-info-circle-outline
+                    </v-icon>
+                  </template>
+                  <span
+                    >This is the default email address for
+                    {{ manufacturer.name }}
+                    and cannot be changed
+                  </span>
+                </v-tooltip>
+              </template>
+            </v-text-field>
+            <!-- <transition-group name="slide-x-transition" tag="div"> -->
+            <v-text-field
+              :ref="'newField'"
+              outlined
+              v-for="(email, indexE) in manufacturer.emails"
+              v-on:keydown.enter.prevent
+              :key="email + indexE"
+              v-model="email.email"
+              class="mt-n1 primary--text"
+              placeholder="Recipient Email"
+              append-outer-icon="mdi-trash-can-outline"
+              @click:append-outer="deleteEmailField(email, index, indexE)"
+              :rules="[rules.email]"
+              dense
+            >
+              <!-- :autofocus="indexE === manufacturer.emails.length - 1" -->
+              <template v-slot:append-outer>
                 <v-btn
-                  text
-                  color="primary"
-                  @click="addEmailField(index)"
-                  class="mb-4 mt-n2"
+                  icon
+                  small
+                  class="primary--text"
+                  @click="deleteEmailField(email, index, indexE)"
                 >
-                  <v-icon size="18" left>mdi-plus</v-icon>
-                  Add Recipient
+                  <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
                 </v-btn>
-              </v-card-text>
-            </v-col>
-          </v-row>
-          <v-card-actions class="background py-2 ml-n6 mr-n6 px-6 mt-3 mb-n8">
-            <v-btn color="primary" @click="saveEmails(index)" elevation="0">
+              </template></v-text-field
+            >
+            <!-- </transition-group> -->
+          </form>
+          <v-btn
+            depressed
+            @click="addEmailField(index)"
+            class="mt-n2 primary--text"
+          >
+            <v-icon size="18" left>mdi-email-plus</v-icon>
+            Add Additional Recipient
+          </v-btn>
+          <div class="mt-7">
+            <v-btn depressed class="primary--text" @click="saveEmails(index)">
               Save
             </v-btn>
-          </v-card-actions>
+          </div>
         </div>
+        <v-divider></v-divider>
+        <v-card-title class="title pl-0 pt-8 pb-5">Carbon Copy</v-card-title>
+        <div class="pb-7">
+          <v-radio-group
+            v-model="manufacturer.carbonType"
+            dense
+            hide-details
+            class="mt-0 pt-0"
+            @change="saveEmails(index, true)"
+          >
+            <v-radio :value="'cc'" class="mb-3">
+              <template v-slot:label>
+                <div class="d-flex flex-column">
+                  <div>CC</div>
+                  <v-card-text class="pa-0"
+                    >All recipients are included on one email and can see other
+                    recipients</v-card-text
+                  >
+                </div>
+              </template>
+            </v-radio>
+            <v-radio :value="'bcc'" label="BCC">
+              <template v-slot:label>
+                <div class="d-flex flex-column">
+                  <div>BCC</div>
+                  <v-card-text class="pa-0"
+                    >Each recipient receives a separate email and cannot see
+                    other recipients</v-card-text
+                  >
+                </div>
+              </template>
+            </v-radio>
+          </v-radio-group>
+        </div>
+      </div>
+    </v-card-text>
+    <v-divider></v-divider>
+    <v-card-title class="title pt-8 pb-2"> Reply Email </v-card-title>
+    <v-card-text>
+      <div class="mb-5">
+        Enter an email address that manufacturers will be instructed to reply
+        to. This email address will be the same for all orders sent through
+        MTMPRO.
+      </div>
+      <div class="d-flex align-start">
+        <form autocomplete="v-input--selection-controls__inputoff">
+          <v-text-field
+            v-model="companyMail"
+            style="width: 250px !important"
+            outlined
+            name="name"
+            placeholder="reply@mycompany.com"
+            :rules="[rules.email]"
+            v-on:keydown.enter.prevent
+          ></v-text-field>
+        </form>
+        <v-btn
+          depressed
+          @click="saveCompanyMail"
+          class="ml-3 primary--text"
+          style="margin-top: 5px"
+        >
+          Save
+        </v-btn>
       </div>
     </v-card-text>
   </v-card>
@@ -188,6 +188,45 @@ export default {
     ...mapGetters(["storeId"]),
   },
   methods: {
+    async saveCompanyMail() {
+      if (this.companyMail && this.storeId) {
+        try {
+          const payload = {
+            storeId: this.storeId,
+            email: this.companyMail,
+          };
+          const resp = await this.$http.post("/stores/email", payload);
+          if (resp.data && resp.data.store) {
+            const obj = {
+              message: `Response email for ${resp.data.store.name} updated`,
+              color: "success",
+            };
+            this.$root.openSnackbar(obj);
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } else {
+        try {
+          const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
+          const obj = {
+            message: `${resp.data}`,
+            color: "success",
+          };
+          this.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        }
+      }
+    },
     async getManufacturers() {
       // get all manufacturers
       const vm = this;
@@ -336,7 +375,9 @@ export default {
         await this.getManufacturers();
 
         const obj = {
-          message: bCarbonSave ? "Carbon type updated" : "Email info updated",
+          message: bCarbonSave
+            ? "Carbon copy updated"
+            : "Order email recipients updated",
           color: "success",
         };
         this.$root.openSnackbar(obj);
@@ -352,4 +393,10 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-radio::v-deep {
+  .v-input--selection-controls__input {
+    margin-top: -20px;
+  }
+}
+</style>
