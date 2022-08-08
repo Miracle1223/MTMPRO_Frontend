@@ -76,7 +76,7 @@ export default {
     async ManageManf(data) {
       data.prefix = "";
       data.isAutomatic = true;
-      data.showManuCode = false;
+      data.showManuCode = true;
       await this.getEmails(data.id);
       let { prefix, isAutomatic, showManuCode } =
         await this.getManufacturerPrefixes(data.id);
