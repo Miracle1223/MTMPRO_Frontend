@@ -32,6 +32,22 @@
                 "type": "MEASUREMENT",
                 "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
                 "sortOrder": 4
+            },
+            {
+                "inputType": "IMAGE",
+                "name": "Photo 5",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 5
+            },
+            {
+                "inputType": "IMAGE",
+                "name": "Photo 6",
+                "options": [],
+                "type": "MEASUREMENT",
+                "bookendType": "BOOKEND_MEASUREMENT_BOTTOM",
+                "sortOrder": 6
             }
         ],
         "manufacturer": {
