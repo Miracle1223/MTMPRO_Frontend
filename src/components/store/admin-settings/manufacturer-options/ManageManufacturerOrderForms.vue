@@ -211,7 +211,7 @@ export default {
       deleteForm: false,
       manufacturer: null,
       garmentType: null,
-      showManuCode: false,
+      showManuCode: true,
     };
   },
   computed: {

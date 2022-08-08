@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <!-- <v-card-title class="title pb-2">
+    <v-card-title class="title pb-2">
       Email Address for Responses
     </v-card-title>
     <v-card-text>
@@ -32,7 +32,7 @@
           Save
         </v-btn>
       </div>
-    </v-card-text> -->
+    </v-card-text>
     <v-card-title class="title pt-5 pb-2">Order Email Recipients</v-card-title>
     <v-card-text>
       <div>
@@ -191,6 +191,45 @@ export default {
     ...mapGetters(["storeId"]),
   },
   methods: {
+    async saveCompanyMail() {
+      if (this.companyMail && this.storeId) {
+        try {
+          const payload = {
+            storeId: this.storeId,
+            email: this.companyMail,
+          };
+          const resp = await this.$http.post("/stores/email", payload);
+          if (resp.data && resp.data.store) {
+            const obj = {
+              message: `Response email for ${resp.data.store.name} updated`,
+              color: "success",
+            };
+            this.$root.openSnackbar(obj);
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        }
+      } else {
+        try {
+          const resp = await this.$http.delete(`/stores/email/${this.storeId}`);
+          const obj = {
+            message: `${resp.data}`,
+            color: "success",
+          };
+          this.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        }
+      }
+    },
     async getManufacturers() {
       // get all manufacturers
       const vm = this;
