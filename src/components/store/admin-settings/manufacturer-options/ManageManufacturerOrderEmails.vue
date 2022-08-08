@@ -33,11 +33,11 @@
         </v-btn>
       </div>
     </v-card-text> -->
-    <v-card-title class="title pt-5 pb-2">Order Recipients</v-card-title>
+    <v-card-title class="title pt-5 pb-2">Order Email Recipients</v-card-title>
     <v-card-text>
       <div>
-        Enter the email address(es) of the recipients who will receive orders
-        sent by email through MTMPRO.
+        Enter the email address(es) of all recipients who will receive
+        {{ manu.name }} orders emailed through MTMPRO.
       </div>
       <!-- <div class="mb-5">
         Recipients to be CC'd or BCC'd on orders sent by email
@@ -53,11 +53,11 @@
               :disabled="manufacturer.isSetByGlobalAdmin"
               :readonly="manufacturer.isSetByGlobalAdmin"
               v-model="manufacturer.fixedMail"
-              class="recipient-email"
-              placeholder="Recipient Email Address"
-              prepend-inner-icon="mdi-email"
+              placeholder="Recipient Email"
               v-on:keydown.enter.prevent
               @blur:rules="[rules.email]"
+              dense
+              style="width: calc(350px - 37px)"
             >
               <template v-slot:append>
                 <v-tooltip bottom max-width="200">
@@ -82,44 +82,42 @@
                 </v-tooltip>
               </template>
             </v-text-field>
-            <transition-group name="slide-x-transition" tag="div">
-              <v-text-field
-                :autofocus="indexE === manufacturer.emails.length - 1"
-                :ref="'newField'"
-                outlined
-                v-for="(email, indexE) in manufacturer.emails"
-                v-on:keydown.enter.prevent
-                :key="email + indexE"
-                v-model="email.email"
-                class="mt-n1"
-                placeholder="Recipient Email"
-                prepend-inner-icon="mdi-email"
-                append-outer-icon="mdi-trash-can-outline"
-                @click:append-outer="deleteEmailField(email, index, indexE)"
-                :rules="[rules.email]"
-              >
-                <template v-slot:append-outer>
-                  <v-btn
-                    icon
-                    small
-                    @click="deleteEmailField(email, index, indexE)"
-                  >
-                    <v-icon color="error" size="16"
-                      >mdi-trash-can-outline</v-icon
-                    >
-                  </v-btn>
-                </template></v-text-field
-              >
-            </transition-group>
+            <!-- <transition-group name="slide-x-transition" tag="div"> -->
+            <v-text-field
+              :ref="'newField'"
+              outlined
+              v-for="(email, indexE) in manufacturer.emails"
+              v-on:keydown.enter.prevent
+              :key="email + indexE"
+              v-model="email.email"
+              class="mt-n1 primary--text"
+              placeholder="Recipient Email"
+              append-outer-icon="mdi-trash-can-outline"
+              @click:append-outer="deleteEmailField(email, index, indexE)"
+              :rules="[rules.email]"
+              dense
+            >
+              <!-- :autofocus="indexE === manufacturer.emails.length - 1" -->
+              <template v-slot:append-outer>
+                <v-btn
+                  icon
+                  small
+                  class="primary--text"
+                  @click="deleteEmailField(email, index, indexE)"
+                >
+                  <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </template></v-text-field
+            >
+            <!-- </transition-group> -->
           </form>
           <v-btn
-            outlined
-            color="primary"
+            depressed
             @click="addEmailField(index)"
-            class="mt-n2"
+            class="mt-n2 primary--text"
           >
-            <v-icon size="18" left>mdi-plus</v-icon>
-            Add Recipient
+            <v-icon size="18" left>mdi-email-plus</v-icon>
+            Add Additional Recipient
           </v-btn>
           <div class="mt-7">
             <v-btn depressed class="primary--text" @click="saveEmails(index)">
@@ -128,7 +126,7 @@
           </div>
         </div>
         <v-divider></v-divider>
-        <v-card-title class="title pl-0 pt-8 pb-2">Carbon Copy</v-card-title>
+        <v-card-title class="title pl-0 pt-8 pb-5">Carbon Copy</v-card-title>
         <div class="pb-7">
           <v-radio-group
             v-model="manufacturer.carbonType"
@@ -341,7 +339,9 @@ export default {
         await this.getManufacturers();
 
         const obj = {
-          message: bCarbonSave ? "Carbon type updated" : "Email info updated",
+          message: bCarbonSave
+            ? "Carbon copy updated"
+            : "Order email recipients updated",
           color: "success",
         };
         this.$root.openSnackbar(obj);

@@ -36,7 +36,9 @@
             hide-details
             clearable
           ></v-text-field>
-          <v-btn depressed class="ml-3" @click="saveDisplayName()">Save</v-btn>
+          <v-btn depressed class="ml-3 primary--text" @click="saveDisplayName()"
+            >Save</v-btn
+          >
         </div>
       </v-card-text>
       <v-divider></v-divider>
