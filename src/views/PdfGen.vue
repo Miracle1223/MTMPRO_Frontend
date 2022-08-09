@@ -781,7 +781,11 @@
 
         <div
           class="print-container w-100"
-          v-if="!loading && bookend_measurement_bottom.length"
+          v-if="
+            !loading &&
+            bookend_measurement_bottom.length &&
+            !$route.query.isOrder
+          "
         >
           <v-col
             class="col-12 col-md-6 col-sm-6 print-item"
@@ -1361,7 +1365,7 @@
           </v-col>
         </div>
         <!-- Measurement Photos -->
-        <div class="print-container w-100">
+        <div class="print-container w-100" v-if="!$route.query.isOrder">
           <!--  v-if="!loading && bookend_measurement_bottom.length" -->
           <v-col
             class="col-12 col-md-6 col-sm-6 print-item"
