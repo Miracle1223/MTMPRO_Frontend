@@ -813,7 +813,7 @@
       <DialogUpdateStatus
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
-        @update-garments="fetchGarments"
+        @update-garments="fetchAllOrders()"
       />
       <DialogEditGarmentNumber
         ref="dialogEditGarmentNumber"
@@ -1548,31 +1548,31 @@ export default {
         // vm.setLoading(false);
       }
     },
-    async fetchGarments(garmentIds) {
-      const vm = this;
-      // vm.setLoading(true);
-      this.selectedGarments = [];
-      try {
-        const resp = await vm.$http.post(
-          "/garment/store/" + parseInt(vm.storeId),
-          {
-            ids: garmentIds,
-          }
-        );
+    // async fetchGarments(garmentIds) {
+    //   const vm = this;
+    //   // vm.setLoading(true);
+    //   this.selectedGarments = [];
+    //   try {
+    //     const resp = await vm.$http.post(
+    //       "/garment/store/" + parseInt(vm.storeId),
+    //       {
+    //         ids: garmentIds,
+    //       }
+    //     );
 
-        resp.data.forEach((garment) => {
-          this.replaceGarment(garment);
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        // vm.setLoading(false);
-      }
-    },
+    //     resp.data.forEach((garment) => {
+    //       this.replaceGarment(garment);
+    //     });
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   } finally {
+    //     // vm.setLoading(false);
+    //   }
+    // },
     //Get store user data
     async getStoreUsers() {
       const vm = this;
