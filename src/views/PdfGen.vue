@@ -10,7 +10,7 @@
       padding: 0px !important;
     "
     class="pdfgen"
-    v-if="!loading"
+    v-if="!loading && !$route.query.isMeasurement"
     :id="finishedRendering ? 'pdf-gen-container' : null"
   >
     <!--TOP CARDS-->
@@ -1383,6 +1383,31 @@
         </div>
       </v-row>
     </template>
+  </v-container>
+  <v-container
+    style="
+      width: 100% !important;
+      max-width: none !important;
+      padding: 0px !important;
+    "
+    class="pdfgen"
+    v-else-if="$route.query.isMeasurement"
+    :id="finishedRendering ? 'pdf-gen-container' : null"
+  >
+    <div
+      class="print-container w-100"
+      v-if="!loading && bookend_measurement_bottom.length"
+    >
+      <v-col
+        class="col-12 col-md-6 col-sm-6 print-item"
+        v-for="(n, index) in bookend_measurement_bottom"
+        :key="index"
+      >
+        <div v-if="n.value" class="photo-container">
+          <img :src="n.value" :class="{ rotate: n.isRotate }" class="photo" />
+        </div>
+      </v-col>
+    </div>
   </v-container>
 </template>
 
