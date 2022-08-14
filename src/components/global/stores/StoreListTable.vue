@@ -79,6 +79,8 @@ export default {
       headers: [
         { text: "ID", value: "id" },
         { text: "Store Name", value: "name" },
+        { text: "New Garments", value: "newGarments" },
+        { text: "Garment Submitted", value: "submittedGarments" },
         // { text: "City", value: "city" },
         // { text: "State", value: "state" },
         { value: "edit", sortable: false },
@@ -93,6 +95,26 @@ export default {
     const vm = this;
     try {
       const resp = await vm.$http.get("/stores");
+      const resp1 = await vm.$http.get("/stores/garment-info");
+
+      const { newGarments, submittedGarments } = resp1.data;
+
+      resp.data.forEach((store) => {
+        store.newGarments = 0;
+        store.submittedGarments = 0;
+
+        let countNew = newGarments.find((item) => item.storeId == store.id);
+        if (countNew) {
+          store.newGarments = countNew.count;
+        }
+
+        let countSubmitted = submittedGarments.find(
+          (item) => item.storeId == store.id
+        );
+        if (countSubmitted) {
+          store.submittedGarments = countSubmitted.count;
+        }
+      });
       vm.stores = resp.data;
     } catch (error) {
       const obj = {
