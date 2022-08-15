@@ -25,6 +25,9 @@
               <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               >
+              <v-tab href="#linked_measurements">
+                <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
+              </v-tab>
 
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Templates</v-card-subtitle
@@ -91,6 +94,9 @@
             <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations
             </v-tab>
+            <v-tab href="#linked_measurements">
+              <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
+            </v-tab>
             <v-tab href="#template"
               ><v-icon left size="17">mdi-palette-outline</v-icon>Style
               Templates</v-tab
@@ -143,6 +149,13 @@
             <v-tab-item value="alterations" class="mb-10" :transition="false">
               <Alterations ref="alterations"></Alterations>
             </v-tab-item>
+            <v-tab-item
+              value="linked_measurements"
+              class="mb-10"
+              :transition="false"
+            >
+              <LinkedMeasurements></LinkedMeasurements>
+            </v-tab-item>
             <v-tab-item value="template" class="mb-10" :transition="false">
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
@@ -188,6 +201,7 @@
 
 <script>
 import Forms from "@/components/store/admin-settings/ManageForms";
+import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
 import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
 import Alterations from "@/components/store/admin-settings/alterations/ManageAlterations";
@@ -201,12 +215,12 @@ import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabri
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import { openSupportSite } from "@/utils/supportSite";
-import { mapGetters } from "vuex";
 
 export default {
   name: "AdminSettings",
   components: {
     Forms,
+    LinkedMeasurements,
     ManageStoreManufacturers,
     ManageManufacturerSetting,
     ManageTemplates,
