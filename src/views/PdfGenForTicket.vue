@@ -67,6 +67,10 @@
           }}
         </span>
       </div>
+      <div class="mt-1">
+        <span class="font-weight-bold label">Notes:</span>&nbsp;
+        <span class="value" v-html="ticket.note"></span>
+      </div>
       <div
         class="mt-4"
         v-for="(garmentType, index) in garmentTypes"

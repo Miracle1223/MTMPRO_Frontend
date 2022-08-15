@@ -32,6 +32,9 @@
           </v-col>
           <!-- when user secelt an action show a custom list in this col -->
           <v-col>
+            <div class="mb-3">
+              Add {{ garmentName }} items to {{ curActionName }}
+            </div>
             <div>
               <v-btn color="primary" depressed @click="addField()">
                 Add Option
@@ -202,7 +205,10 @@
         </v-btn>
       </v-card-actions>
     </v-card>
-    <edit-name-modal ref="editNameModal"></edit-name-modal>
+    <edit-name-modal
+      ref="editNameModal"
+      @add-field="doAddField"
+    ></edit-name-modal>
     <dialog-delete-item
       :item="'field'"
       @remove="removeField()"
@@ -244,6 +250,15 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    garmentName() {
+      return this.garmentType ? this.garmentType.name : "";
+    },
+    curActionName() {
+      if (this.curActionIndex != -1) {
+        return this.actions[this.curActionIndex].text;
+      }
+      return "";
+    },
   },
   methods: {
     open(garmentType) {
@@ -285,7 +300,7 @@ export default {
       }
     },
     editName(field) {
-      this.$refs.editNameModal.open(field);
+      this.$refs.editNameModal.open(field, true);
     },
     async updateFields() {
       const vm = this;
@@ -332,16 +347,19 @@ export default {
       if (this.curActionIndex == -1) {
         return;
       }
+      this.$refs.editNameModal.open(null, false);
+    },
+    doAddField(name) {
       const curFields = this.fields[this.curActionIndex];
       const newId = Math.max(0, ...curFields.map((field) => field.id)) + 1;
-      curFields.unshift({
+      const item = {
         id: newId,
-        name: "New Field",
+        name: name,
         action: this.actions[this.curActionIndex].text,
         sortOrder: 1,
         isNew: true,
-      });
-      this.$refs.editNameModal.open(curFields[0]);
+      };
+      curFields.push(item);
     },
     removeField() {
       if (this.curActionIndex == -1) {

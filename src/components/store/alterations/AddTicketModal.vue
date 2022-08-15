@@ -216,6 +216,7 @@
                               @click="handleClickAction(action)"
                               active-class="selected"
                               class="ml-7"
+                              :disabled="isEmpty(action)"
                             >
                               <v-list-item-icon class="mr-5">
                                 <v-icon
@@ -1447,6 +1448,11 @@ export default {
       } finally {
         this.$refs.downloadPdfSnack.close();
       }
+    },
+    isEmpty(curAction) {
+      return !this.garmentAlterations.some((alteration) => {
+        return curAction.text == alteration.action;
+      });
     },
   },
   watch: {
