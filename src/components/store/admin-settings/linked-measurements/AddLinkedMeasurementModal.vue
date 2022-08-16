@@ -22,19 +22,31 @@
             >
               <div style="width: 50%">
                 <v-radio :value="'measurements'" label="Measurements"></v-radio>
-                <v-card-text class="pl-3 explainer mb-5"
+                <v-card-text class="pl-3 py-0 explainer"
                   >Link number values</v-card-text
                 >
               </div>
               <div style="width: 50%">
                 <v-radio :value="'options'" label="Options"></v-radio>
-                <v-card-text class="pl-3 explainer"
+                <v-card-text class="pl-3 py-0 explainer"
                   >Link selectable options</v-card-text
                 >
               </div>
             </v-radio-group>
           </v-col>
         </v-row>
+      </v-card-text>
+      <v-card-text>
+        <v-btn
+          color="primary"
+          id="new-form"
+          @click="$refs.addLinkedMeasurementsModal.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          elevation="0"
+        >
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Measurements
+        </v-btn>
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
