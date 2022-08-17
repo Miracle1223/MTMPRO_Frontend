@@ -152,7 +152,9 @@ export default {
   },
   async mounted() {
     this.active = this.manu.active;
-    this.displayName = this.manu.showName;
+    if (this.manu.displayName && this.manu.displayName.length) {
+      this.displayName = this.manu.showName;
+    }
     this.manufacturer.isAutomatic = this.manu.isAutomatic;
     this.manufacturer.prefix = this.manu.prefix;
   },
