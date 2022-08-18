@@ -47,6 +47,23 @@
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Measurements
         </v-btn>
+
+        <v-data-table
+          :headers="headers"
+          :items="dataforTable"
+          :loading="false"
+          no-data-text="There are currently measurement fields. Click 'Add Measurement' to get started."
+          :search="search"
+          :items-per-page="-1"
+          hide-default-footer
+        >
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn small v-if="item.garmentType" color="error" icon>
+              <v-icon size="16">mdi-trash-can-outline</v-icon>
+              <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+            </v-btn>
+          </template>
+        </v-data-table>
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
@@ -89,6 +106,12 @@ export default {
       note: "",
       amount: "",
       option: "measurements",
+      headers: [
+        { text: "Manufacturer", value: "name", width: "50%" },
+        { text: "Garment", value: "garmentName", width: "50%" },
+        { text: "Field Name", value: "fieldName", width: "50%" },
+        { value: "action", sortable: false, align: "right", width: "270px" },
+      ],
     };
   },
   computed: {

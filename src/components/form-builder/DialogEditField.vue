@@ -607,6 +607,12 @@ export default {
       this.field = Object.assign({}, field);
       this.isOpen = true;
     },
+    openForSave(field) {
+      this.parseExtraField(field);
+      this.field = Object.assign({}, field);
+      // this.isOpen = true;
+      this.save(true);
+    },
     addOption() {
       if (this.option.name === "") {
         return;
@@ -654,7 +660,7 @@ export default {
     removeOption(i) {
       this.field.options.splice(i, 1);
     },
-    async save() {
+    async save(bCopy = false) {
       const vm = this;
       vm.loading = true;
       const options = {
@@ -727,11 +733,10 @@ export default {
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
           vm.field.globalStatus = false;
         }
-
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {
-            message: "Field created",
+            message: bCopy ? "Field copied" : "Field created",
             color: "info",
           };
           vm.$root.openSnackbar(obj);
