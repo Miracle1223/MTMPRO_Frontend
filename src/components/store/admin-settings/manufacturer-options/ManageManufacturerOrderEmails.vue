@@ -330,8 +330,9 @@ export default {
           });
         }
         if (
+          this.manufacturers[index].fixedMailId &&
           this.tempManuf[index].fixedMail !==
-          this.manufacturers[index].fixedMail
+            this.manufacturers[index].fixedMail
         ) {
           addedMail.push({
             id: this.manufacturers[index].fixedMailId,
