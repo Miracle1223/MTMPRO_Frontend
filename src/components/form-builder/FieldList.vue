@@ -206,6 +206,15 @@
                   ><div v-if="!dragItem">
                     <v-btn
                       class="mr-2 primary--text"
+                      @click="copyField(field)"
+                      small
+                      depressed
+                    >
+                      <v-icon left size="15">mdi-content-copy</v-icon>
+                      Copy Field
+                    </v-btn>
+                    <v-btn
+                      class="mr-2 primary--text"
                       @click="editField(field)"
                       small
                       depressed
@@ -229,6 +238,14 @@
 
                 <!-- mobile buttons -->
                 <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
+                  <v-btn
+                    icon
+                    small
+                    id="copy-option-button"
+                    class="mr-4"
+                    @click="copyField(field)"
+                    ><v-icon size="20">mdi-content-copy</v-icon>
+                  </v-btn>
                   <v-btn
                     icon
                     small
@@ -356,6 +373,8 @@ import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
+import _ from "lodash";
+
 export default {
   components: {
     FieldModal,
@@ -400,6 +419,14 @@ export default {
     },
     editField(field) {
       this.$refs.fieldModal.open(field, true);
+    },
+    copyField(val) {
+      this.addFieldAfter = val;
+      const field = _.cloneDeep(val);
+      field.name += " (Copy)";
+      field.sortOrder += 1;
+      field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
+      this.$refs.fieldModal.openForSave(field);
     },
     fieldUpdate(field) {
       const fields = [...this.fields];
