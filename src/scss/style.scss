@@ -188,6 +188,9 @@ html {
 .v-progress-linear__buffer {
   height: 3px !important;
 }
+.v-data-table__progress .v-progress-linear {
+  position: relative !important;
+}
 
 //background for fabric on order cards and wardrobe
 .fabric-gradient {
