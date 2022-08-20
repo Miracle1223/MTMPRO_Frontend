@@ -26,7 +26,7 @@
         :items="manufacturers ? manufacturers : []"
         :items-per-page="-1"
         sort-by="name"
-        :loading="manufacturers === null"
+        loading
         no-data-text="Add an Order Form to view manufacturer options here."
         class="mt-5"
         :mobile-breakpoint="200"

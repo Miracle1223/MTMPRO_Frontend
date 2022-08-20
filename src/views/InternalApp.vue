@@ -101,16 +101,17 @@
       <!--Header Bar-->
       <v-app-bar
         app
+        absolute
         color="secondary"
         dark
         clipped-left
         class="mb-4"
-        scroll-threshold="100"
-        hide-on-scroll
         height="46"
-        elevation="0"
+        flat
+        scr
       >
-        <!--  -->
+        <!--         scroll-threshold="100"
+        hide-on-scroll -->
         <v-btn
           v-if="$route.path !== '/'"
           @click.stop="drawer = !drawer"
@@ -240,9 +241,10 @@
           bottom
           offset-y
           v-if="$auth.isAuthenticated"
-          transition="slide-y-transition"
-          open-on-hover
+          nudge-bottom="12"
         >
+          <!-- transition="slide-y-transition" -->
+
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar
@@ -255,24 +257,52 @@
             /></v-avatar>
           </template>
 
-          <v-list dense>
-            <v-list-item to="/profile" class="pl-4 pr-10">
-              <v-list-item-icon class="mr-3">
-                <v-icon size="20">mdi-account-box-outline</v-icon>
+          <v-list dense class="py-0">
+            <v-list-item to="/profile" style="height: fit-content !important">
+              <v-list-item-icon class="mr-1">
+                <v-avatar>
+                  <v-avatar
+                    size="36"
+                    v-bind="attrs"
+                    v-on="on"
+                    class="ml-n2 mt-n1"
+                    ><img :src="$auth.user.picture" class="img-optimize user"
+                  /></v-avatar>
+                </v-avatar>
+              </v-list-item-icon>
+              <v-list-item-content class="py-3 pr-3" style="width: min-content">
+                <v-list-item-title
+                  >{{ $auth.user["https://api.mtmpro.com/firstName"] }}
+                  {{
+                    $auth.user["https://api.mtmpro.com/lastName"]
+                  }}</v-list-item-title
+                >
+                <v-list-item-subtitle>Edit profile</v-list-item-subtitle>
+              </v-list-item-content>
+            </v-list-item>
+            <v-divider></v-divider>
+            <!-- <v-list-item to="/profile" class="pl-4 pr-10">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-account-box-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>My Profile</v-list-item-title>
-            </v-list-item>
+            </v-list-item> -->
 
-            <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
-              <v-list-item-icon class="mr-3">
-                <v-icon size="20">mdi-help-circle-outline</v-icon>
+            <!-- <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Help Site</v-list-item-title>
-            </v-list-item>
-
+            </v-list-item> -->
+            <!-- <v-list-item @click="logout" class="pl-4 pr-10">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-swap-horizontal</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Switch User</v-list-item-title>
+            </v-list-item> -->
             <v-list-item @click="logout" class="pl-4 pr-10">
-              <v-list-item-icon class="mr-3">
-                <v-icon size="20">mdi-logout</v-icon>
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-logout-variant</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Logout</v-list-item-title>
             </v-list-item>
