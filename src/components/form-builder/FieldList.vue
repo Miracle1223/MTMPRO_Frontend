@@ -206,22 +206,23 @@
                   ><div v-if="!dragItem">
                     <v-btn
                       class="mr-2 primary--text"
-                      @click="copyField(field)"
-                      small
-                      depressed
-                    >
-                      <v-icon left size="15">mdi-content-copy</v-icon>
-                      Copy Field
-                    </v-btn>
-                    <v-btn
-                      class="mr-2 primary--text"
                       @click="editField(field)"
                       small
                       depressed
                     >
                       <v-icon left size="15">mdi-pencil</v-icon>
-                      Edit Field
+                      Edit
                     </v-btn>
+                    <v-btn
+                      class="mr-2 primary--text"
+                      @click="copyField(field)"
+                      small
+                      depressed
+                    >
+                      <v-icon left size="15">mdi-content-copy</v-icon>
+                      Copy
+                    </v-btn>
+
                     <v-btn
                       icon
                       small
