@@ -134,8 +134,14 @@
       </v-row>
     </v-scroll-y-reverse-transition>
     <div class="w-100 text-right">
-      <v-btn class="mt-12" depressed text @click="clearField()" v-if="url">
-        <v-icon left size="18">mdi-trash-can-outline</v-icon>
+      <v-btn
+        class="mt-12 error--text"
+        depressed
+        text
+        @click="clearField()"
+        v-if="url"
+      >
+        <v-icon left size="17" color="error">mdi-trash-can-outline</v-icon>
         Delete</v-btn
       >
     </div>

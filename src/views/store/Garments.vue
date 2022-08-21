@@ -449,7 +449,7 @@
             hide-default-footer
             :height="tableResponsiveHeight"
             v-model="selectedGarments"
-            class="status-check mt-n3 custom-scroll"
+            class="status-check mt-n5 custom-scroll"
             disable-pagination
             show-select
             :headers="header"
@@ -1256,7 +1256,7 @@ export default {
     // },
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
-        ? "calc(100vh - 100px)"
+        ? "calc(100vh - 96px)"
         : "100%";
     },
   },
