@@ -32,9 +32,9 @@
                 (gallerySize == 'sm'
                   ? 'height:100px;'
                   : gallerySize == 'md'
-                  ? 'height: 300px;'
+                  ? 'height: 220px;'
                   : gallerySize == 'lg'
-                  ? 'height: 500px;'
+                  ? 'height: 400px;'
                   : '') +
                 'background-image: url(' +
                 op.image +
