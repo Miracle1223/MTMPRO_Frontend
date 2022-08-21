@@ -3,7 +3,7 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Alterations</v-card-title>
       <v-card-text>
-        Set up which alterations are recorded for different garments.
+        Customize alteration options for different garment types.
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
