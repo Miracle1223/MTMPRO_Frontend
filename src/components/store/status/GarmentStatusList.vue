@@ -6,7 +6,7 @@
         <v-list-item
           :key="i"
           @click="selectUpdateStatus(status)"
-          style="min-height: 32px; height: 32px"
+          style="min-height: 32px; max-height: 32px"
           class="d-flex align-center px-0 py-0"
           dark
           :color="status.color"

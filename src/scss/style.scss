@@ -68,7 +68,7 @@ html {
 	.v-card__text a:not(.v-tab):not(.v-btn),
 	.v-data-table a:not(.v-btn) {
   text-decoration: none;
-  border-color: -var(--v-link-base);
+  border-color: var(--v-link-base);
   border-bottom: 1px dotted;
   transition: all 0.3s ease;
   &:hover {
@@ -146,10 +146,14 @@ html {
 
 // V-LIST
 // dense list item fonts size
-.v-list-item--dense .v-list-item__title,
-.v-list-item--dense .v-list-item__subtitle,
-.v-list--dense .v-list-item .v-list-item__title,
-.v-list--dense .v-list-item .v-list-item__subtitle {
+// .v-list-item--dense .v-list-item__title,
+// .v-list-item--dense .v-list-item__subtitle,
+// .v-list--dense .v-list-item .v-list-item__title,
+// .v-list--dense .v-list-item .v-list-item__subtitle,
+.v-list-item__title,
+.v-list-item__subtitle,
+.v-list-item .v-list-item__title,
+.v-list-item .v-list-item__subtitle {
   font-size: 0.875rem !important;
   font-weight: 400 !important;
 }
@@ -162,9 +166,11 @@ html {
     background: transparent !important;
   }
 }
-.v-list-item--dense, .v-list--dense .v-list-item {
-    // min-height: 40px;
-    height: 40px;
+// .v-list-item--dense, .v-list--dense .v-list-item,
+// All list item heights (dense and regular)
+.v-list-item {
+    min-height: 40px;
+    height: 40px !important;
 }
 
 // ELEMENTS
@@ -181,6 +187,10 @@ html {
 //table loading
 .v-progress-linear__buffer {
   height: 3px !important;
+}
+// overrides absolute default on table loader
+.v-data-table__progress .v-progress-linear {
+  position: relative !important;
 }
 
 //background for fabric on order cards and wardrobe
@@ -210,9 +220,9 @@ html {
     // color: #333;
     // opacity: 1 !important;
     border-radius: 3px ;//$card-border-radius;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     line-height: 1.2rem;
-    padding: 6px 10px !important;
+    padding: 4px 6px !important;
     line-height: 1.3rem;
     font-weight: 400;
 
@@ -332,6 +342,9 @@ nav.v-navigation-drawer {
 // Expansion Panels
 .v-expansion-panel-header {
   font-size: 0.9rem;
+  &:not(.v-expansion-panel-header--active):hover {
+    background: $hover-row-background-color;
+  }
 }
 .v-expansion-panel-header,
 .v-expansion-panel-header--active {
@@ -747,11 +760,12 @@ background: $highlight-background-color !important;
     }
 }
 //outline field height
-.v-text-field--outlined {
+.v-text-field--outlined:not(.v-input--dense) {
   > .v-input__control > .v-input__slot {
       min-height: 42px !important;
+      max-height: 42px !important;
   }
-  //icon on field 
+  //icon on field
   &.v-text-field--full-width .v-input__prepend-outer, 
   &.v-text-field--full-width .v-input__prepend-inner, 
   &.v-text-field--full-width .v-input__append-inner, 
@@ -762,6 +776,13 @@ background: $highlight-background-color !important;
   &.v-text-field--enclosed .v-input__append-outer {
       margin-top: 10px !important;
   }
+  .v-label {
+    top: 11px;
+  }
+	.v-label--active {
+		// max-width: 133% !important;
+		transform: translateY(-19px) scale(0.76) !important;
+	}
 }
 
 
@@ -799,6 +820,7 @@ background: $highlight-background-color !important;
   button i {
     margin-top: 0px !important;
   }
+  
 }
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
@@ -864,10 +886,7 @@ background: $highlight-background-color !important;
 }
 // .v-input:not(.v-text-field--outlined) 
 .v-text-field--outlined {
-	.v-label--active {
-		// max-width: 133% !important;
-		transform: translateY(-26px) scale(0.76) !important;
-	}
+
 }
 .v-input__icon--clear .v-icon {
   font-size: 16px;

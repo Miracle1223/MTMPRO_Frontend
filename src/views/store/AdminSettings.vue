@@ -79,52 +79,41 @@
             </v-card>
           </template>
           <template v-else>
-            <!-- <v-tab href="#forms"
-              ><v-icon left size="17">mdi-file-document-outline</v-icon>Order
-              Forms</v-tab
-            >
-            <v-tab href="#email"
-              ><v-icon left size="17">mdi-email-outline</v-icon>Order
-              Emails</v-tab
-            > -->
             <v-tab href="#manufacturers" @click="curManu = null"
-              ><v-icon left size="17">mdi-factory</v-icon>Manfacturer
-              Options</v-tab
-            >
-            <v-tab href="#alterations"
-              ><v-icon left size="17">mdi-tag</v-icon>Alterations
+              ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
             </v-tab>
-            <!-- <v-tab href="#linked_measurements">
-              <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
-            </v-tab> -->
+            <v-tab href="#alterations"
+              ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
+            >
             <v-tab href="#template"
-              ><v-icon left size="17">mdi-palette-outline</v-icon>Style
+              ><v-icon left size="17">mdi-palette-swatch</v-icon>Style
               Templates</v-tab
             >
             <v-tab href="#measurement_template"
-              ><v-icon left size="17">mdi-human-male-height</v-icon>Measurement
-              Templates</v-tab
+              ><v-icon left size="17">mdi-human-male-height</v-icon>Try-on
+              Sizes</v-tab
             >
             <v-tab href="#fabrics"
-              ><v-icon left size="17">mdi-select-inverse</v-icon>Fabric
-              Options</v-tab
+              ><v-icon left size="17">mdi-sheep</v-icon>Mills and
+              Distributors</v-tab
             >
             <v-tab href="#fabric_quantities">
-              <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
+              <v-icon left size="17">mdi-scissors-cutting</v-icon>Quantities
             </v-tab>
             <v-tab href="#fabric_pos">
-              <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric POs
+              <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric
+              Ordering
             </v-tab>
             <v-tab href="#status"
               ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
               Status</v-tab
             >
-            <v-tab href="#tags"
-              ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
-            >
             <v-tab href="#users"
               ><v-icon left size="17">mdi-account-multiple</v-icon>Team
               Members</v-tab
+            >
+            <v-tab href="#tags"
+              ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
             >
           </template>
           <v-tabs-items :value="tab">

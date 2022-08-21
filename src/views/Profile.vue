@@ -1,75 +1,103 @@
 <template>
-  <v-container>
-    <v-card flat class="pb-4 pr-0">
-      <v-row>
-        <v-col class="col-12 col-md-2 text-center">
-          <v-card-text>
-            <!-- <v-hover v-slot:default="{ hover }"> -->
-          </v-card-text>
-        </v-col>
-        <v-col class="col-12 col-md-10">
-          <v-card-title class="headline">My Profile</v-card-title>
-          <v-card-text class="pt-12">
-            <v-form
-              autocomplete="off"
-              ref="formUserDetails"
-              v-model="validFormUserDetails"
-              lazy-validation
+  <v-container fluid style="background: var(--v-background-base)">
+    <v-card
+      outlined
+      class="pb-5 mb-8"
+      max-width="500"
+      style="margin: 80px auto 0"
+    >
+      <div class="d-flex justify-center w-100" style="margin-top: -60px">
+        <v-form
+          autocomplete="off"
+          ref="formUserDetails"
+          v-model="validFormUserDetails"
+          lazy-validation
+          class="text-center"
+        >
+          <v-hover v-slot:default="{ hover }">
+            <v-avatar size="120" class="mb-5 elevation-3">
+              <v-card
+                height="100%"
+                width="100%"
+                v-show="hover"
+                style="position: absolute; background-color: rgba(0, 0, 0, 0.3)"
+                @click="$refs.file.click()"
+              >
+                <v-icon left color="white" size="24" class="d-flex"
+                  >mdi-pencil</v-icon
+                ></v-card
+              >
+              <input
+                type="file"
+                ref="file"
+                name="profileImage"
+                @change="onFileChange($event.target.name, $event.target.files)"
+                accept="image/x-png,image/jpeg"
+                style="display: none"
+              />
+              <img v-if="!uploadedImg" :src="$auth.user.picture" />
+              <img v-else :src="uploadedImg" />
+            </v-avatar>
+          </v-hover>
+          <div v-if="uploadedImg && saved == false" class="mt-n5">
+            <v-btn
+              depressed
+              class="primary mb-7 mt-3"
+              :loading="loadingSaveImg"
+              @click="updUserDetails('save-img')"
+              >Save New Profile Image</v-btn
             >
-              <v-row>
-                <v-col class="col-12">
-                  <v-avatar size="70" class="elevation-8 mt-1">
-                    <img v-if="!uploadedImg" :src="$auth.user.picture" />
-                    <img v-else :src="uploadedImg" />
-                  </v-avatar>
-                  <div v-if="uploadedImg && saved == false" class="mt-2">
-                    <v-btn
-                      class="primary"
-                      :loading="loadingSaveImg"
-                      @click="updUserDetails('save-img')"
-                      >Save Photo</v-btn
+          </div>
+        </v-form>
+      </div>
+      <!-- <v-card-title class="headline">My Profile</v-card-title> -->
+      <v-card-text>
+        <v-row>
+          <v-col class="col-12 col-sm-12">
+            <v-text-field
+              v-model="formUserDetails.email"
+              disabled
+              outlined
+              label="Email Address"
+              hide-details
+              class="mb-3"
+            >
+              <!-- <template v-slot:append>
+                  <v-tooltip bottom max-width="200">
+                  <template v-slot:activator="{ on }">
+                    <v-icon size="17" 
+                      v-on="on"
+                      color="grey"
+                      style="margin-top: 4px"
+                      >mdi-information-outline</v-icon
                     >
-                  </div>
-                  <div v-else class="mt-2">
-                    <v-btn
-                      @click="$refs.file.click()"
-                      text
-                      class="primary--text"
-                      ><v-icon left size="16">mdi-pencil</v-icon>Edit
-                      Photo<input
-                        type="file"
-                        ref="file"
-                        name="profileImage"
-                        @change="
-                          onFileChange($event.target.name, $event.target.files)
-                        "
-                        accept="image/x-png,image/jpeg"
-                        style="display: none"
-                    /></v-btn>
-                  </div>
-                </v-col>
-                <v-col class="col-12 col-md-4 py-0">
-                  <v-text-field
-                    tabindex="1"
-                    outlined
-                    dense
-                    v-model="formUserDetails.fname"
-                    :rules="[rules.required]"
-                    label="First Name"
-                  ></v-text-field>
-                </v-col>
-                <v-col class="col-12 col-md-4 pt-0">
-                  <v-text-field
-                    tabindex="2"
-                    outlined
-                    dense
-                    v-model="formUserDetails.lname"
-                    :rules="[rules.required]"
-                    label="Last Name"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <!-- <v-row
+                  </template>
+                  <span>Contact MTMPRO support to update your email address </span>
+                  </v-tooltip>
+                </template> -->
+            </v-text-field>
+          </v-col>
+
+          <v-col class="col-12 col-md-6 py-0">
+            <v-text-field
+              tabindex="1"
+              outlined
+              v-model="formUserDetails.fname"
+              :rules="[rules.required]"
+              label="First Name"
+            ></v-text-field>
+          </v-col>
+          <v-col class="col-12 col-md-6 pt-0">
+            <v-text-field
+              tabindex="2"
+              outlined
+              v-model="formUserDetails.lname"
+              :rules="[rules.required]"
+              label="Last Name"
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <!-- <v-row
                 ><v-col class="col-12 col-md-8 py-0">
                   <v-text-field
                     data-private
@@ -82,138 +110,125 @@
                     disabled
                   ></v-text-field> </v-col
               ></v-row> -->
-              <v-row>
-                <v-col class="col-12 col-md-8 py-0 mt-n1">
-                  <v-btn
-                    elevation="0"
-                    :loading="loadingSave"
-                    @click="updUserDetails('save-profile')"
-                    tabindex="4"
-                    color="primary"
-                    class="btn-xs-100"
-                    :disabled="loadingSaveImg"
-                  >
-                    Update Name
-                  </v-btn>
-                </v-col>
-              </v-row>
-            </v-form>
-          </v-card-text>
-          <v-card-title class="mt-7 title">Update Password</v-card-title>
-          <v-card-text class="pt-5">
-            <v-form
-              autocomplete="off"
-              ref="formUpdPwd"
-              v-model="validFormUpdPwd"
-              lazy-validation
-            >
-              <v-row
-                ><v-col class="col-md-4 py-0">
-                  <v-text-field
-                    data-private
-                    tabindex="5"
-                    v-model="formUpdPwd.oldPwd"
-                    :rules="{ [rules.required]: !valid_password }"
-                    label="Current Password"
-                    outlined
-                    dense
-                  ></v-text-field> </v-col
-              ></v-row>
-              <v-row
-                ><v-col class="col-md-4 py-0">
-                  <!--New Password-->
-                  <!-- :rules="[rules.required, rules.minpwd]" -->
-                  <v-text-field
-                    outlined
-                    dense
-                    @input="checkPassword"
-                    data-private
-                    tabindex="6"
-                    v-model="formUpdPwd.password"
-                    :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
-                    :type="show1 ? 'text' : 'password'"
-                    label="New Password"
-                    counter
-                    @click:append="show1 = !show1"
-                  ></v-text-field>
-                  <div class="ml-2 mt-n2 mb-5 password-checker">
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="
-                          contains_lowercase ? 'success' : 'grey lighten-2'
-                        "
-                        >mdi-check-circle</v-icon
-                      >
-                      1 Lowercase Letter
-                    </div>
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="
-                          contains_uppercase ? 'success' : 'grey lighten-2'
-                        "
-                        >mdi-check-circle</v-icon
-                      >
-                      1 Uppercase Letter
-                    </div>
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="contains_number ? 'success' : 'grey lighten-2'"
-                        >mdi-check-circle</v-icon
-                      >
-                      1 Number
-                    </div>
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="
-                          contains_eight_characters
-                            ? 'success'
-                            : 'grey lighten-2'
-                        "
-                      >
-                        mdi-check-circle
-                      </v-icon>
-                      8 Characters
-                    </div>
-                  </div>
-                </v-col>
-                <v-col class="col-md-4 pt-0">
-                  <v-text-field
-                    outlined
-                    dense
-                    tabindex="7"
-                    v-model="formUpdPwd.rePassword"
-                    :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
-                    :type="show2 ? 'text' : 'password'"
-                    :rules="[rules.required, confirmPwd]"
-                    label="Retype New Password"
-                    hint="At least 6 characters"
-                    @click:append="show2 = !show2"
-                  ></v-text-field
-                ></v-col>
-              </v-row>
 
-              <v-row
-                ><v-col class="col-md-6">
-                  <v-btn
-                    elevation="0"
-                    @click="updPwd"
-                    :loading="loadingUpdPwd"
-                    tabindex="8"
-                    color="primary"
-                    :block="$vuetify.breakpoint.xsOnly"
+        <v-btn
+          depressed
+          :loading="loadingSave"
+          @click="updUserDetails('save-profile')"
+          tabindex="4"
+          class="primary--text mb-5"
+          :disabled="loadingSaveImg"
+        >
+          Update Name
+        </v-btn>
+      </v-card-text>
+
+      <v-divider></v-divider>
+
+      <v-card-title class="title pt-8">Update Password</v-card-title>
+      <v-card-text class="pt-5">
+        <v-form
+          autocomplete="off"
+          ref="formUpdPwd"
+          v-model="validFormUpdPwd"
+          lazy-validation
+        >
+          <v-row
+            ><v-col class="col-md-6 py-0">
+              <v-text-field
+                data-private
+                tabindex="5"
+                v-model="formUpdPwd.oldPwd"
+                :rules="{ [rules.required]: !valid_password }"
+                label="Current Password"
+                outlined
+              ></v-text-field> </v-col
+          ></v-row>
+          <v-row
+            ><v-col class="col-md-6 py-0">
+              <!--New Password-->
+              <!-- :rules="[rules.required, rules.minpwd]" -->
+              <v-text-field
+                outlined
+                @input="checkPassword"
+                data-private
+                tabindex="6"
+                v-model="formUpdPwd.password"
+                :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
+                :type="show1 ? 'text' : 'password'"
+                label="New Password"
+                counter
+                @click:append="show1 = !show1"
+              ></v-text-field>
+              <div class="mt-n2 mb-5 password-checker">
+                <div>
+                  <v-icon
+                    class="mr-1"
+                    :color="contains_lowercase ? 'success' : 'grey lighten-2'"
+                    >mdi-check-circle</v-icon
                   >
-                    Update Password
-                  </v-btn>
-                </v-col></v-row
+                  1 Lowercase Letter
+                </div>
+                <div>
+                  <v-icon
+                    class="mr-1"
+                    :color="contains_uppercase ? 'success' : 'grey lighten-2'"
+                    >mdi-check-circle</v-icon
+                  >
+                  1 Uppercase Letter
+                </div>
+                <div>
+                  <v-icon
+                    class="mr-1"
+                    :color="contains_number ? 'success' : 'grey lighten-2'"
+                    >mdi-check-circle</v-icon
+                  >
+                  1 Number
+                </div>
+                <div>
+                  <v-icon
+                    class="mr-1"
+                    :color="
+                      contains_eight_characters ? 'success' : 'grey lighten-2'
+                    "
+                  >
+                    mdi-check-circle
+                  </v-icon>
+                  8 Characters
+                </div>
+              </div>
+            </v-col>
+            <v-col class="col-md-6 pt-0">
+              <v-text-field
+                outlined
+                tabindex="7"
+                v-model="formUpdPwd.rePassword"
+                :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
+                :type="show2 ? 'text' : 'password'"
+                :rules="[rules.required, confirmPwd]"
+                label="Retype New Password"
+                hint="At least 6 characters"
+                @click:append="show2 = !show2"
+              ></v-text-field
+            ></v-col>
+          </v-row>
+
+          <v-row
+            ><v-col class="col-md-6">
+              <v-btn
+                depressed
+                @click="updPwd"
+                :loading="loadingUpdPwd"
+                tabindex="8"
+                :block="$vuetify.breakpoint.xsOnly"
+                class="primary--text"
               >
-            </v-form>
-          </v-card-text>
-        </v-col>
-      </v-row>
+                Update Password
+              </v-btn>
+            </v-col></v-row
+          >
+        </v-form>
+      </v-card-text>
     </v-card>
   </v-container>
 </template>
@@ -404,6 +419,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-input--is-disabled:not(.v-input--is-readonly)::v-deep {
+  pointer-events: auto;
+}
 .password-checker::v-deep .v-icon {
   margin-top: -3px;
 }

@@ -51,6 +51,9 @@
             </v-text-field>
             <!-- <transition-group name="slide-x-transition" tag="div"> -->
             <v-text-field
+              :autofocus="
+                indexE === manufacturer.emails.length - 1 && addNewEmail
+              "
               :ref="'newField'"
               outlined
               v-for="(email, indexE) in manufacturer.emails"
@@ -178,6 +181,7 @@ export default {
       rules: formInputRules,
       manufacturers: [],
       isSaving: false,
+      addNewEmail: false,
     };
   },
   async mounted() {
@@ -301,6 +305,7 @@ export default {
     },
     addEmailField(index) {
       this.manufacturers[index].emails.push({ id: null, email: "" });
+      this.addNewEmail = true;
     },
     async deleteEmailField(data, index, indexE) {
       this.manufacturers[index].emails.splice(indexE, 1);
