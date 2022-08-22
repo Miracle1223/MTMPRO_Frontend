@@ -1,5 +1,8 @@
 <template>
   <div>
+    <v-btn color="primary" @click="crop" class="mb-3">
+      <v-icon left>mdi-crop</v-icon>Crop
+    </v-btn>
     <div v-if="item.name == 'Photo 1 (Front)'" class="mb-5">
       <v-icon size="23" class="mr-1" style="margin-top: -3px"
         >mdi-image-auto-adjust</v-icon
@@ -16,7 +19,16 @@
       ></div>
       <!-- with image -->
       <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
-        <img :src="url" class="uploaded-img" />
+        <cropper
+          ref="cropper"
+          class="uploaded-img"
+          :src="url"
+          :stencil-props="{
+            aspectRatio: ratio,
+          }"
+          v-if="cropping"
+        />
+        <img :src="url" class="uploaded-img" v-else />
       </div>
       <!-- live image -->
       <div v-if="showWebcam">
@@ -150,6 +162,9 @@
 <script>
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
+import { Cropper } from "vue-advanced-cropper";
+import "vue-advanced-cropper/dist/style.css";
+
 export default {
   name: "EditDesignUploadPhoto",
   mixins: [mixin],
@@ -161,10 +176,13 @@ export default {
   },
   components: {
     WebCam,
+    Cropper,
   },
   data() {
     return {
       hasCameraWorking: false,
+      cropping: false,
+      ratio: 1.777777778,
       imageName: "",
       imageUrl: "",
       imageFile: "",
@@ -257,15 +275,16 @@ export default {
         this.$refs.webCamera.downloadImage();
       }, 100);
     },
-    webcamImage(val) {
+    webcamImage(val, ratio) {
       const files = val;
       const webcam = true;
+      this.ratio = ratio;
       this.processImage(files, webcam);
     },
     processImage(files, webcam) {
       this.url = URL.createObjectURL(files);
       if (files !== undefined) {
-        this.imageName = files.name;
+        this.imageName = files.name || "";
         if (this.imageName.lastIndexOf(".") <= 0) {
           return;
         }
@@ -283,6 +302,14 @@ export default {
         this.imageUrl = "";
         (this.url = ""), (this.showWebcam = false);
       }
+    },
+    cropImage() {
+      const { canvas } = this.$refs.cropper.getResult();
+      canvas.toBlob((blob) => {
+        this.imageFile = blob;
+        this.url = URL.createObjectURL(blob);
+        this.cropping = false;
+      });
     },
     cancelwebcamCapture() {
       this.takePhotoToggle(),
@@ -314,6 +341,13 @@ export default {
       this.imageFile = "";
       this.imageUrl = "";
       (this.url = ""), (this.showWebcam = false), this.update();
+    },
+    crop() {
+      if (this.cropping) {
+        this.cropImage();
+      } else {
+        this.cropping = true;
+      }
     },
   },
 };
