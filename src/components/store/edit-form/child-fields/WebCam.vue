@@ -51,6 +51,7 @@ export default {
       source: null,
       camerasListEmitted: false,
       cameras: [],
+      ratio: 1.777777778,
     };
   },
   props: {
@@ -161,18 +162,18 @@ export default {
 
       const canvas = this.$refs.canvas;
       const context = this.$refs.canvas.getContext("2d");
-      let ratio = 1.777777778;
+      // let ratio = 1.777777778;
       let height = 337.5;
       let width = 450;
       try {
         const setting = stream.getVideoTracks()[0].getSettings();
-        ratio = setting.aspectRatio;
-        if (isNaN(ratio)) {
-          ratio = setting.width / setting.height;
+        this.ratio = setting.aspectRatio;
+        if (isNaN(this.ratio)) {
+          this.ratio = setting.width / setting.height;
         }
-        width = ratio * height;
+        width = this.ratio * height;
       } catch (err) {
-        width = height * ratio;
+        width = height * this.ratio;
         alert("error: ", width);
       }
 
@@ -326,7 +327,7 @@ export default {
         .getElementById("photoTaken")
         .toDataURL("image/jpeg");
       const file = await this.dataURItoBlob(canvas);
-      this.$emit("download", file);
+      this.$emit("download", file, this.ratio);
     },
     dataURItoBlob(dataURI) {
       // convert base64/URLEncoded data component to raw binary data held in a string
