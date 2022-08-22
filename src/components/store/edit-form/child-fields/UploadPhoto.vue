@@ -17,12 +17,12 @@
       <!-- with image -->
       <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
         <v-btn
-          color="primary"
+          color="white"
           @click="crop"
-          class="crop-button"
+          class="crop-button primary--text"
           v-if="!cropped"
         >
-          <v-icon left>
+          <v-icon left color="primary">
             {{ cropping ? "mdi-content-save" : "mdi-crop" }}
           </v-icon>
           {{ cropping ? "Save" : "Crop" }}
