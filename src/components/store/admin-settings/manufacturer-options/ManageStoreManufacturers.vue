@@ -50,12 +50,6 @@
         </template>
       </v-data-table>
     </v-card-text>
-    <ManufModal
-      activator="#manage-manufacturer-displayName"
-      :emails="emails"
-      @updateData="updateData"
-      ref="manageManfModal"
-    ></ManufModal>
     <create-form-modal
       @newForm="addNewForm"
       ref="createModal"
@@ -65,12 +59,10 @@
 </template>
 
 <script lang="ts">
-import ManufModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerModal.vue";
 import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
-    ManufModal,
     CreateFormModal,
   },
   data() {
@@ -94,18 +86,6 @@ export default {
     this.fetchForms();
   },
   methods: {
-    async ManageManf(data) {
-      data.prefix = "";
-      data.isAutomatic = true;
-      data.showManuCode = false;
-      await this.getEmails(data.id);
-      let { prefix, isAutomatic, showManuCode } =
-        await this.getManufacturerPrefixes(data.id);
-      data.prefix = prefix;
-      data.isAutomatic = isAutomatic;
-      data.showManuCode = showManuCode;
-      this.$refs.manageManfModal.open(data);
-    },
     newManufacturerCreated(manu) {
       this.manufacturers.push(manu);
     },

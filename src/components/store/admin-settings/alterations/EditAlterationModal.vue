@@ -44,7 +44,7 @@
                 <v-icon size="16" left>mdi-plus</v-icon>Add Item
               </v-btn>
             </div>
-            <div v-if="fields[curActionIndex].length">
+            <div v-if="fields[curActionIndex] && fields[curActionIndex].length">
               <v-card outlined>
                 <div v-if="curActionIndex != -1">
                   <draggable
