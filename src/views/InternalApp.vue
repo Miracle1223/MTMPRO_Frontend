@@ -261,13 +261,9 @@
             <v-list-item to="/profile" style="height: fit-content !important">
               <v-list-item-icon class="mr-1">
                 <v-avatar>
-                  <v-avatar
-                    size="36"
-                    v-bind="attrs"
-                    v-on="on"
-                    class="ml-n2 mt-n1"
-                    ><img :src="$auth.user.picture" class="img-optimize user"
-                  /></v-avatar>
+                  <v-avatar size="36" class="ml-n2 mt-n1">
+                    <img :src="$auth.user.picture" class="img-optimize user" />
+                  </v-avatar>
                 </v-avatar>
               </v-list-item-icon>
               <v-list-item-content class="py-3 pr-3" style="width: min-content">
