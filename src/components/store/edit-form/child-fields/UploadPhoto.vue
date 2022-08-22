@@ -1,8 +1,5 @@
 <template>
   <div>
-    <v-btn color="primary" @click="crop" class="mb-3">
-      <v-icon left>mdi-crop</v-icon>Crop
-    </v-btn>
     <div v-if="item.name == 'Photo 1 (Front)'" class="mb-5">
       <v-icon size="23" class="mr-1" style="margin-top: -3px"
         >mdi-image-auto-adjust</v-icon
@@ -19,6 +16,17 @@
       ></div>
       <!-- with image -->
       <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
+        <v-btn
+          color="primary"
+          @click="crop"
+          class="crop-button"
+          v-if="!cropped"
+        >
+          <v-icon left>
+            {{ cropping ? "mdi-content-save" : "mdi-crop" }}
+          </v-icon>
+          {{ cropping ? "Save" : "Crop" }}
+        </v-btn>
         <cropper
           ref="cropper"
           class="uploaded-img"
@@ -28,7 +36,13 @@
           }"
           v-if="cropping"
         />
-        <img :src="url" class="uploaded-img" v-else />
+        <img
+          ref="refImage"
+          :src="url"
+          class="uploaded-img"
+          @load="onLoad"
+          v-else
+        />
       </div>
       <!-- live image -->
       <div v-if="showWebcam">
@@ -182,6 +196,7 @@ export default {
     return {
       hasCameraWorking: false,
       cropping: false,
+      cropped: false,
       ratio: 1.777777778,
       imageName: "",
       imageUrl: "",
@@ -254,8 +269,33 @@ export default {
     },
     onFilePicked(e) {
       const files = e.target.files;
-      const webcam = false;
-      this.processImage(files[0], webcam);
+      if (!files || !files.length) {
+        return;
+      }
+      const vm = this;
+
+      const reader = new FileReader();
+
+      //Read the contents of Image File.
+      reader.readAsDataURL(files[0]);
+      reader.onload = function (e) {
+        //Initiate the JavaScript Image object.
+        const image = new Image();
+
+        //Set the Base64 string return from FileReader as source.
+        image.src = e.target.result;
+
+        //Validate the File Height and Width.
+        image.onload = function () {
+          const height = this.height;
+          const width = this.width;
+
+          const webcam = false;
+          vm.ratio = width / height;
+          vm.processImage(files[0], webcam);
+          return true;
+        };
+      };
     },
     async setImgUrlndFile(fr, files) {
       this.imageUrl = fr.result;
@@ -282,6 +322,7 @@ export default {
       this.processImage(files, webcam);
     },
     processImage(files, webcam) {
+      this.cropping = false;
       this.url = URL.createObjectURL(files);
       if (files !== undefined) {
         this.imageName = files.name || "";
@@ -309,6 +350,7 @@ export default {
         this.imageFile = blob;
         this.url = URL.createObjectURL(blob);
         this.cropping = false;
+        this.cropped = true;
       });
     },
     cancelwebcamCapture() {
@@ -349,6 +391,10 @@ export default {
         this.cropping = true;
       }
     },
+    onLoad() {
+      this.ratio =
+        this.$refs.refImage.naturalWidth / this.$refs.refImage.naturalHeight;
+    },
   },
 };
 </script>
@@ -387,6 +433,12 @@ export default {
   -ms-animation: color_change 1s infinite alternate;
   -o-animation: color_change 1s infinite alternate;
   animation: color_change 1s infinite alternate;
+}
+.crop-button {
+  position: absolute;
+  top: 130px;
+  left: 20px;
+  z-index: 10;
 }
 @-webkit-keyframes color_change {
   from {
