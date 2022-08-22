@@ -1,15 +1,15 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
-      <v-card-title>{{ bEditing ? "Rename" : "Add" }} Field</v-card-title>
+      <v-card-title class="title pb-0"
+        >{{ bEditing ? "Rename" : "Add" }} Item</v-card-title
+      >
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-text-field
               autofocus
               hide-details
-              dense
-              outlined
               required
               placeholder="Field Name"
               v-model="name"
@@ -18,7 +18,7 @@
           </div>
         </v-form>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
