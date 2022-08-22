@@ -2,20 +2,21 @@
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title class="title"
-        >{{ garmentType ? garmentType.garmentType : "" }} Alteration Options
+        >Manage {{ garmentType ? garmentType.garmentType : "" }} Alterations
       </v-card-title>
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-row>
           <!-- show list of actions in the col with v-list selectable -->
           <v-col cols="4">
-            <v-list style="width: 100%" class="select-list">
+            <v-list dense style="width: 100%" class="select-list">
               <v-list-item-group v-model="curActionIndex">
                 <v-list-item
                   v-for="(action, i) in actions"
                   :key="i"
                   active-class="selected"
+                  class="alteration-item"
                 >
-                  <v-list-item-icon class="mr-5">
+                  <v-list-item-icon class="mr-5" style="margin-top: 14px">
                     <v-icon
                       :size="action.iconSize"
                       style="position: absolute"
@@ -32,40 +33,46 @@
           </v-col>
           <!-- when user secelt an action show a custom list in this col -->
           <v-col>
-            <div class="mb-3">
-              Add {{ garmentName }} items to {{ curActionName }}
+            <div class="mb-1">
+              Add
+              <span style="text-transform: lowercase">{{ garmentName }}</span>
+              items to
+              <span style="text-transform: lowercase">{{ curActionName }}</span>
             </div>
-            <div>
+            <div class="mb-3">
               <v-btn color="primary" depressed @click="addField()">
-                Add Option
+                <v-icon size="16" left>mdi-plus</v-icon>Add Item
               </v-btn>
             </div>
-            <div v-if="curActionIndex != -1">
-              <draggable
-                :list="fields[curActionIndex]"
-                animation="200"
-                :options="{ animation: 200, scroll: true }"
-                @start="
-                  drag = true;
-                  hideFieldHint = true;
-                "
-                @end="
-                  drag = false;
-                  hideFieldHint = false;
-                "
-                handle=".handle"
-                force-fallback="true"
-                @change="updateDragSortOrder"
-              >
-                <transition-group name="field" tag="div">
-                  <!-- Form Fields -->
-                  <div
-                    v-for="field in fields[curActionIndex]"
-                    :key="field.id"
-                    class="field"
+            <div v-if="fields[curActionIndex] && fields[curActionIndex].length">
+              <v-card outlined>
+                <div v-if="curActionIndex != -1">
+                  <draggable
+                    :list="fields[curActionIndex]"
+                    animation="200"
+                    :options="{ animation: 200, scroll: true }"
+                    @start="
+                      drag = true;
+                      hideFieldHint = true;
+                    "
+                    @end="
+                      drag = false;
+                      hideFieldHint = false;
+                    "
+                    handle=".handle"
+                    force-fallback="true"
+                    @change="updateDragSortOrder"
                   >
-                    <v-list-item>
+                    <!-- <transition-group name="field" tag="div"> -->
+                    <!-- Form Fields -->
+
+                    <v-list-item
+                      v-for="field in fields[curActionIndex]"
+                      :key="field.id"
+                      class="field"
+                    >
                       <v-list-item-icon
+                        style="margin-top: 14px"
                         @mousedown="dragItem = true"
                         @mouseup="dragItem = false"
                         @mouseleave="dragItem = false"
@@ -95,47 +102,17 @@
                           </span>
                         </v-card-text>
                       </v-list-item-content>
-                      <!-- <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
-                        ><v-card-text
-                          class="pa-0 grey--text"
-                          style="font-size: 0.82rem"
-                        >
-                          <div v-if="field.inputType == 'ALPHA_NUM'">
-                            Text Single-Line
-                          </div>
-                          <div v-else-if="field.inputType == 'TEXT'">
-                            Text Multiple-Lines
-                          </div>
-                          <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                            Select Single
-                          </div>
-                          <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                            Select Multiple
-                          </div>
-                          <div v-else-if="field.inputType == 'NUMERIC'">
-                            Number
-                          </div>
-                          <div v-else-if="field.inputType == 'BOOLEAN'">
-                            BOOLEAN (Depreciated)
-                          </div>
-                          <div v-else-if="field.inputType == 'SECTION'">
-                            Section
-                          </div>
-                        </v-card-text></v-list-item-content
-                      > -->
 
-                      <v-list-item-icon
+                      <v-list-item-content
                         class="field-buttons"
                         v-if="$vuetify.breakpoint.smAndUp"
-                        style="min-width: 134px; margin-top: 7px"
-                        ><div v-if="!dragItem">
+                        ><div v-show="!dragItem" class="text-right">
                           <v-btn
                             class="mr-2 primary--text"
                             small
                             depressed
                             @click="editName(field)"
                           >
-                            <v-icon left size="15">mdi-pencil</v-icon>
                             Rename
                           </v-btn>
                           <v-btn
@@ -151,7 +128,7 @@
                             </v-icon>
                           </v-btn>
                         </div>
-                      </v-list-item-icon>
+                      </v-list-item-content>
 
                       <!-- mobile buttons -->
                       <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
@@ -176,9 +153,13 @@
                         >
                       </v-list-item-icon>
                     </v-list-item>
-                  </div>
-                </transition-group>
-              </draggable>
+                    <!-- </transition-group> -->
+                  </draggable>
+                </div>
+              </v-card>
+            </div>
+            <div v-else class="mt-2 font-italic grey--text">
+              There are no items for this alteration
             </div>
           </v-col>
         </v-row>
@@ -383,11 +364,46 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped src="../../../../scss/formbuilder.scss"></style>
+
 <style scoped lang="scss">
-.field {
-  border-top: 1px solid #878278;
+.v-list-item::v-deep {
+  min-height: 46px;
+  max-height: 46px;
 }
-.field:last-child {
-  border-bottom: 1px solid #878278;
+.v-list-item::v-deep:not(:last-of-type) {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+.v-list-item.alteration-item::v-deep {
+  border-bottom: none;
+}
+.select-list::v-deep {
+  .v-list-item {
+    border-radius: 3px !important;
+    &::before {
+      border-radius: 3px !important;
+    }
+    &:hover::before {
+      opacity: 0 !important;
+      border-radius: 3px !important;
+    }
+  }
+  // i {
+  //   color: #bdbdbd;
+  // }
+  .selected {
+    background: $highlight-background-color !important;
+    // border-left: 6px solid var(--v-primary-base);
+    outline: thin solid var(--v-primary-base);
+
+    &::before {
+      background: transparent !important;
+      opacity: 0 !important;
+    }
+    // i {
+    //   opacity: 0.8 !important;
+    //   color: #000;
+    // }
+  }
 }
 </style>

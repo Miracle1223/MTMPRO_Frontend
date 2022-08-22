@@ -166,11 +166,13 @@ html {
     background: transparent !important;
   }
 }
-// .v-list-item--dense, .v-list--dense .v-list-item,
-// All list item heights (dense and regular)
-.v-list-item {
-    min-height: 40px;
-    height: 40px !important;
+.v-list-item--dense, 
+.v-list--dense .v-list-item {
+.v-list-item 
+  {
+      min-height: 40px;
+      height: 40px !important;
+  }
 }
 
 // ELEMENTS
