@@ -8,7 +8,7 @@
             <v-text-field
               hide-details
               class="pb-3"
-              v-model="amount"
+              v-model="linkName"
               placeholder="Link Name"
             ></v-text-field>
           </v-col>
@@ -45,7 +45,8 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Measurements
+          <v-icon left size="17" dark>mdi-plus</v-icon>
+          Add {{ option == "options" ? "Option" : "Measurement" }}
         </v-btn>
 
         <v-data-table
@@ -53,12 +54,11 @@
           :items="dataforTable"
           :loading="false"
           no-data-text="There are currently measurement fields. Click 'Add Measurement' to get started."
-          :search="search"
           :items-per-page="-1"
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small v-if="item.garmentType" color="error" icon>
+            <v-btn small color="error" icon>
               <v-icon size="16">mdi-trash-can-outline</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
@@ -106,16 +106,36 @@ export default {
       note: "",
       amount: "",
       option: "measurements",
-      headers: [
-        { text: "Manufacturer", value: "name", width: "30%" },
+      dataforTable: [
+        {
+          name: "Balfour",
+          garmentName: "Jacket",
+          fieldName: "Sleeve",
+        },
+      ],
+      headersForMeasurement: [
+        { text: "Manufacturer", value: "name", width: "40%" },
         { text: "Garment", value: "garmentName", width: "30%" },
         { text: "Field Name", value: "fieldName", width: "30%" },
         { value: "action", sortable: false, align: "right", width: "50px" },
       ],
+      headersForOption: [
+        { text: "Manufacturer", value: "name", width: "40%" },
+        { text: "Garment", value: "garmentName", width: "20%" },
+        { text: "Field", value: "fieldName", width: "20%" },
+        { text: "Option", value: "optionName", width: "20%" },
+        { value: "action", sortable: false, align: "right", width: "50px" },
+      ],
+      linkName: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    headers() {
+      return this.option == "options"
+        ? this.headersForOption
+        : this.headersForMeasurement;
+    },
   },
   methods: {
     open() {
