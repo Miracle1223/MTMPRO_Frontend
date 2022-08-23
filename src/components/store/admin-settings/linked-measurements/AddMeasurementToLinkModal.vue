@@ -35,8 +35,8 @@
             <div class="pt-4 pl-4 pr-1" style="width: 100%">
               <div class="headline mb-3">Garment Type</div>
               <v-list
-                style="width: 100%"
-                class="select-list"
+                style="width: 100%; max-height: 450px; overflow-y: auto"
+                class="select-list custom-scroll pr-1"
                 v-if="!isNullish(curManuIndex)"
               >
                 <v-list-item-group v-model="curGarmentTypeIndex">
@@ -61,16 +61,29 @@
             <div><v-divider vertical></v-divider></div>
             <div class="pt-4 pl-4 pr-1" style="width: 100%">
               <div class="headline mb-3">Field</div>
-              <v-list style="width: 100%" class="select-list">
+              <v-text-field
+                autofocus
+                placeholder="Search Options"
+                v-model="search"
+                hide-details
+                class="search-options"
+                prepend-inner-icon="mdi-magnify"
+              ></v-text-field>
+              <v-list
+                style="width: 100%; max-height: 400px; overflow-y: auto"
+                class="select-list custom-scroll pr-1"
+              >
                 <v-list-item-group v-model="curFieldIndex">
-                  <div v-for="n in 5" :key="n">
+                  <div v-for="field in curFields" :key="field.id">
                     <v-list-item
                       @click="handleClickManufacturer"
                       active-class="selected"
                       class="ml-4"
                     >
                       <v-list-item-content>
-                        <v-list-item-title>ABCD</v-list-item-title>
+                        <v-list-item-title>
+                          {{ field.name }}
+                        </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                   </div>
@@ -105,7 +118,23 @@ export default {
       curFieldIndex: null,
       forms: [],
       manufacturers: [],
+      fields: [],
+      search: "",
     };
+  },
+  watch: {
+    curGarmentTypeIndex(val) {
+      this.search = "";
+      this.curFieldIndex = null;
+      this.fields = [];
+      if (isNullish(val)) {
+        return;
+      }
+      this.getFields();
+    },
+    curManuIndex(val) {
+      this.curGarmentTypeIndex = null;
+    },
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -121,6 +150,13 @@ export default {
         return form.manufacturer.id == curManu.id;
       });
     },
+    curFields() {
+      if (!this.search) {
+        return this.fields;
+      }
+      const regex = new RegExp(this.search, "i");
+      return this.fields.filter((f) => f.name.search(regex) >= 0);
+    },
   },
   methods: {
     isNullish,
@@ -133,9 +169,11 @@ export default {
     init() {
       this.forms = [];
       this.manufacturers = [];
+      this.fields = [];
       this.curManuIndex = null;
       this.curGarmentTypeIndex = null;
       this.curFieldIndex = null;
+      this.search = "";
     },
     handleClickManufacturer() {},
     async fetchForms() {
@@ -183,6 +221,27 @@ export default {
             el.showName = el.name;
           }
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getFields() {
+      const vm = this;
+      try {
+        if (isNullish(vm.curManuIndex) || isNullish(vm.curGarmentTypeIndex)) {
+          return;
+        }
+        const curManuId = vm.manufacturers[vm.curManuIndex].id;
+        const curGarmentTypeId =
+          vm.forms[vm.curGarmentTypeIndex].garmentType.id;
+        const resp = await vm.$http.get(
+          `/field?parentGarmentTypeId=${curGarmentTypeId}&parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
+        );
+        vm.fields = resp.data.filter((f) => f.type === "MEASUREMENT");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
