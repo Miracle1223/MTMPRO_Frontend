@@ -153,6 +153,15 @@
                         <form autocomplete="off">
                           <!-- <transition-group name="slide-x-transition" tag="div"> -->
                           <v-text-field
+                            outlined
+                            v-model="fabricSource.fixedMail"
+                            placeholder="Recipient Email"
+                            v-on:keydown.enter.prevent
+                            @blur:rules="[rules.email]"
+                            dense
+                            style="width: calc(350px - 40px)"
+                          ></v-text-field>
+                          <v-text-field
                             :autofocus="
                               indexE === fabricSource.emails.length - 1 &&
                               addNewEmail
@@ -385,6 +394,8 @@ export default {
         );
         resp.data.forEach((fabricSource) => {
           fabricSource.carbonType = "cc";
+          fabricSource.fixedMail = "";
+          fabricSource.fixedMailId = 0;
           fabricSource.emails = [];
         });
         this.fabricSources = resp.data;
@@ -469,8 +480,10 @@ export default {
           let fsEmails = resp.data.filter((fsEmail) => {
             return fsEmail.fs2storeSelected.fabricSource.id == fabricSource.id;
           });
-          fabricSource.emails = fsEmails;
           if (fsEmails.length) {
+            fabricSource.fixedMail = fsEmails[0].email;
+            fabricSource.fixedMailId = fsEmails[0].id;
+            fabricSource.emails = fsEmails.slice(1);
             fabricSource.carbonType = fsEmails[0].carbonType;
           }
         });
@@ -502,8 +515,13 @@ export default {
     },
     // save Emails
     async saveEmails(item) {
+      const emails = [...item.emails];
+      emails.unshift({
+        id: item.fixedMailId,
+        email: item.fixedMail,
+      });
       const payload = {
-        emails: item.emails,
+        emails: emails,
         carbonType: item.carbonType,
         fs2storeSelected: item.fabricSourceToStoreId,
       };
