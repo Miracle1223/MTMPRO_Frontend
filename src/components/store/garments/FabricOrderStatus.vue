@@ -1,5 +1,5 @@
 <template>
-  <v-card-text class="fabric-text px-6 py-0">
+  <v-card-text class="fabric-text pa-0">
     <template v-if="fabricStatus && isPOEnabled">
       <v-tooltip bottom nudge-top="5" v-if="fabricStatus == 'Pending'">
         <template v-slot:activator="{ on: onTooltip }">
