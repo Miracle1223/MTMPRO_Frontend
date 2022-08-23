@@ -440,6 +440,11 @@ export default {
   left: 20px;
   z-index: 10;
 }
+@media screen and (max-width: 700px) {
+  .crop-button {
+    left: 40px;
+  }
+}
 @-webkit-keyframes color_change {
   from {
     background-color: #4aaa7c;
