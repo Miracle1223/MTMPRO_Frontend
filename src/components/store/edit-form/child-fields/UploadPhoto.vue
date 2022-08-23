@@ -392,8 +392,10 @@ export default {
       }
     },
     onLoad() {
-      this.ratio =
-        this.$refs.refImage.naturalWidth / this.$refs.refImage.naturalHeight;
+      if (this.$refs.refImage) {
+        this.ratio =
+          this.$refs.refImage.naturalWidth / this.$refs.refImage.naturalHeight;
+      }
     },
   },
 };

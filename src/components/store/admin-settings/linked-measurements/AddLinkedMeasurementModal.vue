@@ -107,10 +107,10 @@ export default {
       amount: "",
       option: "measurements",
       headers: [
-        { text: "Manufacturer", value: "name", width: "50%" },
-        { text: "Garment", value: "garmentName", width: "50%" },
-        { text: "Field Name", value: "fieldName", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
+        { text: "Manufacturer", value: "name", width: "30%" },
+        { text: "Garment", value: "garmentName", width: "30%" },
+        { text: "Field Name", value: "fieldName", width: "30%" },
+        { value: "action", sortable: false, align: "right", width: "50px" },
       ],
     };
   },
