@@ -16,7 +16,33 @@
       ></div>
       <!-- with image -->
       <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
-        <img :src="url" class="uploaded-img" />
+        <v-btn
+          color="white"
+          @click="crop"
+          class="crop-button primary--text"
+          v-if="!cropped"
+        >
+          <v-icon left color="primary">
+            {{ cropping ? "mdi-content-save" : "mdi-crop" }}
+          </v-icon>
+          {{ cropping ? "Save" : "Crop" }}
+        </v-btn>
+        <cropper
+          ref="cropper"
+          class="uploaded-img"
+          :src="url"
+          :stencil-props="{
+            aspectRatio: ratio,
+          }"
+          v-if="cropping"
+        />
+        <img
+          ref="refImage"
+          :src="url"
+          class="uploaded-img"
+          @load="onLoad"
+          v-else
+        />
       </div>
       <!-- live image -->
       <div v-if="showWebcam">
@@ -150,6 +176,9 @@
 <script>
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
+import { Cropper } from "vue-advanced-cropper";
+import "vue-advanced-cropper/dist/style.css";
+
 export default {
   name: "EditDesignUploadPhoto",
   mixins: [mixin],
@@ -161,10 +190,14 @@ export default {
   },
   components: {
     WebCam,
+    Cropper,
   },
   data() {
     return {
       hasCameraWorking: false,
+      cropping: false,
+      cropped: false,
+      ratio: 1.777777778,
       imageName: "",
       imageUrl: "",
       imageFile: "",
@@ -236,8 +269,33 @@ export default {
     },
     onFilePicked(e) {
       const files = e.target.files;
-      const webcam = false;
-      this.processImage(files[0], webcam);
+      if (!files || !files.length) {
+        return;
+      }
+      const vm = this;
+
+      const reader = new FileReader();
+
+      //Read the contents of Image File.
+      reader.readAsDataURL(files[0]);
+      reader.onload = function (e) {
+        //Initiate the JavaScript Image object.
+        const image = new Image();
+
+        //Set the Base64 string return from FileReader as source.
+        image.src = e.target.result;
+
+        //Validate the File Height and Width.
+        image.onload = function () {
+          const height = this.height;
+          const width = this.width;
+
+          const webcam = false;
+          vm.ratio = width / height;
+          vm.processImage(files[0], webcam);
+          return true;
+        };
+      };
     },
     async setImgUrlndFile(fr, files) {
       this.imageUrl = fr.result;
@@ -257,15 +315,17 @@ export default {
         this.$refs.webCamera.downloadImage();
       }, 100);
     },
-    webcamImage(val) {
+    webcamImage(val, ratio) {
       const files = val;
       const webcam = true;
+      this.ratio = ratio;
       this.processImage(files, webcam);
     },
     processImage(files, webcam) {
+      this.cropping = false;
       this.url = URL.createObjectURL(files);
       if (files !== undefined) {
-        this.imageName = files.name;
+        this.imageName = files.name || "";
         if (this.imageName.lastIndexOf(".") <= 0) {
           return;
         }
@@ -283,6 +343,15 @@ export default {
         this.imageUrl = "";
         (this.url = ""), (this.showWebcam = false);
       }
+    },
+    cropImage() {
+      const { canvas } = this.$refs.cropper.getResult();
+      canvas.toBlob((blob) => {
+        this.imageFile = blob;
+        this.url = URL.createObjectURL(blob);
+        this.cropping = false;
+        this.cropped = true;
+      });
     },
     cancelwebcamCapture() {
       this.takePhotoToggle(),
@@ -314,6 +383,19 @@ export default {
       this.imageFile = "";
       this.imageUrl = "";
       (this.url = ""), (this.showWebcam = false), this.update();
+    },
+    crop() {
+      if (this.cropping) {
+        this.cropImage();
+      } else {
+        this.cropping = true;
+      }
+    },
+    onLoad() {
+      if (this.$refs.refImage) {
+        this.ratio =
+          this.$refs.refImage.naturalWidth / this.$refs.refImage.naturalHeight;
+      }
     },
   },
 };
@@ -353,6 +435,17 @@ export default {
   -ms-animation: color_change 1s infinite alternate;
   -o-animation: color_change 1s infinite alternate;
   animation: color_change 1s infinite alternate;
+}
+.crop-button {
+  position: absolute;
+  top: 130px;
+  left: 20px;
+  z-index: 10;
+}
+@media screen and (max-width: 700px) {
+  .crop-button {
+    left: 40px;
+  }
 }
 @-webkit-keyframes color_change {
   from {

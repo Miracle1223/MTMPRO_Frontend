@@ -1,5 +1,8 @@
 <template>
-  <v-container fluid style="background: var(--v-background-base)">
+  <v-container
+    fluid
+    style="background: var(--v-background-base); height: calc(100vh - 46px)"
+  >
     <v-card
       outlined
       class="pb-5 mb-8"

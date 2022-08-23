@@ -85,6 +85,9 @@
             <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
             >
+            <!-- <v-tab href="#linked_measurements">
+              <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
+            </v-tab> -->
             <v-tab href="#template"
               ><v-icon left size="17">mdi-palette-swatch</v-icon>Style
               Templates</v-tab
