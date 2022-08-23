@@ -280,7 +280,6 @@
                     >
                       <div>
                         <span
-                          class="d-inline"
                           :class="{
                             'mfCode-margin': item.value && item.value.mfCode,
                           }"
@@ -289,7 +288,7 @@
                         </span>
 
                         <span
-                          class="mfCode d-inline-block"
+                          class="mfCode"
                           :class="{ 'mfCode-margin': item.name && item.mfCode }"
                           v-if="item.name && item.mfCode"
                         >
