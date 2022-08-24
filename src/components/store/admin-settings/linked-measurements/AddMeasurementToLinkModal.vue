@@ -63,7 +63,7 @@
               <div class="headline mb-3">Field</div>
               <v-text-field
                 autofocus
-                placeholder="Search Options"
+                placeholder="Search Fields"
                 v-model="search"
                 hide-details
                 class="search-options"
@@ -248,7 +248,9 @@ export default {
         const resp = await vm.$http.get(
           `/field?parentGarmentTypeId=${curGarmentTypeId}&parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
         );
-        vm.fields = resp.data.filter((f) => f.type === "MEASUREMENT");
+        vm.fields = resp.data.filter(
+          (f) => f.type === "MEASUREMENT" && f.inputType == "NUMERIC"
+        );
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

@@ -3,7 +3,7 @@
     <v-card>
       <v-card-title>Add Link</v-card-title>
       <v-card-text class="pt-0">
-        <v-row>
+        <v-row class="align-center">
           <v-col class="col-md-5 col-sm-12 col-12">
             <v-text-field
               hide-details
@@ -75,16 +75,22 @@
       ref="addMeasurementToLinkModal"
       @add-measurement="addMeasurement"
     ></add-measurement-to-link-modal>
+    <add-option-to-link-modal
+      ref="addOptionToLinkModal"
+      @add-option="addOption"
+    ></add-option-to-link-modal>
   </v-dialog>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
 import AddMeasurementToLinkModal from "@/components/store/admin-settings/linked-measurements/AddMeasurementToLinkModal.vue";
+import AddOptionToLinkModal from "@/components/store/admin-settings/linked-measurements/AddOptionToLinkModal.vue";
 
 export default {
   components: {
     AddMeasurementToLinkModal,
+    AddOptionToLinkModal,
   },
   props: {
     activator: String,
@@ -136,10 +142,17 @@ export default {
       this.dataForOption = [];
     },
     openAddModal() {
-      this.$refs.addMeasurementToLinkModal.open();
+      if (this.option == "options") {
+        this.$refs.addOptionToLinkModal.open();
+      } else {
+        this.$refs.addMeasurementToLinkModal.open();
+      }
     },
     addMeasurement(item) {
       this.dataForMeasurement.push(item);
+    },
+    addOption(item) {
+      this.dataForOption.push(item);
     },
     removeItem(item) {
       const index = this.dataforTable.indexOf(item);
