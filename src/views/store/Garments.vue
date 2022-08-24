@@ -620,17 +620,18 @@
               </div>
             </template>
             <template v-slot:[`item.status`]="{ item }">
-              <v-menu offset-y transition="slide-y-transition">
-                <template v-slot:activator="{ on: onMenu }">
-                  <v-chip
-                    class="px-0"
-                    dark
-                    small
-                    label
-                    :color="item.statuses.color"
-                    v-if="item.statuses"
-                  >
-                    <!-- <v-icon
+              <div class="d-flex align-center">
+                <v-menu offset-y transition="slide-y-transition">
+                  <template v-slot:activator="{ on: onMenu }">
+                    <v-chip
+                      class="px-0"
+                      dark
+                      small
+                      label
+                      :color="item.statuses.color"
+                      v-if="item.statuses"
+                    >
+                      <!-- <v-icon
                   class="mr-1"
                   size="14"
                   style="opacity: 0.5"
@@ -650,52 +651,53 @@
                   {{ item.statuses.prependIcon }}
                 </v-icon> -->
 
-                    <div class="status-dropdown" v-on="onMenu">
-                      <v-icon color="white" size="15">mdi-menu-down</v-icon>
-                    </div>
-                    <div
-                      class="status-button d-flex align-center"
-                      @click="
-                        $refs.garmentStatusTimeline.open(
-                          item.garmentId,
-                          item.submittedUser,
-                          item.createdBy,
-                          item.garmentType,
-                          item.fabric.fabricImage,
-                          item.garmentNumber,
-                          item.form &&
-                            item.form.manufacturer &&
-                            item.form.manufacturer.showName
-                        )
-                      "
-                    >
-                      {{ item.statuses.name }}
-                    </div>
-                  </v-chip>
-                </template>
-                <v-card>
-                  <GarmentStatusList
-                    ref="garmentStatusList"
-                    :garmentId="item.garmentId"
-                    @fetch-data="fetchData"
-                /></v-card>
-              </v-menu>
-              <v-icon
-                color="error"
-                size="16"
-                class="ml-1"
-                v-if="item.priority == 'rush'"
-              >
-                mdi-timer-alert
-              </v-icon>
-              <v-icon
-                color="#585858"
-                size="16"
-                class="ml-1"
-                v-if="item.shipToClient"
-              >
-                mdi-truck
-              </v-icon>
+                      <div class="status-dropdown" v-on="onMenu">
+                        <v-icon color="white" size="15">mdi-menu-down</v-icon>
+                      </div>
+                      <div
+                        class="status-button d-flex align-center"
+                        @click="
+                          $refs.garmentStatusTimeline.open(
+                            item.garmentId,
+                            item.submittedUser,
+                            item.createdBy,
+                            item.garmentType,
+                            item.fabric.fabricImage,
+                            item.garmentNumber,
+                            item.form &&
+                              item.form.manufacturer &&
+                              item.form.manufacturer.showName
+                          )
+                        "
+                      >
+                        {{ item.statuses.name }}
+                      </div>
+                    </v-chip>
+                  </template>
+                  <v-card>
+                    <GarmentStatusList
+                      ref="garmentStatusList"
+                      :garmentId="item.garmentId"
+                      @fetch-data="fetchData"
+                  /></v-card>
+                </v-menu>
+                <v-icon
+                  color="error"
+                  size="16"
+                  class="ml-1"
+                  v-if="item.priority == 'rush'"
+                >
+                  mdi-timer-alert
+                </v-icon>
+                <v-icon
+                  color="#585858"
+                  size="16"
+                  class="ml-1"
+                  v-if="item.shipToClient"
+                >
+                  mdi-truck
+                </v-icon>
+              </div>
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -924,8 +926,8 @@ export default {
       panel: 0,
       modelPlaceholder: null,
       header: [
-        { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
+        { text: "Date", value: "created", width: 60 },
+        { text: "", value: "createdBy", width: 40, sortable: false },
         {
           text: "Client",
           value: "customer",
@@ -945,9 +947,9 @@ export default {
           text: "Days in Status",
           value: "status_date",
           align: "center",
-          width: 30,
+          width: 20,
         },
-        { text: false, value: "action", sortable: false, width: 26 },
+        { text: false, value: "action", sortable: false, width: 24 },
       ],
       orders: [],
       garments: [],
@@ -2460,6 +2462,9 @@ export default {
 }
 .v-data-table::v-deep {
   tr {
+    td:not(:last-child) {
+      border-right: thin solid rgba(0, 0, 0, 0.058);
+    }
     td:first-child,
     th:first-child {
       max-width: 30px;
@@ -2475,6 +2480,7 @@ export default {
     padding-bottom: 50px;
   }
 }
+
 .indet-checkbox.v-simple-checkbox::v-deep {
   i {
     color: #b1b1b1;

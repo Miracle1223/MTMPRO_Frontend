@@ -15,17 +15,26 @@
             class="container--img mb-3 text-center"
             v-if="url && !showWebcam"
           >
-            <v-btn
-              color="white"
-              @click="crop"
-              class="crop-button primary--text"
-              v-if="!cropped"
-            >
-              <v-icon left color="primary">
-                {{ cropping ? "mdi-content-save" : "mdi-crop" }}
-              </v-icon>
-              {{ cropping ? "Save" : "Crop" }}
-            </v-btn>
+            <div class="crop-button">
+              <v-btn
+                color="white"
+                @click="crop"
+                class="primary--text"
+                v-if="!cropped"
+              >
+                <v-icon left color="primary">
+                  {{ cropping ? "mdi-content-save" : "mdi-crop" }}
+                </v-icon>
+                {{ cropping ? "Save" : "Crop" }}
+              </v-btn>
+              <v-btn
+                class="ml-1"
+                color="white"
+                v-if="cropping"
+                @click="cropping = false"
+                >Cancel</v-btn
+              >
+            </div>
             <cropper
               ref="cropper"
               class="uploaded-img"
@@ -518,7 +527,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .container--img-empty,
-.uploaded-img {
+.uploaded-img::v-deep {
   width: 100%;
   height: 250px;
   background: #2f2f2f;
@@ -526,13 +535,29 @@ export default {
   -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  .vue-advanced-cropper__foreground {
+    background: #2f2f2f !important;
+    border-radius: 5px;
+  }
 }
-.uploaded-img {
+
+.uploaded-img::v-deep {
   object-fit: contain;
+
+  .vue-advanced-cropper__background,
+  .vue-advanced-cropper__foreground {
+    width: 100%;
+    height: 250px;
+    border-radius: 5px;
+    background: #2f2f2f !important;
+  }
 }
 .container--img {
+  position: relative;
   width: 100%;
   height: 250px;
+  border-radius: 5px;
+  background: #2f2f2f !important;
 }
 .photo-btn {
   -webkit-animation: color_change 1s infinite alternate;
@@ -543,8 +568,8 @@ export default {
 }
 .crop-button {
   position: absolute;
-  top: 80px;
-  left: 40px;
+  top: 10px;
+  left: 12px;
   z-index: 10;
 }
 @-webkit-keyframes color_change {
