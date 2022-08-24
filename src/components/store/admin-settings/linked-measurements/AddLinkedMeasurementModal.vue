@@ -5,12 +5,20 @@
       <v-card-text class="pt-0">
         <v-row class="align-center">
           <v-col class="col-md-5 col-sm-12 col-12">
-            <v-text-field
-              hide-details
-              class="pb-3"
-              v-model="linkName"
-              placeholder="Link Name"
-            ></v-text-field>
+            <v-form
+              ref="form"
+              autocomplete="off"
+              v-model="valid"
+              lazy-validation
+            >
+              <v-text-field
+                class="pb-3"
+                v-model="linkName"
+                placeholder="Link Name"
+                :rules="[rules.required]"
+                required
+              ></v-text-field>
+            </v-form>
           </v-col>
           <v-col class="col-md-7 col-sm-12 col-12">
             <v-radio-group
@@ -67,7 +75,9 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed>Save</v-btn>
+        <v-btn color="primary" depressed @click="saveLinkedMeasurement">
+          Save
+        </v-btn>
         <v-btn depressed @click="dialog = false">Cancel</v-btn>
       </v-card-actions>
     </v-card>
@@ -86,6 +96,7 @@
 import { mapGetters } from "vuex";
 import AddMeasurementToLinkModal from "@/components/store/admin-settings/linked-measurements/AddMeasurementToLinkModal.vue";
 import AddOptionToLinkModal from "@/components/store/admin-settings/linked-measurements/AddOptionToLinkModal.vue";
+import { formInputRules } from "@/utils/utils";
 
 export default {
   components: {
@@ -98,6 +109,7 @@ export default {
   data() {
     return {
       dialog: false,
+      valid: true,
       option: "measurements",
       headersForMeasurement: [
         { text: "Manufacturer", value: "manuName", width: "40%" },
@@ -115,6 +127,7 @@ export default {
       linkName: "",
       dataForMeasurement: [],
       dataForOption: [],
+      rules: formInputRules,
     };
   },
   computed: {
@@ -138,8 +151,10 @@ export default {
     init() {
       this.option = "measurements";
       this.linkName = "";
+      this.valid = true;
       this.dataForMeasurement = [];
       this.dataForOption = [];
+      this.$refs.form && this.$refs.form.reset();
     },
     openAddModal() {
       if (this.option == "options") {
@@ -158,6 +173,37 @@ export default {
       const index = this.dataforTable.indexOf(item);
       if (index >= 0) {
         this.dataforTable.splice(index, 1);
+      }
+    },
+    async saveLinkedMeasurement() {
+      const vm = this;
+      try {
+        if (!vm.dataforTable.length || !vm.linkName) {
+          return;
+        }
+        if (!vm.$refs.form.validate()) {
+          return;
+        }
+        const payload = {
+          name: vm.linkName,
+          type: vm.option,
+          storeId: vm.storeId,
+          fieldIds: [],
+        };
+        payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
+        await vm.$http.post("/linked-measurement", { payload });
+        const obj = {
+          message: "Successfully added",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.dialog = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
