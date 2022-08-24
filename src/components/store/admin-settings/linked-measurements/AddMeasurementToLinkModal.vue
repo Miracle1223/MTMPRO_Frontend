@@ -95,7 +95,14 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed>Add Measurement</v-btn>
+        <v-btn
+          color="primary"
+          depressed
+          @click="addMeasurement"
+          :disabled="isNullish(curFieldIndex)"
+        >
+          Add Measurement
+        </v-btn>
         <v-btn depressed @click="dialog = false">Cancel</v-btn>
       </v-card-actions>
     </v-card>
@@ -249,6 +256,24 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    addMeasurement() {
+      if (isNullish(this.curFieldIndex)) {
+        return;
+      }
+      const curManu = this.manufacturers[this.curManuIndex];
+      const curGarmentType = this.forms[this.curGarmentTypeIndex];
+      const curField = this.curFields[this.curFieldIndex];
+      if (!curManu || !curGarmentType || !curField) {
+        return;
+      }
+      this.$emit("add-measurement", {
+        field: curField,
+        manuName: curManu.name,
+        garmentTypeName: curGarmentType.garmentType.name,
+        fieldName: curField.name,
+      });
+      this.dialog = false;
     },
   },
 };

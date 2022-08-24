@@ -58,7 +58,7 @@
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small color="error" icon>
+            <v-btn small color="error" icon @click="removeItem(item)">
               <v-icon size="16">mdi-trash-can-outline</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
@@ -73,6 +73,7 @@
     </v-card>
     <add-measurement-to-link-modal
       ref="addMeasurementToLinkModal"
+      @add-measurement="addMeasurement"
     ></add-measurement-to-link-modal>
   </v-dialog>
 </template>
@@ -92,27 +93,22 @@ export default {
     return {
       dialog: false,
       option: "measurements",
-      dataforTable: [
-        {
-          name: "Balfour",
-          garmentName: "Jacket",
-          fieldName: "Sleeve",
-        },
-      ],
       headersForMeasurement: [
-        { text: "Manufacturer", value: "name", width: "40%" },
-        { text: "Garment", value: "garmentName", width: "30%" },
+        { text: "Manufacturer", value: "manuName", width: "40%" },
+        { text: "Garment", value: "garmentTypeName", width: "30%" },
         { text: "Field Name", value: "fieldName", width: "30%" },
         { value: "action", sortable: false, align: "right", width: "50px" },
       ],
       headersForOption: [
-        { text: "Manufacturer", value: "name", width: "40%" },
-        { text: "Garment", value: "garmentName", width: "20%" },
+        { text: "Manufacturer", value: "manuName", width: "40%" },
+        { text: "Garment", value: "garmentTypeName", width: "20%" },
         { text: "Field", value: "fieldName", width: "20%" },
         { text: "Option", value: "optionName", width: "20%" },
         { value: "action", sortable: false, align: "right", width: "50px" },
       ],
       linkName: "",
+      dataForMeasurement: [],
+      dataForOption: [],
     };
   },
   computed: {
@@ -122,13 +118,34 @@ export default {
         ? this.headersForOption
         : this.headersForMeasurement;
     },
+    dataforTable() {
+      return this.option == "options"
+        ? this.dataForOption
+        : this.dataForMeasurement;
+    },
   },
   methods: {
     open() {
       this.dialog = true;
+      this.init();
+    },
+    init() {
+      this.option = "measurements";
+      this.linkName = "";
+      this.dataForMeasurement = [];
+      this.dataForOption = [];
     },
     openAddModal() {
       this.$refs.addMeasurementToLinkModal.open();
+    },
+    addMeasurement(item) {
+      this.dataForMeasurement.push(item);
+    },
+    removeItem(item) {
+      const index = this.dataforTable.indexOf(item);
+      if (index >= 0) {
+        this.dataforTable.splice(index, 1);
+      }
     },
   },
 };
