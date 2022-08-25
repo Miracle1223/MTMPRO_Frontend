@@ -150,13 +150,19 @@ export default {
         : this.dataForMeasurement;
     },
   },
+  watch: {
+    dialog(v) {
+      if (!v) {
+        this.$refs.form && this.$refs.form.reset();
+      }
+    },
+  },
   methods: {
     open(item) {
       this.dialog = true;
       this.init(item);
     },
     init(item) {
-      this.$refs.form && this.$refs.form.reset();
       this.curItem = item;
       this.option = item.type;
       this.linkName = item.name;

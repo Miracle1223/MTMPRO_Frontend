@@ -149,6 +149,13 @@ export default {
         : this.dataForMeasurement;
     },
   },
+  watch: {
+    dialog(v) {
+      if (!v) {
+        this.$refs.form && this.$refs.form.reset();
+      }
+    },
+  },
   methods: {
     open() {
       this.dialog = true;
@@ -161,7 +168,6 @@ export default {
       this.dataForMeasurement = [];
       this.dataForOption = [];
       this.saving = false;
-      this.$refs.form && this.$refs.form.reset();
     },
     openAddModal() {
       if (this.option == "options") {
