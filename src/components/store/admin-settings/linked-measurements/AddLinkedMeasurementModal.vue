@@ -75,7 +75,12 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="saveLinkedMeasurement">
+        <v-btn
+          color="primary"
+          depressed
+          @click="saveLinkedMeasurement"
+          :loading="saving"
+        >
           Save
         </v-btn>
         <v-btn depressed @click="dialog = false">Cancel</v-btn>
@@ -110,6 +115,7 @@ export default {
     return {
       dialog: false,
       valid: true,
+      saving: false,
       option: "measurements",
       headersForMeasurement: [
         { text: "Manufacturer", value: "manuName", width: "40%" },
@@ -154,6 +160,7 @@ export default {
       this.valid = true;
       this.dataForMeasurement = [];
       this.dataForOption = [];
+      this.saving = false;
       this.$refs.form && this.$refs.form.reset();
     },
     openAddModal() {
@@ -189,13 +196,21 @@ export default {
           type: vm.option,
           storeId: vm.storeId,
           fieldIds: [],
+          optionIds: [],
         };
         payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
+        if (vm.option == "options") {
+          payload.optionIds = vm.dataforTable.map(
+            (item) => item.option && item.option.id
+          );
+        }
+        vm.saving = true;
         await vm.$http.post("/linked-measurement", { payload });
         const obj = {
           message: "Successfully added",
           color: "success",
         };
+        vm.saving = false;
         vm.$root.openSnackbar(obj);
         vm.dialog = false;
         vm.$emit("added");

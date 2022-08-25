@@ -66,6 +66,10 @@
         ref="addLinkedMeasurementsModal"
         @added="fetchLinkedMeasurements"
       ></add-linked-measurement-modal>
+      <edit-linked-measurement-modal
+        ref="editLinkedMeasurementsModal"
+        @updated="fetchLinkedMeasurements"
+      ></edit-linked-measurement-modal>
       <dialog-delete-item
         :item="'template'"
         :isLoading="loadingRemove"
@@ -78,6 +82,7 @@
 
 <script>
 import AddLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue";
+import EditLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
@@ -87,6 +92,7 @@ export default {
   mixins: [mixin],
   components: {
     AddLinkedMeasurementModal,
+    EditLinkedMeasurementModal,
     DialogDeleteItem,
   },
   data() {
@@ -108,35 +114,14 @@ export default {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    async removeTemplate() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(
-          `/measurement-template/delete/${vm.curItem.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
-      await vm.fetchTemplates();
-    },
     deleteLinkedMeasurement(param) {
       this.curItem = {};
       this.curItem = param;
       this.$refs.removeModal.open();
     },
-    editLinkedMeasurement(item) {},
+    editLinkedMeasurement(item) {
+      this.$refs.editLinkedMeasurementsModal.open(item);
+    },
     async fetchLinkedMeasurements() {
       const vm = this;
       try {

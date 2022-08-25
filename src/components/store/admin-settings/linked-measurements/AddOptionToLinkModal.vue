@@ -310,6 +310,7 @@ export default {
       }
       this.$emit("add-option", {
         field: curField,
+        option: curOption,
         manuName: curManu.name,
         garmentTypeName: curGarmentType.garmentType.name,
         fieldName: curField.name,
