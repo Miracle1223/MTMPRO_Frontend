@@ -13,8 +13,8 @@
             >
               <v-text-field
                 class="pb-3"
+                label="Link Name"
                 v-model="linkName"
-                placeholder="Link Name"
                 :rules="[rules.required]"
                 required
               ></v-text-field>
@@ -178,10 +178,10 @@ export default {
     async saveLinkedMeasurement() {
       const vm = this;
       try {
-        if (!vm.dataforTable.length || !vm.linkName) {
+        if (!vm.$refs.form.validate()) {
           return;
         }
-        if (!vm.$refs.form.validate()) {
+        if (!vm.dataforTable.length || !vm.linkName) {
           return;
         }
         const payload = {
@@ -198,6 +198,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.dialog = false;
+        vm.$emit("added");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
