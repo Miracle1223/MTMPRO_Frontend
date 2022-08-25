@@ -1,6 +1,16 @@
 <template>
   <div>
     <form autocomplete="off">
+      <v-btn
+        depressed
+        class="mb-2"
+        @click="applyToLinked"
+        tabindex="5"
+        v-if="isLinkedField"
+      >
+        Apply to Linked Measurements
+        <v-icon>mdi-diversify</v-icon>
+      </v-btn>
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"
         :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
@@ -69,6 +79,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -83,6 +97,13 @@ export default {
   watch: {
     numeric() {
       this.update();
+    },
+  },
+  computed: {
+    isLinkedField() {
+      return this.linked.some((data) => {
+        return data.fields.some((f) => f.field.id == this.item.id);
+      });
     },
   },
   methods: {
@@ -117,6 +138,7 @@ export default {
     handleClickPlus() {
       this.numeric = formatFabricLengthForAttrs(this.numeric, false);
     },
+    applyToLinked() {},
   },
 };
 </script>

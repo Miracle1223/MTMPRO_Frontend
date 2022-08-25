@@ -439,6 +439,7 @@
                   @blur="istaf = false"
                   :showManuCode="showManuCode"
                   :search="search"
+                  :linked="linkedMeasurements"
                 />
               </v-card-text>
             </v-card>
@@ -555,6 +556,7 @@ export default {
       hasFocus: false,
       showManuCode: false,
       search: "",
+      linkedMeasurements: [],
     };
   },
   watch: {
@@ -848,6 +850,7 @@ export default {
       if (manuId) {
         this.getShowManuCode(manuId);
       }
+      this.fetchAllLinkedMeasurements();
     },
     close() {
       this.isOpen = false;
@@ -1091,6 +1094,21 @@ export default {
           template.manufacturer.id == cf.manufacturer.id
         );
       });
+    },
+    async fetchAllLinkedMeasurements() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/linked-measurement/get-all?storeId=${vm.storeId}`
+        );
+        vm.linkedMeasurements = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

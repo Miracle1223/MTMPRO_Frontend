@@ -1,5 +1,15 @@
 <template>
   <div>
+    <v-btn
+      depressed
+      class="mb-2"
+      @click="applyToLinked"
+      tabindex="5"
+      v-if="isLinkedField"
+    >
+      Apply to Linked Measurements
+      <v-icon>mdi-diversify</v-icon>
+    </v-btn>
     <template
       v-if="$vuetify.breakpoint.mdAndUp && galleryView && isGalleryEnabled"
     >
@@ -118,6 +128,10 @@ export default {
       type: String,
       default: "",
     },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -141,6 +155,11 @@ export default {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
     }),
+    isLinkedField() {
+      return this.linked.some((data) => {
+        return data.fields.some((f) => f.field.id == this.item.id);
+      });
+    },
   },
   methods: {
     update() {
@@ -181,6 +200,7 @@ export default {
       const mfCode = opt.mfCode || "";
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
     },
+    applyToLinked() {},
   },
 };
 </script>
