@@ -3,16 +3,24 @@
     <v-card>
       <v-card-title>Add Link</v-card-title>
       <v-card-text class="pt-0">
-        <v-row>
-          <v-col class="col-md-5">
-            <v-text-field
-              hide-details
-              class="pb-3"
-              v-model="amount"
-              placeholder="Link Name"
-            ></v-text-field>
+        <v-row class="align-center">
+          <v-col class="col-md-5 col-sm-12 col-12">
+            <v-form
+              ref="form"
+              autocomplete="off"
+              v-model="valid"
+              lazy-validation
+            >
+              <v-text-field
+                class="pb-3"
+                label="Link Name"
+                v-model="linkName"
+                :rules="[rules.required]"
+                required
+              ></v-text-field>
+            </v-form>
           </v-col>
-          <v-col class="col-md-7">
+          <v-col class="col-md-7 col-sm-12 col-12">
             <v-radio-group
               v-model="option"
               dense
@@ -40,12 +48,13 @@
         <v-btn
           color="primary"
           id="new-form"
-          @click="$refs.addLinkedMeasurementsModal.open()"
+          @click="openAddModal"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Measurements
+          <v-icon left size="17" dark>mdi-plus</v-icon>
+          Add {{ option == "options" ? "Option" : "Measurement" }}
         </v-btn>
 
         <v-data-table
@@ -53,12 +62,11 @@
           :items="dataforTable"
           :loading="false"
           no-data-text="There are currently measurement fields. Click 'Add Measurement' to get started."
-          :search="search"
           :items-per-page="-1"
           hide-default-footer
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small v-if="item.garmentType" color="error" icon>
+            <v-btn small color="error" icon @click="removeItem(item)">
               <v-icon size="16">mdi-trash-can-outline</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
@@ -70,90 +78,142 @@
         <v-btn
           color="primary"
           depressed
-          @click="updateNote()"
-          :loading="updatingNote"
+          @click="saveLinkedMeasurement"
+          :loading="saving"
         >
           Save
         </v-btn>
-        <v-btn
-          depressed
-          @click="
-            resetForm();
-            dialog = false;
-          "
-        >
-          Cancel
-        </v-btn>
+        <v-btn depressed @click="dialog = false">Cancel</v-btn>
       </v-card-actions>
     </v-card>
+    <add-measurement-to-link-modal
+      ref="addMeasurementToLinkModal"
+      @add-measurement="addMeasurement"
+    ></add-measurement-to-link-modal>
+    <add-option-to-link-modal
+      ref="addOptionToLinkModal"
+      @add-option="addOption"
+    ></add-option-to-link-modal>
   </v-dialog>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import AddMeasurementToLinkModal from "@/components/store/admin-settings/linked-measurements/AddMeasurementToLinkModal.vue";
+import AddOptionToLinkModal from "@/components/store/admin-settings/linked-measurements/AddOptionToLinkModal.vue";
+import { formInputRules } from "@/utils/utils";
 
 export default {
+  components: {
+    AddMeasurementToLinkModal,
+    AddOptionToLinkModal,
+  },
   props: {
     activator: String,
   },
   data() {
     return {
       dialog: false,
-      valid: false,
-      updatingNote: false,
-      fabricPO: null,
-      fabricPOId: 0,
-      note: "",
-      amount: "",
+      valid: true,
+      saving: false,
       option: "measurements",
-      headers: [
-        { text: "Manufacturer", value: "name", width: "30%" },
-        { text: "Garment", value: "garmentName", width: "30%" },
+      headersForMeasurement: [
+        { text: "Manufacturer", value: "manuName", width: "40%" },
+        { text: "Garment", value: "garmentTypeName", width: "30%" },
         { text: "Field Name", value: "fieldName", width: "30%" },
         { value: "action", sortable: false, align: "right", width: "50px" },
       ],
+      headersForOption: [
+        { text: "Manufacturer", value: "manuName", width: "40%" },
+        { text: "Garment", value: "garmentTypeName", width: "20%" },
+        { text: "Field", value: "fieldName", width: "20%" },
+        { text: "Option", value: "optionName", width: "20%" },
+        { value: "action", sortable: false, align: "right", width: "50px" },
+      ],
+      linkName: "",
+      dataForMeasurement: [],
+      dataForOption: [],
+      rules: formInputRules,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    headers() {
+      return this.option == "options"
+        ? this.headersForOption
+        : this.headersForMeasurement;
+    },
+    dataforTable() {
+      return this.option == "options"
+        ? this.dataForOption
+        : this.dataForMeasurement;
+    },
   },
   methods: {
     open() {
-      this.resetForm();
       this.dialog = true;
+      this.init();
     },
-    resetForm() {
-      this.updatingNote = false;
-      this.note = "";
-      this.fabricPOId = 0;
-      this.fabricPO = null;
+    init() {
+      this.option = "measurements";
+      this.linkName = "";
+      this.valid = true;
+      this.dataForMeasurement = [];
+      this.dataForOption = [];
+      this.saving = false;
+      this.$refs.form && this.$refs.form.reset();
     },
-    async updateNote() {
+    openAddModal() {
+      if (this.option == "options") {
+        this.$refs.addOptionToLinkModal.open();
+      } else {
+        this.$refs.addMeasurementToLinkModal.open();
+      }
+    },
+    addMeasurement(item) {
+      this.dataForMeasurement.push(item);
+    },
+    addOption(item) {
+      this.dataForOption.push(item);
+    },
+    removeItem(item) {
+      const index = this.dataforTable.indexOf(item);
+      if (index >= 0) {
+        this.dataforTable.splice(index, 1);
+      }
+    },
+    async saveLinkedMeasurement() {
       const vm = this;
       try {
-        this.updatingNote = true;
-        const resp = await vm.$http.put(
-          `/fabric-po/update-note/${this.fabricPOId}`,
-          {
-            note: this.note,
-          }
-        );
-        if (resp.data == "failed") {
-          const obj = {
-            message: "Cannot update note.",
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+        if (!vm.$refs.form.validate()) {
           return;
         }
+        if (!vm.dataforTable.length || !vm.linkName) {
+          return;
+        }
+        const payload = {
+          name: vm.linkName,
+          type: vm.option,
+          storeId: vm.storeId,
+          fieldIds: [],
+          optionIds: [],
+        };
+        payload.fieldIds = vm.dataforTable.map((item) => item.field.id);
+        if (vm.option == "options") {
+          payload.optionIds = vm.dataforTable.map(
+            (item) => item.option && item.option.id
+          );
+        }
+        vm.saving = true;
+        await vm.$http.post("/linked-measurement", { payload });
         const obj = {
-          message: "Note updated!",
+          message: "Successfully added",
           color: "success",
         };
-        vm.updatingNote = false;
+        vm.saving = false;
         vm.$root.openSnackbar(obj);
         vm.dialog = false;
-        this.fabricPO.note = resp.data;
+        vm.$emit("added");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

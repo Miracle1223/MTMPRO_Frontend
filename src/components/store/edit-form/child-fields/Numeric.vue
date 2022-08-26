@@ -1,6 +1,18 @@
 <template>
   <div>
     <form autocomplete="off">
+      <v-btn
+        depressed
+        class="mb-2"
+        @click="applyToLinked"
+        tabindex="5"
+        v-if="isLinkedField"
+        :disabled="!numeric"
+      >
+        Apply to Linked Measurements
+        <v-icon v-if="applied">mdi-check-circle</v-icon>
+        <v-icon v-else>mdi-diversify</v-icon>
+      </v-btn>
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"
         :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
@@ -54,6 +66,7 @@
 </template>
 
 <script>
+import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs } from "@/utils/utils";
 
@@ -69,12 +82,21 @@ export default {
       type: Boolean,
       default: true,
     },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
       numeric: null,
       initialVal: null,
       delta: 0.25,
+      applied: false,
     };
   },
   mounted() {
@@ -83,6 +105,14 @@ export default {
   watch: {
     numeric() {
       this.update();
+    },
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    isLinkedField() {
+      return this.linked.some((data) => {
+        return data.fields.some((f) => f.field.id == this.item.id);
+      });
     },
   },
   methods: {
@@ -116,6 +146,40 @@ export default {
     },
     handleClickPlus() {
       this.numeric = formatFabricLengthForAttrs(this.numeric, false);
+    },
+    async applyToLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+        };
+        await vm.$http.post("/linked-measurement/apply", { payload });
+        const obj = {
+          message: "Successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

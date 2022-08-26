@@ -74,6 +74,20 @@
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
+              <v-list-item-content>
+                <v-btn
+                  depressed
+                  class="mb-2"
+                  @click.stop="applyToLinked"
+                  tabindex="5"
+                  v-if="isLinkedOption(op)"
+                  :disabled="!isLinkedOptionSelected(op)"
+                >
+                  Apply to Linked Measurements
+                  <v-icon v-if="applied">mdi-check-circle</v-icon>
+                  <v-icon v-else>mdi-diversify</v-icon>
+                </v-btn>
+              </v-list-item-content>
             </template>
           </v-list-item>
         </v-list-item-group>
@@ -97,6 +111,7 @@
 <script>
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
+import { isNullish } from "@/utils/utils";
 
 export default {
   name: "EditDesignSelectField",
@@ -118,6 +133,14 @@ export default {
       type: String,
       default: "",
     },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -127,6 +150,8 @@ export default {
       initialVal: null,
       hint: true,
       active: "",
+      curLinkedField: null,
+      applied: false,
     };
   },
   mounted() {
@@ -140,6 +165,7 @@ export default {
   computed: {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
+      storeId: "storeId",
     }),
   },
   methods: {
@@ -150,6 +176,7 @@ export default {
     },
     setDefault() {
       this.parseExtraField(this.item);
+      this.getDefaultField();
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
         const typeOfSelectedVal = typeof this.item.selected;
@@ -161,6 +188,26 @@ export default {
         }
         this.$forceUpdate();
       }
+    },
+    getDefaultField() {
+      this.linked.some((data) => {
+        this.curLinkedField = data.fields.find(
+          (f) => f.field.id == this.item.id
+        );
+        return this.curLinkedField;
+      });
+    },
+    isLinkedOption(op) {
+      if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
+        return;
+      }
+      return this.curLinkedField.fieldOption.id == op.id;
+    },
+    isLinkedOptionSelected(op) {
+      if (isNullish(this.settings) || !this.item.options[this.settings]) {
+        return false;
+      }
+      return this.item.options[this.settings].id == op.id;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
@@ -180,6 +227,39 @@ export default {
       const value = opt.value || "";
       const mfCode = opt.mfCode || "";
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
+    },
+    async applyToLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+        };
+        await vm.$http.post("/linked-measurement/apply", { payload });
+        const obj = {
+          message: "Successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
