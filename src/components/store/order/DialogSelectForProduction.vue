@@ -80,6 +80,7 @@
               line-height: 1.1rem;
               text-align: center;
               color: #333;
+              margin-bottom: -6px;
             "
           >
             Submit Garment
@@ -89,9 +90,10 @@
             style="
               max-width: 64px;
               font-size: 0.8rem;
-              line-height: 1.2rem;
+              line-height: 1.1rem;
               text-align: center;
               color: #333;
+              margin-bottom: -6px;
             "
           >
             Order Fabric
@@ -117,8 +119,8 @@
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7">
-              <v-card-title
-                class="pa-0 pl-1 title d-flex justify-space-between"
+              <v-card-subtitle
+                class="pa-0 pl-1 caps d-flex justify-space-between"
                 style="margin-bottom: -18px; font-size: 1.26rem !important"
               >
                 <span v-if="items[0].manufacturer.showDisplayName">{{
@@ -164,7 +166,7 @@
                     </div>
                   </template>
                 </div>
-              </v-card-title>
+              </v-card-subtitle>
             </td>
           </template>
           <!-- Fabric Image -->
@@ -310,22 +312,48 @@
         <v-spacer></v-spacer>
         <v-btn
           class="px-3 submit-button"
+          :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
           color="success"
           @click="continueSending()"
           :disabled="!selectedCount && !selectedCountPO"
           block
           large
           depressed
+          style="transition: all 0.5s ease"
         >
-          <!-- :disabled="disableBtn" -->
-          Submit garments for production
-          <span class="item-count">{{ selectedCount }}</span>
+          <div
+            :class="
+              $vuetify.breakpoint.xsOnly
+                ? 'd-flex flex-column'
+                : 'd-flex flex-row'
+            "
+          >
+            <!-- :disabled="disableBtn" -->
+            <div
+              class="d-flex align-center"
+              :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
+            >
+              Submit garments for production
+              <span class="item-count d-flex">{{ selectedCount }}</span>
+            </div>
 
-          <template v-if="isPOEnabled">
-            <v-icon class="px-5" size="18">mdi-plus</v-icon>
-            Send fabrics to pending orders
-            <span class="item-count">{{ selectedCountPO }}</span>
-          </template>
+            <template v-if="isPOEnabled">
+              <div
+                class="d-flex align-center"
+                :class="$vuetify.breakpoint.xsOnly ? 'justify-center py-1' : ''"
+              >
+                <v-icon class="px-5" size="17">mdi-plus</v-icon>
+              </div>
+
+              <div
+                class="d-flex align-center"
+                :class="$vuetify.breakpoint.xsOnly ? 'x justify-center' : ''"
+              >
+                Add fabrics to fabric orders
+                <span class="item-count d-flex">{{ selectedCountPO }}</span>
+              </div>
+            </template>
+          </div>
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -986,12 +1014,36 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.submit-button.success::v-deep {
-  background: linear-gradient(
-    325deg,
-    rgba(130, 175, 162, 1) 0%,
-    rgba(69, 138, 119, 1) 100%
-  ) !important;
+.submit-button::v-deep {
+  &.mobile {
+    height: fit-content;
+    padding: 9px 0 10px;
+  }
+  .v-btn__content {
+    z-index: 1;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    background-image: linear-gradient(
+      325deg,
+      rgba(139, 188, 174, 1) 0%,
+      rgba(61, 125, 108, 1) 100%
+    ) !important;
+    opacity: 0;
+    transition: opacity 0.3s linear;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: $btn-border-radius;
+  }
+  &.success {
+    background-color: transparent !important;
+    &::after {
+      opacity: 1;
+    }
+  }
 }
 .notice-info i {
   margin: auto;
@@ -1025,7 +1077,7 @@ export default {
     border-collapse: collapse;
 
     tbody > tr > td:not(.v-data-table__mobile-row) {
-      border-bottom: thin solid rgba(0, 0, 0, 0.12);
+      border-bottom: thin solid rgba(0, 0, 0, 0.06);
     }
   }
 
