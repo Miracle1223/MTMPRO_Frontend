@@ -17,10 +17,10 @@
 
       <!-- Errors -->
       <div>
-        <v-card-text style="min-height: 90px" class="py-0 my-0" v-if="hasError">
+        <v-card-text class="py-0 my-0 mb-2" v-if="hasError">
           <div class="rounded pt-3 pb-0 px-5 d-flex notice-alert">
             <div>
-              <v-icon size="22" class="mr-3">mdi-alert-circle</v-icon>
+              <v-icon size="17" class="mr-3">mdi-alert-circle</v-icon>
             </div>
             <div>
               <p
@@ -32,8 +32,8 @@
                   )
                 "
               >
-                Email missing for manufacturer. Please add an email recipient in
-                Admin Settings.
+                Email recipient(s) for garment orders need to be added in
+                Manufacturer settings.
               </p>
               <p v-if="isPOEnabled && !storeReplyEmail">Missing reply email</p>
               <p
@@ -44,8 +44,8 @@
                   )
                 "
               >
-                Missing shipping information for the manufacturer in
-                Administrator Settings.
+                Shipping information for the manufacturer needs to be added in
+                the Fabric Order settings.
                 <!-- Add shipping information -->
               </p>
               <p
@@ -57,35 +57,17 @@
                 Missing fabric information. <b>Fabric Source</b>,
                 <b>Fabric #</b>, and <b>Quantity</b> are required.
               </p>
-            </div>
-          </div>
-        </v-card-text>
-
-        <v-card-text
-          style="min-height: 116px"
-          class="py-0 my-0"
-          v-if="!companyMails"
-        >
-          <div class="rounded py-5 px-5 d-flex notice-info">
-            <div>
-              <v-icon size="24" class="mr-3">mdi-information</v-icon>
-            </div>
-            <div>
-              To enable this feature, an administrator must enter a return email
-              address for submitted orders.&nbsp;<a
-                target="_blank"
-                href="https://my.mtmpro.com/support-site#/127"
-                >Learn More</a
-              ><v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              >
+              <p v-if="!companyMails">
+                To enable this feature, an administrator must enter a return
+                email address for submitted orders.
+              </p>
             </div>
           </div>
         </v-card-text>
       </div>
       <!-- End Errors -->
 
-      <v-card-text class="scrollable pt-3 px-7 custom-scroll">
+      <v-card-text class="scrollable pt-0 px-7 custom-scroll">
         <div
           class="w-100 d-flex justify-end pr-1 align-end"
           style="margin-bottom: -18px"
@@ -95,7 +77,7 @@
               max-width: 64px;
               margin-right: 6px;
               font-size: 0.8rem;
-              line-height: 1.2rem;
+              line-height: 1.1rem;
               text-align: center;
               color: #333;
             "
@@ -112,7 +94,7 @@
               color: #333;
             "
           >
-            Add Fabric to PO
+            Order Fabric
           </div>
         </div>
         <v-data-table
@@ -147,7 +129,7 @@
                   <div style="width: 68px">
                     <v-checkbox
                       v-model="headerCheckbox"
-                      color="accent"
+                      color="grey darken-3"
                       :value="group"
                       hide-details
                       :ripple="false"
@@ -162,7 +144,7 @@
                     <div style="width: 42px">
                       <v-checkbox
                         v-model="headerCheckboxPO"
-                        color="accent"
+                        color="grey darken-3"
                         :value="group"
                         hide-details
                         :ripple="false"
@@ -219,7 +201,7 @@
                 <span> {{ item.fabric_source }}</span>
                 <span v-if="item.fabric_number" class="ml-1"
                   >#{{ item.fabric_number }}</span
-                >
+                ><span>{{ item.fabric_quantity }}</span>
               </div>
               <div v-if="item.fabric_source2">
                 <span> {{ item.fabric_source2 }}</span>
@@ -248,7 +230,7 @@
                 <v-simple-checkbox
                   v-model="item.action"
                   style="margin-right: 16px"
-                  color="accent"
+                  color="grey darken-3"
                   value
                   hide-details
                   :ripple="false"
@@ -277,7 +259,7 @@
                     <template v-slot:activator="{ on: onTooltip }">
                       <v-simple-checkbox
                         v-model="item.action_po"
-                        color="accent"
+                        color="grey darken-3"
                         value
                         hide-details
                         :ripple="false"
@@ -292,7 +274,7 @@
                   <v-simple-checkbox
                     style="margin-right: 8px"
                     v-model="item.action_po"
-                    color="accent"
+                    color="grey darken-3"
                     value
                     hide-details
                     :ripple="false"
@@ -314,7 +296,7 @@
       </v-card-text>
       <!-- <v-divider></v-divider> -->
       <!-- Lower Section -->
-      <v-sheet class="px-6 pt-5 pb-5">
+      <!-- <v-sheet class="px-6 pt-5 pb-5">
         <v-checkbox
           class="confirm-checkbox"
           hide-details
@@ -323,23 +305,25 @@
           color="success"
           label="The selected garments are ready for production"
         ></v-checkbox>
-      </v-sheet>
-      <v-card-actions class="pt-0 pb-7">
+      </v-sheet> -->
+      <v-card-actions class="pt-5 pb-7">
         <v-spacer></v-spacer>
         <v-btn
+          class="px-3 submit-button"
           color="success"
-          class="px-3"
           @click="continueSending()"
-          :disabled="disableBtn"
+          :disabled="!selectedCount && !selectedCountPO"
           block
           large
           depressed
         >
-          Send to Production
+          <!-- :disabled="disableBtn" -->
+          Submit garments for production
           <span class="item-count">{{ selectedCount }}</span>
-          &nbsp;
+
           <template v-if="isPOEnabled">
-            and Send to PO
+            <v-icon class="px-5" size="18">mdi-plus</v-icon>
+            Send fabrics to pending orders
             <span class="item-count">{{ selectedCountPO }}</span>
           </template>
         </v-btn>
@@ -516,6 +500,7 @@ export default {
         obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
         obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
         obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
+        obj["fabricQty"] = el.fabric_quantity ? el.fabric_quantity : "--";
         obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
         // send only unlocked garment to lock
         if (el.garmentStatus !== "locked") {
@@ -1001,6 +986,13 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.submit-button.success::v-deep {
+  background: linear-gradient(
+    325deg,
+    rgba(130, 175, 162, 1) 0%,
+    rgba(69, 138, 119, 1) 100%
+  ) !important;
+}
 .notice-info i {
   margin: auto;
 }
