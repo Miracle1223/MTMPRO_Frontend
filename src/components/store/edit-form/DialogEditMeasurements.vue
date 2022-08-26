@@ -440,6 +440,7 @@
                   :showManuCode="showManuCode"
                   :search="search"
                   :linked="linkedMeasurements"
+                  :garmentId="garmentId"
                 />
               </v-card-text>
             </v-card>
@@ -520,6 +521,10 @@ export default {
     templates: {
       type: Array,
       default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
     },
   },
   components: {

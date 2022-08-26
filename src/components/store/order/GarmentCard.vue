@@ -1181,6 +1181,7 @@
           @beforeExit="saveIndividual"
           :linearLoading="linearLoading"
           :templates="measurementTemplates"
+          :garmentId="garment.id"
           ref="addMeasurementsModal"
         />
         <!-- full screen dialog for Review And Lock -->

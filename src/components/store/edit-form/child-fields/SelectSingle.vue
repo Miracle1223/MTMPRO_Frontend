@@ -84,7 +84,8 @@
                   :disabled="!isLinkedOptionSelected(op)"
                 >
                   Apply to Linked Measurements
-                  <v-icon>mdi-diversify</v-icon>
+                  <v-icon v-if="applied">mdi-check-circle</v-icon>
+                  <v-icon v-else>mdi-diversify</v-icon>
                 </v-btn>
               </v-list-item-content>
             </template>
@@ -136,6 +137,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -146,6 +151,7 @@ export default {
       hint: true,
       active: "",
       curLinkedField: null,
+      applied: false,
     };
   },
   mounted() {
@@ -159,6 +165,7 @@ export default {
   computed: {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
+      storeId: "storeId",
     }),
   },
   methods: {
@@ -197,7 +204,7 @@ export default {
       return this.curLinkedField.fieldOption.id == op.id;
     },
     isLinkedOptionSelected(op) {
-      if (isNullish(this.settings)) {
+      if (isNullish(this.settings) || !this.item.options[this.settings]) {
         return false;
       }
       return this.item.options[this.settings].id == op.id;
@@ -221,7 +228,39 @@ export default {
       const mfCode = opt.mfCode || "";
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
     },
-    applyToLinked() {},
+    async applyToLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+        };
+        await vm.$http.post("/linked-measurement/apply", { payload });
+        const obj = {
+          message: "Successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
