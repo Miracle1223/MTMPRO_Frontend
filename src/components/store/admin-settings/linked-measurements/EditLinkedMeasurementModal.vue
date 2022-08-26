@@ -197,6 +197,7 @@ export default {
         let data = {
           id: item.id,
           field,
+          option: item.fieldOption,
           manuName,
           garmentTypeName: field.parentGarmentType.name,
           fieldName: field.name,

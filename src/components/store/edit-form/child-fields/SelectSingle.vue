@@ -1,15 +1,5 @@
 <template>
   <div>
-    <v-btn
-      depressed
-      class="mb-2"
-      @click="applyToLinked"
-      tabindex="5"
-      v-if="isLinkedField"
-    >
-      Apply to Linked Measurements
-      <v-icon>mdi-diversify</v-icon>
-    </v-btn>
     <template
       v-if="$vuetify.breakpoint.mdAndUp && galleryView && isGalleryEnabled"
     >
@@ -84,6 +74,19 @@
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
+              <v-list-item-content>
+                <v-btn
+                  depressed
+                  class="mb-2"
+                  @click.stop="applyToLinked"
+                  tabindex="5"
+                  v-if="isLinkedOption(op)"
+                  :disabled="!isLinkedOptionSelected(op)"
+                >
+                  Apply to Linked Measurements
+                  <v-icon>mdi-diversify</v-icon>
+                </v-btn>
+              </v-list-item-content>
             </template>
           </v-list-item>
         </v-list-item-group>
@@ -107,6 +110,7 @@
 <script>
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
+import { isNullish } from "@/utils/utils";
 
 export default {
   name: "EditDesignSelectField",
@@ -141,6 +145,7 @@ export default {
       initialVal: null,
       hint: true,
       active: "",
+      curLinkedField: null,
     };
   },
   mounted() {
@@ -155,11 +160,6 @@ export default {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
     }),
-    isLinkedField() {
-      return this.linked.some((data) => {
-        return data.fields.some((f) => f.field.id == this.item.id);
-      });
-    },
   },
   methods: {
     update() {
@@ -169,6 +169,7 @@ export default {
     },
     setDefault() {
       this.parseExtraField(this.item);
+      this.getDefaultField();
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
         const typeOfSelectedVal = typeof this.item.selected;
@@ -180,6 +181,26 @@ export default {
         }
         this.$forceUpdate();
       }
+    },
+    getDefaultField() {
+      this.linked.some((data) => {
+        this.curLinkedField = data.fields.find(
+          (f) => f.field.id == this.item.id
+        );
+        return this.curLinkedField;
+      });
+    },
+    isLinkedOption(op) {
+      if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
+        return;
+      }
+      return this.curLinkedField.fieldOption.id == op.id;
+    },
+    isLinkedOptionSelected(op) {
+      if (isNullish(this.settings)) {
+        return false;
+      }
+      return this.item.options[this.settings].id == op.id;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
