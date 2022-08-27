@@ -1,0 +1,350 @@
+<template>
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
+    <v-card>
+      <v-card-title>Add Option to Link</v-card-title>
+      <v-divider></v-divider>
+      <v-card-text class="pt-0">
+        <v-row>
+          <v-col class="col-12 col-md-3 col-sm-3 pr-0">
+            <div class="pt-4">
+              <div class="headline mb-3">Manufacturer</div>
+              <v-list
+                style="width: 100%; max-height: 450px; overflow-y: auto"
+                class="select-list custom-scroll pr-1"
+              >
+                <v-list-item-group v-model="curManuIndex">
+                  <div v-for="manu in manufacturers" :key="manu.id">
+                    <v-list-item
+                      @click="handleClickManufacturer"
+                      active-class="selected"
+                      class="ml-4"
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          {{ manu.showName }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </div>
+                </v-list-item-group>
+              </v-list>
+            </div>
+          </v-col>
+          <v-col class="col-12 col-md-3 col-sm-3 d-flex">
+            <div><v-divider vertical></v-divider></div>
+            <div class="pt-4 pl-4 pr-1" style="width: 100%">
+              <div class="headline mb-3">Garment Type</div>
+              <v-list
+                style="width: 100%; max-height: 450px; overflow-y: auto"
+                class="select-list custom-scroll pr-1"
+                v-if="!isNullish(curManuIndex)"
+              >
+                <v-list-item-group v-model="curGarmentTypeIndex">
+                  <div v-for="form in curForms" :key="form.id">
+                    <v-list-item
+                      @click="handleClickManufacturer"
+                      active-class="selected"
+                      class="ml-4"
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          {{ form.garmentType.name }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </div>
+                </v-list-item-group>
+              </v-list>
+            </div>
+          </v-col>
+          <v-col class="col-12 col-md-3 col-sm-3 d-flex">
+            <div><v-divider vertical></v-divider></div>
+            <div class="pt-4 pl-4 pr-1" style="width: 100%">
+              <div class="headline mb-3">Field</div>
+              <v-text-field
+                autofocus
+                placeholder="Search Options"
+                v-model="search"
+                hide-details
+                class="search-options"
+                prepend-inner-icon="mdi-magnify"
+              ></v-text-field>
+              <v-list
+                style="width: 100%; max-height: 400px; overflow-y: auto"
+                class="select-list custom-scroll pr-1"
+              >
+                <v-list-item-group v-model="curFieldIndex">
+                  <div v-for="field in curFields" :key="field.id">
+                    <v-list-item
+                      @click="handleClickManufacturer"
+                      active-class="selected"
+                      class="ml-4"
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          {{ field.name }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </div>
+                </v-list-item-group>
+              </v-list>
+            </div>
+          </v-col>
+          <v-col class="col-12 col-md-3 col-sm-3 d-flex">
+            <div><v-divider vertical></v-divider></div>
+            <div class="pt-4 pl-4 pr-1" style="width: 100%">
+              <div class="headline mb-3">Option</div>
+              <v-list
+                style="width: 100%; max-height: 450px; overflow-y: auto"
+                class="select-list custom-scroll pr-1"
+              >
+                <v-list-item-group v-model="curOptionIndex">
+                  <div v-for="option in curOptions" :key="option.id">
+                    <v-list-item
+                      @click="handleClickManufacturer"
+                      active-class="selected"
+                      class="ml-4"
+                    >
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          {{ option.value }}
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </div>
+                </v-list-item-group>
+              </v-list>
+            </div>
+          </v-col>
+        </v-row>
+      </v-card-text>
+      <v-card-actions class="pt-0">
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          depressed
+          @click="addOption"
+          :disabled="isNullish(curFieldIndex)"
+        >
+          Add Option
+        </v-btn>
+        <v-btn depressed @click="dialog = false">Cancel</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+import { isNullish } from "@/utils/utils";
+
+export default {
+  props: {
+    activator: String,
+  },
+  data() {
+    return {
+      dialog: false,
+      curManuIndex: null,
+      curGarmentTypeIndex: null,
+      curFieldIndex: null,
+      curOptionIndex: null,
+      forms: [],
+      manufacturers: [],
+      fields: [],
+      search: "",
+    };
+  },
+  watch: {
+    curGarmentTypeIndex(val) {
+      this.search = "";
+      this.curFieldIndex = null;
+      this.fields = [];
+      if (isNullish(val)) {
+        return;
+      }
+      this.getFields();
+    },
+    curFieldIndex(val) {
+      this.curOptionIndex = null;
+    },
+    curManuIndex(val) {
+      this.curGarmentTypeIndex = null;
+    },
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    curForms() {
+      if (this.isNullish(this.curManuIndex)) {
+        return [];
+      }
+      const curManu = this.manufacturers[this.curManuIndex];
+      if (!curManu) {
+        return [];
+      }
+      return this.forms.filter((form) => {
+        return form.manufacturer.id == curManu.id;
+      });
+    },
+    curFields() {
+      if (!this.search) {
+        return this.fields;
+      }
+      const regex = new RegExp(this.search, "i");
+      return this.fields.filter((f) => f.name.search(regex) >= 0);
+    },
+    curOptions() {
+      const curField = this.curFields[this.curFieldIndex];
+      if (!curField) {
+        return [];
+      }
+      return curField.options;
+    },
+  },
+  methods: {
+    isNullish,
+    open() {
+      this.dialog = true;
+      this.init();
+      this.getManufacturers();
+      this.fetchForms();
+    },
+    init() {
+      this.forms = [];
+      this.manufacturers = [];
+      this.fields = [];
+      this.curManuIndex = null;
+      this.curGarmentTypeIndex = null;
+      this.curFieldIndex = null;
+      this.curOptionIndex = null;
+      this.search = "";
+    },
+    handleClickManufacturer() {},
+    async fetchForms() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        vm.forms = resp.data.filter((el) => el.garmentType);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id == manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+        });
+        vm.manufacturers = resp.data;
+        vm.manufacturers.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getFields() {
+      const vm = this;
+      try {
+        if (isNullish(vm.curManuIndex) || isNullish(vm.curGarmentTypeIndex)) {
+          return;
+        }
+        const curManuId = vm.manufacturers[vm.curManuIndex].id;
+        const curGarmentTypeId =
+          vm.forms[vm.curGarmentTypeIndex].garmentType.id;
+        const resp = await vm.$http.get(
+          `/field?parentGarmentTypeId=${curGarmentTypeId}&parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
+        );
+        vm.fields = resp.data.filter(
+          (f) => f.type === "MEASUREMENT" && f.inputType == "SINGLE_SELECT"
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    addOption() {
+      if (isNullish(this.curFieldIndex)) {
+        return;
+      }
+      const curManu = this.manufacturers[this.curManuIndex];
+      const curGarmentType = this.forms[this.curGarmentTypeIndex];
+      const curField = this.curFields[this.curFieldIndex];
+      const curOption = this.curOptions[this.curOptionIndex];
+      if (!curManu || !curGarmentType || !curField || !curOption) {
+        return;
+      }
+      this.$emit("add-option", {
+        field: curField,
+        option: curOption,
+        manuName: curManu.name,
+        garmentTypeName: curGarmentType.garmentType.name,
+        fieldName: curField.name,
+        optionName: curOption.value,
+      });
+      this.dialog = false;
+    },
+  },
+};
+</script>
+<style scoped lang="scss">
+.select-list::v-deep {
+  .v-list-item {
+    border-radius: 3px !important;
+    &::before {
+      border-radius: 3px !important;
+    }
+  }
+  i {
+    color: #bdbdbd;
+  }
+  .selected {
+    background: $highlight-background-color !important;
+    // border-left: 6px solid var(--v-primary-base);
+    outline: thin solid var(--v-primary-base);
+
+    &::before {
+      background: transparent !important;
+      opacity: 0 !important;
+    }
+    i {
+      opacity: 0.8 !important;
+      color: #000;
+    }
+  }
+}
+</style>

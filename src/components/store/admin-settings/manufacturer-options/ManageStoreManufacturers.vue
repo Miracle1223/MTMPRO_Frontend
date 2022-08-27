@@ -116,9 +116,6 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
-        const respShows = await vm.$http.get(
-          `/manufacturers/show/${vm.storeId}`
-        );
         vm.forms = resp.data.filter((el) => el.garmentType);
         vm.update();
       } catch (error) {
