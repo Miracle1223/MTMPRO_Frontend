@@ -441,6 +441,10 @@
                   :search="search"
                   :linked="linkedMeasurements"
                   :garmentId="garmentId"
+                  @linked-applied="
+                    bDisableSetDefault = true;
+                    $emit('linked-applied', garment);
+                  "
                 />
               </v-card-text>
             </v-card>
@@ -560,6 +564,7 @@ export default {
       enableDeviation: false,
       hasFocus: false,
       showManuCode: false,
+      bDisableSetDefault: false,
       search: "",
       linkedMeasurements: [],
     };
@@ -852,6 +857,7 @@ export default {
       this.templateData = [];
       this.templateGarmentName = null;
       this.showManuCode = showManuCode;
+      this.bDisableSetDefault = false;
       if (manuId) {
         this.getShowManuCode(manuId);
       }
@@ -888,6 +894,10 @@ export default {
       }
     },
     setDefault() {
+      if (this.bDisableSetDefault) {
+        this.bDisableSetDefault = false;
+        return;
+      }
       if (this.childFields && this.childFields.length) {
         this.selectedChildElement = this.childFields[0].form[0];
         this.setComponent();

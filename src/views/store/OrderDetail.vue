@@ -340,6 +340,7 @@
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
         :templates="measurementTemplates"
+        @linked-applied="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
     </v-container>
@@ -348,6 +349,7 @@
 
 <script>
 import draggable from "vuedraggable";
+import _ from "lodash";
 import OrderCard from "@/components/store/order/GarmentCard.vue";
 import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
@@ -440,6 +442,7 @@ export default {
       orderId: null,
       fabricSources: [],
       measurementTemplates: [],
+      curSel: [],
     };
   },
   computed: {
@@ -777,11 +780,16 @@ export default {
         return (this.garForMeasurement = []);
       }
     },
-    async openEMModal(item) {
+    async openEMModal(item, emFor, bLinked = false) {
       const vm = this;
       let formIds = [];
       let childfieldsData = [];
       let manuIds = [];
+      if (bLinked) {
+        item = vm.curSel;
+      } else {
+        vm.curSel = _.cloneDeep(item);
+      }
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -891,7 +899,9 @@ export default {
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
-          vm.$refs.addMeasurementsModal.open();
+          if (!bLinked) {
+            vm.$refs.addMeasurementsModal.open();
+          }
         }
       } catch (error) {
         const obj = {

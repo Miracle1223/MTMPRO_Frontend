@@ -247,6 +247,7 @@ export default {
           storeId: vm.storeId,
         };
         await vm.$http.post("/linked-measurement/apply", { payload });
+        vm.$emit("linked-applied");
         const obj = {
           message: "Successfully applied",
           color: "success",
