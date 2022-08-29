@@ -4,7 +4,7 @@
       <v-btn
         depressed
         class="mb-2"
-        @click="applyToLinked"
+        @click="checkLinked"
         tabindex="5"
         v-if="isLinkedField"
         :disabled="!numeric"
@@ -62,16 +62,21 @@
         Clear</v-btn
       >
     </div>
+    <overwrite-modal ref="overwriteModal"></overwrite-modal>
   </div>
 </template>
 
 <script>
+import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs } from "@/utils/utils";
 
 export default {
   name: "EditDesignSelectNumeric",
+  components: {
+    OverwriteModal,
+  },
   mixins: [mixin],
   props: {
     item: {
@@ -97,6 +102,7 @@ export default {
       initialVal: null,
       delta: 0.25,
       applied: false,
+      fields: [],
     };
   },
   mounted() {
@@ -146,6 +152,44 @@ export default {
     },
     handleClickPlus() {
       this.numeric = formatFabricLengthForAttrs(this.numeric, false);
+    },
+    async checkLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+          gtfsId: vm.item.gtfsId,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check", {
+          payload,
+        });
+        vm.fields = resp.data;
+
+        if (vm.fields.length) {
+          vm.$refs.overwriteModal.open();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     async applyToLinked() {
       const vm = this;
