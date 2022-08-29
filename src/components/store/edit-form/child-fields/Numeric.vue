@@ -1,18 +1,6 @@
 <template>
   <div>
     <form autocomplete="off">
-      <v-btn
-        depressed
-        class="mb-2"
-        @click="applyToLinked"
-        tabindex="5"
-        v-if="isLinkedField"
-        :disabled="!numeric"
-      >
-        Apply to Linked Measurements
-        <v-icon v-if="applied">mdi-check-circle</v-icon>
-        <v-icon v-else>mdi-diversify</v-icon>
-      </v-btn>
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"
         :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
@@ -27,7 +15,7 @@
         inputmode="decimal"
         pattern="[0-9]*"
       />
-      <div class="mt-3">
+      <div class="mt-3 d-flex">
         <v-btn
           icon
           depressed
@@ -48,9 +36,30 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn>
+        <v-spacer></v-spacer>
+        <v-btn
+          depressed
+          class="link-button"
+          @click="applyToLinked"
+          v-if="isLinkedField"
+          :disabled="!numeric"
+          outlined
+          large
+          :color="applied ? 'success' : ''"
+        >
+          <span v-if="applied">Link Applied</span>
+          <span v-else>Apply Link</span>
+          <v-icon v-if="applied" size="18" right
+            >mdi-checkbox-multiple-marked-outline</v-icon
+          >
+          <v-icon v-else size="21" right>mdi-diversify</v-icon>
+        </v-btn>
       </div>
     </form>
-    <v-spacer></v-spacer>
+    <div class="mt-12">
+      <Keypad ref="keypad" />
+    </div>
+    <!-- <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
       <v-btn
         depressed
@@ -61,7 +70,7 @@
         <v-icon left>mdi-close</v-icon>
         Clear</v-btn
       >
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -69,10 +78,14 @@
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs } from "@/utils/utils";
+import Keypad from "@/components/store/Keypad.vue";
 
 export default {
   name: "EditDesignSelectNumeric",
   mixins: [mixin],
+  components: {
+    Keypad,
+  },
   props: {
     item: {
       type: Object,
@@ -186,4 +199,9 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css"></style>
+<style lang="css">
+.link-button {
+  height: 36px !important;
+  margin-top: 6px;
+}
+</style>
