@@ -1,18 +1,6 @@
 <template>
   <div>
     <form autocomplete="off">
-      <v-btn
-        depressed
-        class="mb-2"
-        @click="checkLinked"
-        tabindex="5"
-        v-if="isLinkedField"
-        :disabled="!numeric"
-      >
-        Apply to Linked Measurements
-        <v-icon v-if="applied">mdi-check-circle</v-icon>
-        <v-icon v-else>mdi-diversify</v-icon>
-      </v-btn>
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"
         :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
@@ -27,7 +15,7 @@
         inputmode="decimal"
         pattern="[0-9]*"
       />
-      <div class="mt-3">
+      <div class="mt-3 d-flex">
         <v-btn
           icon
           depressed
@@ -48,10 +36,31 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn>
+        <v-spacer></v-spacer>
+        <v-btn
+          depressed
+          class="link-button"
+          @click="checkLinked"
+          v-if="isLinkedField"
+          :disabled="!numeric"
+          outlined
+          large
+          :color="applied ? 'success' : ''"
+        >
+          <span v-if="applied">Link Applied</span>
+          <span v-else>Apply Link</span>
+          <v-icon v-if="applied" size="18" right
+            >mdi-checkbox-multiple-marked-outline</v-icon
+          >
+          <v-icon v-else size="21" right>mdi-diversify</v-icon>
+        </v-btn>
       </div>
     </form>
+    <div class="mt-12">
+      <Keypad ref="keypad" />
+    </div>
     <v-spacer></v-spacer>
-    <div class="w-100 text-right pt-5">
+    <!-- <div class="w-100 text-right pt-5">
       <v-btn
         depressed
         text
@@ -61,8 +70,12 @@
         <v-icon left>mdi-close</v-icon>
         Clear</v-btn
       >
-    </div>
-    <overwrite-modal ref="overwriteModal"></overwrite-modal>
+    </div> -->
+    <overwrite-modal
+      ref="overwriteModal"
+      @apply-to-empty="applyToEmpty"
+      @overwrite="applyToLinked"
+    ></overwrite-modal>
   </div>
 </template>
 
@@ -71,11 +84,13 @@ import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOver
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs } from "@/utils/utils";
+import Keypad from "@/components/store/Keypad.vue";
 
 export default {
   name: "EditDesignSelectNumeric",
   components: {
     OverwriteModal,
+    Keypad,
   },
   mixins: [mixin],
   props: {
@@ -213,11 +228,12 @@ export default {
         await vm.$http.post("/linked-measurement/apply", { payload });
         vm.$emit("linked-applied");
         const obj = {
-          message: "Successfully applied",
+          message: "Link successfully applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -246,7 +262,50 @@ export default {
           value: vm.numeric,
         };
         await vm.$http.post("/linked-measurement/check", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
       } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToEmpty() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+        };
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal.cancel();
+      } catch (err) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -259,4 +318,9 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css"></style>
+<style lang="css">
+.link-button {
+  height: 36px !important;
+  margin-top: 6px;
+}
+</style>

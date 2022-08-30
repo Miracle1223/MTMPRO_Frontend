@@ -105,16 +105,25 @@
         Clear
       </v-btn>
     </div>
+    <overwrite-modal
+      ref="overwriteModal"
+      @apply-to-empty="applyToEmpty"
+      @overwrite="applyToLinked"
+    ></overwrite-modal>
   </div>
 </template>
 
 <script>
+import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
 import { isNullish } from "@/utils/utils";
 
 export default {
   name: "EditDesignSelectField",
+  components: {
+    OverwriteModal,
+  },
   mixins: [mixin],
   props: {
     item: {
@@ -249,12 +258,48 @@ export default {
         await vm.$http.post("/linked-measurement/apply", { payload });
         vm.$emit("linked-applied");
         const obj = {
-          message: "Successfully applied",
+          message: "Link successfully applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.$refs.overwriteModal.cancel();
       } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToEmpty() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+        };
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal.cancel();
+      } catch (err) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
