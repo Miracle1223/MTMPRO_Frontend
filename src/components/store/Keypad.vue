@@ -2,32 +2,32 @@
   <div>
     <v-card
       flat
-      class="d-flex flex-row pa-4"
+      class="d-flex flex-row pa-2"
       color="background"
       style="width: fit-content"
     >
       <div class="d-flex flex-wrap" style="width: 210px">
         <v-card
           @click="item()"
-          v-ripple="{ center: true, class: 'grey--text' }"
+          v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >7</v-card
         >
         <v-card
           @click="item()"
-          v-ripple="{ center: true, class: 'grey--text' }"
+          v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >8</v-card
         >
         <v-card
           @click="item()"
-          v-ripple="{ center: true, class: 'grey--text' }"
+          v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >9</v-card
         >
         <v-card
           @click="item()"
-          v-ripple="{ center: true, class: 'grey--text' }"
+          v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >4</v-card
         >
@@ -91,7 +91,7 @@
           Next<v-icon class="ml-2">mdi-arrow-right-bottom</v-icon></v-card
         >
       </div>
-      <div class="d-flex flex-wrap flex-column ml-7" style="width: 70px">
+      <div class="d-flex flex-wrap flex-column ml-7" style="width: 66px">
         <v-card
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
@@ -111,7 +111,7 @@
           >¾</v-card
         >
       </div>
-      <div class="d-flex flex-wrap flex-column" style="width: 70px">
+      <div class="d-flex flex-wrap flex-column" style="width: 66px">
         <v-card
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
@@ -152,8 +152,8 @@ export default {
 </script>
 <style scoped lang="scss">
 .number-button {
-  width: 64px !important;
-  height: 56px;
+  width: 60px !important;
+  height: 54px;
   margin: 3px;
   display: flex;
   -webkit-box-align: center !important;
