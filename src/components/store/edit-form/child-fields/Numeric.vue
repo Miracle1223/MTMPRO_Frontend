@@ -40,7 +40,7 @@
         <v-btn
           depressed
           class="link-button"
-          @click="applyToLinked"
+          @click="checkLinked"
           v-if="isLinkedField"
           :disabled="!numeric"
           outlined
@@ -59,8 +59,8 @@
     <div class="mt-12">
       <Keypad ref="keypad" />
     </div>
-    <!-- <v-spacer></v-spacer>
-    <div class="w-100 text-right pt-5">
+    <v-spacer></v-spacer>
+    <!-- <div class="w-100 text-right pt-5">
       <v-btn
         depressed
         text
@@ -71,10 +71,17 @@
         Clear</v-btn
       >
     </div> -->
+    <overwrite-modal
+      ref="overwriteModal"
+      @apply-to-empty="applyToEmpty"
+      @overwrite="applyToLinked"
+      :items="fields"
+    ></overwrite-modal>
   </div>
 </template>
 
 <script>
+import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs } from "@/utils/utils";
@@ -82,10 +89,11 @@ import Keypad from "@/components/store/Keypad.vue";
 
 export default {
   name: "EditDesignSelectNumeric",
-  mixins: [mixin],
   components: {
+    OverwriteModal,
     Keypad,
   },
+  mixins: [mixin],
   props: {
     item: {
       type: Object,
@@ -110,6 +118,7 @@ export default {
       initialVal: null,
       delta: 0.25,
       applied: false,
+      fields: [],
     };
   },
   mounted() {
@@ -160,6 +169,61 @@ export default {
     handleClickPlus() {
       this.numeric = formatFabricLengthForAttrs(this.numeric, false);
     },
+    async checkLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+          gtfsId: vm.item.gtfsId,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check", {
+          payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.fieldName = item.field.name;
+        });
+        vm.fields = resp.data;
+
+        if (vm.fields.length) {
+          vm.$refs.overwriteModal.open();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async applyToLinked() {
       const vm = this;
 
@@ -180,6 +244,43 @@ export default {
           value: vm.numeric,
         };
         await vm.$http.post("/linked-measurement/apply", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async checkExistingLinkedFields() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+        };
+        await vm.$http.post("/linked-measurement/check", { payload });
+        vm.$emit("linked-applied");
         const obj = {
           message: "Link successfully applied",
           color: "success",
@@ -187,6 +288,42 @@ export default {
         vm.$root.openSnackbar(obj);
         vm.applied = true;
       } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToEmpty() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+        };
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal.cancel();
+      } catch (err) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",

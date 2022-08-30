@@ -1160,10 +1160,10 @@
           @remove="removeItem()"
           ref="removeModal"
         />
-        <edit-measurements-prompt-modal
+        <!-- <edit-measurements-prompt-modal
           ref="editMeasurements"
           @click="handleEditMeasurementsPrompt"
-        />
+        /> -->
         <edit-design-modal
           :garment="editGarment"
           :fields="fields"
@@ -1182,6 +1182,7 @@
           :linearLoading="linearLoading"
           :templates="measurementTemplates"
           :garmentId="garment.id"
+          @linked-applied="openEMModal(garment, 'master-set', true)"
           ref="addMeasurementsModal"
         />
         <!-- full screen dialog for Review And Lock -->
@@ -1218,7 +1219,7 @@ import _ from "lodash";
 import FabricImageModal from "@/components/store/order/DialogFabricImage";
 import SecondFabricImageModal from "@/components/store/order/DialogSecondFabricImage";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
-import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
+// import EditMeasurementsPromptModal from "@/components/store/EditMeasurementsPromptModal";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import mBookendTop from "@/utils/mBookendTop.json";
@@ -1248,7 +1249,7 @@ export default {
   components: {
     FabricImageModal,
     DialogDeleteItem,
-    EditMeasurementsPromptModal,
+    // EditMeasurementsPromptModal,
     EditMeasurementModal,
     EditDesignModal,
     ReviewAndLock,
@@ -2311,7 +2312,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async openEMModal(item, emFor) {
+    async openEMModal(item, emFor, bLinked) {
       const vm = this;
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
@@ -2396,9 +2397,12 @@ export default {
             });
             vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
           }
-          setTimeout(() => {
-            vm.$refs.addMeasurementsModal.open(vm.garment.showManuCode);
-          }, 0);
+
+          if (!bLinked) {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.open(vm.garment.showManuCode);
+            }, 0);
+          }
         }
         if (
           item &&
@@ -2491,9 +2495,12 @@ export default {
             });
             vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
           }
-          setTimeout(() => {
-            vm.$refs.addMeasurementsModal.open();
-          }, 0);
+
+          if (!bLinked) {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.open();
+            }, 0);
+          }
         }
       } catch (error) {
         const obj = {
