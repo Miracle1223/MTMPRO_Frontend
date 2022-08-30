@@ -75,6 +75,7 @@
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
       @overwrite="applyToLinked"
+      :items="fields"
     ></overwrite-modal>
   </div>
 </template>
@@ -190,6 +191,23 @@ export default {
         };
         const resp = await vm.$http.post("/linked-measurement/check", {
           payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.fieldName = item.field.name;
         });
         vm.fields = resp.data;
 

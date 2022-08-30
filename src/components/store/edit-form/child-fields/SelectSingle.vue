@@ -78,7 +78,7 @@
                 <v-btn
                   depressed
                   class="mb-2"
-                  @click.stop="applyToLinked"
+                  @click.stop="checkLinked"
                   tabindex="5"
                   v-if="isLinkedOption(op)"
                   :disabled="!isLinkedOptionSelected(op)"
@@ -109,6 +109,7 @@
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
       @overwrite="applyToLinked"
+      :items="fields"
     ></overwrite-modal>
   </div>
 </template>
@@ -161,6 +162,7 @@ export default {
       active: "",
       curLinkedField: null,
       applied: false,
+      fields: [],
     };
   },
   mounted() {
@@ -236,6 +238,61 @@ export default {
       const value = opt.value || "";
       const mfCode = opt.mfCode || "";
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
+    },
+    async checkLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.settings,
+          gtfsId: vm.item.gtfsId,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check", {
+          payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.fieldName = item.field.name;
+        });
+        vm.fields = resp.data;
+
+        if (vm.fields.length) {
+          vm.$refs.overwriteModal.open();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     async applyToLinked() {
       const vm = this;
