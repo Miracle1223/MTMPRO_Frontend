@@ -1,86 +1,81 @@
 <template>
   <div>
-    <v-card flat class="d-flex flex-row">
+    <v-card
+      flat
+      class="d-flex flex-row pa-4"
+      color="background"
+      style="width: fit-content"
+    >
       <div class="d-flex flex-wrap" style="width: 210px">
         <v-card
-          outlined
           @click="item()"
-          v-ripple="{ center: true, class: 'black--text' }"
+          v-ripple="{ center: true, class: 'grey--text' }"
           class="number-button"
           >7</v-card
         >
         <v-card
-          outlined
           @click="item()"
-          v-ripple="{ center: true, class: 'black--text' }"
+          v-ripple="{ center: true, class: 'grey--text' }"
           class="number-button"
           >8</v-card
         >
         <v-card
-          outlined
           @click="item()"
-          v-ripple="{ center: true, class: 'black--text' }"
+          v-ripple="{ center: true, class: 'grey--text' }"
           class="number-button"
           >9</v-card
         >
         <v-card
-          outlined
           @click="item()"
-          v-ripple="{ center: true, class: 'black--text' }"
+          v-ripple="{ center: true, class: 'grey--text' }"
           class="number-button"
           >4</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >5</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >6</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >1</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >2</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >3</v-card
         >
         <v-card
-          flat
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
-          >.</v-card
+          ><span style="font-size: 1.5rem !important; margin-top: -2px"
+            >.</span
+          ></v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
           >0</v-card
         >
         <v-card
-          flat
           @click="item()"
           v-ripple="{ center: true, class: 'error--text' }"
           class="number-button"
@@ -88,7 +83,6 @@
           <v-icon size="18">mdi-backspace-outline</v-icon>
         </v-card>
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="d-flex align-center justify-center"
@@ -97,53 +91,46 @@
           Next<v-icon class="ml-2">mdi-arrow-right-bottom</v-icon></v-card
         >
       </div>
-      <div class="d-flex flex-wrap flex-column ml-7" style="width: 64px">
+      <div class="d-flex flex-wrap flex-column ml-7" style="width: 70px">
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button fraction"
           >¼</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button fraction"
           >½</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button fraction"
           >¾</v-card
         >
       </div>
-      <div class="d-flex flex-wrap flex-column ml-2" style="width: 64px">
+      <div class="d-flex flex-wrap flex-column" style="width: 70px">
         <v-card
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
-          outlined
           class="number-button fraction"
           >⅛</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button fraction"
           >⅜</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button fraction"
           >⅝</v-card
         >
         <v-card
-          outlined
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button fraction"
@@ -175,9 +162,16 @@ export default {
   -webkit-box-pack: center !important;
   -ms-flex-pack: center !important;
   justify-content: center !important;
-  font-size: 1rem;
+  font-size: 1.1rem !important;
+  // transition: all 100ms ease;
+  // &:active {
+  //   margin-top: 6px !important;
+  //   margin-bottom: -6px !important;
+  //   webkit-box-shadow: none !important;
+  //   box-shadow: none !important
+  // }
   &.fraction {
-    font-size: 1.2rem !important;
+    font-size: 1.3rem !important;
     // color: rgba(0,0,0,.6);
   }
   &:before {
