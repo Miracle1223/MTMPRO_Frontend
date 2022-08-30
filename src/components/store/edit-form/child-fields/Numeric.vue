@@ -181,7 +181,7 @@ export default {
         };
         await vm.$http.post("/linked-measurement/apply", { payload });
         const obj = {
-          message: "Successfully applied",
+          message: "Link successfully applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
