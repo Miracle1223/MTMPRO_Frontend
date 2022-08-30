@@ -1,9 +1,15 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="700">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="700"
+    scrollable
+  >
     <v-card>
-      <v-card-title>Add Link</v-card-title>
-      <v-card-text class="pt-0">
-        <v-row class="align-center">
+      <v-card-title class="title">Add Linked Measurements</v-card-title>
+      <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
+        <v-row>
           <v-col class="col-md-5 col-sm-12 col-12">
             <v-form
               ref="form"
@@ -12,11 +18,12 @@
               lazy-validation
             >
               <v-text-field
-                class="pb-3"
                 label="Link Name"
                 v-model="linkName"
                 :rules="[rules.required]"
                 required
+                outlined
+                class="pr-3"
               ></v-text-field>
             </v-form>
           </v-col>
@@ -29,29 +36,35 @@
               :column="false"
             >
               <div style="width: 50%">
-                <v-radio :value="'measurements'" label="Measurements"></v-radio>
-                <v-card-text class="pl-3 py-0 explainer"
+                <v-radio
+                  :value="'measurements'"
+                  label="Measurements"
+                  class="font-weight-bold"
+                ></v-radio>
+                <v-card-text class="pl-8 pr-0 py-0 explainer"
                   >Link number values</v-card-text
                 >
               </div>
               <div style="width: 50%">
-                <v-radio :value="'options'" label="Options"></v-radio>
-                <v-card-text class="pl-3 py-0 explainer"
+                <v-radio
+                  :value="'options'"
+                  label="Options"
+                  class="font-weight-bold"
+                ></v-radio>
+                <v-card-text class="pl-8 pr-0 py-0 explainer"
                   >Link selectable options</v-card-text
                 >
               </div>
             </v-radio-group>
           </v-col>
         </v-row>
-      </v-card-text>
-      <v-card-text>
         <v-btn
           color="primary"
           id="new-form"
           @click="openAddModal"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-          elevation="0"
+          class="my-3"
+          depressed
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>
           Add {{ option == "options" ? "Option" : "Measurement" }}
@@ -61,9 +74,10 @@
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="There are currently measurement fields. Click 'Add Measurement' to get started."
+          no-data-text="There are currently measurements added to this link. Click 'Add Measurement' to get started."
           :items-per-page="-1"
           hide-default-footer
+          style="min-height: 150px"
         >
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small color="error" icon @click="removeItem(item)">
@@ -73,7 +87,7 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
