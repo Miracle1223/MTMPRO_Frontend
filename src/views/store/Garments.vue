@@ -678,7 +678,7 @@
                     <GarmentStatusList
                       ref="garmentStatusList"
                       :garmentId="item.garmentId"
-                      @fetch-data="fetchData"
+                      @fetch-data="fetchGarment(item.garmentId)"
                   /></v-card>
                 </v-menu>
                 <v-icon
@@ -1539,8 +1539,9 @@ export default {
         const resp = await vm.$http.get(
           "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
         );
-        this.replaceGarment(resp.data);
+        vm.replaceGarment(resp.data);
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -1639,8 +1640,7 @@ export default {
       ].join("");
       return output;
     },
-    fetchData(garmentId) {
-      // this.fetchGarment(garmentId);
+    fetchData() {
       this.fetchAllOrders();
     },
     diffDate(arg0) {
@@ -1676,23 +1676,29 @@ export default {
     //   return items;
     // },
     replaceGarment(garment) {
-      // let order = this.orders.find((order) => order.id == garment.id);
-      // if (!order) {
-      //   return false;
-      // }
-      // let skippedAttrs = [
-      //   "storeUserEmail",
-      //   "storeUserFirstName",
-      //   "storeUserLastName",
-      //   "storeUserName",
-      //   "storeUserNickName",
-      //   "storeUserPicture",
-      // ];
-      // Object.keys(order).forEach((key) => {
-      //   if (skippedAttrs.indexOf(key) == -1) {
-      //     order[key] = garment[key];
-      //   }
-      // });
+      let oldGarment = this.orders.find((g) => g.id == garment.id);
+      let replacedGarment = this.garments.find((g) => g.id == garment.id);
+      if (!oldGarment) {
+        return false;
+      }
+      let obj = {};
+      let skippedAttrs = [
+        "storeUserEmail",
+        "storeUserFirstName",
+        "storeUserLastName",
+        "storeUserName",
+        "storeUserNickName",
+        "storeUserPicture",
+      ];
+      for (const attr of skippedAttrs) {
+        garment[attr] = oldGarment[attr];
+      }
+      this.updateGarment(obj, garment);
+      Object.keys(replacedGarment).forEach((key) => {
+        if (skippedAttrs.indexOf(key) == -1) {
+          replacedGarment[key] = obj[key];
+        }
+      });
       // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
