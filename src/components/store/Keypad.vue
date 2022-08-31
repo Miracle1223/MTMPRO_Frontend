@@ -150,10 +150,10 @@ export default {
     return {};
   },
   mounted() {
-    window.addEventListener("keydown", this.keyPressed);
+    // window.addEventListener("keydown", this.keyPressed);
   },
   beforeDestroy() {
-    window.removeEventListener("keydown", this.keyPressed);
+    // window.removeEventListener("keydown", this.keyPressed);
   },
   methods: {
     emitEvent(key) {

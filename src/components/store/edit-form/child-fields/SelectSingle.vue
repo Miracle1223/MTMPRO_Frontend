@@ -277,6 +277,7 @@ export default {
           storeId: vm.storeId,
           value: vm.settings,
           gtfsId: vm.item.gtfsId,
+          customerId: vm.ongoingCustomer.id,
         };
         const resp = await vm.$http.post("/linked-measurement/check", {
           payload,
@@ -330,6 +331,7 @@ export default {
           linkedFieldId: linkedField.id,
           garmentId: vm.garmentId,
           storeId: vm.storeId,
+          customerId: vm.ongoingCustomer.id,
         };
         await vm.$http.post("/linked-measurement/apply", { payload });
         vm.$emit("linked-applied");
@@ -365,6 +367,7 @@ export default {
           linkedFieldId: linkedField.id,
           garmentId: vm.garmentId,
           storeId: vm.storeId,
+          customerId: vm.ongoingCustomer.id,
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         vm.$emit("linked-applied");
