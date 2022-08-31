@@ -787,9 +787,8 @@ export default {
       let manuIds = [];
       if (bLinked) {
         item = vm.curSel;
-      } else {
-        vm.curSel = _.cloneDeep(item);
       }
+      vm.curSel = _.cloneDeep(item);
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
