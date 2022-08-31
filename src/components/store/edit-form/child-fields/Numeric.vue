@@ -16,7 +16,7 @@
         pattern="[0-9]*"
       />
       <div class="mt-3 d-flex">
-        <v-btn
+        <!-- <v-btn
           icon
           depressed
           class="my-1"
@@ -35,7 +35,7 @@
           outlined
         >
           <v-icon>mdi-plus</v-icon>
-        </v-btn>
+        </v-btn> -->
         <v-spacer></v-spacer>
         <v-btn
           depressed
@@ -43,7 +43,6 @@
           @click="applyToLinked"
           v-if="isLinkedField"
           :disabled="!numeric"
-          outlined
           large
           :color="applied ? 'success' : ''"
         >

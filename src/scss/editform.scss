@@ -20,7 +20,10 @@ $divider: #f1f1f1;
     cursor: default;
   }
 }
-
+//All buttons
+.v-btn:before {
+    opacity: 0 !important;
+  }
 // CONTAINER LEFT
 
 // appearance
@@ -41,9 +44,12 @@ $divider: #f1f1f1;
   .search-wrapper {
     background: white;
     // position: absolute;
-    width: calc(100% - 22px);
+    width: calc(100% - 16px);
+    margin-top: -2px;
+    margin-bottom: 2px;
     z-index: 2;
     position: relative;
+    overflow: visible;
 
     //input
     .v-input.search::v-deep {
@@ -51,17 +57,21 @@ $divider: #f1f1f1;
       padding-top: 0;
       width: 100%;
       touch-action: manipulation;
+      margin-top: 5px;
       // margin-right: 50px;
       // max-width: 400px;
       .v-icon {
         color: rgba(0, 0, 0, 0.4);
+      }
+      .v-icon.mdi-close {
+        margin-top: 3px;
       }
 
       &:hover .v-input__slot:before {
         border-color: rgba(0, 0, 0, 0.3) !important;
       }
       .v-input__slot {
-        padding: 8px 10px 6px 26px !important;
+        padding: 0 !important;
 
         &:before {
           border-color: $divider;
@@ -69,32 +79,57 @@ $divider: #f1f1f1;
       }
     }
     .keyboard-hint {
-      position: absolute;
-      left: 120px;
-      top: 12px;
-      // font-size: 13px;
-      // height: 26px;
-      letter-spacing: 0.03rem;
       z-index: 999;
+      position: absolute; 
+      left: 41px; 
+      top: 13px;
     }
+    .pulse:after {
+      content: '';
+      height: 14px;
+      width: 14px;
+      position: absolute;
+      display: flex;
+      border-radius: 10px;
+      box-shadow: 0 0 0 0 rgba(255, 82, 82, 1);
+      animation: pulse 2s;
+      animation-iteration-count: infinite;
+      z-index: 2;
+    }
+    @keyframes pulse {
+      0% {
+        height: 14px;
+      width: 14px;
+        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 18px rgba(255, 82, 82, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0);
+      }
+    }
+
   }
   .scrollbox {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    margin-top: -42px;
+    // margin-top: -42px;
   }
   // sticky header
   .stickyHeader {
     font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
     font-size: 1.3rem !important;
     background: white;
-    border-bottom: 1px #000000 dotted;
+    border-bottom: 1px #f1f1f1 solid;
     position: sticky;
     z-index: 1;
-    padding-top: 48px;
-    top: 0;
+    top: -1px; //ensures snug fit against bottom of search-wrapper
     text-transform: capitalize;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    
     // font-weight: 400;
     // letter-spacing: 0.02rem !important;
     span {
@@ -153,7 +188,11 @@ $divider: #f1f1f1;
     }
     // active list item color
     &.active-form-item {
-      background: $highlight-background-color;
+      // background: $highlight-background-color;
+      background:#eeeeea;
+      &::before {
+        opacity: 0;
+      }
       // span {
       // 	// color:
       // }
@@ -306,6 +345,10 @@ $divider: #f1f1f1;
   touch-action: manipulation; //disables zoom on double-tap
   display: block;
 
+  &.next {
+    margin-left: 16px;
+  }
+
   &.v-btn:before,
   .v-btn--active:before {
     opacity: 0 !important;
@@ -330,7 +373,17 @@ $divider: #f1f1f1;
     border-radius: 0px !important;
   }
   .floating-btn {
-    left: calc(41% + 36px);
+    left: auto;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    bottom: 180px;
+    .prev {
+      margin-bottom: 20px;
+    }
+    .next {
+    margin-left: 0;
+  }
   }
 }
 @media only screen and (max-width: 960px) {
@@ -339,9 +392,6 @@ $divider: #f1f1f1;
     height: calc(100vh - 50px);
   }
   .container-left {
-    .search-wrapper {
-      width: calc(100% - 22px);
-    }
     .v-list-item {
       .label {
         font-size: 0.9rem;
@@ -353,9 +403,6 @@ $divider: #f1f1f1;
     }
     .image-check {
       top: -14px;
-    }
-    .floating-btn {
-      left: calc(50% - 188px);
     }
   }
 }
@@ -373,10 +420,6 @@ $divider: #f1f1f1;
     padding-top: 0px;
     height: calc(65vh - 40px);
     min-width: 100% !important;
-
-    .search-wrapper {
-      width: 100%;
-    }
 
     .stickyHeader {
       padding-top: 44px !important;
