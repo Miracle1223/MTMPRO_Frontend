@@ -78,11 +78,9 @@ $divider: #f1f1f1;
         }
       }
     }
-    .keyboard-hint {
-      z-index: 999;
-      position: absolute; 
-      left: 41px; 
-      top: 13px;
+    .hint-chip {
+      display: none;
+      position: absolute; left: 41px; top: 11px;
     }
     .pulse:after {
       content: '';
@@ -357,6 +355,7 @@ $divider: #f1f1f1;
 }
 @media (hover: hover) {
 	.floating-btn {display: none;}
+  .hint-chip {display: block !important}
 }
 
 @media only screen and (max-width: 1536px) {
@@ -377,7 +376,7 @@ $divider: #f1f1f1;
     right: 30px;
     display: flex;
     flex-direction: column;
-    bottom: 200px;
+    bottom: 250px;
     .prev {
       margin-bottom: 20px;
     }
@@ -405,6 +404,7 @@ $divider: #f1f1f1;
       top: -14px;
     }
   }
+  
 }
 
 @media only screen and (max-width: 600px) {
