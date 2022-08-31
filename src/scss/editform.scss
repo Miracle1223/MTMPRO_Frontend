@@ -344,6 +344,10 @@ $divider: #f1f1f1;
   left: calc(41.6666666667% + 34px);
   touch-action: manipulation; //disables zoom on double-tap
   display: block;
+  &.v-btn--fab.v-size--large {
+      height: 60px;
+      width: 60px;
+    }
 
   &.next {
     margin-left: 16px;
@@ -490,22 +494,6 @@ $divider: #f1f1f1;
           }
         }
       }
-    }
-  }
-  // floating buttons
-  .floating-btn {
-    position: absolute;
-    z-index: 3;
-    bottom: 20px;
-    left: auto;
-    right: 20px !important;
-    .v-btn--fab.v-size--large {
-      height: 64px;
-      width: 64px;
-    }
-    // adjust button spacing
-    button:last-of-type {
-      margin-left: 15px !important;
     }
   }
 }

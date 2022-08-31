@@ -10,7 +10,7 @@
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
           class="white--text"
-          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
         >
           <div v-if="previewMode">Measurements Preview</div>
           <div v-else>Measurements</div>
@@ -34,14 +34,22 @@
           </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
+        <!-- Fast Progression -->
+        <v-switch
+          dark
+          dense
+          inset
+          label="Next on Select"
+          class="pr-8 fast-select"
+        ></v-switch>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
                 v-if="!previewMode"
-                class="mr-6"
-                size="22"
+                class="mr-4"
+                size="21"
                 v-show="linearLoading == 0"
                 v-on="on"
               >
@@ -79,14 +87,16 @@
         <!--left Container-->
         <v-col class="col-12 col-sm-5 col-md-5 container-left measurements">
           <!-- Search Bar -->
-          <div class="search-wrapper d-flex align-center flex-row">
-            <div class="d-flex" style="flex: auto">
-              <form autocomplete="off" class="d-flex" style="flex: auto">
+          <div
+            class="search-wrapper d-flex align-center flex-row"
+            :class="$vuetify.breakpoint.smAndDown ? 'pl-4 pr-3' : 'pl-7 pr-5'"
+          >
+            <div class="d-flex mr-auto">
+              <form autocomplete="off" class="d-flex">
                 <v-text-field
                   solo
                   flat
                   dense
-                  style="flex: auto"
                   clearable
                   ref="searchFields"
                   class="search"
@@ -97,6 +107,8 @@
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
+                  width="100%"
+                  style="margin-left: -2px"
                 ></v-text-field>
               </form>
               <v-chip
@@ -111,39 +123,67 @@
                 text-color="black"
                 disabled
                 color="white"
-                style="position: absolute; left: 40px; top: 9px"
+                style="position: absolute; left: 41px; top: 13px"
               >
                 Ctrl + F
               </v-chip>
             </div>
+            <!-- completion icon -->
+            <div
+              class="d-flex align-center justify-center mr-2"
+              :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''"
+              style="margin-top: 8px"
+            >
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-icon
+                    size="17"
+                    color="success"
+                    style="z-index: 2"
+                    v-on="on"
+                  >
+                    {{
+                      !checkFormRequired
+                        ? "mdi-check-circle"
+                        : "mdi-alert-circle"
+                    }}
+                  </v-icon>
+                </template>
+                <span v-if="!checkFormRequired">Required fields filled</span>
+                <span v-else>Required fields missing</span>
+              </v-tooltip>
+            </div>
+            <!-- <div :class="!checkFormRequired ? 'pulse' : ''" style="position: absolute;
+    background: white;
+    z-index: 1;
+    height: 18px;
+    width: 18px;
+    right: 115px;
+    top: 18px;
+    border-radius: 50%;"></div> -->
+
             <!-- Check Button -->
             <v-btn
               v-if="!previewMode"
-              style="margin-top: 8px !important"
+              style="margin-top: 8px"
+              :style="checkForm ? 'margin-left:-2px' : ''"
               :outlined="checkForm"
               depressed
               small
-              :color="checkForm ? 'primary' : ''"
-              class="mr-5 ml-10"
+              :color="checkForm ? 'success' : ''"
               @click="checkForm = !checkForm"
             >
-              <v-icon
-                v-if="!checkFormRequired"
-                size="16"
-                class="success--text"
-                left
-              >
-                mdi-check-circle
-              </v-icon>
-              <v-icon v-else size="16" class="error--text" left
-                >mdi-alert-circle</v-icon
-              ><span class="primary--text">Check Missing Fields</span></v-btn
+              <span :class="checkForm ? 'success--text' : 'primary--text'"
+                >Check
+                <span v-if="$vuetify.breakpoint.mdAndUp">Empty </span
+                >Fields</span
+              ></v-btn
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div :class="{ zoomed: isZoomed }">
               <v-list
-                class="py-0"
+                class="pt-0 pb-7"
                 flat
                 v-for="(cf, index) in childFields"
                 :key="index"
@@ -151,12 +191,30 @@
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
                 <template v-if="cf.sectionContainsRequiredFields">
                   <!--sticky header-->
-                  <v-card-title class="stickyHeader title pl-7">
+                  <v-card-title
+                    class="stickyHeader title"
+                    :class="
+                      $vuetify.breakpoint.smAndDown ? 'pl-4 pr-3' : 'pl-7 pr-5'
+                    "
+                  >
                     {{ cf.name }}
 
                     <!-- Manufacturer Name -->
                     <v-card-text
                       class="pa-0 ml-4 manf-name"
+                      :style="
+                        $vuetify.breakpoint.smAndDown &&
+                        cf.name !== 'basic info' &&
+                        cf.name !== 'fabric' &&
+                        cf.name !== 'customer photos' &&
+                        !previewMode &&
+                        !searchFields &&
+                        templates &&
+                        templates.length &&
+                        getMeasurementTemplateForManu(cf).length
+                          ? 'width: 96px'
+                          : ''
+                      "
                       v-if="cf.manufacturer"
                       >{{ cf.manufacturer.showName }}</v-card-text
                     >
@@ -187,6 +245,7 @@
                           small
                           depressed
                           color="primary--text"
+                          style="margin-top: -7px"
                         >
                           <!-- class="grey--text text--darken-1" -->
                           <v-icon left color="grey darken-1">
@@ -254,7 +313,7 @@
                     <!-- property added in childFields to determine if field matches search condition -->
                     <template v-if="cfsubitem.toShow">
                       <v-list-item
-                        class="px-7 d-block"
+                        class="d-block"
                         :class="[
                           cfsubitem.tid === item &&
                           cfsubitem.inputType != 'SECTION'
@@ -267,6 +326,7 @@
                               checkForm == true
                             ? 'missing-field-background'
                             : '',
+                          $vuetify.breakpoint.smAndDown ? 'px-4' : 'px-7',
                         ]"
                         @click="selectedItem(cfsubitem)"
                         :key="i"
@@ -410,7 +470,7 @@
               </div>
               <v-card-subtitle
                 class="pt-2 pb-5 px-3 manf-code"
-                v-if="showManuCode"
+                v-if="showManuCode && selectedChildElement.mfCode"
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
@@ -451,26 +511,30 @@
         <!-- floating button -->
         <div class="floating-btn">
           <v-btn
-            class="primary--text elevation-10"
+            class="prev"
             fab
             large
-            color="white"
+            color="grey darken-3"
+            dark
+            elevation="3"
             @click="previousItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
-            Prev
+            <v-icon size="28">mdi-chevron-up</v-icon>
           </v-btn>
           <v-btn
-            class="ml-6 primary--text elevation-10"
+            class="next"
             fab
             large
-            color="white"
+            color="grey darken-3"
+            dark
+            elevation="3"
             @click="nextItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
-            Next
+            <v-icon size="28">mdi-chevron-down</v-icon>
           </v-btn>
         </div>
       </v-row>
@@ -562,6 +626,7 @@ export default {
       showManuCode: false,
       search: "",
       linkedMeasurements: [],
+      pulseTrigger: false,
     };
   },
   watch: {
@@ -1121,9 +1186,18 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.fast-select::v-deep {
+  margin-top: 19px;
+  .v-label {
+    margin-left: -12px;
+  }
+}
 .manf-name {
   width: fit-content;
   margin-bottom: -7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
