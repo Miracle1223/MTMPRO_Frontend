@@ -15,8 +15,24 @@
         inputmode="decimal"
         pattern="[0-9]*"
       />
-      <div class="mt-3 d-flex">
-        <!-- <v-btn
+      <v-btn
+        style="position: absolute; right: 12px; margin-top: -46px"
+        text
+        class="link-button"
+        @click="checkLinked"
+        v-if="isLinkedField"
+        :disabled="!numeric"
+        large
+        :color="applied ? 'success' : ''"
+      >
+        <span v-if="applied">Link Applied</span>
+        <span v-else>Apply Link</span>
+        <v-icon v-if="applied" size="18" right
+          >mdi-checkbox-multiple-marked-outline</v-icon
+        >
+        <v-icon v-else size="19" right>mdi-diversify</v-icon>
+      </v-btn>
+      <!-- <v-btn
           icon
           depressed
           class="my-1"
@@ -36,24 +52,6 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn> -->
-        <v-spacer></v-spacer>
-        <v-btn
-          depressed
-          class="link-button"
-          @click="checkLinked"
-          v-if="isLinkedField"
-          :disabled="!numeric"
-          large
-          :color="applied ? 'success' : ''"
-        >
-          <span v-if="applied">Link Applied</span>
-          <span v-else>Apply Link</span>
-          <v-icon v-if="applied" size="18" right
-            >mdi-checkbox-multiple-marked-outline</v-icon
-          >
-          <v-icon v-else size="21" right>mdi-diversify</v-icon>
-        </v-btn>
-      </div>
     </form>
 
     <div class="mt-6">

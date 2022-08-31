@@ -4,7 +4,9 @@
       flat
       class="d-flex flex-row pa-2"
       color="background"
-      style="width: fit-content"
+      :style="
+        $vuetify.breakpoint.smAndDown ? 'width: 100%' : 'width: fit-content'
+      "
     >
       <div class="d-flex flex-wrap" style="width: 204px">
         <v-card
