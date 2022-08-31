@@ -20,10 +20,13 @@ $divider: #f1f1f1;
     cursor: default;
   }
 }
-//All buttons
+//buttons
 .v-btn:before {
     opacity: 0 !important;
   }
+.link-button {
+  height: 36px !important;
+}
 // CONTAINER LEFT
 
 // appearance
@@ -282,7 +285,7 @@ $divider: #f1f1f1;
       align-self: flex-start;
       .v-input::v-deep {
         &.v-input--checkbox {
-          margin-top: 5px !important;
+          margin-top: -2px !important;
         }
       }
       .v-input::v-deep:not(.v-input--is-label-active) {
