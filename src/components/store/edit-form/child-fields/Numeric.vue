@@ -130,7 +130,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "ongoingCustomer"]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
@@ -188,6 +188,7 @@ export default {
           storeId: vm.storeId,
           value: vm.numeric,
           gtfsId: vm.item.gtfsId,
+          customerId: vm.ongoingCustomer.id,
         };
         const resp = await vm.$http.post("/linked-measurement/check", {
           payload,
@@ -242,6 +243,7 @@ export default {
           garmentId: vm.garmentId,
           storeId: vm.storeId,
           value: vm.numeric,
+          customerId: vm.ongoingCustomer.id,
         };
         await vm.$http.post("/linked-measurement/apply", { payload });
         vm.$emit("linked-applied");
@@ -252,41 +254,6 @@ export default {
         vm.$root.openSnackbar(obj);
         vm.applied = true;
         vm.$refs.overwriteModal.cancel();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async checkExistingLinkedFields() {
-      const vm = this;
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          return;
-        }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.numeric,
-        };
-        await vm.$http.post("/linked-measurement/check", { payload });
-        vm.$emit("linked-applied");
-        const obj = {
-          message: "Link successfully applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.applied = true;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -313,6 +280,7 @@ export default {
           garmentId: vm.garmentId,
           storeId: vm.storeId,
           value: vm.numeric,
+          customerId: vm.ongoingCustomer.id,
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         vm.$emit("linked-applied");
