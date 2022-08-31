@@ -89,7 +89,13 @@
           <!-- Search Bar -->
           <div
             class="search-wrapper d-flex align-center flex-row"
-            :class="$vuetify.breakpoint.smAndDown ? 'pl-4 pr-3' : 'pl-7 pr-5'"
+            :class="
+              $vuetify.breakpoint.smAndDown
+                ? 'pl-4 pr-3'
+                : $vuetify.breakpoint.smAndDown && iOs
+                ? 'w-100 pl-4 pr-4'
+                : 'pl-7 pr-5'
+            "
           >
             <div class="d-flex mr-auto">
               <form autocomplete="off" class="d-flex">
@@ -123,7 +129,7 @@
                 text-color="black"
                 disabled
                 color="white"
-                style="position: absolute; left: 41px; top: 11px"
+                class="hint-chip"
               >
                 Ctrl + F
               </v-chip>
@@ -194,7 +200,11 @@
                   <v-card-title
                     class="stickyHeader title"
                     :class="
-                      $vuetify.breakpoint.smAndDown ? 'pl-4 pr-3' : 'pl-7 pr-5'
+                      $vuetify.breakpoint.smAndDown
+                        ? 'pl-4 pr-3'
+                        : $vuetify.breakpoint.smAndDown && iOs
+                        ? 'pl-4 pr-4'
+                        : 'pl-7 pr-5'
                     "
                   >
                     {{ cf.name }}
@@ -882,6 +892,7 @@ export default {
       };
       if (isIos()) {
         this.iOs = true;
+        console.log("iOS detected");
       }
     },
     keyNav(event) {
