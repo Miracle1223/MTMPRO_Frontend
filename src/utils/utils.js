@@ -489,6 +489,8 @@ const importantStatuses = [
   "Delivered to Client",
 ];
 
+const fractions = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+
 const updateDisplayName = (el, storeId) => {
   if (
     el.form &&
@@ -807,6 +809,7 @@ export {
   inputTypeMap,
   formInputRules,
   filters,
+  fractions,
   stateAbbrs,
   garmentStatuses,
   importantStatuses,

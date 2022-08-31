@@ -49,6 +49,20 @@
                 {{ op.mfCode }}
               </div></v-card-text
             >
+            <v-card-text>
+              <v-btn
+                depressed
+                class="mb-2"
+                @click.stop="checkLinked"
+                tabindex="5"
+                v-if="isLinkedOption(op)"
+                :disabled="!isLinkedOptionSelected(op)"
+              >
+                Apply to Linked Measurements
+                <v-icon v-if="applied">mdi-check-circle</v-icon>
+                <v-icon v-else>mdi-diversify</v-icon>
+              </v-btn>
+            </v-card-text>
           </v-card>
         </v-col></v-row
       >
