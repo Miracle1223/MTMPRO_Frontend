@@ -152,8 +152,8 @@ export default {
 </script>
 <style scoped lang="scss">
 .number-button {
-  width: 60px !important;
-  height: 54px;
+  width: 62px !important;
+  height: 58px;
   margin: 3px;
   display: flex;
   -webkit-box-align: center !important;
