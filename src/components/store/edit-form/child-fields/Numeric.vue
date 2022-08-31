@@ -56,7 +56,7 @@
       </div>
     </form>
     <div class="mt-12">
-      <Keypad ref="keypad" />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
@@ -83,7 +83,7 @@
 import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
-import { formatFabricLengthForAttrs } from "@/utils/utils";
+import { formatFabricLengthForAttrs, fractions } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
 
 export default {
@@ -328,6 +328,36 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    handleKeyPad(key) {
+      if (key == "enter") {
+        this.$emit("next");
+      } else if (key == -1) {
+        if (this.numeric) {
+          this.numeric = this.numeric.slice(0, this.numeric.length - 1);
+        }
+      } else if (typeof key == "string") {
+        if (this.numeric) {
+          this.numeric += key;
+        } else {
+          this.numeric = key;
+        }
+      } else if (typeof key == "number") {
+        this.changeFloat(key);
+      }
+    },
+    changeFloat(key) {
+      if (this.numeric) {
+        let pos = `${this.numeric}`.indexOf(".");
+        if (pos != -1) {
+          this.numeric =
+            `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+        } else {
+          this.numeric += `${fractions[key]}`.slice(1);
+        }
+      } else {
+        this.numeric = fractions[key];
       }
     },
   },

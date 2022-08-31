@@ -498,6 +498,7 @@
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
                   @blur="istaf = false"
+                  @next="nextItem()"
                   :showManuCode="showManuCode"
                   :search="search"
                   :linked="linkedMeasurements"
