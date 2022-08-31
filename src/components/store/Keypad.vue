@@ -147,9 +147,26 @@ export default {
   data() {
     return {};
   },
+  mounted() {
+    window.addEventListener("keydown", this.keyPressed);
+  },
+  beforeDestroy() {
+    window.removeEventListener("keydown", this.keyPressed);
+  },
   methods: {
     emitEvent(key) {
       this.$emit("key-pressed", key);
+    },
+    keyPressed(event) {
+      const keyCode = event.keyCode;
+
+      if (keyCode >= 48 && keyCode <= 57) {
+        this.$emit("key-pressed", String.fromCharCode(keyCode));
+      } else if (keyCode == 46) {
+        this.$emit("key-pressed", String.fromCharCode(keyCode));
+      } else if (keyCode == 8) {
+        this.$emit("key-pressed", -1);
+      }
     },
   },
 };
