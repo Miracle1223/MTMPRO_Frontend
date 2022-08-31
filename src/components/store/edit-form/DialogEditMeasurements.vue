@@ -700,6 +700,7 @@ export default {
   },
   mounted() {
     this.setDefault();
+    this.checkIos();
     window.addEventListener("keydown", this.focusSearch);
   },
   beforeDestroy() {
