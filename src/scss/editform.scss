@@ -255,10 +255,6 @@ $divider: #f1f1f1;
   	letter-spacing: -.01rem !important;
   line-height: 2.6rem;
   }
-
-  .pad-bottom {
-    margin-bottom: 140px;
-  }
   // gallery
   .gallery-selected {
     outline: 2px solid var(--v-primary-base) !important;
@@ -366,7 +362,7 @@ $divider: #f1f1f1;
 @media only screen and (max-width: 1536px) {
   .container-left,
   .container-right {
-    height: calc(100vh - 50px);
+    height: calc(100vh - 46px);
   }
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;

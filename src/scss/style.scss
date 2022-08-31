@@ -297,6 +297,7 @@ html {
   &::-webkit-scrollbar {
     width: 16px;
     -webkit-appearance: none; //show on MacOS
+    -webkit-overflow-scrolling: auto; //test
   }
   &::-webkit-scrollbar-track {
     background-color: transparent;

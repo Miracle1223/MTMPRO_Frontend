@@ -6,7 +6,7 @@
       color="background"
       style="width: fit-content"
     >
-      <div class="d-flex flex-wrap" style="width: 210px">
+      <div class="d-flex flex-wrap" style="width: 204px">
         <v-card
           @click="item()"
           v-ripple="{ center: true, class: 'black--text' }"
@@ -152,6 +152,7 @@ export default {
 </script>
 <style scoped lang="scss">
 .number-button {
+  position: relative;
   width: 62px !important;
   height: 58px;
   margin: 3px;
@@ -176,6 +177,14 @@ export default {
   }
   &:before {
     opacity: 0 !important;
+  }
+  &:after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 68px;
+    height: 64px;
   }
 }
 </style>

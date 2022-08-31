@@ -123,7 +123,7 @@
                 text-color="black"
                 disabled
                 color="white"
-                style="position: absolute; left: 41px; top: 13px"
+                style="position: absolute; left: 41px; top: 10px"
               >
                 Ctrl + F
               </v-chip>
@@ -434,8 +434,8 @@
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
-                  ? 'mt-5 mx-5 pad-bottom'
-                  : 'mt-6 mx-10 pad-bottom'
+                  ? 'mt-5 mx-5'
+                  : 'mt-6 mx-10'
               "
             >
               <div class="d-flex flex-row justify-space-between">
@@ -455,6 +455,7 @@
                 <!-- Search Field -->
                 <v-card-text class="pa-0">
                   <v-text-field
+                    outlined
                     autofocus
                     placeholder="Search Options"
                     v-model="search"
