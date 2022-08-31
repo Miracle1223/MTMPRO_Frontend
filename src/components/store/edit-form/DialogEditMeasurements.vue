@@ -123,7 +123,7 @@
                 text-color="black"
                 disabled
                 color="white"
-                style="position: absolute; left: 41px; top: 10px"
+                style="position: absolute; left: 41px; top: 11px"
               >
                 Ctrl + F
               </v-chip>
@@ -251,7 +251,7 @@
                           <v-icon left color="grey darken-1">
                             mdi-menu-down
                           </v-icon>
-                          Try-on Size
+                          Try-on Sizes
                         </v-btn>
                       </template>
                       <v-sheet v-if="templates && templates.length">
@@ -266,7 +266,7 @@
                               solo
                               flat
                               prepend-inner-icon="mdi-magnify"
-                              placeholder="Search Templates"
+                              placeholder="Search Sizes"
                             ></v-text-field>
                           </form>
                         </div>
@@ -634,6 +634,7 @@ export default {
       search: "",
       linkedMeasurements: [],
       pulseTrigger: false,
+      iOs: false,
     };
   },
   watch: {
@@ -873,6 +874,16 @@ export default {
     // },
   },
   methods: {
+    checkIos() {
+      //Detects if device is on iOS
+      const isIos = () => {
+        const userAgent = window.navigator.userAgent.toLowerCase();
+        return /iphone|ipad|ipod/.test(userAgent);
+      };
+      if (isIos()) {
+        this.iOs = true;
+      }
+    },
     keyNav(event) {
       const vm = this;
       // if (!this.$refs.dialogappytemplate.isOpen) {
