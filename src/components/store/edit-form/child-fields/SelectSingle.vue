@@ -93,18 +93,19 @@
         </v-list-item-group>
       </v-list>
     </template>
-
+    <!-- 
     <div class="w-100 text-right">
       <v-btn
         depressed
         text
         v-if="showclear"
         @click="(settings = null), update()"
+        class="mr-12"
       >
         <v-icon left>mdi-close</v-icon>
         Clear
       </v-btn>
-    </div>
+    </div> -->
     <overwrite-modal
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
