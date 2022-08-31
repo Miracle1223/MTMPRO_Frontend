@@ -55,7 +55,7 @@
         </v-btn>
       </div>
     </form>
-    <div class="mt-12">
+    <div class="mt-6">
       <Keypad ref="keypad" />
     </div>
     <v-spacer></v-spacer>
