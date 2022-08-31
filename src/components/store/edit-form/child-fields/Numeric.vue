@@ -364,9 +364,4 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css">
-.link-button {
-  height: 36px !important;
-  margin-top: 6px;
-}
-</style>
+<style lang="css"></style>

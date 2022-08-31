@@ -75,7 +75,7 @@
             v-show="isVisible(op)"
             :key="index"
             tabindex="-1"
-            class="pl-8"
+            class="pl-8 d-flex align-center"
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <template v-slot:default="{ active }">
@@ -88,20 +88,24 @@
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
-              <v-list-item-content>
+              <v-list-item-action class="d-flex align-center">
                 <v-btn
-                  depressed
-                  class="mb-2"
-                  @click.stop="checkLinked"
-                  tabindex="5"
+                  text
+                  class="link-button d-flex list"
+                  @click="checkLinked"
                   v-if="isLinkedOption(op)"
                   :disabled="!isLinkedOptionSelected(op)"
+                  large
+                  :color="applied ? 'success' : ''"
                 >
-                  Apply to Linked Measurements
-                  <v-icon v-if="applied">mdi-check-circle</v-icon>
-                  <v-icon v-else>mdi-diversify</v-icon>
+                  <span v-if="applied">Link Applied</span>
+                  <span v-else>Apply Link</span>
+                  <v-icon v-if="applied" size="18" right
+                    >mdi-checkbox-multiple-marked-outline</v-icon
+                  >
+                  <v-icon v-else size="19" right>mdi-diversify</v-icon>
                 </v-btn>
-              </v-list-item-content>
+              </v-list-item-action>
             </template>
           </v-list-item>
         </v-list-item-group>
@@ -385,6 +389,9 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.link-button.list::v-deep .v-btn__content {
+  margin-top: -2px !important;
+}
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   content: "\F0133";
 }
