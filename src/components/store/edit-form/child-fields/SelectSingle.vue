@@ -53,7 +53,7 @@
               <v-btn
                 depressed
                 class="mb-2"
-                @click.self="checkLinked"
+                @click="checkLinked"
                 tabindex="5"
                 v-if="isLinkedOption(op)"
                 :disabled="!isLinkedOptionSelected(op)"

@@ -34,13 +34,13 @@
           </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
-        <!-- Fast Progression -->
+        <!-- Auto Link -->
         <v-switch
           dark
           dense
           inset
-          label="Next on Select"
-          class="pr-8 fast-select"
+          label="Auto Link"
+          class="pr-9 title-switch"
         ></v-switch>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
@@ -1230,7 +1230,7 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.fast-select::v-deep {
+.title-switch::v-deep {
   margin-top: 19px;
   .v-label {
     margin-left: -12px;
