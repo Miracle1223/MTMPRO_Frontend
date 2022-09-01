@@ -815,7 +815,7 @@
       <DialogUpdateStatus
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
-        @update-garments="fetchAllOrders()"
+        @update-garments="updateSelected"
       />
       <DialogEditGarmentNumber
         ref="dialogEditGarmentNumber"
@@ -847,7 +847,7 @@
       />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
-        @fetch-data="fetchData"
+        @fetch-data="fetchGarment"
       />
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
       <!-- full screen dialog for Review And Lock -->
@@ -2272,7 +2272,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2298,7 +2298,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2324,7 +2324,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2350,7 +2350,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2364,6 +2364,25 @@ export default {
         if (scrollTop) {
           this.fetchAllOrders(true);
         }
+      }
+    },
+    async updateSelected() {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post(
+          `/garment/get-selected/${vm.storeId}`,
+          { ids }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
