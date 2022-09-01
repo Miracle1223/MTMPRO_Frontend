@@ -888,12 +888,21 @@ export default {
     checkIos() {
       //Detects if device is on iOS
       const isIos = () => {
-        const userAgent = window.navigator.userAgent.toLowerCase();
-        return /iphone|ipad|ipod/.test(userAgent);
+        return (
+          [
+            "iPad Simulator",
+            "iPhone Simulator",
+            "iPod Simulator",
+            "iPad",
+            "iPhone",
+            "iPod",
+          ].includes(navigator.platform) ||
+          // iPad on iOS 13 detection
+          (navigator.userAgent.includes("Mac") && "ontouchend" in document)
+        );
       };
       if (isIos()) {
         this.iOs = true;
-        console.log("iOS detected");
       }
     },
     keyNav(event) {
