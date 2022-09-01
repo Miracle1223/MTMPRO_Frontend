@@ -53,7 +53,7 @@
               <v-btn
                 depressed
                 class="mb-2"
-                @click.stop="checkLinked"
+                @click.self="checkLinked"
                 tabindex="5"
                 v-if="isLinkedOption(op)"
                 :disabled="!isLinkedOptionSelected(op)"
@@ -79,33 +79,36 @@
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <template v-slot:default="{ active }">
-              <v-list-item-action style="align-self: center">
+              <v-list-item-action>
                 <v-checkbox :input-value="active" color="primary"></v-checkbox>
               </v-list-item-action>
-              <v-list-item-content>
+              <v-list-item-content style="max-width: ">
                 <div>{{ op.value }}</div>
                 <div class="manf-code" v-if="showManuCode">
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
-              <v-list-item-action class="d-flex align-center">
-                <v-btn
-                  text
-                  class="link-button d-flex list"
-                  @click="checkLinked"
-                  v-if="isLinkedOption(op)"
-                  :disabled="!isLinkedOptionSelected(op)"
-                  large
-                  :color="applied ? 'success' : ''"
-                >
-                  <span v-if="applied">Link Applied</span>
-                  <span v-else>Apply Link</span>
-                  <v-icon v-if="applied" size="18" right
-                    >mdi-checkbox-multiple-marked-outline</v-icon
+              <v-list-item-content class="d-flex align-center">
+                <v-list-item-action>
+                  <v-btn
+                    text
+                    class="link-button d-flex list"
+                    @click.stop="checkLinked"
+                    v-if="isLinkedOption(op)"
+                    :disabled="!isLinkedOptionSelected(op)"
+                    large
+                    :color="applied ? 'success' : ''"
+                    style="z-index: 99; position: relative"
                   >
-                  <v-icon v-else size="19" right>mdi-diversify</v-icon>
-                </v-btn>
-              </v-list-item-action>
+                    <span v-if="applied">Link Applied</span>
+                    <span v-else>Apply Link</span>
+                    <v-icon v-if="applied" size="18" right
+                      >mdi-checkbox-multiple-marked-outline</v-icon
+                    >
+                    <v-icon v-else size="19" right>mdi-diversify</v-icon>
+                  </v-btn>
+                </v-list-item-action>
+              </v-list-item-content>
             </template>
           </v-list-item>
         </v-list-item-group>

@@ -221,7 +221,7 @@
                 <v-icon
                   color="error"
                   size="20"
-                  style="margin-right: 18px; margin-left: 2px"
+                  style="margin-right: 28px"
                   v-if="
                     !companyMails ||
                     !availableManufMails.includes(item.manufacturer.name)
@@ -249,10 +249,7 @@
                   In-Stock
                 </div>
                 <div v-else-if="!hasShippingInfo(item.manufacturer.id)">
-                  <v-icon
-                    color="error"
-                    size="20"
-                    style="margin-right: 18px; margin-left: 2px"
+                  <v-icon color="error" size="20" style="margin-right: 20px"
                     >mdi-alert-circle</v-icon
                   >
                 </div>
