@@ -2246,7 +2246,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2373,10 +2373,10 @@ export default {
         if (!ids.length) {
           return;
         }
-        const resp = await vm.$http.post(
-          `/garment/get-selected/${vm.storeId}`,
-          { ids }
-        );
+        const resp = await vm.$http.post("/garment/get-selected", { ids });
+        resp.data.forEach((garment) => {
+          vm.replaceGarment(garment);
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
