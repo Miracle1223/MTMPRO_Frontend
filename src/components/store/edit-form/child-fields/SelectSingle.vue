@@ -343,7 +343,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -379,8 +379,8 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
-      } catch (err) {
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",

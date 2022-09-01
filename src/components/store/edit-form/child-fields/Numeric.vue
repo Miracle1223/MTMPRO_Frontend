@@ -109,6 +109,10 @@ export default {
       type: Number,
       default: 0,
     },
+    bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -121,6 +125,16 @@ export default {
   },
   mounted() {
     this.setDefault();
+  },
+  beforeDestroy() {
+    if (
+      this.bAutoLink &&
+      this.initialVal != this.numeric &&
+      !this.applied &&
+      this.numeric
+    ) {
+      this.applyToEmpty();
+    }
   },
   watch: {
     numeric() {
@@ -251,7 +265,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -280,16 +294,17 @@ export default {
           value: vm.numeric,
           customerId: vm.ongoingCustomer.id,
         };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         vm.$emit("linked-applied");
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         const obj = {
           message: "Link successfully applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
-      } catch (err) {
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
