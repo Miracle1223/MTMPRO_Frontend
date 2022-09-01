@@ -58,7 +58,7 @@
                 v-if="isLinkedOption(op)"
                 :disabled="!isLinkedOptionSelected(op)"
               >
-                Apply to Linked Measurements
+                Apply Link
                 <v-icon v-if="applied">mdi-check-circle</v-icon>
                 <v-icon v-else>mdi-diversify</v-icon>
               </v-btn>
@@ -92,13 +92,12 @@
                 <v-list-item-action>
                   <v-btn
                     text
-                    class="link-button d-flex list"
+                    class="link-button list"
                     @click.stop="checkLinked"
                     v-if="isLinkedOption(op)"
                     :disabled="!isLinkedOptionSelected(op)"
                     large
                     :color="applied ? 'success' : ''"
-                    style="z-index: 99; position: relative"
                   >
                     <span v-if="applied">Link Applied</span>
                     <span v-else>Apply Link</span>

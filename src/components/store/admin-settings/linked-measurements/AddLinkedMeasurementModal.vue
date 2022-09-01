@@ -10,7 +10,7 @@
       <v-card-title class="title">Add Linked Measurements</v-card-title>
       <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
         <v-row>
-          <v-col class="col-md-5 col-sm-12 col-12">
+          <v-col class="col-md-5 col-sm-5 col-xs-12 col-12">
             <v-form
               ref="form"
               autocomplete="off"
@@ -27,7 +27,7 @@
               ></v-text-field>
             </v-form>
           </v-col>
-          <v-col class="col-md-7 col-sm-12 col-12">
+          <v-col class="col-md-7 col-sm-7 col-xs-12 col-12">
             <v-radio-group
               v-model="option"
               dense
