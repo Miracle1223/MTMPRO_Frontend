@@ -7,7 +7,7 @@
         <v-row>
           <v-col class="col-12 col-md-3 col-sm-3 pr-0">
             <div class="pt-4">
-              <div class="headline mb-3">Manufacturer</div>
+              <v-card-subtitle class="caps pa-0">Manufacturer</v-card-subtitle>
               <v-list
                 style="width: 100%; max-height: 450px; overflow-y: auto"
                 class="select-list custom-scroll pr-1"
@@ -33,7 +33,7 @@
           <v-col class="col-12 col-md-3 col-sm-3 d-flex">
             <div><v-divider vertical></v-divider></div>
             <div class="pt-4 pl-4 pr-1" style="width: 100%">
-              <div class="headline mb-3">Garment Type</div>
+              <v-card-subtitle class="caps pa-0">Manufacturer</v-card-subtitle>
               <v-list
                 style="width: 100%; max-height: 450px; overflow-y: auto"
                 class="select-list custom-scroll pr-1"
@@ -60,7 +60,7 @@
           <v-col class="col-12 col-md-3 col-sm-3 d-flex">
             <div><v-divider vertical></v-divider></div>
             <div class="pt-4 pl-4 pr-1" style="width: 100%">
-              <div class="headline mb-3">Field</div>
+              <v-card-subtitle class="caps pa-0">Field</v-card-subtitle>
               <v-text-field
                 autofocus
                 placeholder="Search Options"
@@ -94,7 +94,7 @@
           <v-col class="col-12 col-md-3 col-sm-3 d-flex">
             <div><v-divider vertical></v-divider></div>
             <div class="pt-4 pl-4 pr-1" style="width: 100%">
-              <div class="headline mb-3">Option</div>
+              <v-card-subtitle class="caps pa-0">Option</v-card-subtitle>
               <v-list
                 style="width: 100%; max-height: 450px; overflow-y: auto"
                 class="select-list custom-scroll pr-1"
