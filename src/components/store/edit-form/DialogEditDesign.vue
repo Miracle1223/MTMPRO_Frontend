@@ -9,9 +9,9 @@
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
+          v-if="!templateMode && $vuetify.breakpoint.smAndUp"
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
-          v-if="!templateMode"
           ><span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
@@ -39,7 +39,8 @@
         <v-sheet
           height="46"
           flat
-          class="py-0 px-5"
+          class="py-0"
+          :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'"
           style="background: transparent"
           v-if="!templateMode && !previewMode"
         >
@@ -57,7 +58,9 @@
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
-                v-if="!templateMode && !previewMode"
+                v-if="
+                  !templateMode && !previewMode && $vuetify.breakpoint.smAndUp
+                "
                 class="mr-4"
                 size="21"
                 v-show="linearLoading == 0"
@@ -153,9 +156,9 @@
             </div>
 
             <!-- Completion Icon -->
+            <!-- :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''" -->
             <div
               class="d-flex align-center justify-center mr-2"
-              :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''"
               style="margin-top: 8px"
             >
               <v-tooltip bottom>
@@ -195,6 +198,7 @@
               ></v-btn
             >
           </div>
+          <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <v-list
               class="py-0 pb-7"
@@ -329,7 +333,7 @@
                       There are no templates available for this garment.
                       <div class="mt-2">
                         <router-link
-                          :to="'/admin-settings?tab=template#template'"
+                          :to="'/admin-settings?tab=template'"
                           target="_blank"
                           >Click here to create a template</router-link
                         >
@@ -415,9 +419,9 @@
                   <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
                   <!-- Field Value -->
                   <v-list-item-content
+                    v-if="cfsubitem.inputType !== 'SECTION'"
                     :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
                     class="align-self-start"
-                    v-if="cfsubitem.inputType !== 'SECTION'"
                   >
                     <span
                       v-if="
@@ -438,9 +442,9 @@
                       {{ cfsubitem | isSelected }}
                     </span>
                     <span
-                      class="form-value"
-                      v-html="cfsubitem.selected"
                       v-else
+                      v-html="cfsubitem.selected"
+                      class="form-value"
                     ></span>
                   </v-list-item-content>
                 </div>
@@ -449,7 +453,7 @@
           </div>
         </v-col>
 
-        <!--right container-->
+        <!-- Right Container -->
         <v-col class="container-right col-md-7 custom-scroll white">
           <div v-if="selectedChildElement">
             <!--field card-->
@@ -488,9 +492,9 @@
                     </div>
                   </v-col>
                   <v-col
+                    v-if="isDisplaySearch(selectedChildElement)"
                     cols="12"
                     class="col-sm-5"
-                    v-if="isDisplaySearch(selectedChildElement)"
                     :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
                   >
                     <!-- Search Field -->
@@ -522,12 +526,12 @@
               </v-card-subtitle>
               <!-- Hint -->
               <v-card-text
+                v-if="selectedChildElement.hint"
                 :class="
                   $vuetify.breakpoint.xsOnly
                     ? 'pt-4 pl-7 pb-0'
                     : 'pt-7 pl-3 pb-0 mb-n1'
                 "
-                v-if="selectedChildElement.hint"
                 ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                   >mdi-information-outline</v-icon
                 >{{ selectedChildElement.hint }}</v-card-text
@@ -571,7 +575,7 @@
           <div v-else>Please select an item</div>
         </v-col>
 
-        <!-- floating nav -->
+        <!-- Floating Nav Buttons -->
         <div
           class="floating-btn"
           :class="
@@ -591,7 +595,6 @@
             @click="previousItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
             <v-icon size="28" color="primary">mdi-chevron-double-up</v-icon>
           </v-btn>
           <v-btn
@@ -603,7 +606,6 @@
             @click="nextItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
             <v-icon size="28" color="primary">mdi-chevron-double-down</v-icon>
           </v-btn>
         </div>
@@ -2186,13 +2188,6 @@ export default {
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
 }
-.customerDetailDesign {
-  margin-top: 6px;
-  line-height: 1.1rem !important;
-  font-size: 0.82rem;
-  color: #a5a5a5 !important;
-}
-
 .container-right {
   .v-input::v-deep {
     input {

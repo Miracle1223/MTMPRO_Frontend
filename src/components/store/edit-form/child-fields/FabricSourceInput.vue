@@ -1,6 +1,9 @@
 <template>
   <div>
-    <v-list flat :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'">
+    <v-list
+      flat
+      :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8 mt-n2'"
+    >
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <v-list-item
           v-for="(op, index) in fabricSources"

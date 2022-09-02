@@ -9,6 +9,12 @@ $divider: #f1f1f1;
   // position: relative;
   z-index: 3;
 
+  .customerDetailDesign {
+  margin-top: 6px;
+  line-height: 1.1rem !important;
+  font-size: 0.82rem;
+  color: #a5a5a5 !important;
+  }
   // autosave
   .autosave {
     background: rgba(245, 245, 245, 0.1);
