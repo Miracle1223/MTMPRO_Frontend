@@ -113,6 +113,10 @@ export default {
       type: Number,
       default: 0,
     },
+    bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -126,13 +130,23 @@ export default {
   mounted() {
     this.setDefault();
   },
+  beforeDestroy() {
+    if (
+      this.bAutoLink &&
+      this.initialVal != this.numeric &&
+      !this.applied &&
+      this.numeric
+    ) {
+      this.applyToEmpty();
+    }
+  },
   watch: {
     numeric() {
       this.update();
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
@@ -255,7 +269,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -285,15 +299,20 @@ export default {
           customerId: vm.ongoingCustomer.id,
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
-        vm.$emit("linked-applied");
+        if (vm._isDestroyed) {
+          vm.$listeners["linked-applied"]();
+        } else {
+          vm.$emit("linked-applied");
+        }
         const obj = {
           message: "Link successfully applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
-      } catch (err) {
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",

@@ -41,6 +41,8 @@
           inset
           label="Auto Link"
           class="pr-9 title-switch"
+          v-model="bAutoLink"
+          v-if="isLinkedEnabled"
         ></v-switch>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
@@ -501,6 +503,7 @@
                   :search="search"
                   :linked="linkedMeasurements"
                   :garmentId="garmentId"
+                  :bAutoLink="bAutoLink"
                   @linked-applied="
                     bDisableSetDefault = true;
                     $emit('linked-applied', garment);
@@ -632,6 +635,7 @@ export default {
       linkedMeasurements: [],
       pulseTrigger: false,
       iOs: false,
+      bAutoLink: false,
     };
   },
   watch: {
@@ -699,7 +703,7 @@ export default {
     window.addEventListener("keydown", this.keyNav);
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isLinkedEnabled"]),
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
@@ -944,6 +948,7 @@ export default {
       this.templateGarmentName = null;
       this.showManuCode = showManuCode;
       this.bDisableSetDefault = false;
+      this.bAutoLink = false;
       if (manuId) {
         this.getShowManuCode(manuId);
       }

@@ -25,7 +25,7 @@
               <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               >
-              <v-tab href="#linked_measurements">
+              <v-tab href="#linked_measurements" v-if="isLinkedEnabled">
                 <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
               </v-tab>
 
@@ -85,7 +85,7 @@
             <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
             >
-            <v-tab href="#linked_measurements">
+            <v-tab href="#linked_measurements" v-if="isLinkedEnabled">
               <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
             </v-tab>
             <v-tab href="#template"
@@ -145,6 +145,7 @@
               value="linked_measurements"
               class="mb-10"
               :transition="false"
+              v-if="isLinkedEnabled"
             >
               <LinkedMeasurements></LinkedMeasurements>
             </v-tab-item>
@@ -192,6 +193,7 @@
 </template>
 
 <script>
+import { mapGetters } from "vuex";
 import Forms from "@/components/store/admin-settings/ManageForms";
 import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
@@ -238,7 +240,7 @@ export default {
     }, 1000);
   },
   computed: {
-    // ...mapGetters(["isPOEnabled"]),
+    ...mapGetters(["isLinkedEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {
