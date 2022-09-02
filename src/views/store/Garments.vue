@@ -942,6 +942,7 @@ export default {
   mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
+    this.checkStandAlone();
   },
   data() {
     return {
