@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    class="mobile-expand"
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -61,17 +61,6 @@
           </template>
           <span>Autosave On</span>
         </v-tooltip>
-        <!-- <v-btn
-          :outlined="isZoomed"
-          :color="isZoomed ? 'primary' : ''"
-          :depressed="!isZoomed"
-          @click="clickZoom"
-          class="mr-3 d-none d-sm-flex"
-        >
-          <v-icon v-if="!isZoomed" left>mdi-magnify-plus</v-icon>
-          <v-icon v-else left>mdi-magnify-minus</v-icon>
-          Zoom
-        </v-btn> -->
         <v-btn
           v-if="!previewMode"
           color="primary"
@@ -115,8 +104,6 @@
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
-                  width="100%"
-                  style="margin-left: -2px"
                 ></v-text-field>
               </form>
               <v-chip
@@ -127,8 +114,6 @@
                   $vuetify.breakpoint.mdAndUp
                 "
                 small
-                outlined
-                text-color="black"
                 disabled
                 color="white"
                 class="hint-chip"
@@ -161,15 +146,6 @@
                 <span v-else>Required fields missing</span>
               </v-tooltip>
             </div>
-            <!-- <div :class="!checkFormRequired ? 'pulse' : ''" style="position: absolute;
-    background: white;
-    z-index: 1;
-    height: 18px;
-    width: 18px;
-    right: 115px;
-    top: 18px;
-    border-radius: 50%;"></div> -->
-
             <!-- Check Button -->
             <v-btn
               v-if="!previewMode"
@@ -189,7 +165,7 @@
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
-            <div :class="{ zoomed: isZoomed }">
+            <div>
               <v-list
                 class="pt-0 pb-7"
                 flat
@@ -256,10 +232,9 @@
                           v-on="on"
                           small
                           depressed
-                          color="primary--text"
+                          class="primary--text"
                           style="margin-top: -7px"
                         >
-                          <!-- class="grey--text text--darken-1" -->
                           <v-icon left color="grey darken-1">
                             mdi-menu-down
                           </v-icon>
@@ -433,11 +408,7 @@
 
         <!-- right container -->
         <v-col class="container-right col-md-7 custom-scroll white">
-          <div
-            v-if="selectedChildElement"
-            :class="{ zoomed: isZoomed }"
-            class="scrollbox-right custom-scroll"
-          >
+          <div v-if="selectedChildElement">
             <!--field card-->
             <v-card
               flat
@@ -450,37 +421,54 @@
                   : 'mt-6 mx-10'
               "
             >
-              <div class="d-flex flex-row justify-space-between">
-                <v-card-title
-                  style="min-width: fit-content"
-                  class="text-capitalize d-flex"
-                  :class="
-                    $vuetify.breakpoint.smAndUp
-                      ? 'headline pb-0 px-2'
-                      : $vuetify.breakpoint.xs
-                      ? 'pt-2 pb-0'
-                      : ''
-                  "
-                >
-                  {{ selectedChildElement.name }}
-                </v-card-title>
-                <!-- Search Field -->
-                <v-card-text class="pa-0">
-                  <v-text-field
-                    outlined
-                    autofocus
-                    placeholder="Search Options"
-                    v-model="search"
-                    hide-details
-                    class="search-options"
-                    prepend-inner-icon="mdi-magnify"
-                    :style="
-                      $vuetify.breakpoint.smAndUp ? 'max-width:164px' : ''
+              <v-card-title
+                class="d-flex flex-row"
+                :class="
+                  $vuetify.breakpoint.smAndUp
+                    ? 'headline pb-0 px-2'
+                    : $vuetify.breakpoint.xs
+                    ? 'pt-2 pb-0'
+                    : ''
+                "
+              >
+                <v-row>
+                  <v-col
+                    cols="12"
+                    :class="
+                      isDisplaySearch(selectedChildElement)
+                        ? 'col-sm-7'
+                        : 'col-sm-12'
                     "
+                  >
+                    <div class="text-capitalize">
+                      {{ selectedChildElement.name }}
+                    </div>
+                  </v-col>
+                  <v-col
+                    cols="12"
+                    class="col-sm-5"
                     v-if="isDisplaySearch(selectedChildElement)"
-                  ></v-text-field>
-                </v-card-text>
-              </div>
+                  >
+                    <!-- Search Field -->
+                    <div
+                      :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
+                      class="d-flex align-end h-100"
+                      style="padding-bottom: 5px"
+                    >
+                      <v-text-field
+                        outlined
+                        autofocus
+                        placeholder="Search Options"
+                        v-model="search"
+                        hide-details
+                        class="search-options d-flex"
+                        prepend-inner-icon="mdi-magnify"
+                      ></v-text-field>
+                    </div>
+                  </v-col>
+                </v-row>
+              </v-card-title>
+
               <v-card-subtitle
                 class="pt-2 pb-5 px-3 manf-code"
                 v-if="showManuCode && selectedChildElement.mfCode"
@@ -493,7 +481,7 @@
                 >{{ selectedChildElement.hint }}</v-card-text
               >
               <v-card-text
-                class="pt-9"
+                class="pt-7"
                 :class="
                   $vuetify.breakpoint.smAndUp
                     ? 'ma-0 px-3'
@@ -631,7 +619,6 @@ export default {
       tcounter: 0,
       showComponent: true,
       istaf: false,
-      isZoomed: false,
       searchFields: "",
       displaySearchHint: true,
       clickedSelected: false,
@@ -973,7 +960,6 @@ export default {
         this.item = 0;
         this.searchFields = "";
         this.checkForm = false;
-        this.isZoomed = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
         }
@@ -1087,16 +1073,12 @@ export default {
         }, 0);
       }
     },
-    clickZoom() {
-      this.isZoomed = !this.isZoomed;
-    },
     closeModalPreview() {
       this.isOpen = false;
       setTimeout(() => {
         this.item = 0;
       }, 100);
       this.isComponent = null;
-      this.isZoomed = false;
       this.$emit("closePreviewMode");
     },
     async continueAddTemplateValues(param, enableDeviation) {
@@ -1252,16 +1234,11 @@ export default {
   margin-top: 0;
 }
 
-.customerDetailDesign {
+.customerDetailDesign.v-input::v-deep {
   margin-top: 15px;
   font-size: 0.82rem;
   color: #a5a5a5 !important;
 }
-.search-options {
-  position: absolute;
-  right: 30px;
-}
-
 .container-right {
   .v-input::v-deep {
     input {

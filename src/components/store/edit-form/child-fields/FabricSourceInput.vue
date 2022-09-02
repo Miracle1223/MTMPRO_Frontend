@@ -1,12 +1,12 @@
 <template>
   <div>
-    <v-list flat class="py-0 mx-n8">
+    <v-list flat :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'">
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <v-list-item
           v-for="(op, index) in fabricSources"
           :key="index"
           tabindex="-1"
-          class="pl-8"
+          class="pl-8 d-flex align-center"
           v-ripple="{ class: `primary--text`, center: true }"
         >
           <template v-slot:default="{ active }">
@@ -14,19 +14,19 @@
               <v-checkbox :input-value="active" color="primary"></v-checkbox>
             </v-list-item-action>
             <v-list-item-content>
-              {{ op.name }}
+              <div>{{ op.name }}</div>
             </v-list-item-content>
           </template>
         </v-list-item>
       </v-list-item-group>
     </v-list>
-    <v-spacer></v-spacer>
+    <!-- <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
       <v-btn depressed text v-if="showclear" @click="resetFabricSource">
         <v-icon left>mdi-close</v-icon>
         Clear
       </v-btn>
-    </div>
+    </div> -->
   </div>
 </template>
 

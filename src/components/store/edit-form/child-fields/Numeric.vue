@@ -1,38 +1,41 @@
 <template>
   <div>
-    <form autocomplete="off">
-      <v-text-field
-        :autofocus="$vuetify.breakpoint.smAndUp"
-        :class="$vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''"
-        spellcheck="false"
-        v-on:keydown.enter.prevent
-        v-model="numeric"
-        v-on:keypress="isNumber($event)"
-        solo
-        flat
-        hide-details
-        class="input-border"
-        inputmode="decimal"
-        pattern="[0-9]*"
-      />
-      <v-btn
-        style="position: absolute; right: 12px; margin-top: -46px"
-        text
-        class="link-button"
-        @click="checkLinked"
-        v-if="isLinkedField && isLinkedEnabled"
-        :disabled="!numeric"
-        large
-        :color="applied ? 'success' : ''"
-      >
-        <span v-if="applied">Link Applied</span>
-        <span v-else>Apply Link</span>
-        <v-icon v-if="applied" size="18" right
-          >mdi-checkbox-multiple-marked-outline</v-icon
+    <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
+      <form autocomplete="off">
+        <v-text-field
+          :autofocus="$vuetify.breakpoint.smAndUp"
+          :class="
+            $vuetify.breakpoint.xsOnly ? 'd-none grey--text text--darken-1' : ''
+          "
+          spellcheck="false"
+          v-on:keydown.enter.prevent
+          v-model="numeric"
+          v-on:keypress="isNumber($event)"
+          solo
+          flat
+          hide-details
+          class="input-border"
+          inputmode="decimal"
+          pattern="[0-9]*"
+        />
+        <v-btn
+          style="position: absolute; right: 12px; margin-top: -46px"
+          text
+          class="link-button"
+          @click="checkLinked"
+          v-if="isLinkedField"
+          :disabled="!numeric"
+          large
+          :color="applied ? 'success' : ''"
         >
-        <v-icon v-else size="19" right>mdi-diversify</v-icon>
-      </v-btn>
-      <!-- <v-btn
+          <span v-if="applied">Link Applied</span>
+          <span v-else>Apply Link</span>
+          <v-icon v-if="applied" size="18" right
+            >mdi-checkbox-multiple-marked-outline</v-icon
+          >
+          <v-icon v-else size="19" right>mdi-diversify</v-icon>
+        </v-btn>
+        <!-- <v-btn
           icon
           depressed
           class="my-1"
@@ -52,9 +55,10 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn> -->
-    </form>
+      </form>
+    </div>
 
-    <div class="mt-6">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
       <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
