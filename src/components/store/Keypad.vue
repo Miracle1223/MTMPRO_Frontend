@@ -87,13 +87,18 @@
         <v-card
           @click="emitEvent('enter')"
           v-ripple="{ center: true, class: 'black--text' }"
-          class="d-flex align-center justify-center"
+          class="align-center justify-center"
+          :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'd-flex'"
           style="height: 54px; width: 100%; margin: 30px 3px 3px 3px"
         >
           Next<v-icon class="ml-2">mdi-arrow-right-bottom</v-icon></v-card
         >
       </div>
-      <div class="d-flex flex-wrap flex-column ml-7" style="width: 66px">
+      <div
+        class="d-flex flex-wrap flex-column"
+        :class="$vuetify.breakpoint.xsOnly ? 'ml-auto' : 'ml-7'"
+        style="width: 66px"
+      >
         <v-card
           @click="emitEvent(2)"
           v-ripple="{ center: true, class: 'black--text' }"
@@ -113,7 +118,11 @@
           >¾</v-card
         >
       </div>
-      <div class="d-flex flex-wrap flex-column" style="width: 66px">
+      <div
+        :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'd-flex'"
+        class="flex-wrap flex-column"
+        style="width: 66px"
+      >
         <v-card
           @click="emitEvent(1)"
           v-ripple="{ center: true, class: 'black--text' }"

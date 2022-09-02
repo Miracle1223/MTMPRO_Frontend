@@ -11,10 +11,11 @@
         flat
         hide-details
         class="input-border"
+        clearable
       ></v-text-field>
     </form>
     <v-spacer></v-spacer>
-    <div class="w-100 text-right pt-5">
+    <!-- <div class="w-100 text-right" style="margin-top: -40px">
       <v-btn
         depressed
         text
@@ -24,7 +25,7 @@
         <v-icon left>mdi-close</v-icon>
         Clear</v-btn
       >
-    </div>
+    </div> -->
   </div>
 </template>
 
