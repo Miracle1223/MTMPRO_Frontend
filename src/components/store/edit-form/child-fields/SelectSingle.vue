@@ -55,7 +55,7 @@
                 class="mb-2"
                 @click="checkLinked"
                 tabindex="5"
-                v-if="isLinkedOption(op)"
+                v-if="isLinkedOption(op) && isLinkedEnabled"
                 :disabled="!isLinkedOptionSelected(op)"
               >
                 Apply Link
@@ -94,7 +94,7 @@
                     text
                     class="link-button list"
                     @click.stop="checkLinked"
-                    v-if="isLinkedOption(op)"
+                    v-if="isLinkedOption(op) && isLinkedEnabled"
                     :disabled="!isLinkedOptionSelected(op)"
                     large
                     :color="applied ? 'success' : ''"
@@ -197,6 +197,8 @@ export default {
   computed: {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
+      isLinkedEnabled: "isLinkedEnabled",
+      ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
     }),
   },
@@ -343,7 +345,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -379,8 +381,8 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
-        vm.$refs.overwriteModal.cancel();
-      } catch (err) {
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
