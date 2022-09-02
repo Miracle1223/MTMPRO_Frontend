@@ -369,6 +369,16 @@
                     <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
                     Update Garments
                   </v-btn>
+                  <v-btn
+                    depressed
+                    color="primary"
+                    class="ml-3"
+                    :disabled="!selectedGarments.length"
+                    @click="selectedGarments = []"
+                  >
+                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon> -->
+                    Clear All
+                  </v-btn>
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
