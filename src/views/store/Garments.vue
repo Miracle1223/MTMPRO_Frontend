@@ -621,7 +621,7 @@
             </template>
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
-                <v-menu offset-y transition="slide-y-transition">
+                <v-menu offset-y eager transition="slide-y-transition">
                   <template v-slot:activator="{ on: onMenu }">
                     <v-chip
                       class="px-0"
