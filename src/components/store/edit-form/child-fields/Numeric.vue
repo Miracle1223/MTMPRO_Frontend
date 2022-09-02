@@ -294,8 +294,12 @@ export default {
           value: vm.numeric,
           customerId: vm.ongoingCustomer.id,
         };
-        vm.$emit("linked-applied");
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        if (vm._isDestroyed) {
+          vm.$listeners["linked-applied"]();
+        } else {
+          vm.$emit("linked-applied");
+        }
         const obj = {
           message: "Link successfully applied",
           color: "success",
