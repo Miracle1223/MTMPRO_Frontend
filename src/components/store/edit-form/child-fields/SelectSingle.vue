@@ -198,6 +198,7 @@ export default {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
       isLinkedEnabled: "isLinkedEnabled",
+      ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
     }),
   },
