@@ -2172,7 +2172,9 @@ export default {
     checkStandAlone() {
       // Detects if device is in standalone mode
       const isInStandaloneMode = () =>
-        "standalone" in window.navigator && window.navigator.standalone;
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone ||
+        document.referrer.includes("android-app://");
 
       // Checks if should display install popup notification:
       if (isInStandaloneMode()) {
