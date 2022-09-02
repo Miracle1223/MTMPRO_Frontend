@@ -55,7 +55,7 @@
                 class="mb-2"
                 @click="checkLinked"
                 tabindex="5"
-                v-if="isLinkedOption(op)"
+                v-if="isLinkedOption(op) && isLinkedEnabled"
                 :disabled="!isLinkedOptionSelected(op)"
               >
                 Apply Link
@@ -94,7 +94,7 @@
                     text
                     class="link-button list"
                     @click.stop="checkLinked"
-                    v-if="isLinkedOption(op)"
+                    v-if="isLinkedOption(op) && isLinkedEnabled"
                     :disabled="!isLinkedOptionSelected(op)"
                     large
                     :color="applied ? 'success' : ''"
@@ -197,6 +197,7 @@ export default {
   computed: {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
+      isLinkedEnabled: "isLinkedEnabled",
       storeId: "storeId",
     }),
   },

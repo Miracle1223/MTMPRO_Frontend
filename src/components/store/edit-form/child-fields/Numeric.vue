@@ -20,7 +20,7 @@
         text
         class="link-button"
         @click="checkLinked"
-        v-if="isLinkedField"
+        v-if="isLinkedField && isLinkedEnabled"
         :disabled="!numeric"
         large
         :color="applied ? 'success' : ''"
@@ -142,7 +142,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);

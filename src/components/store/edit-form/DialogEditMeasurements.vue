@@ -42,6 +42,7 @@
           label="Auto Link"
           class="pr-9 title-switch"
           v-model="bAutoLink"
+          v-if="isLinkedEnabled"
         ></v-switch>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
@@ -715,7 +716,7 @@ export default {
     window.addEventListener("keydown", this.keyNav);
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isLinkedEnabled"]),
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
