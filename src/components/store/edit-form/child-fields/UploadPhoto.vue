@@ -380,11 +380,15 @@ export default {
         if (typeof this.item.selected === "string") {
           this.url = this.item.selected;
           this.initialVal = this.item.selected ? this.item.selected : "";
+          if (this.initialVal) {
+            this.cropped = true;
+          }
         } else {
           this.imageFile = this.item.selected;
           const webcam = false;
           if (this.imageFile) {
             this.processImage(this.imageFile, webcam);
+            this.cropped = true;
           }
         }
       }
