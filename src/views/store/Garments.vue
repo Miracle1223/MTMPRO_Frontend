@@ -747,20 +747,31 @@
                       </v-list-item-icon>
                       <v-list-item-title>Lookup Order</v-list-item-title>
                     </v-list-item>
+                    <!-- Standalone opens in same tab -->
                     <v-list-item
+                      v-if="isStandAlone"
+                      class="pl-4 pr-10"
+                      @click="navToOrderDetail(item.order, item.customer_id)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-arrow-right-thin</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Go to Order </v-list-item-title>
+                    </v-list-item>
+                    <!-- Else open in new tab -->
+                    <v-list-item
+                      v-else
                       class="pl-4 pr-10"
                       @click="
                         navToOrderDetailNewTab(item.order, item.customer_id)
                       "
                     >
-                      <!-- @click="navToOrderDetail(item.order, item.customer_id) -->
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
                         >Go to Order
                         <v-icon
-                          v-if="!isStandAlone"
                           class="ml-2"
                           style="margin-top: -2px"
                           size="16"
