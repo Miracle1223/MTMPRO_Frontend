@@ -1,7 +1,7 @@
 <template>
   <div>
     <template
-      v-if="$vuetify.breakpoint.mdAndUp && galleryView && isGalleryEnabled"
+      v-if="$vuetify.breakpoint.smAndUp && galleryView && isGalleryEnabled"
     >
       <v-row class="mb-7">
         <v-col
@@ -68,7 +68,11 @@
       >
     </template>
     <template v-else>
-      <v-list flat class="py-0 mx-n8">
+      <v-list
+        flat
+        class="py-0"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'"
+      >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <v-list-item
             v-for="(op, index) in item.options"
@@ -82,13 +86,16 @@
               <v-list-item-action>
                 <v-checkbox :input-value="active" color="primary"></v-checkbox>
               </v-list-item-action>
-              <v-list-item-content style="max-width: ">
+              <v-list-item-content>
                 <div>{{ op.value }}</div>
                 <div class="manf-code" v-if="showManuCode">
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
-              <v-list-item-content class="d-flex align-center">
+              <v-list-item-content
+                class="d-flex align-center"
+                v-if="isLinkedOption(op)"
+              >
                 <v-list-item-action>
                   <v-btn
                     text
@@ -399,11 +406,10 @@ export default {
 }
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   content: "\F0133";
+  font-size: 24px;
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
   content: "\F0766";
-}
-.selected {
-  outline: 2px blue solid !important;
+  font-size: 24px;
 }
 </style>

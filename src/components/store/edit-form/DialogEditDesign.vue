@@ -4,13 +4,13 @@
     persistent
     :activator="activator"
     max-width="1185"
-    class="mobile-expand"
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
           class="white--text"
-          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
           v-if="!templateMode"
           ><span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
@@ -58,8 +58,8 @@
             <v-fade-transition>
               <v-icon
                 v-if="!templateMode && !previewMode"
-                class="mr-6"
-                size="22"
+                class="mr-4"
+                size="21"
                 v-show="linearLoading == 0"
                 v-on="on"
               >
@@ -100,149 +100,41 @@
         <!--Left Container-->
         <v-col class="col-12 col-sm-5 col-md-5 container-left design">
           <!-- Search Bar -->
-          <div class="search-wrapper d-flex align-center flex-row">
-            <div class="d-flex" style="flex: auto">
-              <form autocomplete="off" class="d-flex" style="flex: auto">
-                <!-- <div
-                  style="flex: auto"
-                  v-if="
-                    !previewMode &&
-                    !templateMode &&
-                    garment &&
-                    garment.form &&
-                    garment.form.garmentType &&
-                    (garment.form.garmentType.name == 'Jacket' ||
-                      'Pants' ||
-                      'Vest' ||
-                      'Shirt' ||
-                      'Shirt Jacket' ||
-                      'Womens Shirt' ||
-                      'Blouse')
-                  "
-                >
-                  <v-combobox
-                    solo
-                    flat
-                    dense
-                    :items="
-                      garment.form.garmentType.name == 'Jacket'
-                        ? searchTermsJacket
-                        : garment.form.garmentType.name == 'Pants'
-                        ? searchTermsPants
-                        : garment.form.garmentType.name == 'Vest'
-                        ? searchTermsVest
-                        : garment.form.garmentType.name == 'Shirt' ||
-                          'Shirt Jacket' ||
-                          'Womens Shirt' ||
-                          'Blouse'
-                        ? searchTermsShirt
-                        : ''
-                    "
-                    :menu-props="{
-                      nudgeTop: 5,
-                      nudgeRight: 38,
-                      maxWidth: 200,
-                      maxHeight: 1000,
-                      transition: 'slide-y-transition',
-                      disableKeys: true,
-                      disabled:
-                        searchFields == '' || searchFields == null
-                          ? false
-                          : true,
-                    }"
-                    clearable
-                    ref="searchFields"
-                    prepend-inner-icon="mdi-magnify"
-                    @keydown.ctrl.70="focusSearch"
-                    class="search"
-                    hide-details
-                    v-model="searchFields"
-                    v-on:keydown.enter.prevent
-                    @input.native="searchFields = $event.srcElement.value"
-                    append-icon=""
-                  ></v-combobox>
-                </div>
-                <div
-                  style="flex: auto"
-                  v-else-if="
-                    !previewMode &&
-                    !templateMode &&
-                    garment &&
-                    garment.form &&
-                    garment.form.compositeGarmentType &&
-                    (garment.form.compositeGarmentType.name == '2 Piece Suit' ||
-                      '3 Piece Suit')
-                  "
-                >
-                  <v-text-field
-                    solo
-                    flat
-                    dense
-                    :items="
-                      (garment.form.compositeGarmentType &&
-                        garment.form.compositeGarmentType.name ==
-                          '2 Piece Suit') ||
-                      '3 Piece Suit'
-                        ? searchTermsSuit
-                        : ''
-                    "
-                    :menu-props="{
-                      nudgeTop: 5,
-                      class: 'elevation-0',
-                      nudgeRight: 38,
-                      maxWidth: 800,
-                      maxHeight: 1000,
-                      transition: 'slide-y-transition',
-                      disableKeys: true,
-                      disabled:
-                        searchFields == '' || searchFields == null
-                          ? false
-                          : true,
-                    }"
-                    clearable
-                    ref="searchFields"
-                    prepend-inner-icon="mdi-magnify"
-                    @keydown.ctrl.70="focusSearch"
-                    class="search"
-                    hide-details
-                    v-model="searchFields"
-                    v-on:keydown.enter.prevent
-                    @input.native="searchFields = $event.srcElement.value"
-                    append-icon=""
-                  ></v-text-field>
-                </div>
-                <div v-else style="flex: auto">
-                  <v-text-field
-                    dense
-                    solo
-                    flat
-                    clearable
-                    ref="searchFields"
-                    prepend-inner-icon="mdi-magnify"
-                    @keydown.ctrl.70="focusSearch"
-                    class="search"
-                    hide-details
-                    v-model="searchFields"
-                    v-on:keydown.enter.prevent
-                  ></v-text-field>
-                </div> -->
-                <div style="flex: auto">
-                  <v-text-field
-                    dense
-                    solo
-                    flat
-                    clearable
-                    ref="searchFields"
-                    prepend-inner-icon="mdi-magnify"
-                    @keydown.ctrl.70="focusSearch"
-                    @focus="hasFocus = true"
-                    @blur="hasFocus = false"
-                    class="search"
-                    hide-details
-                    v-model="searchFields"
-                    v-on:keydown.enter.prevent
-                  ></v-text-field>
-                </div>
+          <div
+            class="search-wrapper d-flex align-center flex-row"
+            :class="[
+              $vuetify.breakpoint.xsOnly && !iOs
+                ? 'pl-6 pr-3'
+                : $vuetify.breakpoint.xsOnly && iOs
+                ? 'px-6 ios-full-width'
+                : $vuetify.breakpoint.smOnly && !iOs
+                ? 'pl-4 pr-3'
+                : $vuetify.breakpoint.smOnly && iOs
+                ? 'px-4 ios-full-width'
+                : $vuetify.breakpoint.mdAndUp && !iOs
+                ? 'px-6 pr-5'
+                : $vuetify.breakpoint.mdAndUp && iOs
+                ? 'px-6 ios-full-width'
+                : 'pl-6 pr-5',
+            ]"
+          >
+            <div class="d-flex mr-auto">
+              <form autocomplete="off" class="d-flex">
+                <v-text-field
+                  dense
+                  solo
+                  flat
+                  clearable
+                  ref="searchFields"
+                  class="search"
+                  prepend-inner-icon="mdi-magnify"
+                  @keydown.ctrl.70="focusSearch"
+                  @focus="hasFocus = true"
+                  @blur="hasFocus = false"
+                  hide-details
+                  v-model="searchFields"
+                  v-on:keydown.enter.prevent
+                ></v-text-field>
               </form>
               <v-chip
                 v-if="
@@ -252,51 +144,85 @@
                   $vuetify.breakpoint.mdAndUp
                 "
                 small
-                outlined
-                text-color="black"
                 disabled
                 color="white"
-                style="position: absolute; left: 40px; top: 9px"
+                class="hint-chip"
               >
                 Ctrl + F
               </v-chip>
             </div>
-            <!-- Check Button -->
+
+            <!-- Completion Icon -->
+            <div
+              class="d-flex align-center justify-center mr-2"
+              :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''"
+              style="margin-top: 8px"
+            >
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-icon
+                    size="17"
+                    color="success"
+                    style="z-index: 2"
+                    v-on="on"
+                  >
+                    {{
+                      !checkFormRequired
+                        ? "mdi-check-circle"
+                        : "mdi-alert-circle"
+                    }}
+                  </v-icon>
+                </template>
+                <span v-if="!checkFormRequired">Required fields filled</span>
+                <span v-else>Required fields missing</span>
+              </v-tooltip>
+            </div>
+            <!-- Check Missing Fields Button -->
             <v-btn
               v-if="!previewMode && !templateMode"
-              style="margin-top: 8px; margin-right: 18px"
+              style="margin-top: 8px"
+              :style="checkForm ? 'margin-left:-2px' : ''"
               :outlined="checkForm"
               depressed
               small
-              :color="checkForm ? 'primary' : ''"
+              :color="checkForm ? 'success' : ''"
               @click="checkForm = !checkForm"
             >
-              <v-scale-transition>
-                <v-icon
-                  v-if="!checkFormRequired"
-                  size="16"
-                  class="success--text"
-                  left
-                >
-                  mdi-check-circle
-                </v-icon>
-                <v-icon v-else size="16" class="error--text" left
-                  >mdi-alert-circle</v-icon
-                >
-              </v-scale-transition>
-              <span class="primary--text">Check Missing Fields</span></v-btn
+              <span :class="checkForm ? 'success--text' : 'primary--text'"
+                >Check
+                <span v-if="$vuetify.breakpoint.mdAndUp">Empty </span
+                >Fields</span
+              ></v-btn
             >
           </div>
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <v-list
-              class="py-0"
+              class="py-0 pb-7"
               flat
               v-for="(cf, index) in childFields"
               :key="index"
             >
               <!--sticky header-->
-              <v-card-title class="stickyHeader title pl-7">
+              <v-card-title
+                class="stickyHeader title"
+                :class="
+                  $vuetify.breakpoint.xsOnly && !iOs
+                    ? 'pl-6 pr-3'
+                    : $vuetify.breakpoint.xsOnly && iOs
+                    ? 'px-6'
+                    : $vuetify.breakpoint.smOnly && !iOs
+                    ? 'pl-4 pr-3'
+                    : $vuetify.breakpoint.smOnly && iOs
+                    ? 'px-4'
+                    : $vuetify.breakpoint.mdAndUp && !iOs
+                    ? 'px-6 pr-5'
+                    : $vuetify.breakpoint.mdAndUp && iOs
+                    ? 'px-6'
+                    : 'pl-6 pr-5'
+                "
+              >
                 {{ cf.header }}
+
                 <v-spacer></v-spacer>
 
                 <!-- fabric button -->
@@ -309,12 +235,13 @@
                     !secondFabric
                   "
                   @click="secondFabric = !secondFabric"
+                  small
                   depressed
                   class="primary--text"
-                  small
+                  style="margin-top: -7px"
                 >
                   <v-icon size="15" class="mr-1" left>mdi-plus</v-icon>Add
-                  Fabric</v-btn
+                  Another Fabric</v-btn
                 >
 
                 <!-- remove button -->
@@ -330,10 +257,11 @@
                   "
                   class="error--text"
                   small
+                  style="margin-top: -7px"
                 >
                   <v-icon color="error" size="15" class="mr-1"
                     >mdi-trash-can-outline</v-icon
-                  >Remove</v-btn
+                  >Remove Fabric 2</v-btn
                 >
 
                 <!-- template menu -->
@@ -358,9 +286,9 @@
                       v-on="on"
                       small
                       depressed
-                      color="primary--text"
+                      class="primary--text"
+                      style="margin-top: -7px"
                     >
-                      <!-- class="grey--text text--darken-1" -->
                       <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
                       Templates
                     </v-btn>
@@ -412,15 +340,16 @@
                     </v-card-text>
                     <v-card-text v-else-if="$auth.isStoreUser">
                       No template available. Please ask your Administrator to
-                      create a template for this garment.
+                      create a template to automatically fill options for this
+                      garment.
                     </v-card-text>
                   </v-sheet>
                 </v-menu>
               </v-card-title>
 
-              <!--list item-->
+              <!--LIST ITEM-->
               <v-list-item
-                class="px-7 d-block"
+                class="d-block"
                 :class="[
                   cfsubitem.tid === item
                     ? 'active-form-item'
@@ -432,6 +361,19 @@
                       checkForm == true
                     ? 'missing-field-background'
                     : '',
+                  $vuetify.breakpoint.xsOnly && !iOs
+                    ? 'pl-6 pr-3'
+                    : $vuetify.breakpoint.xsOnly && iOs
+                    ? 'px-6'
+                    : $vuetify.breakpoint.smOnly && !iOs
+                    ? 'pl-4 pr-3'
+                    : $vuetify.breakpoint.smOnly && iOs
+                    ? 'px-4'
+                    : $vuetify.breakpoint.mdAndUp && !iOs
+                    ? 'px-6 pr-5'
+                    : $vuetify.breakpoint.mdAndUp && iOs
+                    ? 'px-6'
+                    : 'pl-6 pr-5',
                 ]"
                 @click="selectedItem(cfsubitem)"
                 v-for="(cfsubitem, i) in cf.form"
@@ -451,7 +393,7 @@
                       class="text-capitalize label"
                       :class="
                         cfsubitem.inputType == 'SECTION'
-                          ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
+                          ? 'v-card__subtitle caps pt-5 pl-0 pb-0 pr-0 mb-n1'
                           : ''
                       "
                     >
@@ -470,7 +412,10 @@
                       </span>
                     </div>
                   </v-list-item-content>
+                  <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
+                  <!-- Field Value -->
                   <v-list-item-content
+                    :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
                     class="align-self-start"
                     v-if="cfsubitem.inputType !== 'SECTION'"
                   >
@@ -515,58 +460,85 @@
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
-                  ? 'mt-5 mx-5 pad-bottom'
-                  : 'mt-6 mx-10 pad-bottom'
+                  ? 'mt-5 mx-5'
+                  : 'mt-6 mx-10'
               "
             >
-              <div class="d-flex flex-row justify-space-between">
-                <v-card-title
-                  style="min-width: fit-content"
-                  class="text-capitalize d-flex"
-                  :class="
-                    $vuetify.breakpoint.smAndUp
-                      ? 'headline pb-0 px-2'
-                      : $vuetify.breakpoint.xs
-                      ? 'pt-2 pb-0'
-                      : ''
-                  "
-                >
-                  {{ selectedChildElement.name }}
-                </v-card-title>
-                <!-- Search Field -->
-                <v-card-text class="pa-0">
-                  <v-text-field
-                    autofocus
-                    placeholder="Search Options"
-                    v-model="search"
-                    hide-details
-                    class="search-options"
-                    prepend-inner-icon="mdi-magnify"
-                    :style="
-                      $vuetify.breakpoint.smAndUp ? 'max-width:164px' : ''
+              <v-card-title
+                class="d-flex flex-row"
+                :class="
+                  $vuetify.breakpoint.smAndUp
+                    ? 'headline pb-0 px-2'
+                    : $vuetify.breakpoint.xs
+                    ? 'headline pt-4 pb-0 px-5'
+                    : ''
+                "
+              >
+                <v-row>
+                  <v-col
+                    cols="12"
+                    :class="
+                      isDisplaySearch(selectedChildElement)
+                        ? 'col-sm-7'
+                        : 'col-sm-12'
                     "
+                  >
+                    <div class="text-capitalize">
+                      {{ selectedChildElement.name }}
+                    </div>
+                  </v-col>
+                  <v-col
+                    cols="12"
+                    class="col-sm-5"
                     v-if="isDisplaySearch(selectedChildElement)"
-                  ></v-text-field>
-                </v-card-text>
-              </div>
+                    :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
+                  >
+                    <!-- Search Field -->
+                    <div
+                      :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
+                      class="d-flex align-end h-100"
+                      style="padding-bottom: 5px"
+                    >
+                      <v-text-field
+                        :dense="$vuetify.breakpoint.xsOnly"
+                        outlined
+                        autofocus
+                        placeholder="Search Options"
+                        v-model="search"
+                        hide-details
+                        class="search-options d-flex"
+                        prepend-inner-icon="mdi-magnify"
+                      ></v-text-field>
+                    </div>
+                  </v-col>
+                </v-row>
+              </v-card-title>
+
               <v-card-subtitle
                 class="pt-2 pb-5 px-3 manf-code"
                 v-if="(garment && garment.showManuCode) || showManuCode"
               >
                 {{ selectedChildElement.mfCode }}
               </v-card-subtitle>
-              <v-card-text class="pl-3 pb-0" v-if="selectedChildElement.hint"
+              <!-- Hint -->
+              <v-card-text
+                :class="
+                  $vuetify.breakpoint.xsOnly
+                    ? 'pt-4 pl-7 pb-0'
+                    : 'pt-7 pl-3 pb-0 mb-n1'
+                "
+                v-if="selectedChildElement.hint"
                 ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                   >mdi-information-outline</v-icon
                 >{{ selectedChildElement.hint }}</v-card-text
               >
+              <!-- Child Field -->
               <v-card-text
-                class="pt-9"
                 :class="
                   $vuetify.breakpoint.smAndUp
-                    ? 'ma-0 px-3'
+                    ? 'ma-0 px-3 pt-3'
                     : $vuetify.breakpoint.xs
-                    ? 'px-6'
+                    ? 'px-6 pt-6'
                     : ''
                 "
               >
@@ -600,28 +572,39 @@
         </v-col>
 
         <!-- floating nav -->
-        <div class="floating-btn">
+        <div
+          class="floating-btn"
+          :class="
+            $vuetify.breakpoint.sm
+              ? 'sm'
+              : $vuetify.breakpoint.mdAndUp
+              ? 'lg'
+              : 'xs'
+          "
+        >
           <v-btn
-            class="primary--text elevation-10"
+            class="prev"
             fab
             large
             color="white"
+            elevation="3"
             @click="previousItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <!-- <v-icon size="35">mdi-chevron-up</v-icon> -->
-            Prev
+            <v-icon size="28" color="primary">mdi-chevron-double-up</v-icon>
           </v-btn>
           <v-btn
-            class="ml-6 primary--text elevation-10"
+            class="next"
             fab
             large
             color="white"
+            elevation="3"
             @click="nextItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <!-- <v-icon size="35">mdi-chevron-down</v-icon> -->
-            Next
+            <v-icon size="28" color="primary">mdi-chevron-double-down</v-icon>
           </v-btn>
         </div>
       </v-row>
@@ -726,6 +709,7 @@ export default {
       hasFocus: false,
       showManuCode: false,
       search: "",
+      iOs: false,
     };
   },
   watch: {
@@ -757,6 +741,7 @@ export default {
   },
   mounted() {
     this.setDefault();
+    this.checkIos();
     document.addEventListener("keydown", this.focusSearch);
     document.addEventListener("keydown", this.keyNav);
   },
@@ -1135,6 +1120,26 @@ export default {
   },
 
   methods: {
+    checkIos() {
+      //Detects if device is on iOS
+      const isIos = () => {
+        return (
+          [
+            "iPad Simulator",
+            "iPhone Simulator",
+            "iPod Simulator",
+            "iPad",
+            "iPhone",
+            "iPod",
+          ].includes(navigator.platform) ||
+          // iPad on iOS 13 detection
+          (navigator.userAgent.includes("Mac") && "ontouchend" in document)
+        );
+      };
+      if (isIos()) {
+        this.iOs = true;
+      }
+    },
     keyNav(event) {
       const vm = this;
       if (
@@ -2183,13 +2188,9 @@ export default {
 }
 .customerDetailDesign {
   margin-top: 6px;
-  line-height: 1.1rem;
+  line-height: 1.1rem !important;
   font-size: 0.82rem;
   color: #a5a5a5 !important;
-}
-.search-options {
-  position: absolute;
-  right: 30px;
 }
 
 .container-right {

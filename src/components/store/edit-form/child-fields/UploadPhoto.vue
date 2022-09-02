@@ -72,10 +72,11 @@
         <!-- 'Use Camera' if camera is working -->
         <v-col v-if="hasCameraWorking" class="col-12">
           <v-btn
-            elevation="0"
+            depressed
             block
             dark
             color="primary"
+            large
             @click="(showWebcam = true), takePhotoToggle()"
           >
             <v-icon left>mdi-camera</v-icon>Use Camera
@@ -83,7 +84,13 @@
         </v-col>
         <!-- 'Use Camera' if mobile -->
         <v-col v-if="!hasCameraWorking" class="mobile-cam col-12 pb-0">
-          <v-btn block color="primary" @click="$refs.CaptureUploadImg.click()">
+          <v-btn
+            depressed
+            large
+            block
+            color="primary"
+            @click="$refs.CaptureUploadImg.click()"
+          >
             <input
               type="file"
               class="d-none pb-0"
@@ -111,6 +118,7 @@
             depressed
             class="primary--text"
             @click="$refs.uploadImg.click()"
+            large
           >
             <input
               type="file"
@@ -144,13 +152,7 @@
 
         <!-- capture photo button -->
         <v-col class="col-12 pt-0">
-          <v-btn
-            block
-            dark
-            elevation="0"
-            class="photo-btn"
-            @click="capturePhoto()"
-          >
+          <v-btn block dark depressed class="photo-btn" @click="capturePhoto()">
             <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
             >Capture
           </v-btn>
@@ -158,7 +160,6 @@
         <!--Cancel Capture-->
         <v-col class="col-12 pt-0">
           <v-btn
-            elevation="0"
             depressed
             block
             v-if="showWebcam"
