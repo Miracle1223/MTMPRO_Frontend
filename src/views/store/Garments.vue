@@ -370,14 +370,14 @@
                     Update Garments
                   </v-btn>
                   <v-btn
+                    v-show="selectedGarments.length"
                     depressed
-                    color="primary"
-                    class="ml-3"
+                    class="ml-2 primary--text"
                     :disabled="!selectedGarments.length"
                     @click="selectedGarments = []"
                   >
-                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon> -->
-                    Clear All
+                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon> -->
+                    Clear Selection
                   </v-btn>
                 </template>
                 <v-card>

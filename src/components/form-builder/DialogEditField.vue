@@ -184,7 +184,7 @@
                       :disabled="!isGalleryEnabled && storeId"
                     >
                       <template v-slot:label>
-                        <span>Gallery</span
+                        <span>Image Gallery</span
                         ><v-chip
                           v-if="!isGalleryEnabled && storeId"
                           small
