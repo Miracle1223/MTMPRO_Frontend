@@ -369,6 +369,16 @@
                     <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
                     Update Garments
                   </v-btn>
+                  <v-btn
+                    depressed
+                    color="primary"
+                    class="ml-3"
+                    :disabled="!selectedGarments.length"
+                    @click="selectedGarments = []"
+                  >
+                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon> -->
+                    Clear All
+                  </v-btn>
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
@@ -490,8 +500,11 @@
                   orderGarmentsSelected = false;
                 "
                 @mousedown="press(item, isSelected)"
-                @mouseup="release"
+                @mouseup="release()"
                 @mouseout="blur"
+                @touchstart="press(item, isSelected)"
+                @touchend="release(true)"
+                @contextmenu.prevent=""
                 :class="
                   longPressed &&
                   curGarment &&
@@ -1552,7 +1565,6 @@ export default {
         );
         vm.replaceGarment(resp.data);
       } catch (error) {
-        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -2156,7 +2168,7 @@ export default {
         this.longPressed = true;
       }, LONG_TAP_TIMEOUT);
     },
-    release() {
+    release(isMobile = false) {
       if (!this.curGarment) {
         return;
       }
@@ -2164,7 +2176,7 @@ export default {
         this.orderGarmentsSelected = true;
         this.selectedGarments = this.garments.filter((garment) => {
           return (
-            garment !== this.curGarment &&
+            (isMobile || garment !== this.curGarment) &&
             garment.order.id == this.curGarment.order.id
           );
         });

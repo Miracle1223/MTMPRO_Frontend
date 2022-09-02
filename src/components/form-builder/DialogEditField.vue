@@ -500,6 +500,7 @@
     <edit-option-modal
       activator="#edit-option-button"
       @optionUpdated="optionUpdated"
+      :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
   </v-navigation-drawer>

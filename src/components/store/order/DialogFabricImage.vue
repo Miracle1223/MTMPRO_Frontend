@@ -384,9 +384,11 @@ export default {
     open() {
       this.isOpen = true;
       this.cropping = false;
-      this.cropped = false;
       if (this.garment.garmentImage) {
         this.url = this.garment.garmentImage;
+        this.cropped = true;
+      } else {
+        this.cropped = false;
       }
     },
     cancel() {
