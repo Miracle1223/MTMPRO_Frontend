@@ -1032,7 +1032,7 @@ export default {
       longPressed: false,
       orderGarmentsSelected: false,
       longPressedTimer: null,
-      isStandAlone: null,
+      isStandAlone: false,
       lookupMode: false,
       previousOptions: null,
       selectedCount: 0,
