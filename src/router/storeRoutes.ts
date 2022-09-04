@@ -57,7 +57,7 @@ export const storeRoutes = [
   },
   {
     path: "/alterations",
-    name: "alterations",
+    name: "alterations-global",
     component: () => import("../views/store/Alterations.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },

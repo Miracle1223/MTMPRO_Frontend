@@ -142,7 +142,7 @@
                 data-private
                 tabindex="5"
                 v-model="formUpdPwd.oldPwd"
-                :rules="{ [rules.required]: !valid_password }"
+                :rules="!valid_password ? [rules.required] : []"
                 label="Current Password"
                 outlined
               ></v-text-field> </v-col
@@ -246,6 +246,7 @@ export default {
       contains_eight_characters: false,
       contains_number: false,
       contains_uppercase: false,
+      contains_lowercase: false,
       valid_password: false,
 
       show1: false,
@@ -362,8 +363,8 @@ export default {
             color: "success",
           };
           vm.$root.openSnackbar(obj);
-          vm.setLoading(true);
-          location.reload();
+          // vm.setLoading(true);
+          // location.reload();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -400,8 +401,14 @@ export default {
             color: "success",
           };
           vm.$root.openSnackbar(obj);
-          vm.setLoading(true);
-          location.reload();
+          this.$auth.user["https://api.mtmpro.com/firstName"] =
+            resp.data.user_metadata.firstName;
+          this.$auth.user["https://api.mtmpro.com/lastName"] =
+            resp.data.user_metadata.lastName;
+          this.$auth.user.picture = resp.data.picture;
+          // this.$auth.user = resp.data;
+          // vm.setLoading(true);
+          // location.reload();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -413,9 +420,6 @@ export default {
           vm.loadingSaveImg = false;
         }
       }
-    },
-    updateImage() {
-      const { accessToken } = this.$auth;
     },
   },
 };
