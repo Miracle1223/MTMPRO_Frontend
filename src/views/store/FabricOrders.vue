@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline"> Pending Orders </v-card-title>
+      <v-card-title class="headline pb-2"> Pending Orders </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -32,7 +32,7 @@
           :items-per-page="-1"
           hide-default-footer
           class="elevation-0 custom-action-icon"
-          no-data-text="There are currently no pending purchase orders"
+          no-data-text="There are currently no pending fabric orders"
         >
           <!-- <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
@@ -106,9 +106,11 @@
 
                   <v-list-item class="pl-4 pr-10" @click="viewFabrics(item)">
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-magnify-expand</v-icon>
+                      <v-icon size="19">mdi-list-box-outline</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-title>View Fabrics</v-list-item-title>
+                    <v-list-item-title
+                      >Lookup Fabrics in Order</v-list-item-title
+                    >
                   </v-list-item>
                 </v-list>
               </v-card>
@@ -116,7 +118,7 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-title class="headline pt-12">Fabrics</v-card-title>
+      <v-card-title class="headline pt-8 pb-7">Fabrics</v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -124,13 +126,11 @@
         <v-text-field
           placeholder="Search Fabrics"
           v-model="search"
-          solo
-          flat
+          outlined
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
-          class="ml-n3"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
       <v-card-text class="pt-2">

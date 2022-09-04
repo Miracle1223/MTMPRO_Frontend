@@ -56,6 +56,7 @@
           @beforeExit="saveIndividual"
           :linearLoading="linearLoading"
           :templates="measurementTemplates"
+          @linked-applied="openEMModal(curSel, 'master-set', true)"
           ref="addMeasurementsModal"
         />
       </v-card-text>
@@ -78,6 +79,7 @@ import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
+import _ from "lodash";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -117,6 +119,7 @@ export default {
       loadingEMModal: false,
       linearLoading: 0,
       measurementTemplates: [],
+      curSel: [],
     };
   },
   computed: {
@@ -202,7 +205,7 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
-    async openEMModal(item) {
+    async openEMModal(item, emFor, bLinked = false) {
       const vm = this;
       vm.loadingEMModal = true;
       let formIds = [];
@@ -211,6 +214,10 @@ export default {
       if (item.length) {
         vm.fetchMeasurementTemplates(item[0].manufacturer);
       }
+      if (bLinked) {
+        item = vm.curSel;
+      }
+      vm.curSel = _.cloneDeep(item);
       try {
         const resp = await vm.$http.get(
           `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
@@ -335,10 +342,11 @@ export default {
           });
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
           manuIds = [...new Set(manuIds)];
-          console.log(manuIds);
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           vm.loadingEMModal = false;
-          vm.$refs.addMeasurementsModal.open();
+          if (!bLinked) {
+            vm.$refs.addMeasurementsModal.open();
+          }
         }
       } catch (error) {
         const obj = {

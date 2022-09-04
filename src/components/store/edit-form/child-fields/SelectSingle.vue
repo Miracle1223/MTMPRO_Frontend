@@ -1,7 +1,7 @@
 <template>
   <div>
     <template
-      v-if="$vuetify.breakpoint.mdAndUp && galleryView && isGalleryEnabled"
+      v-if="$vuetify.breakpoint.smAndUp && galleryView && isGalleryEnabled"
     >
       <v-row class="mb-7">
         <v-col
@@ -49,23 +49,41 @@
                 {{ op.mfCode }}
               </div></v-card-text
             >
+            <v-card-text>
+              <v-btn
+                depressed
+                class="mb-2"
+                @click="checkLinked"
+                tabindex="5"
+                v-if="isLinkedOption(op) && isLinkedEnabled"
+                :disabled="!isLinkedOptionSelected(op)"
+              >
+                Apply Link
+                <v-icon v-if="applied">mdi-check-circle</v-icon>
+                <v-icon v-else>mdi-diversify</v-icon>
+              </v-btn>
+            </v-card-text>
           </v-card>
         </v-col></v-row
       >
     </template>
     <template v-else>
-      <v-list flat class="py-0 mx-n8">
+      <v-list
+        flat
+        class="py-0"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'"
+      >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <v-list-item
             v-for="(op, index) in item.options"
             v-show="isVisible(op)"
             :key="index"
             tabindex="-1"
-            class="pl-8"
+            class="pl-8 d-flex align-center"
             v-ripple="{ class: `primary--text`, center: true }"
           >
             <template v-slot:default="{ active }">
-              <v-list-item-action style="align-self: center">
+              <v-list-item-action>
                 <v-checkbox :input-value="active" color="primary"></v-checkbox>
               </v-list-item-action>
               <v-list-item-content>
@@ -74,32 +92,67 @@
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
+              <v-list-item-content
+                class="d-flex align-center"
+                v-if="isLinkedOption(op)"
+              >
+                <v-list-item-action>
+                  <v-btn
+                    text
+                    class="link-button list"
+                    @click.stop="checkLinked"
+                    v-if="isLinkedOption(op) && isLinkedEnabled"
+                    :disabled="!isLinkedOptionSelected(op)"
+                    large
+                    :color="applied ? 'success' : ''"
+                  >
+                    <span v-if="applied">Link Applied</span>
+                    <span v-else>Apply Link</span>
+                    <v-icon v-if="applied" size="18" right
+                      >mdi-checkbox-multiple-marked-outline</v-icon
+                    >
+                    <v-icon v-else size="19" right>mdi-diversify</v-icon>
+                  </v-btn>
+                </v-list-item-action>
+              </v-list-item-content>
             </template>
           </v-list-item>
         </v-list-item-group>
       </v-list>
     </template>
-
+    <!-- 
     <div class="w-100 text-right">
       <v-btn
         depressed
         text
         v-if="showclear"
         @click="(settings = null), update()"
+        class="mr-12"
       >
         <v-icon left>mdi-close</v-icon>
         Clear
       </v-btn>
-    </div>
+    </div> -->
+    <overwrite-modal
+      ref="overwriteModal"
+      @apply-to-empty="applyToEmpty"
+      @overwrite="applyToLinked"
+      :items="fields"
+    ></overwrite-modal>
   </div>
 </template>
 
 <script>
+import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
+import { isNullish } from "@/utils/utils";
 
 export default {
   name: "EditDesignSelectField",
+  components: {
+    OverwriteModal,
+  },
   mixins: [mixin],
   props: {
     item: {
@@ -118,6 +171,14 @@ export default {
       type: String,
       default: "",
     },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -127,6 +188,9 @@ export default {
       initialVal: null,
       hint: true,
       active: "",
+      curLinkedField: null,
+      applied: false,
+      fields: [],
     };
   },
   mounted() {
@@ -140,6 +204,9 @@ export default {
   computed: {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
+      isLinkedEnabled: "isLinkedEnabled",
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId",
     }),
   },
   methods: {
@@ -150,6 +217,7 @@ export default {
     },
     setDefault() {
       this.parseExtraField(this.item);
+      this.getDefaultField();
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
         const typeOfSelectedVal = typeof this.item.selected;
@@ -161,6 +229,26 @@ export default {
         }
         this.$forceUpdate();
       }
+    },
+    getDefaultField() {
+      this.linked.some((data) => {
+        this.curLinkedField = data.fields.find(
+          (f) => f.field.id == this.item.id
+        );
+        return this.curLinkedField;
+      });
+    },
+    isLinkedOption(op) {
+      if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
+        return;
+      }
+      return this.curLinkedField.fieldOption.id == op.id;
+    },
+    isLinkedOptionSelected(op) {
+      if (isNullish(this.settings) || !this.item.options[this.settings]) {
+        return false;
+      }
+      return this.item.options[this.settings].id == op.id;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
@@ -181,19 +269,149 @@ export default {
       const mfCode = opt.mfCode || "";
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
     },
+    async checkLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.settings,
+          gtfsId: vm.item.gtfsId,
+          customerId: vm.ongoingCustomer.id,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check", {
+          payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.fieldName = item.field.name;
+        });
+        vm.fields = resp.data;
+
+        if (vm.fields.length) {
+          vm.$refs.overwriteModal.open();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          customerId: vm.ongoingCustomer.id,
+        };
+        await vm.$http.post("/linked-measurement/apply", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToEmpty() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          customerId: vm.ongoingCustomer.id,
+        };
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.link-button.list::v-deep .v-btn__content {
+  margin-top: -2px !important;
+}
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   content: "\F0133";
+  font-size: 24px;
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
   content: "\F0766";
-}
-.selected {
-  outline: 2px blue solid !important;
+  font-size: 24px;
 }
 </style>

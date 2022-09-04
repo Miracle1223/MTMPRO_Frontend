@@ -31,7 +31,7 @@
             persistent-hint
             placeholder="Option Image"
             v-model="option.image"
-            v-if="isGalleryEnabled || !storeId"
+            v-if="(isGalleryEnabled || !storeId) && gallery"
           ></v-file-input>
         </form>
       </v-card-text>
@@ -76,6 +76,10 @@ import * as _ from "lodash";
 export default {
   props: {
     activator: String,
+    gallery: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     const defaultOption = Object.freeze({

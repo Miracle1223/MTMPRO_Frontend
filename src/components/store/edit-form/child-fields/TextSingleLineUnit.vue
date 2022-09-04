@@ -14,7 +14,7 @@
         class="input-border"
       ></v-text-field>
     </form>
-    <v-spacer></v-spacer>
+    <!-- <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
       <v-btn
         depressed
@@ -25,7 +25,7 @@
         <v-icon left>mdi-close</v-icon>
         Clear</v-btn
       >
-    </div>
+    </div> -->
   </div>
 </template>
 

@@ -184,7 +184,7 @@
                       :disabled="!isGalleryEnabled && storeId"
                     >
                       <template v-slot:label>
-                        <span>Gallery</span
+                        <span>Image Gallery</span
                         ><v-chip
                           v-if="!isGalleryEnabled && storeId"
                           small
@@ -500,6 +500,7 @@
     <edit-option-modal
       activator="#edit-option-button"
       @optionUpdated="optionUpdated"
+      :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
   </v-navigation-drawer>
