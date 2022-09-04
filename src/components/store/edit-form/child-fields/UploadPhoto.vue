@@ -16,17 +16,27 @@
       ></div>
       <!-- with image -->
       <div class="container--img mb-3 text-center" v-if="url && !showWebcam">
-        <v-btn
-          color="white"
-          @click="crop"
-          class="crop-button primary--text"
-          v-if="!cropped"
-        >
-          <v-icon left color="primary">
-            {{ cropping ? "mdi-content-save" : "mdi-crop" }}
-          </v-icon>
-          {{ cropping ? "Save" : "Crop" }}
-        </v-btn>
+        <!-- condition on div below -->
+        <div class="crop-button">
+          <v-btn
+            color="white"
+            @click="crop"
+            class="primary--text"
+            v-if="!cropped"
+          >
+            <v-icon left color="primary">
+              {{ cropping ? "mdi-content-save" : "mdi-crop" }}
+            </v-icon>
+            {{ cropping ? "Save" : "Crop" }}
+          </v-btn>
+          <v-btn
+            class="ml-1"
+            color="white"
+            v-if="cropping"
+            @click="cropping = false"
+            >Cancel</v-btn
+          >
+        </div>
         <cropper
           ref="cropper"
           class="uploaded-img"
@@ -62,10 +72,11 @@
         <!-- 'Use Camera' if camera is working -->
         <v-col v-if="hasCameraWorking" class="col-12">
           <v-btn
-            elevation="0"
+            depressed
             block
             dark
             color="primary"
+            large
             @click="(showWebcam = true), takePhotoToggle()"
           >
             <v-icon left>mdi-camera</v-icon>Use Camera
@@ -73,7 +84,13 @@
         </v-col>
         <!-- 'Use Camera' if mobile -->
         <v-col v-if="!hasCameraWorking" class="mobile-cam col-12 pb-0">
-          <v-btn block color="primary" @click="$refs.CaptureUploadImg.click()">
+          <v-btn
+            depressed
+            large
+            block
+            color="primary"
+            @click="$refs.CaptureUploadImg.click()"
+          >
             <input
               type="file"
               class="d-none pb-0"
@@ -101,6 +118,7 @@
             depressed
             class="primary--text"
             @click="$refs.uploadImg.click()"
+            large
           >
             <input
               type="file"
@@ -134,13 +152,7 @@
 
         <!-- capture photo button -->
         <v-col class="col-12 pt-0">
-          <v-btn
-            block
-            dark
-            elevation="0"
-            class="photo-btn"
-            @click="capturePhoto()"
-          >
+          <v-btn block dark depressed class="photo-btn" @click="capturePhoto()">
             <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
             >Capture
           </v-btn>
@@ -148,7 +160,6 @@
         <!--Cancel Capture-->
         <v-col class="col-12 pt-0">
           <v-btn
-            elevation="0"
             depressed
             block
             v-if="showWebcam"
@@ -369,11 +380,15 @@ export default {
         if (typeof this.item.selected === "string") {
           this.url = this.item.selected;
           this.initialVal = this.item.selected ? this.item.selected : "";
+          if (this.initialVal) {
+            this.cropped = true;
+          }
         } else {
           this.imageFile = this.item.selected;
           const webcam = false;
           if (this.imageFile) {
             this.processImage(this.imageFile, webcam);
+            this.cropped = true;
           }
         }
       }
@@ -411,23 +426,33 @@ export default {
     padding: 4px 12px !important;
   }
 }
-
 .container--img-empty,
 .uploaded-img {
   width: 100%;
   height: 250px;
-  background: #2f2f2f;
+  background: #2f2f2f !important;
   border-radius: 5px;
   -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
 }
-.uploaded-img {
+.uploaded-img::v-deep {
   object-fit: contain;
+
+  .vue-advanced-cropper__background,
+  .vue-advanced-cropper__foreground {
+    width: 100%;
+    height: 250px;
+    border-radius: 5px;
+    background: #2f2f2f !important;
+  }
 }
 .container--img {
+  position: relative;
   width: 100%;
   height: 250px;
+  border-radius: 5px;
+  background: #2f2f2f !important;
 }
 .photo-btn {
   -webkit-animation: color_change 1s infinite alternate;
@@ -438,15 +463,15 @@ export default {
 }
 .crop-button {
   position: absolute;
-  top: 130px;
-  left: 20px;
+  top: 10px;
+  left: 12px;
   z-index: 10;
 }
-@media screen and (max-width: 700px) {
-  .crop-button {
-    left: 40px;
-  }
-}
+// @media screen and (max-width: 700px) {
+//   .crop-button {
+//     left: 40px;
+//   }
+// }
 @-webkit-keyframes color_change {
   from {
     background-color: #4aaa7c;
