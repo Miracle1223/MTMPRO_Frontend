@@ -42,7 +42,7 @@
               <img v-else :src="uploadedImg" />
             </v-avatar>
           </v-hover>
-          <div v-if="uploadedImg && saved == false" class="mt-n5">
+          <!-- <div v-if="uploadedImg && saved == false" class="mt-n5">
             <v-btn
               depressed
               class="primary mb-7 mt-3"
@@ -50,7 +50,7 @@
               @click="updUserDetails('save-img')"
               >Save New Profile Image</v-btn
             >
-          </div>
+          </div> -->
         </v-form>
       </div>
       <!-- <v-card-title class="headline">My Profile</v-card-title> -->
@@ -233,13 +233,22 @@
         </v-form>
       </v-card-text>
     </v-card>
+    <image-cropper-modal
+      ref="imageCropperModal"
+      @save="updUserDetails"
+    ></image-cropper-modal>
   </v-container>
 </template>
 
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
 import { mapActions } from "vuex";
+import ImageCropperModal from "@/components/ImageCropper.vue";
+
 export default {
+  components: {
+    ImageCropperModal,
+  },
   data() {
     return {
       password_length: 0,
@@ -345,6 +354,7 @@ export default {
           formData.append(fieldName, imageFile);
           // this.$emit('input', { formData, imageURL })
         }
+        this.$refs.imageCropperModal.open(imageFile);
       }
     },
     async updPwd() {
@@ -376,7 +386,7 @@ export default {
         }
       }
     },
-    async updUserDetails(val) {
+    async updUserDetails(val, imageFile = null) {
       const vm = this;
       if (this.$refs.formUserDetails.validate()) {
         const { fname, lname, email } = this.formUserDetails;
@@ -384,7 +394,8 @@ export default {
         let profileImage = picture;
         if (val === "save-img") {
           vm.loadingSaveImg = true;
-          const img = await vm.handleImgUpload(vm.imgToUpload);
+          const img = await vm.handleImgUpload(imageFile);
+          vm.uploadedImg = URL.createObjectURL(imageFile);
           profileImage = img.imgUrl;
         } else {
           vm.loadingSave = true;
