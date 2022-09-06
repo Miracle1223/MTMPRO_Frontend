@@ -99,7 +99,7 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+                  <v-list-item class="pl-4 pr-10" @click="editTicket(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-pencil</v-icon>
                     </v-list-item-icon>
@@ -145,6 +145,10 @@
       :garments="garments"
       @added="$emit('fetch-tickets')"
     ></add-ticket-modal>
+    <edit-ticket-modal
+      ref="editModal"
+      @updated="$emit('fetch-tickets')"
+    ></edit-ticket-modal>
     <dialog-delete-item
       :isLoading="loadingRemove"
       :item="'ticket'"
@@ -160,6 +164,7 @@
 </template>
 <script>
 import AddTicketModal from "@/components/store/alterations/AddTicketModal";
+import EditTicketModal from "@/components/store/alterations/EditTicketModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
 import ReviewTicket from "@/components/store/alterations/ReviewTicket";
@@ -173,6 +178,7 @@ export default {
     DialogDeleteItem,
     DownloadPdfSnack,
     ReviewTicket,
+    EditTicketModal,
   },
   props: {
     customer: {
@@ -289,6 +295,9 @@ export default {
     },
     reviewTicket(item) {
       this.$refs.reviewTicket.open(item);
+    },
+    editTicket(item) {
+      this.$refs.editModal.open(item);
     },
   },
 };
