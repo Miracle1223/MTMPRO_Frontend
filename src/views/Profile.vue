@@ -369,7 +369,7 @@ export default {
             password: password,
           });
           const obj = {
-            message: "Password has been updated",
+            message: "Password updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
@@ -408,7 +408,7 @@ export default {
             profileImage: profileImage,
           });
           const obj = {
-            message: "Profile has been updated",
+            message: "Profile updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
