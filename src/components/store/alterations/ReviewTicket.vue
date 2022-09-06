@@ -328,6 +328,9 @@ export default {
       }
     },
     UpdateURL(url) {
+      if (!url) {
+        return "";
+      }
       const dynamicWidth = "w_500,q_70,f_auto,e_auto_color,e_sharpen/";
       const position = url.indexOf("upload/") + 7;
       const output = [
