@@ -59,7 +59,7 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
-      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
+      <Keypad ref="keypad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">

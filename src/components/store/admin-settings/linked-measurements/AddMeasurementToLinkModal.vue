@@ -1,27 +1,26 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
     <v-card>
-      <v-card-title>Add Measurement to Link</v-card-title>
+      <v-card-title class="title">Add Measurement to Link</v-card-title>
       <v-divider></v-divider>
       <v-card-text class="pt-0">
-        <v-row>
-          <v-col class="col-12 col-md-4 col-sm-4 pr-0">
+        <v-row no-gutters>
+          <v-col
+            class="col-12 col-md-4 col-sm-4 custom-scroll"
+            style="width: 100%; max-height: 450px; overflow-y: auto"
+          >
             <div class="pt-4">
               <v-card-subtitle class="caps pa-0">Manufacturer</v-card-subtitle>
-              <v-list
-                style="width: 100%; max-height: 450px; overflow-y: auto"
-                class="select-list custom-scroll pr-1"
-              >
+              <v-list class="select-list">
                 <v-list-item-group v-model="curManuIndex">
                   <div v-for="manu in manufacturers" :key="manu.id">
                     <v-list-item
                       @click="handleClickManufacturer"
                       active-class="selected"
-                      class="ml-4"
                     >
                       <v-list-item-content>
                         <v-list-item-title>
-                          {{ manu.showName }}
+                          {{ manu.name }}
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
@@ -30,12 +29,14 @@
               </v-list>
             </div>
           </v-col>
-          <v-col class="col-12 col-md-4 col-sm-4 d-flex">
-            <div><v-divider vertical></v-divider></div>
+          <v-divider vertical></v-divider>
+          <v-col
+            class="col-12 col-md-4 col-sm-4 d-flex"
+            style="width: 100%; max-height: 450px; overflow-y: auto"
+          >
             <div class="pt-4 pl-4 pr-1" style="width: 100%">
               <v-card-subtitle class="caps pa-0">Garment Type</v-card-subtitle>
               <v-list
-                style="width: 100%; max-height: 450px; overflow-y: auto"
                 class="select-list custom-scroll pr-1"
                 v-if="!isNullish(curManuIndex)"
               >
