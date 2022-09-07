@@ -101,7 +101,7 @@
                 <v-list dense class="py-0">
                   <v-list-item class="pl-4 pr-10" @click="editTicket(item)">
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-pencil</v-icon>
+                      <v-icon size="18">mdi-pencil</v-icon>
                     </v-list-item-icon>
                     <v-list-item-title>Edit Ticket</v-list-item-title>
                   </v-list-item>
@@ -128,9 +128,13 @@
                     @click="showRemoveTicketModal(item)"
                   >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-trash-can-outline</v-icon>
+                      <v-icon size="18" color="error"
+                        >mdi-trash-can-outline</v-icon
+                      >
                     </v-list-item-icon>
-                    <v-list-item-title>Delete</v-list-item-title>
+                    <v-list-item-title class="error--text"
+                      >Delete</v-list-item-title
+                    >
                   </v-list-item>
                 </v-list>
               </v-card>
@@ -200,14 +204,14 @@ export default {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
-        { text: "", value: "data-table-expand", align: "center" },
+        // { text: "", value: "data-table-expand", align: "center" },
         { text: "Date", value: "created" },
         { text: "Due Date", value: "expectedBy" },
-        { text: "Created by", value: "createdBy" },
+        { text: "Ticket By", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },
         { text: "Garment #", value: "garmentNumber" },
-        // { text: "Note", value: "note" },
-        { text: "Image", value: "images", align: "center" },
+        // { text: "General Remarks", value: "note" },
+        { text: "Photos", value: "images", align: "center" },
         { value: "action", sortable: false, width: 30 },
       ],
       isLoadingAlterationTickets: false,
