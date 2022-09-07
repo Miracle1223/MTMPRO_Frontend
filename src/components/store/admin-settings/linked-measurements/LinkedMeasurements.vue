@@ -2,6 +2,10 @@
   <div>
     <v-card flat>
       <v-card-title class="headline pb-4">Linked Measurements</v-card-title>
+      <v-card-text>
+        Automatically copy measurement values across different garments and
+        manufacturers.
+      </v-card-text>
       <v-card-text
         class="pb-3"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
