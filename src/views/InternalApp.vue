@@ -408,6 +408,9 @@ import ADDetector from "a-detector-d";
 
 LogRocket.init("tyxmmp/mtmpro");
 Vue.use(fullscreen);
+// Vue.use(VTooltip, {
+//   defaultTrigger: window.innerWidth > 768 ? 'hover focus click' : 'click'
+// })
 // import Hotjar from "vue-hotjar";
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID

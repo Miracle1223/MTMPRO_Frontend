@@ -170,7 +170,8 @@
                   </v-card-text>
                 </v-list-item-content>
                 <!-- field type -->
-                <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
+                <v-list-item-content
+                  v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
                   ><v-card-text
                     class="pa-0 grey--text"
                     style="font-size: 0.82rem"
@@ -203,7 +204,7 @@
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
                   style="min-width: 134px; margin-top: 7px"
-                  ><div v-if="!dragItem">
+                  ><div v-if="!drag && !dragItem">
                     <v-btn
                       class="mr-2 primary--text"
                       @click="editField(field)"

@@ -106,7 +106,7 @@
                       <v-list-item-content
                         class="field-buttons"
                         v-if="$vuetify.breakpoint.smAndUp"
-                        ><div v-show="!dragItem" class="text-right">
+                        ><div v-show="!drag && !dragItem" class="text-right">
                           <v-btn
                             class="mr-2 primary--text"
                             small

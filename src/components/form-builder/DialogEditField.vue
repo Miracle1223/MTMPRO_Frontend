@@ -184,7 +184,7 @@
                       :disabled="!isGalleryEnabled && storeId"
                     >
                       <template v-slot:label>
-                        <span>Gallery</span
+                        <span>Image Gallery</span
                         ><v-chip
                           v-if="!isGalleryEnabled && storeId"
                           small
@@ -409,12 +409,12 @@
                               <span v-if="!opt.image"></span>
                               <v-avatar
                                 tile
-                                size="25"
+                                class="image-thumb"
                                 v-else-if="typeof opt.image == 'string'"
                               >
                                 <img :src="opt.image" />
                               </v-avatar>
-                              <v-avatar tile size="25" v-else>
+                              <v-avatar tile class="image-thumb" v-else>
                                 <img :src="opt.image_url" />
                               </v-avatar>
                             </div>
@@ -500,6 +500,7 @@
     <edit-option-modal
       activator="#edit-option-button"
       @optionUpdated="optionUpdated"
+      :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
   </v-navigation-drawer>
@@ -840,6 +841,11 @@ export default {
 <style lang="scss" scoped>
 .v-list-item:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen) {
   background: none !important;
+  .image-thumb {
+    height: 40px !important;
+    width: auto !important;
+    margin-top: -8px;
+  }
   .v-list {
     background: none !important;
   }

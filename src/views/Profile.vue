@@ -1,5 +1,8 @@
 <template>
-  <v-container fluid style="background: var(--v-background-base)">
+  <v-container
+    fluid
+    style="background: var(--v-background-base); height: calc(100vh - 46px)"
+  >
     <v-card
       outlined
       class="pb-5 mb-8"
@@ -39,7 +42,7 @@
               <img v-else :src="uploadedImg" />
             </v-avatar>
           </v-hover>
-          <div v-if="uploadedImg && saved == false" class="mt-n5">
+          <!-- <div v-if="uploadedImg && saved == false" class="mt-n5">
             <v-btn
               depressed
               class="primary mb-7 mt-3"
@@ -47,7 +50,7 @@
               @click="updUserDetails('save-img')"
               >Save New Profile Image</v-btn
             >
-          </div>
+          </div> -->
         </v-form>
       </div>
       <!-- <v-card-title class="headline">My Profile</v-card-title> -->
@@ -139,7 +142,7 @@
                 data-private
                 tabindex="5"
                 v-model="formUpdPwd.oldPwd"
-                :rules="{ [rules.required]: !valid_password }"
+                :rules="!valid_password ? [rules.required] : []"
                 label="Current Password"
                 outlined
               ></v-text-field> </v-col
@@ -230,19 +233,29 @@
         </v-form>
       </v-card-text>
     </v-card>
+    <image-cropper-modal
+      ref="imageCropperModal"
+      @save="updUserDetails"
+    ></image-cropper-modal>
   </v-container>
 </template>
 
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
 import { mapActions } from "vuex";
+import ImageCropperModal from "@/components/ImageCropper.vue";
+
 export default {
+  components: {
+    ImageCropperModal,
+  },
   data() {
     return {
       password_length: 0,
       contains_eight_characters: false,
       contains_number: false,
       contains_uppercase: false,
+      contains_lowercase: false,
       valid_password: false,
 
       show1: false,
@@ -341,6 +354,7 @@ export default {
           formData.append(fieldName, imageFile);
           // this.$emit('input', { formData, imageURL })
         }
+        this.$refs.imageCropperModal.open(imageFile);
       }
     },
     async updPwd() {
@@ -355,12 +369,12 @@ export default {
             password: password,
           });
           const obj = {
-            message: "Password has been updated",
+            message: "Password updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
-          vm.setLoading(true);
-          location.reload();
+          // vm.setLoading(true);
+          // location.reload();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -372,7 +386,7 @@ export default {
         }
       }
     },
-    async updUserDetails(val) {
+    async updUserDetails(val, imageFile = null) {
       const vm = this;
       if (this.$refs.formUserDetails.validate()) {
         const { fname, lname, email } = this.formUserDetails;
@@ -380,7 +394,8 @@ export default {
         let profileImage = picture;
         if (val === "save-img") {
           vm.loadingSaveImg = true;
-          const img = await vm.handleImgUpload(vm.imgToUpload);
+          const img = await vm.handleImgUpload(imageFile);
+          vm.uploadedImg = URL.createObjectURL(imageFile);
           profileImage = img.imgUrl;
         } else {
           vm.loadingSave = true;
@@ -393,12 +408,18 @@ export default {
             profileImage: profileImage,
           });
           const obj = {
-            message: "Profile has been updated",
+            message: "Profile updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
-          vm.setLoading(true);
-          location.reload();
+          this.$auth.user["https://api.mtmpro.com/firstName"] =
+            resp.data.user_metadata.firstName;
+          this.$auth.user["https://api.mtmpro.com/lastName"] =
+            resp.data.user_metadata.lastName;
+          this.$auth.user.picture = resp.data.picture;
+          // this.$auth.user = resp.data;
+          // vm.setLoading(true);
+          // location.reload();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -410,9 +431,6 @@ export default {
           vm.loadingSaveImg = false;
         }
       }
-    },
-    updateImage() {
-      const { accessToken } = this.$auth;
     },
   },
 };

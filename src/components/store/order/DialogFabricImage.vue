@@ -15,7 +15,42 @@
             class="container--img mb-3 text-center"
             v-if="url && !showWebcam"
           >
-            <img :src="url" class="uploaded-img" />
+            <div class="crop-button">
+              <v-btn
+                color="white"
+                @click="crop"
+                class="primary--text"
+                v-if="!cropped"
+              >
+                <v-icon left color="primary">
+                  {{ cropping ? "mdi-content-save" : "mdi-crop" }}
+                </v-icon>
+                {{ cropping ? "Save" : "Crop" }}
+              </v-btn>
+              <v-btn
+                class="ml-1"
+                color="white"
+                v-if="cropping"
+                @click="cropping = false"
+                >Cancel</v-btn
+              >
+            </div>
+            <cropper
+              ref="cropper"
+              class="uploaded-img"
+              :src="url"
+              :stencil-props="{
+                aspectRatio: ratio,
+              }"
+              v-if="cropping"
+            />
+            <img
+              ref="refImage"
+              :src="url"
+              class="uploaded-img"
+              @load="onLoad"
+              v-else
+            />
           </div>
           <!-- live image -->
           <div v-if="showWebcam">
@@ -174,7 +209,7 @@
     </v-card>
   </v-dialog>
 </template>
-<script lang="ts">
+<script>
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
@@ -194,6 +229,9 @@ export default {
   data() {
     return {
       isOpen: false,
+      cropping: false,
+      cropped: false,
+      ratio: 1.777777778,
       hasCameraWorking: false,
       imageName: "",
       imageUrl: "",
@@ -263,8 +301,33 @@ export default {
     },
     onFilePicked(e) {
       const files = e.target.files;
-      const webcam = false;
-      this.processImage(files[0], webcam);
+      if (!files || !files.length) {
+        return;
+      }
+      const vm = this;
+
+      const reader = new FileReader();
+
+      //Read the contents of Image File.
+      reader.readAsDataURL(files[0]);
+      reader.onload = function (e) {
+        //Initiate the JavaScript Image object.
+        const image = new Image();
+
+        //Set the Base64 string return from FileReader as source.
+        image.src = e.target.result;
+
+        //Validate the File Height and Width.
+        image.onload = function () {
+          const height = this.height;
+          const width = this.width;
+
+          const webcam = false;
+          vm.ratio = width / height;
+          vm.processImage(files[0], webcam);
+          return true;
+        };
+      };
     },
     async setImgUrlndFile(fr, files) {
       this.imageUrl = fr.result;
@@ -284,9 +347,10 @@ export default {
         this.$refs.webCamera.downloadImage();
       }, 100);
     },
-    webcamImage(val) {
+    webcamImage(val, ratio) {
       const files = val;
       const webcam = true;
+      this.ratio = ratio;
       this.processImage(files, webcam);
     },
     processImage(files, webcam) {
@@ -319,8 +383,12 @@ export default {
     },
     open() {
       this.isOpen = true;
+      this.cropping = false;
       if (this.garment.garmentImage) {
         this.url = this.garment.garmentImage;
+        this.cropped = true;
+      } else {
+        this.cropped = false;
       }
     },
     cancel() {
@@ -433,6 +501,26 @@ export default {
         return false;
       }
     },
+    crop() {
+      if (this.cropping) {
+        this.cropImage();
+      } else {
+        this.cropping = true;
+      }
+    },
+    onLoad() {
+      this.ratio =
+        this.$refs.refImage.naturalWidth / this.$refs.refImage.naturalHeight;
+    },
+    cropImage() {
+      const { canvas } = this.$refs.cropper.getResult();
+      canvas.toBlob((blob) => {
+        this.imageFile = blob;
+        this.url = URL.createObjectURL(blob);
+        this.cropping = false;
+        this.cropped = true;
+      });
+    },
   },
   computed: {
     ...mapGetters({ storeId: "storeId" }),
@@ -441,7 +529,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .container--img-empty,
-.uploaded-img {
+.uploaded-img::v-deep {
   width: 100%;
   height: 250px;
   background: #2f2f2f;
@@ -449,13 +537,29 @@ export default {
   -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  .vue-advanced-cropper__foreground {
+    background: #2f2f2f !important;
+    border-radius: 5px;
+  }
 }
-.uploaded-img {
+
+.uploaded-img::v-deep {
   object-fit: contain;
+
+  .vue-advanced-cropper__background,
+  .vue-advanced-cropper__foreground {
+    width: 100%;
+    height: 250px;
+    border-radius: 5px;
+    background: #2f2f2f !important;
+  }
 }
 .container--img {
+  position: relative;
   width: 100%;
   height: 250px;
+  border-radius: 5px;
+  background: #2f2f2f !important;
 }
 .photo-btn {
   -webkit-animation: color_change 1s infinite alternate;
@@ -463,6 +567,12 @@ export default {
   -ms-animation: color_change 1s infinite alternate;
   -o-animation: color_change 1s infinite alternate;
   animation: color_change 1s infinite alternate;
+}
+.crop-button {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 10;
 }
 @-webkit-keyframes color_change {
   from {

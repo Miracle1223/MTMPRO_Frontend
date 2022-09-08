@@ -12,8 +12,11 @@
       <!--       :permanent="$vuetify.breakpoint.mdAndUp"
       :temporary="$vuetify.breakpoint.smAndDown" -->
       <v-card flat>
-        <v-card-subtitle class="caps px-5 pb-3">
+        <v-card-subtitle class="caps px-5 pb-4 d-flex justify-space-between">
           Status Filters
+          <v-btn icon small class="mt-n1 mr-n1" @click="showFilters = false">
+            <v-icon size="20">mdi-close</v-icon>
+          </v-btn>
         </v-card-subtitle>
         <v-card-text class="pr-4 pl-4">
           <!-- status filters -->
@@ -54,7 +57,7 @@
             <v-divider
               v-if="status.name == 'Delivered to Client'"
               :key="`${i}-divider`"
-              style="margin: 4px 0"
+              style="margin: 8px 0 4px"
             ></v-divider></div
         ></v-card-text>
         <v-divider></v-divider>
@@ -369,6 +372,16 @@
                     <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
                     Update Garments
                   </v-btn>
+                  <v-btn
+                    v-show="selectedGarments.length"
+                    depressed
+                    class="ml-2 primary--text"
+                    :disabled="!selectedGarments.length"
+                    @click="selectedGarments = []"
+                  >
+                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon> -->
+                    Clear Selection
+                  </v-btn>
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
@@ -490,8 +503,11 @@
                   orderGarmentsSelected = false;
                 "
                 @mousedown="press(item, isSelected)"
-                @mouseup="release"
+                @mouseup="release()"
                 @mouseout="blur"
+                @touchstart="press(item, isSelected)"
+                @touchend="release(true)"
+                @contextmenu.prevent=""
                 :class="
                   longPressed &&
                   curGarment &&
@@ -620,17 +636,18 @@
               </div>
             </template>
             <template v-slot:[`item.status`]="{ item }">
-              <v-menu offset-y transition="slide-y-transition">
-                <template v-slot:activator="{ on: onMenu }">
-                  <v-chip
-                    class="px-0"
-                    dark
-                    small
-                    label
-                    :color="item.statuses.color"
-                    v-if="item.statuses"
-                  >
-                    <!-- <v-icon
+              <div class="d-flex align-center">
+                <v-menu offset-y eager transition="slide-y-transition">
+                  <template v-slot:activator="{ on: onMenu }">
+                    <v-chip
+                      class="px-0"
+                      dark
+                      small
+                      label
+                      :color="item.statuses.color"
+                      v-if="item.statuses"
+                    >
+                      <!-- <v-icon
                   class="mr-1"
                   size="14"
                   style="opacity: 0.5"
@@ -650,52 +667,53 @@
                   {{ item.statuses.prependIcon }}
                 </v-icon> -->
 
-                    <div class="status-dropdown" v-on="onMenu">
-                      <v-icon color="white" size="15">mdi-menu-down</v-icon>
-                    </div>
-                    <div
-                      class="status-button d-flex align-center"
-                      @click="
-                        $refs.garmentStatusTimeline.open(
-                          item.garmentId,
-                          item.submittedUser,
-                          item.createdBy,
-                          item.garmentType,
-                          item.fabric.fabricImage,
-                          item.garmentNumber,
-                          item.form &&
-                            item.form.manufacturer &&
-                            item.form.manufacturer.showName
-                        )
-                      "
-                    >
-                      {{ item.statuses.name }}
-                    </div>
-                  </v-chip>
-                </template>
-                <v-card>
-                  <GarmentStatusList
-                    ref="garmentStatusList"
-                    :garmentId="item.garmentId"
-                    @fetch-data="fetchData"
-                /></v-card>
-              </v-menu>
-              <v-icon
-                color="error"
-                size="16"
-                class="ml-1"
-                v-if="item.priority == 'rush'"
-              >
-                mdi-timer-alert
-              </v-icon>
-              <v-icon
-                color="#585858"
-                size="16"
-                class="ml-1"
-                v-if="item.shipToClient"
-              >
-                mdi-truck
-              </v-icon>
+                      <div class="status-dropdown" v-on="onMenu">
+                        <v-icon color="white" size="15">mdi-menu-down</v-icon>
+                      </div>
+                      <div
+                        class="status-button d-flex align-center"
+                        @click="
+                          $refs.garmentStatusTimeline.open(
+                            item.garmentId,
+                            item.submittedUser,
+                            item.createdBy,
+                            item.garmentType,
+                            item.fabric.fabricImage,
+                            item.garmentNumber,
+                            item.form &&
+                              item.form.manufacturer &&
+                              item.form.manufacturer.showName
+                          )
+                        "
+                      >
+                        {{ item.statuses.name }}
+                      </div>
+                    </v-chip>
+                  </template>
+                  <v-card>
+                    <GarmentStatusList
+                      ref="garmentStatusList"
+                      :garmentId="item.garmentId"
+                      @fetch-data="fetchGarment(item.garmentId)"
+                  /></v-card>
+                </v-menu>
+                <v-icon
+                  color="error"
+                  size="16"
+                  class="ml-1"
+                  v-if="item.priority == 'rush'"
+                >
+                  mdi-timer-alert
+                </v-icon>
+                <v-icon
+                  color="#585858"
+                  size="16"
+                  class="ml-1"
+                  v-if="item.shipToClient"
+                >
+                  mdi-truck
+                </v-icon>
+              </div>
             </template>
             <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
@@ -745,20 +763,31 @@
                       </v-list-item-icon>
                       <v-list-item-title>Lookup Order</v-list-item-title>
                     </v-list-item>
+                    <!-- Standalone opens in same tab -->
                     <v-list-item
+                      v-if="isStandAlone"
+                      class="pl-4 pr-10"
+                      @click="navToOrderDetail(item.order, item.customer_id)"
+                    >
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-arrow-right-thin</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Go to Order </v-list-item-title>
+                    </v-list-item>
+                    <!-- Else open in new tab -->
+                    <v-list-item
+                      v-else
                       class="pl-4 pr-10"
                       @click="
                         navToOrderDetailNewTab(item.order, item.customer_id)
                       "
                     >
-                      <!-- @click="navToOrderDetail(item.order, item.customer_id) -->
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
                         >Go to Order
                         <v-icon
-                          v-if="!isStandAlone"
                           class="ml-2"
                           style="margin-top: -2px"
                           size="16"
@@ -813,7 +842,7 @@
       <DialogUpdateStatus
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
-        @update-garments="fetchAllOrders()"
+        @update-garments="updateSelected"
       />
       <DialogEditGarmentNumber
         ref="dialogEditGarmentNumber"
@@ -845,7 +874,7 @@
       />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
-        @fetch-data="fetchData"
+        @fetch-data="fetchGarment"
       />
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
       <!-- full screen dialog for Review And Lock -->
@@ -916,6 +945,7 @@ export default {
   mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
+    this.checkStandAlone();
   },
   data() {
     return {
@@ -924,8 +954,8 @@ export default {
       panel: 0,
       modelPlaceholder: null,
       header: [
-        { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
+        { text: "Date", value: "created", width: 60 },
+        { text: "", value: "createdBy", width: 40, sortable: false },
         {
           text: "Client",
           value: "customer",
@@ -945,9 +975,9 @@ export default {
           text: "Days in Status",
           value: "status_date",
           align: "center",
-          width: 30,
+          width: 20,
         },
-        { text: false, value: "action", sortable: false, width: 26 },
+        { text: false, value: "action", sortable: false, width: 24 },
       ],
       orders: [],
       garments: [],
@@ -1019,7 +1049,7 @@ export default {
       longPressed: false,
       orderGarmentsSelected: false,
       longPressedTimer: null,
-      isStandAlone: null,
+      isStandAlone: false,
       lookupMode: false,
       previousOptions: null,
       selectedCount: 0,
@@ -1537,7 +1567,7 @@ export default {
         const resp = await vm.$http.get(
           "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
         );
-        this.replaceGarment(resp.data);
+        vm.replaceGarment(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1637,8 +1667,7 @@ export default {
       ].join("");
       return output;
     },
-    fetchData(garmentId) {
-      // this.fetchGarment(garmentId);
+    fetchData() {
       this.fetchAllOrders();
     },
     diffDate(arg0) {
@@ -1674,23 +1703,29 @@ export default {
     //   return items;
     // },
     replaceGarment(garment) {
-      // let order = this.orders.find((order) => order.id == garment.id);
-      // if (!order) {
-      //   return false;
-      // }
-      // let skippedAttrs = [
-      //   "storeUserEmail",
-      //   "storeUserFirstName",
-      //   "storeUserLastName",
-      //   "storeUserName",
-      //   "storeUserNickName",
-      //   "storeUserPicture",
-      // ];
-      // Object.keys(order).forEach((key) => {
-      //   if (skippedAttrs.indexOf(key) == -1) {
-      //     order[key] = garment[key];
-      //   }
-      // });
+      let oldGarment = this.orders.find((g) => g.id == garment.id);
+      let replacedGarment = this.garments.find((g) => g.id == garment.id);
+      if (!oldGarment) {
+        return false;
+      }
+      let obj = {};
+      let skippedAttrs = [
+        "storeUserEmail",
+        "storeUserFirstName",
+        "storeUserLastName",
+        "storeUserName",
+        "storeUserNickName",
+        "storeUserPicture",
+      ];
+      for (const attr of skippedAttrs) {
+        garment[attr] = oldGarment[attr];
+      }
+      this.updateGarment(obj, garment);
+      Object.keys(replacedGarment).forEach((key) => {
+        if (skippedAttrs.indexOf(key) == -1) {
+          replacedGarment[key] = obj[key];
+        }
+      });
       // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
@@ -2137,7 +2172,7 @@ export default {
         this.longPressed = true;
       }, LONG_TAP_TIMEOUT);
     },
-    release() {
+    release(isMobile = false) {
       if (!this.curGarment) {
         return;
       }
@@ -2145,7 +2180,7 @@ export default {
         this.orderGarmentsSelected = true;
         this.selectedGarments = this.garments.filter((garment) => {
           return (
-            garment !== this.curGarment &&
+            (isMobile || garment !== this.curGarment) &&
             garment.order.id == this.curGarment.order.id
           );
         });
@@ -2164,7 +2199,9 @@ export default {
     checkStandAlone() {
       // Detects if device is in standalone mode
       const isInStandaloneMode = () =>
-        "standalone" in window.navigator && window.navigator.standalone;
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone ||
+        document.referrer.includes("android-app://");
 
       // Checks if should display install popup notification:
       if (isInStandaloneMode()) {
@@ -2238,7 +2275,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2264,7 +2301,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2290,7 +2327,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2316,7 +2353,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2342,7 +2379,7 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
-        await vm.fetchAllOrders();
+        await vm.updateSelected();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2356,6 +2393,25 @@ export default {
         if (scrollTop) {
           this.fetchAllOrders(true);
         }
+      }
+    },
+    async updateSelected() {
+      const vm = this;
+      try {
+        const ids = vm.selectedGarments.map((item) => item.id);
+        if (!ids.length) {
+          return;
+        }
+        const resp = await vm.$http.post("/garment/get-selected", { ids });
+        resp.data.forEach((garment) => {
+          vm.replaceGarment(garment);
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
@@ -2460,6 +2516,9 @@ export default {
 }
 .v-data-table::v-deep {
   tr {
+    td:not(:last-child) {
+      border-right: thin solid rgba(0, 0, 0, 0.058);
+    }
     td:first-child,
     th:first-child {
       max-width: 30px;
@@ -2475,6 +2534,7 @@ export default {
     padding-bottom: 50px;
   }
 }
+
 .indet-checkbox.v-simple-checkbox::v-deep {
   i {
     color: #b1b1b1;

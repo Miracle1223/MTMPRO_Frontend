@@ -418,6 +418,12 @@ const garmentStatuses = [
     color: "#705c94",
     icon: "mdi-package-variant",
   },
+  { name: "In Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
+  {
+    name: "Alterations Complete",
+    color: "#99567a", //752626
+    icon: "mdi-tag-check",
+  },
   {
     name: "Client Contacted",
     color: "#36676d", //386270
@@ -463,12 +469,7 @@ const garmentStatuses = [
     color: "#55a490",
     icon: "mdi-check-bold",
   },
-  { name: "In Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
-  {
-    name: "Alterations Complete",
-    color: "#99567a", //752626
-    icon: "mdi-tag-check",
-  },
+
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
@@ -489,6 +490,8 @@ const importantStatuses = [
   "Issue",
   "Delivered to Client",
 ];
+
+const fractions = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
 
 const updateDisplayName = (el, storeId) => {
   if (
@@ -808,6 +811,7 @@ export {
   inputTypeMap,
   formInputRules,
   filters,
+  fractions,
   stateAbbrs,
   garmentStatuses,
   importantStatuses,

@@ -89,7 +89,8 @@ html {
     font-weight: 600;
     letter-spacing: .12rem !important;
     word-spacing: 0.2rem;
-    color: rgba(0, 0, 0, 0.46) !important;
+    color: rgba(0, 0, 0, 0.4) !important;
+    // color: rgba(0, 0, 0, 0.46) !important;
     // font-family: 'Montserrat';
 }
 }
@@ -295,8 +296,8 @@ html {
 .custom-scroll > .v-navigation-drawer__content,
 .custom-scroll > .v-data-table__wrapper {
   &::-webkit-scrollbar {
+    width: 16px;
     -webkit-appearance: none; //show on MacOS
-    width: 17px;
   }
   &::-webkit-scrollbar-track {
     background-color: transparent;
@@ -311,6 +312,7 @@ html {
     background-color: rgba(0, 0, 0, 0.6);
   }
 }
+
 //Order Detail Notes areas
 .notes-text {
   //   color: #444 !important;
@@ -535,7 +537,7 @@ nav.v-navigation-drawer {
     //   margin-top: -1px;
     // }
 }
-.v-chip.v-size--small {
+.v-chip.v-size--small.v-chip--label {
   border-radius: 4px !important;
 }
 //status chip
@@ -562,14 +564,14 @@ nav.v-navigation-drawer {
 // Tiptap
 .tiptap-vuetify-editor {
   border-radius: $card-border-radius;
-  border: 2px solid;
-  border-color: transparent !important;
-  .v-card {
-    box-shadow: none !important;
-    outline: 2px #999 solid;
-  }
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: transparent;
+    // .v-card {
+    //  box-shadow: none !important;
+    // }
   &.tiptap-focus {
-    border-color: var(--v-primary-base);
+    outline-color: var(--v-primary-base);
   }
   .tiptap-vuetify-editor__toolbar header.v-sheet.v-toolbar {
     padding: 0 5px;
@@ -649,11 +651,14 @@ background: $highlight-background-color !important;
 //horizontal cell padding
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
-// .v-data-table > .v-data-table__wrapper > table > thead > tr > td,
-// .v-data-table > .v-data-table__wrapper > table > thead > tr > th,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
 .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
   padding: 0 6px !important;
+}
+.v-data-table > .v-data-table__wrapper > table > thead > tr > td,
+.v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 .v-data-footer {

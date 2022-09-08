@@ -9,6 +9,12 @@ $divider: #f1f1f1;
   // position: relative;
   z-index: 3;
 
+  .customerDetailDesign {
+  margin-top: 6px;
+  line-height: 1.1rem !important;
+  font-size: 0.82rem;
+  color: #a5a5a5 !important;
+  }
   // autosave
   .autosave {
     background: rgba(245, 245, 245, 0.1);
@@ -20,7 +26,13 @@ $divider: #f1f1f1;
     cursor: default;
   }
 }
-
+//buttons
+.v-btn:before {
+    opacity: 0 !important;
+  }
+.link-button {
+  height: 36px !important;
+}
 // CONTAINER LEFT
 
 // appearance
@@ -41,60 +53,94 @@ $divider: #f1f1f1;
   .search-wrapper {
     background: white;
     // position: absolute;
-    width: calc(100% - 22px);
+    width: calc(100% - 16px);
+    margin-top: -2px;
+    margin-bottom: 2px;
     z-index: 2;
     position: relative;
+    overflow: visible;
+    &.ios-full-width {
+      width: 100% !important;
+    }
 
     //input
     .v-input.search::v-deep {
       margin-top: 0;
       padding-top: 0;
+      margin-left: -2px;
       width: 100%;
       touch-action: manipulation;
+      margin-top: 5px;
       // margin-right: 50px;
       // max-width: 400px;
       .v-icon {
         color: rgba(0, 0, 0, 0.4);
+      }
+      .v-icon.mdi-close {
+        margin-top: 3px;
       }
 
       &:hover .v-input__slot:before {
         border-color: rgba(0, 0, 0, 0.3) !important;
       }
       .v-input__slot {
-        padding: 8px 10px 6px 26px !important;
+        padding: 0 !important;
 
         &:before {
           border-color: $divider;
         }
       }
     }
-    .keyboard-hint {
-      position: absolute;
-      left: 120px;
-      top: 12px;
-      // font-size: 13px;
-      // height: 26px;
-      letter-spacing: 0.03rem;
-      z-index: 999;
+    .hint-chip {
+      display: none;
+      position: absolute; left: 41px; top: 11px;
     }
+    .pulse:after {
+      content: '';
+      height: 14px;
+      width: 14px;
+      position: absolute;
+      display: flex;
+      border-radius: 10px;
+      box-shadow: 0 0 0 0 rgba(255, 82, 82, 1);
+      animation: pulse 2s;
+      animation-iteration-count: infinite;
+      z-index: 2;
+    }
+    @keyframes pulse {
+      0% {
+        height: 14px;
+      width: 14px;
+        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 18px rgba(255, 82, 82, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0);
+      }
+    }
+
   }
   .scrollbox {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    margin-top: -42px;
+    // margin-top: -42px;
   }
   // sticky header
   .stickyHeader {
     font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
     font-size: 1.3rem !important;
     background: white;
-    border-bottom: 1px #000000 dotted;
+    border-bottom: 1px #f1f1f1 solid;
     position: sticky;
     z-index: 1;
-    padding-top: 48px;
-    top: 0;
+    top: -1px; //ensures snug fit against bottom of search-wrapper
     text-transform: capitalize;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    
     // font-weight: 400;
     // letter-spacing: 0.02rem !important;
     span {
@@ -104,33 +150,32 @@ $divider: #f1f1f1;
     }
   }
 
-  // list items
+  // LIST ITEMS
   .v-list-item {
     border-bottom: 1px #f1f1f1 solid;
-    min-height: 44px;
+    min-height: 40px;
     touch-action: manipulation;
     position: relative;
 
     &.missing-field-background {
       background-color: #f6ebeb !important;
     }
-
+    .v-list-item__content {
+      padding: 13px 0;
+    }
     .checkbox-marker {
       position: absolute;
       margin-top: -1px;
     }
-
     .asterisk {
       color: #c24238;
     }
-
-    //fix scroll offset
+    // scroll offset
     .scroll-target {
       position: absolute;
-      top: -139px;
+      top: -92px;
       overflow: auto;
     }
-
     .label {
       // font-size: .96rem;
       font-size: 0.9rem;
@@ -138,8 +183,9 @@ $divider: #f1f1f1;
       color: rgba(0, 0, 0, 0.76);
     }
     .form-value {
-      // font-size: .96rem;
       font-size: 0.9rem;
+      min-width: 60% !important;
+      // text-align: right; //tough design decision
     }
     .red-text {
       color: red;
@@ -153,18 +199,17 @@ $divider: #f1f1f1;
     }
     // active list item color
     &.active-form-item {
-      background: $highlight-background-color;
+      // background: $highlight-background-color;
+      background:#eeeeea;
+      &::before {
+        opacity: 0;
+      }
       // span {
       // 	// color:
       // }
     }
     .v-list-item__title {
       overflow: visible;
-    }
-    .v-list-item__content {
-      padding: 14px 0;
-
-      // .label { font-weight: 600;}
     }
     //notes and list value overflow
     .form-value {
@@ -205,26 +250,31 @@ $divider: #f1f1f1;
 .container-right {
   overflow: auto;
 
+  .search-options {
+    font-family: "Lato";
+    font-weight: 400;
+  }
+
   .manf-code {
   font-size: $manf-code-font-size !important;
   color: $manf-code-color !important;
   }
 
   .headline {
-  	font-size: 2.2rem !important;
+  	font-size: 2.1rem !important;
   // 	font-family: 'Montserrat' !important;
   	letter-spacing: -.01rem !important;
   line-height: 2.6rem;
-  }
-
-  .pad-bottom {
-    margin-bottom: 140px;
   }
   // gallery
   .gallery-selected {
     outline: 2px solid var(--v-primary-base) !important;
   }
-
+  @media (hover: hover) {
+    .v-list-item:hover {
+      background: none;
+    }
+  }
   .v-list-item {
     touch-action: manipulation;
 
@@ -237,6 +287,11 @@ $divider: #f1f1f1;
       font-size: $sub-font-size;
       color: $sub-font-color;
       white-space: normal; //word wrap for options
+      padding: 13px 0;
+
+        > div { //fixes default of 2px
+          margin-bottom: -1px;
+        }
 
         .manf-code {
           font-size: $manf-code-font-size !important;
@@ -245,13 +300,8 @@ $divider: #f1f1f1;
         }
     }
     .v-list-item__action {
-      margin-right: 22px !important;
-      align-self: flex-start;
-      .v-input::v-deep {
-        &.v-input--checkbox {
-          margin-top: 5px !important;
-        }
-      }
+      margin: 0 18px 0 0;
+
       .v-input::v-deep:not(.v-input--is-label-active) {
         .v-icon {
           color: rgba(0, 0, 0, 0.2) !important;
@@ -298,28 +348,84 @@ $divider: #f1f1f1;
   }
 }
 // floating buttons
-.floating-btn {
-  bottom: 40px;
+.floating-btn::v-deep {
   z-index: 3;
   position: absolute;
-  left: calc(41.6666666667% + 34px);
   touch-action: manipulation; //disables zoom on double-tap
-  display: block;
-
-  &.v-btn:before,
-  .v-btn--active:before {
-    opacity: 0 !important;
+  &::after { //prevents actions from tapping surrounding area
+    content: "";
+    height: calc(100% + 40px);
+    width: calc(100% + 40px);
+    background: transparent;
+    display: block;
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    z-index: -1;
+    pointer-events: none;
   }
-  // fix sticky active issue
+
+  &.lg {
+    // bottom: 40px;
+    // left: calc(41.6666666667% + 34px);
+    // display: block;
+
+    // &.v-btn--fab {
+    //   height: 60px;
+    //   width: 60px;
+    // }
+    // &.next {
+    // margin-left: 16px;
+    // float: left;
+    // }
+    bottom: 100px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    &.v-btn--fab {
+      height: 56px;
+      width: 56px;
+    }
+    .prev {
+      margin-bottom: 20px;
+    }
+  }
+  
+  &.sm {
+    bottom: 250px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    &.v-btn--fab {
+      height: 56px;
+      width: 56px;
+    }
+    .prev {
+      margin-bottom: 20px;
+    }
+  }
+  &.xs {
+    bottom: calc(43vh - 12px);
+    right: 30px;
+    &.v-btn--fab {
+      height: 56px;
+      width: 56px;
+    }
+    .next {
+      margin-right: 12px;
+      float: left;
+    }
+  }
 }
 @media (hover: hover) {
 	.floating-btn {display: none;}
+  .hint-chip {display: block !important}
 }
 
 @media only screen and (max-width: 1536px) {
   .container-left,
   .container-right {
-    height: calc(100vh - 50px);
+    height: calc(100vh - 46px);
   }
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
@@ -329,37 +435,21 @@ $divider: #f1f1f1;
   .v-toolbar {
     border-radius: 0px !important;
   }
-  .floating-btn {
-    left: calc(41% + 36px);
-  }
 }
 @media only screen and (max-width: 960px) {
-  .container-left,
-  .container-right {
-    height: calc(100vh - 50px);
-  }
   .container-left {
-    .search-wrapper {
-      width: calc(100% - 22px);
-    }
     .v-list-item {
       .label {
         font-size: 0.9rem;
         font-weight: 600;
       }
-      .form-value {
-        font-size: 0.9rem;
-      }
     }
     .image-check {
       top: -14px;
     }
-    .floating-btn {
-      left: calc(50% - 188px);
-    }
   }
+  
 }
-
 @media only screen and (max-width: 600px) {
   // TOOLBAR
   .v-toolbar {
@@ -371,15 +461,12 @@ $divider: #f1f1f1;
   .container-left {
     margin-top: 0px;
     padding-top: 0px;
-    height: calc(65vh - 40px);
+    height: calc(57vh - 46px);
     min-width: 100% !important;
 
-    .search-wrapper {
-      width: 100%;
-    }
-
     .stickyHeader {
-      padding-top: 44px !important;
+      top: 0;
+      padding-top: 6px !important;
       padding-bottom: 8px !important;
       font-size: 1.1rem;
     }
@@ -388,21 +475,17 @@ $divider: #f1f1f1;
       position: absolute !important;
     }
     .v-list-item {
-      min-height: 46px;
 
+      .v-list-item__content {
+        padding: 13px 0;
+      }
       // scroll offset mobile
       .scroll-target {
-        top: -130px !important;
+        top: -86px !important;
       }
       .label {
         font-size: 0.9rem !important;
         font-weight: 600;
-      }
-      .form-value {
-        font-size: 0.9rem !important;
-      }
-      .v-list-item__content {
-        padding: 15px 0;
       }
       .form-value {
         text-align: right;
@@ -412,14 +495,14 @@ $divider: #f1f1f1;
   }
 
   .container-right {
-    height: 35vh;
+    height: 43vh;
     z-index: 2;
     overflow-y: auto;
     position: fixed;
     bottom: 0;
     -webkit-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
     -moz-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
-    box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.75);
+    box-shadow: 0px 0px 40px 0px rgba(0, 0, 0, 0.5);
 
     .v-input::v-deep .v-input__slot {
       padding-left: 0 !important;
@@ -440,29 +523,13 @@ $divider: #f1f1f1;
 
       }
       .v-list-item__action {
-        margin-right: 18px !important;
+        margin-right: 14px !important;
         .v-input {
           &.v-input--checkbox {
             margin-top: 0px !important;
           }
         }
       }
-    }
-  }
-  // floating buttons
-  .floating-btn {
-    position: absolute;
-    z-index: 3;
-    bottom: 20px;
-    left: auto;
-    right: 20px !important;
-    .v-btn--fab.v-size--large {
-      height: 64px;
-      width: 64px;
-    }
-    // adjust button spacing
-    button:last-of-type {
-      margin-left: 15px !important;
     }
   }
 }

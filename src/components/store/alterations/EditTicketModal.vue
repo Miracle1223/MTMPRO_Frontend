@@ -1,0 +1,1395 @@
+<template>
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="1200"
+    @keydown.enter="tryToAddToList"
+    :fullscreen="$vuetify.breakpoint.lgAndDown"
+  >
+    <v-card>
+      <!-- <template v-if="itemsforTemplate.length !== 0"> -->
+      <v-btn
+        style="position: absolute; z-index: 1; top: 12px; right: 12px"
+        class="d-flex"
+        icon
+        small
+        @click="reset()"
+      >
+        <v-icon>mdi-close</v-icon>
+      </v-btn>
+
+      <v-stepper v-model="formStep" style="box-shadow: none">
+        <v-stepper-header class="px-7">
+          <v-stepper-step :complete="formStep > 1" step="1">
+            <span class="stepper-caption">Make Adjustments</span>
+          </v-stepper-step>
+          <v-divider></v-divider>
+          <v-stepper-step step="2">
+            <span class="stepper-caption">Review and Finalize</span>
+          </v-stepper-step>
+        </v-stepper-header>
+        <!-- <v-divider></v-divider> -->
+        <v-stepper-items>
+          <!-- STEP 1 -->
+
+          <v-stepper-content step="1">
+            <v-divider></v-divider>
+
+            <v-row>
+              <v-col class="cols-md-6">
+                <v-row no-gutters>
+                  <!-- action -->
+                  <v-col class="cols-md-4">
+                    <!-- style="min-width: 200px; max-width: 280px" -->
+                    <div class="pr-3">
+                      <v-list style="width: 100%" class="select-list">
+                        <v-list-item-group v-model="curActionIndex">
+                          <div v-for="(action, i) in actions" :key="i">
+                            <v-list-item
+                              @click="handleClickAction(action)"
+                              active-class="selected"
+                              class="ml-7"
+                              :disabled="isEmpty(action)"
+                            >
+                              <v-list-item-icon class="mr-5">
+                                <v-icon
+                                  :size="action.iconSize"
+                                  style="position: absolute"
+                                  :style="action.style"
+                                  >{{ action.icon }}</v-icon
+                                >
+                              </v-list-item-icon>
+                              <v-list-item-content>
+                                <v-list-item-title>{{
+                                  action.text
+                                }}</v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                            <v-divider
+                              v-if="
+                                action.text == 'Lengthen' ||
+                                action.text == 'Let Out' ||
+                                action.text == 'Lower' ||
+                                action.text == 'Add'
+                              "
+                              :key="`${i}-divider`"
+                              style="margin: 10px 0"
+                            ></v-divider>
+                          </div>
+                        </v-list-item-group>
+                      </v-list>
+                    </div>
+                  </v-col>
+                  <!-- alteration list -->
+                  <v-col class="cols-md-4">
+                    <!-- style="
+                            min-width: 200px;
+                            max-width: 280px;
+                            z-index: 2;
+                            overflow-y: auto;
+                          " -->
+                    <div
+                      class="pl-0 pb-7 pr-3 custom-scroll"
+                      :style="
+                        $vuetify.breakpoint.lgAndDown
+                          ? 'max-height: calc(100vh - 73px)'
+                          : 'max-height: 599px'
+                      "
+                    >
+                      <v-list
+                        color="w-100"
+                        style="height: fit-content; margin-left: 1px"
+                        class="select-list"
+                      >
+                        <div
+                          v-if="isLoadingAlterations && curAlteration"
+                          class="text-center"
+                        >
+                          <v-progress-circular
+                            indeterminate
+                            color="grey lighten-1"
+                            size="30"
+                            width="2"
+                          ></v-progress-circular>
+                        </div>
+                        <v-list-item-group v-else v-model="curAlterationIndex">
+                          <!-- v-else -->
+                          <!-- selectable
+                              active-class="selected" -->
+                          <transition-group name="slide-x-transition" tag="div">
+                            <v-list-item
+                              v-for="(garmentAlteration, i) in curFields"
+                              :key="'alt' + i"
+                              @click="handleClickAlteration(garmentAlteration)"
+                              :disabled="garmentAlteration.title"
+                              active-class="selected"
+                            >
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  v-if="garmentAlteration.title"
+                                >
+                                  <v-card-subtitle class="caps pa-0">
+                                    {{
+                                      garmentAlteration.name
+                                    }}</v-card-subtitle
+                                  >
+                                </v-list-item-title>
+                                <v-list-item-title v-else>{{
+                                  garmentAlteration.name
+                                }}</v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                          </transition-group>
+                        </v-list-item-group>
+                      </v-list>
+                    </div>
+                  </v-col>
+                  <!-- notes and add col -->
+                  <v-col class="cols-md-4">
+                    <!-- <transition-group name="fade-transition" tag="div"> -->
+                    <v-card
+                      flat
+                      v-show="
+                        curAction &&
+                        curAlterationIndex !== undefined &&
+                        curAlterationIndex !== null &&
+                        curAlterationIndex != -1
+                      "
+                      class="pl-3"
+                      key="input-group"
+                    >
+                      <!-- Amount -->
+                      <div class="pt-6">
+                        <v-card-subtitle class="caps pa-0"
+                          >Amount</v-card-subtitle
+                        >
+                        <v-text-field
+                          hide-details
+                          class="pb-3"
+                          v-model="amount"
+                        ></v-text-field>
+                        <v-btn
+                          fab
+                          icon
+                          outlined
+                          small
+                          @click="handleMinus"
+                          :disabled="amount < 0 || !amount"
+                          class="mr-2"
+                        >
+                          <v-icon>mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn fab icon outlined small @click="handlePlus">
+                          <v-icon>mdi-plus</v-icon>
+                        </v-btn>
+                      </div>
+                      <!-- Note -->
+                      <div class="pt-7">
+                        <v-card-subtitle class="caps pa-0"
+                          >Note</v-card-subtitle
+                        >
+                        <v-text-field
+                          hide-details
+                          class="pb-3"
+                          v-model="note"
+                        ></v-text-field>
+                      </div>
+                      <!-- Cost -->
+                      <!-- <div class="pt-7">
+                            <v-card-text class="pa-0">Cost</v-card-text>
+                            <v-text-field
+                              outlined
+                              hide-details
+                              dense
+                              class="pb-3"
+                              v-model="cost"
+                            ></v-text-field>
+                          </div> -->
+                      <!-- Mnfr Error -->
+                      <!-- <div class="pt-3">
+                            <v-checkbox
+                              label="Manufacturer Error"
+                              v-model="isManuError"
+                              color="error"
+                            ></v-checkbox>
+                          </div> -->
+                      <!-- Add Button -->
+                      <div class="pt-5">
+                        <v-btn
+                          large
+                          color="grey darken-3"
+                          depressed
+                          block
+                          @click="addToList"
+                          :class="
+                            curAction && curAlteration ? 'white--text' : ''
+                          "
+                        >
+                          Add
+                          <v-icon right>mdi-subdirectory-arrow-right</v-icon>
+                        </v-btn>
+                        <!-- :disabled="!(curAction && curAlteration)" -->
+                      </div>
+                    </v-card>
+                    <!-- </transition-group> -->
+                  </v-col>
+                </v-row>
+              </v-col>
+              <v-col class="cols-md-6">
+                <!-- added alterations table -->
+                <div
+                  class="d-flex"
+                  style="background: #f9f9f9; height: calc(100vh - 37px)"
+                >
+                  <div>
+                    <v-divider
+                      vertical
+                      style="border-color: rgba(0, 0, 0, 0.1)"
+                    ></v-divider>
+                  </div>
+
+                  <div v-if="selectedAlterations.length" class="w-100 pa-7">
+                    <v-card outlined>
+                      <!-- alterations list items -->
+                      <v-list dense class="py-0">
+                        <transition-group name="slide-x-transition" tag="div">
+                          <v-list-item
+                            class="my-0 selected-alts-item"
+                            v-for="SelectedAlteration in selectedAlterations"
+                            :key="SelectedAlteration.key"
+                          >
+                            <v-list-item-title
+                              >{{ SelectedAlteration.garmentType }}
+                            </v-list-item-title>
+                            <v-list-item-title
+                              >{{ SelectedAlteration.action }}
+                            </v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.alteration
+                            }}</v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.amount
+                            }}</v-list-item-title>
+                            <v-list-item-title>{{
+                              SelectedAlteration.note
+                            }}</v-list-item-title>
+                            <v-list-item-action class="my-1">
+                              <v-btn
+                                icon
+                                @click="removeAlteration(SelectedAlteration)"
+                              >
+                                <v-icon color="error" size="17">
+                                  mdi-trash-can-outline
+                                </v-icon>
+                              </v-btn>
+                            </v-list-item-action>
+                          </v-list-item>
+                        </transition-group>
+                      </v-list>
+                    </v-card>
+                  </div>
+                  <div v-else>
+                    <v-card-text class="pt-7">
+                      Select an alteration at left then click 'Add'
+                    </v-card-text>
+                  </div>
+                </div>
+              </v-col>
+            </v-row>
+            <div
+              class="d-flex justify-space-between"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
+            >
+              <v-btn depressed large @click="reset()">Cancel</v-btn>
+              <v-btn
+                elevation="0"
+                color="primary"
+                :disabled="!selectedAlterations.length"
+                @click="goToSecondStep()"
+                large
+              >
+                Next
+                <v-icon right>mdi-chevron-right</v-icon>
+              </v-btn>
+            </div>
+          </v-stepper-content>
+
+          <!-- STEP 2 -->
+          <v-divider style="z-index: 2"></v-divider>
+          <v-stepper-content step="2">
+            <div class="h-100 d-flex flex-row">
+              <v-row>
+                <v-col class="col-md-4 pl-12 pr-9 pt-10">
+                  <!-- date -->
+                  <div>
+                    <v-menu
+                      ref="expectedBymenu"
+                      v-model="expectedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="expectedBy"
+                      transition="scale-transition"
+                      offset-y
+                      max-width="290"
+                    >
+                      <template v-slot:activator="{ on }">
+                        <v-text-field
+                          prepend-inner-icon="mdi-calendar"
+                          v-model="expectedBy"
+                          label="Due Date"
+                          readonly
+                          v-on="on"
+                          clearable
+                          class="mb-1"
+                          tabindex="3"
+                          hide-details
+                          ref="groupRef"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultFormatDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.groupRef.focus()"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                    <v-checkbox
+                      v-model="isRush"
+                      class="pt-2"
+                      label="Mark as Rush"
+                      hide-details
+                      color="error"
+                    ></v-checkbox>
+                  </div>
+                  <!-- general notes -->
+                  <div class="mt-7">
+                    <v-card
+                      :outlined="!isFocused"
+                      :flat="isFocused"
+                      :class="
+                        ($vuetify.breakpoint.mdAndUp
+                          ? 'ml-4'
+                          : $vuetify.breakpoint.sm
+                          ? 'ml-0'
+                          : '') && !isFocused
+                          ? 'hover-card-outline'
+                          : ''
+                      "
+                      class="notes"
+                      style="min-height: 110px"
+                    >
+                      <v-card-text
+                        v-if="!isFocused"
+                        @click="focusNotes()"
+                        class="notes-text px-3"
+                      >
+                        <span
+                          v-html="notes ? notes : 'Add general notes...'"
+                        ></span>
+                      </v-card-text>
+                      <div v-if="isFocused">
+                        <tiptap-vuetify
+                          :card-props="{ flat: true }"
+                          ref="tipTap"
+                          placeholder=""
+                          :extensions="extensions"
+                          :class="{ 'tiptap-focus': isFocused }"
+                          v-model="notes"
+                          @blur="saveNotes"
+                        />
+                        <div
+                          style="position: absolute; bottom: 10px; left: 12px"
+                        >
+                          <v-btn
+                            small
+                            depressed
+                            color="primary"
+                            @click="saveNotes"
+                          >
+                            Save
+                          </v-btn>
+                        </div>
+                      </div>
+                    </v-card>
+                  </div>
+
+                  <!-- photos -->
+                  <div class="d-flex flex-row mt-5">
+                    <v-row>
+                      <v-col class="col-md-4">
+                        <v-card
+                          @click="addPhoto1()"
+                          outlined
+                          width="110"
+                          height="110"
+                          class="hover-card-outline d-flex justify-center align-center"
+                        >
+                          <v-avatar tile size="115" v-show="imgFile1">
+                            <img ref="img1" />
+                          </v-avatar>
+                          <v-icon size="26" v-show="!imgFile1">
+                            mdi-camera-plus
+                          </v-icon>
+                        </v-card></v-col
+                      >
+                      <v-col class="col-md-4"
+                        ><v-card
+                          @click="addPhoto2()"
+                          outlined
+                          width="110"
+                          height="110"
+                          class="hover-card-outline d-flex justify-center align-center"
+                        >
+                          <v-avatar tile size="115" v-show="imgFile2">
+                            <img ref="img2" />
+                          </v-avatar>
+                          <v-icon size="26" v-show="!imgFile2">
+                            mdi-camera-plus
+                          </v-icon>
+                        </v-card></v-col
+                      >
+                      <v-col class="col-md-4">
+                        <v-card
+                          @click="addPhoto3()"
+                          outlined
+                          width="110"
+                          height="110"
+                          class="hover-card-outline d-flex justify-center align-center"
+                        >
+                          <v-avatar tile size="115" v-show="imgFile3">
+                            <img ref="img3" />
+                          </v-avatar>
+                          <v-icon size="26" v-show="!imgFile3">
+                            mdi-camera-plus
+                          </v-icon>
+                        </v-card>
+                      </v-col>
+                    </v-row>
+                  </div>
+                  <!-- options checkboxes -->
+                  <div class="mt-7">
+                    <v-checkbox
+                      v-model="isPlaceGarment"
+                      class=""
+                      label="Place garment in Alterations status"
+                      hide-details
+                      color="black"
+                    ></v-checkbox>
+                    <v-checkbox
+                      v-model="isDownload"
+                      label="Download alteration ticket on finish"
+                      hide-details
+                      color="black"
+                    ></v-checkbox>
+                  </div>
+                </v-col>
+
+                <div><v-divider vertical></v-divider></div>
+                <v-col
+                  class="col-md-8 px-7 pt-9"
+                  style="background: #f9f9f9"
+                  :style="
+                    $vuetify.breakpoint.lgAndDown
+                      ? 'height: calc(100vh - 49px)'
+                      : ''
+                  "
+                >
+                  <v-card outlined
+                    ><v-data-table
+                      :headers="header1"
+                      :items="selectedAlterations"
+                      :items-per-page="-1"
+                      :search="search"
+                      :custom-sort="customSort"
+                      flat
+                      no-data-text="No Data"
+                      hide-default-footer
+                      hide-default-header
+                    >
+                    </v-data-table> </v-card
+                ></v-col>
+              </v-row>
+            </div>
+            <div
+              class="d-flex"
+              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
+            >
+              <v-btn depressed large class="mr-auto" @click="formStep = 1"
+                ><v-icon left>mdi-chevron-left</v-icon>Back</v-btn
+              >
+              <v-btn
+                color="primary"
+                elevation="0"
+                large
+                @click="saveAlteration(false)"
+              >
+                Finish
+              </v-btn>
+            </div>
+          </v-stepper-content>
+        </v-stepper-items>
+      </v-stepper>
+    </v-card>
+    <dialog-capture-image
+      ref="captureImage"
+      @update="updatePhoto"
+    ></dialog-capture-image>
+    <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
+  </v-dialog>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+import {
+  filters,
+  formatFabricLengthForAlterations,
+  isNullish,
+} from "@/utils/utils";
+import {
+  TiptapVuetify,
+  Heading,
+  Bold,
+  Italic,
+  Strike,
+  Underline,
+  Code,
+  Paragraph,
+  BulletList,
+  OrderedList,
+  ListItem,
+  Link,
+  Blockquote,
+  HardBreak,
+  HorizontalRule,
+  History,
+} from "tiptap-vuetify";
+import DialogCaptureImage from "@/components/store/alterations/DialogCaptureImage.vue";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
+import { alterationActions } from "@/utils/utils";
+
+export default {
+  components: {
+    TiptapVuetify,
+    DialogCaptureImage,
+    DownloadPdfSnack,
+  },
+  props: {
+    activator: String,
+  },
+  filters,
+  data() {
+    return {
+      isLoadingAlterations: false,
+      hasSelectedAlteration: false,
+      formStep: 1,
+      dialog: false,
+      loading: false,
+      manufacturerId: null,
+      isVerified: false,
+      header: [
+        { text: "Date", value: "created" },
+
+        // { text: "Manufacturer", value: "form.manufacturer.showName" },
+        { text: "Garment", value: "garmentType", align: "d-none" },
+        { text: "Garment #", value: "garmentNumber" },
+        { text: "Fabric", value: "fabric" },
+        { text: "Fabric Number", value: "fabricNumber", align: " d-none" },
+        { text: "Clothier", value: "createdBy" },
+      ],
+      header1: [
+        { text: "Garment Type", value: "garmentType" },
+        { text: "Action", value: "action" },
+        { text: "alteration", value: "alteration" },
+        { text: "Amount", value: "amount" },
+        { text: "Notes", value: "note" },
+      ],
+      selectedMeasurements: [],
+      gtfsValues: [],
+      search: "",
+      fields: null,
+      actions: alterationActions,
+      garmentAlterations: [],
+      selectedAlterations: [],
+      curAction: null,
+      curActionIndex: -1,
+      curAlteration: null,
+      curAlterationIndex: -1,
+      amount: "",
+      note: "",
+      cost: "",
+      isManuError: false,
+      isFocused: false,
+      extensions: [
+        Link,
+        Bold,
+        Underline,
+        Strike,
+        ListItem,
+        BulletList,
+        OrderedList,
+      ],
+      notes: "",
+      isRush: false,
+      isPlaceGarment: true,
+      isDownload: true,
+      expectedBymenu: false,
+      defaultFormatDate: "",
+      expectedBy: "",
+      counter: 1,
+      imgFile1: null,
+      imgFile2: null,
+      imgFile3: null,
+      garmentInfoData: {},
+      ticket: null,
+      deletedIds: [],
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    selectedGarment() {
+      if (this.ticket) {
+        return this.ticket.garmentObj;
+      }
+      return null;
+    },
+    garmentTypes() {
+      if (!this.selectedGarment) {
+        return [];
+      }
+      if (this.selectedGarment.form.garmentType) {
+        return [this.selectedGarment.form.garmentType];
+      } else if (this.selectedGarment.form.compositeGarmentType) {
+        return this.selectedGarment.form.compositeGarmentType.garmentTypeData;
+      }
+      return [];
+    },
+    curFields() {
+      if (!this.selectedGarment) {
+        return [];
+      }
+      if (this.curActionIndex == -1 || isNullish(this.curActionIndex)) {
+        return [];
+      }
+      const curAction = this.actions[this.curActionIndex];
+      return this.garmentAlterations.filter((alteration) => {
+        if (
+          this.selectedGarment.form.compositeGarmentType &&
+          alteration.title
+        ) {
+          return true;
+        }
+        return curAction.text == alteration.action;
+      });
+    },
+  },
+  methods: {
+    initStatesForStep1() {
+      this.imgFile1 = null;
+      this.imgFile2 = null;
+      this.imgFile3 = null;
+      this.dialog = true;
+      this.curAction = null;
+      this.curActionIndex = -1;
+      this.curAlteration = null;
+      this.curAlterationIndex = -1;
+      this.isManuError = false;
+      this.amount = "";
+      this.note = "";
+      this.cost = "";
+      this.deletedIds = [];
+      this.counter++;
+    },
+    initStatesForStep2() {
+      this.isRush = false;
+      this.isPlaceGarment = true;
+      this.isDownload = true;
+      if (this.$refs.img1) {
+        this.$refs.img1.src = this.UpdateFabricURL(this.ticket.img1);
+        if (this.ticket.img1) {
+          this.imgFile1 = true;
+        }
+      }
+      if (this.$refs.img2) {
+        this.$refs.img2.src = this.UpdateFabricURL(this.ticket.img2);
+        if (this.ticket.img2) {
+          this.imgFile2 = true;
+        }
+      }
+      if (this.$refs.img3) {
+        this.$refs.img3.src = this.UpdateFabricURL(this.ticket.img3);
+        if (this.ticket.img3) {
+          this.imgFile3 = true;
+        }
+      }
+    },
+    open(ticket) {
+      this.initStatesForStep1();
+      console.log(ticket);
+      this.ticket = ticket;
+      this.notes = ticket.note;
+      this.selectedAlterations = ticket.fields.map((field) => {
+        return {
+          id: field.id,
+          key: this.counter++,
+          garmentType: field.listField.list.garmentType.name,
+          action: field.action,
+          alteration: field.listField.name,
+          fieldId: field.listField.id,
+          amount: field.amount,
+          cost: field.cost,
+          isManuError: field.isManuError,
+          note: field.note,
+        };
+      });
+      this.closeAll();
+      if (this.$refs.downloadPdfSnack) {
+        this.$refs.downloadPdfSnack.close();
+      }
+      this.fetchAlterationFields();
+    },
+    reset() {
+      this.dialog = false;
+      this.formStep = 1;
+      this.ticket = null;
+    },
+    customSort(items, index, isDesc) {
+      if (index[0] != "status_date") {
+        items.sort((a, b) => {
+          if (isDesc[0]) {
+            return a[index] < b[index] ? -1 : 1;
+          } else {
+            return b[index] < a[index] ? -1 : 1;
+          }
+        });
+      } else {
+        items.sort((a, b) => {
+          let da = this.diffDate(a[index]),
+            db = this.diffDate(b[index]);
+
+          if (isDesc[0]) {
+            return da < db ? -1 : 1;
+          } else {
+            return db < da ? -1 : 1;
+          }
+        });
+      }
+
+      return items;
+    },
+    diffDate(arg0) {
+      if (!arg0) {
+        return 0;
+      }
+      const firstDate = new Date(arg0);
+      const secondDate = new Date();
+      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+    },
+    UpdateFabricURL(url) {
+      if (!url) {
+        return "";
+      }
+      const dynamicWidth = "w_200,f_auto,q_auto:eco,e_sharpen/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position),
+      ].join("");
+      return output;
+    },
+    goToSecondStep() {
+      this.formStep = 2;
+      this.initStatesForStep2();
+    },
+    async getFieldsData(garmentId, manuId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/form/${this.storeId}/${garmentId}/${manuId}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async getGTFS(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${garmentId}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    toggleAll() {
+      Object.keys(this.$refs).forEach((k) => {
+        //console.log(this.$refs[k])
+        this.$refs[k].$el.click();
+      });
+    },
+    closeAll() {
+      Object.keys(this.$refs).forEach((k) => {
+        // console.log(this.$refs[k]);
+        if (
+          this.$refs[k] &&
+          this.$refs[k].$attrs &&
+          this.$refs[k].$attrs["data-open"]
+        ) {
+          this.$refs[k].$el.click();
+        }
+      });
+    },
+    openAll() {
+      Object.keys(this.$refs).forEach((k) => {
+        if (
+          this.$refs[k] &&
+          this.$refs[k].$attrs &&
+          !this.$refs[k].$attrs["data-open"]
+        ) {
+          this.$refs[k].$el.click();
+        }
+      });
+    },
+    handleClickAction(action) {
+      this.curAction = action;
+    },
+    handleClickAlteration(alteration) {
+      this.curAlteration = alteration;
+    },
+    tryToAddToList() {
+      // debugger;
+      if (this.formStep != 2) {
+        return;
+      }
+      if (!this.curAction || !this.curAlteration) {
+        return;
+      }
+      this.addToList();
+    },
+    addToList() {
+      if (!this.curAction) {
+        const obj = {
+          message: `Please choose an action`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+        return;
+      }
+      if (!this.curAlteration) {
+        const obj = {
+          message: `Please choose an alteration`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+        return;
+      }
+
+      let garmentType = "";
+
+      if (this.garmentTypes.length == 1) {
+        garmentType = this.selectedGarment.garmentType;
+      } else {
+        garmentType = this.curAlteration.garmentType;
+      }
+
+      this.selectedAlterations.push({
+        id: 0,
+        key: this.counter++,
+        garmentType: garmentType,
+        action: this.curAction.text,
+        alteration: this.curAlteration.name,
+        fieldId: this.curAlteration.id,
+        amount: this.amount,
+        cost: this.cost,
+        isManuError: this.isManuError,
+        note: this.note,
+      });
+
+      this.initStatesForStep1();
+    },
+    handleMinus() {
+      this.amount = formatFabricLengthForAlterations(this.amount, true);
+    },
+    handlePlus() {
+      this.amount = formatFabricLengthForAlterations(this.amount, false);
+    },
+    removeAlteration(alteration) {
+      let index = this.selectedAlterations.indexOf(alteration);
+      if (index != -1) {
+        if (alteration.id) {
+          this.deletedIds.push(alteration.id);
+        }
+        this.selectedAlterations.splice(index, 1);
+      }
+    },
+    focusNotes() {
+      this.isFocused = true;
+      setTimeout(() => {
+        const el = this.$refs.tipTap.$el.querySelector(".ProseMirror");
+        // el.classList.add("ProseMirror-focused");
+        el.focus();
+      }, 100);
+    },
+    saveNotes(e) {
+      if (e.relatedTarget) {
+        const toolbar = this.$refs.tipTap.$el.querySelector(
+          ".v-toolbar__content>div"
+        );
+        if (toolbar == e.relatedTarget.parentElement) {
+          return;
+        }
+      }
+      this.isFocused = false;
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
+    },
+    handleSelectGarment(item, row) {
+      row.select(true);
+    },
+    addPhoto1() {
+      this.$refs.captureImage.open(1);
+    },
+    addPhoto2() {
+      this.$refs.captureImage.open(2);
+    },
+    addPhoto3() {
+      this.$refs.captureImage.open(3);
+    },
+    updatePhoto(imageFile, index) {
+      if (imageFile) {
+        const fr = new FileReader();
+        fr.onload = () => {
+          if (index == 1) {
+            this.$refs.img1.src = fr.result;
+          } else if (index == 2) {
+            this.$refs.img2.src = fr.result;
+          } else if (index == 3) {
+            this.$refs.img3.src = fr.result;
+          }
+        };
+        fr.readAsDataURL(imageFile);
+      }
+      if (index == 1) {
+        this.imgFile1 = imageFile;
+      } else if (index == 2) {
+        this.imgFile2 = imageFile;
+      } else if (index == 3) {
+        this.imgFile3 = imageFile;
+      }
+    },
+    async fetchAlterationFields() {
+      const vm = this;
+      try {
+        const garment = vm.selectedGarment;
+        if (!garment) {
+          return;
+        }
+
+        vm.isLoadingAlterations = true;
+        if (garment.form.garmentType) {
+          const garmentTypeId = garment.form.garmentType.id;
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields/${vm.storeId}/${garmentTypeId}`
+          );
+          resp.data.sort((field1, field2) => {
+            return field1.sortOrder - field2.sortOrder;
+          });
+          this.garmentAlterations = resp.data;
+        } else if (garment.form.compositeGarmentType) {
+          const garmentTypeId = garment.form.compositeGarmentType.id;
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields-composite/${vm.storeId}/${garmentTypeId}`
+          );
+          this.garmentAlterations = resp.data;
+        }
+        vm.isLoadingAlterations = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleImgUpload(imagetobeuploaded) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+      try {
+        const formData = new FormData();
+        formData.append("image", imagetobeuploaded);
+        const resp = await vm.$http.post(
+          "/garment/upload-image",
+          formData,
+          options
+        );
+        if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+          const obj = {
+            message: "Image has been uploaded",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          return resp.data;
+        } else {
+          const obj = {
+            message: "Error uploading image",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      } catch (error) {
+        const obj = {
+          message: "Error: Image exceeds the maximum file size of 7 megabytes",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAlteration(bAgain) {
+      const vm = this;
+      try {
+        if (!vm.selectedGarment) {
+          return;
+        }
+
+        await vm.updateGarmentInfo();
+
+        if (vm.isPlaceGarment) {
+          await vm.placeGarmentInAlteration();
+        }
+
+        const garmentId = vm.selectedGarment.id;
+        let img1 = null,
+          img2 = null,
+          img3 = null;
+        if (vm.imgFile1 === true) {
+          img1 = vm.$refs.img1.src;
+        } else if (vm.imgFile1) {
+          const resp = await vm.handleImgUpload(vm.imgFile1);
+          if (resp.imgUrl) {
+            img1 = resp.imgUrl;
+          }
+        }
+        if (vm.imgFile2 === true) {
+          img2 = vm.$refs.img2.src;
+        } else if (vm.imgFile2) {
+          const resp = await vm.handleImgUpload(vm.imgFile2);
+          if (resp.imgUrl) {
+            img1 = resp.imgUrl;
+          }
+        }
+        if (vm.imgFile3 === true) {
+          img3 = vm.$refs.img3.src;
+        } else if (vm.imgFile3) {
+          const resp = await vm.handleImgUpload(vm.imgFile3);
+          if (resp.imgUrl) {
+            img3 = resp.imgUrl;
+          }
+        }
+        const ticket = {
+          ticketId: vm.ticket.id,
+          garmentId,
+          img1,
+          img2,
+          img3,
+          note: vm.notes,
+          fields: vm.selectedAlterations,
+          createdUser: vm.$auth.user.sub,
+          deletedIds: vm.deletedIds,
+        };
+        const resp = await vm.$http.post(`/alteration-lists/update-ticket`, {
+          ticket,
+        });
+        const obj = {
+          message: "Ticket updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+
+        if (resp.data && vm.isDownload) {
+          await vm.downloadTicketPDF(vm.ticket.id);
+        }
+
+        if (bAgain) {
+          vm.formStep = 1;
+          vm.open();
+        } else {
+          vm.$emit("updated");
+          vm.reset();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getGarmentIds() {
+      const vm = this;
+      if (!vm.selectedGarment) {
+        return;
+      }
+      const manufacturerId = vm.selectedGarment.form
+        ? vm.selectedGarment.form.manufacturer.id
+        : vm.selectedGarment.manufacturerId;
+      if (manufacturerId) {
+        try {
+          const resp = await vm.$http.get(
+            `/garment/designFields-rush-expectedby/${vm.storeId}/${vm.selectedGarment.id}/${manufacturerId}`
+          );
+          vm.garmentInfoData = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+    },
+    async updateGarmentInfo() {
+      const vm = this;
+
+      if (!vm.selectedGarment) {
+        return;
+      }
+
+      const payload = {
+        status: vm.selectedGarment.garmentStatus,
+        data: [],
+      };
+      const array = Object.entries(vm.garmentInfoData);
+      array.forEach((keyData: any) => {
+        let obj = { id: "", value: "", garmentId: "" };
+        if (keyData[0] === "priority") {
+          obj.id = keyData[1];
+          if (vm.isRush) {
+            obj.value = "Rush";
+          } else {
+            obj.value = "Standard";
+          }
+          obj.garmentId = vm.selectedGarment.id;
+        } else if (keyData[0] === "expectedBy") {
+          obj.id = keyData[1];
+          obj.value = vm.expectedBy;
+          obj.garmentId = vm.selectedGarment.id;
+        }
+        payload.data.push(obj);
+      });
+      try {
+        await vm.$http.post("garment/designFields/add", payload);
+        const obj = {
+          message: "Garment info updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async placeGarmentInAlteration() {
+      const vm = this;
+
+      if (!vm.selectedGarment) {
+        return;
+      }
+
+      try {
+        await this.$http.post(
+          "/garment/garmentworkflowhistory/" + parseInt(vm.selectedGarment.id),
+          {
+            statuses: [
+              {
+                note: "",
+                createdBy: vm.$auth.user.picture,
+                submittedUser: this.$auth.user.sub,
+                historyId: 0,
+                statusWorkflow: "In Alterations",
+                originalDate: new Date(),
+                isManualAction: true,
+              },
+            ],
+          }
+        );
+        await this.$http.put(
+          "/garment/garmentworkflow/" +
+            "In Alterations" +
+            "/" +
+            parseInt(vm.selectedGarment.id)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async downloadTicketPDF(ticketId) {
+      try {
+        this.$refs.downloadPdfSnack.open();
+        const garment = this.selectedGarment;
+        const location = window.location.origin;
+        const resp = await this.$http.post(
+          `/garment/download-ticket-pdf/${ticketId}`,
+          { location: location }
+        );
+        const arr = new Uint8Array(resp.data.data);
+        const blob = new Blob([arr], { type: "application/pdf" });
+        const a = document.createElement("a");
+        a.style.display = "none";
+        const url = window.URL.createObjectURL(blob);
+
+        a.href = url;
+        let date = new Date().toISOString().substr(0, 10);
+        const mmddyyyy = this.formatDate(date);
+        a.download = `Alteration(${garment.garmentNumber}, ${garment.garmentType})_${mmddyyyy}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      } finally {
+        this.$refs.downloadPdfSnack.close();
+      }
+    },
+    isEmpty(curAction) {
+      return !this.garmentAlterations.some((alteration) => {
+        return curAction.text == alteration.action;
+      });
+    },
+  },
+  watch: {
+    dialog: {
+      async handler(open) {},
+    },
+    defaultFormatDate(value) {
+      this.expectedBy = this.formatDate(value);
+    },
+    expectedBy(val) {
+      if (!val) {
+        this.defaultFormatDate = "";
+      } else if (val && this.$refs.expectedBymenu) {
+        this.$refs.expectedBymenu.save(val);
+      }
+    },
+  },
+};
+</script>
+<style lang="scss" scoped>
+@media only screen and (max-width: 1536px) {
+  .v-stepper::v-deep {
+    .v-stepper__content {
+      height: calc(100vh - 73px);
+    }
+  }
+}
+// .v-card.notes::v-deep{
+// border: thin solid rgba(0, 0, 0, 0.32);
+// }
+.selected-alts-item:not(:last-of-type) {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+.select-list::v-deep {
+  .v-list-item {
+    border-radius: 3px !important;
+    &::before {
+      border-radius: 3px !important;
+    }
+  }
+  i {
+    color: #bdbdbd;
+  }
+  .selected {
+    background: $highlight-background-color !important;
+    // border-left: 6px solid var(--v-primary-base);
+    outline: thin solid var(--v-primary-base);
+
+    &::before {
+      background: transparent !important;
+      opacity: 0 !important;
+    }
+    i {
+      opacity: 0.8 !important;
+      color: #000;
+    }
+  }
+}
+
+.v-data-table.select-garment::v-deep {
+  tr {
+    cursor: pointer;
+  }
+  tbody tr.v-data-table__selected {
+    background: $highlight-background-color !important;
+  }
+}
+
+.v-stepper::v-deep {
+  .step-subtitle {
+    font-family: "Lato";
+    color: rgba(0, 0, 0, 0.38) !important;
+  }
+
+  .v-stepper__content {
+    padding: 0;
+    min-height: 600px;
+  }
+}
+.garment-item {
+  &:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  border-radius: $border-radius-root;
+  min-height: 26px;
+  overflow: visible;
+  min-width: -webkit-fill-available;
+}
+
+.v-input--checkbox::v-deep {
+  margin-top: 1px;
+  padding-top: 0;
+
+  .v-input--selection-controls__ripple:before {
+    display: none;
+  }
+}
+
+.v-stepper__header {
+  box-shadow: none;
+}
+
+.stepper-caption {
+  font-size: 0.9rem;
+}
+</style>

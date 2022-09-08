@@ -1,7 +1,7 @@
 <template>
   <div>
     <template
-      v-if="$vuetify.breakpoint.mdAndUp && galleryView && isGalleryEnabled"
+      v-if="$vuetify.breakpoint.smAndUp && galleryView && isGalleryEnabled"
     >
       <v-row class="mb-7">
         <v-col
@@ -54,7 +54,11 @@
       >
     </template>
     <template v-else>
-      <v-list flat class="py-0 mx-n8">
+      <v-list
+        flat
+        class="py-0"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'"
+      >
         <v-list-item-group v-model="settings" :multiple="true">
           <v-list-item
             v-for="(op, index) in item.options"
@@ -79,12 +83,12 @@
         </v-list-item-group>
       </v-list>
     </template>
-    <div class="w-100 text-right">
+    <!-- <div class="w-100 text-right">
       <v-btn depressed text v-if="showclear" @click="(settings = []), update()">
         <v-icon left>mdi-close</v-icon>
         Clear</v-btn
       >
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -182,9 +186,9 @@ export default {
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
-  font-size: 25px;
+  font-size: 24px;
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
-  font-size: 25px;
+  font-size: 24px;
 }
 </style>

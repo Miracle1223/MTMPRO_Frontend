@@ -14,8 +14,6 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          show-expand
-          single-expand
           class="custom-action-icon elevation-0"
           :loading="isLoadingAlterationTickets"
           loading-text="Loading... please wait"
@@ -83,56 +81,64 @@
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn icon small @click="showRemoveTicketModal(item)">
-              <v-icon size="16" color="error">mdi-trash-can-outline</v-icon>
-            </v-btn>
-          </template>
-          <template v-slot:expanded-item="{ headers, item }">
-            <td :colspan="headers.length">
-              <v-row class="my-5 mx-0">
-                <v-col cols="8">
-                  Alterations
-                  <v-card outlined class="">
-                    <v-list dense class="py-0">
-                      <!-- <transition-group name="slide-x-transition" tag="div"> -->
-                      <v-list-item
-                        class="my-0 selected-alts-item"
-                        v-for="alteration in item.fields"
-                        :key="alteration.id"
+            <v-menu
+              offset-x
+              left
+              transition="slide-x-reverse-transition"
+              nudge-top="4"
+            >
+              <template v-slot:activator="{ on: onMenu }">
+                <v-btn
+                  icon
+                  :small="$vuetify.breakpoint.smAndUp"
+                  class="float-right"
+                  v-on="onMenu"
+                >
+                  <v-icon size="20">mdi-dots-vertical</v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-list dense class="py-0">
+                  <v-list-item class="pl-4 pr-10" @click="editTicket(item)">
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="18">mdi-pencil</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Edit Ticket</v-list-item-title>
+                  </v-list-item>
+
+                  <v-list-item class="pl-4 pr-10" @click="reviewTicket(item)">
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-file-document-outline</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Preview Ticket</v-list-item-title>
+                  </v-list-item>
+
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="downloadTicketPDF(item)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Download PDF</v-list-item-title>
+                  </v-list-item>
+
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    @click="showRemoveTicketModal(item)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="18" color="error"
+                        >mdi-trash-can-outline</v-icon
                       >
-                        <v-list-item-title
-                          >{{ alteration.listField.list.garmentType.name }}
-                        </v-list-item-title>
-                        <v-list-item-title
-                          >{{ alteration.action }}
-                        </v-list-item-title>
-                        <v-list-item-title>{{
-                          alteration.listField.name
-                        }}</v-list-item-title>
-                        <v-list-item-title>{{
-                          alteration.amount
-                        }}</v-list-item-title>
-                        <v-list-item-title>{{
-                          alteration.note
-                        }}</v-list-item-title>
-                        <!-- <v-list-item-action class="my-1">
-                        <v-btn icon @click="removeAlteration(alteration)">
-                          <v-icon color="error" size="17">
-                            mdi-trash-can-outline
-                          </v-icon>
-                        </v-btn>
-                      </v-list-item-action> -->
-                      </v-list-item>
-                      <!-- </transition-group> -->
-                    </v-list>
-                  </v-card>
-                </v-col>
-                <v-col cols="3">
-                  Notes:
-                  <div v-html="item.note" class="note-text"></div>
-                </v-col>
-              </v-row>
-            </td>
+                    </v-list-item-icon>
+                    <v-list-item-title class="error--text"
+                      >Delete</v-list-item-title
+                    >
+                  </v-list-item>
+                </v-list>
+              </v-card>
+            </v-menu>
           </template>
         </v-data-table>
       </v-card-text>
@@ -143,17 +149,29 @@
       :garments="garments"
       @added="$emit('fetch-tickets')"
     ></add-ticket-modal>
+    <edit-ticket-modal
+      ref="editModal"
+      @updated="$emit('fetch-tickets')"
+    ></edit-ticket-modal>
     <dialog-delete-item
       :isLoading="loadingRemove"
-      :item="'field'"
+      :item="'ticket'"
       @remove="removeTicket()"
       ref="removeModal"
     />
+    <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
+    <review-ticket
+      ref="reviewTicket"
+      @download="downloadTicketPDF"
+    ></review-ticket>
   </div>
 </template>
 <script>
 import AddTicketModal from "@/components/store/alterations/AddTicketModal";
+import EditTicketModal from "@/components/store/alterations/EditTicketModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
+import ReviewTicket from "@/components/store/alterations/ReviewTicket";
 import { filters } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
@@ -162,6 +180,9 @@ export default {
   components: {
     AddTicketModal,
     DialogDeleteItem,
+    DownloadPdfSnack,
+    ReviewTicket,
+    EditTicketModal,
   },
   props: {
     customer: {
@@ -183,14 +204,14 @@ export default {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
-        { text: "", value: "data-table-expand", align: "center" },
+        // { text: "", value: "data-table-expand", align: "center" },
         { text: "Date", value: "created" },
         { text: "Due Date", value: "expectedBy" },
-        { text: "Created by", value: "createdBy" },
+        { text: "Ticket By", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },
         { text: "Garment #", value: "garmentNumber" },
-        // { text: "Note", value: "note" },
-        { text: "Image", value: "images", align: "center" },
+        // { text: "General Remarks", value: "note" },
+        { text: "Photos", value: "images", align: "center" },
         { value: "action", sortable: false, width: 30 },
       ],
       isLoadingAlterationTickets: false,
@@ -237,6 +258,51 @@ export default {
       vm.$refs.removeModal.cancel();
     },
     removeAlteration() {},
+    async downloadTicketPDF(ticket) {
+      const vm = this;
+      try {
+        const ticketId = ticket.id;
+        const garment = ticket.garmentObj;
+
+        vm.$refs.downloadPdfSnack.open();
+        const location = window.location.origin;
+        const resp = await vm.$http.post(
+          `/garment/download-ticket-pdf/${ticketId}`,
+          { location: location }
+        );
+        const arr = new Uint8Array(resp.data.data);
+        const blob = new Blob([arr], { type: "application/pdf" });
+        const a = document.createElement("a");
+        a.style.display = "none";
+        const url = window.URL.createObjectURL(blob);
+
+        a.href = url;
+        let date = new Date().toISOString().substr(0, 10);
+        const mmddyyyy = vm.formatDate(date);
+        a.download = `Alteration(${garment.garmentNumber}, ${garment.garmentType})_${mmddyyyy}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      } finally {
+        this.$refs.downloadPdfSnack.close();
+      }
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
+    },
+    reviewTicket(item) {
+      this.$refs.reviewTicket.open(item);
+    },
+    editTicket(item) {
+      this.$refs.editModal.open(item);
+    },
   },
 };
 </script>
