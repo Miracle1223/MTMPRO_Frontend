@@ -121,13 +121,19 @@
             <td colspan="7">
               <v-card-subtitle
                 class="pa-0 pl-1 caps d-flex justify-space-between"
-                style="margin-bottom: -18px; font-size: 1.26rem !important"
               >
-                <span v-if="items[0].manufacturer.showDisplayName">{{
-                  items[0].manufacturer.showDisplayName
-                }}</span>
-                <span v-else>{{ group }}</span>
-                <div class="d-flex align-center justify-space-between">
+                <div style="position: relative; bottom: -16px">
+                  <span v-if="items[0].manufacturer.showDisplayName">{{
+                    items[0].manufacturer.showDisplayName
+                  }}</span>
+                  <span v-else>{{ group }}</span>
+                </div>
+
+                <!-- Check All Checkboxes -->
+                <div
+                  class="d-flex align-center justify-space-between"
+                  style="position: relative; bottom: -16px"
+                >
                   <div style="width: 68px">
                     <v-checkbox
                       v-model="headerCheckbox"
@@ -1034,7 +1040,10 @@ export default {
     bottom: 0;
     left: 0;
     border-radius: $btn-border-radius;
+    // animation: gradient 5s ease infinite;
+    // background-size: 400% 100%;
   }
+
   &.success {
     background-color: transparent !important;
     &::after {
@@ -1042,6 +1051,17 @@ export default {
     }
   }
 }
+// @keyframes gradient {
+// 	0% {
+// 		background-position: 0% 50%;
+// 	}
+// 	50% {
+// 		background-position: 100% 50%;
+// 	}
+// 	100% {
+// 		background-position: 0% 50%;
+// 	}
+// }
 .notice-info i {
   margin: auto;
 }
@@ -1087,7 +1107,7 @@ export default {
   .v-row-group__header {
     background: none !important;
     td {
-      height: 70px !important;
+      height: 80px !important;
     }
   }
   td,

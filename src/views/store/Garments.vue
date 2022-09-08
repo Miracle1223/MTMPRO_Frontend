@@ -12,8 +12,11 @@
       <!--       :permanent="$vuetify.breakpoint.mdAndUp"
       :temporary="$vuetify.breakpoint.smAndDown" -->
       <v-card flat>
-        <v-card-subtitle class="caps px-5 pb-3">
+        <v-card-subtitle class="caps px-5 pb-4 d-flex justify-space-between">
           Status Filters
+          <v-btn icon small class="mt-n1 mr-n1" @click="showFilters = false">
+            <v-icon size="20">mdi-close</v-icon>
+          </v-btn>
         </v-card-subtitle>
         <v-card-text class="pr-4 pl-4">
           <!-- status filters -->
@@ -54,7 +57,7 @@
             <v-divider
               v-if="status.name == 'Delivered to Client'"
               :key="`${i}-divider`"
-              style="margin: 4px 0"
+              style="margin: 8px 0 4px"
             ></v-divider></div
         ></v-card-text>
         <v-divider></v-divider>

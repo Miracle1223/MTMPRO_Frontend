@@ -747,7 +747,7 @@ export default {
     window.removeEventListener("keydown", this.focusSearch);
   },
   created() {
-    window.addEventListener("keydown", this.keyNav);
+    // window.addEventListener("keydown", this.keyNav);
   },
   computed: {
     ...mapGetters(["storeId", "isLinkedEnabled"]),
