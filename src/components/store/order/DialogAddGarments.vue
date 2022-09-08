@@ -536,6 +536,7 @@ export default {
       FormObj["status"] = "NEW";
       FormObj["customId"] = vm.order.customId;
       FormObj["storeId"] = vm.storeId;
+      FormObj["createdBy"] = vm.$auth.user.picture;
       vm.items.forEach((item) => {
         item.manufacturer.forEach((element) => {
           if (element.quantity !== 0) arr_quantity.push(element.quantity);
