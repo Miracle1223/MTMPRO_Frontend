@@ -10,9 +10,35 @@
     ref="editField"
   >
     <v-card flat class="pa-3 scrollable">
-      <v-card-title class="title">{{
-        editing ? "Edit Field" : "Add Field"
-      }}</v-card-title>
+      <v-card-title class="d-flex justify-space-between">
+        <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
+        <!-- template menu -->
+        <v-menu left offset-y transition="slide-y-transition" max-width="300px">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              v-bind="attrs"
+              v-on="on"
+              small
+              depressed
+              class="primary--text"
+              style="margin-top: -7px"
+            >
+              <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
+              Templates
+            </v-btn>
+          </template>
+          <v-sheet>
+            <v-list dense>
+              <v-list-item class="pl-4 py-0" @click="loadTemplate()">
+                <v-list-item-title>Load Template</v-list-item-title>
+              </v-list-item>
+              <v-list-item class="pl-4 py-0" @click="saveTemplate()">
+                <v-list-item-title>Save As Template</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-sheet>
+        </v-menu>
+      </v-card-title>
       <v-card-text class="pt-2">
         <v-row class="mb-5">
           <!-- Field Name -->
@@ -503,11 +529,13 @@
       :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
+    <save-template-modal ref="saveTemplateModal"></save-template-modal>
   </v-navigation-drawer>
 </template>
 
 <script lang="ts">
 import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
+import SaveTemplateModal from "@/components/form-builder/SaveTemplateModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
@@ -515,6 +543,7 @@ export default {
   components: {
     draggable,
     EditOptionModal,
+    SaveTemplateModal,
   },
   props: {
     editField: Object,
@@ -594,6 +623,7 @@ export default {
     },
     open(field, isGlobalEdit) {
       this.parseExtraField(field);
+      console.log(field);
       if (field.id) {
         this.editing = true;
       }
@@ -816,6 +846,12 @@ export default {
       this.gallerySize = arr[1] || "md";
       this.isDisplaySearch = arr[2] == "display";
     },
+    loadTemplate() {
+      console.log("loadTemplate");
+    },
+    saveTemplate() {
+      this.$refs.saveTemplateModal.open();
+    },
   },
   computed: {
     ...mapGetters({
@@ -905,5 +941,9 @@ nav::v-deep {
 .fade-up2-leave-to {
   opacity: 0;
   margin-top: 20px;
+}
+.v-list-item::v-deep {
+  min-height: 35px;
+  border: none !important;
 }
 </style>
