@@ -49,13 +49,12 @@
                 {{ op.mfCode }}
               </div></v-card-text
             >
-            <v-card-text>
+            <v-card-text v-if="isLinkedOption(op) && isLinkedEnabled">
               <v-btn
                 depressed
                 class="mb-2"
                 @click="checkLinked"
                 tabindex="5"
-                v-if="isLinkedOption(op) && isLinkedEnabled"
                 :disabled="!isLinkedOptionSelected(op)"
               >
                 Apply Link
