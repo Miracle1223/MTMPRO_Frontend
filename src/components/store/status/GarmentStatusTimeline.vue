@@ -119,14 +119,12 @@
               v-for="(workflowStatus, i) in workflowStatuses"
               :key="workflowStatus.transitionKey"
               class="mb-9"
-              :small="!workflowStatus.isManualAction"
             >
+              <!-- :small="!workflowStatus.isManualAction" -->
               <template v-slot:icon>
                 <v-avatar class="elevation-0" size="36">
-                  <img
-                    v-if="workflowStatus.isManualAction"
-                    v-bind:src="workflowStatus.createdBy"
-                  />
+                  <!-- v-if="workflowStatus.isManualAction" -->
+                  <img v-bind:src="workflowStatus.createdBy" />
                 </v-avatar>
               </template>
               <div class="status-overline d-flex align-center">
