@@ -32,7 +32,11 @@
               <v-list-item class="pl-4 py-0" @click="loadTemplate()">
                 <v-list-item-title>Load Template</v-list-item-title>
               </v-list-item>
-              <v-list-item class="pl-4 py-0" @click="saveTemplate()">
+              <v-list-item
+                class="pl-4 py-0"
+                @click="saveTemplate()"
+                v-if="editing"
+              >
                 <v-list-item-title>Save As Template</v-list-item-title>
               </v-list-item>
             </v-list>
@@ -529,12 +533,17 @@
       :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
+    <load-template-modal
+      ref="loadTemplateModal"
+      @load-template="applyTemplate"
+    ></load-template-modal>
     <save-template-modal ref="saveTemplateModal"></save-template-modal>
   </v-navigation-drawer>
 </template>
 
 <script lang="ts">
 import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
+import LoadTemplateModal from "@/components/form-builder/LoadTemplateModal.vue";
 import SaveTemplateModal from "@/components/form-builder/SaveTemplateModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
@@ -543,6 +552,7 @@ export default {
   components: {
     draggable,
     EditOptionModal,
+    LoadTemplateModal,
     SaveTemplateModal,
   },
   props: {
@@ -623,7 +633,6 @@ export default {
     },
     open(field, isGlobalEdit) {
       this.parseExtraField(field);
-      console.log(field);
       if (field.id) {
         this.editing = true;
       }
@@ -847,10 +856,19 @@ export default {
       this.isDisplaySearch = arr[2] == "display";
     },
     loadTemplate() {
-      console.log("loadTemplate");
+      this.$refs.loadTemplateModal.open();
     },
     saveTemplate() {
-      this.$refs.saveTemplateModal.open();
+      this.$refs.saveTemplateModal.open(this.field);
+    },
+    applyTemplate(content) {
+      try {
+        const field = JSON.parse(content);
+        field.id = this.field.id;
+        this.open(field);
+      } catch (err) {
+        console.log(err);
+      }
     },
   },
   computed: {

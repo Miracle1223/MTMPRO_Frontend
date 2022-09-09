@@ -43,6 +43,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import _ from "lodash";
 import { formInputRules } from "@/utils/utils";
 
 export default {
@@ -56,17 +57,21 @@ export default {
       updatingName: false,
       name: "",
       rules: formInputRules,
+      field: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open() {
+    open(field) {
       this.resetForm();
+      this.field = _.cloneDeep(field);
       this.dialog = true;
     },
     resetForm() {
+      this.field = null;
+      this.valid = false;
       this.updatingName = false;
       this.name = "";
       this.$refs.form && this.$refs.form.reset();
@@ -77,13 +82,13 @@ export default {
         if (!vm.$refs.form.validate()) {
           return;
         }
-        this.updateName = true;
-        const resp = await vm.$http.put(
-          `/fabric-po/update-note/${this.fabricPOId}`,
-          {
-            note: this.note,
-          }
-        );
+        vm.updatingName = true;
+        const template = {
+          name: vm.name,
+          storeId: vm.storeId,
+          content: JSON.stringify(vm.field),
+        };
+        const resp = await vm.$http.post(`/field/template`, { template });
         if (resp.data == "failed") {
           const obj = {
             message: "Cannot update note.",
@@ -93,13 +98,12 @@ export default {
           return;
         }
         const obj = {
-          message: "Note updated!",
+          message: "Template created.",
           color: "success",
         };
-        vm.updateName = false;
+        vm.updatingName = false;
         vm.$root.openSnackbar(obj);
         vm.dialog = false;
-        this.fabricPO.note = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
