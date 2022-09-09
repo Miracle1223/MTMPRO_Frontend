@@ -245,7 +245,7 @@ export default {
         }
         const curManuId = vm.manufacturers[vm.curManuIndex].id;
         const curGarmentTypeId =
-          vm.forms[vm.curGarmentTypeIndex].garmentType.id;
+          vm.curForms[vm.curGarmentTypeIndex].garmentType.id;
         const resp = await vm.$http.get(
           `/field?parentGarmentTypeId=${curGarmentTypeId}&parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
         );
@@ -265,7 +265,7 @@ export default {
         return;
       }
       const curManu = this.manufacturers[this.curManuIndex];
-      const curGarmentType = this.forms[this.curGarmentTypeIndex];
+      const curGarmentType = this.curForms[this.curGarmentTypeIndex];
       const curField = this.curFields[this.curFieldIndex];
       if (!curManu || !curGarmentType || !curField) {
         return;

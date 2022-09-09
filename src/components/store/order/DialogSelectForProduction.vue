@@ -569,6 +569,7 @@ export default {
             custId: this.customer.id,
             storeId: this.storeId,
             garments: lockGarmentIds,
+            createdBy: this.$auth.user.picture,
           });
         }
       } catch (error) {

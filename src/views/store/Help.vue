@@ -11,13 +11,13 @@
 
 <script lang="ts">
 import { openSupportSite } from "@/utils/supportSite";
-import iFrameResize from "iframe-resizer/js/iframeResizer";
+// import iFrameResize from "iframe-resizer/js/iframeResizer";
 
 export default {
   directives: {
     "iframe-resize": {
       bind(el, binding) {
-        iFrameResize(binding.value, el);
+        // iFrameResize(binding.value, el);
       },
     },
   },
