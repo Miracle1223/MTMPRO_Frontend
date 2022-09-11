@@ -299,6 +299,11 @@ export default {
                 return ele;
               });
           });
+          const bRet = await vm.createMMFields(item);
+          if (bRet) {
+            vm.openEMModal(item, emFor, bLinked);
+            return;
+          }
           vm.childFields = item.filter((el) => el); // removes any empty value
           mBookendTop.forEach((el) => {
             el.form.map((mapel) => {
@@ -356,6 +361,45 @@ export default {
         vm.loadingEMModal = false;
         vm.$root.openSnackbar(obj);
       }
+    },
+    async createMMFields(items) {
+      const vm = this;
+      try {
+        const param = {
+          customerId: vm.ongoingCustomer.id,
+          update: [],
+          create: [],
+        };
+        items.forEach((item) => {
+          if (!item.form) {
+            return;
+          }
+          item.form.forEach((field) => {
+            if (field.gtfsId) {
+              return;
+            }
+            param.create.push({
+              manufactureId: field.parentManufacturer.id,
+              garmentTypeId: field.parentGarmentType.id,
+              fieldId: field.id,
+              value: "",
+            });
+          });
+        });
+        if (!param.create.length) {
+          return false;
+        }
+        await vm.$http.post("measurement/master", param);
+        return true;
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return false;
     },
     async fetchMeasurementTemplatesByManuIds(manuIds) {
       const vm = this;

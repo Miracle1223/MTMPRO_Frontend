@@ -82,6 +82,7 @@
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import { mapGetters } from "vuex";
 export default {
   components: {
     ModalButtons,
@@ -118,6 +119,9 @@ export default {
         this.disableBtn = true;
       }
     },
+  },
+  computed: {
+    ...mapGetters(["ongoingCustomer"]),
   },
   methods: {
     open() {
