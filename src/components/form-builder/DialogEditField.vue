@@ -13,7 +13,13 @@
       <v-card-title class="title d-flex justify-space-between align-center">
         <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
         <!-- template menu -->
-        <v-menu left offset-y transition="slide-y-transition" max-width="300px">
+        <v-menu
+          left
+          offset-y
+          transition="slide-y-transition"
+          max-width="300px"
+          v-if="storeId"
+        >
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               v-bind="attrs"
@@ -568,7 +574,10 @@
       ref="loadTemplateModal"
       @load-template="applyTemplate"
     ></load-template-modal>
-    <save-template-modal ref="saveTemplateModal"></save-template-modal>
+    <save-template-modal
+      ref="saveTemplateModal"
+      :saveFieldHandler="save"
+    ></save-template-modal>
   </v-navigation-drawer>
 </template>
 
@@ -731,7 +740,7 @@ export default {
     removeOption(i) {
       this.field.options.splice(i, 1);
     },
-    async save(bCopy = false) {
+    async save(bCopy = false, bSaveTemplate = false) {
       const vm = this;
       vm.loading = true;
       const options = {
@@ -822,8 +831,10 @@ export default {
           vm.loading = false;
         }
       }
-      this.isOpen = false;
-      this.resetModal();
+      if (!bSaveTemplate) {
+        this.isOpen = false;
+        this.resetModal();
+      }
     },
     cancel() {
       this.isOpen = false;
@@ -896,7 +907,7 @@ export default {
       try {
         const field = JSON.parse(content);
         field.id = this.field.id;
-        this.open(field);
+        this.open(field, true);
       } catch (err) {
         console.log(err);
       }
