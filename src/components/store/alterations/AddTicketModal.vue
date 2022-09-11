@@ -567,6 +567,7 @@
                       @blur="saveNotes"
                       outlined
                       placeholder="General Remarks"
+                      auto-grow
                     ></v-textarea>
                     <v-card
                       :outlined="!isFocused"

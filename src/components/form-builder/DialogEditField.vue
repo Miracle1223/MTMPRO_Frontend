@@ -10,7 +10,7 @@
     ref="editField"
   >
     <v-card flat class="pa-3 scrollable">
-      <v-card-title class="d-flex justify-space-between">
+      <v-card-title class="title d-flex justify-space-between align-center">
         <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
         <!-- template menu -->
         <v-menu left offset-y transition="slide-y-transition" max-width="300px">
@@ -24,20 +24,20 @@
               style="margin-top: -7px"
             >
               <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
-              Templates
+              Field Templates
             </v-btn>
           </template>
           <v-sheet>
             <v-list dense>
-              <v-list-item class="pl-4 py-0" @click="loadTemplate()">
-                <v-list-item-title>Load Template</v-list-item-title>
-              </v-list-item>
               <v-list-item
                 class="pl-4 py-0"
                 @click="saveTemplate()"
                 v-if="editing"
               >
-                <v-list-item-title>Save As Template</v-list-item-title>
+                <v-list-item-title>Save as template</v-list-item-title>
+              </v-list-item>
+              <v-list-item class="pl-4 py-0" @click="loadTemplate()">
+                <v-list-item-title>Load from template</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-sheet>
@@ -66,7 +66,7 @@
             <form autocomplete="off">
               <v-text-field
                 @keydown.enter.prevent
-                label="Manufacturer Code"
+                label="Manufacturer Field Code"
                 v-model="field.mfCode"
                 color="primary"
                 hide-details
@@ -168,7 +168,7 @@
           >
             <template v-slot:label>
               <div>
-                Required
+                Required field
                 <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-icon
@@ -186,7 +186,54 @@
             </template>
           </v-switch>
         </div>
-
+        <!-- Search Bar -->
+        <div class="mt-3 mb-2" style="max-width: fit-content">
+          <v-switch
+            class="ma-0"
+            color="primary darken-1"
+            dense
+            inset
+            hide-details
+            tabindex="5"
+            label="Display search bar"
+            v-model="isDisplaySearch"
+          >
+          </v-switch>
+        </div>
+        <!-- Search Bar -->
+        <div class="mt-3 mb-2" style="max-width: fit-content">
+          <v-switch
+            class="ma-0"
+            color="primary darken-1"
+            dense
+            inset
+            hide-details
+            tabindex="6"
+          >
+            <template v-slot:label>
+              <div>
+                Add Instructions
+                <v-tooltip bottom max-width="250">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      v-on="on"
+                      class="ml-1"
+                      size="15"
+                      color="grey"
+                      style="margin-top: -1px"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span
+                    >Add an reminder or instructions that are displayed when
+                    viewing the field, but are not visible on finished
+                    orders.</span
+                  >
+                </v-tooltip>
+              </div>
+            </template>
+          </v-switch>
+        </div>
         <div class="mt-5">
           <v-slide-y-reverse-transition>
             <div
@@ -263,22 +310,6 @@
                   </v-row>
                 </v-col></v-row
               >
-
-              <!-- Search Bar -->
-              <div class="mt-5 mb-5" style="max-width: fit-content">
-                <v-switch
-                  class="ma-0"
-                  color="primary darken-1"
-                  dense
-                  inset
-                  hide-details
-                  tabindex="5"
-                  label="Display search bar"
-                  v-model="isDisplaySearch"
-                >
-                </v-switch>
-              </div>
-
               <!-- Add Option -->
               <div @keydown.enter="addOption">
                 <v-row>
@@ -302,7 +333,7 @@
                         <template v-slot:activator="{ on }">
                           <v-text-field
                             @keydown.enter.prevent
-                            label="Manufacturer Code"
+                            label="Mnfr Option Code"
                             v-model="option.mfCode"
                             hide-details
                             tabindex="6"
