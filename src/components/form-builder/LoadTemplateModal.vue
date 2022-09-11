@@ -20,7 +20,7 @@
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn color="primary" depressed @click="selectTemplate()">
-          Save
+          Load
         </v-btn>
         <v-btn
           depressed

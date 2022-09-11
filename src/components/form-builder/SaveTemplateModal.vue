@@ -53,6 +53,10 @@ import { formInputRules } from "@/utils/utils";
 export default {
   props: {
     activator: String,
+    saveFieldHandler: {
+      type: Function,
+      default: () => {},
+    },
   },
   data() {
     return {
@@ -70,7 +74,7 @@ export default {
   methods: {
     open(field) {
       this.resetForm();
-      this.field = _.cloneDeep(field);
+      this.field = field;
       this.dialog = true;
     },
     resetForm() {
@@ -87,6 +91,7 @@ export default {
           return;
         }
         vm.updatingName = true;
+        await vm.saveFieldHandler(false, true);
         const template = {
           name: vm.name,
           storeId: vm.storeId,
