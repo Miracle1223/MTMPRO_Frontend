@@ -1,18 +1,26 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Load Template</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-title class="title">Load Template</v-card-title>
+      <v-card-text class="pt-2">
+        <!-- <v-list dense>
+          <v-list-item selectable v-for="template in templates" :key="template.index"
+          >
+        {{ template.name }}
+        </v-list-item>
+        </v-list> -->
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-select
-            class="text-capitalize"
-            label="Select template"
+            outlined
+            class="text-capitalize mb-n2"
+            placeholder="Select a Template"
             :rules="[rules.required]"
             item-text="name"
             item-value="content"
             :items="templates"
             v-model="curTemplate"
             required
+            :menu-props="{ offsetY: true }"
           >
           </v-select>
         </v-form>
