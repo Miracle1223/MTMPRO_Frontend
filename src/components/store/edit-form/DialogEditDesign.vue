@@ -158,6 +158,7 @@
             <!-- Completion Icon -->
             <!-- :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''" -->
             <div
+              v-if="!templateMode"
               class="d-flex align-center justify-center mr-2"
               style="margin-top: 8px"
             >
@@ -165,7 +166,7 @@
                 <template v-slot:activator="{ on }">
                   <v-icon
                     size="17"
-                    color="success"
+                    :color="!checkFormRequired ? 'success' : 'error'"
                     style="z-index: 2"
                     v-on="on"
                   >
@@ -182,7 +183,7 @@
             </div>
             <!-- Check Missing Fields Button -->
             <v-btn
-              v-if="!previewMode && !templateMode"
+              v-if="!templateMode"
               style="margin-top: 8px"
               :style="checkForm ? 'margin-left:-2px' : ''"
               :outlined="checkForm"
@@ -526,7 +527,9 @@
               </v-card-subtitle>
               <!-- Hint -->
               <v-card-text
-                v-if="selectedChildElement.hint"
+                v-if="
+                  selectedChildElement.hint && isShowHint(selectedChildElement)
+                "
                 :class="
                   $vuetify.breakpoint.xsOnly
                     ? 'pt-4 pl-7 pb-0'
@@ -2178,6 +2181,10 @@ export default {
     isDisplaySearch(field) {
       const arr = (field.extra || "").split(",");
       return arr[2] == "display";
+    },
+    isShowHint(field) {
+      const arr = (field.extra || "").split(",");
+      return arr[3] == "display";
     },
   },
   filters,

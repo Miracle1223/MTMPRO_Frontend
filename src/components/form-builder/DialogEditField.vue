@@ -10,9 +10,45 @@
     ref="editField"
   >
     <v-card flat class="pa-3 scrollable">
-      <v-card-title class="title">{{
-        editing ? "Edit Field" : "Add Field"
-      }}</v-card-title>
+      <v-card-title class="title d-flex justify-space-between align-center">
+        <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
+        <!-- template menu -->
+        <v-menu
+          left
+          offset-y
+          transition="slide-y-transition"
+          max-width="300px"
+          v-if="storeId"
+        >
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              v-bind="attrs"
+              v-on="on"
+              small
+              depressed
+              class="primary--text"
+              style="margin-top: -7px"
+            >
+              <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
+              Field Templates
+            </v-btn>
+          </template>
+          <v-sheet>
+            <v-list dense>
+              <v-list-item
+                class="pl-4 py-0"
+                @click="saveTemplate()"
+                v-if="editing"
+              >
+                <v-list-item-title>Save as template</v-list-item-title>
+              </v-list-item>
+              <v-list-item class="pl-4 py-0" @click="loadTemplate()">
+                <v-list-item-title>Load from template</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-sheet>
+        </v-menu>
+      </v-card-title>
       <v-card-text class="pt-2">
         <v-row class="mb-5">
           <!-- Field Name -->
@@ -36,7 +72,7 @@
             <form autocomplete="off">
               <v-text-field
                 @keydown.enter.prevent
-                label="Manufacturer Code"
+                label="Manufacturer Field Code"
                 v-model="field.mfCode"
                 color="primary"
                 hide-details
@@ -103,6 +139,7 @@
           tabindex="4"
           hide-details
           v-model="field.hint"
+          v-if="isShowHint"
           ><v-tooltip slot="append" left max-width="200">
             <template v-slot:activator="{ on }">
               <v-icon
@@ -138,7 +175,7 @@
           >
             <template v-slot:label>
               <div>
-                Required
+                Required field
                 <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-icon
@@ -156,7 +193,55 @@
             </template>
           </v-switch>
         </div>
-
+        <!-- Search Bar -->
+        <div class="mt-3 mb-2" style="max-width: fit-content">
+          <v-switch
+            class="ma-0"
+            color="primary darken-1"
+            dense
+            inset
+            hide-details
+            tabindex="5"
+            label="Display search bar"
+            v-model="isDisplaySearch"
+          >
+          </v-switch>
+        </div>
+        <!-- Search Bar -->
+        <div class="mt-3 mb-2" style="max-width: fit-content">
+          <v-switch
+            class="ma-0"
+            color="primary darken-1"
+            dense
+            inset
+            hide-details
+            tabindex="6"
+            v-model="isShowHint"
+          >
+            <template v-slot:label>
+              <div>
+                Add Instructions
+                <v-tooltip bottom max-width="250">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      v-on="on"
+                      class="ml-1"
+                      size="15"
+                      color="grey"
+                      style="margin-top: -1px"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span
+                    >Add an reminder or instructions that are displayed when
+                    viewing the field, but are not visible on finished
+                    orders.</span
+                  >
+                </v-tooltip>
+              </div>
+            </template>
+          </v-switch>
+        </div>
         <div class="mt-5">
           <v-slide-y-reverse-transition>
             <div
@@ -233,22 +318,6 @@
                   </v-row>
                 </v-col></v-row
               >
-
-              <!-- Search Bar -->
-              <div class="mt-5 mb-5" style="max-width: fit-content">
-                <v-switch
-                  class="ma-0"
-                  color="primary darken-1"
-                  dense
-                  inset
-                  hide-details
-                  tabindex="5"
-                  label="Display search bar"
-                  v-model="isDisplaySearch"
-                >
-                </v-switch>
-              </div>
-
               <!-- Add Option -->
               <div @keydown.enter="addOption">
                 <v-row>
@@ -272,7 +341,7 @@
                         <template v-slot:activator="{ on }">
                           <v-text-field
                             @keydown.enter.prevent
-                            label="Manufacturer Code"
+                            label="Mnfr Option Code"
                             v-model="option.mfCode"
                             hide-details
                             tabindex="6"
@@ -503,11 +572,21 @@
       :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
+    <load-template-modal
+      ref="loadTemplateModal"
+      @load-template="applyTemplate"
+    ></load-template-modal>
+    <save-template-modal
+      ref="saveTemplateModal"
+      :saveFieldHandler="save"
+    ></save-template-modal>
   </v-navigation-drawer>
 </template>
 
 <script lang="ts">
 import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
+import LoadTemplateModal from "@/components/form-builder/LoadTemplateModal.vue";
+import SaveTemplateModal from "@/components/form-builder/SaveTemplateModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
@@ -515,6 +594,8 @@ export default {
   components: {
     draggable,
     EditOptionModal,
+    LoadTemplateModal,
+    SaveTemplateModal,
   },
   props: {
     editField: Object,
@@ -524,6 +605,7 @@ export default {
       gallery: false,
       gallerySize: "md",
       isDisplaySearch: false,
+      isShowHint: false,
       drag: false,
       dragItem: false,
       isOpen: false,
@@ -661,7 +743,7 @@ export default {
     removeOption(i) {
       this.field.options.splice(i, 1);
     },
-    async save(bCopy = false) {
+    async save(bCopy = false, bSaveTemplate = false) {
       const vm = this;
       vm.loading = true;
       const options = {
@@ -752,8 +834,10 @@ export default {
           vm.loading = false;
         }
       }
-      this.isOpen = false;
-      this.resetModal();
+      if (!bSaveTemplate) {
+        this.isOpen = false;
+        this.resetModal();
+      }
     },
     cancel() {
       this.isOpen = false;
@@ -805,16 +889,40 @@ export default {
       }
     },
     generateExtraField() {
+      if (!this.isShowHint) {
+        this.field.hint = "";
+      }
       const gallery = this.gallery ? "gallery" : "list";
       const size = this.gallerySize;
       const display = this.isDisplaySearch ? "display" : "none";
-      return `${gallery},${size},${display}`;
+      const showHint = this.isShowHint ? "display" : "none";
+
+      return `${gallery},${size},${display},${showHint}`;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
+      if (field.hint) {
+        arr[3] = "display";
+      }
       this.gallery = arr[0] == "gallery";
       this.gallerySize = arr[1] || "md";
       this.isDisplaySearch = arr[2] == "display";
+      this.isShowHint = arr[3] == "display";
+    },
+    loadTemplate() {
+      this.$refs.loadTemplateModal.open();
+    },
+    saveTemplate() {
+      this.$refs.saveTemplateModal.open(this.field);
+    },
+    applyTemplate(content) {
+      try {
+        const field = JSON.parse(content);
+        field.id = this.field.id;
+        this.open(field, true);
+      } catch (err) {
+        console.log(err);
+      }
     },
   },
   computed: {
@@ -905,5 +1013,9 @@ nav::v-deep {
 .fade-up2-leave-to {
   opacity: 0;
   margin-top: 20px;
+}
+.v-list-item::v-deep {
+  min-height: 35px;
+  border: none !important;
 }
 </style>

@@ -3,7 +3,7 @@
     <template
       v-if="$vuetify.breakpoint.smAndUp && galleryView && isGalleryEnabled"
     >
-      <v-row class="mb-7">
+      <v-row class="mt-5 mb-7">
         <v-col
           v-for="(op, index) in item.options"
           v-show="isVisible(op)"
@@ -11,9 +11,9 @@
           tabindex="-1"
           :class="
             gallerySize == 'sm'
-              ? 'col-md-3'
+              ? 'col-md-3 col-sm-4'
               : gallerySize == 'md'
-              ? 'col-md-6'
+              ? 'col-md-6 col-sm-6'
               : gallerySize == 'lg'
               ? 'col-md-12'
               : ''
@@ -26,6 +26,7 @@
             class="hover-card-outline"
             :class="index === settings ? 'gallery-selected' : ''"
           >
+            <!-- Adjust imge height based on sm md lg -->
             <div
               style="background-size: contain; background-position: center"
               :style="
@@ -40,28 +41,39 @@
                 op.image +
                 ')'
               "
-            >
-              <!-- I will adjust height based on sm md lg -->
-            </div>
-            <v-card-text class="py-2 px-4">
+            ></div>
+            <v-card-text class="pt-0 pb-2 px-4">
               <div>{{ op.value }}</div>
+              <!-- manf code -->
               <div class="manf-code" v-if="showManuCode">
                 {{ op.mfCode }}
-              </div></v-card-text
-            >
-            <v-card-text>
-              <v-btn
-                depressed
-                class="mb-2"
-                @click="checkLinked"
-                tabindex="5"
-                v-if="isLinkedOption(op) && isLinkedEnabled"
-                :disabled="!isLinkedOptionSelected(op)"
-              >
-                Apply Link
-                <v-icon v-if="applied">mdi-check-circle</v-icon>
-                <v-icon v-else>mdi-diversify</v-icon>
-              </v-btn>
+              </div>
+              <!-- link button -->
+              <div v-if="isLinkedOption(op) && isLinkedEnabled">
+                <v-btn
+                  :block="
+                    $vuetify.breakpoint.smOnly &&
+                    (gallerySize == 'sm' || gallerySize == 'md')
+                  "
+                  depressed
+                  class="my-1 link-button list"
+                  @click="checkLinked"
+                  :disabled="!isLinkedOptionSelected(op)"
+                  :color="applied ? 'success' : ''"
+                >
+                  <span v-if="applied">Link Applied</span>
+                  <span v-else>Apply Link</span>
+                  <v-icon v-if="applied" size="17" right
+                    >mdi-checkbox-multiple-marked-outline</v-icon
+                  >
+                  <v-icon
+                    v-else-if="!$vuetify.breakpoint.smOnly"
+                    size="17"
+                    right
+                    >mdi-diversify</v-icon
+                  >
+                </v-btn>
+              </div>
             </v-card-text>
           </v-card>
         </v-col></v-row
