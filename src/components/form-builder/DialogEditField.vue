@@ -132,32 +132,6 @@
           </template>
         </v-select>
 
-        <!-- Field Hint -->
-        <v-text-field
-          @keydown.enter.prevent
-          label="Field Hint"
-          tabindex="4"
-          hide-details
-          v-model="field.hint"
-          v-if="isShowHint"
-          ><v-tooltip slot="append" left max-width="200">
-            <template v-slot:activator="{ on }">
-              <v-icon
-                v-on="on"
-                slot="append"
-                size="15"
-                color="grey"
-                style="margin-top: 4px"
-                >mdi-information-outline</v-icon
-              >
-            </template>
-            <span
-              >Reminders or instructions that are displayed when viewing the
-              field</span
-            >
-          </v-tooltip>
-        </v-text-field>
-
         <!-- Required Switch -->
         <div
           class="mt-7"
@@ -207,7 +181,7 @@
           >
           </v-switch>
         </div>
-        <!-- Search Bar -->
+        <!-- Show Hint -->
         <div class="mt-3 mb-2" style="max-width: fit-content">
           <v-switch
             class="ma-0"
@@ -233,15 +207,26 @@
                     >
                   </template>
                   <span
-                    >Add an reminder or instructions that are displayed when
-                    viewing the field, but are not visible on finished
-                    orders.</span
+                    >Add instructions or reminders to be displayed when filling
+                    in this field. Instructions are not displayed on the
+                    finished order PDF.</span
                   >
                 </v-tooltip>
               </div>
             </template>
           </v-switch>
         </div>
+        <!-- Field Hint -->
+        <v-slide-x-transition>
+          <v-text-field
+            @keydown.enter.prevent
+            label="Instructions"
+            tabindex="4"
+            hide-details
+            v-model="field.hint"
+            v-if="isShowHint"
+          ></v-text-field>
+        </v-slide-x-transition>
         <div class="mt-5">
           <v-slide-y-reverse-transition>
             <div
@@ -319,7 +304,7 @@
                 </v-col></v-row
               >
               <!-- Add Option -->
-              <div @keydown.enter="addOption">
+              <div @keydown.enter="addOption" class="mt-3">
                 <v-row>
                   <v-col class="col-12 col-md-7">
                     <!-- Field Options -->
