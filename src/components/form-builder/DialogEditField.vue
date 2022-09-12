@@ -139,6 +139,7 @@
           tabindex="4"
           hide-details
           v-model="field.hint"
+          v-if="isShowHint"
           ><v-tooltip slot="append" left max-width="200">
             <template v-slot:activator="{ on }">
               <v-icon
@@ -215,6 +216,7 @@
             inset
             hide-details
             tabindex="6"
+            v-model="isShowHint"
           >
             <template v-slot:label>
               <div>
@@ -603,6 +605,7 @@ export default {
       gallery: false,
       gallerySize: "md",
       isDisplaySearch: false,
+      isShowHint: false,
       drag: false,
       dragItem: false,
       isOpen: false,
@@ -886,16 +889,25 @@ export default {
       }
     },
     generateExtraField() {
+      if (!this.isShowHint) {
+        this.field.hint = "";
+      }
       const gallery = this.gallery ? "gallery" : "list";
       const size = this.gallerySize;
       const display = this.isDisplaySearch ? "display" : "none";
-      return `${gallery},${size},${display}`;
+      const showHint = this.isShowHint ? "display" : "none";
+
+      return `${gallery},${size},${display},${showHint}`;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
+      if (field.hint) {
+        arr[3] = "display";
+      }
       this.gallery = arr[0] == "gallery";
       this.gallerySize = arr[1] || "md";
       this.isDisplaySearch = arr[2] == "display";
+      this.isShowHint = arr[3] == "display";
     },
     loadTemplate() {
       this.$refs.loadTemplateModal.open();
