@@ -107,7 +107,7 @@
           item-value="type"
           label="Field Type*"
           class="field-type mb-7"
-          tabindex="3"
+          tabindex="4"
           hide-details
           :menu-props="{
             offsetY: true,
@@ -175,7 +175,7 @@
             dense
             inset
             hide-details
-            tabindex="5"
+            tabindex="6"
             label="Display search bar"
             v-model="isDisplaySearch"
           >
@@ -189,7 +189,7 @@
             dense
             inset
             hide-details
-            tabindex="6"
+            tabindex="7"
             v-model="isShowHint"
           >
             <template v-slot:label>
@@ -221,7 +221,7 @@
           <v-text-field
             @keydown.enter.prevent
             label="Instructions"
-            tabindex="4"
+            tabindex="8"
             hide-details
             v-model="field.hint"
             v-if="isShowHint"
@@ -248,8 +248,9 @@
                     class="mt-0"
                     hide-details
                   >
-                    <v-radio label="List" :value="false"></v-radio>
+                    <v-radio tabindex="9" label="List" :value="false"></v-radio>
                     <v-radio
+                      tabindex="10"
                       :value="true"
                       :disabled="!isGalleryEnabled && storeId"
                     >
@@ -310,10 +311,10 @@
                     <!-- Field Options -->
                     <form autocomplete="off">
                       <v-text-field
+                        tabindex="11"
                         @keydown.enter.prevent
                         label="Option Name"
                         v-model="option.name"
-                        tabindex="5"
                         hide-details
                         ref="optionName"
                       ></v-text-field>
@@ -325,11 +326,11 @@
                       <v-tooltip slot="append" bottom max-width="200">
                         <template v-slot:activator="{ on }">
                           <v-text-field
+                            tabindex="12"
                             @keydown.enter.prevent
                             label="Mnfr Option Code"
                             v-model="option.mfCode"
                             hide-details
-                            tabindex="6"
                           >
                             <v-icon
                               v-on="on"
@@ -356,6 +357,7 @@
                     <!-- Add Option Image -->
                     <form autocomplete="off">
                       <v-file-input
+                        tabindex="13"
                         class="pt-0 mt-0"
                         show-size
                         @keydown.enter.prevent
@@ -371,7 +373,7 @@
                 </v-row>
                 <!-- Add Option Button -->
                 <v-btn
-                  tabindex="7"
+                  tabindex="14"
                   class="mt-5"
                   elevation="0"
                   primary
@@ -479,11 +481,11 @@
                             style="min-width: 114px; margin-top: 11px"
                             ><div v-if="!dragItem && !drag">
                               <v-btn
+                                tabindex="15"
                                 class="mr-2 primary--text"
                                 @click="editOption(opt)"
                                 small
                                 depressed
-                                tabindex="8"
                               >
                                 <v-icon left size="15">mdi-pencil</v-icon>
                                 Edit Option
@@ -517,7 +519,7 @@
           :class="$vuetify.breakpoint.xs ? 'd-flex' : 'd-flex pl-8'"
         >
           <v-btn
-            tabindex="9"
+            tabindex="16"
             color="primary"
             elevation="0"
             @click="save"
@@ -540,7 +542,7 @@
             </v-chip>
           </v-btn>
           <v-btn
-            tabindex="10"
+            tabindex="17"
             @keydown.tab="$refs.firstField.focus()"
             text
             @click="cancel"
