@@ -137,7 +137,7 @@
                 <template v-slot:activator="{ on }">
                   <v-icon
                     size="17"
-                    color="success"
+                    :color="!checkFormRequired ? 'success' : 'error'"
                     style="z-index: 2"
                     v-on="on"
                   >
