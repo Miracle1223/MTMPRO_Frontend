@@ -527,7 +527,9 @@
               </v-card-subtitle>
               <!-- Hint -->
               <v-card-text
-                v-if="selectedChildElement.hint"
+                v-if="
+                  selectedChildElement.hint && isShowHint(selectedChildElement)
+                "
                 :class="
                   $vuetify.breakpoint.xsOnly
                     ? 'pt-4 pl-7 pb-0'
@@ -2179,6 +2181,10 @@ export default {
     isDisplaySearch(field) {
       const arr = (field.extra || "").split(",");
       return arr[2] == "display";
+    },
+    isShowHint(field) {
+      const arr = (field.extra || "").split(",");
+      return arr[3] == "display";
     },
   },
   filters,
