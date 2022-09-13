@@ -172,7 +172,7 @@ html {
 .v-list--dense .v-list-item {
 .v-list-item 
   {
-      min-height: 40px;
+      min-height: 40px !important;
       height: 40px !important;
   }
 }
@@ -832,7 +832,7 @@ background: $highlight-background-color !important;
 }
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
-  transform: scale(0.8);
+  transform: scale(0.76);
 }
 //adjust for cleaner text-field underline
 .v-input {
