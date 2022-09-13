@@ -64,12 +64,58 @@
         >
           <!-- :search="search" -->
           <template v-slot:[`item.userName`]="{ item }">
-            <router-link
+            <div class="d-flex align-center">
+              <v-menu
+                right
+                open-on-hover
+                offset-x
+                transition="slide-y-reverse-transition"
+                nudge-top="4"
+                min-width="300"
+                close-on-click
+                :close-on-content-click="false"
+                v-model="item.showCustomerPreviewCard"
+              >
+                <template v-slot:activator="{ on: onMenu }">
+                  <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
+                      >mdi-account-circle</v-icon
+                    > -->
+                  <!-- show preview on hover -->
+                  <div
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    v-on="onMenu"
+                    class="customer-name"
+                  >
+                    <router-link
+                      class="hover-links"
+                      :to="'/clients/' + item.id + '?tab=orders'"
+                    >
+                      {{ item | name }}
+                    </router-link>
+                  </div>
+                  <!-- else smAndDown do not show on hover -->
+                  <div v-else class="customer-name">
+                    <router-link
+                      class="hover-links"
+                      :to="'/clients/' + item.id + '?tab=orders'"
+                    >
+                      {{ item | name }}
+                    </router-link>
+                  </div>
+                </template>
+                <customer-preview-card
+                  :customer="item"
+                  :tags="tags"
+                  @close="item.showCustomerPreviewCard = false"
+                />
+              </v-menu>
+            </div>
+            <!-- <router-link
               class="hover-links"
               :to="'/clients/' + item.id + '?tab=orders'"
             >
               {{ item | name }}
-            </router-link>
+            </router-link> -->
           </template>
           <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
@@ -115,6 +161,7 @@
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
+import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 import _ from "lodash";
@@ -123,6 +170,7 @@ export default {
   components: {
     DialogCustomerInfo,
     DialogCustomerQuickAdd,
+    CustomerPreviewCard,
   },
   async created() {
     await this.fetchCustomer();
@@ -220,6 +268,9 @@ export default {
       vm.setLoading(true);
       try {
         const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
+        resp.data.forEach((item) => {
+          item.showCustomerPreviewCard = false;
+        });
         vm.customers = resp.data;
         vm.customers.forEach((el) => {
           if (el.lastOrderDate && el.lastOrderDate.length > 10) {

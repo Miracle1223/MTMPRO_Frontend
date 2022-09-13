@@ -65,6 +65,20 @@ const newR = [
     component: () => import("@/views/vendor/FabricPoConfirm.vue"),
   },
   {
+    path: "/help",
+    component: () => import("@/views/store/Help.vue"),
+    children: [
+      {
+        path: "",
+        component: () => import("@/views/Landing.vue"),
+      },
+      {
+        path: ":index",
+        component: () => import("@/components/help/HelpContent.vue"),
+      },
+    ],
+  },
+  {
     path: "/",
     component: () => import("@/views/InternalApp.vue"),
     children: routes,

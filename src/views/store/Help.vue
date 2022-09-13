@@ -10,12 +10,24 @@
             <v-card-text>
               <ul>
                 <li class="video">
-                  <router-link to="#">Customizing your order forms</router-link>
+                  <router-link to="/help/1">
+                    Customizing your order forms
+                  </router-link>
                 </li>
-                <li class="video"><a>How to create an order</a></li>
-                <li class="doc"><a href="#">Add the MTMPRO mobile app</a></li>
                 <li class="video">
-                  <a href="#">Automatic CMT fabric ordering</a>
+                  <router-link to="/help/2">
+                    How to create an order
+                  </router-link>
+                </li>
+                <li class="doc">
+                  <router-link to="/help/3">
+                    Add the MTMPRO mobile app
+                  </router-link>
+                </li>
+                <li class="video">
+                  <router-link to="/help/4">
+                    Automatic CMT fabric ordering
+                  </router-link>
                 </li>
               </ul>
             </v-card-text>
@@ -43,8 +55,9 @@
         </v-col>
         <v-divider vertical></v-divider>
         <v-col cols="12" class="col-md-6">
-          <Landing v-if="selected == 'landing'"></Landing>
-          <OrderForms v-if="selected == 'orderForms'"></OrderForms>
+          <!-- <Landing v-if="selected == 'landing'"></Landing>
+          <OrderForms v-if="selected == 'orderForms'"></OrderForms> -->
+          <router-view></router-view>
         </v-col>
         <v-divider vertical></v-divider>
         <v-col cols="12" class="col-md-3">
@@ -68,14 +81,14 @@
 <script lang="ts">
 // import { openSupportSite } from "@/utils/supportSite";
 // import iFrameResize from "iframe-resizer/js/iframeResizer";
-import Landing from "@/components/store/help/Landing.vue";
-import OrderForms from "@/components/store/help/OrderForms.vue";
+// import Landing from "@/components/store/help/Landing.vue";
+// import OrderForms from "@/components/store/help/OrderForms.vue";
 
 export default {
-  components: {
-    Landing,
-    OrderForms,
-  },
+  // components: {
+  //   Landing,
+  //   OrderForms,
+  // },
   created() {},
   data() {
     return {

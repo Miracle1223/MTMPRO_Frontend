@@ -11,8 +11,8 @@ export default {
   methods: {
     login() {
       this.$auth.loginWithRedirect();
-    }
-  }
+    },
+  },
 };
 </script>
 
