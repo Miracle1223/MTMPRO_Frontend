@@ -6,6 +6,7 @@
     no-click-animation
     transition="dialog-bottom-transition"
     class="form-builder"
+    id="form-builder"
     ><v-sheet height="100vh">
       <v-container>
         <v-row>
