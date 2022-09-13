@@ -39,6 +39,7 @@
           class="title-switch"
           :class="$vuetify.breakpoint.xsOnly ? 'pr-3' : 'pr-9'"
           v-model="bAutoLink"
+          @change="saveAutoLink"
           v-if="isLinkedEnabled"
         ></v-switch>
         <!-- Autosave Icon -->
@@ -1000,6 +1001,7 @@ export default {
         this.getShowManuCode(manuId);
       }
       this.fetchAllLinkedMeasurements();
+      this.fetchAutoLinkOption();
     },
     close() {
       this.isOpen = false;
@@ -1250,6 +1252,35 @@ export default {
           `/linked-measurement/get-all?storeId=${vm.storeId}`
         );
         vm.linkedMeasurements = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchAutoLinkOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.bAutoLink = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoLink() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/auto-link/${vm.$auth.user.sub}`, {
+          value: vm.bAutoLink,
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
