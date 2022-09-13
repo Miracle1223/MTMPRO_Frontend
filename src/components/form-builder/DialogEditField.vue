@@ -426,7 +426,10 @@
                   >
                     <transition-group name="field" tag="div">
                       <template v-for="(opt, i) in field.options">
-                        <v-list-item :key="i" class="d-flex align-center">
+                        <v-list-item
+                          :key="i"
+                          class="d-flex align-center form-item"
+                        >
                           <v-list-item-icon
                             class="d-flex"
                             @mousedown="dragItem = true"
@@ -1000,9 +1003,5 @@ nav::v-deep {
 .fade-up2-leave-to {
   opacity: 0;
   margin-top: 20px;
-}
-.v-list-item::v-deep {
-  min-height: 35px;
-  border: none !important;
 }
 </style>
