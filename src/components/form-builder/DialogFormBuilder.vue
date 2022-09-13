@@ -4,6 +4,7 @@
     persistent
     fullscreen
     transition="dialog-bottom-transition"
+    class="form-builder"
     ><v-sheet height="100vh">
       <v-container>
         <v-row>
