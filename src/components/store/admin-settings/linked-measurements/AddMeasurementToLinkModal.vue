@@ -20,7 +20,7 @@
                     >
                       <v-list-item-content>
                         <v-list-item-title>
-                          {{ manu.name }}
+                          {{ manu.showName }}
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
@@ -214,7 +214,7 @@ export default {
             manu.active = true;
           }
         });
-        vm.manufacturers = resp.data;
+        vm.manufacturers = resp.data.filter((manu) => manu.active);
         vm.manufacturers.forEach((el) => {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
