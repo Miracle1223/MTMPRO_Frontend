@@ -1281,6 +1281,11 @@ export default {
         await vm.$http.post(`/stores/auto-link/${vm.$auth.user.sub}`, {
           value: vm.bAutoLink,
         });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
