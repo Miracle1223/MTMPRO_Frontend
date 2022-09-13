@@ -3,7 +3,9 @@
     v-model="dialog"
     persistent
     fullscreen
+    no-click-animation
     transition="dialog-bottom-transition"
+    id="form-builder"
     ><v-sheet height="100vh">
       <v-container>
         <v-row>
@@ -52,11 +54,11 @@
       </v-container>
       <div class="mt-8">
         <v-tabs fixed-tabs ref="tabs" v-model="tab" class="horizontal">
-          <v-tab href="#design">
+          <v-tab href="#design" id="design">
             Style Options
             <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
           </v-tab>
-          <v-tab href="#measurements">
+          <v-tab href="#measurements" id="#measurements">
             Measurements
             <!-- <v-icon size="22">mdi-human-male-height</v-icon> -->
           </v-tab>
