@@ -1,5 +1,5 @@
 <template>
-  <div>Help {{ $route.params.index }}</div>
+  <div>Help 4</div>
 </template>
 <script>
 export default {};

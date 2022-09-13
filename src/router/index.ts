@@ -73,8 +73,20 @@ const newR = [
         component: () => import("@/views/Landing.vue"),
       },
       {
-        path: ":index",
-        component: () => import("@/components/help/HelpContent.vue"),
+        path: "1",
+        component: () => import("@/components/help/HelpContent1.vue"),
+      },
+      {
+        path: "2",
+        component: () => import("@/components/help/HelpContent2.vue"),
+      },
+      {
+        path: "3",
+        component: () => import("@/components/help/HelpContent3.vue"),
+      },
+      {
+        path: "4",
+        component: () => import("@/components/help/HelpContent4.vue"),
       },
     ],
   },
