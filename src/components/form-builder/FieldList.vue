@@ -134,7 +134,7 @@
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
             <div v-for="field in fields" :key="field.id" class="field">
-              <v-list-item>
+              <v-list-item class="form-item">
                 <v-list-item-icon
                   @mousedown="dragItem = true"
                   @mouseup="dragItem = false"
