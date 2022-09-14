@@ -33,7 +33,7 @@
             </v-card-text>
           </div>
           <!-- Settings -->
-          <div>
+          <!-- <div>
             <v-card-title class="title"> Settings </v-card-title>
             <v-card-text>
               <ul>
@@ -44,7 +44,9 @@
                 <li></li>
               </ul>
             </v-card-text>
-          </div>
+          </div> -->
+          <!-- Features -->
+          <!-- <div>
           <v-card-title class="title"> Features </v-card-title>
           <v-card-text>
             <ul>
@@ -52,12 +54,14 @@
               <li>Garment statuses</li>
             </ul>
           </v-card-text>
+          </div> -->
         </v-col>
         <v-divider vertical></v-divider>
         <v-col cols="12" class="col-md-6">
-          <!-- <Landing v-if="selected == 'landing'"></Landing>
-          <OrderForms v-if="selected == 'orderForms'"></OrderForms> -->
-          <router-view></router-view>
+          <!-- Child Component -->
+          <div class="pt-8 article">
+            <router-view></router-view>
+          </div>
         </v-col>
         <v-divider vertical></v-divider>
         <v-col cols="12" class="col-md-3">
@@ -79,16 +83,7 @@
 </template>
 
 <script lang="ts">
-// import { openSupportSite } from "@/utils/supportSite";
-// import iFrameResize from "iframe-resizer/js/iframeResizer";
-// import Landing from "@/components/store/help/Landing.vue";
-// import OrderForms from "@/components/store/help/OrderForms.vue";
-
 export default {
-  // components: {
-  //   Landing,
-  //   OrderForms,
-  // },
   created() {},
   data() {
     return {
@@ -101,8 +96,20 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.article::v-deep {
+  .v-card__title.headline {
+    font-size: 1.6rem !important;
+    font-weight: 300;
+    text-transform: none;
+    font-family: "Montserrat" !important;
+    letter-spacing: inherit !important;
+  }
+}
 a:not(:hover) {
   border-bottom: none !important;
+}
+a.router-link-active {
+  font-weight: 600 !important;
 }
 li {
   padding: 0 0 0 10px;
