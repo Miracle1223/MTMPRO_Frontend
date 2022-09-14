@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card-title class="title headline"
-      >Customizing your order forms</v-card-title
+      >Form Builder: Field Templates</v-card-title
     >
     <v-card-text>
       <div class="my-6">
