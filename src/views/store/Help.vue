@@ -8,7 +8,8 @@
           <div>
             <v-card-title class="title"> Quick Start </v-card-title>
             <v-card-text>
-              <ul>
+              Coming soon!
+              <!-- <ul>
                 <li class="video">
                   <router-link to="/help/1">
                     Customizing your order forms
@@ -29,7 +30,7 @@
                     Automatic CMT fabric ordering
                   </router-link>
                 </li>
-              </ul>
+              </ul> -->
             </v-card-text>
           </div>
           <!-- Settings -->
@@ -57,24 +58,10 @@
           </div> -->
         </v-col>
         <v-divider vertical></v-divider>
-        <v-col cols="12" class="col-md-6">
+        <v-col cols="12" class="col-md-9">
           <!-- Child Component -->
           <div class="pt-8 article">
             <router-view></router-view>
-          </div>
-        </v-col>
-        <v-divider vertical></v-divider>
-        <v-col cols="12" class="col-md-3">
-          <div class="pt-10">
-            <v-card-title class="title headline"> What's New </v-card-title>
-            <!-- Item -->
-            <div>
-              <v-card-subtitle class="caps pb-2">9/12/22</v-card-subtitle>
-              <v-card-text class="pt-0">
-                Released a new feature that allows you to add some things in the
-                upper left corner for testing purposes
-              </v-card-text>
-            </div>
           </div>
         </v-col>
       </v-row>
