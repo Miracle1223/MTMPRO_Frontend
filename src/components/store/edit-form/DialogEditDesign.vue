@@ -712,7 +712,7 @@ export default {
       secondFabric: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       hasFocus: false,
-      showManuCode: false,
+      showManuCode: true,
       search: "",
       iOs: false,
     };
@@ -1186,7 +1186,7 @@ export default {
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
-      this.showManuCode = false;
+      this.showManuCode = true;
       await this.fetchFabricSourceInfo();
 
       this.isOpen = true;

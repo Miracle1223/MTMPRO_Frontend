@@ -2111,11 +2111,24 @@ export default {
         const resp = await vm.$http.get(
           `/manufacturers?storeId=${this.storeId}`
         );
-        this.manufacturers = resp.data;
-        this.manufacturers.forEach((el) => {
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id == manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+        });
+        vm.manufacturers = resp.data.filter((manu) => manu.active);
+        vm.manufacturers.forEach((el) => {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
+              if (ele.storeId === vm.storeId) {
                 el["showName"] = ele.displayName ? ele.displayName : null;
               }
             });
