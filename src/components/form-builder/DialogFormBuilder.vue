@@ -38,9 +38,9 @@
                 :block="$vuetify.breakpoint.xs"
                 elevation="0"
               >
-                Save and Close
+                Close
               </v-btn>
-              <v-btn
+              <!-- <v-btn
                 outlined
                 @click="save"
                 color="primary"
@@ -48,7 +48,7 @@
                 :block="$vuetify.breakpoint.xs"
               >
                 Save Changes
-              </v-btn>
+              </v-btn> -->
             </v-card>
           </v-col>
         </v-row>
@@ -75,6 +75,7 @@
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
+                    @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
@@ -110,6 +111,7 @@
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
+                    @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
                   ></field-list>
@@ -357,11 +359,11 @@ export default {
           payload,
           options
         );
-        const obj = {
-          message: "Form saved",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        // const obj = {
+        //   message: "Form saved",
+        //   color: "success",
+        // };
+        // vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -372,7 +374,7 @@ export default {
       vm.savingData = false;
     },
     saveAndExit() {
-      this.save();
+      // this.save();
       setTimeout(() => {
         this.tab = 0;
       }, 300);
@@ -405,6 +407,7 @@ export default {
         });
       }
       this.$refs.mfcDesign.resetRemovePrompt();
+      await this.save();
     },
     async deleteFormField(id) {
       const vm = this;
@@ -438,6 +441,7 @@ export default {
           el.sortOrder = el.sortOrder + 1;
         }
       });
+      this.save();
     },
     updateDesignOrder(val) {
       this.designOptionFields.forEach((el) => {
@@ -445,6 +449,7 @@ export default {
           el.sortOrder = el.sortOrder + 1;
         }
       });
+      this.save();
     },
     activePreviewMode() {
       const vm = this;
