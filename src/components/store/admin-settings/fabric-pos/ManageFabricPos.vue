@@ -338,7 +338,7 @@ export default {
     EditShippingModal,
     AddNoteModal,
   },
-  async created() {
+  async mounted() {
     this.getManufacturers();
     this.fetchScheduleData();
     this.fetchReplyEmail();
@@ -387,6 +387,13 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
+    async init() {
+      this.getManufacturers();
+      this.fetchScheduleData();
+      this.fetchReplyEmail();
+      await this.fetchSelectedFabricSources();
+      await this.fetchSelectedFabricSourceEmails();
+    },
     async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(

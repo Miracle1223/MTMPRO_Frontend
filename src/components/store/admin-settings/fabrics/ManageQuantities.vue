@@ -102,10 +102,12 @@ import { mapActions, mapGetters } from "vuex";
 import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
 import EditDefaultQuantityModal from "@/components/store/admin-settings/fabrics/EditDefaultQuantityModal.vue";
 import AddDefaultQuantityModal from "@/components/store/admin-settings/fabrics/AddDefaultQuantityModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 
 export default {
   components: {
     EditUnitModal,
+    DialogDeleteItem,
     AddDefaultQuantityModal,
     EditDefaultQuantityModal,
   },

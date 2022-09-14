@@ -40,7 +40,6 @@
                         >mdi-eye-outline</v-icon
                       >Preview Form</v-btn
                     > -->
-
               <!-- <v-btn
                 outlined
                 @click="save"
@@ -76,6 +75,7 @@
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
+                    @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
@@ -111,6 +111,7 @@
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
+                    @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
                   ></field-list>
@@ -352,28 +353,28 @@ export default {
         payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
         payload["storeId"] = vm.storeId;
       }
-      // try {
-      //   const gttfReq = await vm.$http.put(
-      //     "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
-      //     payload,
-      //     options
-      //   );
-      //   const obj = {
-      //     message: "Form saved",
-      //     color: "success",
-      //   };
-      //   vm.$root.openSnackbar(obj);
-      // } catch (error) {
-      //   const obj = {
-      //     message: `${error.response.statusText}`,
-      //     color: "error",
-      //   };
-      //   vm.$root.openSnackbar(obj);
-      // }
+      try {
+        const gttfReq = await vm.$http.put(
+          "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
+          payload,
+          options
+        );
+        // const obj = {
+        //   message: "Form saved",
+        //   color: "success",
+        // };
+        // vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
       vm.savingData = false;
     },
     saveAndExit() {
-      this.save();
+      // this.save();
       setTimeout(() => {
         this.tab = 0;
       }, 300);
@@ -406,6 +407,7 @@ export default {
         });
       }
       this.$refs.mfcDesign.resetRemovePrompt();
+      await this.save();
     },
     async deleteFormField(id) {
       const vm = this;
@@ -439,6 +441,7 @@ export default {
           el.sortOrder = el.sortOrder + 1;
         }
       });
+      this.save();
     },
     updateDesignOrder(val) {
       this.designOptionFields.forEach((el) => {
@@ -446,6 +449,7 @@ export default {
           el.sortOrder = el.sortOrder + 1;
         }
       });
+      this.save();
     },
     activePreviewMode() {
       const vm = this;
