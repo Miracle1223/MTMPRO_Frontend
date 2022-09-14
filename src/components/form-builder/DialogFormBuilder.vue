@@ -13,8 +13,18 @@
             <v-card flat>
               <v-card-title class="px-0 pt-0 pb-2 headline">
                 Customize Form
+                <v-spacer></v-spacer>
+                <v-btn
+                  @click="saveAndExit"
+                  color="primary"
+                  class="mr-2"
+                  :block="$vuetify.breakpoint.xs"
+                  elevation="0"
+                >
+                  Save and Exit
+                </v-btn>
               </v-card-title>
-              <v-card-title class="pa-0 mb-5 title">
+              <v-card-title class="pa-0 title">
                 {{ manufacturer ? manufacturer.name : null }} {{ garmentType }}
               </v-card-title>
 
@@ -30,15 +40,6 @@
                         >mdi-eye-outline</v-icon
                       >Preview Form</v-btn
                     > -->
-              <v-btn
-                @click="saveAndExit"
-                color="primary"
-                class="mr-2"
-                :block="$vuetify.breakpoint.xs"
-                elevation="0"
-              >
-                Close
-              </v-btn>
               <!-- <v-btn
                 outlined
                 @click="save"
@@ -53,7 +54,7 @@
         </v-row>
       </v-container>
       <div class="mt-8">
-        <v-tabs fixed-tabs ref="tabs" v-model="tab" class="horizontal">
+        <v-tabs fixed-tabs ref="tabs" v-model="tab">
           <v-tab href="#design" id="design">
             Style Options
             <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
@@ -66,7 +67,7 @@
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="design"
-              transition="fade-up"
+              :transition="false"
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
@@ -99,7 +100,7 @@
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="measurements"
-              transition="fade-up"
+              :transition="false"
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
@@ -494,7 +495,7 @@ export default {
 
 <style scoped lang="scss">
 .v-tab::v-deep {
-  max-width: 382px;
+  max-width: 408px;
 }
 .v-tabs::v-deep .v-slide-group__content {
   margin-left: 0 !important;
