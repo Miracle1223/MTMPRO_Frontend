@@ -1,9 +1,9 @@
 <template>
   <v-container class="pt-0">
     <v-card flat>
-      <v-row>
+      <v-row style="height: calc(100vh - 46px)">
         <v-col cols="12" class="col-md-3">
-          <v-card-title class="title headline pt-12">Help</v-card-title>
+          <v-card-title class="title headline pt-10">Help</v-card-title>
           <!-- Quick Start -->
           <div>
             <v-card-title class="title"> Quick Start </v-card-title>
@@ -60,7 +60,7 @@
         <v-divider vertical></v-divider>
         <v-col cols="12" class="col-md-9">
           <!-- Child Component -->
-          <div class="pt-8 article">
+          <div class="pt-6 article">
             <router-view></router-view>
           </div>
         </v-col>

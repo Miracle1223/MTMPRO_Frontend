@@ -1,28 +1,45 @@
 <template>
-  <div class="mt-n10">
-    <v-row>
-      <v-col cols="12" class="col-md-6">
-        <!-- Child Component -->
-        <div class="pt-8 article">Here is the main area.</div>
-      </v-col>
-      <v-divider vertical></v-divider>
-      <v-col cols="12" class="col-md-3">
-        <div class="pt-10">
-          <v-card-title class="title headline"> What's New </v-card-title>
-          <!-- Item -->
-          <div>
-            <v-card-subtitle class="caps pb-2">9/12/22</v-card-subtitle>
-            <v-card-text class="pt-0">
-              Released a new feature that allows you to add some things in the
-              upper left corner for testing purposes
-            </v-card-text>
-          </div>
-        </div>
-      </v-col>
-    </v-row>
+  <div>
+    <v-card-title class="title headline"> What's New </v-card-title>
+    <!-- Item -->
+    <div>
+      <v-card-subtitle class="caps pb-2">9/14/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <ul>
+          <li>
+            Form builder UX/UI improvements, including field sequence autosaving
+          </li>
+          <li>Removed inactive manufacturers from Garments filters list</li>
+        </ul>
+      </v-card-text>
+      <v-card-subtitle class="caps pb-2">9/12/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <ul>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>Added
+            'Field Templates' which can save form fields and be loaded across
+            different order forms
+          </li>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip
+            >Addition of new help module
+          </li>
+          <li>
+            Linking measurements 'Auto-link' toggle on measurement form now
+            saves the toggle setting
+          </li>
+        </ul>
+      </v-card-text>
+    </div>
   </div>
 </template>
 <script>
 export default {};
 </script>
-<style lang="scss"></style>
+<style lang="scss">
+.new-chip {
+  max-height: 18px;
+  padding: 0 5px;
+  margin-right: 6px;
+}
+</style>
