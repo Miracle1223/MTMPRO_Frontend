@@ -65,32 +65,6 @@ const newR = [
     component: () => import("@/views/vendor/FabricPoConfirm.vue"),
   },
   {
-    path: "/help",
-    component: () => import("@/views/store/Help.vue"),
-    children: [
-      {
-        path: "",
-        component: () => import("@/components/help/Landing.vue"),
-      },
-      {
-        path: "1",
-        component: () => import("@/components/help/HelpContent1.vue"),
-      },
-      {
-        path: "2",
-        component: () => import("@/components/help/HelpContent2.vue"),
-      },
-      {
-        path: "3",
-        component: () => import("@/components/help/HelpContent3.vue"),
-      },
-      {
-        path: "4",
-        component: () => import("@/components/help/HelpContent4.vue"),
-      },
-    ],
-  },
-  {
     path: "/",
     component: () => import("@/views/InternalApp.vue"),
     children: routes,

@@ -276,6 +276,12 @@
               </v-list-item-content>
             </v-list-item>
             <v-divider></v-divider>
+            <v-list-item @click="$router.push('/help')" class="pl-4 pr-10">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-help-circle-outline</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Help</v-list-item-title>
+            </v-list-item>
             <!-- <v-list-item to="/profile" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-account-box-outline</v-icon>

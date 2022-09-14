@@ -488,6 +488,7 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
+      this.$emit("updatedSortOrder");
     },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;

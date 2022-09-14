@@ -677,7 +677,7 @@ export default {
       refreshRequired: false,
       enableDeviation: false,
       hasFocus: false,
-      showManuCode: false,
+      showManuCode: true,
       bDisableSetDefault: false,
       search: "",
       linkedMeasurements: [],
@@ -988,7 +988,7 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    open(showManuCode = false, manuId) {
+    open(showManuCode = true, manuId) {
       this.isOpen = true;
       this.enableDeviation = false;
       this.setDefault();
