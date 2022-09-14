@@ -1,27 +1,40 @@
 <template>
   <v-container class="pt-0">
     <v-card flat>
-      <v-row>
+      <v-row style="height: calc(100vh - 46px)">
         <v-col cols="12" class="col-md-3">
-          <v-card-title class="title headline pt-12">Help</v-card-title>
+          <v-card-title class="title headline pt-10">Help</v-card-title>
           <!-- Quick Start -->
           <div>
             <v-card-title class="title"> Quick Start </v-card-title>
             <v-card-text>
-              <ul>
+              Coming soon!
+              <!-- <ul>
                 <li class="video">
-                  <router-link to="#">Customizing your order forms</router-link>
+                  <router-link to="/help/1">
+                    Customizing your order forms
+                  </router-link>
                 </li>
-                <li class="video"><a>How to create an order</a></li>
-                <li class="doc"><a href="#">Add the MTMPRO mobile app</a></li>
                 <li class="video">
-                  <a href="#">Automatic CMT fabric ordering</a>
+                  <router-link to="/help/2">
+                    How to create an order
+                  </router-link>
                 </li>
-              </ul>
+                <li class="doc">
+                  <router-link to="/help/3">
+                    Add the MTMPRO mobile app
+                  </router-link>
+                </li>
+                <li class="video">
+                  <router-link to="/help/4">
+                    Automatic CMT fabric ordering
+                  </router-link>
+                </li>
+              </ul> -->
             </v-card-text>
           </div>
           <!-- Settings -->
-          <div>
+          <!-- <div>
             <v-card-title class="title"> Settings </v-card-title>
             <v-card-text>
               <ul>
@@ -32,7 +45,9 @@
                 <li></li>
               </ul>
             </v-card-text>
-          </div>
+          </div> -->
+          <!-- Features -->
+          <!-- <div>
           <v-card-title class="title"> Features </v-card-title>
           <v-card-text>
             <ul>
@@ -40,24 +55,13 @@
               <li>Garment statuses</li>
             </ul>
           </v-card-text>
+          </div> -->
         </v-col>
         <v-divider vertical></v-divider>
-        <v-col cols="12" class="col-md-6">
-          <Landing v-if="selected == 'landing'"></Landing>
-          <OrderForms v-if="selected == 'orderForms'"></OrderForms>
-        </v-col>
-        <v-divider vertical></v-divider>
-        <v-col cols="12" class="col-md-3">
-          <div class="pt-10">
-            <v-card-title class="title headline"> What's New </v-card-title>
-            <!-- Item -->
-            <div>
-              <v-card-subtitle class="caps pb-2">9/12/22</v-card-subtitle>
-              <v-card-text class="pt-0">
-                Released a new feature that allows you to add some things in the
-                upper left corner for testing purposes
-              </v-card-text>
-            </div>
+        <v-col cols="12" class="col-md-9">
+          <!-- Child Component -->
+          <div class="pt-6 article">
+            <router-view></router-view>
           </div>
         </v-col>
       </v-row>
@@ -66,16 +70,7 @@
 </template>
 
 <script lang="ts">
-// import { openSupportSite } from "@/utils/supportSite";
-// import iFrameResize from "iframe-resizer/js/iframeResizer";
-import Landing from "@/components/store/help/Landing.vue";
-import OrderForms from "@/components/store/help/OrderForms.vue";
-
 export default {
-  components: {
-    Landing,
-    OrderForms,
-  },
   created() {},
   data() {
     return {
@@ -88,8 +83,20 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.article::v-deep {
+  .v-card__title.headline {
+    font-size: 1.6rem !important;
+    font-weight: 300;
+    text-transform: none;
+    font-family: "Montserrat" !important;
+    letter-spacing: inherit !important;
+  }
+}
 a:not(:hover) {
   border-bottom: none !important;
+}
+a.router-link-active {
+  font-weight: 600 !important;
 }
 li {
   padding: 0 0 0 10px;
