@@ -70,7 +70,7 @@ const newR = [
     children: [
       {
         path: "",
-        component: () => import("@/views/Landing.vue"),
+        component: () => import("@/components/help/Landing.vue"),
       },
       {
         path: "1",

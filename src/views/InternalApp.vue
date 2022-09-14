@@ -184,11 +184,10 @@
               v-if="!$auth.isGlobalAdmin"
               icon
               small
-              @click="toggleHelp()"
+              :to="'/Help'"
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-2"
-              :class="{ 'v-btn--active': helpDrawer }"
             >
               <v-icon dark color="white" size="16"
                 >mdi-help-circle-outline</v-icon
