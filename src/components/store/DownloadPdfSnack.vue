@@ -35,15 +35,22 @@ export default {
     return {
       isOpen: false,
       currentTime: 0,
+      obj: {
+        message: "download",
+        color: "success",
+        timeout: 30000,
+        isDownload: true,
+      },
     };
   },
   methods: {
     open() {
-      this.isOpen = true;
-      this.syncPbar();
+      // this.isOpen = true;
+      // this.syncPbar();
+      this.$root.openSnackbar(this.obj);
     },
     close() {
-      this.isOpen = false;
+      this.$root.removeSnackbar(this.obj);
     },
     syncPbar() {
       //Create a timeout every 100 miliseconds
