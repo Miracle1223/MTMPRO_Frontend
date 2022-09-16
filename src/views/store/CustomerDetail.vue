@@ -572,6 +572,7 @@ export default {
       customer: "customer/getCustomer",
       garmentTypes: "customer/getGarmentTypes",
       ongoingCustomer: "ongoingCustomer",
+      isAltsEnabled: "isAltsEnabled",
     }),
     address() {
       const vm = this;
