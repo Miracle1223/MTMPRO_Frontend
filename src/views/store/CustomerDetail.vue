@@ -240,7 +240,7 @@
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
         <v-tab href="#orders"> Orders </v-tab>
         <v-tab href="#measurements"> Measurements </v-tab>
-        <v-tab href="#alterations"> Alterations </v-tab>
+        <v-tab href="#alterations" v-if="isAltsEnabled"> Alterations </v-tab>
         <v-tab href="#wardrobe">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
@@ -274,7 +274,11 @@
           </v-tab-item>
 
           <!--Alterations-->
-          <v-tab-item value="alterations" :transition="false">
+          <v-tab-item
+            value="alterations"
+            :transition="false"
+            v-if="isAltsEnabled"
+          >
             <v-container class="py-0">
               <CustomerAlterations
                 :customer="customer"
@@ -568,6 +572,7 @@ export default {
       customer: "customer/getCustomer",
       garmentTypes: "customer/getGarmentTypes",
       ongoingCustomer: "ongoingCustomer",
+      isAltsEnabled: "isAltsEnabled",
     }),
     address() {
       const vm = this;
