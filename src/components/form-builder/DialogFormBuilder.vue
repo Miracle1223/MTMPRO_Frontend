@@ -155,7 +155,7 @@
   </v-dialog>
 </template>
 
-<script lang="ts">
+<script>
 import FieldList from "@/components/form-builder/FieldList.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
