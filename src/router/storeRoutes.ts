@@ -72,6 +72,7 @@ export const storeRoutes = [
     name: "admin-settings",
     component: () => import("../views/store/AdminSettings.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+    alias: ["/admin-settings/edit"],
   },
   // {
   //   path: "/help",
