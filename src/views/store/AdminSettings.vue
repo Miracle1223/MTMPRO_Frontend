@@ -22,7 +22,7 @@
               <v-tab href="#manufacturers" @click="curManu = null"
                 ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
               </v-tab>
-              <v-tab href="#alterations"
+              <v-tab href="#alterations" v-if="isAltsEnabled"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
               >
               <v-tab href="#linked_measurements" class="text-left">
@@ -97,7 +97,7 @@
             <v-tab href="#manufacturers" @click="curManu = null"
               ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
             </v-tab>
-            <v-tab href="#alterations"
+            <v-tab href="#alterations" v-if="isLinkedEnabled"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
             >
             <v-tab href="#linked_measurements">
@@ -153,7 +153,12 @@
                 v-else
               ></ManageStoreManufacturers>
             </v-tab-item>
-            <v-tab-item value="alterations" class="mb-10" :transition="false">
+            <v-tab-item
+              value="alterations"
+              class="mb-10"
+              :transition="false"
+              v-if="isAltsEnabled"
+            >
               <Alterations ref="alterations"></Alterations>
             </v-tab-item>
             <v-tab-item
@@ -254,7 +259,7 @@ export default {
     }, 1000);
   },
   computed: {
-    ...mapGetters(["isLinkedEnabled", "isPOEnabled"]),
+    ...mapGetters(["isLinkedEnabled", "isAltsEnabled", "isPOEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {

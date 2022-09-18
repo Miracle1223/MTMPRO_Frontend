@@ -110,6 +110,9 @@ new Vue({
     openSnackbar(obj) {
       this.$children[0].$children[0].$children[0].openSnackbar(obj);
     },
+    removeSnackbar(obj) {
+      this.$children[0].$children[0].$children[0].removeSnackbar(obj);
+    },
     openPrompt(obj) {
       this.$children[0].$children[0].$children[0].openPrompt(obj);
     },
