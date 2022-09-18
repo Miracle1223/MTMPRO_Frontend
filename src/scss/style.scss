@@ -430,7 +430,7 @@ nav.v-navigation-drawer {
        color: #444 !important;
       > .theme--light.v-icon {
         // color: var(--v-primary-base) !important;
-        color: #444 !important;
+        color: #444 ;
         // color: #333 !important;
       }
       &:before {
@@ -813,7 +813,7 @@ background: $highlight-background-color !important;
 //adjust icon and text on dense outlined
 // .v-text-field:not(.v-text-field--outlined):not(.v-text-field--solo-flat)
 //   .v-label--active {
-//   max-width: 133%;
+//   max-wdth: 133%;
 //   transform: translateY(-16px) scale(0.75);
 // }
 

@@ -2,22 +2,49 @@
   <div>
     <v-card flat>
       <v-card-title class="headline">Fabric Ordering</v-card-title>
-      <template v-if="isPOEnabled">
-        <!-- <v-card-text class="pt-2 pb-75">
-          Set up everything needed to automatically send fabric puchase orders
-          to all of your Fabric Sources.
-        </v-card-text> -->
-
-        <!-- <v-card-text>
-        Manage fabric stuff!
-        <a
-          href="https://my.mtmpro.com/support-site#/103"
-          target="_blank"
-          class="ml-2"
-          >Learn more</a
-        >
-        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
-      </v-card-text> -->
+      <v-card-text
+        class="pa-3 mx-6 mt-3 mb-8"
+        style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
+        v-if="!isPOEnabled"
+      >
+        <div>
+          <v-btn
+            dark
+            color="#4b9ed6"
+            depressed
+            class="mb-1"
+            @click="$refs.upgradeModal.open()"
+          >
+            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>Upgrade
+          </v-btn>
+        </div>
+        <div class="mt-3">
+          <ul class="pr-6">
+            <li>
+              Automatically generate and send fabric purchase orders by email to
+              your existing mills and distributors
+            </li>
+            <li>
+              Order substitute fabrics with one click, and MTMPRO
+              automatically...
+              <ol>
+                <li>Updates the original garment order</li>
+                <li>Notifies the manufacturer of the change</li>
+                <li>Orders the new fabric</li>
+              </ol>
+            </li>
+            <li>
+              Fabric can be ordered any time with one click, and no other action
+              is required
+            </li>
+            <li>Indicators show when fabric orders have been received</li>
+          </ul>
+          <div class="mt-3">
+            <router-link :to="'/help/3'">Learn more</router-link>
+          </div>
+        </div>
+      </v-card-text>
+      <v-card flat :disabled="!isPOEnabled">
         <v-card-title class="title pb-2">Order Sending Schedule</v-card-title>
         <v-card-text class="pt-0">
           <div class="pb-0">
@@ -314,16 +341,12 @@
             </template>
           </v-data-table>
         </v-card-text>
-      </template>
-      <template v-else>
-        Use MTMPRO to automatically place orders for to any fabric mill or
-        distributor. <a href="mailto:info@mtmpro.com">Contact us</a> to upgrade
-        your account and enable this functionality.
-      </template>
+      </v-card>
     </v-card>
 
     <add-note-modal ref="editShippingModal" />
     <edit-shipping-modal ref="shippingModal"></edit-shipping-modal>
+    <upgrade-modal ref="upgradeModal" />
   </div>
 </template>
 
@@ -332,11 +355,13 @@ import { mapActions, mapGetters } from "vuex";
 import { formInputRules, times, am_pm, timezones } from "@/utils/utils";
 import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal.vue";
+import UpgradeModal from "@/components/store/UpgradeModal";
 
 export default {
   components: {
     EditShippingModal,
     AddNoteModal,
+    UpgradeModal,
   },
   async mounted() {
     this.getManufacturers();
