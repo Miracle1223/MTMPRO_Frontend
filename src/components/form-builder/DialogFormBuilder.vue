@@ -228,6 +228,13 @@ export default {
   // beforeDestroy() {
   //   document.removeEventListener("keydown", this.saveKey);
   // },
+  watch: {
+    dialog(v) {
+      if (!v) {
+        this.$emit("closed");
+      }
+    },
+  },
   methods: {
     openSupportSite,
     ...mapActions({

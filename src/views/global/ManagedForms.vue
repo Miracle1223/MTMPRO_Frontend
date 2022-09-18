@@ -133,6 +133,7 @@
     <manage-template
       :manufacturer="manufacturer"
       :garmentType="garmentType"
+      @closed="$router.push('/managed-forms')"
       ref="mt"
     />
   </v-container>
@@ -151,6 +152,9 @@ export default {
   },
   async created() {
     await this.fetchForms();
+    if (this.$route.path != "/managed-forms") {
+      this.$router.push("/managed-forms");
+    }
   },
   data() {
     return {
@@ -241,6 +245,7 @@ export default {
       }
     },
     manageDefaultTemplate(gt, item) {
+      this.$router.push("/managed-forms/edit");
       this.garmentType = item.garmentName;
       this.manufacturer = item.manufacturer;
       this.$refs.mt.open(gt, item);
