@@ -22,9 +22,6 @@
               <v-tab href="#manufacturers" @click="curManu = null"
                 ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
               </v-tab>
-              <v-tab href="#alterations" v-if="isAltsEnabled"
-                ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
-              >
               <v-tab href="#linked_measurements" class="text-left">
                 <v-icon left size="17">mdi-diversify</v-icon>Linked
                 <br />Measurements
@@ -36,6 +33,15 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
+              <v-tab href="#alterations" v-if="isAltsEnabled"
+                ><v-icon left size="17">mdi-tag</v-icon>Alterations<v-icon
+                  size="19"
+                  class="d-flex ml-auto"
+                  v-if="!isAltsEnabled"
+                  color="upgrade"
+                  >mdi-arrow-up-bold-circle</v-icon
+                ></v-tab
+              >
 
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Templates</v-card-subtitle
