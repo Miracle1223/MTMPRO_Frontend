@@ -364,6 +364,9 @@
 </template>
 <script lang="ts">
 export default {
+  props: {
+    activator: String,
+  },
   data() {
     return {
       dialog: true,

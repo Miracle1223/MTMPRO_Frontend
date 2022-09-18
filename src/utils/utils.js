@@ -201,6 +201,32 @@ const filters = {
       console.log(e.message);
     }
   },
+  formatyear(date) {
+    if (!date || typeof date != "object") {
+      return null;
+    }
+    try {
+      const year = `${date.getFullYear()}`;
+      const month = `${date.getMonth() + 1}`;
+      const day = `${date.getDate()}`;
+      return `${month}/${day}/${year}`;
+    } catch (e) {
+      console.log(e.message);
+    }
+  },
+  formatyear1(date) {
+    if (!date || typeof date != "object") {
+      return null;
+    }
+    try {
+      const year = `${date.getFullYear()}`;
+      const month = `${date.getMonth() + 1}`;
+      const day = `${date.getDate()}`;
+      return `${year}-${month}-${day}`;
+    } catch (e) {
+      console.log(e.message);
+    }
+  },
   isSelected(value) {
     const { inputType } = value || {};
     let returnVal = "";

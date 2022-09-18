@@ -704,7 +704,6 @@ export default {
       this.counter++;
     },
     initStatesForStep2() {
-      this.isRush = false;
       this.isPlaceGarment = true;
       this.isDownload = true;
       if (this.$refs.img1) {
@@ -728,9 +727,13 @@ export default {
     },
     open(ticket) {
       this.initStatesForStep1();
-      console.log(ticket);
       this.ticket = ticket;
       this.notes = ticket.note;
+      this.expectedBy = filters.formatyear(ticket.garmentObj.expectedBy);
+      this.defaultFormatDate = filters.formatyear1(
+        ticket.garmentObj.expectedBy
+      );
+      this.isRush = ticket.garmentObj.priority == "rush";
       this.selectedAlterations = ticket.fields.map((field) => {
         return {
           id: field.id,
@@ -750,6 +753,7 @@ export default {
         this.$refs.downloadPdfSnack.close();
       }
       this.fetchAlterationFields();
+      this.getGarmentIds();
     },
     reset() {
       this.dialog = false;
