@@ -52,14 +52,18 @@
       <v-card-text class="pt-2">
         <v-row class="mb-5">
           <!-- Field Name -->
-          <v-col class="col-12 col-md-7"
+          <v-col
+            class="col-12"
+            :class="field.inputType == 'SECTION' ? 'col-md-12' : 'col-md-7'"
             ><form autocomplete="off">
               <v-text-field
                 ref="firstField"
                 @keydown.enter.prevent
                 :autofocus="!field.name"
                 v-model="field.name"
-                label="Field Name*"
+                :label="
+                  field.inputType == 'SECTION' ? 'Section Name*' : 'Field Name*'
+                "
                 color="primary"
                 hide-details
                 tabindex="2"
@@ -168,7 +172,14 @@
           </v-switch>
         </div>
         <!-- Search Bar -->
-        <div class="mt-3 mb-2" style="max-width: fit-content">
+        <div
+          class="mt-3 mb-2"
+          style="max-width: fit-content"
+          v-if="
+            field.inputType == 'SINGLE_SELECT' ||
+            field.inputType == 'SINGLE_SELECT'
+          "
+        >
           <v-switch
             class="ma-0"
             color="primary darken-1"
@@ -182,7 +193,11 @@
           </v-switch>
         </div>
         <!-- Show Hint -->
-        <div class="mt-3 mb-2" style="max-width: fit-content">
+        <div
+          class="mt-3 mb-2"
+          style="max-width: fit-content"
+          v-if="field.inputType != 'SECTION'"
+        >
           <v-switch
             class="ma-0"
             color="primary darken-1"

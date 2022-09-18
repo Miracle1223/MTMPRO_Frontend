@@ -102,6 +102,12 @@
                 v-model="form.isLinkedEnabled"
               ></v-switch>
             </v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
+              <v-switch
+                label="Alterations"
+                v-model="form.isAltsEnabled"
+              ></v-switch>
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
@@ -135,6 +141,7 @@ export default {
       isPOEnabled: false,
       isGalleryEnabled: false,
       isLinkedEnabled: false,
+      isAltsEnabled: false,
     });
     return {
       isOpen: false,
@@ -230,6 +237,7 @@ export default {
             isPOEnabled: vm.form.isPOEnabled,
             isGalleryEnabled: vm.form.isGalleryEnabled,
             isLinkedEnabled: vm.form.isLinkedEnabled,
+            isAltsEnabled: vm.form.isAltsEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

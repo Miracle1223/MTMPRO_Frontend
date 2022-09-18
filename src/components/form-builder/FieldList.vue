@@ -32,8 +32,8 @@
             ><v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
             >
-            This form automatically includes fabric information and design
-            photos
+            This form automatically includes sections for fabric information and
+            style photos.
 
             <!-- <div><v-switch dense inset color="grey darken-4" label="Display fabric information for this garment">
             </v-switch></div> 
@@ -220,7 +220,7 @@
                       small
                       depressed
                     >
-                      <v-icon left size="15">mdi-content-copy</v-icon>
+                      <v-icon left size="14">mdi-content-copy</v-icon>
                       Copy
                     </v-btn>
 
@@ -488,6 +488,7 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
+      this.$emit("updatedSortOrder");
     },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;

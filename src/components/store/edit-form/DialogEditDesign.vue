@@ -712,7 +712,7 @@ export default {
       secondFabric: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       hasFocus: false,
-      showManuCode: false,
+      showManuCode: true,
       search: "",
       iOs: false,
     };
@@ -814,8 +814,10 @@ export default {
         }
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          singleGarmentFields = singleGarmentFields.filter((field) =>
-            field.name.toLowerCase().includes(lowerSearch)
+          singleGarmentFields = singleGarmentFields.filter(
+            (field) =>
+              field.name.toLowerCase().includes(lowerSearch) &&
+              field.inputType != "SECTION"
           );
         }
         if (vm.checkForm) {
@@ -915,7 +917,11 @@ export default {
         // }
         aoutput.forEach((el) => {
           return el.form.map((el) => {
-            el["tid"] = tcounter++;
+            if (el.inputType == "SECTION") {
+              el["tid"] = -1;
+            } else {
+              el["tid"] = tcounter++;
+            }
           });
         });
 
@@ -956,7 +962,8 @@ export default {
               el.name != "expected by" &&
               el.name != "priority" &&
               el.name != "last order" &&
-              el.name.toLowerCase().includes(lowerSearch)
+              el.name.toLowerCase().includes(lowerSearch) &&
+              el.inputType != "SECTION"
           );
         } else {
           filteredBT = filteredBT.filter(
@@ -994,7 +1001,8 @@ export default {
             val = el.childFields.filter(
               (fel) =>
                 fel.type === "DESIGN_OPTION" &&
-                fel.name.toLowerCase().includes(lowerSearch)
+                fel.name.toLowerCase().includes(lowerSearch) &&
+                fel.inputType != "SECTION"
             );
           } else {
             val = el.childFields.filter((fel) => fel.type === "DESIGN_OPTION");
@@ -1093,7 +1101,11 @@ export default {
         // }
         aoutput.forEach((el) => {
           return el.form.map((el) => {
-            el["tid"] = tcounter++;
+            if (el.inputType == "SECTION") {
+              el["tid"] = -1;
+            } else {
+              el["tid"] = tcounter++;
+            }
           });
         });
 
@@ -1186,7 +1198,7 @@ export default {
       this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
-      this.showManuCode = false;
+      this.showManuCode = true;
       await this.fetchFabricSourceInfo();
 
       this.isOpen = true;

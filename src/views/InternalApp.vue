@@ -184,11 +184,10 @@
               v-if="!$auth.isGlobalAdmin"
               icon
               small
-              @click="toggleHelp()"
+              :to="'/Help'"
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-2"
-              :class="{ 'v-btn--active': helpDrawer }"
             >
               <v-icon dark color="white" size="16"
                 >mdi-help-circle-outline</v-icon
@@ -277,6 +276,12 @@
               </v-list-item-content>
             </v-list-item>
             <v-divider></v-divider>
+            <v-list-item @click="$router.push('/help')" class="pl-4 pr-10">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-help-circle-outline</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Help</v-list-item-title>
+            </v-list-item>
             <!-- <v-list-item to="/profile" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-account-box-outline</v-icon>
@@ -351,7 +356,7 @@
         </div>
       </v-overlay>
     </template>
-    <v-snackbars
+    <!-- <v-snackbars
       :messages.sync="messages"
       color="rgba(0, 0, 0, 0.75)"
       :timeout="timeout"
@@ -359,6 +364,34 @@
       center
       transition="slide-y-reverse-transition"
     >
+      <template v-slot:action="{ close, index, message, id }">
+        <v-btn text @click="close()" class="d-none">Close</v-btn>
+      </template>
+    </v-snackbars> -->
+    <v-snackbars
+      :objects.sync="objects"
+      color="rgba(0, 0, 0, 0.75)"
+      :timeout="timeout"
+      bottom
+      center
+      transition="slide-y-reverse-transition"
+    >
+      <template v-slot:default="{ message }">
+        <span v-if="message != 'download'">{{ message }}</span>
+        <div class="d-flex align-center" v-else>
+          <v-progress-circular
+            class="d-flex mr-3"
+            indeterminate
+            color="green"
+            size="18"
+            width="2"
+          ></v-progress-circular>
+          <span class="d-flex">Your download will begin momentarily</span>
+          <!-- <v-btn @click="close" elevation="0" class="d-flex ml-auto" style="background: rgba(0,0,0,.3); margin-right: -10px">
+            Hide
+          </v-btn> -->
+        </div>
+      </template>
       <template v-slot:action="{ close, index, message, id }">
         <v-btn text @click="close()" class="d-none">Close</v-btn>
       </template>
@@ -508,6 +541,7 @@ export default Vue.extend({
     drawer: false,
     storeName: localStorage.getItem("storeName") || "",
     messages: [],
+    objects: [],
   }),
   created() {
     this.resetSnackbar();
@@ -547,20 +581,47 @@ export default Vue.extend({
       localStorage.removeItem("storeName");
       localStorage.removeItem("orderId");
     },
+    // openSnackbar(obj) {
+    //   const vm = this;
+    //   vm.snackbarMessage = obj.message;
+    //   vm.snackbarColor = obj.color;
+    //   if (obj.timeout) {
+    //     vm.timeout = obj.timeout;
+    //   } else {
+    //     vm.timeout = 2800;
+    //   }
+    //   // vm.snackbarVisible = true;
+    //   this.messages.push(obj.message);
+    //   setTimeout(() => {
+    //     vm.resetSnackbar();
+    //   }, vm.timeout);
+    // },
     openSnackbar(obj) {
       const vm = this;
-      vm.snackbarMessage = obj.message;
-      vm.snackbarColor = obj.color;
-      if (obj.timeout) {
-        vm.timeout = obj.timeout;
-      } else {
-        vm.timeout = 2800;
-      }
       // vm.snackbarVisible = true;
-      this.messages.push(obj.message);
+      const payload: any = {
+        message: obj.message,
+        timeout: 2800,
+        color: "rgba(0, 0, 0, 0.75)",
+      };
+      if (obj.timeout) {
+        payload.timeout = obj.timeout;
+      }
+      if (obj.isDownload) {
+        obj.color = "rgba(0, 0, 0, 0.75)";
+        this.objects.push(obj);
+      } else {
+        this.objects.push(payload);
+      }
       setTimeout(() => {
         vm.resetSnackbar();
       }, vm.timeout);
+    },
+    removeSnackbar(obj) {
+      const index = this.objects.indexOf(obj);
+      if (index >= 0) {
+        this.objects.splice(index, 1);
+      }
     },
     openPrompt(obj) {
       const { message = null, title = null } = obj || {};

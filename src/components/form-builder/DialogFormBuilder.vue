@@ -5,7 +5,7 @@
     fullscreen
     no-click-animation
     transition="dialog-bottom-transition"
-    class="form-builder"
+    content-class="form-builder"
     ><v-sheet height="100vh">
       <v-container>
         <v-row>
@@ -13,8 +13,18 @@
             <v-card flat>
               <v-card-title class="px-0 pt-0 pb-2 headline">
                 Customize Form
+                <v-spacer></v-spacer>
+                <v-btn
+                  @click="saveAndExit"
+                  color="primary"
+                  class="mr-2"
+                  :block="$vuetify.breakpoint.xs"
+                  elevation="0"
+                >
+                  Save and Exit
+                </v-btn>
               </v-card-title>
-              <v-card-title class="pa-0 mb-5 title">
+              <v-card-title class="pa-0 title">
                 {{ manufacturer ? manufacturer.name : null }} {{ garmentType }}
               </v-card-title>
 
@@ -30,16 +40,7 @@
                         >mdi-eye-outline</v-icon
                       >Preview Form</v-btn
                     > -->
-              <v-btn
-                @click="saveAndExit"
-                color="primary"
-                class="mr-2"
-                :block="$vuetify.breakpoint.xs"
-                elevation="0"
-              >
-                Save and Close
-              </v-btn>
-              <v-btn
+              <!-- <v-btn
                 outlined
                 @click="save"
                 color="primary"
@@ -47,13 +48,13 @@
                 :block="$vuetify.breakpoint.xs"
               >
                 Save Changes
-              </v-btn>
+              </v-btn> -->
             </v-card>
           </v-col>
         </v-row>
       </v-container>
       <div class="mt-8">
-        <v-tabs fixed-tabs ref="tabs" v-model="tab" class="horizontal">
+        <v-tabs fixed-tabs ref="tabs" v-model="tab">
           <v-tab href="#design" id="design">
             Style Options
             <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
@@ -66,7 +67,7 @@
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="design"
-              transition="fade-up"
+              :transition="false"
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
@@ -74,6 +75,7 @@
                     ref="mfcDesign"
                     @deletefield="dfDesign"
                     @updateSortOrder="updateDesignOrder"
+                    @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
@@ -98,7 +100,7 @@
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="measurements"
-              transition="fade-up"
+              :transition="false"
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
@@ -109,6 +111,7 @@
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
+                    @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
                   ></field-list>
@@ -356,11 +359,11 @@ export default {
           payload,
           options
         );
-        const obj = {
-          message: "Form saved",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        // const obj = {
+        //   message: "Form saved",
+        //   color: "success",
+        // };
+        // vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -371,7 +374,7 @@ export default {
       vm.savingData = false;
     },
     saveAndExit() {
-      this.save();
+      // this.save();
       setTimeout(() => {
         this.tab = 0;
       }, 300);
@@ -404,6 +407,7 @@ export default {
         });
       }
       this.$refs.mfcDesign.resetRemovePrompt();
+      await this.save();
     },
     async deleteFormField(id) {
       const vm = this;
@@ -437,6 +441,7 @@ export default {
           el.sortOrder = el.sortOrder + 1;
         }
       });
+      this.save();
     },
     updateDesignOrder(val) {
       this.designOptionFields.forEach((el) => {
@@ -444,6 +449,7 @@ export default {
           el.sortOrder = el.sortOrder + 1;
         }
       });
+      this.save();
     },
     activePreviewMode() {
       const vm = this;
@@ -489,7 +495,7 @@ export default {
 
 <style scoped lang="scss">
 .v-tab::v-deep {
-  max-width: 382px;
+  max-width: 408px;
 }
 .v-tabs::v-deep .v-slide-group__content {
   margin-left: 0 !important;

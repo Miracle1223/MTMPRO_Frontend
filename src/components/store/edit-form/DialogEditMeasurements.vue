@@ -39,6 +39,7 @@
           class="title-switch"
           :class="$vuetify.breakpoint.xsOnly ? 'pr-3' : 'pr-9'"
           v-model="bAutoLink"
+          @change="saveAutoLink"
           v-if="isLinkedEnabled"
         ></v-switch>
         <!-- Autosave Icon -->
@@ -676,7 +677,7 @@ export default {
       refreshRequired: false,
       enableDeviation: false,
       hasFocus: false,
-      showManuCode: false,
+      showManuCode: true,
       bDisableSetDefault: false,
       search: "",
       linkedMeasurements: [],
@@ -987,7 +988,7 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    open(showManuCode = false, manuId) {
+    open(showManuCode = true, manuId) {
       this.isOpen = true;
       this.enableDeviation = false;
       this.setDefault();
@@ -1000,6 +1001,7 @@ export default {
         this.getShowManuCode(manuId);
       }
       this.fetchAllLinkedMeasurements();
+      this.fetchAutoLinkOption();
     },
     close() {
       this.isOpen = false;
@@ -1250,6 +1252,40 @@ export default {
           `/linked-measurement/get-all?storeId=${vm.storeId}`
         );
         vm.linkedMeasurements = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchAutoLinkOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.bAutoLink = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoLink() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/auto-link/${vm.$auth.user.sub}`, {
+          value: vm.bAutoLink,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
