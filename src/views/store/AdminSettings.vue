@@ -33,7 +33,7 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
-              <v-tab href="#alterations" v-if="isAltsEnabled"
+              <v-tab href="#alterations"
                 ><v-icon left size="17">mdi-tag</v-icon>Alterations<v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -159,12 +159,7 @@
                 v-else
               ></ManageStoreManufacturers>
             </v-tab-item>
-            <v-tab-item
-              value="alterations"
-              class="mb-10"
-              :transition="false"
-              v-if="isAltsEnabled"
-            >
+            <v-tab-item value="alterations" class="mb-10" :transition="false">
               <Alterations ref="alterations"></Alterations>
             </v-tab-item>
             <v-tab-item

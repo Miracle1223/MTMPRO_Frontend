@@ -366,10 +366,11 @@
         </v-row>
       </v-card-text>
     </v-card>
-    <v-bottom-sheet v-model="contactUs">
-      <v-card height="200" class="rounded-0">
-        <v-card-title class="title"
-          >Contact us at (202) 833-9993 to upgrade your account
+    <v-bottom-sheet v-model="contactUs" hide-overlay>
+      <v-card class="rounded-0 text-center py-7">
+        <v-icon size="54" class="mt-4">mdi-phone-in-talk</v-icon>
+        <v-card-title class="title d-flex justify-center"
+          >Contact us at (202) 833-8881 to upgrade your account
           today.</v-card-title
         >
       </v-card>
@@ -383,7 +384,7 @@ export default {
   },
   data() {
     return {
-      dialog: true,
+      dialog: false,
       value: 0,
       selectedUsers: 0,
       addFabric: false,
@@ -401,12 +402,7 @@ export default {
     },
     fabricPrice() {
       if (this.addFabric == true) {
-        if (this.users == 1) {
-          return 50;
-        } else if (this.users == 2) {
-          return 50;
-        } else if (this.users >= 3) return 50;
-        else return;
+        return 50;
       } else return 0;
     },
     annualDiscount() {
@@ -415,7 +411,6 @@ export default {
       } else return 1;
     },
     lowTierPrice() {
-      //1 users
       if (this.users == 1) {
         return 130;
       } else if (this.users == 2) {
@@ -428,17 +423,16 @@ export default {
         return 300;
       } else return null;
     },
+    lowTierDiscount() {
+      const price = this.lowTierPrice + this.fabricPrice - 1;
+      return Math.round((price - price * this.annualDiscount) * 12);
+    },
     lowTierFinal() {
       return Math.round(
         (this.lowTierPrice + this.fabricPrice - 1) * this.annualDiscount
       );
     },
-    lowTierDiscount() {
-      const price = this.lowTierPrice + this.fabricPrice - 1;
-      return Math.round((price - price * this.annualDiscount) * 12);
-    },
     highTierPrice() {
-      //1 users
       if (this.users == 1) {
         return 180;
       } else if (this.users == 2) {
@@ -451,14 +445,14 @@ export default {
         return 350;
       } else return null;
     },
+    highTierDiscount() {
+      const price = this.highTierPrice + this.fabricPrice - 1;
+      return Math.round((price - price * this.annualDiscount) * 12);
+    },
     highTierFinal() {
       return Math.round(
         (this.highTierPrice + this.fabricPrice - 1) * this.annualDiscount
       );
-    },
-    highTierDiscount() {
-      const price = this.highTierPrice + this.fabricPrice - 1;
-      return Math.round((price - price * this.annualDiscount) * 12);
     },
   },
   methods: {
@@ -484,25 +478,4 @@ export default {
 .v-card--link:before {
   opacity: 0 !important;
 }
-// .v-slider__tick-label::after {
-//   display: block;
-//   margin-top: -4px;
-//   color: rgba(0, 0, 0, 0.5);
-// }
-
-// .v-slider__tick:nth-child(1) .v-slider__tick-label::after {
-//   content: "3 Mnfrs";
-// }
-
-// .v-slider__tick:nth-child(2) .v-slider__tick-label::after {
-//   content: "6 Mnfrs";
-// }
-
-// .v-slider__tick:nth-child(3) .v-slider__tick-label::after {
-//   content: "Unlimited";
-// }
-
-// .v-slider__tick:nth-child(4) .v-slider__tick-label::after {
-//   content: "Unlimited";
-// }
 </style>
