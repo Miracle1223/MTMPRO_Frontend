@@ -422,17 +422,18 @@ const garmentStatuses = [
     icon: "mdi-clipboard-search-outline",
   },
   {
-    name: "Garment Submitted",
+    name: "Submitted & Locked",
     color: "#1c4b76", //365d59 46706c
     icon: "mdi-email-check",
   },
-  // {
-  //   name: "Fabric Ordered",
-  //   color: "#386a99", //365d59
-  //   icon: "mdi-sticker-check-outline",
-  // },
+  {
+    name: "Fabric Ordered",
+    color: "#42719e", //386a99
+    icon: "$fabricIconLight", //mdi-sticker-check-outline
+  },
   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
-  { name: "In Production", color: "#507eab", icon: "mdi-content-cut" }, //638db5
+  { name: "Production Basted", color: "#5988b5", icon: "mdi-scissors-cutting" },
+  { name: "Production", color: "#5988b5", icon: "mdi-content-cut" }, //507eab
   // {
   //   name: "In Rush Production",
   //   color: "#672635",
@@ -509,8 +510,9 @@ const invalidStatus = {
 
 const importantStatuses = [
   "New",
+
   "Ready for Review",
-  "Garment Submitted",
+  "Submitted & Locked",
   "In Alterations",
   "Issue",
   "Delivered to Client",

@@ -2,6 +2,7 @@ import "@mdi/font/css/materialdesignicons.css";
 import Vue from "vue";
 import Vuetify from "vuetify/lib";
 import FabricIcon from "@/assets/FabricIcon.vue";
+import FabricIconLight from "@/assets/FabricIcon_white.vue";
 
 Vue.use(Vuetify);
 
@@ -12,6 +13,10 @@ export default new Vuetify({
       fabricIcon: {
         // name of our custom icon
         component: FabricIcon, // our custom component
+      },
+      fabricIconLight: {
+        // name of our custom icon
+        component: FabricIconLight, // our custom component
       },
     },
   },
