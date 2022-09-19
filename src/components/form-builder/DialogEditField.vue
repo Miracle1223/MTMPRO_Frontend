@@ -680,6 +680,10 @@ export default {
       } else return;
     },
     open(field, isGlobalEdit) {
+      // if (isGlobalEdit != 2) {
+      //   console.log(this.$route.path + "/field");
+      //   this.$router.push(this.$route.path + "/field");
+      // }
       this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
@@ -924,11 +928,21 @@ export default {
       try {
         const field = JSON.parse(content);
         field.id = this.field.id;
-        this.open(field, true);
+        this.open(field, 2);
       } catch (err) {
         console.log(err);
       }
     },
+  },
+  watch: {
+    // isOpen(v) {
+    //   if (!v) {
+    //     const path = this.$route.path;
+    //     if (path.endsWith("/field")) {
+    //       this.$router.push(path.substr(0, path.length - 6));
+    //     }
+    //   }
+    // },
   },
   computed: {
     ...mapGetters({
