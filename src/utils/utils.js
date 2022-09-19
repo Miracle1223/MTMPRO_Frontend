@@ -453,52 +453,15 @@ const garmentStatuses = [
   },
   {
     name: "Client Contacted",
-    color: "#36676d", //386270
+    color: "#4e847e", //36676d
     icon: "mdi-chat-processing",
   },
-  {
-    name: "Fitting Scheduled",
-    color: "#4e847e",
-    icon: "mdi-calendar-today",
-  },
-  // {
-  //   name: "Second Fitting Shipped to Mfr",
-  //   color: "#333333",
-  //   icon: "mdi-package-variant-closed",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-  // {
-  //   name: "Second Fitting in Production",
-  //   color: "#333333",
-  //   icon: "mdi-content-cut",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-  // {
-  //   name: "Second Fitting Shipped from Mfr",
-  //   color: "#333333",
-  //   icon: "mdi-airplane",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-  // {
-  //   name: "Second Fitting Received at Store",
-  //   color: "#516658",
-  //   icon: "mdi-package-variant",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-
-  // {
-  //   name: "Shipped to Client",
-  //   color: "#333333",
-  //   icon: "mdi-truck-check",
-  // },
   {
     name: "Delivered to Client",
     color: "#55a490",
     icon: "mdi-check-bold",
   },
-
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
-  // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
