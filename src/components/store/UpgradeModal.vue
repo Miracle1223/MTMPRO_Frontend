@@ -351,7 +351,13 @@
                 ></v-list
               >
               <v-card-text
-                ><v-btn depressed large block dark color="upgrade"
+                ><v-btn
+                  depressed
+                  large
+                  block
+                  dark
+                  color="upgrade"
+                  @click="contactUs = !contactUs"
                   >Upgrade</v-btn
                 ></v-card-text
               >
@@ -360,6 +366,14 @@
         </v-row>
       </v-card-text>
     </v-card>
+    <v-bottom-sheet v-model="contactUs">
+      <v-card height="200" class="rounded-0">
+        <v-card-title class="title"
+          >Contact us at (202) 833-9993 to upgrade your account
+          today.</v-card-title
+        >
+      </v-card>
+    </v-bottom-sheet>
   </v-dialog>
 </template>
 <script lang="ts">
@@ -372,9 +386,9 @@ export default {
       dialog: true,
       value: 0,
       selectedUsers: 0,
-      selectedManfs: 0,
       addFabric: false,
       payAnnual: false,
+      contactUs: false,
       userLabels: ["1", "2", "3", "4", "5", "6+"],
     };
   },
