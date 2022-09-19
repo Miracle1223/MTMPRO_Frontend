@@ -422,7 +422,7 @@ const garmentStatuses = [
     icon: "mdi-clipboard-search-outline",
   },
   {
-    name: "Submitted & Locked",
+    name: "Submitted",
     color: "#1c4b76", //365d59 46706c
     icon: "mdi-email-check",
   },
