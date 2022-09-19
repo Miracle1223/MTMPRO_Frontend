@@ -23,16 +23,13 @@
         </div>
         <div class="mt-3">
           <ul>
+            <li>Easily create alteration tickets for any garment in MTMPRO</li>
+            <li>Customize the way alteration items print on your tickets</li>
+            <li>Add photographs and notes to your alteration records</li>
+            <li>Instatly print alteration ticket PDFs</li>
             <li>
-              Add a measurement once to automatically copy it to other garments
-            </li>
-            <li>
-              Link measurement numbers, or options like posture and shoulder
-              slope
-            </li>
-            <li>
-              Linking can be automated or manual, with the ability to overwrite
-              existing values
+              Set due dates and rush statuses to track alteration using the
+              Calendar feature
             </li>
           </ul>
           <div class="mt-3">

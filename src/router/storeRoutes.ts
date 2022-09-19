@@ -79,8 +79,8 @@ export const storeRoutes = [
     component: () => import("@/views/store/Help.vue"),
     children: [
       {
-        path: "",
-        component: () => import("@/components/help/Landing.vue"),
+        path: "new",
+        component: () => import("@/components/help/WhatsNew.vue"),
       },
       {
         path: "1",
