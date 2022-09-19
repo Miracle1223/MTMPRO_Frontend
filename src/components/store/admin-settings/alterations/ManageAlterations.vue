@@ -2,49 +2,90 @@
   <div>
     <v-card flat>
       <v-card-title class="headline pb-4">Alterations</v-card-title>
-      <v-card-text>
+      <v-card-text v-if="isAltsEnabled">
         Customize alteration options for different garment types.
       </v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          :headers="headers"
-          :items="garmentTypes ? garmentTypes : []"
-          :items-per-page="-1"
-          sort-by="name"
-          :loading="garmentTypes === null"
-          no-data-text="Add an Order Form to view garment types here."
-          :mobile-breakpoint="200"
-          hide-default-footer
-          hide-default-header
-        >
-          <template v-slot:[`item.action`]="{ item }">
-            <v-btn
-              small
-              depressed
-              id="manage-manufacturer-displayName"
-              @click="editAlteration(item)"
-              class="float-right primary--text"
-            >
-              <v-icon size="15" class="mr-2">mdi-cog</v-icon>
-              <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-              Manage
-            </v-btn>
-          </template>
-        </v-data-table>
+      <v-card-text
+        class="pa-3 mx-6 mt-3 mb-8"
+        style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
+        v-if="!isAltsEnabled"
+      >
+        <div>
+          <v-btn
+            dark
+            color="#4b9ed6"
+            depressed
+            class="mb-1"
+            @click="$refs.upgradeModal.open()"
+          >
+            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>Upgrade
+          </v-btn>
+        </div>
+        <div class="mt-3">
+          <ul>
+            <li>
+              Add a measurement once to automatically copy it to other garments
+            </li>
+            <li>
+              Link measurement numbers, or options like posture and shoulder
+              slope
+            </li>
+            <li>
+              Linking can be automated or manual, with the ability to overwrite
+              existing values
+            </li>
+          </ul>
+          <div class="mt-3">
+            <router-link :to="'/help/3'">Learn more</router-link>
+          </div>
+        </div>
       </v-card-text>
+
+      <v-card flat :disabled="!isAltsEnabled">
+        <v-card-text class="pt-0">
+          <v-data-table
+            :headers="headers"
+            :items="garmentTypes ? garmentTypes : []"
+            :items-per-page="-1"
+            sort-by="name"
+            :loading="garmentTypes === null"
+            no-data-text="Add an Order Form to view garment types here."
+            :mobile-breakpoint="200"
+            hide-default-footer
+            hide-default-header
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn
+                small
+                depressed
+                id="manage-manufacturer-displayName"
+                @click="editAlteration(item)"
+                class="float-right primary--text"
+              >
+                <v-icon size="15" class="mr-2">mdi-cog</v-icon>
+                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+                Manage
+              </v-btn>
+            </template>
+          </v-data-table>
+        </v-card-text>
+      </v-card>
     </v-card>
     <edit-alteration-modal ref="editAlterationModal"></edit-alteration-modal>
+    <upgrade-modal ref="upgradeModal" />
   </div>
 </template>
 <script>
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import EditAlterationModal from "@/components/store/admin-settings/alterations/EditAlterationModal.vue";
+import UpgradeModal from "@/components/store/UpgradeModal";
 
 export default {
   name: "manageAlterations",
   components: {
     EditAlterationModal,
+    UpgradeModal,
   },
   mixins: [mixin],
   data() {
@@ -69,7 +110,7 @@ export default {
     this.getGarmentTypes();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isAltsEnabled"]),
   },
   methods: {
     async getGarmentTypes() {
