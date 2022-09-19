@@ -184,7 +184,7 @@
               v-if="!$auth.isGlobalAdmin"
               icon
               small
-              :to="'/Help'"
+              :to="'/help/new'"
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-2"
@@ -276,7 +276,7 @@
               </v-list-item-content>
             </v-list-item>
             <v-divider></v-divider>
-            <v-list-item @click="$router.push('/help')" class="pl-4 pr-10">
+            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
