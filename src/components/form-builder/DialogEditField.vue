@@ -680,10 +680,13 @@ export default {
       } else return;
     },
     open(field, isGlobalEdit) {
-      // if (isGlobalEdit != 2) {
-      //   console.log(this.$route.path + "/field");
-      //   this.$router.push(this.$route.path + "/field");
-      // }
+      if (isGlobalEdit != 2) {
+        let path = this.$route.path + "/field";
+        if (this.$route.query.tab) {
+          path += "?tab=manufacturers";
+        }
+        this.$router.push(path);
+      }
       this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
@@ -935,14 +938,18 @@ export default {
     },
   },
   watch: {
-    // isOpen(v) {
-    //   if (!v) {
-    //     const path = this.$route.path;
-    //     if (path.endsWith("/field")) {
-    //       this.$router.push(path.substr(0, path.length - 6));
-    //     }
-    //   }
-    // },
+    isOpen(v) {
+      if (!v) {
+        let path = this.$route.path;
+        if (path.endsWith("/field")) {
+          path = path.substr(0, path.length - 6);
+          if (this.$route.query.tab) {
+            path += "?tab=manufacturers";
+          }
+          this.$router.push(path);
+        }
+      }
+    },
   },
   computed: {
     ...mapGetters({

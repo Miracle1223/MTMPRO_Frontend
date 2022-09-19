@@ -1115,7 +1115,10 @@
               <v-icon
                 class="pr-2"
                 size="19"
-                v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+                v-if="
+                  isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                  !garment.isSavedMeasurement
+                "
                 color="grey lighten-1"
               >
                 mdi-checkbox-blank-circle-outline
@@ -2236,6 +2239,7 @@ export default {
               color: "info",
             };
           }
+          await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
           vm.$root.openSnackbar(obj);
           vm.$refs.addMeasurementsModal.close();
           vm.loadingEMModal = false;
