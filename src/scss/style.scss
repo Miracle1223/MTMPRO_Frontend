@@ -95,7 +95,10 @@ html {
     // font-family: 'Montserrat';
 }
 }
-
+//fullscreen card
+.v-dialog--fullscreen > .v-card {
+  border-radius: 0 !important;
+}
 //card element padding
 .v-card__subtitle,
 .v-card__text,
