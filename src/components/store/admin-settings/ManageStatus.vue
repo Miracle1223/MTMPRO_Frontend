@@ -1,143 +1,98 @@
 <template>
-  <v-card flat>
+  <v-card outlined width="350px">
     <v-card-title class="headline pb-4">Garment Status</v-card-title>
     <v-card-text class="pb-3">
-      Manage workflow statuses on each garment
-      <a
+      Manage garment statuses and timers
+      <!-- <a
         href="https://my.mtmpro.com/support-site#/109"
         target="_blank"
         class="ml-2"
         >Learn more</a
-      >
-      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      > -->
+      <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <v-card-text class="pt-3">
-      <v-list outlined max-width="550">
-        <v-list-item v-for="(status, i) in statuses" :key="i">
-          <template v-if="status.isVisible != 2">
-            <v-list-item-content>
-              <v-chip
-                label
-                dark
-                :color="!status.isVisible ? 'grey lighten-2' : status.color"
-                style="max-width: max-content"
-              >
-                <!-- <v-icon
-                  size="16"
-                  style="position: absolute; margin-left: 14px"
-                  v-if="status.prependIcon"
-                >
-                  {{ status.prependIcon }}
-                </v-icon> -->
-                <v-icon
-                  class="mr-2"
-                  color="white"
-                  size="17"
-                  style="opacity: 0.6"
-                >
-                  {{ status.icon }}
-                </v-icon>
-                <div class="text--white">
-                  {{ status.name }}
-                </div>
-              </v-chip>
-            </v-list-item-content>
-            <v-list-item-action>
-              <v-switch
-                dense
-                inset
-                color="black"
-                label="Visible"
-                v-model="status.isVisible"
-                @change="onChangeSetting(status)"
-              ></v-switch>
-            </v-list-item-action>
-            <!-- <v-list-item-action class="timer-toggle ml-1">
-              <v-switch
-                dense
-                inset
-                color="black"
-                label="Timer"
-                v-model="status.isTimer"
-                @change="onChangeTimer(status)"
-                v-show="status.isVisible"
-              ></v-switch>
-            </v-list-item-action>
-            <v-list-item-action style="width: 100px">
-              <v-text-field
-                v-model="status.timer"
-                style="width: 270px !important"
-                height="20px"
-                outlined
-                dense
-                clearable
-                hide-details
-                v-on:keydown.enter.prevent
-                v-if="status.isTimer"
-              ></v-text-field>
-            </v-list-item-action> -->
-          </template>
-          <template v-else>
-            <v-list-item-content>
-              <v-chip
-                label
-                dark
-                :color="status.color"
-                style="max-width: max-content"
-              >
-                <!-- <v-icon
-                  size="16"
-                  style="position: absolute; margin-left: 14px"
-                  v-if="status.prependIcon"
-                >
-                  {{ status.prependIcon }}
-                </v-icon> -->
-                <v-icon
-                  class="mr-2"
-                  color="white"
-                  size="17"
-                  style="opacity: 0.6"
-                >
-                  {{ status.icon }}
-                </v-icon>
-                <div class="text--white">
-                  {{ status.name }}
-                </div>
-              </v-chip></v-list-item-content
+      <div v-for="(status, i) in statuses" :key="i">
+        <div>
+          <v-chip
+            label
+            dark
+            :color="!status.isVisible ? 'grey lighten-2' : status.color"
+            style="max-width: max-content"
+          >
+            <v-icon class="mr-2" color="white" size="17" style="opacity: 0.6">
+              {{ status.icon }}
+            </v-icon>
+            <div class="text--white">
+              {{ status.name }}
+            </div>
+          </v-chip>
+        </div>
+        <!-- Make Visible -->
+        <div v-if="status.isVisible != 2" class="mt-3 mb-1">
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Visible"
+            v-model="status.isVisible"
+            @change="onChangeSetting(status)"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+        </div>
+        <!-- <div v-else>
+            <span class="v-label" style="font-size: 0.875rem"
             >
-            <v-list-item-content
-              class="justify-end theme--light v-label"
-              style="font-size: 0.875rem"
-            >
-              Visible
-            </v-list-item-content>
-            <!-- <v-list-item-action class="timer-toggle ml-1">
-              <v-switch
-                dense
-                inset
-                color="black"
-                label="Timer"
-                v-model="status.isTimer"
-                @change="onChangeTimer(status)"
-                v-show="status.isVisible"
-              ></v-switch>
-            </v-list-item-action>
-            <v-list-item-action style="width: 100px">
-              <v-text-field
-                v-model="status.timer"
-                style="width: 270px !important"
-                height="20px"
-                outlined
-                dense
-                clearable
-                hide-details
-                v-on:keydown.enter.prevent
-                v-if="status.isTimer"
-              ></v-text-field>
-            </v-list-item-action> -->
-          </template>
-        </v-list-item>
-      </v-list>
+              Visible</span>
+          </div> -->
+        <!-- Add Timer -->
+        <div class="d-flex align-center">
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Timer"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+          <v-text-field
+            style="max-width: 120px"
+            outlined
+            dense
+            hide-details
+            v-on:keydown.enter.prevent
+            suffix="days"
+            class="ml-2"
+          ></v-text-field>
+        </div>
+        <!-- Change Status -->
+        <div class="d-flex align-center mb-3">
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Highlight on timer expiration"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+        </div>
+        <!-- Extra Info -->
+        <div
+          v-if="status.name == 'In Alterations'"
+          class="d-flex align-center mb-3"
+        >
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Use due date for alterations as timer"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+        </div>
+        <v-divider class="mb-5"></v-divider>
+      </div>
     </v-card-text>
   </v-card>
 </template>

@@ -527,11 +527,11 @@ export default Vue.extend({
         path: "/fabric-orders",
         icon: "mdi-file-table",
       },
-      // {
-      //   title: "Calendar",
-      //   path: "/calendar",
-      //   icon: "mdi-calendar-today",
-      // },
+      {
+        title: "Calendar",
+        path: "/calendar",
+        icon: "mdi-calendar-today",
+      },
       // {
       //   title: "Alterations",
       //   path: "/alterations",
