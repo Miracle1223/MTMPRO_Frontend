@@ -165,7 +165,7 @@
                         >mdi-progress-check</v-icon
                       >
                       <span
-                        v-if="$vuetify.breakpoint.mdAndUp"
+                        v-if="$vuetify.breakpoint.smAndUp"
                         class="prog-text grey--text text--darken-1"
                         >Select for Production</span
                       >
