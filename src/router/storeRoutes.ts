@@ -74,12 +74,6 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
     alias: ["/admin-settings/edit", "/admin-settings/edit/field"],
   },
-  // {
-  //   path: "/help",
-  //   name: "help",
-  //   component: () => import("../views/store/Help.vue"),
-  //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-  // },
   {
     path: "/help",
     component: () => import("@/views/store/Help.vue"),

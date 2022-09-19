@@ -9,13 +9,12 @@
         <v-tabs
           v-model="tab"
           ref="tabs"
-          :vertical="$vuetify.breakpoint.mdAndUp"
+          :vertical="$vuetify.breakpoint.smAndUp"
           color="#444"
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
-          <!-- :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'" -->
-          <template v-if="$vuetify.breakpoint.mdAndUp">
-            <v-card class="mr-6" flat>
+          <template v-if="$vuetify.breakpoint.smAndUp">
+            <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
               <v-card-subtitle class="caps pb-2 pl-2 pt-1"
                 >Order Management</v-card-subtitle
               >
@@ -103,7 +102,7 @@
             <v-tab href="#manufacturers" @click="curManu = null"
               ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
             </v-tab>
-            <v-tab href="#alterations" v-if="isLinkedEnabled"
+            <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
             >
             <v-tab href="#linked_measurements">

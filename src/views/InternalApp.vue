@@ -417,7 +417,6 @@
     <!-- </v-snackbar> -->
     <Snackbar transition="slide-y-reverse-transition"></Snackbar>
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
-    <HelpDrawer ref="helpDrawer" @toggle="this.toggleHelp" />
     <!-- </v-app> -->
     <div id="printable"></div>
   </div>
@@ -434,7 +433,6 @@ import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
-import HelpDrawer from "@/components/store/HelpDrawer.vue";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
@@ -461,7 +459,6 @@ export default Vue.extend({
     promptTitle: null,
     snackbarCloseButton: false,
     fullscreen: false,
-    helpDrawer: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -503,34 +500,28 @@ export default Vue.extend({
       {
         title: "Home",
         path: "/home",
-        icon: "mdi-home",
       },
       {
         title: "Clients",
         path: "/clients",
-        icon: "mdi-account-circle",
       },
       {
         title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-open",
       },
 
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-hanger",
       },
 
       {
         title: "Fabric Orders",
         path: "/fabric-orders",
-        icon: "mdi-file-table",
       },
       {
         title: "Calendar",
         path: "/calendar",
-        icon: "mdi-calendar-today",
       },
       // {
       //   title: "Alterations",
@@ -636,14 +627,14 @@ export default Vue.extend({
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     },
-    toggleHelp() {
-      this.helpDrawer = !this.helpDrawer;
-      if (this.helpDrawer == true) {
-        this.$refs.helpDrawer.open();
-      } else {
-        this.$refs.helpDrawer.close();
-      }
-    },
+    // toggleHelp() {
+    //   this.helpDrawer = !this.helpDrawer;
+    //   if (this.helpDrawer == true) {
+    //     this.$refs.helpDrawer.open();
+    //   } else {
+    //     this.$refs.helpDrawer.close();
+    //   }
+    // },
     toggleFullscreen() {
       if (!document.fullscreenElement) {
         this.fullscreen = fullscreen;
@@ -761,7 +752,7 @@ export default Vue.extend({
       }
     },
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars },
+  components: { Snackbar, Prompt, DownloadPopup, VSnackbars },
 });
 </script>
 <style lang="scss" scoped>
