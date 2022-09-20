@@ -75,6 +75,7 @@
         <div class="d-flex align-center mb-3">
           <v-switch
             v-model="status.isHighlight"
+            :disabled="!status.isTimer"
             dense
             inset
             color="black"
@@ -234,11 +235,12 @@ export default {
       this.onChangeSetting(status);
     },
     onChangeIsTimer(status) {
-      status.isHighlight = !status.isTimer;
+      if (!status.isTimer) {
+        status.isHighlight = false;
+      }
       this.onChangeSetting(status);
     },
     onChangeHighlight(status) {
-      status.isTimer = !status.isHighlight;
       status.timer = null;
       this.onChangeSetting(status);
     },
