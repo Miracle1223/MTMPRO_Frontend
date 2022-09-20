@@ -8,10 +8,10 @@
             color="primary"
             full-width
             v-model="date"
-            :allowed-dates="allowedDates"
             min="2022-05-11"
             max="2022-12-30"
           ></v-date-picker>
+          <!-- :allowed-dates="allowedDates" -->
         </v-card>
       </v-col>
       <v-divider vertical></v-divider>
@@ -50,6 +50,7 @@
             </div>
             <v-divider class="mb-2"></v-divider>
             <div class="mb-8">list of garments here</div>
+
             <div>
               <v-chip label small dark color="grey darken-3">
                 <v-icon
@@ -72,28 +73,32 @@
             <v-divider class="mt-2 mb-2"></v-divider>
             <div class="mb-8">list of garments here</div>
 
-            <div>
-              <v-chip label small dark color="#d3a93e">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-clipboard-search-outline</v-icon
-                >Ready for Review
-              </v-chip>
-              <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-timer-outline</v-icon
-                >
-                3 days
-              </v-chip>
-            </div>
-            <v-divider class="mt-2"></v-divider>
-            <div class="mb-8">list of garments here</div>
+            <template v-for="(status, i) in statuses">
+              <div :key="i" v-if="status.isTimer">
+                <div>
+                  <v-chip label small dark :color="status.color">
+                    <v-icon
+                      size="15"
+                      color="white"
+                      style="opacity: 0.6"
+                      left
+                      class="mr-3"
+                      >{{ status.icon }}</v-icon
+                    >{{ status.name }}
+                  </v-chip>
+                  <v-chip label small color="grey lighten-3" class="ml-2">
+                    <v-icon left size="16" color="grey darken-2"
+                      >mdi-timer-outline</v-icon
+                    >
+                    {{ status.timer }} days
+                  </v-chip>
+                </div>
+                <v-divider class="mt-2"></v-divider>
+                <div class="mb-8">list of garments here</div>
+              </div>
+            </template>
 
-            <div>
+            <!-- <div>
               <v-chip label small dark color="#507eab">
                 <v-icon
                   size="15"
@@ -165,7 +170,7 @@
               </v-chip>
             </div>
             <v-divider class="mt-2"></v-divider>
-            <div class="mb-8">list of garments here</div>
+            <div class="mb-8">list of garments here</div> -->
           </v-card-text>
         </v-card>
       </v-col>
@@ -174,16 +179,71 @@
 </template>
 
 <script>
+import { garmentStatuses, importantStatuses } from "@/utils/utils";
+import { mapGetters } from "vuex";
+
 export default {
   components: {},
-  created() {},
+  created() {
+    this.garmentStatuses.forEach((garmentStatus) => {
+      let obj = { ...garmentStatus };
+      obj.isVisible = true;
+      obj.isTimer = false;
+      obj.isHighlight = false;
+      obj.isDueDate = false;
+      obj.timer = 0;
+
+      if (
+        this.importantStatuses.find(
+          (status) => status.toUpperCase() == obj.name.toUpperCase()
+        )
+      ) {
+        obj.isVisible = 2;
+      }
+
+      this.statuses.push(obj);
+    });
+
+    this.fetchStatuses();
+  },
   data() {
     return {
       date: "2022-09-23",
+      statuses: [],
+      garmentStatuses,
+      importantStatuses,
     };
   },
-  computed: {},
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
   methods: {
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        resp.data.forEach((item) => {
+          let index = this.statuses.findIndex(
+            (status) => status.name.toUpperCase() == item.name.toUpperCase()
+          );
+          if (index != -1) {
+            if (this.statuses[index].isVisible != 2) {
+              this.statuses[index].isVisible = item.isVisible;
+            }
+            this.statuses[index].isTimer = item.isTimer;
+            this.statuses[index].isHighlight = item.isHighlight;
+            this.statuses[index].timer = item.timer || 0;
+            this.statuses[index].isDueDate = item.isDueDate;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
   },
 };

@@ -47,58 +47,64 @@
               Visible</span>
           </div> -->
         <!-- Add Timer -->
-        <div class="d-flex align-center">
-          <v-switch
-            v-model="status.isTimer"
-            dense
-            inset
-            color="black"
-            label="Timer"
-            @change="onChangeIsTimer(status)"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-          <v-text-field
-            v-model.number="status.timer"
-            style="max-width: 120px"
-            outlined
-            dense
-            hide-details
-            @input="onChangeTimer(status)"
-            v-on:keydown.enter.prevent
-            suffix="days"
-            class="ml-2"
-            type="number"
-          ></v-text-field>
-        </div>
-        <!-- Change Status -->
-        <div class="d-flex align-center mb-3">
-          <v-switch
-            v-model="status.isHighlight"
-            :disabled="!status.isTimer"
-            dense
-            inset
-            color="black"
-            label="Highlight on timer expiration"
-            @change="onChangeHighlight(status)"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div>
-        <!-- Extra Info -->
-        <div
-          v-if="status.name == 'In Alterations'"
-          class="d-flex align-center mb-3"
+        <template
+          v-if="status.name != 'Cancelled' && status.name != 'Delivered'"
         >
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Use due date for alterations as timer"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div>
+          <div class="d-flex align-center">
+            <v-switch
+              v-model="status.isTimer"
+              dense
+              inset
+              color="black"
+              label="Timer"
+              @change="onChangeIsTimer(status)"
+              hide-details
+              class="mt-0 pt-0"
+            ></v-switch>
+            <v-text-field
+              v-model.number="status.timer"
+              style="max-width: 120px"
+              outlined
+              dense
+              hide-details
+              @input="onChangeTimer(status)"
+              v-on:keydown.enter.prevent
+              suffix="days"
+              class="ml-2"
+              type="number"
+            ></v-text-field>
+          </div>
+          <!-- Change Status -->
+          <div class="d-flex align-center mb-3">
+            <v-switch
+              v-model="status.isHighlight"
+              :disabled="!status.isTimer"
+              dense
+              inset
+              color="black"
+              label="Highlight on timer expiration"
+              @change="onChangeHighlight(status)"
+              hide-details
+              class="mt-0 pt-0"
+            ></v-switch>
+          </div>
+          <!-- Extra Info -->
+          <div
+            v-if="status.name == 'Alterations'"
+            class="d-flex align-center mb-3"
+          >
+            <v-switch
+              v-model="status.isDueDate"
+              dense
+              inset
+              color="black"
+              label="Use due date for alterations as timer"
+              hide-details
+              class="mt-0 pt-0"
+              @change="onChangeDueDate(status)"
+            ></v-switch>
+          </div>
+        </template>
         <v-divider class="mb-5"></v-divider>
       </div>
     </v-card-text>
@@ -127,6 +133,7 @@ export default {
       obj.isVisible = true;
       obj.isTimer = false;
       obj.isHighlight = false;
+      obj.isDueDate = false;
       obj.timer = null;
 
       if (
@@ -158,6 +165,7 @@ export default {
             this.statuses[index].isTimer = item.isTimer;
             this.statuses[index].isHighlight = item.isHighlight;
             this.statuses[index].timer = item.timer;
+            this.statuses[index].isDueDate = item.isDueDate;
           }
         });
       } catch (error) {
@@ -207,6 +215,7 @@ export default {
           isVisible: status.isVisible,
           isTimer: status.isTimer,
           isHighlight: status.isHighlight,
+          isDueDate: status.isDueDate,
           timer: status.timer,
           storeId: this.storeId,
         };
@@ -237,11 +246,16 @@ export default {
     onChangeIsTimer(status) {
       if (!status.isTimer) {
         status.isHighlight = false;
+        status.timer = null;
+      } else {
+        status.timer = 5;
       }
       this.onChangeSetting(status);
     },
     onChangeHighlight(status) {
-      status.timer = null;
+      this.onChangeSetting(status);
+    },
+    onChangeDueDate(status) {
       this.onChangeSetting(status);
     },
   },
