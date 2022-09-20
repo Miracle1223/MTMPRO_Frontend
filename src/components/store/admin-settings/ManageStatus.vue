@@ -36,7 +36,7 @@
             color="black"
             label="Visible"
             v-model="status.isVisible"
-            @change="onChangeSetting(status)"
+            @change="onChangeVisible(status)"
             hide-details
             class="mt-0 pt-0"
           ></v-switch>
@@ -49,30 +49,37 @@
         <!-- Add Timer -->
         <div class="d-flex align-center">
           <v-switch
+            v-model="status.isTimer"
             dense
             inset
             color="black"
             label="Timer"
+            @change="onChangeIsTimer(status)"
             hide-details
             class="mt-0 pt-0"
           ></v-switch>
           <v-text-field
+            v-model.number="status.timer"
             style="max-width: 120px"
             outlined
             dense
             hide-details
+            @input="onChangeTimer(status)"
             v-on:keydown.enter.prevent
             suffix="days"
             class="ml-2"
+            type="number"
           ></v-text-field>
         </div>
         <!-- Change Status -->
         <div class="d-flex align-center mb-3">
           <v-switch
+            v-model="status.isHighlight"
             dense
             inset
             color="black"
             label="Highlight on timer expiration"
+            @change="onChangeHighlight(status)"
             hide-details
             class="mt-0 pt-0"
           ></v-switch>
@@ -118,7 +125,8 @@ export default {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
       obj.isTimer = false;
-      obj.timer = 1;
+      obj.isHighlight = false;
+      obj.timer = null;
 
       if (
         this.importantStatuses.find(
@@ -142,9 +150,13 @@ export default {
           let index = this.statuses.findIndex(
             (status) => status.name.toUpperCase() == item.name.toUpperCase()
           );
-          if (index != -1 && this.statuses[index].isVisible != 2) {
-            this.statuses[index].isVisible = item.isVisible;
-            this.statuses[index].isTimer = item.isVisible;
+          if (index != -1) {
+            if (this.statuses[index].isVisible != 2) {
+              this.statuses[index].isVisible = item.isVisible;
+            }
+            this.statuses[index].isTimer = item.isTimer;
+            this.statuses[index].isHighlight = item.isHighlight;
+            this.statuses[index].timer = item.timer;
           }
         });
       } catch (error) {
@@ -155,7 +167,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async onChangeSetting(status) {
+    async onChangeVisible(status) {
       try {
         const payload = {
           name: status.name,
@@ -187,8 +199,48 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async onChangeSetting(status) {
+      try {
+        const payload = {
+          name: status.name,
+          isVisible: status.isVisible,
+          isTimer: status.isTimer,
+          isHighlight: status.isHighlight,
+          timer: status.timer,
+          storeId: this.storeId,
+        };
+        const resp = await this.$http.put(
+          "/stores/statuses/" + this.storeId,
+          payload
+        );
+        // const visible = {
+        //   message: "Status info updated",
+        //   color: "info",
+        // };
+        // this.$root.openSnackbar(visible);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     onChangeTimer(status) {
-      status.isTeam = !status.isTeam;
+      if (!status.isTimer) {
+        status.isTimer = true;
+        status.isHighlight = false;
+      }
+      this.onChangeSetting(status);
+    },
+    onChangeIsTimer(status) {
+      status.isHighlight = !status.isTimer;
+      this.onChangeSetting(status);
+    },
+    onChangeHighlight(status) {
+      status.isTimer = !status.isHighlight;
+      status.timer = null;
+      this.onChangeSetting(status);
     },
   },
 };
