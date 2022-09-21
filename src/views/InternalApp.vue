@@ -734,7 +734,7 @@ export default Vue.extend({
       if (this.isPOEnabled) {
         return this.storeLinks;
       } else {
-        return this.storeLinks.slice(0, this.storeLinks.length - 1);
+        return this.storeLinks.filter((link) => link.path != "/fabric-orders");
       }
     },
     setDrawer() {
