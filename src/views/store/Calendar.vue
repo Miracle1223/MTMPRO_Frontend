@@ -10,6 +10,7 @@
             v-model="date"
             min="2022-05-11"
             max="2022-12-30"
+            @change="onChangeDate"
           ></v-date-picker>
           <!-- :allowed-dates="allowedDates" -->
         </v-card>
@@ -181,6 +182,7 @@
 <script>
 import { garmentStatuses, importantStatuses } from "@/utils/utils";
 import { mapGetters } from "vuex";
+import moment from "moment";
 
 export default {
   components: {},
@@ -205,10 +207,11 @@ export default {
     });
 
     this.fetchStatuses();
+    this.fetchGarmentsForCalendar();
   },
   data() {
     return {
-      date: "2022-09-23",
+      date: moment().format("YYYY-MM-DD"),
       statuses: [],
       garmentStatuses,
       importantStatuses,
@@ -243,6 +246,25 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    async fetchGarmentsForCalendar() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/calendar/${vm.storeId}/${vm.date}`
+        );
+        const { shippingGarments } = resp.data;
+        console.log(shippingGarments);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    onChangeDate() {
+      this.fetchGarmentsForCalendar();
     },
     // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
   },

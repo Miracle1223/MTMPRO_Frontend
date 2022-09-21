@@ -478,7 +478,6 @@ const invalidStatus = {
 
 const importantStatuses = [
   "New",
-
   "Ready for Review",
   "Submitted & Locked",
   "In Alterations",
