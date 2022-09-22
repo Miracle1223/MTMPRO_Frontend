@@ -1871,7 +1871,7 @@ export default {
         }
       }
       setTimeout(() => {
-        vm.$refs.editDesign.open();
+        vm.$refs.editDesign.open(vm.garment.form.manufacturer.id);
       }, 0);
       vm.loadingEDModal = false;
     },

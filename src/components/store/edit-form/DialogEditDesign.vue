@@ -1200,7 +1200,6 @@ export default {
       this.templateGarmentName = null;
       this.showManuCode = true;
       await this.fetchFabricSourceInfo();
-
       this.isOpen = true;
       if (manuId) {
         this.getShowManuCode(manuId);
