@@ -283,7 +283,15 @@
               <v-list-item-title>Help</v-list-item-title>
             </v-list-item>
             <!-- <v-list-item to="/profile" class="pl-4 pr-10">
-              <v-list-item-icon class="mr-2">
+              <v-list-item-icon class="mr-2"><v-btn
+                      @click="saveAndExit"
+                      color="primary"
+                      class="mr-2"
+                      :block="$vuetify.breakpoint.xs"
+                      elevation="0"
+                    >
+                      Save and Exit
+                    </v-btn>
                 <v-icon size="17">mdi-account-box-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>My Profile</v-list-item-title>
@@ -519,10 +527,10 @@ export default Vue.extend({
         title: "Fabric Orders",
         path: "/fabric-orders",
       },
-      {
-        title: "Calendar",
-        path: "/calendar",
-      },
+      // {
+      //   title: "Calendar",
+      //   path: "/calendar",
+      // },
       // {
       //   title: "Alterations",
       //   path: "/alterations",

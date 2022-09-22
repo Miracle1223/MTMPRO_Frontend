@@ -39,9 +39,9 @@
             </li>
             <li>Indicators show when fabric orders have been received</li>
           </ul>
-          <div class="mt-3">
+          <!-- <div class="mt-3">
             <router-link :to="'/help/3'">Learn more</router-link>
-          </div>
+          </div> -->
         </div>
       </v-card-text>
       <v-card flat :disabled="!isPOEnabled">
