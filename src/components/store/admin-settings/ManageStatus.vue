@@ -1,5 +1,5 @@
 <template>
-  <v-card outlined width="350px">
+  <v-card flat width="350px">
     <v-card-title class="headline pb-4">Garment Status</v-card-title>
     <v-card-text class="pb-3">
       Manage garment statuses and timers
@@ -13,7 +13,7 @@
     </v-card-text>
     <v-card-text class="pt-3">
       <div v-for="(status, i) in statuses" :key="i">
-        <div>
+        <div class="py-2 d-flex align-center">
           <v-chip
             label
             dark
@@ -27,27 +27,28 @@
               {{ status.name }}
             </div>
           </v-chip>
+          <!-- Make Visible -->
+          <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
+            <v-switch
+              dense
+              inset
+              color="black"
+              label="Visible"
+              v-model="status.isVisible"
+              @change="onChangeSetting(status)"
+              hide-details
+              class="mt-0 pt-0 ml-3"
+            ></v-switch>
+          </div>
         </div>
-        <!-- Make Visible -->
-        <div v-if="status.isVisible != 2" class="mt-3 mb-1">
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Visible"
-            v-model="status.isVisible"
-            @change="onChangeSetting(status)"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div>
+
         <!-- <div v-else>
             <span class="v-label" style="font-size: 0.875rem"
             >
               Visible</span>
           </div> -->
         <!-- Add Timer -->
-        <div class="d-flex align-center">
+        <!-- <div class="d-flex align-center">
           <v-switch
             dense
             inset
@@ -65,9 +66,9 @@
             suffix="days"
             class="ml-2"
           ></v-text-field>
-        </div>
+        </div> -->
         <!-- Change Status -->
-        <div class="d-flex align-center mb-3">
+        <!-- <div class="d-flex align-center mb-3">
           <v-switch
             dense
             inset
@@ -76,9 +77,9 @@
             hide-details
             class="mt-0 pt-0"
           ></v-switch>
-        </div>
+        </div> -->
         <!-- Extra Info -->
-        <div
+        <!-- <div
           v-if="status.name == 'In Alterations'"
           class="d-flex align-center mb-3"
         >
@@ -90,8 +91,8 @@
             hide-details
             class="mt-0 pt-0"
           ></v-switch>
-        </div>
-        <v-divider class="mb-5"></v-divider>
+        </div> -->
+        <!-- <v-divider class="mb-5"></v-divider> -->
       </div>
     </v-card-text>
   </v-card>
