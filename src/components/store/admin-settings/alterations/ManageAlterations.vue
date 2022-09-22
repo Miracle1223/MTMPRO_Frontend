@@ -32,9 +32,9 @@
               Calendar feature
             </li>
           </ul>
-          <div class="mt-3">
+          <!-- <div class="mt-3">
             <router-link :to="'/help/3'">Learn more</router-link>
-          </div>
+          </div> -->
         </div>
       </v-card-text>
 

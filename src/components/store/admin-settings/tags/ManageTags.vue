@@ -6,13 +6,13 @@
         Add tags in the settings below or in any client profile to quickly
         categorize, search, and sort groups of clients. Ideal for wedding
         parties, events, sports teams, and more.
-        <a
+        <!-- <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
           class="ml-2"
           >Learn more</a
         >
-        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
       </v-card-text>
       <v-card-text
         class="pb-3"
