@@ -50,7 +50,37 @@
               </v-chip>
             </div>
             <v-divider class="mb-2"></v-divider>
-            <div class="mb-8">list of garments here</div>
+            <!-- <div class="mb-8">
+              <v-data-table
+                :headers="headers"
+                :items="manufacturers ? manufacturers : []"
+                :items-per-page="-1"
+                sort-by="name"
+                :loading="manufacturers === null"
+                no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+                :mobile-breakpoint="200"
+                :search="search"
+                hide-default-footer
+              >
+                <template v-slot:[`item.shippingAddress`]="{ item }">
+                  <div class="show-note" v-html="item.shippingAddress"></div>
+                </template>
+                <template v-slot:[`item.action`]="{ item }">
+                  <v-btn
+                    small
+                    depressed
+                    id="manage-manufacturer-displayName"
+                    class="mr-2 primary--text"
+                    @click="editShippingAddress(item)"
+                  >
+                    <v-icon size="15" class="mr-2" color="primary"
+                      >mdi-pencil</v-icon
+                    >
+                    Shipping Address
+                  </v-btn>
+                </template>
+              </v-data-table>
+            </div> -->
 
             <div>
               <v-chip label small dark color="grey darken-3">
@@ -253,8 +283,9 @@ export default {
         const resp = await vm.$http.get(
           `/garment/calendar/${vm.storeId}/${vm.date}`
         );
-        const { shippingGarments } = resp.data;
+        const { shippingGarments, timerStatuses } = resp.data;
         console.log(shippingGarments);
+        console.log(timerStatuses);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
