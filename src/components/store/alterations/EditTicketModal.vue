@@ -5,7 +5,7 @@
     :activator="activator"
     max-width="1200"
     @keydown.enter="tryToAddToList"
-    :fullscreen="$vuetify.breakpoint.lgAndDown"
+    :fullscreen="$vuetify.breakpoint.mdAndDown"
   >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
@@ -16,7 +16,7 @@
         small
         @click="reset()"
       >
-        <v-icon>mdi-close</v-icon>
+        <v-icon size="20">mdi-close</v-icon>
       </v-btn>
 
       <v-stepper v-model="formStep" style="box-shadow: none">
@@ -33,15 +33,25 @@
         <v-stepper-items>
           <!-- STEP 1 -->
 
-          <v-stepper-content step="1">
+          <v-stepper-content
+            step="1"
+            :style="
+              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+            "
+          >
             <v-divider></v-divider>
-
-            <v-row>
-              <v-col class="cols-md-6">
+            <v-row
+              no-gutters
+              :style="
+                $vuetify.breakpoint.mdAndDown
+                  ? 'height: calc(100vh - 73px)'
+                  : 'height: 600px'
+              "
+            >
+              <v-col class="cols-md-6 mr-5 pt-5">
                 <v-row no-gutters>
                   <!-- action -->
                   <v-col class="cols-md-4">
-                    <!-- style="min-width: 200px; max-width: 280px" -->
                     <div class="pr-3">
                       <v-list style="width: 100%" class="select-list">
                         <v-list-item-group v-model="curActionIndex">
@@ -49,7 +59,7 @@
                             <v-list-item
                               @click="handleClickAction(action)"
                               active-class="selected"
-                              class="ml-7"
+                              class="ml-5"
                               :disabled="isEmpty(action)"
                             >
                               <v-list-item-icon class="mr-5">
@@ -83,20 +93,7 @@
                   </v-col>
                   <!-- alteration list -->
                   <v-col class="cols-md-4">
-                    <!-- style="
-                            min-width: 200px;
-                            max-width: 280px;
-                            z-index: 2;
-                            overflow-y: auto;
-                          " -->
-                    <div
-                      class="pl-0 pb-7 pr-3 custom-scroll"
-                      :style="
-                        $vuetify.breakpoint.lgAndDown
-                          ? 'max-height: calc(100vh - 73px)'
-                          : 'max-height: 599px'
-                      "
-                    >
+                    <div class="pl-0 pb-7 custom-scroll pr-3">
                       <v-list
                         color="w-100"
                         style="height: fit-content; margin-left: 1px"
@@ -145,58 +142,58 @@
                       </v-list>
                     </div>
                   </v-col>
-                  <!-- notes and add col -->
+                  <!-- Amount, Notes, and Add Item -->
                   <v-col class="cols-md-4">
-                    <!-- <transition-group name="fade-transition" tag="div"> -->
-                    <v-card
-                      flat
-                      v-show="
-                        curAction &&
-                        curAlterationIndex !== undefined &&
-                        curAlterationIndex !== null &&
-                        curAlterationIndex != -1
-                      "
-                      class="pl-3"
-                      key="input-group"
-                    >
-                      <!-- Amount -->
-                      <div class="pt-6">
-                        <v-card-subtitle class="caps pa-0"
-                          >Amount</v-card-subtitle
-                        >
-                        <v-text-field
-                          hide-details
-                          class="pb-3"
-                          v-model="amount"
-                        ></v-text-field>
-                        <v-btn
-                          fab
-                          icon
-                          outlined
-                          small
-                          @click="handleMinus"
-                          :disabled="amount < 0 || !amount"
-                          class="mr-2"
-                        >
-                          <v-icon>mdi-minus</v-icon>
-                        </v-btn>
-                        <v-btn fab icon outlined small @click="handlePlus">
-                          <v-icon>mdi-plus</v-icon>
-                        </v-btn>
-                      </div>
-                      <!-- Note -->
-                      <div class="pt-7">
-                        <v-card-subtitle class="caps pa-0"
-                          >Note</v-card-subtitle
-                        >
-                        <v-text-field
-                          hide-details
-                          class="pb-3"
-                          v-model="note"
-                        ></v-text-field>
-                      </div>
-                      <!-- Cost -->
-                      <!-- <div class="pt-7">
+                    <v-slide-x-transition>
+                      <v-card
+                        flat
+                        v-show="
+                          curAction &&
+                          curAlterationIndex !== undefined &&
+                          curAlterationIndex !== null &&
+                          curAlterationIndex != -1
+                        "
+                        key="input-group"
+                        class="px-3"
+                      >
+                        <!-- Amount -->
+                        <div class="pt-2">
+                          <v-card-subtitle class="caps pa-0"
+                            >Amount</v-card-subtitle
+                          >
+                          <v-text-field
+                            hide-details
+                            class="pb-3"
+                            v-model="amount"
+                          ></v-text-field>
+                          <v-btn
+                            fab
+                            icon
+                            outlined
+                            small
+                            @click="handleMinus"
+                            :disabled="amount < 0 || !amount"
+                            class="mr-2"
+                          >
+                            <v-icon>mdi-minus</v-icon>
+                          </v-btn>
+                          <v-btn fab icon outlined small @click="handlePlus">
+                            <v-icon>mdi-plus</v-icon>
+                          </v-btn>
+                        </div>
+                        <!-- Note -->
+                        <div class="pt-9">
+                          <v-card-subtitle class="caps pa-0"
+                            >Note</v-card-subtitle
+                          >
+                          <v-text-field
+                            hide-details
+                            class="pb-3"
+                            v-model="note"
+                          ></v-text-field>
+                        </div>
+                        <!-- Cost -->
+                        <!-- <div class="pt-7">
                             <v-card-text class="pa-0">Cost</v-card-text>
                             <v-text-field
                               outlined
@@ -206,42 +203,39 @@
                               v-model="cost"
                             ></v-text-field>
                           </div> -->
-                      <!-- Mnfr Error -->
-                      <!-- <div class="pt-3">
+                        <!-- Mnfr Error -->
+                        <!-- <div class="pt-3">
                             <v-checkbox
                               label="Manufacturer Error"
                               v-model="isManuError"
                               color="error"
                             ></v-checkbox>
                           </div> -->
-                      <!-- Add Button -->
-                      <div class="pt-5">
-                        <v-btn
-                          large
-                          color="grey darken-3"
-                          depressed
-                          block
-                          @click="addToList"
-                          :class="
-                            curAction && curAlteration ? 'white--text' : ''
-                          "
-                        >
-                          Add
-                          <v-icon right>mdi-subdirectory-arrow-right</v-icon>
-                        </v-btn>
-                        <!-- :disabled="!(curAction && curAlteration)" -->
-                      </div>
-                    </v-card>
-                    <!-- </transition-group> -->
+                        <!-- Add Button -->
+                        <div class="pt-5">
+                          <v-btn
+                            large
+                            color="grey darken-3"
+                            depressed
+                            block
+                            @click="addToList"
+                            :class="
+                              curAction && curAlteration ? 'white--text' : ''
+                            "
+                          >
+                            Add
+                            <v-icon right>mdi-subdirectory-arrow-right</v-icon>
+                          </v-btn>
+                          <!-- :disabled="!(curAction && curAlteration)" -->
+                        </div>
+                      </v-card>
+                    </v-slide-x-transition>
                   </v-col>
                 </v-row>
               </v-col>
               <v-col class="cols-md-6">
                 <!-- added alterations table -->
-                <div
-                  class="d-flex"
-                  style="background: #f9f9f9; height: calc(100vh - 37px)"
-                >
+                <div class="d-flex" style="background: #f9f9f9; height: 100%">
                   <div>
                     <v-divider
                       vertical
@@ -317,12 +311,24 @@
 
           <!-- STEP 2 -->
           <v-divider style="z-index: 2"></v-divider>
-          <v-stepper-content step="2">
+          <v-stepper-content
+            step="2"
+            :style="
+              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+            "
+          >
             <div class="h-100 d-flex flex-row">
-              <v-row>
+              <v-row
+                no-gutters
+                :style="
+                  $vuetify.breakpoint.mdAndDown
+                    ? 'height: calc(100vh - 73px)'
+                    : 'height: 600px'
+                "
+              >
                 <v-col class="col-md-4 pl-12 pr-9 pt-10">
                   <!-- date -->
-                  <div>
+                  <div class="d-flex flex-row">
                     <v-menu
                       ref="expectedBymenu"
                       v-model="expectedBymenu"
@@ -340,10 +346,12 @@
                           readonly
                           v-on="on"
                           clearable
-                          class="mb-1"
+                          outlined
+                          class="mb-2 mr-3"
                           tabindex="3"
                           hide-details
                           ref="groupRef"
+                          style="max-width: 240px"
                         ></v-text-field>
                       </template>
                       <v-date-picker
@@ -359,14 +367,23 @@
                     </v-menu>
                     <v-checkbox
                       v-model="isRush"
-                      class="pt-2"
-                      label="Mark as Rush"
+                      class="d-flex ml-auto pt-2"
+                      label="Rush"
                       hide-details
                       color="error"
                     ></v-checkbox>
                   </div>
                   <!-- general notes -->
                   <div class="mt-7">
+                    <v-textarea
+                      class="remarks"
+                      hide-details
+                      v-model="notes"
+                      @blur="saveNotes"
+                      outlined
+                      placeholder="General Remarks"
+                      auto-grow
+                    ></v-textarea>
                     <v-card
                       :outlined="!isFocused"
                       :flat="isFocused"
@@ -379,8 +396,8 @@
                           ? 'hover-card-outline'
                           : ''
                       "
-                      class="notes"
-                      style="min-height: 110px"
+                      class="notes d-none"
+                      style="min-height: 142px"
                     >
                       <v-card-text
                         v-if="!isFocused"
@@ -416,75 +433,86 @@
                       </div>
                     </v-card>
                   </div>
-
+                  <!-- options checkboxes -->
+                  <div class="mt-4">
+                    <v-card-subtitle class="caps pl-1 pb-3"
+                      >Options</v-card-subtitle
+                    >
+                    <v-checkbox
+                      v-model="isPlaceGarment"
+                      class="mb-3"
+                      hide-details
+                      color="black"
+                    >
+                      <template v-slot:label>
+                        Change garment status to
+                        <v-chip small label class="ml-2" color="#723d5a" dark
+                          >In Alterations</v-chip
+                        >
+                      </template>
+                    </v-checkbox>
+                    <v-checkbox
+                      v-model="isDownload"
+                      label="Download ticket PDF on finish"
+                      hide-details
+                      color="black"
+                    ></v-checkbox>
+                  </div>
                   <!-- photos -->
-                  <div class="d-flex flex-row mt-5">
-                    <v-row>
-                      <v-col class="col-md-4">
+                  <v-card-subtitle class="caps pl-1 pt-8 pb-3"
+                    >Photos</v-card-subtitle
+                  >
+                  <div class="d-flex flex-row">
+                    <v-row no-gutters>
+                      <v-col class="col-md-4 pr-1">
                         <v-card
                           @click="addPhoto1()"
                           outlined
                           width="110"
-                          height="110"
+                          height="100"
                           class="hover-card-outline d-flex justify-center align-center"
                         >
                           <v-avatar tile size="115" v-show="imgFile1">
                             <img ref="img1" />
                           </v-avatar>
-                          <v-icon size="26" v-show="!imgFile1">
+                          <v-icon size="24" v-show="!imgFile1">
                             mdi-camera-plus
                           </v-icon>
                         </v-card></v-col
                       >
-                      <v-col class="col-md-4"
+                      <v-col class="col-md-4 px-1"
                         ><v-card
                           @click="addPhoto2()"
                           outlined
                           width="110"
-                          height="110"
+                          height="100"
                           class="hover-card-outline d-flex justify-center align-center"
                         >
                           <v-avatar tile size="115" v-show="imgFile2">
                             <img ref="img2" />
                           </v-avatar>
-                          <v-icon size="26" v-show="!imgFile2">
+                          <v-icon size="24" v-show="!imgFile2">
                             mdi-camera-plus
                           </v-icon>
                         </v-card></v-col
                       >
-                      <v-col class="col-md-4">
+                      <v-col class="col-md-4 pl-1">
                         <v-card
                           @click="addPhoto3()"
                           outlined
                           width="110"
-                          height="110"
+                          height="100"
                           class="hover-card-outline d-flex justify-center align-center"
                         >
                           <v-avatar tile size="115" v-show="imgFile3">
                             <img ref="img3" />
                           </v-avatar>
-                          <v-icon size="26" v-show="!imgFile3">
+                          <v-icon size="24" v-show="!imgFile3">
                             mdi-camera-plus
                           </v-icon>
                         </v-card>
                       </v-col>
                     </v-row>
-                  </div>
-                  <!-- options checkboxes -->
-                  <div class="mt-7">
-                    <v-checkbox
-                      v-model="isPlaceGarment"
-                      class=""
-                      label="Place garment in Alterations status"
-                      hide-details
-                      color="black"
-                    ></v-checkbox>
-                    <v-checkbox
-                      v-model="isDownload"
-                      label="Download alteration ticket on finish"
-                      hide-details
-                      color="black"
-                    ></v-checkbox>
                   </div>
                 </v-col>
 
@@ -704,7 +732,6 @@ export default {
       this.counter++;
     },
     initStatesForStep2() {
-      this.isRush = false;
       this.isPlaceGarment = true;
       this.isDownload = true;
       if (this.$refs.img1) {
@@ -728,9 +755,13 @@ export default {
     },
     open(ticket) {
       this.initStatesForStep1();
-      console.log(ticket);
       this.ticket = ticket;
       this.notes = ticket.note;
+      this.expectedBy = filters.formatyear(ticket.garmentObj.expectedBy);
+      this.defaultFormatDate = filters.formatyear1(
+        ticket.garmentObj.expectedBy
+      );
+      this.isRush = ticket.garmentObj.priority == "rush";
       this.selectedAlterations = ticket.fields.map((field) => {
         return {
           id: field.id,
@@ -750,6 +781,7 @@ export default {
         this.$refs.downloadPdfSnack.close();
       }
       this.fetchAlterationFields();
+      this.getGarmentIds();
     },
     reset() {
       this.dialog = false;
@@ -1306,13 +1338,6 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-@media only screen and (max-width: 1536px) {
-  .v-stepper::v-deep {
-    .v-stepper__content {
-      height: calc(100vh - 73px);
-    }
-  }
-}
 // .v-card.notes::v-deep{
 // border: thin solid rgba(0, 0, 0, 0.32);
 // }
@@ -1327,7 +1352,7 @@ export default {
     }
   }
   i {
-    color: #bdbdbd;
+    color: rgba(0, 0, 0, 0.5);
   }
   .selected {
     background: $highlight-background-color !important;
@@ -1369,7 +1394,6 @@ export default {
   &:hover {
     background: rgba(0, 0, 0, 0.05);
   }
-
   border-radius: $border-radius-root;
   min-height: 26px;
   overflow: visible;

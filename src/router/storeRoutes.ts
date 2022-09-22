@@ -72,20 +72,15 @@ export const storeRoutes = [
     name: "admin-settings",
     component: () => import("../views/store/AdminSettings.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+    alias: ["/admin-settings/edit", "/admin-settings/edit/field"],
   },
-  // {
-  //   path: "/help",
-  //   name: "help",
-  //   component: () => import("../views/store/Help.vue"),
-  //   beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-  // },
   {
     path: "/help",
     component: () => import("@/views/store/Help.vue"),
     children: [
       {
-        path: "",
-        component: () => import("@/components/help/Landing.vue"),
+        path: "new",
+        component: () => import("@/components/help/WhatsNew.vue"),
       },
       {
         path: "1",

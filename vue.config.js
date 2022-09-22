@@ -1,8 +1,8 @@
 module.exports = {
   transpileDependencies: ["vuetify"],
   pwa: {
-    themeColor: "#272727",
-    msTileColor: "#272727",
+    themeColor: "#292929",
+    msTileColor: "#292929",
     manifestOptions: {
       background_color: "#ffffff",
     },

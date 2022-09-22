@@ -184,7 +184,7 @@
               v-if="!$auth.isGlobalAdmin"
               icon
               small
-              :to="'/Help'"
+              :to="'/help/new'"
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-2"
@@ -276,14 +276,22 @@
               </v-list-item-content>
             </v-list-item>
             <v-divider></v-divider>
-            <v-list-item @click="$router.push('/help')" class="pl-4 pr-10">
+            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Help</v-list-item-title>
             </v-list-item>
             <!-- <v-list-item to="/profile" class="pl-4 pr-10">
-              <v-list-item-icon class="mr-2">
+              <v-list-item-icon class="mr-2"><v-btn
+                      @click="saveAndExit"
+                      color="primary"
+                      class="mr-2"
+                      :block="$vuetify.breakpoint.xs"
+                      elevation="0"
+                    >
+                      Save and Exit
+                    </v-btn>
                 <v-icon size="17">mdi-account-box-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>My Profile</v-list-item-title>
@@ -417,7 +425,6 @@
     <!-- </v-snackbar> -->
     <Snackbar transition="slide-y-reverse-transition"></Snackbar>
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
-    <HelpDrawer ref="helpDrawer" @toggle="this.toggleHelp" />
     <!-- </v-app> -->
     <div id="printable"></div>
   </div>
@@ -434,7 +441,6 @@ import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
-import HelpDrawer from "@/components/store/HelpDrawer.vue";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
@@ -461,7 +467,6 @@ export default Vue.extend({
     promptTitle: null,
     snackbarCloseButton: false,
     fullscreen: false,
-    helpDrawer: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -503,34 +508,28 @@ export default Vue.extend({
       {
         title: "Home",
         path: "/home",
-        icon: "mdi-home",
       },
       {
         title: "Clients",
         path: "/clients",
-        icon: "mdi-account-circle",
       },
       {
         title: "Orders",
         path: "/orders",
-        icon: "mdi-folder-open",
       },
 
       {
         title: "Garments",
         path: "/garments",
-        icon: "mdi-hanger",
       },
 
       {
         title: "Fabric Orders",
         path: "/fabric-orders",
-        icon: "mdi-file-table",
       },
       // {
       //   title: "Calendar",
       //   path: "/calendar",
-      //   icon: "mdi-calendar-today",
       // },
       // {
       //   title: "Alterations",
@@ -636,14 +635,14 @@ export default Vue.extend({
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
     },
-    toggleHelp() {
-      this.helpDrawer = !this.helpDrawer;
-      if (this.helpDrawer == true) {
-        this.$refs.helpDrawer.open();
-      } else {
-        this.$refs.helpDrawer.close();
-      }
-    },
+    // toggleHelp() {
+    //   this.helpDrawer = !this.helpDrawer;
+    //   if (this.helpDrawer == true) {
+    //     this.$refs.helpDrawer.open();
+    //   } else {
+    //     this.$refs.helpDrawer.close();
+    //   }
+    // },
     toggleFullscreen() {
       if (!document.fullscreenElement) {
         this.fullscreen = fullscreen;
@@ -743,7 +742,7 @@ export default Vue.extend({
       if (this.isPOEnabled) {
         return this.storeLinks;
       } else {
-        return this.storeLinks.slice(0, this.storeLinks.length - 1);
+        return this.storeLinks.filter((link) => link.path != "/fabric-orders");
       }
     },
     setDrawer() {
@@ -761,7 +760,7 @@ export default Vue.extend({
       }
     },
   },
-  components: { Snackbar, Prompt, DownloadPopup, HelpDrawer, VSnackbars },
+  components: { Snackbar, Prompt, DownloadPopup, VSnackbars },
 });
 </script>
 <style lang="scss" scoped>
