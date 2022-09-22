@@ -15,6 +15,9 @@
             <v-card-title class="title"> Quick Start </v-card-title>
             <v-card-text>
               <ul>
+                <li class="doc">
+                  <router-link to="/help/new"> What's New </router-link>
+                </li>
                 <li class="video">
                   <router-link to="/help/1">
                     Customizing your order forms
@@ -117,6 +120,7 @@ li {
   line-height: 1.7rem;
   position: relative;
   margin-left: -4px;
+  margin-bottom: 6px;
 
   a {
     position: relative;

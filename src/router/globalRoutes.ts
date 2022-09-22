@@ -38,6 +38,7 @@ export const globalRoutes = [
     name: "managed-forms",
     component: () => import("@/views/global/ManagedForms.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
+    alias: ["/managed-forms/edit", "/managed-forms/edit/field"],
   },
   {
     path: "/fabric-sources",

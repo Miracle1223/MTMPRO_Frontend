@@ -95,7 +95,10 @@ html {
     // font-family: 'Montserrat';
 }
 }
-
+//fullscreen card
+.v-dialog--fullscreen > .v-card {
+  border-radius: 0 !important;
+}
 //card element padding
 .v-card__subtitle,
 .v-card__text,
@@ -430,7 +433,7 @@ nav.v-navigation-drawer {
        color: #444 !important;
       > .theme--light.v-icon {
         // color: var(--v-primary-base) !important;
-        color: #444 !important;
+        color: #444 ;
         // color: #333 !important;
       }
       &:before {
@@ -488,7 +491,7 @@ nav.v-navigation-drawer {
     }
     .v-tab {
       height: auto;
-      padding: 12px 32px 12px 24px;
+      padding: 12px 24px 12px 24px;
       justify-content: left;
       // min-width: 250px;
       // border-bottom-right-radius: 5px;
@@ -813,7 +816,7 @@ background: $highlight-background-color !important;
 //adjust icon and text on dense outlined
 // .v-text-field:not(.v-text-field--outlined):not(.v-text-field--solo-flat)
 //   .v-label--active {
-//   max-width: 133%;
+//   max-wdth: 133%;
 //   transform: translateY(-16px) scale(0.75);
 // }
 

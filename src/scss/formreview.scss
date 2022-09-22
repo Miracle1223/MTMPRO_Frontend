@@ -73,6 +73,7 @@
 }
 .v-list-item.highlighter {
 	background-color: rgba(0, 0, 0, 0.04);
+	print-color-adjust: exact;
 	-webkit-print-color-adjust: exact;
 	.v-list-item__content, .field-name, .text-caption {
 		color: rgba(0, 0, 0, 0.4) !important;
@@ -85,7 +86,8 @@
 .photo-container {
 	border-radius: 5px;
 	// -webkit-print-color-adjust: exact !important;
-	color-adjust: exact !important;
+	print-color-adjust: exact;
+	-webkit-print-color-adjust: exact;
 	height: 350px;
 	overflow: hidden;
 

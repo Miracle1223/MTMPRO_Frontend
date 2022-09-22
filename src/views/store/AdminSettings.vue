@@ -9,25 +9,38 @@
         <v-tabs
           v-model="tab"
           ref="tabs"
-          :vertical="$vuetify.breakpoint.mdAndUp"
+          :vertical="$vuetify.breakpoint.smAndUp"
           color="#444"
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
-          <!-- :class="$vuetify.breakpoint.mdAndUp ? 'vertical' : 'horizontal'" -->
-          <template v-if="$vuetify.breakpoint.mdAndUp">
-            <v-card class="mr-12" flat>
+          <template v-if="$vuetify.breakpoint.smAndUp">
+            <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
               <v-card-subtitle class="caps pb-2 pl-2 pt-1"
                 >Order Management</v-card-subtitle
               >
               <v-tab href="#manufacturers" @click="curManu = null"
                 ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
               </v-tab>
-              <v-tab href="#alterations"
-                ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
-              >
-              <v-tab href="#linked_measurements" v-if="isLinkedEnabled">
-                <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
+              <v-tab href="#linked_measurements" class="text-left">
+                <v-icon left size="17">mdi-diversify</v-icon>Linked
+                <br />Measurements
+                <v-icon
+                  size="19"
+                  class="d-flex ml-auto"
+                  v-if="!isLinkedEnabled"
+                  color="upgrade"
+                  >mdi-arrow-up-bold-circle</v-icon
+                >
               </v-tab>
+              <v-tab href="#alterations"
+                ><v-icon left size="17">mdi-tag</v-icon>Alterations<v-icon
+                  size="19"
+                  class="d-flex ml-auto"
+                  v-if="!isAltsEnabled"
+                  color="upgrade"
+                  >mdi-arrow-up-bold-circle</v-icon
+                ></v-tab
+              >
 
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Templates</v-card-subtitle
@@ -53,6 +66,13 @@
               <v-tab href="#fabric_pos">
                 <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric
                 Ordering
+                <v-icon
+                  size="19"
+                  class="d-flex ml-auto"
+                  v-if="!isPOEnabled"
+                  color="upgrade"
+                  >mdi-arrow-up-bold-circle</v-icon
+                >
               </v-tab>
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Tracking</v-card-subtitle
@@ -85,7 +105,7 @@
             <v-tab href="#alterations"
               ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
             >
-            <v-tab href="#linked_measurements" v-if="isLinkedEnabled">
+            <v-tab href="#linked_measurements">
               <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
             </v-tab>
             <v-tab href="#template"
@@ -145,7 +165,6 @@
               value="linked_measurements"
               class="mb-10"
               :transition="false"
-              v-if="isLinkedEnabled"
             >
               <LinkedMeasurements></LinkedMeasurements>
             </v-tab-item>
@@ -240,7 +259,7 @@ export default {
     }, 1000);
   },
   computed: {
-    ...mapGetters(["isLinkedEnabled"]),
+    ...mapGetters(["isLinkedEnabled", "isAltsEnabled", "isPOEnabled"]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {

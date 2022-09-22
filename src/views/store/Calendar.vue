@@ -163,19 +163,6 @@
                 >
                 4 days
               </v-chip>
-              <v-icon class="mx-4" size="25" color="grey"
-                >mdi-arrow-right-thin</v-icon
-              >
-              <v-chip label small dark color="#705c94">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-package-variant</v-icon
-                >Received at Store
-              </v-chip>
             </div>
             <v-divider class="mt-2"></v-divider>
             <div class="mb-8">list of garments here</div>

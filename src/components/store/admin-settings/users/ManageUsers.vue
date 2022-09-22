@@ -3,13 +3,13 @@
     <v-card-title class="headline pb-4">Team Members</v-card-title>
     <v-card-text>
       Manage user accounts and client access
-      <a
+      <!-- <a
         href="https://my.mtmpro.com/support-site#/187"
         target="_blank"
         class="ml-2"
         >Learn more</a
       >
-      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <!-- <v-card-text
       class="pb-3"
