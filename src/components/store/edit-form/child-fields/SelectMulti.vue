@@ -1,8 +1,7 @@
 <template>
   <div>
-    <template
-      v-if="$vuetify.breakpoint.smAndUp && galleryView && isGalleryEnabled"
-    >
+    <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
+      <!--  && isGalleryEnabled -->
       <v-row class="mb-7">
         <v-col
           v-for="(op, index) in item.options"

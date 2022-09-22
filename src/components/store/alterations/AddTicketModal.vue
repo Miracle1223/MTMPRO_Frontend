@@ -16,7 +16,7 @@
         small
         @click="reset()"
       >
-        <v-icon>mdi-close</v-icon>
+        <v-icon size="20">mdi-close</v-icon>
       </v-btn>
 
       <v-stepper v-model="formStep" style="box-shadow: none">
@@ -36,9 +36,19 @@
         <!-- <v-divider></v-divider> -->
         <v-stepper-items>
           <!-- Step 1 -->
-          <v-stepper-content step="1" class="step-content">
+          <v-stepper-content
+            step="1"
+            class="step-content"
+            :style="
+              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+            "
+          >
             <div
-              style="max-height: 650px; overflow-y: auto"
+              :style="
+                $vuetify.breakpoint.lgAndUp
+                  ? 'max-height: 650px; overflow-y: auto'
+                  : ''
+              "
               class="custom-scroll d-flex justify-center"
             >
               <v-card
@@ -199,22 +209,26 @@
 
           <!-- STEP 2 -->
 
-          <v-stepper-content step="2">
+          <v-stepper-content
+            step="2"
+            :style="
+              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+            "
+          >
             <v-divider></v-divider>
             <v-row
               no-gutters
               :style="
                 $vuetify.breakpoint.mdAndDown
                   ? 'height: calc(100vh - 73px)'
-                  : 'height: 599px'
+                  : 'height: 600px'
               "
             >
               <v-col class="cols-md-6 mr-5 pt-5">
                 <v-row no-gutters>
                   <!-- action -->
-                  <v-col class="cols-md-4 mr-5">
-                    <!-- style="min-width: 200px; max-width: 280px" -->
-                    <div>
+                  <v-col class="cols-md-4">
+                    <div class="pr-3">
                       <v-list style="width: 100%" class="select-list">
                         <v-list-item-group v-model="curActionIndex">
                           <div v-for="(action, i) in actions" :key="i">
@@ -255,12 +269,6 @@
                   </v-col>
                   <!-- alteration list -->
                   <v-col class="cols-md-4">
-                    <!-- style="
-                            min-width: 200px;
-                            max-width: 280px;
-                            z-index: 2;
-                            overflow-y: auto;
-                          " -->
                     <div class="pl-0 pb-7 custom-scroll pr-3">
                       <v-list
                         color="w-100"
@@ -501,14 +509,19 @@
 
           <!-- STEP 3 -->
           <v-divider style="z-index: 2"></v-divider>
-          <v-stepper-content step="3">
+          <v-stepper-content
+            step="3"
+            :style="
+              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+            "
+          >
             <div class="h-100 d-flex flex-row">
               <v-row
                 no-gutters
                 :style="
                   $vuetify.breakpoint.mdAndDown
                     ? 'height: calc(100vh - 73px)'
-                    : 'height: 599px'
+                    : 'height: 600px'
                 "
               >
                 <v-col class="col-md-4 pl-12 pr-9 pt-10">
@@ -532,7 +545,7 @@
                           v-on="on"
                           clearable
                           outlined
-                          class="mb-2"
+                          class="mb-2 mr-3"
                           tabindex="3"
                           hide-details
                           ref="groupRef"
@@ -735,13 +748,12 @@
                 ><v-icon left>mdi-chevron-left</v-icon>Back</v-btn
               >
               <v-btn
-                class="mr-2"
-                color="primary"
+                class="mr-2 primary--text"
                 elevation="0"
                 :disabled="!selectedGarments.length"
                 large
-                text
                 @click="saveAlteration(true)"
+                depressed
               >
                 Finish and Add Another Garment
               </v-btn>
@@ -1558,13 +1570,13 @@ export default {
   }
 }
 
-@media only screen and (max-width: 1536px) {
-  .v-stepper::v-deep {
-    .v-stepper__content {
-      height: calc(100vh - 73px);
-    }
-  }
-}
+// @media only screen and (max-width: 1536px) {
+//   .v-stepper::v-deep {
+//     .v-stepper__content {
+//       height: calc(100vh - 73px);
+//     }
+//   }
+// }
 // .v-card.notes::v-deep{
 // border: thin solid rgba(0, 0, 0, 0.32);
 // }
