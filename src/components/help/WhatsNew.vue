@@ -3,10 +3,10 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
-      <v-card-subtitle class="caps pb-2">xx/xx/22</v-card-subtitle>
+      <v-card-subtitle class="caps pb-2">9/22/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <ul>
-          <li>
+          <!-- <li>
             <v-chip x-small color="success" class="new-chip">New</v-chip>Added
             timers is the Admin Setting > Statuses, which can be displayed on
             the Calendar, and will highlight on expiration on the Garments
@@ -26,9 +26,10 @@
             Added "Fabric Ordered" status and automated transition if fabric PO
             is sent through MTMPRO.
           </li>
-          <li>Removed "Fitting Scheduled" status</li>
+          <li>Removed "Fitting Scheduled" status</li> -->
           <li>Added on-screen guides for form builder and edit field modals</li>
           <li>Client preview card on hover in Clients screen</li>
+          <li>Upgrade and pricing information in Admin Settings</li>
           <li>Bug fixes and performance improvements</li>
         </ul>
       </v-card-text>
