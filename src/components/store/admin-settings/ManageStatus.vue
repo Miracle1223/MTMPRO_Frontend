@@ -35,14 +35,14 @@
               color="black"
               label="Visible"
               v-model="status.isVisible"
-              @change="onChangeSetting(status)"
+              @change="onChangeVisible(status)"
               hide-details
               class="mt-0 pt-0 ml-3"
             ></v-switch>
           </div>
         </div>
         <!-- Make Visible -->
-        <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
+        <!-- <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
           <v-switch
             dense
             inset
@@ -53,7 +53,7 @@
             hide-details
             class="mt-0 pt-0 ml-3"
           ></v-switch>
-        </div>
+        </div> -->
 
         <!-- <div v-else>
             <span class="v-label" style="font-size: 0.875rem"

@@ -102,7 +102,107 @@
               </v-chip>
             </div>
             <v-divider class="mt-2 mb-2"></v-divider>
-            <div class="mb-8">list of garments here</div>
+            <div class="mb-8">
+              <v-data-table
+                :headers="headers"
+                :items="shippingGarments"
+                :items-per-page="-1"
+                sort-by="name"
+                no-data-text="No garments"
+                :mobile-breakpoint="200"
+                hide-default-footer
+              >
+                <template v-slot:[`item.customer`]="{ item }">
+                  <div class="d-flex align-center">
+                    <v-menu
+                      right
+                      open-on-hover
+                      offset-x
+                      transition="slide-y-reverse-transition"
+                      nudge-top="4"
+                      min-width="300"
+                      close-on-click
+                      :close-on-content-click="false"
+                      v-model="item.showCustomerPreviewCard"
+                    >
+                      <template v-slot:activator="{ on: onMenu }">
+                        <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
+                            >mdi-account-circle</v-icon
+                          > -->
+                        <!-- show preview on hover -->
+                        <div
+                          v-if="$vuetify.breakpoint.mdAndUp"
+                          v-on="onMenu"
+                          class="customer-name"
+                        >
+                          <router-link
+                            class="hover-links"
+                            :to="
+                              '/clients/' + item.customerObj.id + '?tab=orders'
+                            "
+                          >
+                            {{ item.customer }}
+                          </router-link>
+                        </div>
+                        <!-- else smAndDown do not show on hover -->
+                        <div v-else class="customer-name">
+                          <router-link
+                            class="hover-links"
+                            :to="
+                              '/clients/' + item.customerObj.id + '?tab=orders'
+                            "
+                          >
+                            {{ item.customer }}
+                          </router-link>
+                        </div>
+                      </template>
+                      <customer-preview-card
+                        :customer="item.customerObj"
+                        :tags="tags"
+                        @close="item.showCustomerPreviewCard = false"
+                      />
+                    </v-menu>
+                  </div>
+                </template>
+                <template v-slot:[`item.fabric`]="{ item }">
+                  <div class="d-flex flex-column">
+                    <div class="d-flex align-center">
+                      <div>{{ item.fabricName }}</div>
+                      <div v-if="item.fabricNumber">
+                        &nbsp;{{ item.fabricNumber }}
+                      </div>
+                      <div class="ml-auto">
+                        <fabric-order-status
+                          :isPOEnabled="isPOEnabled"
+                          :fabricStatus="item.firstFabricStatus"
+                          :sendDate="item.firstFabricSendDate"
+                        />
+                      </div>
+                    </div>
+                    <div class="d-flex align-center">
+                      <div>{{ item.fabricName2 }}</div>
+                      <div v-if="item.fabricNumber2">
+                        &nbsp;{{ item.fabricNumber2 }}
+                      </div>
+                      <div class="ml-auto">
+                        <fabric-order-status
+                          :isPOEnabled="isPOEnabled"
+                          :fabricStatus="item.secondFabricStatus"
+                          :sendDate="item.secondFabricSendDate"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </template>
+                <template v-slot:[`item.garmentType`]="{ item }">
+                  {{
+                    item.form.garmentType
+                      ? item.form.garmentType.name
+                      : item.form.compositeGarmentType.name
+                  }}
+                </template>
+              </v-data-table>
+            </div>
 
             <template v-for="(status, i) in statuses">
               <div :key="i" v-if="status.isTimer">
@@ -210,12 +310,22 @@
 </template>
 
 <script>
-import { garmentStatuses, importantStatuses } from "@/utils/utils";
+import {
+  garmentStatuses,
+  importantStatuses,
+  filters,
+  invalidStatus,
+} from "@/utils/utils";
 import { mapGetters } from "vuex";
 import moment from "moment";
+import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
+import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 
 export default {
-  components: {},
+  components: {
+    FabricOrderStatus,
+    CustomerPreviewCard,
+  },
   created() {
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
@@ -242,13 +352,20 @@ export default {
   data() {
     return {
       date: moment().format("YYYY-MM-DD"),
+      headers: [
+        { text: "Customer name", value: "customer" },
+        { text: "Fabric", value: "fabric", sortable: false },
+        { text: "Garment Type", value: "garmentType" },
+        { text: "Garment Number", value: "garmentNumber" },
+      ],
       statuses: [],
+      shippingGarments: [],
       garmentStatuses,
       importantStatuses,
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isPOEnabled"]),
   },
   methods: {
     async fetchStatuses() {
@@ -284,9 +401,14 @@ export default {
           `/garment/calendar/${vm.storeId}/${vm.date}`
         );
         const { shippingGarments, timerStatuses } = resp.data;
-        console.log(shippingGarments);
+        this.shippingGarments = shippingGarments.map((garment) => {
+          const obj = {};
+          this.updateGarment(obj, garment);
+          return obj;
+        });
         console.log(timerStatuses);
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -296,6 +418,66 @@ export default {
     },
     onChangeDate() {
       this.fetchGarmentsForCalendar();
+    },
+    updateGarment(obj, item) {
+      obj.id = item.id;
+      obj.order = item.order;
+      obj.showCustomerPreviewCard = false;
+      if (item.createdDate) {
+        obj.created = new Date(item.createdDate);
+      } else {
+        obj.created = null;
+      }
+      obj.created_org = item.createdDate;
+      obj.garmentId = item.id;
+      obj.submittedUser = item.submittedUser;
+      obj.status = item.statusWorkflow;
+      obj.statuses = this.garmentStatuses.find(
+        (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+      );
+      if (!obj.statuses) {
+        obj.statuses = { ...invalidStatus };
+      }
+      obj.fabricName = item.fabric_source;
+      obj.fabricSourceId = item.fabric_source_id;
+      obj.fabricNumber = item.fabric_number;
+      obj.fabricName2 = item.fabric_source2;
+      obj.fabricSourceId2 = item.fabric_source_id2;
+      obj.fabricNumber2 = item.fabric_number2;
+      obj.firstFabricStatus = item.firstFabricStatus;
+      obj.firstFabricSendDate = item.firstFabricSendDate;
+      obj.secondFabricStatus = item.secondFabricStatus;
+      obj.secondFabricSendDate = item.secondFabricSendDate;
+      obj.fabric = { fabricImage: item.garmentImage };
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.customer_id = item.order.customer.id;
+      if (item.expected_by) {
+        obj.expectedBy = new Date(item.expected_by);
+      } else {
+        obj.expectedBy = null;
+      }
+      obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.shipToClient = item.shipToClient;
+      obj.garmentType = item.form
+        ? item.form.garmentType
+          ? item.form.garmentType.name
+          : item.form.compositeGarmentType.name
+        : item.garmentTypeName;
+      obj.customer =
+        item.order.customer.firstName + " " + item.order.customer.lastName;
+
+      obj.customerObj = item.order.customer;
+      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.createdBy = item.storeUserPicture;
+      obj.createdByName =
+        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.garmentStatus = item.garmentStatus;
+      obj.priority = item.priority;
+      obj.productionStatus = item.productionStatus;
+      obj.form = item.form;
+      obj.status_date = item.status_date;
+      obj.showName = item.showName;
+      obj.storeUserFirstName = item.storeUserFirstName;
     },
     // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
   },
