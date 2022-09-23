@@ -27,6 +27,14 @@
           :disabled="!name"
         >
           Save
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-3"
+            :class="!name ? 'grey--text text--lighten-1' : 'white--text'"
+            x-small
+            label
+            >Enter
+          </v-chip>
         </v-btn>
         <v-btn
           depressed
@@ -84,7 +92,9 @@ export default {
       this.dialog = false;
       this.resetForm();
     },
-    handleEnter() {},
+    handleEnter() {
+      this.updateName();
+    },
   },
 };
 </script>
