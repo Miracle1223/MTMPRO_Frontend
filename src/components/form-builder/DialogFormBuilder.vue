@@ -10,10 +10,28 @@
       <v-container>
         <v-row>
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
-            <v-card flat>
-              <v-card-title class="px-0 pt-0 pb-2 headline">
-                Customize Form
-                <v-spacer></v-spacer>
+            <v-card flat class="d-flex flex-row">
+              <div class="d-flex flex-column">
+                <v-card-title class="px-0 pt-0 pb-2 headline">
+                  Customize Form
+                </v-card-title>
+                <v-card-title class="pa-0 title">
+                  {{ manufacturer ? manufacturer.name : null }}
+                  {{ garmentType }}
+                </v-card-title>
+              </div>
+              <div class="d-flex ml-auto pt-1">
+                <!-- <div class="d-inline-block text--grey explainer mr-5">
+                  Changes Saved
+                  <v-icon
+                    class="ml-1"
+                    size="19"
+                    color="grey darken-1"
+                    style="margin-top: -2px"
+                  >
+                    mdi-cloud-check
+                  </v-icon>
+                </div> -->
                 <v-btn
                   @click="saveAndExit"
                   color="primary"
@@ -23,32 +41,7 @@
                 >
                   Save and Exit
                 </v-btn>
-              </v-card-title>
-              <v-card-title class="pa-0 title">
-                {{ manufacturer ? manufacturer.name : null }} {{ garmentType }}
-              </v-card-title>
-
-              <!-- <v-btn
-                      depressed
-                      class="primary--text mr-8 mt-2"
-                      :class="
-                        $vuetify.breakpoint.xs ? 'mr-6' : 'ml-4'
-                      "
-                      @click="activePreviewMode"
-                    >
-                      <v-icon size="18" left v-if="$vuetify.breakpoint.smAndUp"
-                        >mdi-eye-outline</v-icon
-                      >Preview Form</v-btn
-                    > -->
-              <!-- <v-btn
-                outlined
-                @click="save"
-                color="primary"
-                class=""
-                :block="$vuetify.breakpoint.xs"
-              >
-                Save Changes
-              </v-btn> -->
+              </div>
             </v-card>
           </v-col>
         </v-row>

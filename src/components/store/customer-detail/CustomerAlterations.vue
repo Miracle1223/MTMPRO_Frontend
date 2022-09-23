@@ -2,7 +2,7 @@
   <div>
     <v-card flat>
       <v-card-text class="pt-7">
-        <div
+        <!-- <div
           v-if="!isAltsEnabled"
           class="mb-5 pa-3"
           style="background: #eff9ff"
@@ -22,9 +22,9 @@
           <div>
             Upgrade to create, track, and manage alterations and printable
             alteration tickets.
-            <router-link :to="'/help/3'">Learn more</router-link>
+             <router-link :to="'/help/3'">Learn more</router-link>
           </div>
-        </div>
+        </div> -->
         <v-btn
           color="primary"
           id="add-orders-button"
@@ -230,7 +230,6 @@ export default {
     return {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
-      isAltsEnabled: false,
       headers: [
         // { text: "", value: "data-table-expand", align: "center" },
         { text: "Date", value: "created" },
