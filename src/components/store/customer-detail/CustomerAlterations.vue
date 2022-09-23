@@ -250,7 +250,6 @@ export default {
     ...mapGetters({
       storeId: "storeId",
     }),
-    ...mapGetters(["isAltsEnabled"]),
   },
   methods: {
     showRemoveTicketModal(ticket) {
