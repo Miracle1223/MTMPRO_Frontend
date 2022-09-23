@@ -1,5 +1,5 @@
 <template>
-  <v-card outlined width="350px">
+  <v-card flat width="350px">
     <v-card-title class="headline pb-4">Garment Status</v-card-title>
     <v-card-text class="pb-3">
       Manage garment statuses and timers
@@ -13,7 +13,7 @@
     </v-card-text>
     <v-card-text class="pt-3">
       <div v-for="(status, i) in statuses" :key="i">
-        <div>
+        <div class="py-2 d-flex align-center">
           <v-chip
             label
             dark
@@ -27,9 +27,22 @@
               {{ status.name }}
             </div>
           </v-chip>
+          <!-- Make Visible -->
+          <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
+            <v-switch
+              dense
+              inset
+              color="black"
+              label="Visible"
+              v-model="status.isVisible"
+              @change="onChangeSetting(status)"
+              hide-details
+              class="mt-0 pt-0 ml-3"
+            ></v-switch>
+          </div>
         </div>
         <!-- Make Visible -->
-        <div v-if="status.isVisible != 2" class="mt-3 mb-1">
+        <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
           <v-switch
             dense
             inset
@@ -38,9 +51,10 @@
             v-model="status.isVisible"
             @change="onChangeVisible(status)"
             hide-details
-            class="mt-0 pt-0"
+            class="mt-0 pt-0 ml-3"
           ></v-switch>
         </div>
+
         <!-- <div v-else>
             <span class="v-label" style="font-size: 0.875rem"
             >
@@ -106,6 +120,51 @@
           </div>
         </template>
         <v-divider class="mb-5"></v-divider>
+        <!-- <div class="d-flex align-center">
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Timer"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+          <v-text-field
+            style="max-width: 120px"
+            outlined
+            dense
+            hide-details
+            v-on:keydown.enter.prevent
+            suffix="days"
+            class="ml-2"
+          ></v-text-field>
+        </div> -->
+        <!-- Change Status -->
+        <!-- <div class="d-flex align-center mb-3">
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Highlight on timer expiration"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+        </div> -->
+        <!-- Extra Info -->
+        <!-- <div
+          v-if="status.name == 'In Alterations'"
+          class="d-flex align-center mb-3"
+        >
+          <v-switch
+            dense
+            inset
+            color="black"
+            label="Use due date for alterations as timer"
+            hide-details
+            class="mt-0 pt-0"
+          ></v-switch>
+        </div> -->
+        <!-- <v-divider class="mb-5"></v-divider> -->
       </div>
     </v-card-text>
   </v-card>
