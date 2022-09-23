@@ -103,105 +103,11 @@
             </div>
             <v-divider class="mt-2 mb-2"></v-divider>
             <div class="mb-8">
-              <v-data-table
+              <calendar-garment-table
+                :shippingGarments="shippingGarments"
                 :headers="headers"
-                :items="shippingGarments"
-                :items-per-page="-1"
-                sort-by="name"
-                no-data-text="No garments"
-                :mobile-breakpoint="200"
-                hide-default-footer
-              >
-                <template v-slot:[`item.customer`]="{ item }">
-                  <div class="d-flex align-center">
-                    <v-menu
-                      right
-                      open-on-hover
-                      offset-x
-                      transition="slide-y-reverse-transition"
-                      nudge-top="4"
-                      min-width="300"
-                      close-on-click
-                      :close-on-content-click="false"
-                      v-model="item.showCustomerPreviewCard"
-                    >
-                      <template v-slot:activator="{ on: onMenu }">
-                        <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
-                            >mdi-account-circle</v-icon
-                          > -->
-                        <!-- show preview on hover -->
-                        <div
-                          v-if="$vuetify.breakpoint.mdAndUp"
-                          v-on="onMenu"
-                          class="customer-name"
-                        >
-                          <router-link
-                            class="hover-links"
-                            :to="
-                              '/clients/' + item.customerObj.id + '?tab=orders'
-                            "
-                          >
-                            {{ item.customer }}
-                          </router-link>
-                        </div>
-                        <!-- else smAndDown do not show on hover -->
-                        <div v-else class="customer-name">
-                          <router-link
-                            class="hover-links"
-                            :to="
-                              '/clients/' + item.customerObj.id + '?tab=orders'
-                            "
-                          >
-                            {{ item.customer }}
-                          </router-link>
-                        </div>
-                      </template>
-                      <customer-preview-card
-                        :customer="item.customerObj"
-                        :tags="tags"
-                        @close="item.showCustomerPreviewCard = false"
-                      />
-                    </v-menu>
-                  </div>
-                </template>
-                <template v-slot:[`item.fabric`]="{ item }">
-                  <div class="d-flex flex-column">
-                    <div class="d-flex align-center">
-                      <div>{{ item.fabricName }}</div>
-                      <div v-if="item.fabricNumber">
-                        &nbsp;{{ item.fabricNumber }}
-                      </div>
-                      <div class="ml-auto">
-                        <fabric-order-status
-                          :isPOEnabled="isPOEnabled"
-                          :fabricStatus="item.firstFabricStatus"
-                          :sendDate="item.firstFabricSendDate"
-                        />
-                      </div>
-                    </div>
-                    <div class="d-flex align-center">
-                      <div>{{ item.fabricName2 }}</div>
-                      <div v-if="item.fabricNumber2">
-                        &nbsp;{{ item.fabricNumber2 }}
-                      </div>
-                      <div class="ml-auto">
-                        <fabric-order-status
-                          :isPOEnabled="isPOEnabled"
-                          :fabricStatus="item.secondFabricStatus"
-                          :sendDate="item.secondFabricSendDate"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </template>
-                <template v-slot:[`item.garmentType`]="{ item }">
-                  {{
-                    item.form.garmentType
-                      ? item.form.garmentType.name
-                      : item.form.compositeGarmentType.name
-                  }}
-                </template>
-              </v-data-table>
+                :tags="tags"
+              ></calendar-garment-table>
             </div>
 
             <template v-for="(status, i) in statuses">
@@ -225,7 +131,13 @@
                   </v-chip>
                 </div>
                 <v-divider class="mt-2"></v-divider>
-                <div class="mb-8">list of garments here</div>
+                <div class="mb-8">
+                  <calendar-garment-table
+                    :shippingGarments="getTableGarments(status.name)"
+                    :headers="headers"
+                    :tags="tags"
+                  ></calendar-garment-table>
+                </div>
               </div>
             </template>
 
@@ -318,13 +230,11 @@ import {
 } from "@/utils/utils";
 import { mapGetters } from "vuex";
 import moment from "moment";
-import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
-import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
+import CalendarGarmentTable from "@/components/store/calendar/CalendarGarmentTable";
 
 export default {
   components: {
-    FabricOrderStatus,
-    CustomerPreviewCard,
+    CalendarGarmentTable,
   },
   created() {
     this.garmentStatuses.forEach((garmentStatus) => {
@@ -348,24 +258,27 @@ export default {
 
     this.fetchStatuses();
     this.fetchGarmentsForCalendar();
+    this.fetchStoreTags();
   },
   data() {
     return {
       date: moment().format("YYYY-MM-DD"),
       headers: [
         { text: "Customer name", value: "customer" },
-        { text: "Fabric", value: "fabric", sortable: false },
         { text: "Garment Type", value: "garmentType" },
         { text: "Garment Number", value: "garmentNumber" },
+        { text: "Fabric", value: "fabric", sortable: false },
       ],
       statuses: [],
       shippingGarments: [],
+      tags: [],
       garmentStatuses,
       importantStatuses,
+      timerStatuses: [],
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId"]),
   },
   methods: {
     async fetchStatuses() {
@@ -394,6 +307,19 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async fetchStoreTags() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+        vm.tags = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async fetchGarmentsForCalendar() {
       const vm = this;
       try {
@@ -406,9 +332,15 @@ export default {
           this.updateGarment(obj, garment);
           return obj;
         });
-        console.log(timerStatuses);
+        timerStatuses.forEach((status) => {
+          status.garments = status.garments.map((garment) => {
+            const obj = {};
+            this.updateGarment(obj, garment);
+            return obj;
+          });
+        });
+        this.timerStatuses = timerStatuses;
       } catch (error) {
-        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -478,6 +410,15 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
+    },
+    getTableGarments(statusName) {
+      const status = this.timerStatuses.find(
+        (status) => status.name.toUpperCase() == statusName.toUpperCase()
+      );
+      if (!status) {
+        return [];
+      }
+      return status.garments;
     },
     // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
   },

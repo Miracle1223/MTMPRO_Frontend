@@ -271,7 +271,7 @@ export default {
       try {
         const payload = {
           name: status.name,
-          isVisible: status.isVisible,
+          isVisible: !!status.isVisible,
           isTimer: status.isTimer,
           isHighlight: status.isHighlight,
           isDueDate: status.isDueDate,
