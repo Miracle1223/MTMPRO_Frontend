@@ -177,7 +177,7 @@
           style="max-width: fit-content"
           v-if="
             field.inputType == 'SINGLE_SELECT' ||
-            field.inputType == 'SINGLE_SELECT'
+            field.inputType == 'MULTI_SELECT'
           "
         >
           <v-switch
