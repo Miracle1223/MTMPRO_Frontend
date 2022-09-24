@@ -40,7 +40,7 @@
           :class="$vuetify.breakpoint.xsOnly ? 'pr-3' : 'pr-9'"
           v-model="bAutoLink"
           @change="saveAutoLink"
-          v-if="isLinkedEnabled"
+          v-if="isLinkedEnabled && !previewMode"
         ></v-switch>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
@@ -155,7 +155,6 @@
             </div>
             <!-- Check Missing Fields Button -->
             <v-btn
-              v-if="!previewMode"
               style="margin-top: 8px"
               :style="checkForm ? 'margin-left:-2px' : ''"
               :outlined="checkForm"
