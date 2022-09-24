@@ -5,7 +5,7 @@
     :activator="activator"
     max-width="1200"
     @keydown.enter="tryToAddToList"
-    :fullscreen="$vuetify.breakpoint.mdAndDown"
+    :fullscreen="$vuetify.breakpoint.lgAndDown"
   >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
@@ -40,7 +40,7 @@
             step="1"
             class="step-content"
             :style="
-              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
             <div
@@ -212,14 +212,14 @@
           <v-stepper-content
             step="2"
             :style="
-              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
             <v-divider></v-divider>
             <v-row
               no-gutters
               :style="
-                $vuetify.breakpoint.mdAndDown
+                $vuetify.breakpoint.lgAndDown
                   ? 'height: calc(100vh - 73px)'
                   : 'height: 600px'
               "
@@ -512,14 +512,14 @@
           <v-stepper-content
             step="3"
             :style="
-              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
             <div class="h-100 d-flex flex-row">
               <v-row
                 no-gutters
                 :style="
-                  $vuetify.breakpoint.mdAndDown
+                  $vuetify.breakpoint.lgAndDown
                     ? 'height: calc(100vh - 73px)'
                     : 'height: 600px'
                 "
@@ -1623,7 +1623,15 @@ export default {
     font-family: "Lato";
     color: rgba(0, 0, 0, 0.38) !important;
   }
-
+  // .v-stepper__header {
+  //   height: 60px;
+  // }
+  // .v-stepper__step {
+  //   padding: 18px 24px;
+  // }
+  .v-stepper__label {
+    margin-top: -4px;
+  }
   .v-stepper__content {
     padding: 0;
     min-height: 600px;

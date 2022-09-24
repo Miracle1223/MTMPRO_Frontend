@@ -74,7 +74,7 @@
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="There are currently measurements added to this link. Click 'Add Measurement' to get started."
+          no-data-text="There are currently no measurements added to this link. Click 'Add Measurement' to get started."
           :items-per-page="-1"
           hide-default-footer
           style="min-height: 150px"
