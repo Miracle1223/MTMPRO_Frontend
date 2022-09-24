@@ -7,6 +7,8 @@
         v-model="drawer"
         app
         clipped
+        mini-variant
+        width="200"
         :expand-on-hover="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
@@ -15,15 +17,15 @@
             (($auth.isStoreAdmin || $auth.isStoreUser) &&
               $vuetify.breakpoint.width <= 800))
         "
-        class="elevation-3"
+        style="border-right: 1px solid #ddd"
       >
-        <v-list>
+        <v-list class="py-0">
           <v-list-item-group>
             <template v-if="$auth.isGlobalAdmin">
               <template v-for="link in globalLinks">
                 <v-list-item :key="'global-' + link.title" :to="link.path" link>
-                  <v-list-item-icon class="mr-4">
-                    <v-icon size="22" color="grey darken-2">{{
+                  <v-list-item-icon class="mr-3">
+                    <v-icon size="20" color="grey darken-2">{{
                       link.icon
                     }}</v-icon>
                   </v-list-item-icon>
@@ -86,14 +88,16 @@
           </v-list-item-group>
         </v-list>
         <template v-slot:append v-if="$auth.isGlobalAdmin">
-          <v-list-item class="primary" dark link @click="logout">
-            <v-list-item-icon class="mr-4">
-              <v-icon size="22" color="white">mdi-logout</v-icon>
-            </v-list-item-icon>
-            <v-list-item-content>
-              <v-list-item-title>Logout</v-list-item-title>
-            </v-list-item-content>
-          </v-list-item>
+          <v-list dense class="py-0">
+            <v-list-item class="orange darken-4" dark link @click="logout">
+              <v-list-item-icon>
+                <v-icon size="21" color="white">mdi-logout</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>
+                <v-list-item-title>Logout</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item></v-list
+          >
         </template>
       </v-navigation-drawer>
       <!-- for store admin -->
@@ -130,11 +134,11 @@
         <!-- Store Name -->
         <v-chip
           v-if="$auth.isGlobalAdmin && storeId !== null"
-          color="orange"
+          color="orange darken-4"
           class="mr-3"
           label
           small
-          >Managing</v-chip
+          >Managing #{{ storeId }}</v-chip
         >
         <div
           class="store-name"
@@ -474,9 +478,9 @@ export default Vue.extend({
       //   icon: "mdi-view-dashboard"
       // },
       {
-        title: "Stores",
+        title: "Accounts",
         path: "/stores",
-        icon: "mdi-store",
+        icon: "mdi-account-supervisor",
       },
       {
         title: "Manufacturers",
@@ -491,12 +495,12 @@ export default Vue.extend({
       {
         title: "Managed Forms",
         path: "/managed-forms",
-        icon: "mdi-form-dropdown",
+        icon: "mdi-decagram",
       },
       {
         title: "Fabric Sources",
         path: "/fabric-sources",
-        icon: "mdi-tshirt-v-outline",
+        icon: "mdi-sheep",
       },
       {
         title: "Alterations",
