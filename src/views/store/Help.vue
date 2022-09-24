@@ -1,8 +1,11 @@
 <template>
   <v-container class="pt-0">
     <v-card flat>
-      <v-row style="height: calc(100vh - 46px)">
-        <v-col cols="12" class="col-md-3">
+      <v-row
+        no-gutters
+        :style="$vuetify.breakpoint.smAndUp ? 'height: calc(100vh - 46px)' : ''"
+      >
+        <v-col cols="12" class="col-md-3 col-sm-5">
           <v-card-title class="title headline pt-10">Help</v-card-title>
           <v-card-text>
             <!-- <router-link to="/help/landing">
@@ -75,7 +78,7 @@
           </div> -->
         </v-col>
         <v-divider vertical></v-divider>
-        <v-col cols="12" class="col-md-9">
+        <v-col cols="12" class="col-md-9 col-sm-7">
           <!-- Child Component -->
           <div class="pt-6 article">
             <router-view></router-view>
@@ -117,7 +120,7 @@ a.router-link-active {
 }
 li {
   padding: 0 0 0 6px;
-  line-height: 1.7rem;
+  line-height: 1.2rem;
   position: relative;
   margin-left: -4px;
   margin-bottom: 6px;
