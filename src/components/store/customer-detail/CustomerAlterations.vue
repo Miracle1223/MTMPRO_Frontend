@@ -30,7 +30,6 @@
           id="add-orders-button"
           @click="$refs.createModal.open()"
           class="btn-xs-100 elevation-0"
-          :disabled="!isAltsEnabled"
         >
           <v-icon size="17" dark left>mdi-plus</v-icon>
           Add Ticket
