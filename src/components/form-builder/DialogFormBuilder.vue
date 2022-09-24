@@ -5,7 +5,6 @@
     fullscreen
     no-click-animation
     transition="dialog-bottom-transition"
-    content-class="form-builder"
     ><v-sheet height="100vh">
       <v-container>
         <v-row>

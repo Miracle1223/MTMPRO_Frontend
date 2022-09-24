@@ -36,7 +36,7 @@
           <v-stepper-content
             step="1"
             :style="
-              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
             <v-divider></v-divider>
@@ -314,14 +314,14 @@
           <v-stepper-content
             step="2"
             :style="
-              $vuetify.breakpoint.mdAndDown ? 'height: calc(100vh - 73px);' : ''
+              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
             <div class="h-100 d-flex flex-row">
               <v-row
                 no-gutters
                 :style="
-                  $vuetify.breakpoint.mdAndDown
+                  $vuetify.breakpoint.lgAndDown
                     ? 'height: calc(100vh - 73px)'
                     : 'height: 600px'
                 "
@@ -1338,6 +1338,53 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.v-text-field--outlined:not(.v-input--dense).remarks::v-deep
+  > .v-input__control
+  > .v-input__slot {
+  min-height: 77px !important;
+}
+.tiptap-vuetify-editor::v-deep .ProseMirror {
+  font-size: 0.9rem !important;
+  margin: 10px 10px 40px !important;
+  min-height: 50px !important;
+}
+.number-button {
+  position: relative;
+  width: 36px !important;
+  height: 36px;
+  margin: 3px;
+  display: flex;
+  -webkit-box-align: center !important;
+  -ms-flex-align: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  -ms-flex-pack: center !important;
+  justify-content: center !important;
+  font-size: 1rem !important;
+  &.fraction {
+    font-size: 1.1rem !important;
+    // color: rgba(0,0,0,.6);
+  }
+  &:before {
+    opacity: 0 !important;
+  }
+  &:after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+// @media only screen and (max-width: 1536px) {
+//   .v-stepper::v-deep {
+//     .v-stepper__content {
+//       height: calc(100vh - 73px);
+//     }
+//   }
+// }
 // .v-card.notes::v-deep{
 // border: thin solid rgba(0, 0, 0, 0.32);
 // }
@@ -1384,7 +1431,15 @@ export default {
     font-family: "Lato";
     color: rgba(0, 0, 0, 0.38) !important;
   }
-
+  // .v-stepper__header {
+  //   height: 60px;
+  // }
+  // .v-stepper__step {
+  //   padding: 18px 24px;
+  // }
+  .v-stepper__label {
+    margin-top: -4px;
+  }
   .v-stepper__content {
     padding: 0;
     min-height: 600px;

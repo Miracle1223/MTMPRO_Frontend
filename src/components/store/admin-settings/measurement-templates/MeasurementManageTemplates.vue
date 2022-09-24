@@ -155,7 +155,7 @@ export default {
       stores: null,
       headers: [
         { text: "Garment", value: "garmentName", width: "50%" },
-        { text: "Template Name", value: "name", width: "50%" },
+        { text: "Try-on Size", value: "name", width: "50%" },
         { value: "action", sortable: false, align: "right", width: "270px" },
       ],
       loadingModal: false,
