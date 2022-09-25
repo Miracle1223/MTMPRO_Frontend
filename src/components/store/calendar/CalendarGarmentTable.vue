@@ -5,6 +5,7 @@
     :items-per-page="-1"
     sort-by="name"
     no-data-text="No garments"
+    :item-class="itemRowBackground"
     :mobile-breakpoint="200"
     hide-default-footer
   >
@@ -89,10 +90,84 @@
           : item.form.compositeGarmentType.name
       }}
     </template>
+    <template v-slot:[`item.action`]="{ item }">
+      <v-menu
+        offset-x
+        left
+        transition="slide-x-reverse-transition"
+        nudge-top="4"
+      >
+        <template v-slot:activator="{ on: onMenu }">
+          <v-btn
+            icon
+            :small="$vuetify.breakpoint.smAndUp"
+            class="float-right"
+            v-on="onMenu"
+          >
+            <v-icon size="20">mdi-dots-vertical</v-icon>
+          </v-btn>
+        </template>
+        <v-card>
+          <v-list dense class="py-0">
+            <!-- <v-list-item class="pl-4 pr-10" @click="lookup(item)">
+              <v-list-item-icon class="mr-3">
+                <v-icon size="18">mdi-list-box-outline</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Lookup Order</v-list-item-title>
+            </v-list-item> -->
+            <!-- Standalone opens in same tab -->
+            <v-list-item
+              v-if="isStandAlone"
+              class="pl-4 pr-10"
+              @click="navToOrderDetail(item.order, item.customer_id)"
+            >
+              <v-list-item-icon class="mr-3">
+                <v-icon size="19">mdi-arrow-right-thin</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Go to Order </v-list-item-title>
+            </v-list-item>
+            <!-- Else open in new tab -->
+            <v-list-item
+              v-else
+              class="pl-4 pr-10"
+              @click="navToOrderDetailNewTab(item.order, item.customer_id)"
+            >
+              <v-list-item-icon class="mr-3">
+                <v-icon size="19">mdi-arrow-right-thin</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title
+                >Go to Order
+                <v-icon
+                  class="ml-2"
+                  style="margin-top: -2px"
+                  size="16"
+                  color="grey"
+                  >mdi-open-in-new</v-icon
+                >
+              </v-list-item-title>
+            </v-list-item>
+            <!-- 
+            <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+              <v-list-item-icon class="mr-3">
+                <v-icon size="19">mdi-file-document-outline</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Preview</v-list-item-title>
+            </v-list-item>
+
+            <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
+              <v-list-item-icon class="mr-3">
+                <v-icon size="19">mdi-tray-arrow-down</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Download PDF</v-list-item-title>
+            </v-list-item> -->
+          </v-list>
+        </v-card>
+      </v-menu>
+    </template>
   </v-data-table>
 </template>
 <script>
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 
@@ -116,7 +191,73 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["isPOEnabled"]),
+    ...mapGetters(["isPOEnabled", "storeId"]),
+  },
+  data() {
+    return {
+      isStandAlone: false,
+    };
+  },
+  methods: {
+    ...mapActions({
+      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
+    }),
+    checkStandAlone() {
+      // Detects if device is in standalone mode
+      const isInStandaloneMode = () =>
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone ||
+        document.referrer.includes("android-app://");
+
+      // Checks if should display install popup notification:
+      if (isInStandaloneMode()) {
+        this.isStandAlone = true;
+      }
+    },
+    itemRowBackground(item) {
+      return item.isExpired ? "yellow-bg" : "";
+    },
+    async navToOrderDetailNewTab(order, customer_id) {
+      // localStorage.setItem("orderId", order.id);
+      const ntLink = this.$router.resolve(
+        `/orders/${this.storeId}/${order.aliasId}`
+      );
+      if (
+        this.ongoingCustomer &&
+        Object.keys(this.ongoingCustomer).length &&
+        this.ongoingCustomer.id === customer_id
+      ) {
+        window.open(ntLink.href, "_blank");
+      } else {
+        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+        window.open(ntLink.href, "_blank");
+      }
+    },
+    async navToOrderDetail(order, customer_id) {
+      // localStorage.setItem("orderId", order.id);
+      if (
+        this.ongoingCustomer &&
+        Object.keys(this.ongoingCustomer).length &&
+        this.ongoingCustomer.id === customer_id
+      ) {
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      } else {
+        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      }
+    },
   },
 };
 </script>
+<style scoped lang="scss">
+.v-data-table::v-deep {
+  .v-data-table__wrapper {
+    tr.yellow-bg {
+      background-color: #e2d9a9;
+      &:hover {
+        background-color: #e2d9a9 !important;
+      }
+    }
+  }
+}
+</style>
