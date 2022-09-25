@@ -146,9 +146,9 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Link Name", value: "name", width: "50%" },
-        { text: "Link Type", value: "type", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
+        { text: "Link Name", value: "name" },
+        { text: "Link Type", value: "type" },
+        { value: "action", sortable: false, align: "right" },
       ],
       items: [],
       curItem: {},

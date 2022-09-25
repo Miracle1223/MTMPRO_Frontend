@@ -12,7 +12,7 @@
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card-text class="pb-8">
+      <v-card-text class="pb-5">
         <div style="max-width: 500px; margin: 0 auto">
           <div>
             <v-slider
@@ -55,7 +55,7 @@
             ></v-switch>
           </div>
         </div>
-        <v-row class="mt-12 mb-8" style="max-width: 900px; margin: 0 auto">
+        <v-row class="mt-5 mb-5" style="max-width: 900px; margin: 0 auto">
           <v-col>
             <v-card outlined @click="addFabric = !addFabric" :ripple="false">
               <v-card-text class="d-flex flex-row align-start">
@@ -67,7 +67,7 @@
                     v-model="addFabric"
                     hide-details
                     class="mt-1"
-                    @click.stop
+                    @click="addFabric = !addFabric"
                   ></v-switch>
                 </div>
                 <div class="d-flex flex-column">
@@ -172,7 +172,7 @@
                   >
                   <v-list-item-content>
                     <v-list-item-title
-                      >Unlimited Style Templates</v-list-item-title
+                      >Style Templates</v-list-item-title
                     ></v-list-item-content
                   ></v-list-item
                 >
@@ -200,12 +200,30 @@
                   ></v-list-item
                 ></v-list
               >
-              <v-card-text
-                ><v-btn depressed large block disabled
+              <v-card-text>
+                <v-btn
+                  v-if="
+                    businessCriteria &&
+                    ((!isPOEnabled && !addFabric) || (isPOEnabled && addFabric))
+                  "
+                  depressed
+                  large
+                  block
+                  disabled
                   >Current Plan</v-btn
-                ></v-card-text
-              ></v-card
-            ></v-col
+                >
+                <v-btn
+                  v-if="businessCriteria && !isPOEnabled && addFabric"
+                  depressed
+                  large
+                  block
+                  dark
+                  color="upgrade"
+                  @click="contactUs = !contactUs"
+                  >Upgrade</v-btn
+                >
+              </v-card-text>
+            </v-card></v-col
           >
           <v-col cols="12" md="6">
             <!-- Card Left -->
@@ -350,8 +368,12 @@
                   ></v-list-item
                 ></v-list
               >
-              <v-card-text
-                ><v-btn
+              <v-card-text>
+                <v-btn
+                  v-if="
+                    (!isLinkedEnabled && !isAltsEnabled && !isGalleryEnabled) ||
+                    (!isPOEnabled && addFabric)
+                  "
                   depressed
                   large
                   block
@@ -359,8 +381,11 @@
                   color="upgrade"
                   @click="contactUs = !contactUs"
                   >Upgrade</v-btn
-                ></v-card-text
-              >
+                >
+                <v-btn v-else depressed large block color="upgrade" disabled
+                  >Your Current Plan</v-btn
+                >
+              </v-card-text>
             </v-card></v-col
           >
         </v-row>
@@ -378,6 +403,7 @@
   </v-dialog>
 </template>
 <script lang="ts">
+import { mapGetters } from "vuex";
 export default {
   props: {
     activator: String,
@@ -387,13 +413,20 @@ export default {
       dialog: false,
       value: 0,
       selectedUsers: 0,
-      addFabric: false,
       payAnnual: false,
+      addFabric: null,
       contactUs: false,
       userLabels: ["1", "2", "3", "4", "5", "6+"],
     };
   },
   computed: {
+    ...mapGetters([
+      "isLinkedEnabled",
+      "isAltsEnabled",
+      "isGalleryEnabled",
+      "isPOEnabled",
+    ]),
+
     users() {
       return this.selectedUsers + 1;
     },
@@ -454,8 +487,27 @@ export default {
         (this.highTierPrice + this.fabricPrice - 1) * this.annualDiscount
       );
     },
+    businessCriteria() {
+      if (
+        !this.isGalleryEnabled &&
+        !this.isAltsEnabled &&
+        !this.isLinkedEnabled
+      ) {
+        return true;
+      } else return false;
+    },
+  },
+  async created() {
+    this.detectPO();
   },
   methods: {
+    async detectPO() {
+      if (this.isPOEnabled) {
+        this.addFabric = true;
+      } else {
+        this.addFabric = false;
+      }
+    },
     open() {
       this.dialog = true;
     },

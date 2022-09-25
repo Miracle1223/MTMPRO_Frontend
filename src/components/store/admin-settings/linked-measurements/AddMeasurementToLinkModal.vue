@@ -1,17 +1,30 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="1000"
+    :fullscreen="$vuetify.breakpoint.mdAndDown"
+  >
     <v-card>
-      <v-card-title class="title">Add Measurement to Link</v-card-title>
+      <v-card-title class="title py-3">Add Measurement to Link</v-card-title>
       <v-divider></v-divider>
-      <v-card-text class="pt-0">
+      <div>
         <v-row no-gutters>
           <v-col
             class="col-12 col-md-4 col-sm-4 custom-scroll"
-            style="width: 100%; max-height: 450px; overflow-y: auto"
+            style="overflow-y: auto"
+            :style="
+              $vuetify.breakpoint.mdAndDown
+                ? 'height: calc( 100vh - 121px)'
+                : 'max-height: 506px;'
+            "
           >
-            <div class="pt-4">
-              <v-card-subtitle class="caps pa-0">Manufacturer</v-card-subtitle>
-              <v-list class="select-list">
+            <div class="pt-4 px-6" style="padding: 0 1px">
+              <v-card-subtitle class="caps pa-0 pb-2"
+                >Manufacturer</v-card-subtitle
+              >
+              <v-list dense class="select-list">
                 <v-list-item-group v-model="curManuIndex">
                   <div v-for="manu in manufacturers" :key="manu.id">
                     <v-list-item
@@ -20,7 +33,7 @@
                     >
                       <v-list-item-content>
                         <v-list-item-title>
-                          {{ manu.showName }}
+                          {{ manu.name }}
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
@@ -32,12 +45,20 @@
           <v-divider vertical></v-divider>
           <v-col
             class="col-12 col-md-4 col-sm-4 d-flex"
-            style="width: 100%; max-height: 450px; overflow-y: auto"
+            style="overflow-y: auto"
+            :style="
+              $vuetify.breakpoint.mdAndDown
+                ? 'height: calc( 100vh - 121px)'
+                : 'max-height: 506px;'
+            "
           >
-            <div class="pt-4 pl-4 pr-1" style="width: 100%">
-              <v-card-subtitle class="caps pa-0">Garment Type</v-card-subtitle>
+            <div class="pt-4 px-6" style="width: 100%">
+              <v-card-subtitle class="caps pa-0 pb-2"
+                >Garment Type</v-card-subtitle
+              >
               <v-list
-                class="select-list custom-scroll pr-1"
+                dense
+                class="select-list custom-scroll"
                 v-if="!isNullish(curManuIndex)"
               >
                 <v-list-item-group v-model="curGarmentTypeIndex">
@@ -45,7 +66,6 @@
                     <v-list-item
                       @click="handleClickManufacturer"
                       active-class="selected"
-                      class="ml-4"
                     >
                       <v-list-item-content>
                         <v-list-item-title>
@@ -60,26 +80,39 @@
           </v-col>
           <v-col class="col-12 col-md-4 col-sm-4 d-flex">
             <div><v-divider vertical></v-divider></div>
-            <div class="pt-4 pl-4 pr-1" style="width: 100%">
-              <v-card-subtitle class="caps pa-0">Field</v-card-subtitle>
-              <v-text-field
-                autofocus
-                placeholder="Search Fields"
-                v-model="search"
-                hide-details
-                class="search-options"
-                prepend-inner-icon="mdi-magnify"
-              ></v-text-field>
-              <v-list
-                style="width: 100%; max-height: 400px; overflow-y: auto"
-                class="select-list custom-scroll pr-1"
-              >
+            <div
+              class="pt-4 px-6 custom-scroll"
+              style="width: 100%; overflow-y: auto"
+              :style="
+                $vuetify.breakpoint.mdAndDown
+                  ? 'height: calc( 100vh - 121px)'
+                  : 'max-height: 506px;'
+              "
+            >
+              <div class="d-flex flex-row">
+                <v-card-subtitle class="caps pa-0 pb-2 mr-8"
+                  >Field</v-card-subtitle
+                >
+                <div>
+                  <v-text-field
+                    ref="searchFields"
+                    solo
+                    flat
+                    dense
+                    placeholder="Search Fields"
+                    v-model="search"
+                    hide-details
+                    prepend-inner-icon="mdi-magnify"
+                    style="width: 152px; margin-top: -9px"
+                  ></v-text-field>
+                </div>
+              </div>
+              <v-list dense class="select-list custom-scroll">
                 <v-list-item-group v-model="curFieldIndex">
                   <div v-for="field in curFields" :key="field.id">
                     <v-list-item
                       @click="handleClickManufacturer"
                       active-class="selected"
-                      class="ml-4"
                     >
                       <v-list-item-content>
                         <v-list-item-title>
@@ -93,8 +126,9 @@
             </div>
           </v-col>
         </v-row>
-      </v-card-text>
-      <v-card-actions class="pt-0">
+      </div>
+      <v-divider></v-divider>
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -259,6 +293,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      this.$nextTick(this.$refs.searchFields.focus);
     },
     addMeasurement() {
       if (isNullish(this.curFieldIndex)) {
