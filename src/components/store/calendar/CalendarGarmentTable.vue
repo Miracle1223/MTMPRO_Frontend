@@ -5,10 +5,10 @@
     :items-per-page="-1"
     sort-by="name"
     no-data-text="No garments"
-    :item-class="itemRowBackground"
     :mobile-breakpoint="200"
     hide-default-footer
   >
+    <!-- :item-class="itemRowBackground" -->
     <template v-slot:[`item.customer`]="{ item }">
       <div class="d-flex align-center">
         <v-menu
@@ -214,9 +214,6 @@ export default {
         this.isStandAlone = true;
       }
     },
-    itemRowBackground(item) {
-      return item.isExpired ? "yellow-bg" : "";
-    },
     async navToOrderDetailNewTab(order, customer_id) {
       // localStorage.setItem("orderId", order.id);
       const ntLink = this.$router.resolve(
@@ -249,15 +246,3 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss">
-.v-data-table::v-deep {
-  .v-data-table__wrapper {
-    tr.yellow-bg {
-      background-color: #e2d9a9;
-      &:hover {
-        background-color: #e2d9a9 !important;
-      }
-    }
-  }
-}
-</style>
