@@ -61,8 +61,60 @@
               Visible</span>
           </div> -->
         <!-- Add Timer -->
+        <template v-if="status.name == 'In Production'">
+          <v-expansion-panels
+            style="max-width: 700px"
+            :disabled="!status.isVisible"
+          >
+            <v-expansion-panel v-for="manu in manufacturers" :key="manu.id">
+              <v-expansion-panel-header>
+                {{ manu.showName }}
+              </v-expansion-panel-header>
+              <v-expansion-panel-content class="pt-5">
+                <div class="d-flex align-center">
+                  <v-switch
+                    v-model="status.isTimer"
+                    dense
+                    inset
+                    color="black"
+                    label="Timer"
+                    @change="onChangeIsTimer(status)"
+                    hide-details
+                    class="mt-0 pt-0"
+                  ></v-switch>
+                  <v-text-field
+                    v-model.number="status.timer"
+                    style="max-width: 120px"
+                    outlined
+                    dense
+                    hide-details
+                    @input="onChangeTimer(status)"
+                    v-on:keydown.enter.prevent
+                    suffix="days"
+                    class="ml-2"
+                    type="number"
+                  ></v-text-field>
+                </div>
+                <!-- Change Status -->
+                <div class="d-flex align-center mb-3">
+                  <v-switch
+                    v-model="status.isHighlight"
+                    :disabled="!status.isTimer"
+                    dense
+                    inset
+                    color="black"
+                    label="Highlight on timer expiration"
+                    @change="onChangeHighlight(status)"
+                    hide-details
+                    class="mt-0 pt-0"
+                  ></v-switch>
+                </div>
+              </v-expansion-panel-content>
+            </v-expansion-panel>
+          </v-expansion-panels>
+        </template>
         <template
-          v-if="status.name != 'Cancelled' && status.name != 'Delivered'"
+          v-else-if="status.name != 'Cancelled' && status.name != 'Delivered'"
         >
           <div class="d-flex align-center">
             <v-switch
@@ -179,6 +231,7 @@ export default {
   data() {
     return {
       statuses: [],
+      manufacturers: [],
       garmentStatuses,
       importantStatuses,
     };
@@ -207,6 +260,7 @@ export default {
     });
 
     this.fetchStatuses();
+    this.getManufacturers();
   },
   methods: {
     async fetchStatuses() {
@@ -293,6 +347,47 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id == manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+        });
+        vm.manufacturers = resp.data;
+        console.log(vm.manufacturers);
+        vm.manufacturers.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     onChangeTimer(status) {
