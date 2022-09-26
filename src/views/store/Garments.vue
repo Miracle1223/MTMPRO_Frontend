@@ -473,6 +473,7 @@
             :loading="isLoading"
             flat
             no-data-text="No Data"
+            :item-class="itemRowBackground"
           >
             <!-- :custom-sort="customSort"            
                  :items-per-page="25"
@@ -1731,6 +1732,7 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
+      obj.isExpired = item.isExpired;
       if (item.createdDate) {
         obj.created = new Date(item.createdDate);
       } else {
@@ -2427,6 +2429,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    itemRowBackground(item) {
+      return item.isExpired ? "yellow-bg" : "";
+    },
   },
 };
 </script>
@@ -2540,6 +2545,12 @@ export default {
         width: 24px;
         left: -7px;
         top: -7px;
+      }
+    }
+    &.yellow-bg {
+      background-color: #e2d9a9;
+      &:hover {
+        background-color: #e2d9a9 !important;
       }
     }
   }
