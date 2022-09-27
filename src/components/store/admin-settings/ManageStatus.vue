@@ -61,7 +61,7 @@
               Visible</span>
           </div> -->
         <!-- Add Timer -->
-        <template v-if="status.name == 'In Production'">
+        <template v-if="status.name == 'Production'">
           <v-expansion-panels
             style="max-width: 700px"
             :disabled="!status.isVisible"
@@ -73,22 +73,22 @@
               <v-expansion-panel-content class="pt-5">
                 <div class="d-flex align-center">
                   <v-switch
-                    v-model="status.isTimer"
+                    v-model="manu.isTimer"
                     dense
                     inset
                     color="black"
                     label="Timer"
-                    @change="onChangeIsTimer(status)"
+                    @change="onChangeIsTimerForProduction(manu)"
                     hide-details
                     class="mt-0 pt-0"
                   ></v-switch>
                   <v-text-field
-                    v-model.number="status.timer"
+                    v-model.number="manu.timer"
                     style="max-width: 120px"
                     outlined
                     dense
                     hide-details
-                    @input="onChangeTimer(status)"
+                    @input="onChangeTimerForProduction(manu)"
                     v-on:keydown.enter.prevent
                     suffix="days"
                     class="ml-2"
@@ -98,13 +98,13 @@
                 <!-- Change Status -->
                 <div class="d-flex align-center mb-3">
                   <v-switch
-                    v-model="status.isHighlight"
-                    :disabled="!status.isTimer"
+                    v-model="manu.isHighlight"
+                    :disabled="!manu.isTimer"
                     dense
                     inset
                     color="black"
                     label="Highlight on timer expiration"
-                    @change="onChangeHighlight(status)"
+                    @change="onChangeHighlightForProduction(manu)"
                     hide-details
                     class="mt-0 pt-0"
                   ></v-switch>
@@ -239,7 +239,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
   },
-  created() {
+  async created() {
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
@@ -260,7 +260,8 @@ export default {
     });
 
     this.fetchStatuses();
-    this.getManufacturers();
+    await this.getManufacturers();
+    await this.getManufacturerTimers();
   },
   methods: {
     async fetchStatuses() {
@@ -365,9 +366,11 @@ export default {
           } else {
             manu.active = true;
           }
+          manu.isTimer = false;
+          manu.isHighlight = false;
+          manu.timer = null;
         });
         vm.manufacturers = resp.data;
-        console.log(vm.manufacturers);
         vm.manufacturers.forEach((el) => {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
@@ -411,6 +414,77 @@ export default {
     },
     onChangeDueDate(status) {
       this.onChangeSetting(status);
+    },
+    onChangeIsTimerForProduction(manu) {
+      if (!manu.isTimer) {
+        manu.isHighlight = false;
+        manu.timer = null;
+      } else {
+        manu.timer = 5;
+      }
+      this.onChangeSettingForProduction(manu);
+    },
+    onChangeTimerForProduction(manu) {
+      if (!manu.isTimer) {
+        manu.isTimer = true;
+        manu.isHighlight = false;
+      }
+      this.onChangeSettingForProduction(manu);
+    },
+    onChangeHighlightForProduction(manu) {
+      this.onChangeSettingForProduction(manu);
+    },
+    async onChangeSettingForProduction(manu) {
+      const vm = this;
+      try {
+        const payload = {
+          isTimer: manu.isTimer,
+          isHighlight: manu.isHighlight,
+          timer: manu.timer,
+          storeId: vm.storeId,
+          manuId: manu.id,
+        };
+        const resp = await vm.$http.put("/manufacturers/timer/" + vm.storeId, {
+          payload,
+        });
+        // const visible = {
+        //   message: "Status info updated",
+        //   color: "info",
+        // };
+        // this.$root.openSnackbar(visible);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturerTimers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/manufacturers/timer/" + vm.storeId);
+        vm.manufacturers.forEach((manu) => {
+          const timer = resp.data.find((item) => item.manuId == manu.id);
+          if (!timer) {
+            return;
+          }
+          manu.isTimer = timer.isTimer;
+          manu.isHighlight = timer.isHighlight;
+          manu.timer = timer.timer;
+        });
+        // const visible = {
+        //   message: "Status info updated",
+        //   color: "info",
+        // };
+        // this.$root.openSnackbar(visible);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
 };
