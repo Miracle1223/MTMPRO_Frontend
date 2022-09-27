@@ -417,7 +417,7 @@ const stateAbbrs = [
 const garmentStatuses = [
   { name: "New", color: "#cdcdcd", icon: "mdi-octagram" },
   {
-    name: "Review",
+    name: "Ready for Review",
     color: "#d3a93e", // cdb223
     icon: "mdi-clipboard-search-outline",
   },
