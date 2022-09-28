@@ -414,79 +414,6 @@ const stateAbbrs = [
   "WY",
 ];
 
-// const garmentStatuses = [
-//   { name: "New", color: "#cdcdcd", icon: "mdi-octagram" },
-//   {
-//     name: "Ready for Review",
-//     color: "#d3a93e", // cdb223
-//     icon: "mdi-clipboard-search-outline",
-//   },
-//   {
-//     name: "Submitted",
-//     color: "#1c4b76", //365d59 46706c
-//     icon: "mdi-email-check",
-//   },
-//   {
-//     name: "Fabric Ordered",
-//     color: "#42719e", //386a99
-//     icon: "$fabricIconLight", //mdi-sticker-check-outline
-//   },
-//   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
-//   { name: "Production Basted", color: "#5988b5", icon: "mdi-scissors-cutting" },
-//   { name: "Production", color: "#5988b5", icon: "mdi-content-cut" }, //507eab
-//   // {
-//   //   name: "In Rush Production",
-//   //   color: "#672635",
-//   //   icon: "mdi-clock-alert-outline",
-//   // },
-//   { name: "Shipped from Mfr", color: "#39417e", icon: "mdi-airplane" },
-//   {
-//     name: "Received at Store",
-//     color: "#705c94",
-//     icon: "mdi-package-variant",
-//   },
-//   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
-//   {
-//     name: "Alterations Complete",
-//     color: "#99567a", //752626
-//     icon: "mdi-tag-check",
-//   },
-//   {
-//     name: "Client Contacted",
-//     color: "#4e847e", //36676d
-//     icon: "mdi-chat-processing",
-//   },
-//   //   {
-//   //   name: "Fitting Scheduled",
-//   //   color: "#4e847e",
-//   //   icon: "mdi-calendar-today",
-//   // },
-//   {
-//     name: "Delivered",
-//     color: "#55a490",
-//     icon: "mdi-check-bold",
-//   },
-//   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
-//   { name: "Hold", color: "#333333", icon: "mdi-pause" },
-//   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
-// ];
-
-// const invalidStatus = {
-//   name: "Select Status",
-//   color: "#333333",
-// };
-
-// const importantStatuses = [
-//   "New",
-
-//   "Ready for Review",
-//   "Submitted & Locked",
-//   "In Alterations",
-//   "Issue",
-//   "Delivered to Client",
-// ];
-
-//OLD STATUSES
 const garmentStatuses = [
   { name: "New", color: "#cdcdcd", icon: "mdi-octagram" },
   {
@@ -495,17 +422,18 @@ const garmentStatuses = [
     icon: "mdi-clipboard-search-outline",
   },
   {
-    name: "Garment Submitted",
+    name: "Submitted",
     color: "#1c4b76", //365d59 46706c
     icon: "mdi-email-check",
   },
-  // {
-  //   name: "Fabric Ordered",
-  //   color: "#386a99", //365d59
-  //   icon: "mdi-sticker-check-outline",
-  // },
+  {
+    name: "Fabric Ordered",
+    color: "#42719e", //386a99
+    icon: "$fabricIconLight", //mdi-sticker-check-outline
+  },
   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
-  { name: "In Production", color: "#507eab", icon: "mdi-content-cut" }, //638db5
+  { name: "Production Basted", color: "#5988b5", icon: "mdi-scissors-cutting" },
+  { name: "Production", color: "#5988b5", icon: "mdi-content-cut" }, //507eab
   // {
   //   name: "In Rush Production",
   //   color: "#672635",
@@ -517,7 +445,7 @@ const garmentStatuses = [
     color: "#705c94",
     icon: "mdi-package-variant",
   },
-  { name: "In Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
+  { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alterations Complete",
     color: "#99567a", //752626
@@ -525,52 +453,20 @@ const garmentStatuses = [
   },
   {
     name: "Client Contacted",
-    color: "#36676d", //386270
+    color: "#4e847e", //36676d
     icon: "mdi-chat-processing",
   },
-  {
-    name: "Fitting Scheduled",
-    color: "#4e847e",
-    icon: "mdi-calendar-today",
-  },
-  // {
-  //   name: "Second Fitting Shipped to Mfr",
-  //   color: "#333333",
-  //   icon: "mdi-package-variant-closed",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-  // {
-  //   name: "Second Fitting in Production",
-  //   color: "#333333",
-  //   icon: "mdi-content-cut",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-  // {
-  //   name: "Second Fitting Shipped from Mfr",
-  //   color: "#333333",
-  //   icon: "mdi-airplane",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-  // {
-  //   name: "Second Fitting Received at Store",
-  //   color: "#516658",
-  //   icon: "mdi-package-variant",
-  //   prependIcon: "mdi-numeric-2",
-  // },
-
-  // {
-  //   name: "Shipped to Client",
-  //   color: "#333333",
-  //   icon: "mdi-truck-check",
+  //   {
+  //   name: "Fitting Scheduled",
+  //   color: "#4e847e",
+  //   icon: "mdi-calendar-today",
   // },
   {
-    name: "Delivered to Client",
+    name: "Delivered",
     color: "#55a490",
     icon: "mdi-check-bold",
   },
-
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
-  // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
@@ -582,12 +478,115 @@ const invalidStatus = {
 
 const importantStatuses = [
   "New",
-  "Ready for Review",
-  "Garment Submitted",
-  "In Alterations",
+  "Review",
+  "Submitted",
+  "Alterations",
   "Issue",
-  "Delivered to Client",
+  "Delivered",
 ];
+
+//OLD STATUSES
+// const garmentStatuses = [
+//   { name: "New", color: "#cdcdcd", icon: "mdi-octagram" },
+//   {
+//     name: "Ready for Review",
+//     color: "#d3a93e", // cdb223
+//     icon: "mdi-clipboard-search-outline",
+//   },
+//   {
+//     name: "Garment Submitted",
+//     color: "#1c4b76", //365d59 46706c
+//     icon: "mdi-email-check",
+//   },
+//   // {
+//   //   name: "Fabric Ordered",
+//   //   color: "#386a99", //365d59
+//   //   icon: "mdi-sticker-check-outline",
+//   // },
+//   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
+//   { name: "In Production", color: "#507eab", icon: "mdi-content-cut" }, //638db5
+//   // {
+//   //   name: "In Rush Production",
+//   //   color: "#672635",
+//   //   icon: "mdi-clock-alert-outline",
+//   // },
+//   { name: "Shipped from Mfr", color: "#39417e", icon: "mdi-airplane" },
+//   {
+//     name: "Received at Store",
+//     color: "#705c94",
+//     icon: "mdi-package-variant",
+//   },
+//   { name: "In Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
+//   {
+//     name: "Alterations Complete",
+//     color: "#99567a", //752626
+//     icon: "mdi-tag-check",
+//   },
+//   {
+//     name: "Client Contacted",
+//     color: "#36676d", //386270
+//     icon: "mdi-chat-processing",
+//   },
+//   {
+//     name: "Fitting Scheduled",
+//     color: "#4e847e",
+//     icon: "mdi-calendar-today",
+//   },
+//   // {
+//   //   name: "Second Fitting Shipped to Mfr",
+//   //   color: "#333333",
+//   //   icon: "mdi-package-variant-closed",
+//   //   prependIcon: "mdi-numeric-2",
+//   // },
+//   // {
+//   //   name: "Second Fitting in Production",
+//   //   color: "#333333",
+//   //   icon: "mdi-content-cut",
+//   //   prependIcon: "mdi-numeric-2",
+//   // },
+//   // {
+//   //   name: "Second Fitting Shipped from Mfr",
+//   //   color: "#333333",
+//   //   icon: "mdi-airplane",
+//   //   prependIcon: "mdi-numeric-2",
+//   // },
+//   // {
+//   //   name: "Second Fitting Received at Store",
+//   //   color: "#516658",
+//   //   icon: "mdi-package-variant",
+//   //   prependIcon: "mdi-numeric-2",
+//   // },
+
+//   // {
+//   //   name: "Shipped to Client",
+//   //   color: "#333333",
+//   //   icon: "mdi-truck-check",
+//   // },
+//   {
+//     name: "Delivered to Client",
+//     color: "#55a490",
+//     icon: "mdi-check-bold",
+//   },
+
+//   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
+//   // { name: "Question", color: "#9c3f21", icon: "mdi-help-rhombus" },
+//   { name: "Hold", color: "#333333", icon: "mdi-pause" },
+//   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
+// ];
+
+// const invalidStatus = {
+//   name: "Select Status",
+//   color: "#333333",
+// };
+
+// const importantStatuses = [
+//   "New",
+//   "Ready for Review",
+//   "Garment Submitted",
+//   "In Alterations",
+//   "Issue",
+//   "Delivered to Client",
+// ];
 
 const fractions = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
 
