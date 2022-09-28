@@ -483,6 +483,7 @@ const importantStatuses = [
   "Alterations",
   "Issue",
   "Delivered",
+  "Cancelled",
 ];
 
 //OLD STATUSES

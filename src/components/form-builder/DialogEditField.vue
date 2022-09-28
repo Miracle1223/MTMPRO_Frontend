@@ -617,19 +617,13 @@ export default {
       field: { name: "", inputType: null, options: [] },
       inputTypes: [
         {
-          name: "Measurement",
-          type: "NUMERIC",
-          hint: "Positive or negative number values",
-          icon: "mdi-numeric",
-        },
-        {
-          name: "Select Single Option",
+          name: "Select Single",
           type: "SINGLE_SELECT",
           hint: "Select a single option from a list of options",
           icon: "mdi-order-bool-descending-variant",
         },
         {
-          name: "Select Multiple Options",
+          name: "Select Multiple",
           type: "MULTI_SELECT",
           hint: "Select multiple options from a list of options",
           icon: "mdi-format-list-checkbox",
@@ -639,7 +633,13 @@ export default {
         //   type: "BOOLEAN"
         // },
         {
-          name: "Single Line of Text",
+          name: "Measurement",
+          type: "NUMERIC",
+          hint: "Positive or negative number values",
+          icon: "mdi-numeric",
+        },
+        {
+          name: "Text Field",
           type: "ALPHA_NUM",
           hint: "Single-line text box to enter characters like numbers, letters, etc.",
           icon: "mdi-form-textbox",
