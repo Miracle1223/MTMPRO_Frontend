@@ -1030,6 +1030,11 @@
               ref="garmentStatusList"
               :garmentId="garment.id"
               @fetch-data="fetchData"
+              @prompt="
+                garment.garmentStatus != 'locked'
+                  ? $refs.submitPromptModal.open()
+                  : $refs.garmentStatusList.selectUpdateStatus()
+              "
           /></v-card>
         </v-menu>
         <!-- <span class="ml-2 grey--text" style="font-size: 0.85rem"
@@ -1212,6 +1217,10 @@
           ref="garmentStatusTimeline"
           @fetch-data="fetchData"
         />
+        <submit-prompt-modal
+          ref="submitPromptModal"
+          @lock-confirm="submitGarment"
+        ></submit-prompt-modal>
       </v-card>
     </template>
   </v-hover>
@@ -1238,6 +1247,7 @@ import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import { garmentStatuses, PREFIX_CLOUDINARY } from "@/utils/utils";
+import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1262,6 +1272,7 @@ export default {
     GarmentStatusTimeline,
     SecondFabricImageModal,
     GarmentStatusList,
+    SubmitPromptModal,
   },
   props: {
     garment: {
@@ -2556,6 +2567,10 @@ export default {
         action: "download",
       };
       this.openReviewLock(param);
+    },
+    async submitGarment() {
+      await this.$refs.garmentStatusList.selectUpdateStatus();
+      this.lockGarment();
     },
     lockGarment() {
       this.ReviewLockParam = {
