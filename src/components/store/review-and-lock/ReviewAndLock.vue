@@ -1534,6 +1534,7 @@ export default {
         data,
         garmentId: vm.garment.id,
         customerId: vm.ongoingCustomer.id,
+        createdBy: this.$auth.user.picture,
       };
 
       // here we are checking if all value are string or not, if not then we are stringifying here

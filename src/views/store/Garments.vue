@@ -693,9 +693,17 @@
                   </template>
                   <v-card>
                     <GarmentStatusList
-                      ref="garmentStatusList"
+                      :ref="'garmentStatusList' + item.id"
                       :garmentId="item.garmentId"
                       @fetch-data="fetchGarment(item.garmentId)"
+                      @prompt="
+                        garment = item;
+                        curGarmentStatusList =
+                          $refs['garmentStatusList' + item.id];
+                        garment.garmentStatus != 'locked'
+                          ? $refs.submitPromptModal.open()
+                          : curGarmentStatusList.selectUpdateStatus();
+                      "
                   /></v-card>
                 </v-menu>
                 <v-icon
@@ -891,6 +899,10 @@
         ref="reviewAndLock"
         @modalhide="$emit('softreset')"
       />
+      <submit-prompt-modal
+        ref="submitPromptModal"
+        @lock-confirm="submitGarment"
+      ></submit-prompt-modal>
     </v-container>
   </div>
 </template>
@@ -917,6 +929,7 @@ import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
+import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 export default {
   name: "Garments",
@@ -932,6 +945,7 @@ export default {
     DialogEditGarmentNumber,
     DialogRadio,
     FabricOrderStatus,
+    SubmitPromptModal,
   },
   filters,
   async created() {
@@ -1058,6 +1072,7 @@ export default {
       isLoading: false,
       bAppend: false,
       initingOptions: false,
+      curGarmentStatusList: null,
     };
   },
   watch: {
@@ -1806,6 +1821,17 @@ export default {
       this.$nextTick(() => {
         this.openReviewLock(param);
       });
+    },
+    async submitGarment() {
+      await this.curGarmentStatusList.selectUpdateStatus();
+      this.lockGarment();
+    },
+    lockGarment() {
+      this.ReviewLockParam = {
+        openModal: false,
+        action: "lock",
+      };
+      this.openReviewLock(this.garment);
     },
     async openReviewLock(item) {
       const vm = this;

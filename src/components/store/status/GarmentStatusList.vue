@@ -5,7 +5,7 @@
       <template v-for="(status, i) in statuses">
         <v-list-item
           :key="i"
-          @click="selectUpdateStatus(status)"
+          @click="handleClickStatus(status)"
           style="min-height: 32px; max-height: 32px"
           class="d-flex align-center px-0 py-0"
           dark
@@ -36,8 +36,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters, isEmptyNote, importantStatuses } from "@/utils/utils";
-import moment from "moment";
+import { isEmptyNote, importantStatuses } from "@/utils/utils";
 import { garmentStatuses } from "@/utils/utils";
 
 export default {
@@ -52,7 +51,6 @@ export default {
   },
   data() {
     return {
-      selectStatus: false,
       // textFocusStatus: false,
       textFocusComment: false,
       // noteAdded: false,
@@ -67,6 +65,7 @@ export default {
       activator: false,
       garmentStatuses,
       statuses: [],
+      status: null,
       importantStatuses,
     };
   },
@@ -116,13 +115,22 @@ export default {
         editor.focus();
       });
     },
+    handleClickStatus(status) {
+      this.status = status;
+      if (status.name == "Production" || status.name == "Submitted") {
+        this.$emit("prompt");
+        return;
+      }
+      this.selectUpdateStatus(status);
+    },
     async selectUpdateStatus(status) {
       // var scrollContainer = this.$el.querySelector(
       //   ".v-navigation-drawer__content"
       // );
-      this.selectStatus = !this.selectStatus;
       // scrollContainer.scrollTop = 0;
-
+      if (!status) {
+        status = this.status;
+      }
       try {
         const resp = await this.$http.post(
           "/garment/garmentworkflowhistory/last/" + this.garmentId,
