@@ -192,13 +192,13 @@
                       <!-- <v-icon class="mr-3" size="16" color="grey"
                         >mdi-order-bool-descending-variant</v-icon
                       > -->
-                      Select Single Option
+                      Select Single
                     </div>
                     <div v-else-if="field.inputType == 'MULTI_SELECT'">
                       <!-- <v-icon class="mr-3" size="16" color="grey"
                         >mdi-format-list-checkbox</v-icon
                       > -->
-                      Select Multiple Options
+                      Select Multiple
                     </div>
                     <div v-else-if="field.inputType == 'NUMERIC'">
                       <!-- <v-icon class="mr-3" size="16" color="grey"
