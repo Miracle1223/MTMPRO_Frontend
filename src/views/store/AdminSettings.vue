@@ -33,7 +33,8 @@
                 >
               </v-tab>
               <v-tab href="#alterations"
-                ><v-icon left size="17">mdi-tag</v-icon>Alterations<v-icon
+                ><v-icon left size="17">mdi-tag-outline</v-icon
+                >Alterations<v-icon
                   size="19"
                   class="d-flex ml-auto"
                   v-if="!isAltsEnabled"
@@ -75,11 +76,11 @@
                 >
               </v-tab>
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
-                >Tracking</v-card-subtitle
+                >Workflow</v-card-subtitle
               >
               <v-tab href="#status"
-                ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
-                Status</v-tab
+                ><v-icon left size="17">mdi-timeline-clock-outline</v-icon>
+                Status Options</v-tab
               >
               <!-- <v-tab href="#tasks"
                 ><v-icon left size="17"
