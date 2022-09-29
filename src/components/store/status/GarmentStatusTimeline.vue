@@ -38,10 +38,7 @@
           depressed
           color="primary"
           class="ml-auto align-self-start"
-          @click="
-            saveCard();
-            isOpen = false;
-          "
+          @click="handleClickDone()"
           >Done</v-btn
         >
       </v-card-title>
@@ -248,6 +245,13 @@
         ref="deleteModal"
         @remove="removeStatus"
       ></dialog-delete-status>
+      <submit-prompt-modal
+        ref="submitPromptModal"
+        @lock-confirm="
+          lockGarment(garmentId);
+          saveCard();
+        "
+      ></submit-prompt-modal>
     </div>
   </v-navigation-drawer>
 </template>
@@ -275,12 +279,15 @@ import {
   History,
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
+import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import { garmentStatuses } from "@/utils/utils";
 
 export default {
+  props: ["lockGarment"],
   components: {
     TiptapVuetify,
     DialogDeleteStatus,
+    SubmitPromptModal,
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -314,6 +321,8 @@ export default {
       garmentStatuses,
       statuses: [],
       importantStatuses,
+      lastHistoryId: null,
+      garmentStatus: "",
     };
   },
   mounted() {
@@ -391,7 +400,27 @@ export default {
         });
       }, 300);
     },
+    handleClickDone() {
+      if (!this.workflowStatuses.length) {
+        return;
+      }
+      const lastStatus = this.workflowStatuses[0];
+      if (
+        this.garmentStatus != "locked" &&
+        (!lastStatus.historyId || lastStatus.historyId != this.lastHistoryId) &&
+        (lastStatus.statusWorkflow == "Submitted" ||
+          lastStatus.statusWorkflow == "Production")
+      ) {
+        this.$refs.submitPromptModal.open();
+      } else {
+        this.saveCard();
+      }
+    },
     async saveCard() {
+      if (!this.workflowStatuses.length) {
+        return;
+      }
+
       const payload = [];
 
       for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
@@ -437,6 +466,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
 
+      this.isOpen = false;
       this.$emit("fetch-data", this.garmentId);
     },
     async fetchAllWorkflowStatuses(garmentId) {
@@ -449,21 +479,22 @@ export default {
         );
 
         for (const workflowStatus of resp.data) {
-          let status = this.garmentStatuses.find(
+          let status = vm.garmentStatuses.find(
             (o) =>
               o.name.toUpperCase() ===
               workflowStatus.statusWorkflow.toUpperCase()
           );
 
           let daysPassed = 0;
-          if (this.workflowStatuses.length) {
-            const lastStatus = resp.data[this.workflowStatuses.length - 1];
+          if (vm.workflowStatuses.length) {
+            const lastStatus = resp.data[vm.workflowStatuses.length - 1];
             daysPassed = diffDate(
               new Date(workflowStatus.createdDate),
               new Date(lastStatus.createdDate)
             );
           } else {
             daysPassed = diffDate(new Date(workflowStatus.createdDate));
+            vm.lastHistoryId = workflowStatus.id;
           }
 
           if (
@@ -473,7 +504,7 @@ export default {
             daysPassed = -1;
           }
 
-          this.workflowStatuses.push({
+          vm.workflowStatuses.push({
             statusWorkflow: workflowStatus.statusWorkflow,
             note: workflowStatus.note,
             createdBy: workflowStatus.createdBy,
@@ -514,9 +545,11 @@ export default {
       garmentType,
       fabricImage,
       garmentNumber,
-      manufacturer
+      manufacturer,
+      garmentStatus
     ) {
       this.isOpen = true;
+      this.lastHistoryId = null;
       this.submittedUser = this.$auth.user.sub;
       this.createdBy = this.$auth.user.picture;
       this.garmentType = garmentType;
@@ -524,6 +557,7 @@ export default {
       this.garmentNumber = garmentNumber;
       this.manufacturer = manufacturer;
       this.lastStatusWorkflow = "";
+      this.garmentStatus = garmentStatus;
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},

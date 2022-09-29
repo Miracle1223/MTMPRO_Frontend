@@ -683,7 +683,8 @@
                             item.garmentNumber,
                             item.form &&
                               item.form.manufacturer &&
-                              item.form.manufacturer.showName
+                              item.form.manufacturer.showName,
+                            item.garmentStatus
                           )
                         "
                       >
@@ -883,6 +884,7 @@
       />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
+        :lockGarment="lockGarmentForTimeline"
         @fetch-data="fetchGarment"
       />
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
@@ -1821,6 +1823,10 @@ export default {
       this.$nextTick(() => {
         this.openReviewLock(param);
       });
+    },
+    lockGarmentForTimeline(garmentId) {
+      this.garment = this.garments.find((g) => g.id == garmentId);
+      this.lockGarment();
     },
     async submitGarment() {
       await this.curGarmentStatusList.selectUpdateStatus();
