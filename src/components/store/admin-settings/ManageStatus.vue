@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Status Options</v-card-title>
+    <v-card-title class="headline pb-4">Garment Status</v-card-title>
     <v-card-text class="pb-3">
       Every garment in MTMPRO can be managed using statuses, which indicate
       where the garment is in the production cycle. Some statuses have
@@ -98,7 +98,18 @@
                       :key="manu.id"
                     >
                       <v-expansion-panel-header class="px-5">
-                        {{ manu.name }}
+                        <div>
+                          {{ manu.name }}
+                          <v-fade-transition>
+                            <v-icon
+                              v-if="manu.isTimer"
+                              class="ml-1 my-n1"
+                              style="font-size: 17px !important"
+                              color="grey darken-2"
+                              >mdi-timer-outline</v-icon
+                            ></v-fade-transition
+                          >
+                        </div>
                       </v-expansion-panel-header>
                       <v-expansion-panel-content>
                         <div class="d-flex align-center mt-5 mb-3">
