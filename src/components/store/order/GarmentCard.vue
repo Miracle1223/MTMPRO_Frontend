@@ -1017,7 +1017,8 @@
                     garment.garmentNumber,
                     garment.form &&
                       garment.form.manufacturer &&
-                      garment.form.manufacturer.showName
+                      garment.form.manufacturer.showName,
+                    garment.garmentStatus
                   )
                 "
               >
@@ -1215,6 +1216,7 @@
         />
         <GarmentStatusTimeline
           ref="garmentStatusTimeline"
+          :lockGarment="lockGarment"
           @fetch-data="fetchData"
         />
         <submit-prompt-modal
