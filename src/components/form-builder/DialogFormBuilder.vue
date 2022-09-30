@@ -474,7 +474,7 @@ export default {
         };
         vm.designOptionFields.forEach((userfield) => {
           const found = vm.fields.garmentType.childFields.filter(
-            (el) => el.name === userfield.name
+            (el) => el.name === userfield.name && el.id === userfield.id
           );
           if (found && !found.length) {
             vm.fields.garmentType.childFields.push(userfield);
