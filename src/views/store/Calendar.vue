@@ -88,7 +88,10 @@
             </div>
 
             <template v-for="(status, i) in statuses">
-              <div :key="i" v-if="status.isTimer">
+              <div
+                :key="i"
+                v-if="status.isTimer || status.name == 'Alterations'"
+              >
                 <div>
                   <v-chip label small dark :color="status.color">
                     <v-icon
@@ -101,10 +104,15 @@
                     >{{ status.name }}
                   </v-chip>
                   <v-chip label small color="grey lighten-3" class="ml-2">
-                    <v-icon left size="16" color="grey darken-2"
-                      >mdi-timer-outline</v-icon
-                    >
-                    {{ status.timer }} days
+                    <template v-if="status.name == 'Alterations'">
+                      Due Date
+                    </template>
+                    <template v-else>
+                      <v-icon left size="16" color="grey darken-2"
+                        >mdi-timer-outline</v-icon
+                      >
+                      {{ status.timer }} days
+                    </template>
                   </v-chip>
                 </div>
                 <v-divider class="mt-2"></v-divider>

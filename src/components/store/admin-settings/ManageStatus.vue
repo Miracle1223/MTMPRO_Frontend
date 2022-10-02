@@ -245,9 +245,11 @@
                     </div>
 
                     <!-- Calendar Timers -->
-                    <div class="d-flex align-center mb-3">
+                    <div
+                      class="d-flex align-center mb-3"
+                      v-if="status.name != 'Alterations'"
+                    >
                       <v-switch
-                        v-if="status.name != 'Alterations'"
                         :disabled="!status.isVisible"
                         v-model="status.isTimer"
                         dense
