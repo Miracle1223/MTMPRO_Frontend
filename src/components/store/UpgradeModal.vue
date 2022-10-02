@@ -74,7 +74,8 @@
                   <v-card-title class="title pa-0"
                     >Automatic CMT Fabric Ordering</v-card-title
                   ><v-card-text class="pa-0"
-                    >Here are some details about this addon</v-card-text
+                    >Automatically batch and send fabric purchase orders to your
+                    existing mills and distributors</v-card-text
                   >
                 </div>
                 <!-- Price -->
