@@ -62,7 +62,7 @@
             {{ item.count }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
-            {{ item.manufacturer.name }}
+            {{ item.manufacturer.displayName }}
           </template>
           <template v-slot:[`item.note`]="{ item }">
             <div class="show-note">{{ item.note }}</div>
