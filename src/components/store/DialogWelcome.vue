@@ -37,7 +37,7 @@
           <v-hover v-slot:default="{ hover }">
             <v-btn
               v-if="
-                $auth.isStoreAdmin || $auth.isGlobalAdmin || $auth.isStoreOwner
+                $auth.isStoreOwner || $auth.isStoreAdmin || $auth.isGlobalAdmin
               "
               large
               block

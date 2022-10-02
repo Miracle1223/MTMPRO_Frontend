@@ -14,7 +14,7 @@
         v-if="
           $auth.isAuthenticated &&
           ($auth.isGlobalAdmin ||
-            (($auth.isStoreAdmin || $auth.isStoreUser) &&
+            (($auth.isStoreOwner || $auth.isStoreAdmin || $auth.isStoreUser) &&
               $vuetify.breakpoint.width <= 800))
         "
         style="border-right: 1px solid #ddd"
@@ -39,7 +39,10 @@
 
             <template
               v-if="
-                $auth.isGlobalAdmin || $auth.isStoreAdmin || $auth.isStoreUser
+                $auth.isGlobalAdmin ||
+                $auth.isStoreOwner ||
+                $auth.isStoreAdmin ||
+                $auth.isStoreUser
               "
             >
               <template v-if="$auth.isGlobalAdmin">
@@ -68,7 +71,9 @@
                     { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
                     {
                       'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreAdmin,
+                        $auth.isStoreOwner ||
+                        $auth.isStoreAdmin ||
+                        $auth.isStoreOwner,
                     },
                     {
                       'navigation-drawer-store-menu-store-admin':
@@ -125,6 +130,7 @@
             'ml-0',
             { 'app-bar-hamburger': $auth.isGlobalAdmin },
             { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
+            { 'app-bar-hamburger-store-admin': $auth.isStoreOwner },
             { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
           ]"
         >
@@ -149,13 +155,19 @@
 
         <!--Store Menu-->
         <template
-          v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin || $auth.isStoreUser"
+          v-if="
+            $auth.isGlobalAdmin ||
+            $auth.isStoreOwner ||
+            $auth.isStoreAdmin ||
+            $auth.isStoreUser
+          "
         >
           <v-toolbar-items
             v-if="$vuetify.breakpoint.smAndUp"
             :class="
               [
                 { 'app-bar-store-menu': $auth.isGlobalAdmin },
+                { 'app-bar-store-menu-store-admin': $auth.isStoreOwner },
                 { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
                 { 'app-bar-store-menu-store-admin': $auth.isStoreUser },
               ] && $vuetify.breakpoint.mdAndUp

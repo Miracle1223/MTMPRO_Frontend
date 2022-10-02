@@ -465,6 +465,8 @@ export default {
     addField(field) {
       if (this.$auth.isGlobalAdmin) {
         this.$set(field, "createdBy", "mtmproGlobalAdmin");
+      } else if (this.$auth.isStoreOwner) {
+        this.$set(field, "createdBy", "mtmproStoreOwner");
       } else if (this.$auth.isStoreAdmin) {
         this.$set(field, "createdBy", "mtmproStoreAdmin");
       } else {
