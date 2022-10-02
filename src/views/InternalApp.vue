@@ -71,9 +71,7 @@
                     { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
                     {
                       'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreOwner ||
-                        $auth.isStoreAdmin ||
-                        $auth.isStoreOwner,
+                        $auth.isStoreOwner || $auth.isStoreAdmin,
                     },
                     {
                       'navigation-drawer-store-menu-store-admin':
