@@ -11,8 +11,9 @@
             min="2022-05-11"
             max="2022-12-30"
             @change="onChangeDate"
+            :picker-date.sync="pickerDate"
+            :allowed-dates="allowedDates"
           ></v-date-picker>
-          <!-- :allowed-dates="allowedDates" -->
         </v-card>
       </v-col>
       <v-divider vertical></v-divider>
@@ -233,7 +234,7 @@ export default {
     });
 
     this.fetchStatuses();
-    this.fetchGarmentsForCalendar();
+    // this.fetchGarmentsForCalendar();
     this.fetchStoreTags();
   },
   data() {
@@ -253,10 +254,19 @@ export default {
       garmentStatuses,
       importantStatuses,
       timerStatuses: [],
+      pickerDate: "",
+      dateForMonth: {},
+      availableDates: [],
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+  },
+  watch: {
+    pickerDate() {
+      console.log(this.pickerDate);
+      this.fetchGarmentsForMonth();
+    },
   },
   methods: {
     async fetchStatuses() {
@@ -298,32 +308,82 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async fetchGarmentsForCalendar() {
+    // async fetchGarmentsForCalendar() {
+    //   const vm = this;
+    //   try {
+    //     const resp = await vm.$http.get(
+    //       `/garment/calendar/${vm.storeId}/${vm.date}`
+    //     );
+    //     const { expectedByGarments, shippingGarments, timerStatuses } =
+    //       resp.data;
+    //     this.expectedByGarments = expectedByGarments.map((garment) => {
+    //       const obj = {};
+    //       this.updateGarment(obj, garment);
+    //       return obj;
+    //     });
+    //     this.shippingGarments = shippingGarments.map((garment) => {
+    //       const obj = {};
+    //       this.updateGarment(obj, garment);
+    //       return obj;
+    //     });
+    //     timerStatuses.forEach((status) => {
+    //       status.garments = status.garments.map((garment) => {
+    //         const obj = {};
+    //         this.updateGarment(obj, garment);
+    //         return obj;
+    //       });
+    //     });
+    //     this.timerStatuses = timerStatuses;
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     this.$root.openSnackbar(obj);
+    //   }
+    // },
+    async fetchGarmentsForMonth() {
       const vm = this;
+
+      vm.availableDates = [];
       try {
         const resp = await vm.$http.get(
-          `/garment/calendar/${vm.storeId}/${vm.date}`
+          `/garment/calendar-range/${vm.storeId}/${vm.pickerDate}`
         );
-        const { expectedByGarments, shippingGarments, timerStatuses } =
-          resp.data;
-        this.expectedByGarments = expectedByGarments.map((garment) => {
-          const obj = {};
-          this.updateGarment(obj, garment);
-          return obj;
-        });
-        this.shippingGarments = shippingGarments.map((garment) => {
-          const obj = {};
-          this.updateGarment(obj, garment);
-          return obj;
-        });
-        timerStatuses.forEach((status) => {
-          status.garments = status.garments.map((garment) => {
+
+        for (const date in resp.data) {
+          const data = resp.data[date];
+          const { expectedByGarments, shippingGarments, timerStatuses } =
+            resp.data[date];
+          data.expectedByGarments = expectedByGarments.map((garment) => {
             const obj = {};
-            this.updateGarment(obj, garment);
+            vm.updateGarment(obj, garment);
             return obj;
           });
-        });
-        this.timerStatuses = timerStatuses;
+          data.shippingGarments = shippingGarments.map((garment) => {
+            const obj = {};
+            vm.updateGarment(obj, garment);
+            return obj;
+          });
+          timerStatuses.forEach((status) => {
+            status.garments = status.garments.map((garment) => {
+              const obj = {};
+              vm.updateGarment(obj, garment);
+              return obj;
+            });
+          });
+
+          if (
+            data.expectedByGarments.length ||
+            data.shippingGarments.length ||
+            timerStatuses.some((status) => status.length > 0)
+          ) {
+            vm.availableDates.push(date);
+          }
+        }
+
+        vm.dateForMonth = resp.data;
+        vm.updateData();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -332,8 +392,24 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    updateData() {
+      const data = this.dateForMonth[this.date];
+
+      if (!data) {
+        this.expectedByGarments = [];
+        this.shippingGarments = [];
+        this.timerStatuses = [];
+        return;
+      }
+
+      const { expectedByGarments, shippingGarments, timerStatuses } = data;
+      this.expectedByGarments = expectedByGarments;
+      this.shippingGarments = shippingGarments;
+      this.timerStatuses = timerStatuses;
+    },
     onChangeDate() {
-      this.fetchGarmentsForCalendar();
+      // this.fetchGarmentsForCalendar();
+      this.updateData();
     },
     updateGarment(obj, item) {
       obj.id = item.id;
@@ -405,7 +481,9 @@ export default {
       }
       return status.garments;
     },
-    // allowedDates: (val) => parseInt(val.split("-")[2], 10) % 2 === 0,
+    allowedDates(val) {
+      return this.availableDates.includes(val);
+    },
   },
 };
 </script>
