@@ -18,21 +18,23 @@
     </v-card-text>
     <v-card-text class="pt-8">
       <v-row>
-        <v-col cols="12" class="col-md-4">
-          <v-card-subtitle class="caps pa-0 pb-3"
-            >Statuses to Display</v-card-subtitle
-          >
-          <div v-for="(status, i) in statuses" :key="i">
-            <v-checkbox
-              :label="status.name"
-              hide-details=""
-              class="status-checkbox mt-2 pt-0"
-              v-model="status.isVisible"
-              color="grey-darken-2"
-              :true-value="status.isVisible != 2"
-              :disabled="status.isVisible == 2"
-              @change="onChangeVisible(status)"
-            ></v-checkbox>
+        <v-col cols="12" class="col-md-4" style="position: relative">
+          <div class="sticky-top">
+            <v-card-subtitle class="caps pa-0 pb-3"
+              >Statuses to Display</v-card-subtitle
+            >
+            <div v-for="(status, i) in statuses" :key="i">
+              <v-checkbox
+                :label="status.name"
+                hide-details=""
+                class="status-checkbox mt-2 pt-0"
+                v-model="status.isVisible"
+                color="grey-darken-2"
+                :true-value="status.isVisible != 2"
+                :disabled="status.isVisible == 2"
+                @change="onChangeVisible(status)"
+              ></v-checkbox>
+            </div>
           </div>
         </v-col>
         <v-col cols="12" class="col-md-7 pt-12">
@@ -87,7 +89,9 @@
             </div> -->
 
                 <!--  Add Timer PRODUCTION-->
-                <template v-if="status.name == 'Production'">
+                <template
+                  v-if="status.name == 'Production' && isCalendarEnabled"
+                >
                   <v-expansion-panels
                     accordion
                     :disabled="!status.isVisible"
@@ -163,9 +167,16 @@
                     status.name != 'Cancelled' && status.name != 'Delivered'
                   "
                 >
-                  <v-card-text class="px-4 pt-4 pb-1">
-                    <!-- Extra Info -->
-                    <!-- New -->
+                  <v-card-text
+                    class="px-4 pt-4 pb-0"
+                    v-if="
+                      status.name == 'New' ||
+                      status.name == 'Submitted' ||
+                      (status.name == 'Fabric Ordered' && isPOEnabled) ||
+                      (status.name == 'Alterations' && isAltsEnabled)
+                    "
+                  >
+                    <!-- Info - New -->
                     <div
                       v-if="status.name == 'New'"
                       class="d-flex align-start mb-5"
@@ -178,7 +189,7 @@
                         created in MTMPRO
                       </div>
                     </div>
-                    <!-- Submitted -->
+                    <!-- Info - Submitted -->
                     <div
                       v-if="status.name == 'Submitted'"
                       class="d-flex align-start mb-5"
@@ -191,8 +202,9 @@
                         order is sent through MTMPRO
                       </div>
                     </div>
+                    <!-- Info - Fabric Ordered -->
                     <div
-                      v-if="status.name == 'Fabric Ordered'"
+                      v-if="status.name == 'Fabric Ordered' && isPOEnabled"
                       class="d-flex align-start mb-5"
                     >
                       <v-icon size="18" color="orange" class="mt-1 mr-2"
@@ -203,140 +215,106 @@
                         fabric is ordered through MTMPRO
                       </div>
                     </div>
-                    <div
-                      v-if="status.name == 'Alterations'"
-                      class="d-flex align-start mb-5"
-                    >
-                      <v-icon size="18" color="orange" class="mt-1 mr-2"
-                        >mdi-lightning-bolt</v-icon
-                      >
-                      <div>
-                        This status is automatically applied when an alteration
-                        ticket is generated in MTMPRO
+                    <!-- Info - Alts -->
+                    <div v-if="status.name == 'Alterations' && isAltsEnabled">
+                      <div class="d-flex align-start mb-5">
+                        <v-icon size="18" color="orange" class="mt-1 mr-2"
+                          >mdi-lightning-bolt</v-icon
+                        >
+                        <div>
+                          This status is automatically applied when an
+                          alteration ticket is generated in MTMPRO
+                        </div>
                       </div>
-                    </div>
-                    <!-- Extra Info -->
-                    <div
-                      v-if="status.name == 'Alterations'"
-                      class="d-flex align-start mb-3"
-                    >
-                      <v-icon
-                        size="17"
-                        class="mt-1 mr-2"
-                        style="margin-left: 2px"
-                        >mdi-information-outline</v-icon
-                      >
-                      <div>
-                        The Calendar Timer for Alterations status is
-                        automatically set to the Due Date on the alteration
-                        ticket. It can optionally be highlighted when the Due
-                        Date is expired.
-                      </div>
-                      <!-- <v-switch
-                        v-model="status.isDueDate"
-                        dense
-                        inset
-                        color="black"
-                        label="Use Due Date from the alteration ticket when available"
-                        hide-details
-                        class="mt-0 pt-0"
-                        @change="onChangeDueDate(status)"
-                      ></v-switch> -->
-                    </div>
-
-                    <!-- Calendar Timers -->
-                    <div class="d-flex align-center mb-3">
-                      <v-switch
-                        v-if="status.name != 'Alterations'"
-                        :disabled="!status.isVisible"
-                        v-model="status.isTimer"
-                        dense
-                        inset
-                        color="black"
-                        label="Calendar Timer"
-                        @change="onChangeIsTimer(status)"
-                        hide-details
-                        class="mt-0 pt-0"
-                      ></v-switch>
-                      <v-slide-x-transition>
-                        <v-text-field
-                          v-if="status.timer"
-                          v-model.number="status.timer"
-                          style="max-width: 100px"
+                      <div class="d-flex align-start mb-5">
+                        <v-icon
+                          size="17"
+                          class="mt-1 mr-2"
+                          style="margin-left: 2px"
+                          >mdi-information-outline</v-icon
+                        >
+                        <div>
+                          The Calendar Timer for Alterations status is
+                          automatically set to the Due Date on the alteration
+                          ticket. It can optionally be highlighted when the Due
+                          Date is expired.
+                        </div>
+                        <!-- <v-switch
+                          v-model="status.isDueDate"
                           dense
-                          outlined
+                          inset
+                          color="black"
+                          label="Use Due Date from the alteration ticket when available"
                           hide-details
-                          @input="onChangeTimer(status)"
-                          v-on:keydown.enter.prevent
-                          suffix="days"
-                          class="ml-4 my-n2"
-                          type="number"
-                        ></v-text-field>
-                      </v-slide-x-transition>
-                    </div>
-                    <!-- Change Status -->
-                    <div class="d-flex align-center mb-3">
-                      <v-switch
-                        v-model="status.isHighlight"
-                        :disabled="
-                          !status.isTimer && status.name != 'Alterations'
-                        "
-                        dense
-                        inset
-                        color="black"
-                        label="Highlight Expired"
-                        @change="onChangeHighlight(status)"
-                        hide-details
-                        class="mt-0 pt-0"
-                      ></v-switch>
+                          class="mt-0 pt-0"
+                          @change="onChangeDueDate(status)"
+                        ></v-switch> -->
+                      </div>
                     </div>
                   </v-card-text>
+                  <!-- Calendar Timers -->
+                  <template v-if="isCalendarEnabled">
+                    <v-card-text
+                      class="px-4"
+                      :class="
+                        status.name == 'New' ||
+                        status.name == 'Submitted' ||
+                        (status.name == 'Fabric Ordered' && isPOEnabled)
+                          ? 'pt-0'
+                          : status.name == 'Alterations' && isAltsEnabled
+                          ? 'pt-0 mt-n2 mb-1'
+                          : ''
+                      "
+                    >
+                      <!-- Timer Switch -->
+                      <div class="d-flex align-center mb-3">
+                        <v-switch
+                          v-if="status.name != 'Alterations'"
+                          :disabled="!status.isVisible"
+                          v-model="status.isTimer"
+                          dense
+                          inset
+                          color="black"
+                          label="Calendar Timer"
+                          @change="onChangeIsTimer(status)"
+                          hide-details
+                          class="mt-0 pt-0"
+                        ></v-switch>
+                        <v-slide-x-transition>
+                          <v-text-field
+                            v-if="status.timer"
+                            v-model.number="status.timer"
+                            style="max-width: 100px"
+                            dense
+                            outlined
+                            hide-details
+                            @input="onChangeTimer(status)"
+                            v-on:keydown.enter.prevent
+                            suffix="days"
+                            class="ml-4 my-n2"
+                            type="number"
+                          ></v-text-field>
+                        </v-slide-x-transition>
+                      </div>
+                      <!-- Highlight Switch -->
+                      <div class="d-flex align-center">
+                        <v-switch
+                          v-model="status.isHighlight"
+                          :disabled="
+                            !status.isTimer && status.name != 'Alterations'
+                          "
+                          dense
+                          inset
+                          color="black"
+                          label="Highlight Expired"
+                          @change="onChangeHighlight(status)"
+                          hide-details
+                          class="mt-0 pt-0"
+                        ></v-switch>
+                      </div>
+                    </v-card-text>
+                  </template>
                 </template>
-                <!-- <div class="d-flex align-center">
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Timer"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-          <v-text-field
-            style="max-width: 120px"
-            outlined
-            dense
-            hide-details
-            v-on:keydown.enter.prevent
-            suffix="days"
-            class="ml-2"
-          ></v-text-field>
-        </div> -->
-                <!-- Change Status -->
-                <!-- <div class="d-flex align-center mb-3">
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Highlight on timer expiration"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div> -->
-                <!-- Extra Info -->
-                <!-- <div
-          v-if="status.name == 'In Alterations'"
-          class="d-flex align-center mb-3"
-        >
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Use due date for alterations as timer"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div> -->
-                <!-- <v-divider class="mb-5"></v-divider> -->
               </v-card>
             </v-slide-y-reverse-transition>
           </div>
@@ -358,10 +336,11 @@ export default {
       manufacturers: [],
       garmentStatuses,
       importantStatuses,
+      isCalendarEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isPOEnabled", "isAltsEnabled"]),
   },
   async created() {
     this.garmentStatuses.forEach((garmentStatus) => {
@@ -615,6 +594,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.sticky-top {
+  position: sticky;
+  top: 0;
+}
 .status-checkbox.v-input--is-disabled::v-deep {
   .v-input--selection-controls__input {
     opacity: 0.4 !important;

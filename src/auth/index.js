@@ -146,6 +146,14 @@ export const useAuth0 = ({
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproGlobalAdmin");
       },
+      isStoreOwner() {
+        if (!this.accessTokenClaims) {
+          return false;
+        }
+        return this.accessTokenClaims[
+          `${process.env.VUE_APP_AUDIENCE}/roles`
+        ].includes("mtmproStoreOwner");
+      },
       isStoreAdmin() {
         if (!this.accessTokenClaims) {
           return false;
@@ -164,6 +172,13 @@ export const useAuth0 = ({
       },
     },
     watch: {
+      isStoreOwner(val) {
+        if (val) {
+          this.setStoreId(
+            this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/storeId`]
+          );
+        }
+      },
       isStoreAdmin(val) {
         if (val) {
           this.setStoreId(

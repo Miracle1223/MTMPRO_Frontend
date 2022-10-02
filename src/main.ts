@@ -44,7 +44,11 @@ Vue.use(Auth0Plugin, {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
             return router.push({ name: "manage-stores" });
           }
-        } else if ($auth.isStoreAdmin || $auth.isStoreUser) {
+        } else if (
+          $auth.isStoreOwner ||
+          $auth.isStoreAdmin ||
+          $auth.isStoreUser
+        ) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
             // next({ name: "store-dashboard" });
             return router.push({ name: "home" });
