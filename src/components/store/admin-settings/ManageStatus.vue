@@ -336,7 +336,7 @@ export default {
       manufacturers: [],
       garmentStatuses,
       importantStatuses,
-      isCalendarEnabled: false,
+      isCalendarEnabled: true,
     };
   },
   computed: {
