@@ -212,29 +212,6 @@
           </template>
           <span>Help</span>
         </v-tooltip>
-        <v-tooltip bottom v-if="$vuetify.breakpoint.mdAndUp">
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              v-if="!$auth.isGlobalAdmin"
-              icon
-              small
-              @click="toggleFullscreen"
-              v-bind="attrs"
-              v-on="on"
-              class="toolbar-btn mr-2"
-              :class="{ 'v-btn--active': fullscreen }"
-            >
-              <v-icon v-if="!fullscreen" dark color="background" size="20"
-                >mdi-fullscreen</v-icon
-              >
-              <v-icon v-else dark color="background" size="20"
-                >mdi-fullscreen-exit</v-icon
-              >
-            </v-btn>
-          </template>
-          <span v-if="!fullscreen">Fullscreen</span>
-          <span v-else>Exit Fullscreen</span>
-        </v-tooltip>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -298,27 +275,16 @@
               </v-list-item-icon>
               <v-list-item-title>Help</v-list-item-title>
             </v-list-item>
-            <!-- <v-list-item to="/profile" class="pl-4 pr-10">
-              <v-list-item-icon class="mr-2"><v-btn
-                      @click="saveAndExit"
-                      color="primary"
-                      class="mr-2"
-                      :block="$vuetify.breakpoint.xs"
-                      elevation="0"
-                    >
-                      Save and Exit
-                    </v-btn>
-                <v-icon size="17">mdi-account-box-outline</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>My Profile</v-list-item-title>
-            </v-list-item> -->
-
-            <!-- <v-list-item @click="openSupportSite()" class="pl-4 pr-10">
+            <v-list-item
+              v-if="$auth.mtmproStoreOwner"
+              to="https://mtmpro.slack.com"
+              class="pl-4 pr-10"
+            >
               <v-list-item-icon class="mr-2">
-                <v-icon size="17">mdi-help-circle-outline</v-icon>
+                <v-icon size="17">mdi-slack</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>Help Site</v-list-item-title>
-            </v-list-item> -->
+              <v-list-item-title>MTMPRO Community</v-list-item-title>
+            </v-list-item>
             <!-- <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-swap-horizontal</v-icon>
@@ -403,17 +369,15 @@
       <template v-slot:default="{ message }">
         <span v-if="message != 'download'">{{ message }}</span>
         <div class="d-flex align-center" v-else>
-          <v-progress-circular
-            class="d-flex mr-3"
+          <span class="d-flex">Generating PDF</span
+          ><v-progress-circular
+            class="d-flex ml-auto"
+            style="margin-top: -2px"
             indeterminate
-            color="green"
-            size="18"
-            width="2"
+            color="white"
+            size="19"
+            width="1"
           ></v-progress-circular>
-          <span class="d-flex">Your download will begin momentarily</span>
-          <!-- <v-btn @click="close" elevation="0" class="d-flex ml-auto" style="background: rgba(0,0,0,.3); margin-right: -10px">
-            Hide
-          </v-btn> -->
         </div>
       </template>
       <template v-slot:action="{ close, index, message, id }">
@@ -444,8 +408,6 @@
     <!-- </v-app> -->
     <div id="printable"></div>
   </div>
-  <!-- </v-container> -->
-  <!-- </fullscreen> -->
 </template>
 
 <script lang="ts">
@@ -455,14 +417,12 @@ import Vue from "vue";
 import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
-import fullscreen from "vue-fullscreen";
 import DownloadPopup from "@/components/DownloadPopup.vue";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
 
 LogRocket.init("tyxmmp/mtmpro");
-Vue.use(fullscreen);
 // Vue.use(VTooltip, {
 //   defaultTrigger: window.innerWidth > 768 ? 'hover focus click' : 'click'
 // })
@@ -482,7 +442,6 @@ export default Vue.extend({
     promptMessage: null,
     promptTitle: null,
     snackbarCloseButton: false,
-    fullscreen: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -650,49 +609,6 @@ export default Vue.extend({
       this.timeout = 4000;
       this.snackbarCloseButton = false;
       this.snackbarVisible = false;
-    },
-    // toggleHelp() {
-    //   this.helpDrawer = !this.helpDrawer;
-    //   if (this.helpDrawer == true) {
-    //     this.$refs.helpDrawer.open();
-    //   } else {
-    //     this.$refs.helpDrawer.close();
-    //   }
-    // },
-    toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        this.fullscreen = fullscreen;
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen();
-          // @ts-ignore
-        } else if (document.documentElement.webkitRequestFullscreen) {
-          /* Safari */
-          // @ts-ignore
-          document.documentElement.webkitRequestFullscreen();
-          // @ts-ignore
-        } else if (document.documentElement.msRequestFullscreen) {
-          /* IE11 */
-          // @ts-ignore
-          document.documentElement.msRequestFullscreen();
-        }
-        this.fullscreen === true;
-      } else {
-        this.fullscreen = !fullscreen;
-        if (document.exitFullscreen) {
-          document.exitFullscreen();
-          // @ts-ignore
-        } else if (document.webkitExitFullscreen) {
-          /* Safari */
-          // @ts-ignore
-          document.webkitExitFullscreen();
-          // @ts-ignore
-        } else if (document.msExitFullscreen) {
-          /* IE11 */
-          // @ts-ignore
-          document.msExitFullscreen();
-        }
-        this.fullscreen === false;
-      }
     },
     async fetchStore() {
       try {
