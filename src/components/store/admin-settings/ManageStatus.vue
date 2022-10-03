@@ -142,10 +142,10 @@
                     v-if="
                       status.name == 'New' ||
                       status.name == 'Submitted' ||
-                      (status.name == 'Fabric Ordered' && isPOEnabled) ||
                       (status.name == 'Alterations' && isAltsEnabled)
                     "
                   >
+                    <!-- (status.name == 'Fabric Ordered' && isPOEnabled) || -->
                     <!-- Info - New -->
                     <div
                       v-if="status.name == 'New'"
@@ -173,7 +173,7 @@
                       </div>
                     </div>
                     <!-- Info - Fabric Ordered -->
-                    <!-- <div
+                    <div
                       v-if="status.name == 'Fabric Ordered' && isPOEnabled"
                       class="d-flex align-start mb-5"
                     >
@@ -184,7 +184,7 @@
                         This status is automatically applied when a garment's
                         fabric is ordered through MTMPRO
                       </div>
-                    </div> -->
+                    </div>
                     <!-- Info - Alts -->
                     <div v-if="status.name == 'Alterations' && isAltsEnabled">
                       <div class="d-flex align-start mb-5">
@@ -198,7 +198,7 @@
                       </div>
                     </div>
                     <!-- Extra Info -->
-                    <div
+                    <!-- <div
                       v-if="status.name == 'Alterations'"
                       class="d-flex align-start mb-3"
                     >
@@ -214,17 +214,7 @@
                         ticket. It can optionally be highlighted when the Due
                         Date is expired.
                       </div>
-                      <!-- <v-switch
-                        v-model="status.isDueDate"
-                        dense
-                        inset
-                        color="black"
-                        label="Use Due Date from the alteration ticket when available"
-                        hide-details
-                        class="mt-0 pt-0"
-                        @change="onChangeDueDate(status)"
-                      ></v-switch> -->
-                    </div>
+                    </div> -->
 
                     <!-- Calendar Timers -->
                     <!-- <div
