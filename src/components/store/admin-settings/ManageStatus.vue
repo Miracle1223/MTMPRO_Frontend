@@ -351,15 +351,15 @@ export default {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   async created() {
-    // this.importantStatuses = this.importantStatuses.filter((status) => {
-    //   if (status == "Fabric Orderded" && !this.isPOEnabled) {
-    //     return false;
-    //   }
-    //   if (status == "Alterations" && !this.isAltsEnabled) {
-    //     return false;
-    //   }
-    //   return true;
-    // });
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
