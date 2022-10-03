@@ -345,13 +345,21 @@ export default {
       garmentStatuses,
       importantStatuses,
       isCalendarEnabled: false,
-      isPOEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isAltsEnabled"]),
+    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   async created() {
+    // this.importantStatuses = this.importantStatuses.filter((status) => {
+    //   if (status == "Fabric Orderded" && !this.isPOEnabled) {
+    //     return false;
+    //   }
+    //   if (status == "Alterations" && !this.isAltsEnabled) {
+    //     return false;
+    //   }
+    //   return true;
+    // });
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
