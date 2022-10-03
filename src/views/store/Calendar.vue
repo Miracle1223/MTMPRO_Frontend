@@ -50,7 +50,6 @@
                 Due Today
               </v-chip>
             </div>
-            <v-divider class="mb-2"></v-divider>
             <div class="mb-8">
               <calendar-garment-table
                 :shippingGarments="expectedByGarments"
@@ -78,7 +77,6 @@
                 Due Today
               </v-chip>
             </div>
-            <v-divider class="mt-2 mb-2"></v-divider>
             <div class="mb-8">
               <calendar-garment-table
                 :shippingGarments="shippingGarments"
@@ -115,7 +113,6 @@
                     </template>
                   </v-chip>
                 </div>
-                <v-divider class="mt-2"></v-divider>
                 <div class="mb-8">
                   <calendar-garment-table
                     :shippingGarments="getTableGarments(status.name)"

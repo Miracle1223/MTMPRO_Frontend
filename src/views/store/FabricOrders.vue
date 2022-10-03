@@ -62,7 +62,7 @@
             {{ item.count }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
-            {{ item.manufacturer.name }}
+            {{ item.manufacturer.displayName }}
           </template>
           <template v-slot:[`item.note`]="{ item }">
             <div class="show-note">{{ item.note }}</div>
@@ -253,7 +253,11 @@
                   <v-list-item
                     class="pl-4 pr-10"
                     @click="deletePurchasedFabric(item)"
-                    v-else-if="$auth.isStoreAdmin || $auth.isGlobalAdmin"
+                    v-else-if="
+                      $auth.isStoreOwner ||
+                      $auth.isStoreAdmin ||
+                      $auth.isGlobalAdmin
+                    "
                   >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19" color="error"

@@ -17,7 +17,7 @@
             :style="
               $vuetify.breakpoint.mdAndDown
                 ? 'height: calc( 100vh - 121px)'
-                : 'max-height: 506px;'
+                : 'height: 506px;'
             "
           >
             <div class="pt-4 px-6" style="padding: 0 1px">
@@ -49,7 +49,7 @@
             :style="
               $vuetify.breakpoint.mdAndDown
                 ? 'height: calc( 100vh - 121px)'
-                : 'max-height: 506px;'
+                : 'height: 506px;'
             "
           >
             <div class="pt-4 px-6" style="width: 100%">
@@ -86,7 +86,7 @@
               :style="
                 $vuetify.breakpoint.mdAndDown
                   ? 'height: calc( 100vh - 121px)'
-                  : 'max-height: 506px;'
+                  : 'height: 506px;'
               "
             >
               <div class="d-flex flex-row">

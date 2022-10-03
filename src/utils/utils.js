@@ -447,7 +447,7 @@ const garmentStatuses = [
   },
   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
-    name: "Alterations Complete",
+    name: "Alts Complete",
     color: "#99567a", //752626
     icon: "mdi-tag-check",
   },
@@ -480,7 +480,8 @@ const importantStatuses = [
   "New",
   "Review",
   "Submitted",
-  "Alterations",
+  //"Fabric Orderded", only if isPOEnabled
+  //"Alterations", only if isAltsEnabled
   "Issue",
   "Delivered",
   "Cancelled",
