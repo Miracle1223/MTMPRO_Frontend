@@ -13,7 +13,11 @@ export const checkLoginGuard = (to, from, next) => {
     if (authService.isGlobalAdmin) {
       next({ name: "manage-stores" });
       return;
-    } else if (authService.isStoreAdmin || authService.isStoreUser) {
+    } else if (
+      authService.isStoreOwner ||
+      authService.isStoreAdmin ||
+      authService.isStoreUser
+    ) {
       // next({ name: "store-dashboard" });
       next({ name: "customers" });
       return;
@@ -28,7 +32,7 @@ export const checkLoginGuard = (to, from, next) => {
   }
 
   // Watch for the loading property to change before we check isAuthenticated
-  authService.$watch("authLoading", loading => {
+  authService.$watch("authLoading", (loading) => {
     if (loading === false) {
       return fn();
     }

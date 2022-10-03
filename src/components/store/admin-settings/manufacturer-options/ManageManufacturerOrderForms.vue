@@ -140,7 +140,15 @@
             <v-card-text class="pa-0 pb-1 grey--text">Example</v-card-text>
             <v-card elevation="2" height="190" width="160">
               <img
+                v-if="showManuCode"
                 :src="require('../../../../assets/imgs/manfcodes_example.png')"
+                height="180"
+              />
+              <img
+                v-else
+                :src="
+                  require('../../../../assets/imgs/manfcodes_off_example.png')
+                "
                 height="180"
               />
             </v-card>

@@ -1017,7 +1017,8 @@
                     garment.garmentNumber,
                     garment.form &&
                       garment.form.manufacturer &&
-                      garment.form.manufacturer.showName
+                      garment.form.manufacturer.showName,
+                    garment.garmentStatus
                   )
                 "
               >
@@ -1030,6 +1031,11 @@
               ref="garmentStatusList"
               :garmentId="garment.id"
               @fetch-data="fetchData"
+              @prompt="
+                garment.garmentStatus != 'locked'
+                  ? $refs.submitPromptModal.open()
+                  : $refs.garmentStatusList.selectUpdateStatus()
+              "
           /></v-card>
         </v-menu>
         <!-- <span class="ml-2 grey--text" style="font-size: 0.85rem"
@@ -1210,8 +1216,13 @@
         />
         <GarmentStatusTimeline
           ref="garmentStatusTimeline"
+          :lockGarment="lockGarment"
           @fetch-data="fetchData"
         />
+        <submit-prompt-modal
+          ref="submitPromptModal"
+          @lock-confirm="submitGarment"
+        ></submit-prompt-modal>
       </v-card>
     </template>
   </v-hover>
@@ -1238,6 +1249,7 @@ import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import { garmentStatuses, PREFIX_CLOUDINARY } from "@/utils/utils";
+import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1262,6 +1274,7 @@ export default {
     GarmentStatusTimeline,
     SecondFabricImageModal,
     GarmentStatusList,
+    SubmitPromptModal,
   },
   props: {
     garment: {
@@ -1871,7 +1884,7 @@ export default {
         }
       }
       setTimeout(() => {
-        vm.$refs.editDesign.open();
+        vm.$refs.editDesign.open(vm.garment.form.manufacturer.id);
       }, 0);
       vm.loadingEDModal = false;
     },
@@ -2556,6 +2569,10 @@ export default {
         action: "download",
       };
       this.openReviewLock(param);
+    },
+    async submitGarment() {
+      await this.$refs.garmentStatusList.selectUpdateStatus();
+      this.lockGarment();
     },
     lockGarment() {
       this.ReviewLockParam = {

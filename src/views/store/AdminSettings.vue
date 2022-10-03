@@ -33,7 +33,8 @@
                 >
               </v-tab>
               <v-tab href="#alterations"
-                ><v-icon left size="17">mdi-tag</v-icon>Alterations<v-icon
+                ><v-icon left size="17">mdi-tag-outline</v-icon
+                >Alterations<v-icon
                   size="19"
                   class="d-flex ml-auto"
                   v-if="!isAltsEnabled"
@@ -53,6 +54,18 @@
                 ><v-icon left size="17">mdi-human-male-height</v-icon>Try-on
                 Sizes</v-tab
               >
+              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
+                >Workflow</v-card-subtitle
+              >
+              <v-tab href="#status"
+                ><v-icon left size="17">mdi-timeline-clock-outline</v-icon>
+                Garment Status</v-tab
+              >
+              <!-- <v-tab href="#tasks"
+                ><v-icon left size="17"
+                  >mdi-checkbox-marked-circle-outline</v-icon
+                >Tasks</v-tab
+              > -->
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Fabrics</v-card-subtitle
               >
@@ -74,18 +87,7 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
-              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
-                >Tracking</v-card-subtitle
-              >
-              <v-tab href="#status"
-                ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
-                Status</v-tab
-              >
-              <!-- <v-tab href="#tasks"
-                ><v-icon left size="17"
-                  >mdi-checkbox-marked-circle-outline</v-icon
-                >Tasks</v-tab
-              > -->
+
               <v-card-subtitle class="caps pb-2 pt-7 pl-2"
                 >Data Management</v-card-subtitle
               >

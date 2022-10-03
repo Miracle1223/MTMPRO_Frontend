@@ -123,7 +123,7 @@ li {
   line-height: 1.2rem;
   position: relative;
   margin-left: -4px;
-  margin-bottom: 6px;
+  margin-bottom: 12px;
 
   a {
     position: relative;

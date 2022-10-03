@@ -1,8 +1,13 @@
 <template>
-  <v-card flat width="350px">
+  <v-card flat>
     <v-card-title class="headline pb-4">Garment Status</v-card-title>
     <v-card-text class="pb-3">
-      Manage garment statuses and timers
+      Every garment in MTMPRO can be managed using statuses, which indicate
+      where the garment is in the production cycle. Some statuses have
+      automaticion or special functionality to help track garments more easily.
+      Statuses without special functionality can be disabled, so you only use
+      what you need. Professional tier accounts can optionally add timers, which
+      display on the Calendar screen.
       <!-- <a
         href="https://my.mtmpro.com/support-site#/109"
         target="_blank"
@@ -11,89 +16,318 @@
       > -->
       <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
-    <v-card-text class="pt-3">
-      <div v-for="(status, i) in statuses" :key="i">
-        <div class="py-2 d-flex align-center">
-          <v-chip
-            label
-            dark
-            :color="!status.isVisible ? 'grey lighten-2' : status.color"
-            style="max-width: max-content"
-          >
-            <v-icon class="mr-2" color="white" size="17" style="opacity: 0.6">
-              {{ status.icon }}
-            </v-icon>
-            <div class="text--white">
-              {{ status.name }}
-            </div>
-          </v-chip>
-          <!-- Make Visible -->
-          <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
-            <v-switch
-              dense
-              inset
-              color="black"
-              label="Visible"
-              v-model="status.isVisible"
-              @change="onChangeSetting(status)"
-              hide-details
-              class="mt-0 pt-0 ml-3"
-            ></v-switch>
-          </div>
-        </div>
-
-        <!-- <div v-else>
-            <span class="v-label" style="font-size: 0.875rem"
+    <v-card-text class="pt-8">
+      <v-row>
+        <v-col cols="12" class="col-md-4" style="position: relative">
+          <div class="sticky-top">
+            <v-card-subtitle class="caps pa-0 pb-3"
+              >Statuses to Display</v-card-subtitle
             >
-              Visible</span>
-          </div> -->
-        <!-- Add Timer -->
-        <!-- <div class="d-flex align-center">
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Timer"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-          <v-text-field
-            style="max-width: 120px"
-            outlined
-            dense
-            hide-details
-            v-on:keydown.enter.prevent
-            suffix="days"
-            class="ml-2"
-          ></v-text-field>
-        </div> -->
-        <!-- Change Status -->
-        <!-- <div class="d-flex align-center mb-3">
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Highlight on timer expiration"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div> -->
-        <!-- Extra Info -->
-        <!-- <div
-          v-if="status.name == 'In Alterations'"
-          class="d-flex align-center mb-3"
-        >
-          <v-switch
-            dense
-            inset
-            color="black"
-            label="Use due date for alterations as timer"
-            hide-details
-            class="mt-0 pt-0"
-          ></v-switch>
-        </div> -->
-        <!-- <v-divider class="mb-5"></v-divider> -->
-      </div>
+            <div v-for="(status, i) in statuses" :key="i">
+              <v-checkbox
+                :label="status.name"
+                hide-details=""
+                class="status-checkbox mt-2 pt-0"
+                v-model="status.isVisible"
+                color="grey-darken-2"
+                :true-value="status.isVisible != 2"
+                :disabled="status.isVisible == 2"
+                @change="onChangeVisible(status)"
+              ></v-checkbox>
+            </div>
+          </div>
+        </v-col>
+        <v-col cols="12" class="col-md-7 pt-12">
+          <div v-for="(status, i) in statuses" :key="i" class="mb-5">
+            <v-slide-y-reverse-transition>
+              <v-card v-if="status.isVisible" outlined>
+                <v-toolbar
+                  :id="status.name"
+                  :color="!status.isVisible ? 'grey lighten-2' : status.color"
+                  dark
+                  dense
+                  ><v-icon
+                    class="mr-2"
+                    color="white"
+                    size="17"
+                    style="opacity: 0.6"
+                  >
+                    {{ status.icon }}
+                  </v-icon>
+                  <div class="text--white">
+                    {{ status.name }}
+                  </div>
+                </v-toolbar>
+                <!--  Add Timer PRODUCTION-->
+                <template
+                  v-if="status.name == 'Production' && isCalendarEnabled"
+                >
+                  <v-expansion-panels
+                    accordion
+                    :disabled="!status.isVisible"
+                    class="prod-timers"
+                  >
+                    <v-expansion-panel
+                      v-for="manu in manufacturers"
+                      :key="manu.id"
+                    >
+                      <v-expansion-panel-header class="px-5">
+                        <div>
+                          {{ manu.name }}
+                          <v-fade-transition>
+                            <v-icon
+                              v-if="manu.isTimer"
+                              class="ml-1 my-n1"
+                              style="font-size: 17px !important"
+                              color="grey darken-2"
+                              >mdi-timer-outline</v-icon
+                            ></v-fade-transition
+                          >
+                        </div>
+                      </v-expansion-panel-header>
+                      <v-expansion-panel-content>
+                        <div class="d-flex align-center mt-5 mb-3">
+                          <v-switch
+                            v-model="manu.isTimer"
+                            dense
+                            inset
+                            color="black"
+                            label="Calendar Timer"
+                            @change="onChangeIsTimerForProduction(manu)"
+                            hide-details
+                            class="mt-0 pt-0"
+                          ></v-switch>
+                          <v-slide-x-transition>
+                            <v-text-field
+                              v-if="manu.isTimer"
+                              v-model.number="manu.timer"
+                              style="max-width: 100px"
+                              outlined
+                              dense
+                              hide-details
+                              @input="onChangeTimerForProduction(manu)"
+                              v-on:keydown.enter.prevent
+                              suffix="days"
+                              class="ml-4 my-n2"
+                              type="number"
+                            ></v-text-field>
+                          </v-slide-x-transition>
+                        </div>
+                        <!-- Change Status -->
+                        <div class="d-flex align-center mb-3">
+                          <v-switch
+                            v-model="manu.isHighlight"
+                            :disabled="!manu.isTimer"
+                            dense
+                            inset
+                            color="black"
+                            label="Highlight Expired"
+                            @change="onChangeHighlightForProduction(manu)"
+                            hide-details
+                            class="mt-0 pt-0"
+                          ></v-switch>
+                        </div>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
+                  </v-expansion-panels>
+                </template>
+                <!--  Add Timer GENERAL-->
+                <template
+                  v-else-if="
+                    status.name != 'Cancelled' && status.name != 'Delivered'
+                  "
+                >
+                  <v-card-text
+                    class="px-4 pt-4 pb-0"
+                    v-if="
+                      status.name == 'New' ||
+                      status.name == 'Submitted' ||
+                      (status.name == 'Fabric Ordered' && isPOEnabled) ||
+                      (status.name == 'Alterations' && isAltsEnabled)
+                    "
+                  >
+                    <!-- Info - New -->
+                    <div
+                      v-if="status.name == 'New'"
+                      class="d-flex align-start mb-5"
+                    >
+                      <v-icon size="18" color="orange" class="mt-1 mr-2"
+                        >mdi-lightning-bolt</v-icon
+                      >
+                      <div>
+                        This status is automatically applied when a garment is
+                        created in MTMPRO
+                      </div>
+                    </div>
+                    <!-- Info - Submitted -->
+                    <div
+                      v-if="status.name == 'Submitted'"
+                      class="d-flex align-start mb-5"
+                    >
+                      <v-icon size="18" color="orange" class="mt-1 mr-2"
+                        >mdi-lightning-bolt</v-icon
+                      >
+                      <div>
+                        This status is automatically applied when a garment
+                        order is sent through MTMPRO
+                      </div>
+                    </div>
+                    <!-- Info - Fabric Ordered -->
+                    <div
+                      v-if="status.name == 'Fabric Ordered' && isPOEnabled"
+                      class="d-flex align-start mb-5"
+                    >
+                      <v-icon size="18" color="orange" class="mt-1 mr-2"
+                        >mdi-lightning-bolt</v-icon
+                      >
+                      <div>
+                        This status is automatically applied when a garment's
+                        fabric is ordered through MTMPRO
+                      </div>
+                    </div>
+                    <!-- Info - Alts -->
+                    <div v-if="status.name == 'Alterations' && isAltsEnabled">
+                      <div class="d-flex align-start mb-5">
+                        <v-icon size="18" color="orange" class="mt-1 mr-2"
+                          >mdi-lightning-bolt</v-icon
+                        >
+                        <div>
+                          This status is automatically applied when an
+                          alteration ticket is generated in MTMPRO
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Extra Info -->
+                    <div
+                      v-if="status.name == 'Alterations'"
+                      class="d-flex align-start mb-3"
+                    >
+                      <v-icon
+                        size="17"
+                        class="mt-1 mr-2"
+                        style="margin-left: 2px"
+                        >mdi-information-outline</v-icon
+                      >
+                      <div>
+                        The Calendar Timer for Alterations status is
+                        automatically set to the Due Date on the alteration
+                        ticket. It can optionally be highlighted when the Due
+                        Date is expired.
+                      </div>
+                      <!-- <v-switch
+                        v-model="status.isDueDate"
+                        dense
+                        inset
+                        color="black"
+                        label="Use Due Date from the alteration ticket when available"
+                        hide-details
+                        class="mt-0 pt-0"
+                        @change="onChangeDueDate(status)"
+                      ></v-switch> -->
+                    </div>
+
+                    <!-- Calendar Timers -->
+                    <div
+                      class="d-flex align-center mb-3"
+                      v-if="status.name != 'Alterations'"
+                    >
+                      <v-switch
+                        :disabled="!status.isVisible"
+                        v-model="status.isTimer"
+                        dense
+                        inset
+                        color="black"
+                        label="Calendar Timer"
+                        @change="onChangeIsTimer(status)"
+                        hide-details
+                        class="mt-0 pt-0"
+                      ></v-switch>
+                      <v-slide-x-transition>
+                        <v-text-field
+                          v-if="status.timer"
+                          v-model.number="status.timer"
+                          style="max-width: 100px"
+                          dense
+                          inset
+                          color="black"
+                          label="Use Due Date from the alteration ticket when available"
+                          hide-details
+                          class="mt-0 pt-0"
+                          @change="onChangeDueDate(status)"
+                        ></v-text-field>
+                      </v-slide-x-transition>
+                    </div>
+                  </v-card-text>
+                  <!-- Calendar Timers -->
+                  <template v-if="isCalendarEnabled">
+                    <v-card-text
+                      class="px-4"
+                      :class="
+                        status.name == 'New' ||
+                        status.name == 'Submitted' ||
+                        (status.name == 'Fabric Ordered' && isPOEnabled)
+                          ? 'pt-0'
+                          : status.name == 'Alterations' && isAltsEnabled
+                          ? 'pt-0 mt-n2 mb-1'
+                          : ''
+                      "
+                    >
+                      <!-- Timer Switch -->
+                      <div
+                        class="d-flex align-center mb-3"
+                        v-if="status.name != 'Alterations'"
+                      >
+                        <v-switch
+                          :disabled="!status.isVisible"
+                          v-model="status.isTimer"
+                          dense
+                          inset
+                          color="black"
+                          label="Calendar Timer"
+                          @change="onChangeIsTimer(status)"
+                          hide-details
+                          class="mt-0 pt-0"
+                        ></v-switch>
+                        <v-slide-x-transition>
+                          <v-text-field
+                            v-if="status.timer"
+                            v-model.number="status.timer"
+                            style="max-width: 100px"
+                            dense
+                            outlined
+                            hide-details
+                            @input="onChangeTimer(status)"
+                            v-on:keydown.enter.prevent
+                            suffix="days"
+                            class="ml-4 my-n2"
+                            type="number"
+                          ></v-text-field>
+                        </v-slide-x-transition>
+                      </div>
+                      <!-- Highlight Switch -->
+                      <div class="d-flex align-center">
+                        <v-switch
+                          v-model="status.isHighlight"
+                          :disabled="
+                            !status.isTimer && status.name != 'Alterations'
+                          "
+                          dense
+                          inset
+                          color="black"
+                          label="Highlight Expired"
+                          @change="onChangeHighlight(status)"
+                          hide-details
+                          class="mt-0 pt-0"
+                        ></v-switch>
+                      </div>
+                    </v-card-text>
+                  </template>
+                </template>
+              </v-card>
+            </v-slide-y-reverse-transition>
+          </div>
+        </v-col>
+      </v-row>
     </v-card-text>
   </v-card>
 </template>
@@ -107,19 +341,24 @@ export default {
   data() {
     return {
       statuses: [],
+      manufacturers: [],
       garmentStatuses,
       importantStatuses,
+      isCalendarEnabled: false,
+      isPOEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isAltsEnabled"]),
   },
-  created() {
+  async created() {
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
       obj.isTimer = false;
-      obj.timer = 1;
+      obj.isHighlight = false;
+      obj.isDueDate = false;
+      obj.timer = null;
 
       if (
         this.importantStatuses.find(
@@ -133,6 +372,8 @@ export default {
     });
 
     this.fetchStatuses();
+    await this.getManufacturers();
+    await this.getManufacturerTimers();
   },
   methods: {
     async fetchStatuses() {
@@ -143,9 +384,14 @@ export default {
           let index = this.statuses.findIndex(
             (status) => status.name.toUpperCase() == item.name.toUpperCase()
           );
-          if (index != -1 && this.statuses[index].isVisible != 2) {
-            this.statuses[index].isVisible = item.isVisible;
-            this.statuses[index].isTimer = item.isVisible;
+          if (index != -1) {
+            if (this.statuses[index].isVisible != 2) {
+              this.statuses[index].isVisible = item.isVisible;
+            }
+            this.statuses[index].isTimer = item.isTimer;
+            this.statuses[index].isHighlight = item.isHighlight;
+            this.statuses[index].timer = item.timer;
+            this.statuses[index].isDueDate = item.isDueDate;
           }
         });
       } catch (error) {
@@ -156,7 +402,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async onChangeSetting(status) {
+    async onChangeVisible(status) {
       try {
         const payload = {
           name: status.name,
@@ -188,14 +434,213 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async onChangeSetting(status) {
+      try {
+        const payload = {
+          name: status.name,
+          isVisible: !!status.isVisible,
+          isTimer: status.isTimer,
+          isHighlight: status.isHighlight,
+          isDueDate: status.isDueDate,
+          timer: status.timer,
+          storeId: this.storeId,
+        };
+        const resp = await this.$http.put(
+          "/stores/statuses/" + this.storeId,
+          payload
+        );
+        // const visible = {
+        //   message: "Status info updated",
+        //   color: "info",
+        // };
+        // this.$root.openSnackbar(visible);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id == manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+          manu.isTimer = false;
+          manu.isHighlight = false;
+          manu.timer = null;
+        });
+        vm.manufacturers = resp.data;
+        vm.manufacturers.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     onChangeTimer(status) {
-      status.isTeam = !status.isTeam;
+      if (!status.isTimer) {
+        status.isTimer = true;
+        status.isHighlight = false;
+      }
+      this.onChangeSetting(status);
+    },
+    onChangeIsTimer(status) {
+      if (!status.isTimer) {
+        status.isHighlight = false;
+        status.timer = null;
+      } else {
+        status.timer = 5;
+      }
+      this.onChangeSetting(status);
+    },
+    onChangeHighlight(status) {
+      this.onChangeSetting(status);
+    },
+    onChangeDueDate(status) {
+      this.onChangeSetting(status);
+    },
+    onChangeIsTimerForProduction(manu) {
+      if (!manu.isTimer) {
+        manu.isHighlight = false;
+        manu.timer = null;
+      } else {
+        manu.timer = 5;
+      }
+      this.onChangeSettingForProduction(manu);
+    },
+    onChangeTimerForProduction(manu) {
+      if (!manu.isTimer) {
+        manu.isTimer = true;
+        manu.isHighlight = false;
+      }
+      this.onChangeSettingForProduction(manu);
+    },
+    onChangeHighlightForProduction(manu) {
+      this.onChangeSettingForProduction(manu);
+    },
+    async onChangeSettingForProduction(manu) {
+      const vm = this;
+      try {
+        const payload = {
+          isTimer: manu.isTimer,
+          isHighlight: manu.isHighlight,
+          timer: manu.timer,
+          storeId: vm.storeId,
+          manuId: manu.id,
+        };
+        const resp = await vm.$http.put("/manufacturers/timer/" + vm.storeId, {
+          payload,
+        });
+        // const visible = {
+        //   message: "Status info updated",
+        //   color: "info",
+        // };
+        // this.$root.openSnackbar(visible);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturerTimers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/manufacturers/timer/" + vm.storeId);
+        vm.manufacturers.forEach((manu) => {
+          const timer = resp.data.find((item) => item.manuId == manu.id);
+          if (!timer) {
+            return;
+          }
+          manu.isTimer = timer.isTimer;
+          manu.isHighlight = timer.isHighlight;
+          manu.timer = timer.timer;
+        });
+        // const visible = {
+        //   message: "Status info updated",
+        //   color: "info",
+        // };
+        // this.$root.openSnackbar(visible);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
   },
 };
 </script>
 
 <style scoped lang="scss">
+.sticky-top {
+  position: sticky;
+  top: 0;
+}
+.status-checkbox.v-input--is-disabled::v-deep {
+  .v-input--selection-controls__input {
+    opacity: 0.4 !important;
+  }
+  .v-label {
+    opacity: 0.8;
+  }
+}
+.prod-timers::v-deep {
+  border-radius: 0px;
+  border: none !important;
+  .v-expansion-panel-header--active {
+    background-color: #f3f3f3;
+    color: #090909;
+    .v-expansion-panel-header__icon .v-icon {
+      color: rgba(0, 0, 0, 0.54) !important;
+    }
+  }
+  .v-expansion-panel {
+    &:not(.v-expansion-panel--active) {
+      border-bottom: none !important;
+    }
+    &:before {
+      -webkit-box-shadow: none !important;
+      box-shadow: none !important;
+    }
+    &.v-expansion-panel--active .v-expansion-panel-content {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
+    }
+    .v-expansion-panel-content__wrap {
+      padding: 0 16px 12px;
+    }
+  }
+}
 .v-list-item::v-deep {
   &:hover {
     background: $hover-row-background-color;

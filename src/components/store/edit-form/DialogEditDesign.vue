@@ -1199,8 +1199,9 @@ export default {
       this.templateData = [];
       this.templateGarmentName = null;
       this.showManuCode = true;
-      await this.fetchFabricSourceInfo();
-
+      if (this.storeId) {
+        await this.fetchFabricSourceInfo();
+      }
       this.isOpen = true;
       if (manuId) {
         this.getShowManuCode(manuId);
@@ -2175,6 +2176,10 @@ export default {
       console.log(e);
     },
     async getShowManuCode(manuId) {
+      if (!this.storeId) {
+        this.showManuCode = true;
+        return;
+      }
       try {
         const resp = await this.$http.get(
           `garment/get-show-manu-code/${this.storeId}/${manuId}`

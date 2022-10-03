@@ -141,6 +141,7 @@
                       v-if="
                         garmentCards.length &&
                         ($auth.isGlobalAdmin ||
+                          $auth.isStoreOwner ||
                           $auth.isStoreAdmin ||
                           order.isOrderSubmission)
                       "
