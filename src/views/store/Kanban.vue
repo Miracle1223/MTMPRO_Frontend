@@ -688,6 +688,15 @@ export default {
   },
   filters,
   async created() {
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
     this.fetchStatuses();
     // this.fetchAllOrders();
     this.getStoreUsers();
@@ -841,7 +850,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isAltsEnabled",
+      "isPOEnabled",
+    ]),
     // items() {
     //   let items = [];
     //   if (

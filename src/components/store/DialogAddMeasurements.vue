@@ -8,7 +8,7 @@
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card>
-      <template v-if="itemsForMeasurements.length !== 0">
+      <template v-if="filteredMeasurements.length !== 0">
         <v-card-title class="title pb-3">Add Measurements</v-card-title>
         <v-card-text class="pb-5 pt-0">
           <!-- <v-icon size="16" class="mr-2" style="margin-top: -3px"
@@ -21,7 +21,7 @@
           <v-data-table
             class="action-icon"
             :headers="headers"
-            :items="itemsForMeasurements"
+            :items="filteredMeasurements"
             item-key="name+manufacturer.showName"
             :sort-by="['manufacturer.showName', 'name']"
             :sort-desc="[false, false]"
@@ -109,6 +109,8 @@ export default {
         { text: "Garments", value: "name" },
         { text: "Add", value: "action", sortable: false, width: "20px" },
       ],
+      isLoadedManuShows: false,
+      manuShows: [],
     };
   },
   watch: {
@@ -121,9 +123,39 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["ongoingCustomer"]),
+    ...mapGetters(["ongoingCustomer", "storeId"]),
+    filteredMeasurements() {
+      return this.itemsForMeasurements.filter((item) => {
+        const manuId = item.manufacturer.id;
+        const manuShow = this.manuShows.find((show) => show.manu.id == manuId);
+
+        if (manuShow) {
+          return manuShow.isShow;
+        }
+        return true;
+      });
+    },
+  },
+  created() {
+    this.getManuShows();
   },
   methods: {
+    async getManuShows() {
+      const vm = this;
+      try {
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        this.manuShows = respShows.data;
+        this.isLoadedManuShows = true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     open() {
       this.isOpen = true;
       this.disableBtn = true;
@@ -147,7 +179,7 @@ export default {
     },
     selectItem(val, call) {
       if (call === "Table") {
-        this.itemsForMeasurements.forEach((el) => {
+        this.filteredMeasurements.forEach((el) => {
           if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
             el.action = !el.action;
           }
@@ -166,10 +198,10 @@ export default {
     setPreselect() {
       if (
         this.preselect &&
-        this.itemsForMeasurements &&
-        this.itemsForMeasurements.length
+        this.filteredMeasurements &&
+        this.filteredMeasurements.length
       ) {
-        this.itemsForMeasurements.forEach((el) => {
+        this.filteredMeasurements.forEach((el) => {
           this.allowSpaces.push(el);
         });
       }
