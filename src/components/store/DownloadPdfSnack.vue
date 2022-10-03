@@ -14,7 +14,7 @@
         size="18"
         width="2"
       ></v-progress-circular>
-      <span class="d-flex">Your download will begin momentarily</span>
+      <span class="d-flex">Generating PDF</span>
       <!-- <v-btn @click="close" elevation="0" class="d-flex ml-auto" style="background: rgba(0,0,0,.3); margin-right: -10px">
         Hide
       </v-btn> -->

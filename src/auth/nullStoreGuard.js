@@ -5,6 +5,7 @@ export const nullStoreGuard = (to, from, next) => {
   const fn = () => {
     if (
       store.getters.storeId !== null ||
+      authService.isStoreOwner ||
       authService.isStoreAdmin ||
       authService.isStoreUser
     ) {

@@ -126,7 +126,12 @@
 
             <!-- User -->
             <v-select
-              v-if="!UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin"
+              v-if="
+                !UserFilter ||
+                $auth.isGlobalAdmin ||
+                $auth.isStoreOwner ||
+                $auth.isStoreAdmin
+              "
               :items="users"
               item-text="name"
               item-value="id"
@@ -473,6 +478,7 @@
             :loading="isLoading"
             flat
             no-data-text="No Data"
+            :item-class="itemRowBackground"
           >
             <!-- :custom-sort="customSort"            
                  :items-per-page="25"
@@ -682,7 +688,8 @@
                             item.garmentNumber,
                             item.form &&
                               item.form.manufacturer &&
-                              item.form.manufacturer.showName
+                              item.form.manufacturer.showName,
+                            item.garmentStatus
                           )
                         "
                       >
@@ -692,9 +699,17 @@
                   </template>
                   <v-card>
                     <GarmentStatusList
-                      ref="garmentStatusList"
+                      :ref="'garmentStatusList' + item.id"
                       :garmentId="item.garmentId"
                       @fetch-data="fetchGarment(item.garmentId)"
+                      @prompt="
+                        garment = item;
+                        curGarmentStatusList =
+                          $refs['garmentStatusList' + item.id];
+                        garment.garmentStatus != 'locked'
+                          ? $refs.submitPromptModal.open()
+                          : curGarmentStatusList.selectUpdateStatus();
+                      "
                   /></v-card>
                 </v-menu>
                 <v-icon
@@ -874,6 +889,7 @@
       />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
+        :lockGarment="lockGarmentForTimeline"
         @fetch-data="fetchGarment"
       />
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
@@ -890,6 +906,10 @@
         ref="reviewAndLock"
         @modalhide="$emit('softreset')"
       />
+      <submit-prompt-modal
+        ref="submitPromptModal"
+        @lock-confirm="submitGarment"
+      ></submit-prompt-modal>
     </v-container>
   </div>
 </template>
@@ -916,6 +936,7 @@ import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
+import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 export default {
   name: "Garments",
@@ -931,6 +952,7 @@ export default {
     DialogEditGarmentNumber,
     DialogRadio,
     FabricOrderStatus,
+    SubmitPromptModal,
   },
   filters,
   async created() {
@@ -1057,6 +1079,7 @@ export default {
       isLoading: false,
       bAppend: false,
       initingOptions: false,
+      curGarmentStatusList: null,
     };
   },
   watch: {
@@ -1731,6 +1754,7 @@ export default {
     updateGarment(obj, item) {
       obj.id = item.id;
       obj.order = item.order;
+      obj.isExpired = item.isExpired;
       if (item.createdDate) {
         obj.created = new Date(item.createdDate);
       } else {
@@ -1804,6 +1828,21 @@ export default {
       this.$nextTick(() => {
         this.openReviewLock(param);
       });
+    },
+    lockGarmentForTimeline(garmentId) {
+      this.garment = this.garments.find((g) => g.id == garmentId);
+      this.lockGarment();
+    },
+    async submitGarment() {
+      await this.curGarmentStatusList.selectUpdateStatus();
+      this.lockGarment();
+    },
+    lockGarment() {
+      this.ReviewLockParam = {
+        openModal: false,
+        action: "lock",
+      };
+      this.openReviewLock(this.garment);
     },
     async openReviewLock(item) {
       const vm = this;
@@ -2427,6 +2466,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    itemRowBackground(item) {
+      return item.isExpired ? "yellow-bg" : "";
+    },
   },
 };
 </script>
@@ -2540,6 +2582,12 @@ export default {
         width: 24px;
         left: -7px;
         top: -7px;
+      }
+    }
+    &.yellow-bg {
+      background-color: #e2d9a9;
+      &:hover {
+        background-color: #e2d9a9 !important;
       }
     }
   }
