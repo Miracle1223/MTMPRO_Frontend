@@ -173,7 +173,7 @@
                       </div>
                     </div>
                     <!-- Info - Fabric Ordered -->
-                    <div
+                    <!-- <div
                       v-if="status.name == 'Fabric Ordered' && isPOEnabled"
                       class="d-flex align-start mb-5"
                     >
@@ -184,7 +184,7 @@
                         This status is automatically applied when a garment's
                         fabric is ordered through MTMPRO
                       </div>
-                    </div>
+                    </div> -->
                     <!-- Info - Alts -->
                     <div v-if="status.name == 'Alterations' && isAltsEnabled">
                       <div class="d-flex align-start mb-5">
@@ -345,11 +345,10 @@ export default {
       garmentStatuses,
       importantStatuses,
       isCalendarEnabled: false,
-      isPoEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isAltsEnabled"]),
+    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   async created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
