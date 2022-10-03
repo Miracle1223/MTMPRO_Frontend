@@ -326,10 +326,19 @@ export default {
     };
   },
   mounted() {
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
     this.fetchStatuses();
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   methods: {
     isEmptyNote,

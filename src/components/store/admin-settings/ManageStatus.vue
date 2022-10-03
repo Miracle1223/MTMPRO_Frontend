@@ -142,10 +142,10 @@
                     v-if="
                       status.name == 'New' ||
                       status.name == 'Submitted' ||
-                      (status.name == 'Fabric Ordered' && isPOEnabled) ||
                       (status.name == 'Alterations' && isAltsEnabled)
                     "
                   >
+                    <!-- (status.name == 'Fabric Ordered' && isPOEnabled) || -->
                     <!-- Info - New -->
                     <div
                       v-if="status.name == 'New'"
@@ -198,7 +198,7 @@
                       </div>
                     </div>
                     <!-- Extra Info -->
-                    <div
+                    <!-- <div
                       v-if="status.name == 'Alterations'"
                       class="d-flex align-start mb-3"
                     >
@@ -214,20 +214,10 @@
                         ticket. It can optionally be highlighted when the Due
                         Date is expired.
                       </div>
-                      <!-- <v-switch
-                        v-model="status.isDueDate"
-                        dense
-                        inset
-                        color="black"
-                        label="Use Due Date from the alteration ticket when available"
-                        hide-details
-                        class="mt-0 pt-0"
-                        @change="onChangeDueDate(status)"
-                      ></v-switch> -->
-                    </div>
+                    </div> -->
 
                     <!-- Calendar Timers -->
-                    <div
+                    <!-- <div
                       class="d-flex align-center mb-3"
                       v-if="status.name != 'Alterations'"
                     >
@@ -256,7 +246,7 @@
                           @change="onChangeDueDate(status)"
                         ></v-text-field>
                       </v-slide-x-transition>
-                    </div>
+                    </div> -->
                   </v-card-text>
                   <!-- Calendar Timers -->
                   <template v-if="isCalendarEnabled">
@@ -351,15 +341,15 @@ export default {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   async created() {
-    // this.importantStatuses = this.importantStatuses.filter((status) => {
-    //   if (status == "Fabric Orderded" && !this.isPOEnabled) {
-    //     return false;
-    //   }
-    //   if (status == "Alterations" && !this.isAltsEnabled) {
-    //     return false;
-    //   }
-    //   return true;
-    // });
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
     this.garmentStatuses.forEach((garmentStatus) => {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
