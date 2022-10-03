@@ -42,6 +42,7 @@
             <v-slide-y-reverse-transition>
               <v-card v-if="status.isVisible" outlined>
                 <v-toolbar
+                  :id="status.name"
                   :color="!status.isVisible ? 'grey lighten-2' : status.color"
                   dark
                   dense
@@ -56,38 +57,7 @@
                   <div class="text--white">
                     {{ status.name }}
                   </div>
-                  <!-- <div class="ml-auto" v-if="status.isVisible != 2">
-                    <v-btn
-                      light
-                      color="white"
-                      small
-                      depressed
-                      @click="onChangeVisible(status)"
-                    >
-                      <v-icon left size="17" v-if="status.isVisible">
-                        mdi-eye-off-outline</v-icon
-                      ><v-icon left size="17" v-else>mdi-eye-outline </v-icon>
-                      <div v-if="status.isVisible">Hide</div>
-                      <div v-else>Show</div></v-btn
-                    >
-                  </div> -->
                 </v-toolbar>
-                <!-- <div class="py-2 d-flex align-center">
-              Make Visible
-              <div v-if="status.isVisible != 2" class="mt-3 mb-1 d-flex">
-                <v-switch
-                  dense
-                  inset
-                  color="black"
-                  label="Visible"
-                  v-model="status.isVisible"
-                  @click="onChangeVisible(status)"
-                  hide-details
-                  class="mt-0 pt-0 ml-3"
-                ></v-switch>
-              </div>
-            </div> -->
-
                 <!--  Add Timer PRODUCTION-->
                 <template
                   v-if="status.name == 'Production' && isCalendarEnabled"
@@ -336,11 +306,12 @@ export default {
       manufacturers: [],
       garmentStatuses,
       importantStatuses,
-      isCalendarEnabled: true,
+      isCalendarEnabled: false,
+      isPOEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled", "isAltsEnabled"]),
+    ...mapGetters(["storeId", "isAltsEnabled"]),
   },
   async created() {
     this.garmentStatuses.forEach((garmentStatus) => {
