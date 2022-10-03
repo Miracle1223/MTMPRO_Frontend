@@ -37,7 +37,7 @@
             </div>
           </div>
         </v-col>
-        <v-col cols="12" class="col-md-7 pt-12">
+        <!-- <v-col cols="12" class="col-md-7 pt-12">
           <div v-for="(status, i) in statuses" :key="i" class="mb-5">
             <v-slide-y-reverse-transition>
               <v-card v-if="status.isVisible" outlined>
@@ -58,7 +58,6 @@
                     {{ status.name }}
                   </div>
                 </v-toolbar>
-                <!--  Add Timer PRODUCTION-->
                 <template
                   v-if="status.name == 'Production' && isCalendarEnabled"
                 >
@@ -113,7 +112,6 @@
                             ></v-text-field>
                           </v-slide-x-transition>
                         </div>
-                        <!-- Change Status -->
                         <div class="d-flex align-center mb-3">
                           <v-switch
                             v-model="manu.isHighlight"
@@ -131,7 +129,6 @@
                     </v-expansion-panel>
                   </v-expansion-panels>
                 </template>
-                <!--  Add Timer GENERAL-->
                 <template
                   v-else-if="
                     status.name != 'Cancelled' && status.name != 'Delivered'
@@ -146,7 +143,6 @@
                       (status.name == 'Alterations' && isAltsEnabled)
                     "
                   >
-                    <!-- Info - New -->
                     <div
                       v-if="status.name == 'New'"
                       class="d-flex align-start mb-5"
@@ -159,7 +155,6 @@
                         created in MTMPRO
                       </div>
                     </div>
-                    <!-- Info - Submitted -->
                     <div
                       v-if="status.name == 'Submitted'"
                       class="d-flex align-start mb-5"
@@ -172,7 +167,6 @@
                         order is sent through MTMPRO
                       </div>
                     </div>
-                    <!-- Info - Fabric Ordered -->
                     <div
                       v-if="status.name == 'Fabric Ordered' && isPOEnabled"
                       class="d-flex align-start mb-5"
@@ -185,7 +179,6 @@
                         fabric is ordered through MTMPRO
                       </div>
                     </div>
-                    <!-- Info - Alts -->
                     <div v-if="status.name == 'Alterations' && isAltsEnabled">
                       <div class="d-flex align-start mb-5">
                         <v-icon size="18" color="orange" class="mt-1 mr-2"
@@ -197,7 +190,6 @@
                         </div>
                       </div>
                     </div>
-                    <!-- Extra Info -->
                     <div
                       v-if="status.name == 'Alterations'"
                       class="d-flex align-start mb-3"
@@ -214,19 +206,8 @@
                         ticket. It can optionally be highlighted when the Due
                         Date is expired.
                       </div>
-                      <!-- <v-switch
-                        v-model="status.isDueDate"
-                        dense
-                        inset
-                        color="black"
-                        label="Use Due Date from the alteration ticket when available"
-                        hide-details
-                        class="mt-0 pt-0"
-                        @change="onChangeDueDate(status)"
-                      ></v-switch> -->
                     </div>
 
-                    <!-- Calendar Timers -->
                     <div
                       class="d-flex align-center mb-3"
                       v-if="status.name != 'Alterations'"
@@ -258,7 +239,6 @@
                       </v-slide-x-transition>
                     </div>
                   </v-card-text>
-                  <!-- Calendar Timers -->
                   <template v-if="isCalendarEnabled">
                     <v-card-text
                       class="px-4"
@@ -272,7 +252,6 @@
                           : ''
                       "
                     >
-                      <!-- Timer Switch -->
                       <div
                         class="d-flex align-center mb-3"
                         v-if="status.name != 'Alterations'"
@@ -304,7 +283,6 @@
                           ></v-text-field>
                         </v-slide-x-transition>
                       </div>
-                      <!-- Highlight Switch -->
                       <div class="d-flex align-center">
                         <v-switch
                           v-model="status.isHighlight"
@@ -326,7 +304,7 @@
               </v-card>
             </v-slide-y-reverse-transition>
           </div>
-        </v-col>
+        </v-col> -->
       </v-row>
     </v-card-text>
   </v-card>
