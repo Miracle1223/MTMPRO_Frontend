@@ -227,7 +227,7 @@
                     </div>
 
                     <!-- Calendar Timers -->
-                    <div
+                    <!-- <div
                       class="d-flex align-center mb-3"
                       v-if="status.name != 'Alterations'"
                     >
@@ -256,7 +256,7 @@
                           @change="onChangeDueDate(status)"
                         ></v-text-field>
                       </v-slide-x-transition>
-                    </div>
+                    </div> -->
                   </v-card-text>
                   <!-- Calendar Timers -->
                   <template v-if="isCalendarEnabled">
@@ -345,10 +345,11 @@ export default {
       garmentStatuses,
       importantStatuses,
       isCalendarEnabled: false,
+      isPoEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isAltsEnabled"]),
   },
   async created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
