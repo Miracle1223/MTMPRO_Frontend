@@ -480,7 +480,7 @@ const importantStatuses = [
   "New",
   "Review",
   "Submitted",
-  "Fabric Orderded", // only if isPOEnabled
+  "Fabric Ordered", // only if isPOEnabled
   "Alterations", // only if isAltsEnabled
   "Issue",
   "Delivered",
