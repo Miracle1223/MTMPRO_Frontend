@@ -196,21 +196,57 @@
                           alteration ticket is generated in MTMPRO
                         </div>
                       </div>
-                      <div class="d-flex align-start mb-5">
-                        <v-icon
-                          size="17"
-                          class="mt-1 mr-2"
-                          style="margin-left: 2px"
-                          >mdi-information-outline</v-icon
-                        >
-                        <div>
-                          The Calendar Timer for Alterations status is
-                          automatically set to the Due Date on the alteration
-                          ticket. It can optionally be highlighted when the Due
-                          Date is expired.
-                        </div>
-                        <!-- <v-switch
-                          v-model="status.isDueDate"
+                    </div>
+                    <!-- Extra Info -->
+                    <div
+                      v-if="status.name == 'Alterations'"
+                      class="d-flex align-start mb-3"
+                    >
+                      <v-icon
+                        size="17"
+                        class="mt-1 mr-2"
+                        style="margin-left: 2px"
+                        >mdi-information-outline</v-icon
+                      >
+                      <div>
+                        The Calendar Timer for Alterations status is
+                        automatically set to the Due Date on the alteration
+                        ticket. It can optionally be highlighted when the Due
+                        Date is expired.
+                      </div>
+                      <!-- <v-switch
+                        v-model="status.isDueDate"
+                        dense
+                        inset
+                        color="black"
+                        label="Use Due Date from the alteration ticket when available"
+                        hide-details
+                        class="mt-0 pt-0"
+                        @change="onChangeDueDate(status)"
+                      ></v-switch> -->
+                    </div>
+
+                    <!-- Calendar Timers -->
+                    <div
+                      class="d-flex align-center mb-3"
+                      v-if="status.name != 'Alterations'"
+                    >
+                      <v-switch
+                        :disabled="!status.isVisible"
+                        v-model="status.isTimer"
+                        dense
+                        inset
+                        color="black"
+                        label="Calendar Timer"
+                        @change="onChangeIsTimer(status)"
+                        hide-details
+                        class="mt-0 pt-0"
+                      ></v-switch>
+                      <v-slide-x-transition>
+                        <v-text-field
+                          v-if="status.timer"
+                          v-model.number="status.timer"
+                          style="max-width: 100px"
                           dense
                           inset
                           color="black"
@@ -218,8 +254,8 @@
                           hide-details
                           class="mt-0 pt-0"
                           @change="onChangeDueDate(status)"
-                        ></v-switch> -->
-                      </div>
+                        ></v-text-field>
+                      </v-slide-x-transition>
                     </div>
                   </v-card-text>
                   <!-- Calendar Timers -->
@@ -237,9 +273,11 @@
                       "
                     >
                       <!-- Timer Switch -->
-                      <div class="d-flex align-center mb-3">
+                      <div
+                        class="d-flex align-center mb-3"
+                        v-if="status.name != 'Alterations'"
+                      >
                         <v-switch
-                          v-if="status.name != 'Alterations'"
                           :disabled="!status.isVisible"
                           v-model="status.isTimer"
                           dense
