@@ -107,7 +107,7 @@
                             >mdi-check-decagram</v-icon
                           >
 
-                          Verified Partner</v-chip
+                          Preloaded Order Forms</v-chip
                         >
                       </div>
                     </v-list-item>
