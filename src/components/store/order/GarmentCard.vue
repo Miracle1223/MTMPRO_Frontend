@@ -1121,12 +1121,10 @@
               <v-icon
                 class="pr-2"
                 size="19"
-                v-if="
-                  isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                  !garment.isSavedMeasurement
-                "
+                v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
                 color="grey lighten-1"
               >
+                <!-- // !garment.isSavedMeasurement -->
                 mdi-checkbox-blank-circle-outline
               </v-icon>
               <!-- measurements required field missing -->
@@ -2252,7 +2250,7 @@ export default {
               color: "info",
             };
           }
-          await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
+          // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
           vm.$root.openSnackbar(obj);
           vm.$refs.addMeasurementsModal.close();
           vm.loadingEMModal = false;
