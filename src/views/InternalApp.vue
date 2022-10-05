@@ -274,14 +274,25 @@
               <v-list-item-title>Help</v-list-item-title>
             </v-list-item>
             <v-list-item
-              v-if="$auth.mtmproStoreOwner"
-              to="https://mtmpro.slack.com"
+              v-if="$auth.isStoreAdmin"
+              href="https://mtmpro.slack.com"
+              target="_blank"
               class="pl-4 pr-10"
             >
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-slack</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>MTMPRO Community</v-list-item-title>
+              <v-list-item-title
+                >Slack
+                <v-chip
+                  x-small
+                  label
+                  color="grey lighten-4"
+                  class="ml-1"
+                  style=""
+                  >Admin</v-chip
+                ></v-list-item-title
+              >
             </v-list-item>
             <!-- <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
