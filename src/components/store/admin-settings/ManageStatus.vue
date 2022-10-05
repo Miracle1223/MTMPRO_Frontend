@@ -4,10 +4,11 @@
     <v-card-text class="pb-3">
       Every garment in MTMPRO can be managed using statuses, which indicate
       where the garment is in the production cycle. Some statuses have
-      automaticion or special functionality to help track garments more easily.
+      automation or special functionality to help track garments more easily.
       Statuses without special functionality can be disabled, so you only use
-      what you need. Professional tier accounts can optionally add timers, which
-      display on the Calendar screen.
+      what you need.
+      <!-- Professional tier accounts can optionally add timers, which
+      display on the Calendar screen. -->
       <!-- <a
         href="https://my.mtmpro.com/support-site#/109"
         target="_blank"
