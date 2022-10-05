@@ -1450,6 +1450,7 @@ export default {
             const exist = multipleFieldsData.find(
               (el) =>
                 el.name === val.name &&
+                el.inputType === el.inputType &&
                 el.parentGarmentType.id === val.parentGarmentType.id &&
                 el.parentManufacturer.id === val.parentManufacturer.id
             );
@@ -1457,7 +1458,9 @@ export default {
               multipleFieldsData.push(val);
             }
           } else {
-            const exist = multipleFieldsData.find((el) => el.name === val.name);
+            const exist = multipleFieldsData.find(
+              (el) => el.name === val.name && el.inputType === el.inputType
+            );
             if (!exist) {
               multipleFieldsData.push(val);
             }
