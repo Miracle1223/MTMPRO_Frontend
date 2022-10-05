@@ -283,7 +283,7 @@
                 <v-icon size="17">mdi-slack</v-icon>
               </v-list-item-icon>
               <v-list-item-title
-                >Slack
+                >Slack Community
                 <v-chip
                   x-small
                   label

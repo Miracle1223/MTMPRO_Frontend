@@ -3,6 +3,30 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-2">10/5/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <ul>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip
+            >Improved user interface for Garment Statuses in Settings
+          </li>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>Updated
+            available Garment Statuses
+          </li>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>Added
+            Slack Community access for administrators in the user menu
+          </li>
+          <li>
+            Fixed display issue for measurement checkmark on garment cards
+          </li>
+          <li>Bug fixes and performance improvements</li>
+        </ul>
+      </v-card-text>
+    </div>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-2">9/22/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <ul>
