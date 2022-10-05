@@ -518,7 +518,7 @@ export default {
   },
 };
 </script>
-<style lang="scss">
+<style scoped lang="scss">
 .v-list-item__title span {
   border-bottom: 1px dotted grey;
 }
