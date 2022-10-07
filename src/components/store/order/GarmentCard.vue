@@ -2313,7 +2313,7 @@ export default {
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
         }
-        vm.$emit("updateCard");
+        vm.$emit("updateCards");
       } else {
         const obj = {
           message: "Form is empty",
