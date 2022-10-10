@@ -97,7 +97,7 @@
               <v-container class="py-0">
                 <v-row v-if="isReady">
                   <!-- Selected Field Card -->
-                  <field-list
+                  <field-list-for-measurement
                     ref="mfcMeasurement"
                     :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
@@ -106,7 +106,7 @@
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
-                  ></field-list>
+                  ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
                   <div
@@ -149,6 +149,7 @@
 
 <script>
 import FieldList from "@/components/form-builder/FieldList.vue";
+import FieldListForMeasurement from "@/components/form-builder/FieldListForMeasurement.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import bookendDesign from "@/utils/bookendDesign.json";
@@ -160,6 +161,7 @@ import { openSupportSite } from "@/utils/supportSite";
 export default {
   components: {
     FieldList,
+    FieldListForMeasurement,
     EditMeasurementModal,
     EditDesignModal,
   },
