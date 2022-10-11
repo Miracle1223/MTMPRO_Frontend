@@ -667,12 +667,14 @@
                           @click="addPhoto1()"
                           outlined
                           width="110"
-                          height="100"
-                          class="hover-card-outline d-flex justify-center align-center"
+                          height="120"
+                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
                         >
-                          <v-avatar tile size="115" v-show="imgFile1">
-                            <img ref="img1" />
-                          </v-avatar>
+                          <img
+                            v-show="imgFile1"
+                            ref="img1"
+                            style="max-width: inherit; height: auto"
+                          />
                           <v-icon size="24" v-show="!imgFile1">
                             mdi-camera-plus
                           </v-icon>
@@ -683,12 +685,14 @@
                           @click="addPhoto2()"
                           outlined
                           width="110"
-                          height="100"
-                          class="hover-card-outline d-flex justify-center align-center"
+                          height="120"
+                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
                         >
-                          <v-avatar tile size="115" v-show="imgFile2">
-                            <img ref="img2" />
-                          </v-avatar>
+                          <img
+                            v-show="imgFile2"
+                            ref="img2"
+                            style="max-width: inherit; height: auto"
+                          />
                           <v-icon size="24" v-show="!imgFile2">
                             mdi-camera-plus
                           </v-icon>
@@ -699,12 +703,14 @@
                           @click="addPhoto3()"
                           outlined
                           width="110"
-                          height="100"
-                          class="hover-card-outline d-flex justify-center align-center"
+                          height="120"
+                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
                         >
-                          <v-avatar tile size="115" v-show="imgFile3">
-                            <img ref="img3" />
-                          </v-avatar>
+                          <img
+                            v-show="imgFile3"
+                            ref="img3"
+                            style="max-width: inherit; height: auto"
+                          />
                           <v-icon size="24" v-show="!imgFile3">
                             mdi-camera-plus
                           </v-icon>

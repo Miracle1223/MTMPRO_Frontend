@@ -445,6 +445,11 @@ const garmentStatuses = [
     color: "#705c94",
     icon: "mdi-package-variant",
   },
+  {
+    name: "Ready for Pickup",
+    color: "#917cb7", //36676d
+    icon: "mdi-sticker-check-outline",
+  },
   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alts Complete",

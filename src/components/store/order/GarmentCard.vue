@@ -836,7 +836,7 @@
                   <v-icon size="20">mdi-file-document-outline</v-icon>
                 </v-btn>
               </template>
-              <span>Preview</span>
+              <span>Preview PDF</span>
             </v-tooltip>
             <v-menu
               left

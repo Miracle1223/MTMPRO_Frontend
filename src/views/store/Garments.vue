@@ -772,12 +772,6 @@
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
-                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="18">mdi-list-box-outline</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title>Lookup Order</v-list-item-title>
-                    </v-list-item>
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       v-if="isStandAlone"
@@ -811,12 +805,17 @@
                         >
                       </v-list-item-title>
                     </v-list-item>
-
+                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="18">mdi-list-box-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Lookup Order</v-list-item-title>
+                    </v-list-item>
                     <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Preview</v-list-item-title>
+                      <v-list-item-title>Preview PDF</v-list-item-title>
                     </v-list-item>
 
                     <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
@@ -937,8 +936,11 @@ import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarme
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
+import mixin from "@/utils/mixin";
+import checkApp from "@/utils/checkApp";
 
 export default {
+  mixins: [mixin, checkApp],
   name: "Garments",
   components: {
     GarmentStatusTimeline,
@@ -2261,18 +2263,6 @@ export default {
       this.longPressed = false;
       this.orderGarmentsSelected = false;
       clearTimeout(this.longPressedTimer);
-    },
-    checkStandAlone() {
-      // Detects if device is in standalone mode
-      const isInStandaloneMode = () =>
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone ||
-        document.referrer.includes("android-app://");
-
-      // Checks if should display install popup notification:
-      if (isInStandaloneMode()) {
-        this.isStandAlone = true;
-      }
     },
     async lookup(item) {
       if (this.lookupMode) {
