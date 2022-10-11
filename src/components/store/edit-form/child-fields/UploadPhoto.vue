@@ -127,7 +127,7 @@
               accept="image/*"
               @change="onFilePicked"
             />
-            <v-icon color="primary" left>mdi-image</v-icon>Choose File
+            <v-icon color="primary" left>mdi-folder-open</v-icon>Choose File
           </v-btn>
         </v-col>
       </v-row>
