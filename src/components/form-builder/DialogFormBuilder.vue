@@ -104,6 +104,7 @@
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     @updatedSortOrder="save"
+                    @changeSortOrder="changeSortOrder"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
                   ></field-list-for-measurement>
@@ -491,6 +492,13 @@ export default {
     },
     closePreviewMode() {
       this.previewMode = false;
+    },
+    changeSortOrder(fields) {
+      fields.forEach((el, index) => {
+        el.sortOrder = index + 1;
+      });
+      this.measurementFields = fields;
+      this.save();
     },
   },
 };

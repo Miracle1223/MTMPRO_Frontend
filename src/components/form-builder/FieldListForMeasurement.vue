@@ -88,7 +88,7 @@
           <div class="divider" v-if="hoverTopField"></div>
         </div>
         <draggable
-          :list="fields"
+          v-model="topFields"
           animation="200"
           :options="{ animation: 200, scroll: true }"
           @start="
@@ -263,7 +263,7 @@
               <!-- Add Field Between -->
               <div
                 class="add-field-target"
-                @click="addFieldInbetween(field)"
+                @click="addFieldInbetween(field, true)"
                 @mouseover="
                   hoverAddField = field.id;
                   highlightHint = true;
@@ -278,7 +278,7 @@
                   v-if="hoverAddField === field.id"
                   size="21"
                   color="accent"
-                  @click="addFieldInbetween(field)"
+                  @click="addFieldInbetween(field, true)"
                   >mdi-plus-box</v-icon
                 >
                 <v-icon
@@ -364,7 +364,7 @@
         depressed
         class="primary--text mr-2"
         id="newFieldDialog"
-        @click="createNewField"
+        @click="createNewField(false)"
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
@@ -387,7 +387,9 @@
             This form has not been created yet. Add a new field to get started.
           </div>
 
-          <v-btn color="primary" @click="createNewField">Add New Field</v-btn>
+          <v-btn color="primary" @click="createNewField(false)">
+            Add New Field
+          </v-btn>
         </v-card-text>
       </v-card>
       <v-list
@@ -400,20 +402,20 @@
           v-if="generalFields.length !== 0"
           class="add-field-target"
           @mouseenter="
-            hoverTopField = true;
+            hoverTopField1 = true;
             highlightHint = true;
           "
           @mouseleave="
-            hoverTopField = false;
+            hoverTopField1 = false;
             highlightHint = false;
           "
-          @click="createNewField"
+          @click="createNewField(false)"
         ></div>
         <div
           class="add-field-show"
           v-if="!hideFieldHint && !dragItem && generalFields.length !== 0"
         >
-          <v-icon v-if="hoverTopField" size="21" color="accent"
+          <v-icon v-if="hoverTopField1" size="21" color="accent"
             >mdi-plus-box</v-icon
           >
           <v-icon
@@ -422,10 +424,10 @@
             size="21"
             >mdi-plus-box</v-icon
           >
-          <div class="divider" v-if="hoverTopField"></div>
+          <div class="divider" v-if="hoverTopField1"></div>
         </div>
         <draggable
-          :list="fields"
+          v-model="generalFields"
           animation="200"
           :options="{ animation: 200, scroll: true }"
           @start="
@@ -722,11 +724,38 @@ export default {
     },
   },
   computed: {
-    topFields() {
-      return this.fields.filter((field) => field.isTopField);
+    topFields: {
+      get() {
+        return this.fields.filter((field) => field.isTopField);
+      },
+      set(newValue) {
+        const newFieldIds = newValue.map((field) => field.id);
+        const tmpFields = [];
+        for (const fieldId of newFieldIds) {
+          const field = this.fields.find((field) => field.id == fieldId);
+          if (field) {
+            tmpFields.push(field);
+          }
+        }
+        tmpFields.push(...this.generalFields);
+        this.$emit("changeSortOrder", tmpFields);
+      },
     },
-    generalFields() {
-      return this.fields.filter((field) => !field.isTopField);
+    generalFields: {
+      get() {
+        return this.fields.filter((field) => !field.isTopField);
+      },
+      set(newValue) {
+        const newFieldIds = newValue.map((field) => field.id);
+        const tmpFields = [...this.topFields];
+        for (const fieldId of newFieldIds) {
+          const field = this.fields.find((field) => field.id == fieldId);
+          if (field) {
+            tmpFields.push(field);
+          }
+        }
+        this.$emit("changeSortOrder", tmpFields);
+      },
     },
   },
   data() {
@@ -742,6 +771,7 @@ export default {
       addFieldAfter: null,
       hideFieldHint: false,
       hoverTopField: false,
+      hoverTopField1: false,
     };
   },
   methods: {
@@ -809,14 +839,14 @@ export default {
       this.loadingRemove = false;
       this.$refs.removeModal.cancel();
     },
-    createNewField(bTopField = false) {
-      const field = { ...this.newFieldObject, bTopField };
+    createNewField(isTopField = false) {
+      const field = { ...this.newFieldObject, isTopField };
       field.options = [...field.options];
       this.$refs.fieldModal.open(field);
     },
-    addFieldInbetween(val) {
+    addFieldInbetween(val, isTopField = false) {
       this.addFieldAfter = val;
-      const field = { ...this.newFieldObject };
+      const field = { ...this.newFieldObject, isTopField };
       field.options = [...field.options];
       field["sortOrder"] = val.sortOrder + 1;
       this.$refs.fieldModal.open(field);
