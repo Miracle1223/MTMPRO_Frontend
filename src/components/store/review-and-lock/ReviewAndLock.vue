@@ -75,21 +75,21 @@
             <v-col class="col-md-6 col-sm-12 col-xs-12">
               <!-- ORDER INFO CARD -->
               <v-card-title class="px-0 pt-0 pb-3"
-                >Order Info<v-divider class="ml-3 grey"></v-divider
+                ><span v-if="garment.form && garment.form.garmentType">
+                  {{ garment.form.garmentType.name }}
+                </span>
+                <span
+                  v-else-if="garment.form && garment.form.compositeGarmentType"
+                >
+                  {{ garment.form.compositeGarmentType.name }}
+                </span>
+                <span v-else> {{ garment.garmentTypeName }} </span
+                ><v-divider class="ml-3 grey"></v-divider
               ></v-card-title>
               <v-row>
                 <v-col class="col-md-6 col-sm-6 col-xs-12">
                   <v-list class="py-0">
-                    <!-- Hardcode List Items -->
-                    <v-list-item>
-                      <v-list-item-content class="field-name">
-                        Created</v-list-item-content
-                      >
-                      <v-list-item-content class="field-value">
-                        {{ garment.CreatedBy }}
-                      </v-list-item-content>
-                      <!-- <v-list-item-action></v-list-item-action> -->
-                    </v-list-item>
+                    <!-- Account -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
                         Account</v-list-item-content
@@ -99,18 +99,17 @@
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
-
+                    <!-- Created Date -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
-                        Sales Rep
-                      </v-list-item-content>
+                        Created</v-list-item-content
+                      >
                       <v-list-item-content class="field-value">
-                        {{ order.storeUserFirstName }}
-                        <!-- {{ order.storeUserLastName }} -->
+                        {{ garment.CreatedBy }}
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
-
+                    <!-- Customer Name -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
                         Customer
@@ -124,7 +123,8 @@
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
-                    <v-list-item>
+                    <!-- Garment Type -->
+                    <!-- <v-list-item>
                       <v-list-item-content class="field-name">
                         Garment
                       </v-list-item-content>
@@ -142,6 +142,16 @@
                         <span v-else>
                           {{ garment.garmentTypeName }}
                         </span>
+                      </v-list-item-content>
+                    </v-list-item> -->
+                    <!-- Rep -->
+                    <v-list-item>
+                      <v-list-item-content class="field-name">
+                        Sales Rep
+                      </v-list-item-content>
+                      <v-list-item-content class="field-value">
+                        {{ order.storeUserFirstName }}
+                        <!-- {{ order.storeUserLastName }} -->
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
