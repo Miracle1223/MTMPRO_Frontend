@@ -81,7 +81,6 @@
               <v-list-item
                 v-for="(bdt, index) in bookend_design_top"
                 :key="index"
-                :class="{ highlighter: !bdt.value }"
               >
                 <!--Field Name-->
 
@@ -133,7 +132,6 @@
               <v-list-item
                 v-for="(f, index) in bookend_design_top_garment_details"
                 :key="index"
-                :class="{ highlighter: !f.value }"
               >
                 <!--Field Name-->
 
@@ -158,7 +156,6 @@
               <v-list-item
                 v-for="(f, index) in secondFabricObj.form"
                 :key="index"
-                :class="{ highlighter: !f.value }"
               >
                 <!--Field Name-->
 
@@ -266,12 +263,6 @@
                     v-if="
                       item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
                     "
-                    :class="{
-                      highlighter:
-                        !item.value ||
-                        (item.inputType === 'SINGLE_SELECT' &&
-                          !item.value.value),
-                    }"
                   >
                     <!--Field Name-->
 
@@ -397,7 +388,6 @@
                   <v-list-item
                     v-else-if="item.inputType == 'TEXT'"
                     class="flex-column text-area-item"
-                    :class="{ highlighter: !item.value }"
                   >
                     <v-list-item-content class="align-self-start">
                       <div>
@@ -456,7 +446,6 @@
                   class="col-12 col-sm-3 col-md-3 py-0"
                   v-for="(i, index) in bookend_measurement_top"
                   :key="index"
-                  :class="{ highlighter: !i.value }"
                 >
                   <v-list class="py-0 measurements-list">
                     <v-list-item>
@@ -494,12 +483,6 @@
                     v-if="
                       item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
                     "
-                    :class="{
-                      highlighter:
-                        !item.value ||
-                        (item.inputType === 'SINGLE_SELECT' &&
-                          !item.value.value),
-                    }"
                   >
                     <!--Field Name-->
 
@@ -701,7 +684,6 @@
                   <v-list-item
                     v-else-if="item.inputType === 'TEXT'"
                     class="flex-column text-area-item"
-                    :class="{ highlighter: !item.value }"
                   >
                     <v-list-item-content class="align-self-start">
                       <div>
@@ -841,12 +823,6 @@
                         item.inputType !== 'TEXT' &&
                         item.inputType !== 'SECTION'
                       "
-                      :class="{
-                        highlighter:
-                          !item.value ||
-                          (item.inputType === 'SINGLE_SELECT' &&
-                            !item.value.value),
-                      }"
                     >
                       <!--Field Name-->
 
@@ -975,7 +951,6 @@
                     <v-list-item
                       v-else-if="item.inputType == 'TEXT'"
                       class="flex-column text-area-item"
-                      :class="{ highlighter: !item.value }"
                     >
                       <v-list-item-content class="align-self-start">
                         <div>
@@ -1040,7 +1015,6 @@
                       class="col-12 col-sm-3 col-md-3 py-0"
                       v-for="(i, index) in bookend_measurement_top"
                       :key="index"
-                      :class="{ highlighter: !i.value }"
                     >
                       <v-list class="py-0 measurements-list">
                         <v-list-item>
@@ -1078,12 +1052,6 @@
                         item.inputType !== 'TEXT' &&
                         item.inputType !== 'SECTION'
                       "
-                      :class="{
-                        highlighter:
-                          !item.value ||
-                          (item.inputType === 'SINGLE_SELECT' &&
-                            !item.value.value),
-                      }"
                     >
                       <!--Field Name-->
                       <v-list-item-content
@@ -1288,7 +1256,6 @@
                     <v-list-item
                       v-else-if="item.inputType == 'TEXT'"
                       class="flex-column text-area-item"
-                      :class="{ highlighter: !item.value }"
                     >
                       <v-list-item-content class="align-self-start">
                         <div>
