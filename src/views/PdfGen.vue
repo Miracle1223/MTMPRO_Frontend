@@ -487,7 +487,23 @@
               <v-list class="measurements-list py-0">
                 <!-- Measurement List Single-Garment -->
 
-                <div v-for="(item, index) in cf" :key="index">
+                <div
+                  :class="[
+                    item.isTopField
+                      ? item.topIndex == 'start'
+                        ? 'start-top-field'
+                        : item.topIndex == 'end'
+                        ? 'end-top-field'
+                        : item.topIndex == 'one'
+                        ? 'one-top-field'
+                        : item.topIndex == 'middle'
+                        ? 'middle-top-field'
+                        : ''
+                      : '',
+                  ]"
+                  v-for="(item, index) in cf"
+                  :key="index"
+                >
                   <!-- Non-Text Item -->
 
                   <v-list-item
@@ -1071,7 +1087,23 @@
                 <!-- Measurements List Composite-Garment -->
 
                 <v-list class="py-0 measurements-list">
-                  <div v-for="(item, index) in cf" :key="index">
+                  <div
+                    :class="[
+                      item.isTopField
+                        ? item.topIndex == 'start'
+                          ? 'start-top-field'
+                          : item.topIndex == 'end'
+                          ? 'end-top-field'
+                          : item.topIndex == 'one'
+                          ? 'one-top-field'
+                          : item.topIndex == 'middle'
+                          ? 'middle-top-field'
+                          : ''
+                        : '',
+                    ]"
+                    v-for="(item, index) in cf"
+                    :key="index"
+                  >
                     <!-- Non-Text Area-Item -->
                     <v-list-item
                       v-if="
@@ -1834,6 +1866,7 @@ export default {
         });
         let columns = [];
         let mid = Math.ceil(UMT.length / this.mCols);
+        this.checkTopFields(UMT);
         for (let col = 0; col < this.mCols; col++) {
           columns.push(UMT.slice(col * mid, col * mid + mid));
         }
@@ -1963,6 +1996,7 @@ export default {
         garmentType.forEach((el) => {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
+          this.checkTopFields(el.childField);
           for (let col = 0; col < this.cols; col++) {
             columns.push(el.childField.slice(col * mid, col * mid + mid));
           }
@@ -2235,6 +2269,24 @@ export default {
         return getParsedJson(curLockedField.value);
       }
       return curLockedField.value;
+    },
+    checkTopFields(fields) {
+      const topFields = fields.filter((field) => field.isTopField);
+      console.log(topFields);
+      if (topFields.length == 1) {
+        topFields[0].topIndex = "one";
+      } else {
+        topFields.forEach((field, index) => {
+          field.topIndex = null;
+          if (index == 0) {
+            field.topIndex = "start";
+          } else if (index == topFields.length - 1) {
+            field.topIndex = "end";
+          } else {
+            field.topIndex = "middle";
+          }
+        });
+      }
     },
   },
 };

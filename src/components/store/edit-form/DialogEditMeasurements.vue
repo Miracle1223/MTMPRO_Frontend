@@ -208,7 +208,7 @@
                       class="pa-0 ml-4 manf-name"
                       :style="
                         $vuetify.breakpoint.smAndDown &&
-                        cf.name !== 'basic info' &&
+                        cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
                         !previewMode &&
@@ -232,7 +232,7 @@
                       transition="slide-y-transition"
                       max-width="300px"
                       v-if="
-                        cf.name !== 'basic info' &&
+                        cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
                         !previewMode &&
@@ -342,6 +342,17 @@
                             : $vuetify.breakpoint.mdAndUp && iOs
                             ? 'px-6'
                             : 'pl-6 pr-5',
+                          cfsubitem.isTopField
+                            ? cfsubitem.topIndex == 'start'
+                              ? 'start-top-field'
+                              : cfsubitem.topIndex == 'end'
+                              ? 'end-top-field'
+                              : cfsubitem.topIndex == 'one'
+                              ? 'one-top-field'
+                              : cfsubitem.topIndex == 'middle'
+                              ? 'middle-top-field'
+                              : ''
+                            : '',
                         ]"
                         @click="selectedItem(cfsubitem)"
                         :key="i"
@@ -788,7 +799,39 @@ export default {
       if (this.garment && this.garment.length) {
         // this detaches objects.. with the way the rest of the component is written, this cant happen
         // let measurementData = JSON.parse(JSON.stringify(vm.garment));
-        let measurementData = vm.garment;
+        let measurementData = [];
+        this.garment.forEach((el) => {
+          measurementData.push({
+            ...el,
+            form: [...el.form],
+          });
+        });
+        if (measurementData[0] && measurementData[0].name == "body profile") {
+          for (let i = 1; i < measurementData.length; i++) {
+            const data = measurementData[i];
+            if (data.emFor != "master-set") {
+              continue;
+            }
+            const topFields = data.form.filter((el) => el.isTopField);
+
+            if (topFields.length == 1) {
+              topFields[0].topIndex = "one";
+            } else {
+              topFields.forEach((field, index) => {
+                field.topIndex = null;
+                if (index == 0) {
+                  field.topIndex = "start";
+                } else if (index == topFields.length - 1) {
+                  field.topIndex = "end";
+                } else {
+                  field.topIndex = "middle";
+                }
+              });
+            }
+            data.form = data.form.filter((el) => !el.isTopField);
+            measurementData[0].form.push(...topFields);
+          }
+        }
         const lowerSearch = vm.searchFields
           ? vm.searchFields.toLowerCase()
           : null;

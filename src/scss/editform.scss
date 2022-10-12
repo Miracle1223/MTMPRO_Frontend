@@ -157,6 +157,28 @@ $divider: #f1f1f1;
     touch-action: manipulation;
     position: relative;
 
+    &.start-top-field {
+      border-top: 1px solid red;
+      border-left: 1px solid red;
+      border-right: 1px solid red;
+      border-bottom: none;
+    }
+    &.middle-top-field {
+      border-bottom: none;
+      border-top: none;
+      border-left: 1px solid red;
+      border-right: 1px solid red;
+    }
+    &.end-top-field {
+      border-top: none;
+      border-bottom: 1px solid red;
+      border-left: 1px solid red;
+      border-right: 1px solid red;
+      margin-bottom: 3px;
+    }
+    &.one-top-field {
+      border: 1px solid red;
+    }
     &.missing-field-background {
       background-color: #faf5f5 !important;
     }

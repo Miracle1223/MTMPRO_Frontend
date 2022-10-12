@@ -40,7 +40,24 @@
         v-for="(cf, key) in columns"
         :key="key"
       >
-        <v-list class="py-0" v-for="(item, index) in cf" :key="index">
+        <v-list
+          class="py-0"
+          :class="[
+            item.isTopField
+              ? item.topIndex == 'start'
+                ? 'start-top-field'
+                : item.topIndex == 'end'
+                ? 'end-top-field'
+                : item.topIndex == 'one'
+                ? 'one-top-field'
+                : item.topIndex == 'middle'
+                ? 'middle-top-field'
+                : ''
+              : '',
+          ]"
+          v-for="(item, index) in cf"
+          :key="index"
+        >
           <v-list-item
             :class="{
               highlighter:
@@ -342,6 +359,21 @@ export default {
           // }
         }
       });
+      const topFields = this.childField.filter((field) => field.isTopField);
+      if (topFields.length == 1) {
+        topFields[0].topIndex = "one";
+      } else {
+        topFields.forEach((field, index) => {
+          field.topIndex = null;
+          if (index == 0) {
+            field.topIndex = "start";
+          } else if (index == topFields.length - 1) {
+            field.topIndex = "end";
+          } else {
+            field.topIndex = "middle";
+          }
+        });
+      }
       for (let col = 0; col < this.cols; col++) {
         columns.push(this.childField.slice(col * mid, col * mid + mid));
       }
