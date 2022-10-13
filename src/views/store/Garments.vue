@@ -807,9 +807,9 @@
                     </v-list-item>
                     <v-list-item class="pl-4 pr-10" @click="lookup(item)">
                       <v-list-item-icon class="mr-3">
-                        <v-icon size="18">mdi-list-box-outline</v-icon>
+                        <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Lookup Order</v-list-item-title>
+                      <v-list-item-title>List Order</v-list-item-title>
                     </v-list-item>
                     <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
