@@ -20,6 +20,7 @@
           >
             <v-list class="py-0">
               <v-list-item>
+                <!-- :style="topFields.length ? 'border-bottom:none' : ''" -->
                 <!--Field Name-->
                 <v-list-item-content class="field-name align-self-start">
                   {{ i.name }}

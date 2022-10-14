@@ -6,22 +6,29 @@
 }
 .v-list {
   &.start-top-field {
-    border-top: 1px solid red;
-    border-left: 1px solid red;
-    border-right: 1px solid red;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-top: 1px solid lightgray;
+    border-left: 1px solid lightgray;
+    border-right: 1px solid lightgray;
     border-bottom: none;
   }
   &.middle-top-field {
     border-bottom: none;
     border-top: none;
-    border-left: 1px solid red;
-    border-right: 1px solid red;
+    border-left: 1px solid lightgray;
+    border-right: 1px solid lightgray;
   }
   &.end-top-field {
     border-top: none;
-    border-bottom: 1px solid red;
-    border-left: 1px solid red;
-    border-right: 1px solid red;
+    border-bottom: 1px solid lightgray;
+    border-left: 1px solid lightgray;
+    border-right: 1px solid lightgray;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    .v-list-item {
+      border-bottom: none;
+    }
   }
   &.one-top-field {
     border: 1px solid red;
