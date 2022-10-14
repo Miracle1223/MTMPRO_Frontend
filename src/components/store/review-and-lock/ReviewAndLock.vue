@@ -350,7 +350,18 @@
               <v-col class="col-12 col-sm-5 col-md-5">
                 <!--MEASUREMENTS-->
                 <template v-if="garment.form && !garment.form.garmentType">
-                  <user-generated-form-fields
+                  <!-- <user-generated-form-fields
+                    v-for="(n, i) in parentArray.measurement"
+                    :key="'b' + i"
+                    :childField="n.form"
+                    :garmentType="n.gType"
+                    :status="garment.garmentStatus"
+                    :section="section.measurements"
+                    :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
+                    :lockedFields="getLastLockedFieldForGarment(n.gType)"
+                    :composite="true"
+                  /> -->
+                  <user-generated-form-fields-two-line
                     v-for="(n, i) in parentArray.measurement"
                     :key="'b' + i"
                     :childField="n.form"
@@ -567,7 +578,7 @@ export default {
           });
         });
         if (this.garment.garmentStatus === "locked" && design.length !== 3) {
-          compositeParentArray.reverse();
+          // compositeParentArray.reverse();
         }
       }
       return compositeParentArray;
@@ -819,6 +830,20 @@ export default {
             }
             return a;
           }, []);
+        const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+          (el) => el.parentGarmentType == null
+        );
+        this.userGeneratedFormFieldsMeasurement =
+          this.userGeneratedFormFieldsMeasurement.filter(
+            (el) => el.parentGarmentType
+          );
+        if (topFieldsData) {
+          if (this.userGeneratedFormFieldsMeasurement.length) {
+            this.userGeneratedFormFieldsMeasurement[0].form.push(
+              ...topFieldsData.form
+            );
+          }
+        }
         this.userGeneratedFormFieldsDesign =
           this.userGeneratedFormFieldsDesign.reduce((a, c) => {
             let te = a.findIndex(

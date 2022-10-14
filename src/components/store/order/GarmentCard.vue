@@ -2400,6 +2400,7 @@ export default {
               item = mastermeasurement.find(
                 (elem) =>
                   elem.gtfs.fieldId === ele.id &&
+                  elem.manufacturer &&
                   elem.manufacturer.name === manufacturer.name
               );
               if (item) {
@@ -2569,6 +2570,7 @@ export default {
           }
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
