@@ -105,7 +105,8 @@
                         Created</v-list-item-content
                       >
                       <v-list-item-content class="field-value">
-                        {{ garment.CreatedBy }}
+                        {{ dayName(garment.createdDate) }},
+                        {{ garment.createdDate | filteredDate }}
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
@@ -489,7 +490,7 @@ import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/U
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
-import { SECOND_FABRIC } from "@/utils/utils";
+import { SECOND_FABRIC, filters } from "@/utils/utils";
 import _ from "lodash";
 
 export default {
@@ -521,6 +522,7 @@ export default {
       default: false,
     },
   },
+  filters,
   components: {
     LockPromptModal,
     CustomListItem,
@@ -589,6 +591,16 @@ export default {
     }),
   },
   methods: {
+    dayName(date) {
+      if (!date) {
+        return "";
+      }
+      date = new Date(date);
+      const longName = date.toLocaleString("en-us", {
+        weekday: "long",
+      });
+      return longName;
+    },
     //Expand Image
     expandDesignImg(index) {
       if (this.activeDesignImageIndex.includes(index)) {
