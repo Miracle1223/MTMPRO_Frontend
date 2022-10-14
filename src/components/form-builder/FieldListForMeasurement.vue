@@ -37,8 +37,10 @@
         ><v-icon size="19" class="mr-1" style="margin-top: -3px"
           >mdi-information-outline</v-icon
         >
-        All order forms automatically include height, weight and customer
-        photos.
+        The top section of this form is optional, and is automatically repeated
+        on all garments by this manufacturer. It is typically used for posture
+        and shoulder assessments. All forms automatically include height, weight
+        and customer photos.
       </v-card-text>
 
       <!-- Top Fields -->
@@ -47,9 +49,7 @@
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
             <div class="mb-3">
-              The top section of this form is optional, and is automatically
-              repeated on all garments by this manufacturer. It is typically
-              used for posture and shoulder assessments.
+              The top section has not been added. Add a field to get started.
             </div>
 
             <v-btn outlined color="primary" @click="createNewField(true)">
