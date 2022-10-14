@@ -44,12 +44,13 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
-                  Sales Rep
-                </v-list-item-content>
-
+                  Created</v-list-item-content
+                >
                 <v-list-item-content class="field-value">
-                  {{ garment.order.storeUserFirstName }}
+                  {{ dayName(garment.createdDate) }},
+                  {{ garment.createdDate | filteredDate }}
                 </v-list-item-content>
+                <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
 
               <v-list-item>
@@ -64,13 +65,22 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
+                  Sales Rep
+                </v-list-item-content>
+
+                <v-list-item-content class="field-value">
+                  {{ garment.order.storeUserFirstName }}
+                </v-list-item-content>
+              </v-list-item>
+              <!-- <v-list-item>
+                <v-list-item-content class="field-name">
                   Garment
                 </v-list-item-content>
 
                 <v-list-item-content class="field-value">
                   {{ garmentName }}
                 </v-list-item-content>
-              </v-list-item>
+              </v-list-item> -->
             </v-list>
           </v-col>
 
@@ -1988,6 +1998,16 @@ export default {
     },
   },
   methods: {
+    dayName(date) {
+      if (!date) {
+        return "";
+      }
+      date = new Date(date);
+      const longName = date.toLocaleString("en-us", {
+        weekday: "long",
+      });
+      return longName;
+    },
     async fetchGarmentCards() {
       this.fabricRotate = null;
       this.fabricRotate2 = null;
