@@ -1949,12 +1949,13 @@ export default {
             }
           });
         }
-        garmentType.forEach((ele) => {
+        garmentType.forEach((ele, index) => {
           ele["childField"] = [];
           UMT.forEach((el) => {
             if (
-              el.parentGarmentType &&
-              el.parentGarmentType.name === ele.gType
+              (el.parentGarmentType &&
+                el.parentGarmentType.name === ele.gType) ||
+              (!el.parentGarmentType && !index)
             ) {
               ele.childField.push(el);
             }
@@ -2240,6 +2241,7 @@ export default {
     checkTopFields(fields) {
       const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
+      console.log(topFields);
       if (topFields.length == 1) {
         topFields[0].topIndex = "one";
       } else {

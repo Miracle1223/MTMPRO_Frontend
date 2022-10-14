@@ -828,6 +828,9 @@ export default {
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
           vm.field.globalStatus = false;
         }
+        if (vm.field.isTopField) {
+          vm.field.parentGarmentTypeId = null;
+        }
         try {
           const resp = await vm.$http.post("/field", vm.field, options);
           const obj = {
