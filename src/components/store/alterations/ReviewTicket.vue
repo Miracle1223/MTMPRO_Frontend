@@ -281,6 +281,9 @@ export default {
   },
   methods: {
     dayName(date) {
+      if (!date) {
+        return "";
+      }
       const longName = date.toLocaleString("en-us", {
         weekday: "long",
       });
