@@ -578,7 +578,7 @@ export default {
           });
         });
         if (this.garment.garmentStatus === "locked" && design.length !== 3) {
-          compositeParentArray.reverse();
+          // compositeParentArray.reverse();
         }
       }
       return compositeParentArray;
@@ -830,6 +830,20 @@ export default {
             }
             return a;
           }, []);
+        const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+          (el) => el.parentGarmentType == null
+        );
+        this.userGeneratedFormFieldsMeasurement =
+          this.userGeneratedFormFieldsMeasurement.filter(
+            (el) => el.parentGarmentType
+          );
+        if (topFieldsData) {
+          if (this.userGeneratedFormFieldsMeasurement.length) {
+            this.userGeneratedFormFieldsMeasurement[0].form.push(
+              ...topFieldsData.form
+            );
+          }
+        }
         this.userGeneratedFormFieldsDesign =
           this.userGeneratedFormFieldsDesign.reduce((a, c) => {
             let te = a.findIndex(
