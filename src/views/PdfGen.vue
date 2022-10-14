@@ -47,7 +47,6 @@
                   Created</v-list-item-content
                 >
                 <v-list-item-content class="field-value">
-                  {{ dayName(garment.createdDate) }},
                   {{ garment.createdDate | filteredDate }}
                 </v-list-item-content>
                 <!-- <v-list-item-action></v-list-item-action> -->
@@ -1998,16 +1997,6 @@ export default {
     },
   },
   methods: {
-    dayName(date) {
-      if (!date) {
-        return "";
-      }
-      date = new Date(date);
-      const longName = date.toLocaleString("en-us", {
-        weekday: "long",
-      });
-      return longName;
-    },
     async fetchGarmentCards() {
       this.fabricRotate = null;
       this.fabricRotate2 = null;
