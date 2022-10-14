@@ -37,8 +37,10 @@
         ><v-icon size="19" class="mr-1" style="margin-top: -3px"
           >mdi-information-outline</v-icon
         >
-        The top section of this form contains fields that are automatically
-        displayed all garments by this manufacturer.
+        The top section of this form is optional, and is automatically repeated
+        on all garments by this manufacturer. It is typically used for posture
+        and shoulder assessments. All forms automatically include height, weight
+        and customer photos.
       </v-card-text>
 
       <!-- Top Fields -->
@@ -47,12 +49,11 @@
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
             <div class="mb-3">
-              This form has not been created yet. Add a new field to get
-              started.
+              The top section has not been added. Add a field to get started.
             </div>
 
-            <v-btn color="primary" @click="createNewField(true)">
-              Add New Field
+            <v-btn outlined color="primary" @click="createNewField(true)">
+              Add field to section
             </v-btn>
           </v-card-text>
         </v-card>
@@ -379,8 +380,8 @@
       ><v-icon size="19" class="mr-1" style="margin-top: -3px"
         >mdi-information-outline</v-icon
       >
-      This form automatically includes height, weight and client profile
-      photos</v-card-text
+      This part of the form typically contains skin and finished measurements
+      for this specific garment.</v-card-text
     >
     <v-card outlined class="mt-7 mb-12">
       <!-- Empty State -->
@@ -390,7 +391,7 @@
             This form has not been created yet. Add a new field to get started.
           </div>
 
-          <v-btn color="primary" @click="createNewField(false)">
+          <v-btn depressed color="primary" @click="createNewField(false)">
             Add New Field
           </v-btn>
         </v-card-text>

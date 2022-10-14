@@ -78,7 +78,9 @@
             This form has not been created yet. Add a new field to get started.
           </div>
 
-          <v-btn color="primary" @click="createNewField">Add New Field</v-btn>
+          <v-btn color="primary" @click="createNewField" depressed
+            >Add New Field</v-btn
+          >
         </v-card-text>
       </v-card>
       <v-list
