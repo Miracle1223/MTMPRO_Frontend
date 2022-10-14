@@ -809,9 +809,6 @@ export default {
         if (measurementData[0] && measurementData[0].name == "body profile") {
           for (let i = 1; i < measurementData.length; i++) {
             const data = measurementData[i];
-            if (data.emFor != "master-set") {
-              continue;
-            }
             const topFields = data.form.filter((el) => el.isTopField);
 
             if (topFields.length == 1) {
@@ -828,8 +825,8 @@ export default {
                 }
               });
             }
-            data.form = data.form.filter((el) => !el.isTopField);
-            measurementData[0].form.push(...topFields);
+            const nonTopFields = data.form.filter((el) => !el.isTopField);
+            data.form = [...topFields, ...nonTopFields];
           }
         }
         const lowerSearch = vm.searchFields
@@ -1039,7 +1036,7 @@ export default {
       this.showManuCode = showManuCode;
       this.bDisableSetDefault = false;
       this.bAutoLink = false;
-      if (manuId) {
+      if (manuId && this.storeId) {
         this.getShowManuCode(manuId);
       }
       this.fetchAllLinkedMeasurements();

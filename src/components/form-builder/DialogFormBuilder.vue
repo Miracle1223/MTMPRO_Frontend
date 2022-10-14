@@ -104,9 +104,9 @@
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
                     @updatedSortOrder="save"
-                    @changeSortOrder="changeSortOrder"
                     @enable-preview="activePreviewMode"
                     :fields="measurementFields"
+                    :topFields="topFields"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -181,6 +181,7 @@ export default {
       garmentTypeId: null,
       garmentTypeTemplateId: null,
       newMsmntFieldObject: null,
+      topFields: null,
       newDesignFieldObject: null,
       measurementFields: null,
       designOptionFields: null,
@@ -308,7 +309,10 @@ export default {
         //   }
         // });
         const measurementFields = gtFields.filter(
-          (f) => f.type === "MEASUREMENT"
+          (f) => f.type === "MEASUREMENT" && !f.isTopField
+        );
+        const topFields = gtFields.filter(
+          (f) => f.type === "MEASUREMENT" && f.isTopField
         );
         const designOptionFields = gtFields.filter(
           (f) => f.type === "DESIGN_OPTION"
@@ -316,6 +320,7 @@ export default {
 
         this.measurementFields = measurementFields;
         this.designOptionFields = designOptionFields;
+        this.topFields = topFields;
 
         this.isLoading = false;
         // get selected fields, set fields and selected arrays as props to modals
@@ -342,6 +347,12 @@ export default {
         obj.displayOrder = i + 1;
         return obj;
       });
+      const topGttToFields = vm.topFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = i + 1;
+        return obj;
+      });
       const designGttToFields = vm.designOptionFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
@@ -349,7 +360,10 @@ export default {
         return obj;
       });
 
-      const gttToFields = msmntGttToFields.concat(designGttToFields);
+      const gttToFields = msmntGttToFields.concat(
+        topGttToFields,
+        designGttToFields
+      );
       let payload = {
         fields: gttToFields,
       };
@@ -387,14 +401,23 @@ export default {
     async dfMeasurement(field) {
       const res = await this.deleteFormField(field.id);
       if (res) {
-        this.measurementFields = this.measurementFields.filter(
-          (f) => f.id !== field.id
-        );
-        this.measurementFields.forEach((el) => {
-          if (el.sortOrder > field.sortOrder) {
-            el.sortOrder = el.sortOrder - 1;
-          }
-        });
+        if (field.isTopField) {
+          this.topFields = this.topFields.filter((f) => f.id !== field.id);
+          this.topFields.forEach((el) => {
+            if (el.sortOrder > field.sortOrder) {
+              el.sortOrder = el.sortOrder - 1;
+            }
+          });
+        } else {
+          this.measurementFields = this.measurementFields.filter(
+            (f) => f.id !== field.id
+          );
+          this.measurementFields.forEach((el) => {
+            if (el.sortOrder > field.sortOrder) {
+              el.sortOrder = el.sortOrder - 1;
+            }
+          });
+        }
       }
       this.$refs.mfcMeasurement.resetRemovePrompt();
     },
@@ -463,11 +486,14 @@ export default {
       if (vm.tab === "measurements") {
         this.garment = bookendMeasurement;
         if (this.garment[1].emFor === "master-set") {
-          this.garment[1].form = this.measurementFields;
+          this.garment[1].form = [...this.topFields, ...this.measurementFields];
           this.garment[1].name = vm.garmentType;
         }
         setTimeout(() => {
-          vm.$refs.editMeasurements.open(false, vm.manufacturer.id);
+          vm.$refs.editMeasurements.open(
+            false,
+            vm.manufacturer ? vm.manufacturer.id : null
+          );
         }, 0);
       } else if (vm.tab === "design") {
         vm.fields = {
@@ -492,13 +518,6 @@ export default {
     },
     closePreviewMode() {
       this.previewMode = false;
-    },
-    changeSortOrder(fields) {
-      fields.forEach((el, index) => {
-        el.sortOrder = index + 1;
-      });
-      this.measurementFields = fields;
-      this.save();
     },
   },
 };

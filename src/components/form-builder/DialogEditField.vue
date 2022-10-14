@@ -540,7 +540,7 @@
             tabindex="16"
             color="primary"
             elevation="0"
-            @click="save"
+            @click="save()"
             :loading="loading"
             :disabled="!isValid || loading"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"

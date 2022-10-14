@@ -1833,9 +1833,9 @@ export default {
         });
         let columns = [];
         let mid = Math.ceil(UMT.length / this.mCols);
-        this.checkTopFields(UMT);
+        const newUMT = this.checkTopFields(UMT);
         for (let col = 0; col < this.mCols; col++) {
-          columns.push(UMT.slice(col * mid, col * mid + mid));
+          columns.push(newUMT.slice(col * mid, col * mid + mid));
         }
         return columns;
       } else {
@@ -1963,7 +1963,7 @@ export default {
         garmentType.forEach((el) => {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
-          this.checkTopFields(el.childField);
+          el.childField = this.checkTopFields(el.childField);
           for (let col = 0; col < this.cols; col++) {
             columns.push(el.childField.slice(col * mid, col * mid + mid));
           }
@@ -2238,8 +2238,8 @@ export default {
       return curLockedField.value;
     },
     checkTopFields(fields) {
+      const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
-      console.log(topFields);
       if (topFields.length == 1) {
         topFields[0].topIndex = "one";
       } else {
@@ -2254,6 +2254,8 @@ export default {
           }
         });
       }
+
+      return [...topFields, ...nonTopFields];
     },
   },
 };

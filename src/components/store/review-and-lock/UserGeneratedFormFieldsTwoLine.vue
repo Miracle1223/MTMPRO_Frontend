@@ -360,6 +360,7 @@ export default {
         }
       });
       const topFields = this.childField.filter((field) => field.isTopField);
+      const nonTopFields = this.childField.filter((field) => !field.isTopField);
       if (topFields.length == 1) {
         topFields[0].topIndex = "one";
       } else {
@@ -374,8 +375,9 @@ export default {
           }
         });
       }
+      const childFields = [...topFields, ...nonTopFields];
       for (let col = 0; col < this.cols; col++) {
-        columns.push(this.childField.slice(col * mid, col * mid + mid));
+        columns.push(childFields.slice(col * mid, col * mid + mid));
       }
       return columns;
     },
