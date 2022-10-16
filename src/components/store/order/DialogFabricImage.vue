@@ -71,6 +71,7 @@
               <!-- 'Use Camera' if camera is working -->
               <v-col v-if="hasCameraWorking" class="col-md-12 col-sm-12 pb-0">
                 <v-btn
+                  large
                   block
                   color="primary"
                   @click="(showWebcam = true), takePhotoToggle()"
@@ -85,6 +86,7 @@
                 class="mobile-cam col-md-12 col-sm-12 pb-0"
               >
                 <v-btn
+                  large
                   block
                   color="primary"
                   @click="$refs.CaptureUploadImg.click()"
@@ -115,6 +117,7 @@
                 :class="hasCameraWorking ? 'col-md-12' : 'col-md-12'"
               >
                 <v-btn
+                  large
                   block
                   depressed
                   class="primary--text"
@@ -127,7 +130,7 @@
                     accept="image/*"
                     @change="onFilePicked"
                   />
-                  <v-icon left>mdi-image</v-icon>Choose File
+                  <v-icon left>mdi-folder-open</v-icon>Choose File
                 </v-btn>
               </v-col>
             </v-row>
