@@ -447,7 +447,7 @@
                       <template v-slot:label>
                         Change garment status to
                         <v-chip small label class="ml-2" color="#723d5a" dark
-                          >In Alterations</v-chip
+                          >Alterations</v-chip
                         >
                       </template>
                     </v-checkbox>
@@ -1268,7 +1268,7 @@ export default {
                 createdBy: vm.$auth.user.picture,
                 submittedUser: this.$auth.user.sub,
                 historyId: 0,
-                statusWorkflow: "In Alterations",
+                statusWorkflow: "Alterations",
                 originalDate: new Date(),
                 isManualAction: true,
               },
@@ -1277,7 +1277,7 @@ export default {
         );
         await this.$http.put(
           "/garment/garmentworkflow/" +
-            "In Alterations" +
+            "Alterations" +
             "/" +
             parseInt(vm.selectedGarment.id)
         );

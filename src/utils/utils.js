@@ -523,7 +523,7 @@ const importantStatuses = [
 //     color: "#705c94",
 //     icon: "mdi-package-variant",
 //   },
-//   { name: "In Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
+//   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
 //   {
 //     name: "Alterations Complete",
 //     color: "#99567a", //752626
@@ -590,7 +590,7 @@ const importantStatuses = [
 //   "New",
 //   "Ready for Review",
 //   "Garment Submitted",
-//   "In Alterations",
+//   "Alterations",
 //   "Issue",
 //   "Delivered to Client",
 // ];
