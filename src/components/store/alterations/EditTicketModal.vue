@@ -5,7 +5,7 @@
     :activator="activator"
     max-width="1200"
     @keydown.enter="tryToAddToList"
-    :fullscreen="$vuetify.breakpoint.mdAndDown"
+    :fullscreen="$vuetify.breakpoint.lgAndDown"
   >
     <v-card>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
@@ -43,7 +43,7 @@
             <v-row
               no-gutters
               :style="
-                $vuetify.breakpoint.mdAndDown
+                $vuetify.breakpoint.lgAndDown
                   ? 'height: calc(100vh - 73px)'
                   : 'height: 600px'
               "
@@ -447,7 +447,7 @@
                       <template v-slot:label>
                         Change garment status to
                         <v-chip small label class="ml-2" color="#723d5a" dark
-                          >In Alterations</v-chip
+                          >Alterations</v-chip
                         >
                       </template>
                     </v-checkbox>
@@ -469,12 +469,14 @@
                           @click="addPhoto1()"
                           outlined
                           width="110"
-                          height="100"
-                          class="hover-card-outline d-flex justify-center align-center"
+                          height="120"
+                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
                         >
-                          <v-avatar tile size="115" v-show="imgFile1">
-                            <img ref="img1" />
-                          </v-avatar>
+                          <img
+                            v-show="imgFile1"
+                            ref="img1"
+                            style="max-width: inherit; height: auto"
+                          />
                           <v-icon size="24" v-show="!imgFile1">
                             mdi-camera-plus
                           </v-icon>
@@ -485,12 +487,14 @@
                           @click="addPhoto2()"
                           outlined
                           width="110"
-                          height="100"
-                          class="hover-card-outline d-flex justify-center align-center"
+                          height="120"
+                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
                         >
-                          <v-avatar tile size="115" v-show="imgFile2">
-                            <img ref="img2" />
-                          </v-avatar>
+                          <img
+                            v-show="imgFile2"
+                            ref="img2"
+                            style="max-width: inherit; height: auto"
+                          />
                           <v-icon size="24" v-show="!imgFile2">
                             mdi-camera-plus
                           </v-icon>
@@ -501,12 +505,14 @@
                           @click="addPhoto3()"
                           outlined
                           width="110"
-                          height="100"
-                          class="hover-card-outline d-flex justify-center align-center"
+                          height="120"
+                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
                         >
-                          <v-avatar tile size="115" v-show="imgFile3">
-                            <img ref="img3" />
-                          </v-avatar>
+                          <img
+                            v-show="imgFile3"
+                            ref="img3"
+                            style="max-width: inherit; height: auto"
+                          />
                           <v-icon size="24" v-show="!imgFile3">
                             mdi-camera-plus
                           </v-icon>
@@ -1128,7 +1134,7 @@ export default {
         } else if (vm.imgFile2) {
           const resp = await vm.handleImgUpload(vm.imgFile2);
           if (resp.imgUrl) {
-            img1 = resp.imgUrl;
+            img2 = resp.imgUrl;
           }
         }
         if (vm.imgFile3 === true) {
@@ -1262,7 +1268,7 @@ export default {
                 createdBy: vm.$auth.user.picture,
                 submittedUser: this.$auth.user.sub,
                 historyId: 0,
-                statusWorkflow: "In Alterations",
+                statusWorkflow: "Alterations",
                 originalDate: new Date(),
                 isManualAction: true,
               },
@@ -1271,7 +1277,7 @@ export default {
         );
         await this.$http.put(
           "/garment/garmentworkflow/" +
-            "In Alterations" +
+            "Alterations" +
             "/" +
             parseInt(vm.selectedGarment.id)
         );

@@ -157,6 +157,28 @@ $divider: #f1f1f1;
     touch-action: manipulation;
     position: relative;
 
+    &.start-top-field {
+      border-top-left-radius: 3px;
+      border-top-right-radius: 3px;
+      border-top: 1px solid lightgrey;
+      border-left: 1px solid lightgrey;
+      border-right: 1px solid lightgrey;
+    }
+    &.middle-top-field {
+      border-left: 1px solid lightgrey;
+      border-right: 1px solid lightgrey;
+    }
+    &.end-top-field {
+      border-bottom: 1px solid lightgrey;
+      border-left: 1px solid lightgrey;
+      border-right: 1px solid lightgrey;
+      border-bottom-left-radius: 3px;
+      border-bottom-right-radius: 3px;
+
+    }
+    &.one-top-field {
+      border: 1px solid red;
+    }
     &.missing-field-background {
       background-color: #faf5f5 !important;
     }

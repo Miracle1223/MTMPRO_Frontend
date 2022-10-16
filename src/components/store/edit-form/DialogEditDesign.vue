@@ -106,17 +106,17 @@
           <div
             class="search-wrapper d-flex align-center flex-row"
             :class="[
-              $vuetify.breakpoint.xsOnly && !iOs
+              $vuetify.breakpoint.xsOnly && !isIos
                 ? 'pl-6 pr-3'
-                : $vuetify.breakpoint.xsOnly && iOs
+                : $vuetify.breakpoint.xsOnly && isIos
                 ? 'px-6 ios-full-width'
-                : $vuetify.breakpoint.smOnly && !iOs
+                : $vuetify.breakpoint.smOnly && !isIos
                 ? 'pl-4 pr-3'
-                : $vuetify.breakpoint.smOnly && iOs
+                : $vuetify.breakpoint.smOnly && isIos
                 ? 'px-4 ios-full-width'
-                : $vuetify.breakpoint.mdAndUp && !iOs
+                : $vuetify.breakpoint.mdAndUp && !isIos
                 ? 'px-6 pr-5'
-                : $vuetify.breakpoint.mdAndUp && iOs
+                : $vuetify.breakpoint.mdAndUp && isIos
                 ? 'px-6 ios-full-width'
                 : 'pl-6 pr-5',
             ]"
@@ -211,17 +211,17 @@
               <v-card-title
                 class="stickyHeader title"
                 :class="
-                  $vuetify.breakpoint.xsOnly && !iOs
+                  $vuetify.breakpoint.xsOnly && !isIos
                     ? 'pl-6 pr-3'
-                    : $vuetify.breakpoint.xsOnly && iOs
+                    : $vuetify.breakpoint.xsOnly && isIos
                     ? 'px-6'
-                    : $vuetify.breakpoint.smOnly && !iOs
+                    : $vuetify.breakpoint.smOnly && !isIos
                     ? 'pl-4 pr-3'
-                    : $vuetify.breakpoint.smOnly && iOs
+                    : $vuetify.breakpoint.smOnly && isIos
                     ? 'px-4'
-                    : $vuetify.breakpoint.mdAndUp && !iOs
+                    : $vuetify.breakpoint.mdAndUp && !isIos
                     ? 'px-6 pr-5'
-                    : $vuetify.breakpoint.mdAndUp && iOs
+                    : $vuetify.breakpoint.mdAndUp && isIos
                     ? 'px-6'
                     : 'pl-6 pr-5'
                 "
@@ -366,17 +366,17 @@
                       checkForm == true
                     ? 'missing-field-background'
                     : '',
-                  $vuetify.breakpoint.xsOnly && !iOs
+                  $vuetify.breakpoint.xsOnly && !isIos
                     ? 'pl-6 pr-3'
-                    : $vuetify.breakpoint.xsOnly && iOs
+                    : $vuetify.breakpoint.xsOnly && isIos
                     ? 'px-6'
-                    : $vuetify.breakpoint.smOnly && !iOs
+                    : $vuetify.breakpoint.smOnly && !isIos
                     ? 'pl-4 pr-3'
-                    : $vuetify.breakpoint.smOnly && iOs
+                    : $vuetify.breakpoint.smOnly && isIos
                     ? 'px-4'
-                    : $vuetify.breakpoint.mdAndUp && !iOs
+                    : $vuetify.breakpoint.mdAndUp && !isIos
                     ? 'px-6 pr-5'
-                    : $vuetify.breakpoint.mdAndUp && iOs
+                    : $vuetify.breakpoint.mdAndUp && isIos
                     ? 'px-6'
                     : 'pl-6 pr-5',
                 ]"
@@ -634,13 +634,14 @@ import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fiel
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
+import checkApp from "@/utils/checkApp";
 import { filters, isNullish, SECOND_FABRIC } from "@/utils/utils";
 import _ from "lodash";
 import { mapGetters } from "vuex";
 
 export default {
   name: "EditDesignModal",
-  mixins: [mixin],
+  mixins: [mixin, checkApp],
   props: {
     activator: String,
     customerName: String,
@@ -714,7 +715,6 @@ export default {
       hasFocus: false,
       showManuCode: true,
       search: "",
-      iOs: false,
     };
   },
   watch: {

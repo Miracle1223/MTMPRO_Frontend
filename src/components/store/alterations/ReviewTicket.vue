@@ -9,7 +9,7 @@
     <!--:fullscreen="$vuetify.breakpoint.smAndDown"
       max-width="1240"
  -->
-    <v-card class="grey darken-4" v-if="!loading">
+    <v-card v-if="!loading">
       <!-- TOOLBAR -->
       <v-toolbar
         height="46"
@@ -65,135 +65,177 @@
       </v-toolbar>
       <v-card-text
         ref="scrolldiv"
-        class="scrollable custom-scroll pa-0"
+        class="scrollable custom-scroll"
         tabindex="-1"
-        style="outline: none !important"
+        style="outline: none !important; height: -webkit-fill-available"
       >
-        <v-container fluid class="pt-3 pb-9" style="max-width: 1400px">
-          <v-card outlined class="pa-9">
-            <h2>Alteration Ticket</h2>
-            <div class="ticket-content">
-              <div class="mt-5">
-                <span class="font-weight-bold label">Customer:</span>&nbsp;
-                <span class="value">
-                  {{
+        <div style="margin: 0 auto; max-width: 1400px">
+          <v-row class="pt-6">
+            <v-col cols="12" class="col-md-4 col-sm-3 col-xs-12">
+              <v-card outlined class="pt-2 pb-4 px-6">
+                <v-card-title class="px-0 pb-0"
+                  >{{
                     garment.order.customer.firstName +
                     " " +
                     garment.order.customer.lastName
                   }}
-                </span>
-              </div>
-              <div class="mt-1">
-                <span class="font-weight-bold label">Garment:</span>&nbsp;
-                <span class="value">
-                  {{ garmentType }} &nbsp;
-                  {{ garment.garmentNumber }}
-                </span>
-              </div>
-              <div class="mt-4">
-                <span class="font-weight-bold label">Date:</span>&nbsp;
-                <span class="value">
-                  {{ ticket.createdDate | twoformatyear1 }}
-                </span>
-              </div>
-              <div class="mt-1">
-                <span class="font-weight-bold label">Due:</span>&nbsp;
-                <span class="value">
+                </v-card-title>
+                <v-card-title class="px-0 pb-8" style="font-size: 1rem">
+                  Due {{ dayName(garment.expectedBy) }},
                   {{ garment.expectedBy | twoformatyear1 }}
-                </span>
-              </div>
-              <div class="mt-1">
-                <span class="font-weight-bold label">Rush:</span>&nbsp;
-                <span class="value">
-                  {{ garment.priority == "rush" ? "Yes" : "No" }}
-                </span>
-              </div>
-              <div class="mt-4">
-                <span class="font-weight-bold label">Ticket By:</span>&nbsp;
-                <span class="value">
-                  {{
-                    ticket.storeUserFirstName + " " + ticket.storeUserLastName
-                  }}
-                </span>
-              </div>
-              <div class="mt-1">
-                <span class="font-weight-bold label">Original Fitting By:</span>
-                &nbsp;
-                <span class="value">
-                  {{
-                    garment.order.storeUserFirstName +
-                    " " +
-                    garment.order.storeUserLastName
-                  }}
-                </span>
-              </div>
-              <div class="mt-1">
-                <span class="font-weight-bold label">Notes:</span>&nbsp;
-                <span class="value" v-html="ticket.note"></span>
-              </div>
-              <div
-                class="mt-4"
-                v-for="(garmentType, index) in garmentTypes"
-                :key="index"
-              >
-                <div class="label">{{ garmentType }}</div>
-                <span v-if="getFields(garmentType).length == 0">
-                  No Alterations
-                </span>
-                <div v-else>
-                  <table class="alt-table">
-                    <tr v-for="(alt, i) in getFields(garmentType)" :key="i">
-                      <td>{{ alt.action }}</td>
-                      <td>{{ alt.listField.name }}</td>
-                      <td>{{ alt.amount }}</td>
-                      <td>{{ alt.note }}</td>
-                    </tr>
-                  </table>
+                  <div class="ml-3">
+                    <v-chip
+                      v-if="garment.priority == 'rush'"
+                      small
+                      dark
+                      color="error"
+                      label
+                      >RUSH
+                    </v-chip>
+                  </div>
+                </v-card-title>
+                <v-list>
+                  <v-list-item>
+                    <v-list-item-content class="field-name">
+                      Created</v-list-item-content
+                    >
+                    <v-list-item-content class="field-value">
+                      <!-- {{ dayName(ticket.createdDate) }}, -->
+                      {{ ticket.createdDate | twoformatyear1 }}
+                    </v-list-item-content>
+                  </v-list-item>
+
+                  <v-list-item>
+                    <v-list-item-content class="field-name">
+                      Garment</v-list-item-content
+                    >
+                    <v-list-item-content class="field-value">
+                      <div class="d-flex flex-row">
+                        {{ garmentType }}
+                        <span v-if="garment.garmentNumber" class="ml-1"
+                          >#{{ garment.garmentNumber }}</span
+                        >
+                      </div>
+                    </v-list-item-content>
+                  </v-list-item>
+
+                  <v-list-item class="mt-6">
+                    <v-list-item-content class="field-name">
+                      Ticket By</v-list-item-content
+                    >
+                    <v-list-item-content class="field-value">
+                      {{
+                        ticket.storeUserFirstName +
+                        " " +
+                        ticket.storeUserLastName
+                      }}
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-list-item>
+                    <v-list-item-content class="field-name">
+                      Original Fitting</v-list-item-content
+                    >
+                    <v-list-item-content class="field-value">
+                      {{
+                        garment.order.storeUserFirstName +
+                        " " +
+                        garment.order.storeUserLastName
+                      }}
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-list-item class="mt-8" v-if="ticket.note">
+                    <v-list-item-content class="field-name">
+                      Notes</v-list-item-content
+                    >
+                    <v-list-item-content
+                      class="field-value"
+                      v-html="ticket.note"
+                    >
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list>
+              </v-card>
+            </v-col>
+
+            <v-col cols="12" class="col-md-8 col-sm-8 col-xs-12 pl-8">
+              <v-card outlined class="px-6 pt-2 pb-6">
+                <div
+                  class="mt-4"
+                  v-for="(garmentType, index) in garmentTypes"
+                  :key="index"
+                >
+                  <v-card-title class="pa-0 pb-3">{{
+                    garmentType
+                  }}</v-card-title>
+                  <span v-if="getFields(garmentType).length == 0">
+                    No Alterations
+                  </span>
+                  <div v-else>
+                    <v-list>
+                      <v-list-item
+                        v-for="(alt, i) in getFields(garmentType)"
+                        :key="i"
+                      >
+                        <v-list-item-content>
+                          {{ alt.action }}
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          {{ alt.listField.name }}
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          {{ alt.amount }}
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          {{ alt.note }}
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                  </div>
                 </div>
-              </div>
-              <v-row class="mt-5">
-                <div class="print-container w-100">
-                  <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
-                    <div
-                      v-if="ticket.img1"
-                      class="photo-container d-flex justify-center align-center"
-                    >
-                      <img
-                        :class="{ rotate: rotate1 }"
-                        :src="ticket.img1"
-                        class="photo img-optimize fabric pdffabric"
-                      />
-                    </div>
-                  </v-col>
-                  <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
-                    <div
-                      v-if="ticket.img2"
-                      class="photo-container d-flex justify-center align-center"
-                    >
-                      <img
-                        :class="{ rotate: rotate2 }"
-                        :src="ticket.img2"
-                        class="photo img-optimize fabric pdffabric"
-                      />
-                    </div>
-                  </v-col>
-                  <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
-                    <div
-                      v-if="ticket.img3"
-                      class="photo-container d-flex justify-center align-center"
-                    >
-                      <img
-                        :class="{ rotate: rotate3 }"
-                        :src="ticket.img3"
-                        class="photo img-optimize fabric pdffabric"
-                      />
-                    </div>
-                  </v-col>
+              </v-card>
+            </v-col>
+          </v-row>
+          <v-row class="mt-5">
+            <div class="print-container w-100">
+              <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
+                <div
+                  v-if="ticket.img1"
+                  class="photo-container d-flex justify-center align-center"
+                >
+                  <img
+                    :class="{ rotate: rotate1 }"
+                    :src="ticket.img1"
+                    class="photo img-optimize"
+                  />
                 </div>
-              </v-row>
+              </v-col>
+              <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
+                <div
+                  v-if="ticket.img2"
+                  class="photo-container d-flex justify-center align-center"
+                >
+                  <img
+                    :class="{ rotate: rotate2 }"
+                    :src="ticket.img2"
+                    class="photo img-optimize"
+                  />
+                </div>
+              </v-col>
+              <v-col class="col-md-6 col-sm-6 col-xs-12 print-item">
+                <div
+                  v-if="ticket.img3"
+                  class="photo-container d-flex justify-center align-center"
+                >
+                  <img
+                    :class="{ rotate: rotate3 }"
+                    :src="ticket.img3"
+                    class="photo img-optimize"
+                  />
+                </div>
+              </v-col>
             </div>
-          </v-card>
-        </v-container>
+          </v-row>
+        </div>
       </v-card-text>
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
     </v-card>
@@ -238,6 +280,15 @@ export default {
     },
   },
   methods: {
+    dayName(date) {
+      if (!date) {
+        return "";
+      }
+      const longName = date.toLocaleString("en-us", {
+        weekday: "long",
+      });
+      return longName;
+    },
     async open(ticket) {
       this.dialog = true;
       this.loading = true;
@@ -245,7 +296,7 @@ export default {
       this.garment = this.ticket.garmentObj;
       this.ticket.createdDate = new Date(this.ticket.createdDate);
       this.addGarmentTypes();
-      this.updateImageUrls();
+      await this.updateImageUrls();
       await this.fetchTicketData(
         this.garment.order.storeUserId,
         this.ticket.createdUser
@@ -299,26 +350,28 @@ export default {
         return field.listField.list.garmentType.name == garmentType;
       });
     },
-    updateImageUrls() {
+    async updateImageUrls() {
       this.ticket.img1 = this.UpdateURL(this.ticket.img1);
       this.ticket.img2 = this.UpdateURL(this.ticket.img2);
       this.ticket.img3 = this.UpdateURL(this.ticket.img3);
+      this.rotate1 = await this.fitAltImage(this.ticket.img1);
+      this.rotate2 = await this.fitAltImage(this.ticket.img2);
+      this.rotate3 = await this.fitAltImage(this.ticket.img3);
     },
-    async fitFabricImage(imgSrc) {
+    async fitAltImage(imgSrc) {
       if (imgSrc) {
-        let img = await this.getFabricMeta(imgSrc);
+        let img = await this.getImageMeta(imgSrc);
         let imgWidth = img.width;
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
-        if (aspectRatio < 1) {
-          this.fabricRotate = true;
-        } else {
-          this.fabricRotate = false;
-        }
+
+        return aspectRatio < 1;
       }
+      return false;
     },
-    getFabricMeta(url) {
+    getImageMeta(url) {
       if (url) {
+        debugger;
         return new Promise((resolve, reject) => {
           let img = new Image();
           img.onload = () => resolve(img);
@@ -351,26 +404,15 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
+.v-list-item::v-deep {
+  .field-name {
+    max-width: 140px;
+  }
+}
 .print-item {
   display: inline-block !important;
   vertical-align: top;
   page-break-inside: avoid;
   break-inside: avoid;
-}
-
-.ticket-content {
-  font-size: 20px;
-}
-
-.ticket-content .alt-table {
-  width: 100%;
-  font-size: 16px;
-  border-collapse: collapse;
-
-  td {
-    width: 25%;
-    border: 1px solid black;
-    padding-left: 5px;
-  }
 }
 </style>

@@ -836,7 +836,7 @@
                   <v-icon size="20">mdi-file-document-outline</v-icon>
                 </v-btn>
               </template>
-              <span>Preview</span>
+              <span>Preview PDF</span>
             </v-tooltip>
             <v-menu
               left
@@ -2313,7 +2313,7 @@ export default {
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
         }
-        vm.$emit("updateCard");
+        vm.$emit("updateCards");
       } else {
         const obj = {
           message: "Form is empty",
@@ -2400,6 +2400,7 @@ export default {
               item = mastermeasurement.find(
                 (elem) =>
                   elem.gtfs.fieldId === ele.id &&
+                  elem.manufacturer &&
                   elem.manufacturer.name === manufacturer.name
               );
               if (item) {
@@ -2569,6 +2570,7 @@ export default {
           }
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",

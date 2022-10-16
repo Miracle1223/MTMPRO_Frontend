@@ -297,6 +297,7 @@
                 @delete="deleteCard"
                 @closeEditDesign="fetchAllDetails"
                 @updateCard="updateCard"
+                @updateCards="updateCards"
                 @reviewed="handleReviewed"
                 @updateOngoingCustomer="handleUpdateOngoingCustomer"
                 @softreset="softreset"
@@ -617,6 +618,11 @@ export default {
     async updateCard() {
       this.loadCards = true;
       await this.fetchGarmentCards();
+      this.loadCards = false;
+    },
+    async updateCards() {
+      this.loadCards = true;
+      await this.fetchAllDetails();
       this.loadCards = false;
     },
     async fetchAllDetails() {

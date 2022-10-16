@@ -40,6 +40,7 @@
                 dark
                 color="primary"
                 @click="(showWebcam = true), takePhotoToggle()"
+                large
               >
                 <v-icon left>mdi-camera</v-icon>Use Camera
               </v-btn>
@@ -50,6 +51,7 @@
                 block
                 color="primary"
                 @click="$refs.CaptureUploadImg.click()"
+                large
               >
                 <input
                   type="file"
@@ -78,6 +80,7 @@
                 depressed
                 class="primary--text"
                 @click="$refs.uploadImg.click()"
+                large
               >
                 <input
                   type="file"
@@ -86,7 +89,7 @@
                   accept="image/*"
                   @change="onFilePicked"
                 />
-                <v-icon color="primary" left>mdi-image</v-icon>Choose File
+                <v-icon color="primary" left>mdi-folder-open</v-icon>Choose File
               </v-btn>
             </v-col>
           </v-row>
@@ -117,6 +120,7 @@
                 elevation="0"
                 class="photo-btn"
                 @click="capturePhoto()"
+                large
               >
                 <v-icon class="white--text" left size="20">
                   mdi-camera-iris</v-icon
@@ -131,6 +135,7 @@
                 block
                 v-if="showWebcam"
                 @click="cancelwebcamCapture()"
+                large
               >
                 Cancel
               </v-btn>
@@ -143,10 +148,10 @@
       <!-- <v-divider></v-divider> -->
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn depressed text @click="clearField()" v-if="url">
+        <!-- <v-btn depressed text @click="clearField()" v-if="url">
           <v-icon left size="18">mdi-trash-can-outline</v-icon>
           Delete</v-btn
-        >
+        > -->
         <v-btn
           color="primary"
           @click="ok()"

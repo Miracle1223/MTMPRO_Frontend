@@ -16,7 +16,7 @@
     </template>
 
     <!-- template if iOS and no mobile app v-if="showInstallMessage"-->
-    <template v-if="showInstallMessage">
+    <template v-if="isIos && !isStandAlone">
       <v-row>
         <v-col>
           <v-card outlined flat class="notice">
@@ -302,7 +302,7 @@
           <v-row no-gutters>
             <v-col md="8" sm="8">
               <v-card-title class="title"
-                >Expected Arrivals
+                >Upcoming Customer Need-by Date
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
                     <v-icon
@@ -417,6 +417,7 @@ import DialogWelcome from "@/components/store/DialogWelcome";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
 import { garmentStatuses } from "@/utils/utils";
+import checkApp from "@/utils/checkApp";
 import { mapGetters, mapActions } from "vuex";
 export default {
   components: {
@@ -424,6 +425,7 @@ export default {
     DialogAddOrder,
     DialogWelcome,
   },
+  mixins: [checkApp],
   async created() {
     this.setLoading(true);
     try {
@@ -476,7 +478,6 @@ export default {
     return {
       showWelcome: false,
       garmentStatuses,
-      showInstallMessage: null,
       timeOfDay: null,
       expectedData: null,
       unSubmittedData: [],
@@ -582,7 +583,7 @@ export default {
       this.$refs.welcome.open();
     }
     this.calcTimeOfDay();
-    this.checkIos();
+    this.displayAppNotice();
     this.getIssuedGarments();
     // await this.getUnSubmittedGarments();
   },
@@ -729,31 +730,6 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
-      }
-    },
-    checkIos() {
-      //Detects if device is on iOS
-      const isIos = () => {
-        return (
-          [
-            "iPad Simulator",
-            "iPhone Simulator",
-            "iPod Simulator",
-            "iPad",
-            "iPhone",
-            "iPod",
-          ].includes(navigator.platform) ||
-          // iPad on iOS 13 detection
-          (navigator.userAgent.includes("Mac") && "ontouchend" in document)
-        );
-      };
-      // Detects if device is in standalone mode
-      const isInStandaloneMode = () =>
-        "standalone" in window.navigator && window.navigator.standalone;
-
-      // Checks if should display install popup notification:
-      if (isIos() && !isInStandaloneMode()) {
-        this.showInstallMessage = true;
       }
     },
     calcTimeOfDay() {
