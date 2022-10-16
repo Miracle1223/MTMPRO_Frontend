@@ -122,7 +122,7 @@
                   left
                   class="mr-3"
                   >mdi-tag</v-icon
-                >In Alterations
+                >Alterations
               </v-chip>
               <v-chip label small color="grey lighten-3" class="ml-2">
                 <v-icon left size="16" color="grey darken-2"

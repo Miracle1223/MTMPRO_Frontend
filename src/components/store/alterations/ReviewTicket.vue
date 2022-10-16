@@ -296,7 +296,7 @@ export default {
       this.garment = this.ticket.garmentObj;
       this.ticket.createdDate = new Date(this.ticket.createdDate);
       this.addGarmentTypes();
-      this.updateImageUrls();
+      await this.updateImageUrls();
       await this.fetchTicketData(
         this.garment.order.storeUserId,
         this.ticket.createdUser
@@ -350,26 +350,28 @@ export default {
         return field.listField.list.garmentType.name == garmentType;
       });
     },
-    updateImageUrls() {
+    async updateImageUrls() {
       this.ticket.img1 = this.UpdateURL(this.ticket.img1);
       this.ticket.img2 = this.UpdateURL(this.ticket.img2);
       this.ticket.img3 = this.UpdateURL(this.ticket.img3);
+      this.rotate1 = await this.fitAltImage(this.ticket.img1);
+      this.rotate2 = await this.fitAltImage(this.ticket.img2);
+      this.rotate3 = await this.fitAltImage(this.ticket.img3);
     },
-    async fitFabricImage(imgSrc) {
+    async fitAltImage(imgSrc) {
       if (imgSrc) {
-        let img = await this.getFabricMeta(imgSrc);
+        let img = await this.getImageMeta(imgSrc);
         let imgWidth = img.width;
         let imgHeight = img.height;
         const aspectRatio = imgWidth / imgHeight;
-        if (aspectRatio < 1) {
-          this.fabricRotate = true;
-        } else {
-          this.fabricRotate = false;
-        }
+
+        return aspectRatio < 1;
       }
+      return false;
     },
-    getFabricMeta(url) {
+    getImageMeta(url) {
       if (url) {
+        debugger;
         return new Promise((resolve, reject) => {
           let img = new Image();
           img.onload = () => resolve(img);
