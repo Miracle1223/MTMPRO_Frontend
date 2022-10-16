@@ -1134,7 +1134,7 @@ export default {
         } else if (vm.imgFile2) {
           const resp = await vm.handleImgUpload(vm.imgFile2);
           if (resp.imgUrl) {
-            img1 = resp.imgUrl;
+            img2 = resp.imgUrl;
           }
         }
         if (vm.imgFile3 === true) {
