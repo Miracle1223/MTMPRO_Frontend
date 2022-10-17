@@ -6,8 +6,35 @@
 // 		opacity: 1;
 // 	}
 // }
-.field:last-of-type > .v-list-item {
-	border-bottom: none;
+
+.v-list {
+	border-radius: 5px;
+
+	&:not(.hide-last-border) {
+		.field {
+			&:not(:last-of-type) {
+				border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+			}
+
+			&:last-of-type {
+				border-bottom: 1px solid transparent;
+				// border-bottom: none;
+			}
+		}
+	}
+
+	&.hide-last-border {
+		.field:nth-last-of-type(2) {
+			border-bottom-color: transparent;
+			// border-bottom: none;
+		}
+	}
+}
+
+.field {
+	&:not(:last-of-type) {
+		border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+	}
 }
 
 .v-list-item.form-item {
@@ -16,32 +43,37 @@
 	padding-left: 20px;
 	padding-right: 20px;
 
-	&:not(:last-of-type) {
-		border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-	}
+
+
 
 	&:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen):hover {
 		background: $hover-row-background-color;
+
 		.field-buttons {
 			opacity: 1;
 		}
 	}
+
 	.v-list-item__icon:first-child {
 		margin-right: 16px;
 	}
+
 	.v-list-item__title {
 		white-space: normal;
 	}
 }
+
 .handle.move {
 	// margin-top: 1px;
 	cursor: ns-resize;
 	-moz-cursor: ns-resize;
 	-webkit-cursor: ns-resize;
 }
+
 .locked {
 	margin: 8px 22px 9px 2px;
 }
+
 // .handle:active {
 // 	cursor: grabbing !important;
 //     cursor: -moz-grabbing;
@@ -55,6 +87,10 @@
 
 .sortable-drag,
 .sortable-chosen {
+	&:before {
+		background: none;
+	}
+
 	// cursor: grabbing !important;
 	// cursor: -moz-grabbing;
 	// cursor: -webkit-grabbing;
@@ -62,15 +98,22 @@
 	background: #f9f9f9 !important;
 	border-radius: $border-radius-root;
 	z-index: 999;
-	-webkit-box-shadow: 0 0 0 1pt var(--v-primary-base),  //?????
-		0px 3px 8px -1px rgb(0 0 0 / 20%);
-	box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0px 3px 8px -1px rgb(0 0 0 / 20%);
+	-webkit-box-shadow: 0px 3px 8px -1px rgb(0 0 0 / 20%);
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, .8),
+	0px 3px 8px -1px rgb(0 0 0 / 20%);
+
 	// border: thin solid rgba(0,0,0,.8) !important;
 	.field-buttons {
 		opacity: 0 !important;
 	}
 }
+
+.field-list .sortable-ghost {
+	margin-bottom: 1px;
+}
+
 .sortable-ghost {
+
 	border-radius: 0;
 	opacity: 1 !important;
 	box-shadow: none !important;
@@ -94,14 +137,17 @@
 	transition: all 1s;
 	transition-delay: 0.1s;
 }
+
 .field-leave-active {
 	transition: none;
 }
+
 .field-enter {
 	opacity: 1;
 	//   background-color: $highlight-background-color;
 	background-color: var(--v-primary-base);
 }
+
 .field-enter-to {
 	opacity: 1;
 	background-color: transparent;
