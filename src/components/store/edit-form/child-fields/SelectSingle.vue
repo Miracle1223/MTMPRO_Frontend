@@ -190,6 +190,10 @@ export default {
       type: Number,
       default: 0,
     },
+    bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -206,6 +210,16 @@ export default {
   },
   mounted() {
     this.setDefault();
+  },
+  beforeDestroy() {
+    if (typeof this.settings !== "number") {
+      return;
+    }
+
+    const op = this.item.options[this.settings];
+    if (this.bAutoLink && !this.applied && this.isLinkedOption(op)) {
+      this.applyToEmpty(true);
+    }
   },
   watch: {
     settings() {
@@ -372,7 +386,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async applyToEmpty() {
+    async applyToEmpty(bAutoLink = false) {
       const vm = this;
 
       try {
@@ -390,6 +404,7 @@ export default {
           garmentId: vm.garmentId,
           storeId: vm.storeId,
           customerId: vm.ongoingCustomer.id,
+          bAutoLink,
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         vm.$emit("linked-applied");
