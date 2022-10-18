@@ -217,7 +217,13 @@ export default {
     }
 
     const op = this.item.options[this.settings];
-    if (this.bAutoLink && !this.applied && this.isLinkedOption(op)) {
+    if (
+      op &&
+      this.bAutoLink &&
+      !this.applied &&
+      this.isLinkedOption(op) &&
+      this.initialVal != this.settings
+    ) {
       this.applyToEmpty(true);
     }
   },
