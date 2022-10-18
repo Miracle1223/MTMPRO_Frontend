@@ -22,7 +22,7 @@
         <!-- <v-card-title class="pt-0 pl-0 pb-2"> Order Info </v-card-title> -->
 
         <v-card-title class="px-0 pt-0 pb-3">
-          Order Info
+          {{ garmentName }}
 
           <v-divider class="ml-3 grey"></v-divider>
         </v-card-title>
@@ -251,7 +251,7 @@
           <v-row>
             <v-col class="col-12 col-sm-12 col-md-12">
               <v-card-title class="pa-0">
-                {{ garmentName }} Design
+                {{ garmentName }} Style
 
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
@@ -457,7 +457,9 @@
                   :key="index"
                 >
                   <v-list class="py-0 measurements-list">
-                    <v-list-item>
+                    <v-list-item
+                      :style="hasTopFields ? 'border-bottom: none' : ''"
+                    >
                       <!--Field Name-->
 
                       <v-list-item-content
@@ -828,7 +830,7 @@
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12">
                 <v-card-title class="pa-0">
-                  {{ garmentType.gType }} Design
+                  {{ garmentType.gType }} Style
 
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
@@ -1041,8 +1043,10 @@
                       v-for="(i, index) in bookend_measurement_top"
                       :key="index"
                     >
-                      <v-list class="py-0 measurements-list">
-                        <v-list-item>
+                      <v-list class="py-0 measurements-list" :style="top">
+                        <v-list-item
+                          :style="hasTopFields ? 'border-bottom: none' : ''"
+                        >
                           <!--Field Name-->
 
                           <v-list-item-content class="field-name">
@@ -1440,6 +1444,7 @@ export default {
       fabricSourceName: "",
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       lockedFields: [],
+      hasTopFields: null,
     };
   },
   created() {
@@ -2251,6 +2256,11 @@ export default {
       const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
       console.log(topFields);
+      if (topFields.length) {
+        this.hasTopFields = true;
+      } else {
+        this.hasTopFields = false;
+      }
       if (topFields.length == 1) {
         topFields[0].topIndex = "one";
       } else {
