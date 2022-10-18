@@ -293,9 +293,11 @@
                 :order="order"
                 :customerName="customerFullName"
                 :fabricSources="fabricSources"
+                :measurementSavedData="measurementSavedData"
                 @delete="deleteCard"
                 @closeEditDesign="fetchAllDetails"
                 @updateCard="updateCard"
+                @updateCards="updateCards"
                 @reviewed="handleReviewed"
                 @updateOngoingCustomer="handleUpdateOngoingCustomer"
                 @softreset="softreset"
@@ -420,6 +422,7 @@ export default {
       submitOrderData: [],
       garForMeasurement: [],
       childFields: [],
+      measurementSavedData: [],
       loadingEMModal: false,
       loadingsubmitOrderModal: false,
       hardreload: true,
@@ -547,6 +550,7 @@ export default {
       const vm = this;
       vm.loadCards = true;
       try {
+        await vm.fetchMeasurementSavedData();
         const resp = await vm.$http.get(
           `/garment/details/${this.storeId}/${vm.order.id}`
         );
@@ -616,10 +620,16 @@ export default {
       await this.fetchGarmentCards();
       this.loadCards = false;
     },
+    async updateCards() {
+      this.loadCards = true;
+      await this.fetchAllDetails();
+      this.loadCards = false;
+    },
     async fetchAllDetails() {
       this.setLoading(true);
       await this.fetchSelectedFabricSources();
       const shouldContinue = await this.fetchOrders();
+      await this.fetchMeasurementSavedData();
       if (shouldContinue) {
         await this.fetchGarmentCards();
       }
@@ -1418,6 +1428,20 @@ export default {
           `/fabric-sources/select/${this.storeId}`
         );
         this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchMeasurementSavedData() {
+      try {
+        const resp = await this.$http.get(
+          `/measurement/master/get-measurement-saved/${this.customer.id}`
+        );
+        this.measurementSavedData = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

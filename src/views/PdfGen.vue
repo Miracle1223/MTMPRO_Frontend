@@ -22,7 +22,7 @@
         <!-- <v-card-title class="pt-0 pl-0 pb-2"> Order Info </v-card-title> -->
 
         <v-card-title class="px-0 pt-0 pb-3">
-          Order Info
+          {{ garmentName }}
 
           <v-divider class="ml-3 grey"></v-divider>
         </v-card-title>
@@ -44,12 +44,12 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
-                  Sales Rep
-                </v-list-item-content>
-
+                  Created</v-list-item-content
+                >
                 <v-list-item-content class="field-value">
-                  {{ garment.order.storeUserFirstName }}
+                  {{ garment.createdDate | filteredDate }}
                 </v-list-item-content>
+                <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
 
               <v-list-item>
@@ -64,13 +64,22 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
+                  Sales Rep
+                </v-list-item-content>
+
+                <v-list-item-content class="field-value">
+                  {{ garment.order.storeUserFirstName }}
+                </v-list-item-content>
+              </v-list-item>
+              <!-- <v-list-item>
+                <v-list-item-content class="field-name">
                   Garment
                 </v-list-item-content>
 
                 <v-list-item-content class="field-value">
                   {{ garmentName }}
                 </v-list-item-content>
-              </v-list-item>
+              </v-list-item> -->
             </v-list>
           </v-col>
 
@@ -81,7 +90,6 @@
               <v-list-item
                 v-for="(bdt, index) in bookend_design_top"
                 :key="index"
-                :class="{ highlighter: !bdt.value }"
               >
                 <!--Field Name-->
 
@@ -133,7 +141,6 @@
               <v-list-item
                 v-for="(f, index) in bookend_design_top_garment_details"
                 :key="index"
-                :class="{ highlighter: !f.value }"
               >
                 <!--Field Name-->
 
@@ -158,7 +165,6 @@
               <v-list-item
                 v-for="(f, index) in secondFabricObj.form"
                 :key="index"
-                :class="{ highlighter: !f.value }"
               >
                 <!--Field Name-->
 
@@ -245,7 +251,7 @@
           <v-row>
             <v-col class="col-12 col-sm-12 col-md-12">
               <v-card-title class="pa-0">
-                {{ garmentName }} Design
+                {{ garmentName }} Style
 
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
@@ -266,12 +272,6 @@
                     v-if="
                       item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
                     "
-                    :class="{
-                      highlighter:
-                        !item.value ||
-                        (item.inputType === 'SINGLE_SELECT' &&
-                          !item.value.value),
-                    }"
                   >
                     <!--Field Name-->
 
@@ -397,7 +397,6 @@
                   <v-list-item
                     v-else-if="item.inputType == 'TEXT'"
                     class="flex-column text-area-item"
-                    :class="{ highlighter: !item.value }"
                   >
                     <v-list-item-content class="align-self-start">
                       <div>
@@ -456,10 +455,11 @@
                   class="col-12 col-sm-3 col-md-3 py-0"
                   v-for="(i, index) in bookend_measurement_top"
                   :key="index"
-                  :class="{ highlighter: !i.value }"
                 >
                   <v-list class="py-0 measurements-list">
-                    <v-list-item>
+                    <v-list-item
+                      :style="hasTopFields ? 'border-bottom: none' : ''"
+                    >
                       <!--Field Name-->
 
                       <v-list-item-content
@@ -487,19 +487,29 @@
               <v-list class="measurements-list py-0">
                 <!-- Measurement List Single-Garment -->
 
-                <div v-for="(item, index) in cf" :key="index">
+                <div
+                  :class="[
+                    item.isTopField
+                      ? item.topIndex == 'start'
+                        ? 'start-top-field'
+                        : item.topIndex == 'end'
+                        ? 'end-top-field'
+                        : item.topIndex == 'one'
+                        ? 'one-top-field'
+                        : item.topIndex == 'middle'
+                        ? 'middle-top-field'
+                        : ''
+                      : '',
+                  ]"
+                  v-for="(item, index) in cf"
+                  :key="index"
+                >
                   <!-- Non-Text Item -->
 
                   <v-list-item
                     v-if="
                       item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
                     "
-                    :class="{
-                      highlighter:
-                        !item.value ||
-                        (item.inputType === 'SINGLE_SELECT' &&
-                          !item.value.value),
-                    }"
                   >
                     <!--Field Name-->
 
@@ -701,7 +711,6 @@
                   <v-list-item
                     v-else-if="item.inputType === 'TEXT'"
                     class="flex-column text-area-item"
-                    :class="{ highlighter: !item.value }"
                   >
                     <v-list-item-content class="align-self-start">
                       <div>
@@ -821,7 +830,7 @@
             <v-row>
               <v-col class="col-12 col-sm-12 col-md-12">
                 <v-card-title class="pa-0">
-                  {{ garmentType.gType }} Design
+                  {{ garmentType.gType }} Style
 
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
@@ -841,12 +850,6 @@
                         item.inputType !== 'TEXT' &&
                         item.inputType !== 'SECTION'
                       "
-                      :class="{
-                        highlighter:
-                          !item.value ||
-                          (item.inputType === 'SINGLE_SELECT' &&
-                            !item.value.value),
-                      }"
                     >
                       <!--Field Name-->
 
@@ -975,7 +978,6 @@
                     <v-list-item
                       v-else-if="item.inputType == 'TEXT'"
                       class="flex-column text-area-item"
-                      :class="{ highlighter: !item.value }"
                     >
                       <v-list-item-content class="align-self-start">
                         <div>
@@ -1040,10 +1042,11 @@
                       class="col-12 col-sm-3 col-md-3 py-0"
                       v-for="(i, index) in bookend_measurement_top"
                       :key="index"
-                      :class="{ highlighter: !i.value }"
                     >
-                      <v-list class="py-0 measurements-list">
-                        <v-list-item>
+                      <v-list class="py-0 measurements-list" :style="top">
+                        <v-list-item
+                          :style="hasTopFields ? 'border-bottom: none' : ''"
+                        >
                           <!--Field Name-->
 
                           <v-list-item-content class="field-name">
@@ -1071,19 +1074,29 @@
                 <!-- Measurements List Composite-Garment -->
 
                 <v-list class="py-0 measurements-list">
-                  <div v-for="(item, index) in cf" :key="index">
+                  <div
+                    :class="[
+                      item.isTopField
+                        ? item.topIndex == 'start'
+                          ? 'start-top-field'
+                          : item.topIndex == 'end'
+                          ? 'end-top-field'
+                          : item.topIndex == 'one'
+                          ? 'one-top-field'
+                          : item.topIndex == 'middle'
+                          ? 'middle-top-field'
+                          : ''
+                        : '',
+                    ]"
+                    v-for="(item, index) in cf"
+                    :key="index"
+                  >
                     <!-- Non-Text Area-Item -->
                     <v-list-item
                       v-if="
                         item.inputType !== 'TEXT' &&
                         item.inputType !== 'SECTION'
                       "
-                      :class="{
-                        highlighter:
-                          !item.value ||
-                          (item.inputType === 'SINGLE_SELECT' &&
-                            !item.value.value),
-                      }"
                     >
                       <!--Field Name-->
                       <v-list-item-content
@@ -1288,7 +1301,6 @@
                     <v-list-item
                       v-else-if="item.inputType == 'TEXT'"
                       class="flex-column text-area-item"
-                      :class="{ highlighter: !item.value }"
                     >
                       <v-list-item-content class="align-self-start">
                         <div>
@@ -1432,6 +1444,7 @@ export default {
       fabricSourceName: "",
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       lockedFields: [],
+      hasTopFields: null,
     };
   },
   created() {
@@ -1834,8 +1847,9 @@ export default {
         });
         let columns = [];
         let mid = Math.ceil(UMT.length / this.mCols);
+        const newUMT = this.checkTopFields(UMT);
         for (let col = 0; col < this.mCols; col++) {
-          columns.push(UMT.slice(col * mid, col * mid + mid));
+          columns.push(newUMT.slice(col * mid, col * mid + mid));
         }
         return columns;
       } else {
@@ -1949,12 +1963,13 @@ export default {
             }
           });
         }
-        garmentType.forEach((ele) => {
+        garmentType.forEach((ele, index) => {
           ele["childField"] = [];
           UMT.forEach((el) => {
             if (
-              el.parentGarmentType &&
-              el.parentGarmentType.name === ele.gType
+              (el.parentGarmentType &&
+                el.parentGarmentType.name === ele.gType) ||
+              (!el.parentGarmentType && !index)
             ) {
               ele.childField.push(el);
             }
@@ -1963,6 +1978,7 @@ export default {
         garmentType.forEach((el) => {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
+          el.childField = this.checkTopFields(el.childField);
           for (let col = 0; col < this.cols; col++) {
             columns.push(el.childField.slice(col * mid, col * mid + mid));
           }
@@ -2235,6 +2251,32 @@ export default {
         return getParsedJson(curLockedField.value);
       }
       return curLockedField.value;
+    },
+    checkTopFields(fields) {
+      const nonTopFields = fields.filter((field) => !field.isTopField);
+      const topFields = fields.filter((field) => field.isTopField);
+      console.log(topFields);
+      if (topFields.length) {
+        this.hasTopFields = true;
+      } else {
+        this.hasTopFields = false;
+      }
+      if (topFields.length == 1) {
+        topFields[0].topIndex = "one";
+      } else {
+        topFields.forEach((field, index) => {
+          field.topIndex = null;
+          if (index == 0) {
+            field.topIndex = "start";
+          } else if (index == topFields.length - 1) {
+            field.topIndex = "end";
+          } else {
+            field.topIndex = "middle";
+          }
+        });
+      }
+
+      return [...topFields, ...nonTopFields];
     },
   },
 };

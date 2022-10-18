@@ -416,6 +416,7 @@
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
                   style="overflow: visible"
+                  :class="{ 'hide-last-border': drag }"
                 >
                   <v-list-item
                     v-if="field.options.length === 0"
@@ -443,7 +444,7 @@
                       <template v-for="(opt, i) in field.options">
                         <v-list-item
                           :key="i"
-                          class="d-flex align-center form-item"
+                          class="d-flex align-center field form-item"
                         >
                           <v-list-item-icon
                             class="d-flex"
@@ -540,7 +541,7 @@
             tabindex="16"
             color="primary"
             elevation="0"
-            @click="save"
+            @click="save()"
             :loading="loading"
             :disabled="!isValid || loading"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
@@ -827,6 +828,9 @@ export default {
           vm.field.storeId = vm.storeId;
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
           vm.field.globalStatus = false;
+        }
+        if (vm.field.isTopField) {
+          vm.field.parentGarmentTypeId = null;
         }
         try {
           const resp = await vm.$http.post("/field", vm.field, options);

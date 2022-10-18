@@ -199,15 +199,15 @@ export default {
 
         const manu = field.parentManufacturer;
         let manuName = manu.name;
-        if (manu.displayName && manu.displayName.length) {
-          manu.displayName.forEach((ele) => {
-            if (ele.storeId === this.storeId) {
-              if (ele.displayName) {
-                manuName = ele.displayName;
-              }
-            }
-          });
-        }
+        // if (manu.displayName && manu.displayName.length) {
+        //   manu.displayName.forEach((ele) => {
+        //     if (ele.storeId === this.storeId) {
+        //       if (ele.displayName) {
+        //         manuName = ele.displayName;
+        //       }
+        //     }
+        //   });
+        // }
         let data = {
           id: item.id,
           field,

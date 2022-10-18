@@ -836,7 +836,7 @@
                   <v-icon size="20">mdi-file-document-outline</v-icon>
                 </v-btn>
               </template>
-              <span>Preview</span>
+              <span>Preview PDF</span>
             </v-tooltip>
             <v-menu
               left
@@ -1121,7 +1121,10 @@
               <v-icon
                 class="pr-2"
                 size="19"
-                v-if="isMasterMeasurementAvailable.toLowerCase() === 'none'"
+                v-if="
+                  isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                  !isMeasurementSaved
+                "
                 color="grey lighten-1"
               >
                 <!-- // !garment.isSavedMeasurement -->
@@ -1287,6 +1290,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    measurementSavedData: {
+      type: Array,
+      default: () => [],
+    },
     // lockMultipleIds: {
     //   type: Array,
     //   default: () => [],
@@ -1356,6 +1363,50 @@ export default {
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",
     }),
+    isMeasurementSaved() {
+      if (!this.garment.form) {
+        return true;
+      }
+
+      const customerId = this.order.customer.id;
+      const manuId = this.garment.form.manufacturer.id;
+
+      if (this.garment.form.compositeGarmentType) {
+        const { garmentTypeData } = this.garment.form.compositeGarmentType;
+
+        for (const gt of garmentTypeData) {
+          const garmentTypeId = gt.id;
+          const measurementSaved = this.measurementSavedData.find((el) => {
+            return (
+              el.customerId == customerId &&
+              el.manuId == manuId &&
+              el.garmentTypeId == garmentTypeId
+            );
+          });
+
+          if (!measurementSaved || !measurementSaved.isSaved) {
+            return true;
+          }
+        }
+        return false;
+      } else if (this.garment.form.garmentType) {
+        const garmentTypeId = this.garment.form.garmentType.id;
+
+        const measurementSaved = this.measurementSavedData.find((el) => {
+          return (
+            el.customerId == customerId &&
+            el.manuId == manuId &&
+            el.garmentTypeId == garmentTypeId
+          );
+        });
+
+        if (!measurementSaved) {
+          return true;
+        }
+        return measurementSaved.isSaved;
+      }
+      return true;
+    },
     editGarment() {
       if (this.garment && Object.keys(this.garment).length) {
         return this.garment;
@@ -2262,7 +2313,7 @@ export default {
           vm.$root.openSnackbar(obj);
           vm.loadingEMModal = false;
         }
-        vm.$emit("updateCard");
+        vm.$emit("updateCards");
       } else {
         const obj = {
           message: "Form is empty",
@@ -2349,6 +2400,7 @@ export default {
               item = mastermeasurement.find(
                 (elem) =>
                   elem.gtfs.fieldId === ele.id &&
+                  elem.manufacturer &&
                   elem.manufacturer.name === manufacturer.name
               );
               if (item) {
@@ -2518,6 +2570,7 @@ export default {
           }
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
