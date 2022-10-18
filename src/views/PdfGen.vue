@@ -1043,7 +1043,7 @@
                       v-for="(i, index) in bookend_measurement_top"
                       :key="index"
                     >
-                      <v-list class="py-0 measurements-list" :style="top">
+                      <v-list class="py-0 measurements-list">
                         <v-list-item
                           :style="hasTopFields ? 'border-bottom: none' : ''"
                         >
@@ -2256,10 +2256,12 @@ export default {
       const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
       console.log(topFields);
-      if (topFields.length) {
-        this.hasTopFields = true;
-      } else {
-        this.hasTopFields = false;
+      if (!this.hasTopFields) {
+        if (topFields.length) {
+          this.hasTopFields = true;
+        } else {
+          this.hasTopFields = false;
+        }
       }
       if (topFields.length == 1) {
         topFields[0].topIndex = "one";
