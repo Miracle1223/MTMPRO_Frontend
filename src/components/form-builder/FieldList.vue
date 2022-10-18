@@ -84,9 +84,10 @@
         </v-card-text>
       </v-card>
       <v-list
-        class="py-0"
+        class="py-0 field-list"
         @mouseenter="highlightHint = false"
         v-if="fields.length !== 0"
+        :class="{ 'hide-last-border': drag }"
       >
         <!-- Add Field Between (top) -->
         <div

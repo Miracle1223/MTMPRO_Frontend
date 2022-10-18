@@ -137,7 +137,7 @@ export default {
       !this.applied &&
       this.numeric
     ) {
-      this.applyToEmpty();
+      this.applyToEmpty(true);
     }
   },
   watch: {
@@ -278,7 +278,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async applyToEmpty() {
+    async applyToEmpty(bAutoLink = false) {
       const vm = this;
 
       try {
@@ -297,6 +297,7 @@ export default {
           storeId: vm.storeId,
           value: vm.numeric,
           customerId: vm.ongoingCustomer.id,
+          bAutoLink,
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         if (vm._isDestroyed) {
