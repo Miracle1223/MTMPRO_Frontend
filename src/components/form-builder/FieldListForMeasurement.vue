@@ -44,7 +44,7 @@
       </v-card-text>
 
       <!-- Top Fields -->
-      <v-card outlined class="mt-7 mb-12">
+      <v-card outlined class="mt-7 mb-16">
         <!-- Empty State -->
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
