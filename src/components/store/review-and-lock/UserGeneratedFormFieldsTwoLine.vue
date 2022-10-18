@@ -19,7 +19,7 @@
             :class="{ highlighter: !i.value }"
           >
             <v-list class="py-0">
-              <v-list-item>
+              <v-list-item :style="hasTopFields ? 'border-bottom: none' : ''">
                 <!-- :style="topFields.length ? 'border-bottom:none' : ''" -->
                 <!--Field Name-->
                 <v-list-item-content class="field-name align-self-start">
@@ -52,7 +52,7 @@
                 : item.topIndex == 'one'
                 ? 'one-top-field'
                 : item.topIndex == 'middle'
-                ? 'middle-top-field'
+                ? 'middle-top-field '
                 : ''
               : '',
           ]"
@@ -288,6 +288,12 @@ export default {
   // 	EditPopupReviewLock,
   // },
   computed: {
+    hasTopFields() {
+      const topFields = this.childField.filter((field) => field.isTopField);
+      if (topFields.length) {
+        return true;
+      } else return false;
+    },
     columns() {
       let columns = [];
       let mid = Math.ceil(this.childField.length / this.cols);

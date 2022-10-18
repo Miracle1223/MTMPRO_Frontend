@@ -44,7 +44,7 @@
       </v-card-text>
 
       <!-- Top Fields -->
-      <v-card outlined class="mt-7 mb-12">
+      <v-card outlined class="mt-7 mb-16">
         <!-- Empty State -->
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
@@ -58,9 +58,10 @@
           </v-card-text>
         </v-card>
         <v-list
-          class="py-0"
+          class="py-0 field-list"
           @mouseenter="highlightHint = false"
           v-if="topFields.length !== 0"
+          :class="{ 'hide-last-border': drag }"
         >
           <!-- Add Field Between (top) -->
           <div
@@ -397,7 +398,7 @@
         </v-card-text>
       </v-card>
       <v-list
-        class="py-0"
+        class="py-0 field-list"
         @mouseenter="highlightHint = false"
         v-if="fields.length !== 0"
       >

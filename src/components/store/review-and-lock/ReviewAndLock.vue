@@ -532,7 +532,7 @@ export default {
   data() {
     return {
       section: {
-        design: "Design",
+        design: "Style",
         measurements: "Measurements",
       },
       dialog: false,

@@ -416,6 +416,7 @@
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
                   style="overflow: visible"
+                  :class="{ 'hide-last-border': drag }"
                 >
                   <v-list-item
                     v-if="field.options.length === 0"
@@ -443,7 +444,7 @@
                       <template v-for="(opt, i) in field.options">
                         <v-list-item
                           :key="i"
-                          class="d-flex align-center form-item"
+                          class="d-flex align-center field form-item"
                         >
                           <v-list-item-icon
                             class="d-flex"
