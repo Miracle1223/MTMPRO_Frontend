@@ -380,7 +380,9 @@ export default {
             }
             param.create.push({
               manufactureId: field.parentManufacturer.id,
-              garmentTypeId: field.parentGarmentType.id,
+              garmentTypeId: field.parentGarmentType
+                ? field.parentGarmentType.id
+                : null,
               fieldId: field.id,
               value: "",
             });
