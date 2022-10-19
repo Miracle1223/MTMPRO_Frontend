@@ -3,6 +3,35 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-2">10/17/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <ul>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>
+            Special section for measurements in the form builder, which
+            automatically repeats on every garment once filled in (ideal for
+            posture measurements).
+          </li>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>
+            Prompt to lock garment (now required) when garements are manually
+            moved to 'Submitted' or 'Production' status.
+          </li>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>
+            Status 'Ready for Pickup'.
+          </li>
+          <li>Update print format for alterations tickets</li>
+          <li>
+            Update to PDF print format, which now includes the date on each
+            garment
+          </li>
+          <li>Bug fixes and UI improvements</li>
+        </ul>
+      </v-card-text>
+    </div>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-2">10/5/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <ul>

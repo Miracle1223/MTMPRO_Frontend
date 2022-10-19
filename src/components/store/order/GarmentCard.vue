@@ -1374,6 +1374,7 @@ export default {
       if (this.garment.form.compositeGarmentType) {
         const { garmentTypeData } = this.garment.form.compositeGarmentType;
 
+        let hasUpdatedOne = false;
         for (const gt of garmentTypeData) {
           const garmentTypeId = gt.id;
           const measurementSaved = this.measurementSavedData.find((el) => {
@@ -1384,11 +1385,14 @@ export default {
             );
           });
 
-          if (!measurementSaved || !measurementSaved.isSaved) {
-            return true;
+          if (measurementSaved && measurementSaved.isSaved) {
+            hasUpdatedOne = true;
           }
         }
-        return false;
+        if (!hasUpdatedOne) {
+          return false;
+        }
+        return true;
       } else if (this.garment.form.garmentType) {
         const garmentTypeId = this.garment.form.garmentType.id;
 
