@@ -463,11 +463,19 @@ export default {
       }
     },
     updateMeasurementOrder(val) {
-      this.measurementFields.forEach((el) => {
-        if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
-          el.sortOrder = el.sortOrder + 1;
-        }
-      });
+      if (val.isTopField) {
+        this.topFields.forEach((el) => {
+          if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+            el.sortOrder = el.sortOrder + 1;
+          }
+        });
+      } else {
+        this.measurementFields.forEach((el) => {
+          if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+            el.sortOrder = el.sortOrder + 1;
+          }
+        });
+      }
       this.save();
     },
     updateDesignOrder(val) {

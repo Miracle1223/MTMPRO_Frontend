@@ -61,6 +61,7 @@ export default new Vuex.Store({
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
+    isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,

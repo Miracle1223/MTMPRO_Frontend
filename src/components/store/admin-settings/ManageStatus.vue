@@ -335,11 +335,16 @@ export default {
       manufacturers: [],
       garmentStatuses,
       importantStatuses,
-      isCalendarEnabled: false,
+      // isCalendarEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "isAltsEnabled",
+      "isPOEnabled",
+      "isCalendarEnabled",
+    ]),
   },
   async created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {

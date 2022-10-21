@@ -511,10 +511,10 @@ export default Vue.extend({
         title: "Fabric Orders",
         path: "/fabric-orders",
       },
-      // {
-      //   title: "Calendar",
-      //   path: "/calendar",
-      // },
+      {
+        title: "Calendar",
+        path: "/calendar",
+      },
       // {
       //   title: "Alterations",
       //   path: "/alterations",
@@ -678,13 +678,23 @@ export default Vue.extend({
     },
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled", "curStoreName"]),
+    ...mapGetters([
+      "storeId",
+      "isPOEnabled",
+      "curStoreName",
+      "isCalendarEnabled",
+    ]),
     filteredStoreLinks() {
-      if (this.isPOEnabled) {
-        return this.storeLinks;
-      } else {
-        return this.storeLinks.filter((link) => link.path != "/fabric-orders");
+      let links = this.storeLinks;
+
+      if (!this.isPOEnabled) {
+        links = this.storeLinks.filter((link) => link.path != "/fabric-orders");
       }
+      if (!this.isCalendarEnabled) {
+        links = this.storeLinks.filter((link) => link.path != "/calendar");
+      }
+
+      return links;
     },
     setDrawer() {
       const vm = this;
