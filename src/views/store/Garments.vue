@@ -978,7 +978,6 @@ export default {
   mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
-    this.checkStandAlone();
   },
   data() {
     return {
@@ -1082,7 +1081,6 @@ export default {
       longPressed: false,
       orderGarmentsSelected: false,
       longPressedTimer: null,
-      isStandAlone: false,
       lookupMode: false,
       previousOptions: null,
       selectedCount: 0,

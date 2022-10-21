@@ -108,6 +108,12 @@
                 v-model="form.isAltsEnabled"
               ></v-switch>
             </v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
+              <v-switch
+                label="Calendar and Settings"
+                v-model="form.isCalendarEnabled"
+              ></v-switch>
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
@@ -142,6 +148,7 @@ export default {
       isGalleryEnabled: false,
       isLinkedEnabled: false,
       isAltsEnabled: false,
+      isCalendarEnabled: false,
     });
     return {
       isOpen: false,
@@ -238,6 +245,7 @@ export default {
             isGalleryEnabled: vm.form.isGalleryEnabled,
             isLinkedEnabled: vm.form.isLinkedEnabled,
             isAltsEnabled: vm.form.isAltsEnabled,
+            isCalendarEnabled: vm.form.isCalendarEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
