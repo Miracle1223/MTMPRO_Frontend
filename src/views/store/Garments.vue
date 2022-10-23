@@ -701,6 +701,7 @@
                     <GarmentStatusList
                       :ref="'garmentStatusList' + item.id"
                       :garmentId="item.garmentId"
+                      :statuses="statuses"
                       @fetch-data="fetchGarment(item.garmentId)"
                       @prompt="
                         garment = item;
