@@ -2445,7 +2445,7 @@ export default {
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
-        if (scrollTop) {
+        if (scrollTop && this.total != this.orders.length) {
           this.fetchAllOrders(true);
         }
       }
@@ -2596,6 +2596,11 @@ export default {
   }
   .v-data-table__wrapper {
     padding-bottom: 50px;
+  }
+
+  .v-data-table__progress {
+    position: sticky;
+    top: 82px;
   }
 }
 
