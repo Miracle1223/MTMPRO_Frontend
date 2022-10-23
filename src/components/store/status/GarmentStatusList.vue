@@ -45,6 +45,10 @@ export default {
       type: Number,
       default: 0,
     },
+    statuses: {
+      type: Array,
+      default: () => [],
+    },
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -64,7 +68,7 @@ export default {
       currentStatus: null,
       activator: false,
       garmentStatuses,
-      statuses: [],
+      // statuses: [],
       status: null,
       importantStatuses,
     };
@@ -79,44 +83,44 @@ export default {
       }
       return true;
     });
-    this.fetchStatuses();
+    // this.fetchStatuses();
   },
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   methods: {
     isEmptyNote,
-    async fetchStatuses() {
-      try {
-        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+    // async fetchStatuses() {
+    //   try {
+    //     const resp = await this.$http.get("/stores/statuses/" + this.storeId);
 
-        this.statuses = this.garmentStatuses.filter((item) => {
-          if (
-            this.importantStatuses.find(
-              (status) => status.toUpperCase() == item.name.toUpperCase()
-            )
-          ) {
-            return true;
-          }
+    //     this.statuses = this.garmentStatuses.filter((item) => {
+    //       if (
+    //         this.importantStatuses.find(
+    //           (status) => status.toUpperCase() == item.name.toUpperCase()
+    //         )
+    //       ) {
+    //         return true;
+    //       }
 
-          let status = resp.data.find(
-            (st) => st.name.toUpperCase() == item.name.toUpperCase()
-          );
+    //       let status = resp.data.find(
+    //         (st) => st.name.toUpperCase() == item.name.toUpperCase()
+    //       );
 
-          if (status && !status.isVisible) {
-            return false;
-          }
+    //       if (status && !status.isVisible) {
+    //         return false;
+    //       }
 
-          return true;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
+    //       return true;
+    //     });
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     this.$root.openSnackbar(obj);
+    //   }
+    // },
     focusStatusNote(workflowStatus, i) {
       workflowStatus.textFocusStatus = true;
       this.$nextTick(() => {
