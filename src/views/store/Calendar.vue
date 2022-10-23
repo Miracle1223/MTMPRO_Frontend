@@ -393,7 +393,7 @@ export default {
           if (
             data.expectedByGarments.length ||
             data.shippingGarments.length ||
-            timerStatuses.some((status) => status.length > 0)
+            timerStatuses.some((status) => status.garments.length > 0)
           ) {
             vm.availableDates.push(date);
           }

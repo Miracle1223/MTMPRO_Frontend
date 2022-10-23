@@ -1030,6 +1030,7 @@
             <GarmentStatusList
               ref="garmentStatusList"
               :garmentId="garment.id"
+              :statuses="statuses"
               @fetch-data="fetchData"
               @prompt="
                 garment.garmentStatus != 'locked'
@@ -1245,11 +1246,16 @@ import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { filters, formatFabricLength, invalidStatus } from "@/utils/utils";
+import {
+  filters,
+  formatFabricLength,
+  invalidStatus,
+  importantStatuses,
+  garmentStatuses,
+} from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import { garmentStatuses, PREFIX_CLOUDINARY } from "@/utils/utils";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 const defaultForm = Object.freeze({
@@ -1318,6 +1324,9 @@ export default {
         openModal: true,
         action: "",
       },
+      importantStatuses,
+      garmentStatuses,
+      statuses: [],
       fabricSourcesForGarment: [],
       templates: [],
       measurementTemplates: [],
@@ -1354,6 +1363,16 @@ export default {
     };
   },
   mounted() {
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
+    this.fetchStatuses();
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
     this.updateInStockFabricName();
   },
@@ -1577,6 +1596,37 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses.filter((item) => {
+          if (
+            this.importantStatuses.find(
+              (status) => status.toUpperCase() == item.name.toUpperCase()
+            )
+          ) {
+            return true;
+          }
+
+          let status = resp.data.find(
+            (st) => st.name.toUpperCase() == item.name.toUpperCase()
+          );
+
+          if (status && !status.isVisible) {
+            return false;
+          }
+
+          return true;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;

@@ -583,8 +583,8 @@ export default {
       this.$refs.welcome.open();
     }
     this.calcTimeOfDay();
-    this.displayAppNotice();
     this.getIssuedGarments();
+    // this.displayAppNotice();
     // await this.getUnSubmittedGarments();
   },
   computed: {

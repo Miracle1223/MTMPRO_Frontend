@@ -257,7 +257,7 @@
                         status.name == 'New' ||
                         status.name == 'Submitted' ||
                         (status.name == 'Fabric Ordered' && isPOEnabled)
-                          ? 'pt-0'
+                          ? 'pt-0 mt-4'
                           : status.name == 'Alterations' && isAltsEnabled
                           ? 'pt-0 mt-n2 mb-1'
                           : ''
@@ -281,7 +281,7 @@
                         ></v-switch>
                         <v-slide-x-transition>
                           <v-text-field
-                            v-if="status.timer"
+                            v-if="status.isTimer"
                             v-model.number="status.timer"
                             style="max-width: 100px"
                             dense
@@ -335,11 +335,16 @@ export default {
       manufacturers: [],
       garmentStatuses,
       importantStatuses,
-      isCalendarEnabled: false,
+      // isCalendarEnabled: false,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "isAltsEnabled",
+      "isPOEnabled",
+      "isCalendarEnabled",
+    ]),
   },
   async created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
@@ -505,6 +510,9 @@ export default {
       }
     },
     onChangeTimer(status) {
+      if (!status.timer) {
+        status.timer = 1;
+      }
       if (!status.isTimer) {
         status.isTimer = true;
         status.isHighlight = false;
