@@ -21,6 +21,7 @@
                 label="Link Name"
                 v-model="linkName"
                 :rules="[rules.required]"
+                @keydown.enter.prevent
                 required
                 outlined
                 class="pr-3"
