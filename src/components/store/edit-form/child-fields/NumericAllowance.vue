@@ -1,0 +1,396 @@
+<template>
+  <div>
+    <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
+      <form autocomplete="off">
+        <v-row>
+          <v-col cols="3">
+            <v-text-field
+              :autofocus="$vuetify.breakpoint.smAndUp"
+              :class="
+                $vuetify.breakpoint.xsOnly
+                  ? 'd-none grey--text text--darken-1'
+                  : ''
+              "
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              v-model="numeric1"
+              v-on:keypress="isNumber($event)"
+              solo
+              flat
+              hide-details
+              class="input-border"
+              inputmode="decimal"
+              pattern="[0-9]*"
+            />
+          </v-col>
+          <v-col class="d-flex justify-center align-center">
+            <span class="grey--text" style="font-size: 36px">+</span>
+          </v-col>
+          <v-col cols="3">
+            <v-text-field
+              :class="
+                $vuetify.breakpoint.xsOnly
+                  ? 'd-none grey--text text--darken-1'
+                  : ''
+              "
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              v-model="numeric2"
+              v-on:keypress="isNumber($event)"
+              solo
+              flat
+              hide-details
+              class="input-border"
+              inputmode="decimal"
+              pattern="[0-9]*"
+            />
+          </v-col>
+          <v-col class="d-flex justify-center align-center">
+            <span class="grey--text" style="font-size: 36px">=</span>
+          </v-col>
+          <v-col cols="3">
+            <v-text-field
+              :class="
+                $vuetify.breakpoint.xsOnly
+                  ? 'd-none grey--text text--darken-1'
+                  : ''
+              "
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              :value="sumValue"
+              solo
+              flat
+              hide-details
+              class="input-border"
+              inputmode="decimal"
+              pattern="[0-9]*"
+              readonly
+            />
+          </v-col>
+        </v-row>
+        <v-btn
+          style="position: absolute; right: 12px; margin-top: -46px"
+          text
+          class="link-button"
+          @click="checkLinked"
+          v-if="isLinkedField"
+          :disabled="!curValue"
+          large
+          :color="applied ? 'success' : ''"
+        >
+          <span v-if="applied">Link Applied</span>
+          <span v-else>Apply Link</span>
+          <v-icon v-if="applied" size="18" right
+            >mdi-checkbox-multiple-marked-outline</v-icon
+          >
+          <v-icon v-else size="19" right>mdi-diversify</v-icon>
+        </v-btn>
+      </form>
+    </div>
+
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
+    </div>
+    <v-spacer></v-spacer>
+    <!-- <div class="w-100 text-right pt-5">
+      <v-btn
+        depressed
+        text
+        v-if="showclear"
+        @click="(numeric = null), update()"
+      >
+        <v-icon left>mdi-close</v-icon>
+        Clear</v-btn
+      >
+    </div> -->
+    <overwrite-modal
+      ref="overwriteModal"
+      @apply-to-empty="applyToEmpty"
+      @overwrite="applyToLinked"
+      :items="fields"
+    ></overwrite-modal>
+  </div>
+</template>
+
+<script>
+import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import { mapGetters } from "vuex";
+import mixin from "@/utils/mixin";
+import { fractions, getValues } from "@/utils/utils";
+import Keypad from "@/components/store/Keypad.vue";
+
+export default {
+  name: "EditDesignSelectNumeric",
+  components: {
+    OverwriteModal,
+    Keypad,
+  },
+  mixins: [mixin],
+  props: {
+    item: {
+      type: Object,
+      default: () => {},
+    },
+    showclear: {
+      type: Boolean,
+      default: true,
+    },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
+    bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  data() {
+    return {
+      numeric1: null,
+      numeric2: null,
+      initialVal: null,
+      delta: 0.25,
+      applied: false,
+      fields: [],
+    };
+  },
+  mounted() {
+    this.setDefault();
+  },
+  beforeDestroy() {
+    if (
+      this.bAutoLink &&
+      this.initialVal != this.curValue &&
+      !this.applied &&
+      this.curValue
+    ) {
+      this.applyToEmpty(true);
+    }
+  },
+  watch: {
+    curValue() {
+      this.update();
+    },
+  },
+  computed: {
+    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    isLinkedField() {
+      return this.linked.some((data) => {
+        return data.fields.some((f) => f.field.id == this.item.id);
+      });
+    },
+    sumValue() {
+      const v1 = +this.numeric1;
+      const v2 = +this.numeric2;
+      return v1 + v2;
+    },
+    curValue() {
+      const v1 = this.numeric1 || "";
+      const v2 = this.numeric2 || "";
+      return `${v1}#${v2}`;
+    },
+  },
+  methods: {
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46 &&
+        charCode !== 45
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
+    update() {
+      let updatedVal = this.item;
+      updatedVal["selected"] = this.curValue;
+      this.$emit("update", updatedVal);
+    },
+    setDefault() {
+      if (Object.keys(this.item).length) {
+        const [n1, n2] = getValues(this.item.selected);
+        this.numeric1 = n1;
+        this.numeric2 = n2;
+        this.initialVal = this.item.selected ? this.item.selected : "";
+      }
+    },
+    async checkLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.curValue,
+          gtfsId: vm.item.gtfsId,
+          customerId: vm.ongoingCustomer.id,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check", {
+          payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.fieldName = item.field.name;
+        });
+        vm.fields = resp.data;
+
+        if (vm.fields.length) {
+          vm.$refs.overwriteModal.open();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.curValue,
+          customerId: vm.ongoingCustomer.id,
+        };
+        await vm.$http.post("/linked-measurement/apply", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToEmpty(bAutoLink = false) {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.curValue,
+          customerId: vm.ongoingCustomer.id,
+          bAutoLink,
+        };
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        if (vm._isDestroyed) {
+          vm.$listeners["linked-applied"]();
+        } else {
+          vm.$emit("linked-applied");
+        }
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleKeyPad(key) {
+      if (key == "enter") {
+        this.$emit("next");
+      } else if (key == -1) {
+        if (this.numeric) {
+          this.numeric = this.numeric.slice(0, this.numeric.length - 1);
+        }
+      } else if (typeof key == "string") {
+        if (this.numeric) {
+          this.numeric += key;
+        } else {
+          this.numeric = key;
+        }
+      } else if (typeof key == "number") {
+        this.changeFloat(key);
+      }
+    },
+    changeFloat(key) {
+      if (this.numeric) {
+        let pos = `${this.numeric}`.indexOf(".");
+        if (pos != -1) {
+          this.numeric =
+            `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+        } else {
+          this.numeric += `${fractions[key]}`.slice(1);
+        }
+      } else {
+        this.numeric = fractions[key];
+      }
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
+<style lang="css"></style>

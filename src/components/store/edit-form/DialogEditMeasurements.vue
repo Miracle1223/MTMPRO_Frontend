@@ -620,6 +620,7 @@ import EditDesignTextArea from "@/components/store/edit-form/child-fields/TextAr
 import EditDesignUploadPhoto from "@/components/store/edit-form/child-fields/UploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/Boolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
+import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
@@ -665,6 +666,7 @@ export default {
     EditDesignSelectNumeric,
     EditDesignTextArea,
     DialogApplyTemplate,
+    EditDesignSelectNumericAllowance,
   },
   data() {
     return {
@@ -1106,7 +1108,9 @@ export default {
         case "NUMERIC":
           this.isComponent = "EditDesignSelectNumeric";
           break;
-
+        case "NUMERIC_ALLOWANCE":
+          this.isComponent = "EditDesignSelectNumericAllowance";
+          break;
         default:
           this.isComponent = null;
           break;

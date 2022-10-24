@@ -629,6 +629,7 @@ import EditDesignTextArea from "@/components/store/edit-form/child-fields/TextAr
 import EditDesignUploadPhoto from "@/components/store/edit-form/child-fields/UploadPhoto.vue";
 import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/Boolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
+import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
@@ -682,6 +683,7 @@ export default {
     DialogApplyTemplate,
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
+    EditDesignSelectNumericAllowance,
   },
   data() {
     return {
@@ -1288,6 +1290,9 @@ export default {
             break;
           case "NUMERIC":
             this.isComponent = "EditDesignSelectNumeric";
+            break;
+          case "NUMERIC_ALLOWANCE":
+            this.isComponent = "EditDesignSelectNumericAllowance";
             break;
           default:
             this.isComponent = null;
