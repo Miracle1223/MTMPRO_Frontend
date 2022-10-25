@@ -2588,9 +2588,9 @@ export default {
       }
     }
     &.yellow-bg {
-      background-color: #e2d9a9;
+      background-color: #fcfaed;
       &:hover {
-        background-color: #e2d9a9 !important;
+        background-color: #f4f2e4 !important;
       }
     }
   }
