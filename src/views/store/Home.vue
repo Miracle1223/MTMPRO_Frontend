@@ -67,7 +67,7 @@
 
     <v-row class="mt-3">
       <v-col class="col-sm-12 col-md-6">
-        <v-card outlined class="hover-card-outline">
+        <v-card outlined>
           <v-card-title class="title">
             Recent Orders
             <!-- <v-icon size="17" color="grey" class="ml-2" style="margin-top:3px">mdi-information-outline-outline</v-icon> -->
@@ -112,7 +112,7 @@
       </v-col>
       <!-- Issues -->
       <v-col class="col-sm-12 col-md-6">
-        <v-card outlined class="hover-card-outline">
+        <v-card outlined>
           <v-row no-gutters>
             <v-col md="8" sm="8">
               <v-card-title class="title"
@@ -175,7 +175,7 @@
       </v-col>
       <!-- Unsubmitted Garments -->
       <v-col class="col-sm-12 col-md-6">
-        <v-card outlined class="hover-card-outline">
+        <v-card outlined>
           <v-row no-gutters>
             <v-col md="12" sm="12">
               <v-card-title class="title"
@@ -231,7 +231,7 @@
       </v-col>
       <!-- Rush Orders -->
       <v-col class="col-sm-12 col-md-6">
-        <v-card outlined class="hover-card-outline">
+        <v-card outlined>
           <v-row no-gutters>
             <v-col md="8" sm="8">
               <v-card-title class="title"
@@ -298,7 +298,7 @@
       </v-col>
       <!-- Expected Arrivals -->
       <v-col class="col-sm-12 col-md-6">
-        <v-card outlined class="hover-card-outline">
+        <v-card outlined>
           <v-row no-gutters>
             <v-col md="8" sm="8">
               <v-card-title class="title"
@@ -361,7 +361,7 @@
 
       <!-- <v-col class="col-sm-12 col-md-6">
         Upcoming Birthdays
-        <v-card outlined class="hover-card-outline">
+        <v-card outlined >
           <v-row no-gutters>
             <v-col md="8" sm="8">
               <v-card-title>Birthdays</v-card-title>

@@ -171,27 +171,7 @@
             </template>
           </v-switch>
         </div>
-        <!-- Search Bar -->
-        <div
-          class="mt-3 mb-2"
-          style="max-width: fit-content"
-          v-if="
-            field.inputType == 'SINGLE_SELECT' ||
-            field.inputType == 'MULTI_SELECT'
-          "
-        >
-          <v-switch
-            class="ma-0"
-            color="primary darken-1"
-            dense
-            inset
-            hide-details
-            tabindex="6"
-            label="Display search bar"
-            v-model="isDisplaySearch"
-          >
-          </v-switch>
-        </div>
+
         <!-- Show Hint -->
         <div
           class="mt-3 mb-2"
@@ -209,7 +189,7 @@
           >
             <template v-slot:label>
               <div>
-                Add Instructions
+                Add instructions
                 <v-tooltip bottom max-width="250">
                   <template v-slot:activator="{ on }">
                     <v-icon
@@ -242,6 +222,27 @@
             v-if="isShowHint"
           ></v-text-field>
         </v-slide-x-transition>
+        <!-- Search Bar -->
+        <div
+          class="mt-3 mb-2"
+          style="max-width: fit-content"
+          v-if="
+            field.inputType == 'SINGLE_SELECT' ||
+            field.inputType == 'MULTI_SELECT'
+          "
+        >
+          <v-switch
+            class="ma-0"
+            color="primary darken-1"
+            dense
+            inset
+            hide-details
+            tabindex="6"
+            label="Display search bar"
+            v-model="isDisplaySearch"
+          >
+          </v-switch>
+        </div>
         <div class="mt-5">
           <v-slide-y-reverse-transition>
             <div
@@ -256,7 +257,7 @@
 
               <!-- Gallery Option -->
               <v-row>
-                <v-col class="col-5">
+                <v-col class="col-4">
                   <v-radio-group
                     dense
                     v-model="gallery"
@@ -282,8 +283,20 @@
                     </v-radio>
                   </v-radio-group>
                 </v-col>
-                <v-col class="col-7">
+                <v-col class="col-8">
                   <v-row no-gutters v-if="gallery">
+                    <!-- <v-col class="cols-md-2 px-1">
+                      <v-card
+                        @click="gallerySize = 'sm'"
+                        outlined
+                        :class="{ card_select: gallerySize === 'sm' }"
+                        class="text-center pa-1 hover-card-outline"
+                        ><v-icon size="24">mdi-view-list</v-icon>
+                        <v-card-text class="pa-0"
+                          >X-Small List</v-card-text
+                        ></v-card
+                      >
+                    </v-col> -->
                     <v-col class="cols-md-2 px-1">
                       <v-card
                         @click="gallerySize = 'sm'"
@@ -291,7 +304,9 @@
                         :class="{ card_select: gallerySize === 'sm' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-comfy</v-icon>
-                        <v-card-text class="pa-0">Small</v-card-text></v-card
+                        <v-card-text class="pa-0"
+                          >Small Grid</v-card-text
+                        ></v-card
                       >
                     </v-col>
                     <v-col class="cols-md-2 px-1">
@@ -302,7 +317,9 @@
                         :class="{ card_select: gallerySize === 'md' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-grid</v-icon>
-                        <v-card-text class="pa-0">Medium</v-card-text></v-card
+                        <v-card-text class="pa-0"
+                          >Medium Grid</v-card-text
+                        ></v-card
                       >
                     </v-col>
                     <v-col class="cols-md-2 px-1">
@@ -313,7 +330,9 @@
                         :class="{ card_select: gallerySize === 'lg' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-rectangle</v-icon>
-                        <v-card-text class="pa-0">Large</v-card-text></v-card
+                        <v-card-text class="pa-0"
+                          >Large Grid</v-card-text
+                        ></v-card
                       >
                     </v-col>
                   </v-row>
@@ -452,7 +471,10 @@
                             @mouseup="dragItem = false"
                             @mouseleave="dragItem = false"
                           >
-                            <v-icon class="handle move" size="20"
+                            <v-icon
+                              class="handle move"
+                              size="20"
+                              style="margin-top: 1px"
                               >mdi-drag-horizontal-variant</v-icon
                             >
                           </v-list-item-icon>
@@ -461,7 +483,11 @@
                           <v-list-item-content>
                             <v-card-text class="pa-0 black--text">
                               <div
-                                :style="field.mfCode ? 'margin-top: 2px' : ''"
+                                :style="
+                                  field.mfCode
+                                    ? 'margin-top: 2px'
+                                    : 'margin-top: -3px'
+                                "
                               >
                                 {{ opt.value }}
                               </div>
@@ -495,9 +521,13 @@
                             </div>
                           </v-list-item-icon>
                           <v-list-item-icon
-                            class="field-buttons"
+                            class="field-buttons justify-end"
                             v-if="$vuetify.breakpoint.smAndUp"
-                            style="min-width: 114px; margin-top: 11px"
+                            style="
+                              min-width: 114px;
+                              margin-top: 12px;
+                              margin-right: 2px;
+                            "
                             ><div v-if="!dragItem && !drag">
                               <v-btn
                                 tabindex="15"
@@ -507,7 +537,7 @@
                                 depressed
                               >
                                 <v-icon left size="15">mdi-pencil</v-icon>
-                                Edit Option
+                                Edit
                               </v-btn>
                               <v-btn icon small @click="removeOption(i)">
                                 <v-icon size="16" color="error">
