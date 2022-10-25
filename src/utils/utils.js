@@ -284,7 +284,6 @@ const filters = {
             const a = getValues(value.selected);
             const sum = +a[0] + +a[1];
             returnVal = `${a[0]}+${a[1]}=${sum}`;
-            console.log(returnVal);
           }
           break;
         default:

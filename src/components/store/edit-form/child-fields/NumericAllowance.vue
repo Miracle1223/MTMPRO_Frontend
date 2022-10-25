@@ -5,6 +5,7 @@
         <v-row>
           <v-col cols="3">
             <v-text-field
+              ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
               :class="
                 $vuetify.breakpoint.xsOnly
@@ -21,6 +22,7 @@
               class="input-border"
               inputmode="decimal"
               pattern="[0-9]*"
+              @focus="curInput = $refs.textField1"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -28,6 +30,7 @@
           </v-col>
           <v-col cols="3">
             <v-text-field
+              ref="textField2"
               :class="
                 $vuetify.breakpoint.xsOnly
                   ? 'd-none grey--text text--darken-1'
@@ -43,6 +46,7 @@
               class="input-border"
               inputmode="decimal"
               pattern="[0-9]*"
+              @focus="curInput = $refs.textField2"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -120,7 +124,7 @@ import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
 
 export default {
-  name: "EditDesignSelectNumeric",
+  name: "EditDesignSelectNumericAllowance",
   components: {
     OverwriteModal,
     Keypad,
@@ -156,6 +160,7 @@ export default {
       delta: 0.25,
       applied: false,
       fields: [],
+      curInput: null,
     };
   },
   mounted() {
@@ -359,34 +364,46 @@ export default {
       }
     },
     handleKeyPad(key) {
+      let numeric = "";
+      if (this.curInput == this.$refs.textField1) {
+        numeric = this.numeric1;
+      } else if (this.curInput == this.$refs.textField2) {
+        numeric = this.numeric2;
+      }
       if (key == "enter") {
         this.$emit("next");
       } else if (key == -1) {
-        if (this.numeric) {
-          this.numeric = this.numeric.slice(0, this.numeric.length - 1);
+        if (numeric) {
+          numeric = numeric.slice(0, numeric.length - 1);
         }
       } else if (typeof key == "string") {
-        if (this.numeric) {
-          this.numeric += key;
+        if (numeric) {
+          numeric += key;
         } else {
-          this.numeric = key;
+          numeric = key;
         }
       } else if (typeof key == "number") {
-        this.changeFloat(key);
+        numeric = this.changeFloat(numeric, key);
+      }
+
+      if (this.curInput == this.$refs.textField1) {
+        this.numeric1 = numeric;
+      } else if (this.curInput == this.$refs.textField2) {
+        this.numeric2 = numeric;
       }
     },
-    changeFloat(key) {
-      if (this.numeric) {
-        let pos = `${this.numeric}`.indexOf(".");
+    changeFloat(numeric, key) {
+      if (numeric) {
+        let pos = `${numeric}`.indexOf(".");
         if (pos != -1) {
-          this.numeric =
-            `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+          numeric = `${numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
         } else {
-          this.numeric += `${fractions[key]}`.slice(1);
+          numeric += `${fractions[key]}`.slice(1);
         }
       } else {
-        this.numeric = fractions[key];
+        numeric = fractions[key];
       }
+      return numeric;
     },
   },
 };
