@@ -51,6 +51,23 @@ const isSelectedSSPDF = function (v) {
   }
 };
 
+const getValues = function (value) {
+  if (!value) {
+    return ["", ""];
+  }
+
+  const arr = value.split("#");
+  let a = "",
+    b = "";
+  if (arr[0]) {
+    a = arr[0];
+  }
+  if (arr[1]) {
+    b = arr[1];
+  }
+  return [a, b];
+};
+
 const inputTypeMap = {
   NUMERIC: "Number",
   ALPHA_NUM: "Text",
@@ -227,6 +244,14 @@ const filters = {
       console.log(e.message);
     }
   },
+  allowance(value) {
+    if (!value || value == "#") {
+      return "";
+    }
+    const a = getValues(value);
+    const sum = +a[0] + +a[1];
+    return `${a[0]}+${a[1]}=${sum}`;
+  },
   isSelected(value) {
     const { inputType } = value || {};
     let returnVal = "";
@@ -261,6 +286,13 @@ const filters = {
           break;
         case "NUMERIC":
           returnVal = value.selected;
+          break;
+        case "NUMERIC_ALLOWANCE":
+          {
+            const a = getValues(value.selected);
+            const sum = +a[0] + +a[1];
+            returnVal = `${a[0]}+${a[1]}=${sum}`;
+          }
           break;
         default:
           returnVal = "";
@@ -926,6 +958,7 @@ export {
   formatFabricLength,
   formatFabricLengthForAttrs,
   formatFabricLengthForAlterations,
+  getValues,
   times,
   am_pm,
   timezones,
