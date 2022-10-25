@@ -551,6 +551,7 @@
               >
                 <component
                   v-if="showComponent"
+                  ref="curComponent"
                   :is="isComponent"
                   :item="selectedChildElement"
                   :unit="
@@ -1228,11 +1229,27 @@ export default {
       this.setComponent();
     },
     nextItem() {
+      if (
+        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.$refs.curComponent &&
+        this.$refs.curComponent.next &&
+        !this.$refs.curComponent.next()
+      ) {
+        return;
+      }
       if (this.item < this.tcounter - 1) {
         this.item++;
       }
     },
     previousItem() {
+      if (
+        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.$refs.curComponent &&
+        this.$refs.curComponent.prev &&
+        !this.$refs.curComponent.prev()
+      ) {
+        return;
+      }
       if (this.item > 0) {
         this.item--;
       }
