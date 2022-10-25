@@ -506,14 +506,13 @@ export default Vue.extend({
         title: "Garments",
         path: "/garments",
       },
-
-      {
-        title: "Fabric Orders",
-        path: "/fabric-orders",
-      },
       {
         title: "Calendar",
         path: "/calendar",
+      },
+      {
+        title: "Fabric Orders",
+        path: "/fabric-orders",
       },
       // {
       //   title: "Alterations",

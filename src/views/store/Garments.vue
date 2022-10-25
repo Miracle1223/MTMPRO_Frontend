@@ -701,6 +701,7 @@
                     <GarmentStatusList
                       :ref="'garmentStatusList' + item.id"
                       :garmentId="item.garmentId"
+                      :statuses="statuses"
                       @fetch-data="fetchGarment(item.garmentId)"
                       @prompt="
                         garment = item;
@@ -2444,7 +2445,7 @@ export default {
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
-        if (scrollTop) {
+        if (scrollTop && this.total != this.orders.length) {
           this.fetchAllOrders(true);
         }
       }
@@ -2587,14 +2588,19 @@ export default {
       }
     }
     &.yellow-bg {
-      background-color: #e2d9a9;
+      background-color: #fcfaed;
       &:hover {
-        background-color: #e2d9a9 !important;
+        background-color: #f4f2e4 !important;
       }
     }
   }
   .v-data-table__wrapper {
     padding-bottom: 50px;
+  }
+
+  .v-data-table__progress {
+    position: sticky;
+    top: 82px;
   }
 }
 
