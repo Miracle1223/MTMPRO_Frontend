@@ -1,209 +1,147 @@
 <template>
-  <v-container class="pt-0">
-    <v-row style="height: 100vh">
-      <v-col class="col-md-4 text-right px-7 pt-10" style="background: #f9f9f9">
-        <v-card outlined>
-          <v-date-picker
-            header-color="secondary"
-            color="primary"
-            full-width
-            v-model="date"
-            min="2022-05-11"
-            max="2022-12-30"
-            @change="onChangeDate"
-            :picker-date.sync="pickerDate"
-            :allowed-dates="allowedDates"
-          ></v-date-picker>
-        </v-card>
-      </v-col>
-      <v-divider vertical></v-divider>
-      <v-col class="col-md-8">
-        <!-- <v-tabs class="mt-5">
+  <div>
+    <v-container fluid class="pt-0">
+      <v-row style="height: calc(100vh - 46px)">
+        <v-col
+          class="col-md-4 text-right px-7 pt-10 background justify-end d-flex h-100"
+        >
+          <v-card
+            outlined
+            max-width="400"
+            style="height: fit-content; padding-bottom: 20px"
+            class="mr-3 mt-5"
+          >
+            <v-date-picker
+              header-color="secondary"
+              color="primary"
+              full-width
+              v-model="date"
+              min="2022-05-11"
+              max="2022-12-30"
+              @change="onChangeDate"
+              :picker-date.sync="pickerDate"
+              :allowed-dates="allowedDates"
+            ></v-date-picker>
+          </v-card>
+        </v-col>
+        <v-divider vertical></v-divider>
+        <v-col class="col-md-8">
+          <!-- <v-tabs class="mt-5">
   <v-tab>Due Dates</v-tab>
   <v-tab>Statuses</v-tab>
   <v-tab-item></v-tab-item>
   <v-tab-item></v-tab-item>
 </v-tabs> -->
 
-        <v-card flat>
-          <!-- <v-card-title class="title headline pt-7 pb-7">
+          <v-card flat max-width="820" class="pt-7">
+            <!-- <v-card-title class="title headline pt-7 pb-7">
             Status Updates
           </v-card-title> -->
 
-          <v-card-text class="pt-7">
-            <div class="mb-2" v-if="expectedByGarments.length">
-              <v-chip label small dark color="grey darken-3">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-calendar-alert</v-icon
-                >
-                Client Need-By Date
-              </v-chip>
-              <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-calendar-today</v-icon
-                >
-                Due Today
-              </v-chip>
-            </div>
-            <div class="mb-8" v-if="expectedByGarments.length">
-              <calendar-garment-table
-                :shippingGarments="expectedByGarments"
-                :headers="headers"
-                :tags="tags"
-              ></calendar-garment-table>
-            </div>
-
-            <div v-if="shippingGarments.length">
-              <v-chip label small dark color="grey darken-3">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-airplane-clock</v-icon
-                >
-                Est Shipping Date
-              </v-chip>
-              <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-calendar-today</v-icon
-                >
-                Due Today
-              </v-chip>
-            </div>
-            <div class="mb-8" v-if="shippingGarments.length">
-              <calendar-garment-table
-                :shippingGarments="shippingGarments"
-                :headers="headers"
-                :tags="tags"
-              ></calendar-garment-table>
-            </div>
-
-            <template v-for="(status, i) in statuses">
-              <div
-                :key="i"
-                v-if="
-                  (status.isTimer || status.name == 'Alterations') &&
-                  getTableGarments(status.name).length
-                "
-              >
-                <div>
-                  <v-chip label small dark :color="status.color">
+            <v-card-text class="pt-7">
+              <v-fade-transition leave-absolute>
+                <div class="mb-2" v-if="expectedByGarments.length">
+                  <v-chip label dark color="grey darken-3">
                     <v-icon
                       size="15"
                       color="white"
                       style="opacity: 0.6"
                       left
                       class="mr-3"
-                      >{{ status.icon }}</v-icon
-                    >{{ status.name }}
+                      >mdi-calendar-alert</v-icon
+                    >
+                    Client Need-By Date
                   </v-chip>
-                  <v-chip label small color="grey lighten-3" class="ml-2">
-                    <template v-if="status.name == 'Alterations'">
-                      Due Date
-                    </template>
-                    <template v-else>
-                      <v-icon left size="16" color="grey darken-2"
-                        >mdi-timer-outline</v-icon
-                      >
-                      {{ status.timer }} days
-                    </template>
+                  <v-chip label color="grey lighten-3" class="ml-2">
+                    <v-icon left size="16" color="grey darken-2"
+                      >mdi-calendar-today</v-icon
+                    >
+                    Due Today
                   </v-chip>
                 </div>
-                <div class="mb-8">
+                <div class="mt-3 mb-8" v-if="expectedByGarments.length">
                   <calendar-garment-table
-                    :shippingGarments="getTableGarments(status.name)"
+                    :shippingGarments="expectedByGarments"
                     :headers="headers"
                     :tags="tags"
                   ></calendar-garment-table>
                 </div>
-              </div>
-            </template>
-
-            <!-- <div>
-              <v-chip label small dark color="#507eab">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-content-cut</v-icon
-                >In Production
-              </v-chip>
-              <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-timer-outline</v-icon
-                >
-                20 days
-              </v-chip>
-            </div>
-            <v-divider class="mt-2"></v-divider>
-            <div class="mb-8">list of garments here</div>
-            <div>
-              <v-chip label small dark color="#723d5a">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-tag</v-icon
-                >Alterations
-              </v-chip>
-              <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon left size="16" color="grey darken-2"
-                  >mdi-calendar-today</v-icon
-                >
-                Due Today
-              </v-chip>
-              <v-icon class="mx-4" size="25" color="grey"
-                >mdi-arrow-right-thin</v-icon
-              >
-              <v-chip label small dark color="#99567a">
-                <v-icon
-                  size="16"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-tag-check</v-icon
-                >Alterations Ready
-              </v-chip>
-            </div>
-            <v-divider class="mt-2"></v-divider>
-            <div class="mb-8">list of garments here</div>
-            <div>
-              <v-chip label small dark color="#39417e">
-                <v-icon
-                  size="15"
-                  color="white"
-                  style="opacity: 0.6"
-                  left
-                  class="mr-3"
-                  >mdi-airplane</v-icon
-                >Shipped from Mfr
-              </v-chip>
-              <v-chip label small color="grey lighten-3" class="ml-2">
-                <v-icon size="16" left color="grey darken-2"
-                  >mdi-timer-outline</v-icon
-                >
-                4 days
-              </v-chip>
-            </div>
-            <v-divider class="mt-2"></v-divider>
-            <div class="mb-8">list of garments here</div> -->
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+              </v-fade-transition>
+              <v-fade-transition leave-absolute>
+                <div v-if="shippingGarments.length">
+                  <v-chip label dark color="grey darken-3">
+                    <v-icon
+                      size="15"
+                      color="white"
+                      style="opacity: 0.6"
+                      left
+                      class="mr-3"
+                      >mdi-airplane-clock</v-icon
+                    >
+                    Est Shipping Date
+                  </v-chip>
+                  <v-chip label color="grey lighten-3" class="ml-2">
+                    <v-icon left size="16" color="grey darken-2"
+                      >mdi-calendar-today</v-icon
+                    >
+                    Due Today
+                  </v-chip>
+                </div>
+                <div class="mb-8" v-if="shippingGarments.length">
+                  <calendar-garment-table
+                    :shippingGarments="shippingGarments"
+                    :headers="headers"
+                    :tags="tags"
+                  ></calendar-garment-table>
+                </div>
+              </v-fade-transition>
+              <v-fade-transition leave-absolute>
+                <template v-for="(status, i) in statuses">
+                  <div
+                    :key="i"
+                    v-if="
+                      (status.isTimer || status.name == 'Alterations') &&
+                      getTableGarments(status.name).length
+                    "
+                  >
+                    <div>
+                      <v-chip label dark :color="status.color">
+                        <v-icon
+                          size="15"
+                          color="white"
+                          style="opacity: 0.6"
+                          class="mr-2"
+                          >{{ status.icon }}</v-icon
+                        >{{ status.name }}
+                      </v-chip>
+                      <v-chip label color="grey lighten-3" class="ml-3">
+                        <template v-if="status.name == 'Alterations'">
+                          Due Date
+                        </template>
+                        <template v-else>
+                          <v-icon left size="16" color="grey darken-2"
+                            >mdi-timer-outline</v-icon
+                          >
+                          {{ status.timer }} days
+                        </template>
+                      </v-chip>
+                    </div>
+                    <div class="mt-4 mb-8">
+                      <calendar-garment-table
+                        :shippingGarments="getTableGarments(status.name)"
+                        :headers="headers"
+                        :tags="tags"
+                      ></calendar-garment-table>
+                    </div>
+                  </div>
+                </template>
+              </v-fade-transition>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
 </template>
 
 <script>
@@ -506,6 +444,15 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-picker--date::v-deep .v-date-picker-title__date {
+  // font-family: "Montserrat";
+  // font-weight: 300;
+  font-size: 1.6rem !important;
+  font-weight: 300;
+  text-transform: uppercase;
+  font-family: "Montserrat" !important;
+  letter-spacing: 0.1rem !important;
+}
 tbody tr {
   .hover-icon {
     opacity: 0;

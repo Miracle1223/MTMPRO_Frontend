@@ -22,6 +22,17 @@ export default {
         return false;
       }
     },
+    isMobile() {
+      if (
+        /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        )
+      ) {
+        return true;
+      } else {
+        return false;
+      }
+    },
     isStandAlone() {
       // Detects if device is in standalone mode
       const isInStandaloneMode = () =>
