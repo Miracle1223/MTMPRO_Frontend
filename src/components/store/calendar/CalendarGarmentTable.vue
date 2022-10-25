@@ -7,6 +7,11 @@
     no-data-text="No garments"
     :mobile-breakpoint="200"
     hide-default-footer
+    hide-default-header
+    style="
+      border-top: thin solid rgba(0, 0, 0, 0.058);
+      border-bottom: thin solid rgba(0, 0, 0, 0.058);
+    "
   >
     <!-- :item-class="itemRowBackground" -->
     <template v-slot:[`item.customer`]="{ item }">
