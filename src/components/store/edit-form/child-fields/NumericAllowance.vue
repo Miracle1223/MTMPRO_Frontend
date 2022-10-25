@@ -371,7 +371,10 @@ export default {
         numeric = this.numeric2;
       }
       if (key == "enter") {
-        this.$emit("next");
+        if (this.next()) {
+          this.$emit("next");
+        }
+        return;
       } else if (key == -1) {
         if (numeric) {
           numeric = numeric.slice(0, numeric.length - 1);
@@ -391,6 +394,28 @@ export default {
       } else if (this.curInput == this.$refs.textField2) {
         this.numeric2 = numeric;
       }
+    },
+    next() {
+      if (this.curInput == this.$refs.textField2) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField1) {
+        this.$nextTick(() => {
+          this.$refs.textField2.$refs.input.focus();
+        });
+      }
+      return false;
+    },
+    prev() {
+      if (this.curInput == this.$refs.textField1) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField2) {
+        this.$nextTick(() => {
+          this.$refs.textField1.$refs.input.focus();
+        });
+      }
+      return false;
     },
     changeFloat(numeric, key) {
       if (numeric) {

@@ -382,6 +382,13 @@
                       </div>
                     </v-list-item-content>
 
+                    <!-- allowance -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
+                    >
+                      {{ item.value | allowance }}
+                    </v-list-item-content>
                     <!-- all other fields -->
 
                     <v-list-item-content
@@ -692,6 +699,23 @@
                       </template>
                     </v-list-item-content>
 
+                    <!-- allowance -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
+                    >
+                      <template v-if="hasLastLockedField(item)">
+                        <span class="highlighted-field">
+                          {{ item.value | allowance }}
+                        </span>
+                        <br />
+                        <span class="locked-field">
+                          {{ getLastLockedField(item) | allowance }}
+                        </span>
+                      </template>
+                      <template v-else>{{ item.value | allowance }}</template>
+                    </v-list-item-content>
+
                     <!-- all other field types -->
 
                     <v-list-item-content class="field-value" v-else>
@@ -963,6 +987,13 @@
                         </div>
                       </v-list-item-content>
 
+                      <!-- allowance -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
+                      >
+                        {{ item.value | allowance }}
+                      </v-list-item-content>
                       <!-- all other fields -->
 
                       <v-list-item-content
@@ -1280,6 +1311,23 @@
                             </ul>
                           </div>
                         </template>
+                      </v-list-item-content>
+
+                      <!-- allowance -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
+                      >
+                        <template v-if="hasLastLockedField(item)">
+                          <span class="highlighted-field">{{
+                            item.value | allowance
+                          }}</span>
+                          <br />
+                          <span class="locked-field">
+                            {{ getLastLockedField(item) | allowance }}
+                          </span>
+                        </template>
+                        <template v-else>{{ item.value | allowance }}</template>
                       </v-list-item-content>
 
                       <!-- all other fields -->

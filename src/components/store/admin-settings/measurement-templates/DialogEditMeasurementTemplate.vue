@@ -460,6 +460,7 @@
               <v-card-text>
                 <component
                   v-if="showComponent"
+                  ref="curComponent"
                   :is="isComponent"
                   :item="selectedChildElement"
                   :unit="fabric_unit"
@@ -574,7 +575,7 @@ export default {
       checkForm: false,
       requiredShake: false,
       isOpen: false,
-      item: 0,
+      item: -1,
       selectedChildElement: null,
       isComponent: null,
       handleDoneLoading: false,
@@ -606,6 +607,7 @@ export default {
           this.selectedChildElement = founditem;
         }
       });
+      console.log(index, this.selectedChildElement);
       this.setComponent();
       if (index < this.tcounter - 1 && this.$refs[`scroll-to-${index}`]) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
@@ -759,9 +761,10 @@ export default {
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
           return el.form.map((el) => {
-            el["tid"] = tcounter++;
             if (el.inputType == "SECTION") {
-              el["tid"] = 0;
+              el["tid"] = -1;
+            } else {
+              el["tid"] = tcounter++;
             }
           });
         });
@@ -917,9 +920,10 @@ export default {
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
           return el.form.map((el) => {
-            el["tid"] = tcounter++;
             if (el.inputType == "SECTION") {
-              el["tid"] = 0;
+              el["tid"] = -1;
+            } else {
+              el["tid"] = tcounter++;
             }
           });
         });
@@ -977,6 +981,9 @@ export default {
     open() {
       this.isOpen = true;
       this.setDefault();
+      this.$nextTick(() => {
+        this.item = 0;
+      });
       this.templateData = [];
       this.templateGarmentName = null;
     },
@@ -999,11 +1006,27 @@ export default {
       this.setComponent();
     },
     nextItem() {
+      if (
+        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.$refs.curComponent &&
+        this.$refs.curComponent.next &&
+        !this.$refs.curComponent.next()
+      ) {
+        return;
+      }
       if (this.item < this.tcounter - 1) {
         this.item++;
       }
     },
     previousItem() {
+      if (
+        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.$refs.curComponent &&
+        this.$refs.curComponent.prev &&
+        !this.$refs.curComponent.prev()
+      ) {
+        return;
+      }
       if (this.item > 0) {
         this.item--;
       }

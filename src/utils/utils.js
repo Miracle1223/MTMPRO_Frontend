@@ -244,6 +244,14 @@ const filters = {
       console.log(e.message);
     }
   },
+  allowance(value) {
+    if (!value || value == "#") {
+      return "";
+    }
+    const a = getValues(value);
+    const sum = +a[0] + +a[1];
+    return `${a[0]}+${a[1]}=${sum}`;
+  },
   isSelected(value) {
     const { inputType } = value || {};
     let returnVal = "";

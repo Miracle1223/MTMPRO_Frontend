@@ -97,6 +97,23 @@
               </template>
             </v-list-item-content>
             <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"
+            >
+              <template v-if="hasLastLockedField(item)">
+                <span class="highlighted-field">{{
+                  item.selectedItem | allowance
+                }}</span>
+                <br />
+                <span class="locked-field">{{
+                  getLastLockedField(item) | allowance
+                }}</span>
+              </template>
+              <template v-else>
+                {{ item.selectedItem | allowance }}
+              </template>
+            </v-list-item-content>
+            <v-list-item-content
               class="field-value multi-select-content"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
