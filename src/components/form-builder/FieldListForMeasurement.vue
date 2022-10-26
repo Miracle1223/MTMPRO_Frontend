@@ -192,6 +192,9 @@
                         > -->
                         Section Header
                       </div>
+                      <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
+                        Measurement + Allowance
+                      </div>
                     </v-card-text></v-list-item-content
                   >
 
@@ -530,6 +533,9 @@
                         >mdi-format-size</v-icon
                       > -->
                       Section Header
+                    </div>
+                    <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
+                      Measurement + Allowance
                     </div>
                   </v-card-text></v-list-item-content
                 >

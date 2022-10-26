@@ -97,6 +97,26 @@
               </template>
             </v-list-item-content>
             <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"
+            >
+              <template v-if="hasLastLockedField(item)">
+                <span
+                  class="highlighted-field"
+                  v-html="$options.filters.allowance(item.selectedItem)"
+                ></span>
+                <br />
+                <span
+                  class="locked-field"
+                  v-html="$options.filters.allowance(getLastLockedField(item))"
+                ></span>
+              </template>
+              <span
+                v-html="$options.filters.allowance(item.selectedItem)"
+                v-else
+              ></span>
+            </v-list-item-content>
+            <v-list-item-content
               class="field-value multi-select-content"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >
