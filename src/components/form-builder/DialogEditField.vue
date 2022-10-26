@@ -122,8 +122,16 @@
           <template v-slot:item="inputType">
             <v-list class="py-0">
               <v-list-item class="pl-1" style="height: 64px; min-height: 64px">
-                <v-list-item-icon style="margin-top: 20px">
+                <v-list-item-icon
+                  style="margin-top: 20px"
+                  class="d-flex justify-center align-center"
+                >
                   <v-icon size="22">{{ inputType.item.icon }}</v-icon>
+                  <span v-if="inputType.item.type == 'NUMERIC_ALLOWANCE'"
+                    ><v-icon size="14" style="margin: -7px -8px 0 -2px"
+                      >mdi-plus</v-icon
+                    ></span
+                  >
                 </v-list-item-icon>
                 <v-list-item-title style="margin-top: 3px">
                   <div style="font-size: 0.875rem">
@@ -667,6 +675,12 @@ export default {
           name: "Measurement",
           type: "NUMERIC",
           hint: "Positive or negative number values",
+          icon: "mdi-numeric",
+        },
+        {
+          name: "Measurement + Allowance",
+          type: "NUMERIC_ALLOWANCE",
+          hint: "Positive or negative number values with place for allowance",
           icon: "mdi-numeric",
         },
         {

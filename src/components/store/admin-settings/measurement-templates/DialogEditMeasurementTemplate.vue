@@ -415,6 +415,11 @@
                         >mdi-checkbox-marked-outline</v-icon
                       ></span
                     >
+                    <span
+                      class="form-value"
+                      v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'"
+                      v-html="$options.filters.isSelected(cfsubitem)"
+                    ></span>
                     <span class="form-value" v-else>{{
                       cfsubitem | isSelected
                     }}</span>
@@ -460,6 +465,7 @@
               <v-card-text>
                 <component
                   v-if="showComponent"
+                  ref="curComponent"
                   :is="isComponent"
                   :item="selectedChildElement"
                   :unit="fabric_unit"
@@ -519,6 +525,7 @@ import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/N
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
+import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
@@ -566,13 +573,14 @@ export default {
     DialogApplyTemplate,
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
+    EditDesignSelectNumericAllowance,
   },
   data() {
     return {
       checkForm: false,
       requiredShake: false,
       isOpen: false,
-      item: 0,
+      item: -1,
       selectedChildElement: null,
       isComponent: null,
       handleDoneLoading: false,
@@ -604,6 +612,7 @@ export default {
           this.selectedChildElement = founditem;
         }
       });
+      console.log(index, this.selectedChildElement);
       this.setComponent();
       if (index < this.tcounter - 1 && this.$refs[`scroll-to-${index}`]) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
@@ -757,9 +766,10 @@ export default {
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
           return el.form.map((el) => {
-            el["tid"] = tcounter++;
             if (el.inputType == "SECTION") {
-              el["tid"] = 0;
+              el["tid"] = -1;
+            } else {
+              el["tid"] = tcounter++;
             }
           });
         });
@@ -915,9 +925,10 @@ export default {
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
           return el.form.map((el) => {
-            el["tid"] = tcounter++;
             if (el.inputType == "SECTION") {
-              el["tid"] = 0;
+              el["tid"] = -1;
+            } else {
+              el["tid"] = tcounter++;
             }
           });
         });
@@ -975,6 +986,9 @@ export default {
     open() {
       this.isOpen = true;
       this.setDefault();
+      this.$nextTick(() => {
+        this.item = 0;
+      });
       this.templateData = [];
       this.templateGarmentName = null;
     },
@@ -997,11 +1011,27 @@ export default {
       this.setComponent();
     },
     nextItem() {
+      if (
+        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.$refs.curComponent &&
+        this.$refs.curComponent.next &&
+        !this.$refs.curComponent.next()
+      ) {
+        return;
+      }
       if (this.item < this.tcounter - 1) {
         this.item++;
       }
     },
     previousItem() {
+      if (
+        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.$refs.curComponent &&
+        this.$refs.curComponent.prev &&
+        !this.$refs.curComponent.prev()
+      ) {
+        return;
+      }
       if (this.item > 0) {
         this.item--;
       }
@@ -1058,6 +1088,9 @@ export default {
             break;
           case "NUMERIC":
             this.isComponent = "EditDesignSelectNumeric";
+            break;
+          case "NUMERIC_ALLOWANCE":
+            this.isComponent = "EditDesignSelectNumericAllowance";
             break;
           default:
             this.isComponent = null;

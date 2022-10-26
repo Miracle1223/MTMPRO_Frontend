@@ -20,6 +20,7 @@
               <v-text-field
                 label="Link Name"
                 v-model="linkName"
+                @keydown.enter.prevent
                 :rules="[rules.required]"
                 required
                 outlined
