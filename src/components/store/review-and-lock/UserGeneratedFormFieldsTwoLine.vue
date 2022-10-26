@@ -119,17 +119,20 @@
               v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"
             >
               <template v-if="hasLastLockedField(item)">
-                <span class="highlighted-field">{{
-                  item.selectedItem | allowance
-                }}</span>
+                <span
+                  class="highlighted-field"
+                  v-html="$options.filters.allowance(item.selectedItem)"
+                ></span>
                 <br />
-                <span class="locked-field">{{
-                  getLastLockedField(item) | allowance
-                }}</span>
+                <span
+                  class="locked-field"
+                  v-html="$options.filters.allowance(item.selectedItem)"
+                ></span>
               </template>
-              <template v-else>
-                {{ item.selectedItem | allowance }}
-              </template>
+              <span
+                v-html="$options.filters.allowance(item.selectedItem)"
+                v-else
+              ></span>
             </v-list-item-content>
             <v-list-item-content
               class="field-value multi-select-content"

@@ -194,19 +194,29 @@
       min-width: 60% !important;
     }
 
-    .field-value {
+    .field-value::v-deep {
       min-width: 40% !important;
+      .math-symbol {
+        font-size: 1.06rem;
+        margin: 0 4px;
+        max-width: min-content;
+      }
     }
   }
 }
 
 //Field Values
 .field-name,
-.field-value {
+.field-value::v-deep {
   font-size: 0.875rem;
   white-space: normal;
   overflow: visible;
   align-self: flex-start; //aligns top
+  .math-symbol {
+    font-size: 1.06rem;
+    margin: 0 4px;
+    max-width: min-content;
+  }
 }
 
 .field-name {
@@ -216,9 +226,14 @@
   padding-right: 12px;
 }
 
-.field-value {
+.field-value::v-deep {
   color: rgba(0, 0, 0, 1);
   padding-left: 0px;
+  .math-symbol {
+    font-size: 1.06rem;
+    margin: 0 4px;
+    max-width: min-content;
+  }
 }
 
 .v-list-item.highlighter {

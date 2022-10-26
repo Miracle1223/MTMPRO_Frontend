@@ -250,7 +250,8 @@ const filters = {
     }
     const a = getValues(value);
     const sum = +a[0] + +a[1];
-    return `${a[0]} + ${a[1]} = ${sum}`;
+    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
+    return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
   },
   isSelected(value) {
     const { inputType } = value || {};
@@ -291,7 +292,7 @@ const filters = {
           {
             const a = getValues(value.selected);
             const sum = +a[0] + +a[1];
-            returnVal = `${a[0]}+${a[1]}=${sum}`;
+            returnVal = `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
           }
           break;
         default:
