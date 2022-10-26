@@ -10,11 +10,12 @@ $divider: #f1f1f1;
   z-index: 3;
 
   .customerDetailDesign {
-  margin-top: 6px;
-  line-height: 1.1rem !important;
-  font-size: 0.82rem;
-  color: #a5a5a5 !important;
+    margin-top: 6px;
+    line-height: 1.1rem !important;
+    font-size: 0.82rem;
+    color: #a5a5a5 !important;
   }
+
   // autosave
   .autosave {
     background: rgba(245, 245, 245, 0.1);
@@ -26,13 +27,16 @@ $divider: #f1f1f1;
     cursor: default;
   }
 }
+
 //buttons
 .v-btn:before {
-    opacity: 0 !important;
-  }
+  opacity: 0 !important;
+}
+
 .link-button {
   max-height: 36px !important;
 }
+
 // CONTAINER LEFT
 
 // appearance
@@ -49,7 +53,7 @@ $divider: #f1f1f1;
   flex-direction: column;
   -webkit-text-size-adjust: none;
 
-  
+
   // SEARCH BAR
   .search-wrapper {
     background: white;
@@ -60,6 +64,7 @@ $divider: #f1f1f1;
     z-index: 2;
     position: relative;
     overflow: visible;
+
     &.ios-full-width {
       width: 100% !important;
     }
@@ -72,11 +77,13 @@ $divider: #f1f1f1;
       width: 100%;
       touch-action: manipulation;
       margin-top: 5px;
+
       // margin-right: 50px;
       // max-width: 400px;
       .v-icon {
         color: rgba(0, 0, 0, 0.4);
       }
+
       .v-icon.mdi-close {
         margin-top: 3px;
       }
@@ -84,6 +91,7 @@ $divider: #f1f1f1;
       &:hover .v-input__slot:before {
         border-color: rgba(0, 0, 0, 0.3) !important;
       }
+
       .v-input__slot {
         padding: 0 !important;
 
@@ -92,10 +100,14 @@ $divider: #f1f1f1;
         }
       }
     }
+
     .hint-chip {
       display: none;
-      position: absolute; left: 41px; top: 11px;
+      position: absolute;
+      left: 41px;
+      top: 11px;
     }
+
     .pulse:after {
       content: '';
       height: 14px;
@@ -108,27 +120,32 @@ $divider: #f1f1f1;
       animation-iteration-count: infinite;
       z-index: 2;
     }
+
     @keyframes pulse {
       0% {
         height: 14px;
-      width: 14px;
+        width: 14px;
         box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7);
       }
+
       70% {
         box-shadow: 0 0 0 18px rgba(255, 82, 82, 0);
       }
+
       100% {
         box-shadow: 0 0 0 0 rgba(255, 82, 82, 0);
       }
     }
 
   }
+
   .scrollbox {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     // margin-top: -42px;
   }
+
   // sticky header
   .stickyHeader {
     font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
@@ -141,7 +158,7 @@ $divider: #f1f1f1;
     text-transform: capitalize;
     padding-top: 12px;
     padding-bottom: 12px;
-    
+
     // font-weight: 400;
     // letter-spacing: 0.02rem !important;
     span {
@@ -165,10 +182,12 @@ $divider: #f1f1f1;
       border-left: 1px solid lightgrey;
       border-right: 1px solid lightgrey;
     }
+
     &.middle-top-field {
       border-left: 1px solid lightgrey;
       border-right: 1px solid lightgrey;
     }
+
     &.end-top-field {
       border-bottom: 1px solid lightgrey;
       border-left: 1px solid lightgrey;
@@ -177,46 +196,59 @@ $divider: #f1f1f1;
       border-bottom-right-radius: 3px;
 
     }
+
     &.one-top-field {
       border: 1px solid red;
     }
+
     &.missing-field-background {
       background-color: #faf5f5 !important;
     }
+
     .v-list-item__content {
       padding: 13px 0;
     }
+
     .checkbox-marker {
       position: absolute;
       margin-top: -1px;
     }
+
     .asterisk {
       color: #c24238;
     }
+
     // scroll offset
     .scroll-target {
       position: absolute;
       top: -92px;
       overflow: auto;
     }
+
     .label {
       // font-size: .96rem;
       font-size: 0.9rem;
       font-weight: 600;
       color: rgba(0, 0, 0, 0.76);
     }
+
     .form-value::v-deep {
       font-size: 0.9rem;
       min-width: 60% !important;
+
       // text-align: right; //tough design decision
       .math-symbol {
         font-size: 1.06rem;
         margin: 0 8px;
+        position: relative;
+        bottom: -1px !important;
       }
     }
+
     .red-text {
       color: red;
     }
+
     .green-text {
       color: green;
     }
@@ -224,32 +256,42 @@ $divider: #f1f1f1;
     &:hover {
       background: $hover-row-background-color;
     }
+
     // active list item color
     &.active-form-item {
       // background: $highlight-background-color;
-      background:#eeeeea;
+      background: #eeeeea;
+
       &::before {
         opacity: 0;
       }
+
       // span {
       // 	// color:
       // }
     }
+
     .v-list-item__title {
       overflow: visible;
     }
+
     //notes and list value overflow
     .form-value::v-deep {
       max-width: 360px;
+
       .math-symbol {
         font-size: 1.06rem;
         margin: 0 8px;
+        position: relative;
+        bottom: -1px !important;
       }
+
       // text-overflow: ellipsis;
       // overflow: hidden !important;
     }
   }
 }
+
 //Shake animation
 .required-shake {
   animation: shake 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
@@ -287,31 +329,35 @@ $divider: #f1f1f1;
   }
 
   .manf-code {
-  font-size: $manf-code-font-size !important;
-  color: $manf-code-color !important;
+    font-size: $manf-code-font-size !important;
+    color: $manf-code-color !important;
   }
 
   .headline {
-  	font-size: 2.1rem !important;
-  // 	font-family: 'Montserrat' !important;
-  	letter-spacing: -.01rem !important;
-  line-height: 2.6rem;
+    font-size: 2.1rem !important;
+    // 	font-family: 'Montserrat' !important;
+    letter-spacing: -.01rem !important;
+    line-height: 2.6rem;
   }
+
   // gallery
   .gallery-selected {
     outline: 2px solid var(--v-primary-base) !important;
   }
+
   @media (hover: hover) {
     .v-list-item:hover {
       background: none;
     }
   }
+
   .v-list-item {
     touch-action: manipulation;
 
     &:hover {
       background: $hover-row-background-color;
     }
+
     //list item font
     .v-list-item__content {
       line-height: 1.4;
@@ -320,16 +366,18 @@ $divider: #f1f1f1;
       white-space: normal; //word wrap for options
       padding: 13px 0;
 
-        > div { //fixes default of 2px
-          margin-bottom: -1px;
-        }
+      >div {
+        //fixes default of 2px
+        margin-bottom: -1px;
+      }
 
-        .manf-code {
-          font-size: $manf-code-font-size !important;
-          color: $manf-code-color;
-          margin-top: 4px;
-        }
+      .manf-code {
+        font-size: $manf-code-font-size !important;
+        color: $manf-code-color;
+        margin-top: 4px;
+      }
     }
+
     .v-list-item__action {
       margin: 0 18px 0 0;
 
@@ -340,21 +388,26 @@ $divider: #f1f1f1;
       }
     }
   }
+
   .input-border {
     border-bottom: 1px solid #eee;
   }
+
   .v-input:not(.search-options)::v-deep {
     &.theme--light input {
       color: $sub-font-color;
     }
+
     input {
       max-height: 45px;
       font-size: 1.4rem;
       color: #444;
     }
+
     .v-input__slot {
       padding: 0 !important;
     }
+
     .v-text-field__slot {
       font-size: $sub-font-size;
       line-height: 1.4;
@@ -363,27 +416,34 @@ $divider: #f1f1f1;
         border-color: rgba(250, 250, 250, 0.35);
       }
     }
+
     &.v-input--checkbox .v-label {
       font-size: 1.4rem;
       color: #777777;
     }
+
     .v-input--selection-controls__input {
       margin-right: 15px;
     }
   }
+
   .v-input--checkbox::v-deep {
+
     .mdi-checkbox-marked::before,
     .mdi-checkbox-blank-outline::before {
       font-size: 25px;
     }
   }
 }
+
 // floating buttons
 .floating-btn::v-deep {
   z-index: 3;
   position: absolute;
   touch-action: manipulation; //disables zoom on double-tap
-  &::after { //prevents actions from tapping surrounding area
+
+  &::after {
+    //prevents actions from tapping surrounding area
     content: "";
     height: calc(100% + 40px);
     width: calc(100% + 40px);
@@ -413,60 +473,77 @@ $divider: #f1f1f1;
     right: 30px;
     display: flex;
     flex-direction: column;
+
     &.v-btn--fab {
       height: 56px;
       width: 56px;
     }
+
     .prev {
       margin-bottom: 20px;
     }
   }
-  
+
   &.sm {
     bottom: 250px;
     right: 30px;
     display: flex;
     flex-direction: column;
+
     &.v-btn--fab {
       height: 56px;
       width: 56px;
     }
+
     .prev {
       margin-bottom: 20px;
     }
   }
+
   &.xs {
     bottom: calc(43vh - 12px);
     right: 30px;
+
     &.v-btn--fab {
       height: 56px;
       width: 56px;
     }
+
     .next {
       margin-right: 12px;
       float: left;
     }
   }
 }
+
 @media (hover: hover) {
-	.floating-btn {display: none;}
-  .hint-chip {display: block !important}
+  .floating-btn {
+    display: none;
+  }
+
+  .hint-chip {
+    display: block !important
+  }
 }
 
 @media only screen and (max-width: 1536px) {
+
   .container-left,
   .container-right {
     height: calc(100vh - 46px);
   }
+
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
     min-width: 100% !important;
     border-radius: 0px;
   }
+
   .v-toolbar {
     border-radius: 0px !important;
   }
 }
+
 @media only screen and (max-width: 960px) {
   .container-left {
     .v-list-item {
@@ -475,20 +552,25 @@ $divider: #f1f1f1;
         font-weight: 600;
       }
     }
+
     .image-check {
       top: -14px;
     }
   }
-  
+
 }
+
 @media only screen and (max-width: 600px) {
+
   // TOOLBAR
   .v-toolbar {
     position: sticky;
+
     .v-toolbar__title {
       font-size: 1.18rem;
     }
   }
+
   .container-left {
     margin-top: 0px;
     padding-top: 0px;
@@ -501,29 +583,37 @@ $divider: #f1f1f1;
       padding-bottom: 8px !important;
       font-size: 1.1rem;
     }
+
     .image-check {
       top: -2px;
       position: absolute !important;
     }
+
     .v-list-item {
 
       .v-list-item__content {
         padding: 13px 0;
       }
+
       // scroll offset mobile
       .scroll-target {
         top: -86px !important;
       }
+
       .label {
         font-size: 0.9rem !important;
         font-weight: 600;
       }
+
       .form-value::v-deep {
         text-align: right;
         overflow: visible !important;
+
         .math-symbol {
           font-size: 1.06rem;
           margin: 0 8px;
+          position: relative;
+          bottom: -1px !important;
         }
       }
     }
@@ -542,12 +632,15 @@ $divider: #f1f1f1;
     .v-input::v-deep .v-input__slot {
       padding-left: 0 !important;
     }
+
     .right-child {
       display: none;
     }
+
     .v-card__text {
       padding-top: 14px;
     }
+
     .v-list-item {
       height: 48px;
       padding-left: 26px !important;
@@ -557,8 +650,10 @@ $divider: #f1f1f1;
         font-size: 1.1rem;
 
       }
+
       .v-list-item__action {
         margin-right: 14px !important;
+
         .v-input {
           &.v-input--checkbox {
             margin-top: 0px !important;
