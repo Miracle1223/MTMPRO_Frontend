@@ -49,6 +49,7 @@ $divider: #f1f1f1;
   flex-direction: column;
   -webkit-text-size-adjust: none;
 
+  
   // SEARCH BAR
   .search-wrapper {
     background: white;
@@ -204,10 +205,14 @@ $divider: #f1f1f1;
       font-weight: 600;
       color: rgba(0, 0, 0, 0.76);
     }
-    .form-value {
+    .form-value::v-deep {
       font-size: 0.9rem;
       min-width: 60% !important;
       // text-align: right; //tough design decision
+      .math-symbol {
+        font-size: 1.06rem;
+        margin: 0 8px;
+      }
     }
     .red-text {
       color: red;
@@ -234,8 +239,12 @@ $divider: #f1f1f1;
       overflow: visible;
     }
     //notes and list value overflow
-    .form-value {
+    .form-value::v-deep {
       max-width: 360px;
+      .math-symbol {
+        font-size: 1.06rem;
+        margin: 0 8px;
+      }
       // text-overflow: ellipsis;
       // overflow: hidden !important;
     }
@@ -509,9 +518,13 @@ $divider: #f1f1f1;
         font-size: 0.9rem !important;
         font-weight: 600;
       }
-      .form-value {
+      .form-value::v-deep {
         text-align: right;
         overflow: visible !important;
+        .math-symbol {
+          font-size: 1.06rem;
+          margin: 0 8px;
+        }
       }
     }
   }
