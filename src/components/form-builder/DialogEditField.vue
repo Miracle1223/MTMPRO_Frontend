@@ -128,7 +128,9 @@
                 >
                   <v-icon size="22">{{ inputType.item.icon }}</v-icon>
                   <span v-if="inputType.item.type == 'NUMERIC_ALLOWANCE'"
-                    >+</span
+                    ><v-icon size="14" style="margin: -7px -8px 0 -2px"
+                      >mdi-plus</v-icon
+                    ></span
                   >
                 </v-list-item-icon>
                 <v-list-item-title style="margin-top: 3px">
