@@ -53,12 +53,14 @@
             <span class="grey--text" style="font-size: 36px">=</span>
           </v-col>
           <v-col cols="3">
+            <!-- sum field -->
             <v-text-field
               :class="
                 $vuetify.breakpoint.xsOnly
                   ? 'd-none grey--text text--darken-1'
                   : ''
               "
+              style="border-bottom: none; opacity: 0.7"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"
