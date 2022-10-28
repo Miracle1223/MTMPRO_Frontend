@@ -274,7 +274,11 @@
                           </form>
                         </div>
                         <v-divider></v-divider>
-                        <v-list dense>
+                        <v-list
+                          dense
+                          class="scrollable custom-scroll"
+                          style="max-height: 298px"
+                        >
                           <v-list-item
                             class="pl-4 pr-10"
                             v-for="(

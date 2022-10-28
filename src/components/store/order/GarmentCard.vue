@@ -822,7 +822,22 @@
                 </div>
               </v-card>
             </v-menu>
-
+            <!-- Copy Garment -->
+            <v-tooltip bottom nudge-top="10">
+              <template v-slot:activator="{ on: onTooltip }">
+                <v-btn
+                  icon
+                  plain
+                  small
+                  @click="openDuplicateModal(garment)"
+                  v-on="{ ...onTooltip }"
+                  style="margin-left: 3px; margin-right: 3px"
+                >
+                  <v-icon size="18">mdi-content-copy</v-icon>
+                </v-btn>
+              </template>
+              <span>Copy</span>
+            </v-tooltip>
             <!-- Preview Garment -->
             <v-tooltip bottom nudge-top="10">
               <template v-slot:activator="{ on: onTooltip }">
@@ -838,6 +853,8 @@
               </template>
               <span>Preview PDF</span>
             </v-tooltip>
+
+            <!-- other ... menu -->
             <v-menu
               left
               offset-x
@@ -850,7 +867,7 @@
                 >
               </template>
               <v-list v-if="!loadingEDModal" dense>
-                <v-list-item
+                <!-- <v-list-item
                   class="pl-4 pr-10"
                   @click="openDuplicateModal(garment)"
                 >
@@ -858,7 +875,7 @@
                     <v-icon size="18">mdi-content-copy</v-icon>
                   </v-list-item-icon>
                   <v-list-item-title>Duplicate</v-list-item-title>
-                </v-list-item>
+                </v-list-item> -->
                 <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                   <v-list-item-icon class="mr-3">
                     <v-icon size="19">mdi-tray-arrow-down</v-icon>
