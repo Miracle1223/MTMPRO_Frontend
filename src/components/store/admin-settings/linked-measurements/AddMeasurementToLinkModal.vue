@@ -284,8 +284,12 @@ export default {
           `/field?parentGarmentTypeId=${curGarmentTypeId}&parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
         );
         vm.fields = resp.data.filter(
-          (f) => f.type === "MEASUREMENT" && f.inputType == "NUMERIC"
+          (f) =>
+            f.type === "MEASUREMENT" &&
+            f.inputType == "NUMERIC" &&
+            f.parentGarmentType
         );
+        vm.fields.sort((a, b) => a.sortOrder - b.sortOrder > 0);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
