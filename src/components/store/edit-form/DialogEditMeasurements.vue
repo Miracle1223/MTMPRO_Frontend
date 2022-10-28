@@ -274,7 +274,11 @@
                           </form>
                         </div>
                         <v-divider></v-divider>
-                        <v-list dense>
+                        <v-list
+                          dense
+                          class="scrollable custom-scroll"
+                          style="max-height: 298px"
+                        >
                           <v-list-item
                             class="pl-4 pr-10"
                             v-for="(
@@ -848,7 +852,12 @@ export default {
           if (vm.searchFields) {
             el.form.forEach((field) => {
               field.toShow = field.name.toLowerCase().includes(lowerSearch);
-              if (vm.checkForm && (field.selected || field.selected === 0)) {
+              if (
+                vm.checkForm &&
+                (field.selected || field.selected === 0) &&
+                (field.inputType != "NUMERIC_ALLOWANCE" ||
+                  field.selected !== "#")
+              ) {
                 field.toShow = false;
               }
               // if (field.toShow) {
@@ -874,7 +883,9 @@ export default {
                 }
               } else if (
                 vm.checkForm &&
-                (field.selected || field.selected === 0)
+                (field.selected || field.selected === 0) &&
+                (field.inputType != "NUMERIC_ALLOWANCE" ||
+                  field.selected !== "#")
               ) {
                 field.toShow = false;
               }

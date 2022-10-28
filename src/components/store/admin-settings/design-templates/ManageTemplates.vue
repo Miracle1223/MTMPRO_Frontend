@@ -70,7 +70,7 @@
               :loading="btnloader === item.id"
             >
               <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Edit Style
+              Edit
             </v-btn>
             <v-btn
               small
@@ -79,11 +79,14 @@
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
             >
-              <!-- <v-icon size="20" class="mr-2" color="grey darken-3"
-                >mdi-form-textbox</v-icon
-              > -->
               Rename
             </v-btn>
+            <!-- <v-btn small depressed class="mr-2 primary--text">
+              <v-icon size="15" class="mr-2" color="primary"
+                >mdi-content-copy</v-icon
+              >
+              Copy
+            </v-btn> -->
             <v-btn
               small
               v-if="item.garmentType"
@@ -156,7 +159,7 @@ export default {
       headers: [
         { text: "Garment", value: "garmentName", width: "50%" },
         { text: "Template Name", value: "name", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
+        { value: "action", sortable: false, align: "right", width: "300px" },
       ],
       loadingModal: false,
       forms: [],
