@@ -84,12 +84,12 @@
               > -->
               Rename
             </v-btn>
-            <v-btn small depressed class="mr-2 primary--text">
+            <!-- <v-btn small depressed class="mr-2 primary--text">
               <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
               >
               Copy
-            </v-btn>
+            </v-btn> -->
             <v-btn
               small
               v-if="item.garmentType"
