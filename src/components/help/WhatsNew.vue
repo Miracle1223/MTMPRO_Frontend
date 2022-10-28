@@ -3,6 +3,20 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-2">10/28/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <ul>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>
+            Calendars and timers (Beta)
+          </li>
+          <li>Added copy icon to garment card for faster access</li>
+          <li>Bug fixes and UI improvements</li>
+        </ul>
+      </v-card-text>
+    </div>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-2">10/17/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <ul>
