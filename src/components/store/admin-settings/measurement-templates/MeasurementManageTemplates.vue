@@ -70,7 +70,7 @@
               :loading="btnloader === item.id"
             >
               <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Edit Template
+              Edit
             </v-btn>
             <v-btn
               small
@@ -84,6 +84,12 @@
               > -->
               Rename
             </v-btn>
+            <!-- <v-btn small depressed class="mr-2 primary--text">
+              <v-icon size="15" class="mr-2" color="primary"
+                >mdi-content-copy</v-icon
+              >
+              Copy
+            </v-btn> -->
             <v-btn
               small
               v-if="item.garmentType"
@@ -156,7 +162,7 @@ export default {
       headers: [
         { text: "Garment", value: "garmentName", width: "50%" },
         { text: "Try-on Size", value: "name", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
+        { value: "action", sortable: false, align: "right", width: "300px" },
       ],
       loadingModal: false,
       forms: [],

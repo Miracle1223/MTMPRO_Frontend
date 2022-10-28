@@ -315,7 +315,11 @@
                       </form>
                     </div>
                     <v-divider></v-divider>
-                    <v-list dense>
+                    <v-list
+                      dense
+                      class="scrollable custom-scroll"
+                      style="max-height: 298px"
+                    >
                       <v-list-item
                         class="pl-4 pr-10"
                         v-for="(template, index) in sortedTemplates"
@@ -834,7 +838,8 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              (field.selected && field.selected.length === 0)
+              (field.selected && field.selected.length === 0) ||
+              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
           );
         }
         let tcounter = 0;
@@ -986,7 +991,10 @@ export default {
         if (vm.checkForm) {
           filteredBT = filteredBT.filter(
             (field) =>
-              !field.selected && field.selected !== "0" && field.selected !== 0
+              (!field.selected &&
+                field.selected !== "0" &&
+                field.selected !== 0) ||
+              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
           );
         }
         const actualBT = filteredBT.reduce((acc, curr) => {
@@ -1021,7 +1029,9 @@ export default {
                 (!field.selected &&
                   field.selected !== "0" &&
                   field.selected !== 0) ||
-                (field.selected && field.selected.length === 0)
+                (field.selected && field.selected.length === 0) ||
+                (field.inputType == "NUMERIC_ALLOWANCE" &&
+                  field.selected == "#")
             );
           }
           if (val.length || !vm.searchFields || vm.checkForm) {
@@ -1085,7 +1095,10 @@ export default {
         if (vm.checkForm) {
           filteredBB = filteredBB.filter(
             (field) =>
-              !field.selected && field.selected !== "0" && field.selected !== 0
+              (!field.selected &&
+                field.selected !== "0" &&
+                field.selected !== 0) ||
+              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
           );
         }
         const actualBB = filteredBB.reduce((acc, curr) => {
