@@ -1016,6 +1016,8 @@ export default {
       garments: [],
       users: [],
       search: "",
+      typing: false,
+      debounceTimer: null,
       dates: [],
       dates1: [],
       dateRangeText: "",
@@ -1167,7 +1169,11 @@ export default {
       if (this.initingOptions) {
         return;
       }
-      this.fetchAllOrders();
+
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = setTimeout(() => {
+        this.fetchAllOrders();
+      }, 600);
     },
   },
   computed: {
