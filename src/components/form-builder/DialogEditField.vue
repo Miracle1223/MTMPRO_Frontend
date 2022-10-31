@@ -979,6 +979,8 @@ export default {
       try {
         const field = JSON.parse(content);
         field.id = this.field.id;
+        field.parentGarmentTypeId = this.field.parentGarmentTypeId;
+        field.parentManufacturerId = this.field.parentManufacturerId;
         this.open(field, 2);
       } catch (err) {
         console.log(err);
