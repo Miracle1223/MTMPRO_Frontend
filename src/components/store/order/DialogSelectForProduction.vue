@@ -603,6 +603,16 @@ export default {
         if (filteredToEmails.some(checkBCC)) this.carbonType = "bcc";
         else this.carbonType = "cc";
 
+        let hasMeasurements = false;
+        if (filteredGarments.length) {
+          const garmentId =
+            filteredGarments[filteredGarments.length - 1].garmentId;
+          const resp1 = await this.$http.get(
+            `garment/check-image-pdf-data/${this.storeId}/${garmentId}`
+          );
+          hasMeasurements = resp1.data;
+        }
+
         const payload = {
           location: window.location.origin,
           to: filteredOnlyEmails,
@@ -613,6 +623,7 @@ export default {
           customerName: customerName,
           date: filters.filteredDate(currentDate),
           garments: filteredGarments, //,
+          hasMeasurements,
           clothier:
             this.$auth.user["https://api.mtmpro.com/firstName"] +
             " " +
