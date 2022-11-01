@@ -84,12 +84,17 @@
               > -->
               Rename
             </v-btn>
-            <!-- <v-btn small depressed class="mr-2 primary--text">
+            <v-btn
+              small
+              depressed
+              class="mr-2 primary--text"
+              @click="copyTemplate(item)"
+            >
               <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
               >
               Copy
-            </v-btn> -->
+            </v-btn>
             <v-btn
               small
               v-if="item.garmentType"
@@ -388,6 +393,25 @@ export default {
     },
     close() {
       this.templateMode = false;
+    },
+    async copyTemplate(item) {
+      const vm = this;
+
+      try {
+        await vm.$http.post(`/measurement-template/copy/${item.id}`);
+        const obj = {
+          message: "Template copied",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.fetchTemplates();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
