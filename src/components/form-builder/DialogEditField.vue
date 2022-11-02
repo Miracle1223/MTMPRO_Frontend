@@ -252,6 +252,20 @@
           </v-switch>
         </div>
         <div class="mt-5">
+          <div class="title">Logic</div>
+          <v-btn
+            tabindex="14"
+            elevation="0"
+            class="mt-2"
+            primary
+            color="primary"
+            outlined
+            @click="$refs.editLogicModal.open(field)"
+          >
+            Add Logic
+          </v-btn>
+        </div>
+        <div class="mt-5">
           <v-slide-y-reverse-transition>
             <div
               v-if="
@@ -624,6 +638,10 @@
       ref="saveTemplateModal"
       :saveFieldHandler="save"
     ></save-template-modal>
+    <edit-logic-modal
+      ref="editLogicModal"
+      :saveFieldHandler="save"
+    ></edit-logic-modal>
   </v-navigation-drawer>
 </template>
 
@@ -631,15 +649,18 @@
 import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
 import LoadTemplateModal from "@/components/form-builder/LoadTemplateModal.vue";
 import SaveTemplateModal from "@/components/form-builder/SaveTemplateModal.vue";
+import EditLogicModal from "@/components/form-builder/EditLogicModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
+
 export default {
   components: {
     draggable,
     EditOptionModal,
     LoadTemplateModal,
     SaveTemplateModal,
+    EditLogicModal,
   },
   props: {
     editField: Object,
