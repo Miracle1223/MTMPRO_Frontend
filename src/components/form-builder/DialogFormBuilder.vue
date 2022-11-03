@@ -264,6 +264,7 @@ export default {
         type: "MEASUREMENT",
         parentGarmentTypeId: this.garmentTypeId,
         isTopField: false,
+        logic: "",
       };
       vm.newDesignFieldObject = {
         name: "",
@@ -273,6 +274,7 @@ export default {
         type: "DESIGN_OPTION",
         parentGarmentTypeId: this.garmentTypeId,
         isTopField: false,
+        logic: "",
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       let apiUrl = "";

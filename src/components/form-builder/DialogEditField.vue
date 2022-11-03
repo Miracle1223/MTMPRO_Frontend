@@ -253,17 +253,52 @@
         </div>
         <div class="mt-5">
           <div class="title">Logic</div>
-          <v-btn
-            tabindex="14"
-            elevation="0"
-            class="mt-2"
-            primary
-            color="primary"
-            outlined
-            @click="$refs.editLogicModal.open(field)"
-          >
-            Add Logic
-          </v-btn>
+          <div v-if="field.logic">
+            {{ logicObj.isVisible | visible }} field by default.
+            {{ logicObj.isChosen | visible }} field when
+            {{ logicObj.fieldName }} is {{ logicObj.optionName }}.
+            {{
+              logicObj.isAlwaysVisible
+                ? "Always show on PDF."
+                : "Show or hide on PDF based on logic."
+            }}
+          </div>
+          <template v-if="field.logic">
+            <v-btn
+              tabindex="14"
+              elevation="0"
+              class="mt-2"
+              primary
+              color="primary"
+              outlined
+              @click="$refs.editLogicModal.open(field)"
+            >
+              Edit Logic
+            </v-btn>
+            <v-btn
+              tabindex="14"
+              elevation="0"
+              class="mt-2 ml-3"
+              primary
+              color="error"
+              @click="field.logic = ''"
+            >
+              Remove Logic
+            </v-btn>
+          </template>
+          <template v-else>
+            <v-btn
+              tabindex="14"
+              elevation="0"
+              class="mt-2"
+              primary
+              color="primary"
+              outlined
+              @click="$refs.editLogicModal.open(field)"
+            >
+              Add Logic
+            </v-btn>
+          </template>
         </div>
         <div class="mt-5">
           <v-slide-y-reverse-transition>
@@ -641,6 +676,9 @@
     <edit-logic-modal
       ref="editLogicModal"
       :saveFieldHandler="save"
+      :fields="fields"
+      :fieldId="field ? field.id : null"
+      @logic="setLogic"
     ></edit-logic-modal>
   </v-navigation-drawer>
 </template>
@@ -653,6 +691,7 @@ import EditLogicModal from "@/components/form-builder/EditLogicModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
+import { filters, parseLogicString } from "@/utils/utils";
 
 export default {
   components: {
@@ -664,7 +703,12 @@ export default {
   },
   props: {
     editField: Object,
+    fields: {
+      type: Array,
+      default: () => [],
+    },
   },
+  filters,
   data() {
     return {
       gallery: false,
@@ -730,6 +774,13 @@ export default {
       },
       editing: false,
       loading: false,
+      logic: {
+        isVisible: false,
+        isChosen: false,
+        isAlwaysVisible: true,
+        fieldId: 0,
+        optionName: "",
+      },
     };
   },
   mounted() {
@@ -1007,6 +1058,9 @@ export default {
         console.log(err);
       }
     },
+    setLogic(logicString) {
+      this.field.logic = logicString;
+    },
   },
   watch: {
     isOpen(v) {
@@ -1037,6 +1091,16 @@ export default {
           ? this.field.options.length > 0
           : true)
       );
+    },
+    logicObj() {
+      const obj = parseLogicString(this.field.logic);
+      const field = this.fields.find((f) => f.id == obj.fieldId);
+
+      if (field) {
+        obj.fieldName = field.name;
+      }
+
+      return obj;
     },
   },
 };

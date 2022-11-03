@@ -14,7 +14,7 @@
             ></v-select>
           </v-col>
         </v-row>
-        <v-row class="d-flex align-center mx-1">
+        <v-row class="d-flex align-center mx-1" style="margin-top: -20px">
           <div>Show this field if the following option</div>
           <v-select
             class="mx-2"
@@ -43,8 +43,8 @@
                 <v-list-item-group v-model="curFieldIndex">
                   <div v-for="field in curFields" :key="field.id">
                     <v-list-item
-                      @click="handleClickManufacturer"
                       active-class="selected"
+                      @click="curOptionIndex = -1"
                     >
                       <v-list-item-content>
                         <v-list-item-title>
@@ -72,10 +72,7 @@
               <v-list dense class="select-list">
                 <v-list-item-group v-model="curOptionIndex">
                   <div v-for="option in curOptions" :key="option.id">
-                    <v-list-item
-                      @click="handleClickManufacturer"
-                      active-class="selected"
-                    >
+                    <v-list-item active-class="selected">
                       <v-list-item-content>
                         <v-list-item-title>
                           {{ option.value }}
@@ -112,12 +109,7 @@
       </v-card-text>
       <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
-        <v-btn
-          color="primary"
-          depressed
-          @click="updateName()"
-          :loading="updatingName"
-        >
+        <v-btn color="primary" depressed @click="getLogicString()">
           Save
         </v-btn>
         <v-btn
@@ -137,7 +129,7 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import _ from "lodash";
-import { formInputRules } from "@/utils/utils";
+import { formInputRules, generateLogicString } from "@/utils/utils";
 
 export default {
   props: {
@@ -146,12 +138,19 @@ export default {
       type: Function,
       default: () => {},
     },
+    fields: {
+      type: Array,
+      default: () => [],
+    },
+    fieldId: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
       dialog: false,
       valid: false,
-      updatingName: false,
       name: "",
       rules: formInputRules,
       field: null,
@@ -166,64 +165,70 @@ export default {
       isVisible: false,
       isChosen: false,
       isAlwaysVisible: true,
-      curFields: [],
-      curOptions: [],
       curOptionIndex: -1,
       curFieldIndex: -1,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    curFields() {
+      return this.fields.filter(
+        (field) =>
+          field.inputType == "SINGLE_SELECT" && field.id !== this.fieldId
+      );
+    },
+    curFieldId() {
+      const curField = this.curFields[this.curFieldIndex];
+      if (!curField) {
+        return 0;
+      }
+      return curField.id;
+    },
+    curOptions() {
+      const curField = this.curFields[this.curFieldIndex];
+      if (!curField) {
+        return [];
+      }
+      return curField.options;
+    },
+    curOptionName() {
+      const curOption = this.curOptions[this.curFieldIndex];
+      if (!curOption) {
+        return "";
+      }
+      return curOption.value;
+    },
   },
   methods: {
     open(field) {
       this.resetForm();
       this.field = field;
+      this.curOptionIndex = -1;
+      this.curFieldIndex = -1;
       this.dialog = true;
     },
     resetForm() {
       this.field = null;
       this.valid = false;
-      this.updatingName = false;
       this.name = "";
       this.$refs.form && this.$refs.form.reset();
     },
-    async updateName() {
-      const vm = this;
-      try {
-        if (!vm.$refs.form.validate()) {
-          return;
-        }
-        vm.updatingName = true;
-        await vm.saveFieldHandler(false, true);
-        const template = {
-          name: vm.name,
-          storeId: vm.storeId,
-          content: JSON.stringify(vm.field),
-        };
-        const resp = await vm.$http.post(`/field/template`, { template });
-        if (resp.data == "failed") {
-          const obj = {
-            message: "Cannot update note.",
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-          return;
-        }
-        const obj = {
-          message: "Template created.",
-          color: "success",
-        };
-        vm.updatingName = false;
-        vm.$root.openSnackbar(obj);
-        vm.dialog = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    getLogicString() {
+      this.$emit(
+        "logic",
+        generateLogicString({
+          isVisible: this.isVisible,
+          isChosen: this.isChosen,
+          isAlwaysVisible: this.isAlwaysVisible,
+          fieldId: this.curFieldId,
+          optionName: this.curOptionName,
+        })
+      );
+      this.field = null;
+      this.valid = false;
+      this.name = "";
+      this.$refs.form && this.$refs.form.reset();
+      this.dialog = false;
     },
   },
 };
