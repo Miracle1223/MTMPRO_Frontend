@@ -14,6 +14,35 @@ const getParsedJson = function (v) {
   }
 };
 
+const generateLogicString = function ({
+  isVisible = false,
+  isChosen = false,
+  isAlwaysVisible = true,
+  fieldId = 0,
+  optionName = "",
+}) {
+  const arr = [isVisible, isChosen, isAlwaysVisible, fieldId, optionName];
+
+  return JSON.stringify(arr);
+};
+
+const parseLogicString = function (str) {
+  let obj = null;
+  try {
+    obj = JSON.parse(str) || [];
+  } catch (err) {
+    obj = [];
+  }
+
+  const res = {};
+  res.isVisible = obj[0] || false;
+  res.isChosen = obj[1] || false;
+  res.isAlwaysVisible = obj[2] || true;
+  res.fieldId = obj[3] || 0;
+  res.optionName = obj[4] || "";
+  return res;
+};
+
 const isSelectedMS = function (v) {
   const { options, selected } = v;
   const result = options
@@ -382,6 +411,9 @@ const filters = {
     } else {
       return "";
     }
+  },
+  visible(value) {
+    return value ? "Show" : "Hide";
   },
 };
 
@@ -960,6 +992,8 @@ export {
   formatFabricLengthForAttrs,
   formatFabricLengthForAlterations,
   getValues,
+  generateLogicString,
+  parseLogicString,
   times,
   am_pm,
   timezones,

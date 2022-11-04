@@ -379,6 +379,7 @@
       <v-overlay v-model="fieldModalOpened"></v-overlay>
       <field-modal
         ref="fieldModal"
+        :fields="fields"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       >
