@@ -251,7 +251,7 @@
           >
           </v-switch>
         </div>
-        <!-- <div class="mt-5">
+        <div class="mt-5">
           <div class="title">Logic</div>
           <div v-if="field.logic">
             {{ logicObj.isVisible | visible }} field by default.
@@ -299,7 +299,7 @@
               Add Logic
             </v-btn>
           </template>
-        </div> -->
+        </div>
         <div class="mt-5">
           <v-slide-y-reverse-transition>
             <div

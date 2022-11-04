@@ -16,7 +16,7 @@ const getParsedJson = function (v) {
 
 const generateLogicString = function ({
   isVisible = false,
-  isChosen = false,
+  isChosen = true,
   isAlwaysVisible = true,
   fieldId = 0,
   optionName = "",
@@ -36,7 +36,7 @@ const parseLogicString = function (str) {
 
   const res = {};
   res.isVisible = obj[0] || false;
-  res.isChosen = obj[1] || false;
+  res.isChosen = obj[1] || true;
   res.isAlwaysVisible = obj[2] || true;
   res.fieldId = obj[3] || 0;
   res.optionName = obj[4] || "";
