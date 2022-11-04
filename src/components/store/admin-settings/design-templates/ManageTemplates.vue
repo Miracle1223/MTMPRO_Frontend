@@ -234,13 +234,25 @@ export default {
       vm.templateDetail = val;
       try {
         const resp = await vm.$http.get(`/template/single/${val.id}`);
-        let childFields = [];
+        const resp1 = await vm.$http.get(
+          `/field?storeId=${vm.storeId}&parentGarmentTypeId=${val.garmentType.id}&parentManufacturerId=${val.manufacturer.id}`
+        );
+        const childFields = resp1.data.filter(
+          (field) => field.type == "DESIGN_OPTION"
+        );
         if (resp && resp.data && resp.data.length) {
           resp.data.forEach((el) => {
+            const fieldId = el.field.id;
             el.field["selected"] = el.value;
             el.field.id = el.id;
             el.field["templateDetail"] = el.templateDetail;
-            childFields.push(el.field);
+
+            const fieldIndex = childFields.findIndex(
+              (field) => field.id == fieldId
+            );
+            if (fieldIndex != -1) {
+              childFields[fieldIndex] = el.field;
+            }
           });
           childFields.map((mapel) => {
             if (mapel.inputType === "MULTI_SELECT") {
