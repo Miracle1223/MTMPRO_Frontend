@@ -32,6 +32,7 @@ export const globalRoutes = [
     name: "garment-types",
     component: () => import("@/views/global/ManageGarmentTypes.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
+    alias: ["/garment-types/edit", "/garment-types/edit/field"],
   },
   {
     path: "/managed-forms",

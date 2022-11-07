@@ -72,7 +72,10 @@
         :garmentTypes="garmentTypes"
       ></create-garment-type-modal>
     </v-card>
-    <manage-template ref="mt"> </manage-template>
+    <manage-template
+      ref="mt"
+      @closed="$router.push('/garment-types')"
+    ></manage-template>
   </v-container>
 </template>
 
@@ -117,6 +120,7 @@ export default {
   methods: {
     ...mapActions(["setLoading"]),
     manageDefaultTemplate(gt) {
+      this.$router.push("/garment-types/edit");
       this.$refs.mt.open(gt);
     },
     addNewGT(gt) {
