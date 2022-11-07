@@ -254,9 +254,11 @@
         <div class="mt-5">
           <div class="title">Logic</div>
           <div v-if="field.logic">
-            {{ logicObj.isVisible | visible }} field by default.
-            {{ logicObj.isChosen | visible }} field when
-            {{ logicObj.fieldName }} is {{ logicObj.optionName }}.
+            {{ logicObj.isVisible | visible }} by default.
+            <b>{{ !logicObj.isVisible | visible }}</b> when
+            {{ logicObj.fieldName }}
+            <b>{{ logicObj.isChosen ? "is" : "is not" }}</b>
+            {{ logicObj.optionName }}.
             {{
               logicObj.isAlwaysVisible
                 ? "Always show on PDF."

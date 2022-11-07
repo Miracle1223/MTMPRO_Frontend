@@ -200,7 +200,7 @@ export default {
       return curField.options;
     },
     curOptionName() {
-      const curOption = this.curOptions[this.curFieldIndex];
+      const curOption = this.curOptions[this.curOptionIndex];
       if (!curOption) {
         return "";
       }
@@ -214,6 +214,7 @@ export default {
       // this.curOptionIndex = -1;
       // this.curFieldIndex = -1;
 
+      console.log(field.logic);
       const obj = parseLogicString(field.logic);
       this.isVisible = obj.isVisible;
       this.isChosen = obj.isChosen;
