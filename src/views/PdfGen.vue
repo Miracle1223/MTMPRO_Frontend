@@ -1811,7 +1811,7 @@ export default {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
           const fields = el.childField.filter((field) =>
-            isVisibleField(field, el.childField)
+            isVisibleField(this.store.isLogicField, field, el.childField)
           );
           for (let col = 0; col < this.cols; col++) {
             columns.push(fields.slice(col * mid, col * mid + mid));
@@ -2344,7 +2344,7 @@ export default {
       }
 
       return [...topFields, ...nonTopFields].filter((field, index, _self) =>
-        isVisibleField(field, _self)
+        isVisibleField(this.store.isLogicField, field, _self)
       );
     },
   },

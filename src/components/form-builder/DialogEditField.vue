@@ -251,7 +251,7 @@
           >
           </v-switch>
         </div>
-        <div class="mt-5">
+        <div class="mt-5" v-if="isLogicField">
           <div class="title">Logic</div>
           <div v-if="field.logic">
             {{ logicObj.isVisible | visible }} by default.
@@ -1083,6 +1083,7 @@ export default {
       parentGarInfo: "parentGarInfo",
       storeId: "storeId",
       isGalleryEnabled: "isGalleryEnabled",
+      isLogicField: "isLogicField",
     }),
     isValid() {
       return (

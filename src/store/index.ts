@@ -62,6 +62,7 @@ export default new Vuex.Store({
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
+    isLogicField: (state) => state.store && state.store.isLogicField,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,

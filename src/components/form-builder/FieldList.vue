@@ -223,7 +223,7 @@
                         Measurement + Allowance
                       </div>
                     </template>
-                    <div v-if="field.logic" class="ml-5">
+                    <div v-if="field.logic && isLogicField" class="ml-5">
                       <v-icon left size="20">mdi-call-merge</v-icon>
                     </div>
                   </v-card-text></v-list-item-content
@@ -404,6 +404,7 @@
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import { inputTypeMap } from "@/utils/utils";
+import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
 import _ from "lodash";
 
@@ -438,6 +439,9 @@ export default {
       hideFieldHint: false,
       hoverTopField: false,
     };
+  },
+  computed: {
+    ...mapGetters(["isLogicField"]),
   },
   methods: {
     saveKey(e) {
