@@ -176,50 +176,55 @@
                 <v-list-item-content
                   v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
                   ><v-card-text
-                    class="pa-0 grey--text"
+                    class="pa-0 grey--text d-flex align-center"
                     style="font-size: 0.82rem"
                   >
-                    <div v-if="field.inputType == 'ALPHA_NUM'">
-                      <!-- <v-icon class="mr-2" size="16" color="grey"
-                        >mdi-form-textbox</v-icon
-                      > -->
-                      Text Field
-                    </div>
-                    <div v-else-if="field.inputType == 'TEXT'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-form-textarea</v-icon
-                      > -->
-                      Formatted Notes
-                    </div>
-                    <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-order-bool-descending-variant</v-icon
-                      > -->
-                      Select Single
-                    </div>
-                    <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-format-list-checkbox</v-icon
-                      > -->
-                      Select Multiple
-                    </div>
-                    <div v-else-if="field.inputType == 'NUMERIC'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-numeric</v-icon
-                      > -->
-                      Measurement
-                    </div>
-                    <div v-else-if="field.inputType == 'BOOLEAN'">
-                      BOOLEAN (Depreciated)
-                    </div>
-                    <div v-else-if="field.inputType == 'SECTION'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-format-size</v-icon
-                      > -->
-                      Section Header
-                    </div>
-                    <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
-                      Measurement + Allowance
+                    <template>
+                      <div v-if="field.inputType == 'ALPHA_NUM'">
+                        <!-- <v-icon class="mr-2" size="16" color="grey"
+                          >mdi-form-textbox</v-icon
+                        > -->
+                        Text Field
+                      </div>
+                      <div v-else-if="field.inputType == 'TEXT'">
+                        <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-form-textarea</v-icon
+                        > -->
+                        Formatted Notes
+                      </div>
+                      <div v-else-if="field.inputType == 'SINGLE_SELECT'">
+                        <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-order-bool-descending-variant</v-icon
+                        > -->
+                        Select Single
+                      </div>
+                      <div v-else-if="field.inputType == 'MULTI_SELECT'">
+                        <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-format-list-checkbox</v-icon
+                        > -->
+                        Select Multiple
+                      </div>
+                      <div v-else-if="field.inputType == 'NUMERIC'">
+                        <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-numeric</v-icon
+                        > -->
+                        Measurement
+                      </div>
+                      <div v-else-if="field.inputType == 'BOOLEAN'">
+                        BOOLEAN (Depreciated)
+                      </div>
+                      <div v-else-if="field.inputType == 'SECTION'">
+                        <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-format-size</v-icon
+                        > -->
+                        Section Header
+                      </div>
+                      <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
+                        Measurement + Allowance
+                      </div>
+                    </template>
+                    <div v-if="field.logic" class="ml-5">
+                      <v-icon left size="20">mdi-call-merge</v-icon>
                     </div>
                   </v-card-text></v-list-item-content
                 >

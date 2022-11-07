@@ -15,9 +15,6 @@ const getParsedJson = function (v) {
 };
 
 const isVisibleField = function (field, fields) {
-  if (field.inputType != "SINGLE_SELECT") {
-    return true;
-  }
   const obj = parseLogicString(field.logic);
 
   if (obj.isAlwaysVisible) {
