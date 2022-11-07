@@ -4,7 +4,7 @@
       <v-card-title class="title pb-3">Add Logic</v-card-title>
       <v-card-text class="pt-0">
         <v-row>
-          <v-col class="col-12 col-md-6">
+          <v-col class="col-12 col-md-6 d-flex align-center">
             <v-select
               class="text-capitalize"
               item-text="text"
@@ -12,10 +12,13 @@
               :items="visibleItems"
               v-model="isVisible"
             ></v-select>
+            <div>this field by default.</div>
           </v-col>
         </v-row>
         <v-row class="d-flex align-center mx-1" style="margin-top: -20px">
-          <div>Show this field if the following option</div>
+          <div>
+            {{ !isVisible | visible }} this field if the following option
+          </div>
           <v-select
             class="mx-2"
             item-text="text"
@@ -129,7 +132,12 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import _ from "lodash";
-import { formInputRules, generateLogicString } from "@/utils/utils";
+import {
+  filters,
+  formInputRules,
+  generateLogicString,
+  parseLogicString,
+} from "@/utils/utils";
 
 export default {
   props: {
@@ -147,10 +155,10 @@ export default {
       default: 0,
     },
   },
+  filters,
   data() {
     return {
       dialog: false,
-      valid: false,
       name: "",
       rules: formInputRules,
       field: null,
@@ -163,7 +171,7 @@ export default {
         { value: false, text: "is not" },
       ],
       isVisible: false,
-      isChosen: false,
+      isChosen: true,
       isAlwaysVisible: true,
       curOptionIndex: -1,
       curFieldIndex: -1,
@@ -203,14 +211,27 @@ export default {
     open(field) {
       this.resetForm();
       this.field = field;
-      this.curOptionIndex = -1;
-      this.curFieldIndex = -1;
+      // this.curOptionIndex = -1;
+      // this.curFieldIndex = -1;
+
+      const obj = parseLogicString(field.logic);
+      this.isVisible = obj.isVisible;
+      this.isChosen = obj.isChosen;
+      this.isAlwaysVisible = obj.isAlwaysVisible;
+      this.curFieldIndex = this.curFields.findIndex(
+        (field) => field.id == obj.fieldId
+      );
+      this.curOptionIndex = this.curOptions.findIndex(
+        (option) => option.value == obj.optionName
+      );
       this.dialog = true;
     },
     resetForm() {
       this.field = null;
-      this.valid = false;
       this.name = "";
+      this.isVisible = false;
+      this.isChosen = true;
+      this.isAlwaysVisible = true;
       this.$refs.form && this.$refs.form.reset();
     },
     getLogicString() {
@@ -225,7 +246,6 @@ export default {
         })
       );
       this.field = null;
-      this.valid = false;
       this.name = "";
       this.$refs.form && this.$refs.form.reset();
       this.dialog = false;
