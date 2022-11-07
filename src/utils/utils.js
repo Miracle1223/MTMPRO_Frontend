@@ -14,7 +14,10 @@ const getParsedJson = function (v) {
   }
 };
 
-const isVisibleField = function (field, fields) {
+const isVisibleField = function (isLogicField, field, fields) {
+  if (!isLogicField) {
+    return true;
+  }
   const obj = parseLogicString(field.logic);
 
   if (obj.isAlwaysVisible) {
