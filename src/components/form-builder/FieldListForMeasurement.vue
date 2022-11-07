@@ -821,6 +821,7 @@ export default {
           el.extra = field.extra;
           el.hint = field.hint;
           el.required = field.required;
+          el.logic = field.logic;
         }
       });
     },
