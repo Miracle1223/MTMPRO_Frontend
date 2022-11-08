@@ -112,7 +112,12 @@
       </v-card-text>
       <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="getLogicString()">
+        <v-btn
+          color="primary"
+          depressed
+          @click="getLogicString()"
+          :disabled="curOptionIndex == -1"
+        >
           Save
         </v-btn>
         <v-btn
@@ -214,7 +219,6 @@ export default {
       // this.curOptionIndex = -1;
       // this.curFieldIndex = -1;
 
-      console.log(field.logic);
       const obj = parseLogicString(field.logic);
       this.isVisible = obj.isVisible;
       this.isChosen = obj.isChosen;

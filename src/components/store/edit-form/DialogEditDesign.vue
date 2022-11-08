@@ -646,7 +646,12 @@ import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/chil
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import { filters, isNullish, SECOND_FABRIC } from "@/utils/utils";
+import {
+  filters,
+  isNullish,
+  isVisibleFieldForForm,
+  SECOND_FABRIC,
+} from "@/utils/utils";
 import _ from "lodash";
 import { mapGetters } from "vuex";
 
@@ -769,7 +774,10 @@ export default {
     document.removeEventListener("keydown", this.keyNav);
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" }),
+    ...mapGetters({
+      storeId: "storeId",
+      isLogicField: "isLogicField",
+    }),
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
@@ -805,6 +813,7 @@ export default {
       return filteredArray.slice().sort(compare);
     },
     childFields() {
+      this.refreshRequired;
       const vm = this;
       if (
         (vm.garment &&
@@ -929,13 +938,16 @@ export default {
         aoutput = actualBT.concat(actualCf, actualBB);
         // }
         aoutput.forEach((el) => {
-          return el.form.map((el) => {
+          el.form.map((el) => {
             if (el.inputType == "SECTION") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
             }
           });
+          el.form = el.form.filter((field) =>
+            isVisibleFieldForForm(this.isLogicField, field, el.form)
+          );
         });
 
         aoutput.forEach((item) => {
@@ -1121,13 +1133,16 @@ export default {
         aoutput = actualBT.concat(actualCf, actualBB);
         // }
         aoutput.forEach((el) => {
-          return el.form.map((el) => {
+          el.form.map((el) => {
             if (el.inputType == "SECTION") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
             }
           });
+          el.form = el.form.filter((field) =>
+            isVisibleFieldForForm(this.isLogicField, field, el.form)
+          );
         });
 
         aoutput.forEach((item) => {
@@ -1255,9 +1270,19 @@ export default {
       ) {
         return;
       }
-      if (this.item < this.tcounter - 1) {
-        this.item++;
+      let index = this.item;
+      while (index < this.tcounter - 1) {
+        index++;
+        if (this.hasItem(index)) {
+          this.item = index;
+          break;
+        }
       }
+    },
+    hasItem(index) {
+      return this.childFields.some((element) => {
+        return element.form.some((el) => el.tid === index);
+      });
     },
     previousItem() {
       if (
@@ -1268,8 +1293,14 @@ export default {
       ) {
         return;
       }
-      if (this.item > 0) {
-        this.item--;
+
+      let index = this.item;
+      while (index > 0) {
+        index--;
+        if (this.hasItem(index)) {
+          this.item = index;
+          break;
+        }
       }
     },
     setDefault() {
