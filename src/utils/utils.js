@@ -58,12 +58,12 @@ const isVisibleFieldForForm = function (isLogicField, field, fields) {
   if (curField) {
     const index = curField.selected;
     const option = curField.options[index];
-
-    if (!option) {
-      return true;
+    let value = "";
+    if (option) {
+      value = option.value;
     }
 
-    if (option.value == obj.optionName) {
+    if (value == obj.optionName) {
       if (!obj.isVisible && obj.isChosen) {
         return true;
       } else if (obj.isVisible && !obj.isChosen) {
