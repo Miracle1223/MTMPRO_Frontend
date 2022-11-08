@@ -150,7 +150,7 @@
                   <v-list-item-content
                     v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
                     ><v-card-text
-                      class="pa-0 grey--text"
+                      class="pa-0 grey--text d-flex align-center"
                       style="font-size: 0.82rem"
                     >
                       <template>
@@ -358,6 +358,7 @@
         <v-overlay v-model="fieldModalOpened"></v-overlay>
         <field-modal
           ref="fieldModal"
+          :fields="fields"
           @fieldCreated="addField"
           @fieldUpdated="fieldUpdate"
         >
@@ -497,7 +498,7 @@
                 <v-list-item-content
                   v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
                   ><v-card-text
-                    class="pa-0 grey--text"
+                    class="pa-0 grey--text d-flex align-center"
                     style="font-size: 0.82rem"
                   >
                     <template>
@@ -705,6 +706,7 @@
       <v-overlay v-model="fieldModalOpened"></v-overlay>
       <field-modal
         ref="fieldModal"
+        :fields="fields"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       >

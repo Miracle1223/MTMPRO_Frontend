@@ -30,6 +30,50 @@ const isVisibleField = function (isLogicField, field, fields) {
     if (value == obj.optionName) {
       if (!obj.isVisible && obj.isChosen) {
         return true;
+      } else if (obj.isVisible && !obj.isChosen) {
+        return true;
+      }
+    } else {
+      if (!obj.isVisible && !obj.isChosen) {
+        return true;
+      } else if (obj.isVisible && obj.isChosen) {
+        return true;
+      }
+    }
+  } else if (obj.isVisible) {
+    return true;
+  } else if (!obj.isChosen) {
+    return true;
+  }
+  return false;
+};
+
+const isVisibleFieldForForm = function (isLogicField, field, fields) {
+  if (!isLogicField) {
+    return true;
+  }
+  const obj = parseLogicString(field.logic);
+
+  const curField = fields.find((f) => f.id == obj.fieldId);
+  if (curField) {
+    const index = curField.selected;
+    const option = curField.options[index];
+
+    if (!option) {
+      return true;
+    }
+
+    if (option.value == obj.optionName) {
+      if (!obj.isVisible && obj.isChosen) {
+        return true;
+      } else if (obj.isVisible && !obj.isChosen) {
+        return true;
+      }
+    } else {
+      if (!obj.isVisible && !obj.isChosen) {
+        return true;
+      } else if (obj.isVisible && obj.isChosen) {
+        return true;
       }
     }
   } else if (obj.isVisible) {
@@ -61,7 +105,11 @@ const parseLogicString = function (str) {
   }
 
   const res = {};
-  res.isVisible = obj[0] === true;
+  if (obj[0] === false) {
+    res.isVisible = false;
+  } else {
+    res.isVisible = true;
+  }
   if (obj[1] === false) {
     res.isChosen = false;
   } else {
@@ -1029,6 +1077,7 @@ export {
   generateLogicString,
   parseLogicString,
   isVisibleField,
+  isVisibleFieldForForm,
   times,
   am_pm,
   timezones,
