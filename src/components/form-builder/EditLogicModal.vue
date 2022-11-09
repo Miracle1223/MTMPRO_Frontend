@@ -1,115 +1,123 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="600">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="760">
     <v-card>
-      <v-card-title class="title pb-3">Add Logic</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-title class="title">Add Logic</v-card-title>
+      <v-card-text>
         <v-row>
-          <v-col class="col-12 col-md-6">
+          <v-col class="col-12 col-md-6 d-flex align-center">
             <v-select
               class="text-capitalize"
               item-text="text"
               item-value="value"
               :items="visibleItems"
               v-model="isVisible"
+              outlined
+              dense
+              hide-details
             ></v-select>
+            <div class="ml-2 d-flex">this field by default.</div>
           </v-col>
         </v-row>
-        <v-row class="d-flex align-center mx-1" style="margin-top: -20px">
-          <div>Show this field if the following option</div>
+        <v-row class="d-flex align-center mx-1 mb-8">
+          <div>
+            And
+            <span class="font-weight-bold" style="text-transform: lowercase">{{
+              !isVisible | visible
+            }}</span>
+            this field if the following option
+          </div>
           <v-select
             class="mx-2"
             item-text="text"
             item-value="value"
             :items="chosenItems"
             v-model="isChosen"
-          ></v-select>
-          <div>chosen</div>
-        </v-row>
-        <v-divider></v-divider>
-        <v-row>
-          <v-col class="col-12 col-md-6 col-sm-6 d-flex">
-            <div><v-divider vertical></v-divider></div>
-            <div
-              class="pt-4 px-6 custom-scroll"
-              style="width: 100%; overflow-y: auto"
-              :style="
-                $vuetify.breakpoint.mdAndDown
-                  ? 'height: calc( 100vh - 121px)'
-                  : 'height: 300px;'
-              "
-            >
-              <v-card-subtitle class="caps pa-0 pb-2">Field</v-card-subtitle>
-              <v-list dense class="select-list custom-scroll">
-                <v-list-item-group v-model="curFieldIndex">
-                  <div v-for="field in curFields" :key="field.id">
-                    <v-list-item
-                      active-class="selected"
-                      @click="curOptionIndex = -1"
-                    >
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          {{ field.name }}
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </div>
-                </v-list-item-group>
-              </v-list>
-            </div>
-          </v-col>
-          <div class="my-3"><v-divider vertical></v-divider></div>
-          <v-col class="col-12 col-md-6 col-sm-6 d-flex">
-            <div
-              class="pt-4 px-6 custom-scroll"
-              style="width: 100%; overflow-y: auto"
-              :style="
-                $vuetify.breakpoint.mdAndDown
-                  ? 'height: calc( 100vh - 121px)'
-                  : 'height: 300px;'
-              "
-            >
-              <v-card-subtitle class="caps pa-0 pb-2">Option</v-card-subtitle>
-              <v-list dense class="select-list">
-                <v-list-item-group v-model="curOptionIndex">
-                  <div v-for="option in curOptions" :key="option.id">
-                    <v-list-item active-class="selected">
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          {{ option.value }}
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </div>
-                </v-list-item-group>
-              </v-list>
-            </div>
-            <div><v-divider vertical></v-divider></div>
-          </v-col>
-        </v-row>
-        <v-divider></v-divider>
-        <div>
-          <v-radio-group
-            v-model="isAlwaysVisible"
+            outlined
             dense
             hide-details
-            class="mt-3 pt-0"
-          >
-            <v-radio
-              :value="true"
-              label="Always show this field on the PDF order."
-              class="font-weight-bold"
-            ></v-radio>
-            <v-radio
-              :value="false"
-              label="Hide or show this field on the PDF order depending on logic"
-              class="font-weight-bold"
-            ></v-radio>
-          </v-radio-group>
-        </div>
+          ></v-select>
+          <div>chosen:</div>
+        </v-row>
+        <v-card outlined class="mt-n3">
+          <v-row no-gutters>
+            <v-col class="col-12 col-md-6 col-sm-6">
+              <div
+                class="pt-4 px-4 custom-scroll"
+                style="
+                  width: 100%;
+                  overflow-y: auto;
+                  border-radius: 6px;
+                  height: 250px;
+                "
+              >
+                <v-card-subtitle class="caps py-0 px-4">Field</v-card-subtitle>
+                <v-list dense class="select-list custom-scroll">
+                  <v-list-item-group v-model="curFieldIndex">
+                    <div v-for="field in curFields" :key="field.id">
+                      <v-list-item
+                        active-class="selected"
+                        @click="curOptionIndex = -1"
+                      >
+                        <v-list-item-content>
+                          <v-list-item-title>
+                            {{ field.name }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </div>
+                  </v-list-item-group>
+                </v-list>
+              </div>
+            </v-col>
+            <div><v-divider vertical></v-divider></div>
+            <v-col class="col-12 col-md-6 col-sm-6 d-flex">
+              <div
+                class="pt-4 px-4 custom-scroll"
+                style="width: 100%; overflow-y: auto; height: 250px"
+              >
+                <v-card-subtitle class="caps py-0 px-4">Option</v-card-subtitle>
+                <v-list dense class="select-list">
+                  <v-list-item-group v-model="curOptionIndex">
+                    <div v-for="option in curOptions" :key="option.id">
+                      <v-list-item active-class="selected">
+                        <v-list-item-content>
+                          <v-list-item-title>
+                            {{ option.value }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </div>
+                  </v-list-item-group>
+                </v-list>
+              </div>
+            </v-col>
+          </v-row>
+        </v-card>
+
+        <v-radio-group
+          v-model="isAlwaysVisible"
+          dense
+          hide-details
+          class="mt-5 pt-0"
+        >
+          <v-radio
+            :value="true"
+            label="Always show this field on the PDF order (show as blank if hidden)"
+          ></v-radio>
+          <v-radio
+            :value="false"
+            label="Show or hide this field on the PDF depending on the logic"
+          ></v-radio>
+        </v-radio-group>
       </v-card-text>
       <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="getLogicString()">
+        <v-btn
+          color="primary"
+          depressed
+          @click="getLogicString()"
+          :disabled="curOptionIndex == -1"
+        >
           Save
         </v-btn>
         <v-btn
@@ -129,7 +137,12 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import _ from "lodash";
-import { formInputRules, generateLogicString } from "@/utils/utils";
+import {
+  filters,
+  formInputRules,
+  generateLogicString,
+  parseLogicString,
+} from "@/utils/utils";
 
 export default {
   props: {
@@ -147,10 +160,10 @@ export default {
       default: 0,
     },
   },
+  filters,
   data() {
     return {
       dialog: false,
-      valid: false,
       name: "",
       rules: formInputRules,
       field: null,
@@ -163,7 +176,7 @@ export default {
         { value: false, text: "is not" },
       ],
       isVisible: false,
-      isChosen: false,
+      isChosen: true,
       isAlwaysVisible: true,
       curOptionIndex: -1,
       curFieldIndex: -1,
@@ -192,7 +205,7 @@ export default {
       return curField.options;
     },
     curOptionName() {
-      const curOption = this.curOptions[this.curFieldIndex];
+      const curOption = this.curOptions[this.curOptionIndex];
       if (!curOption) {
         return "";
       }
@@ -203,14 +216,27 @@ export default {
     open(field) {
       this.resetForm();
       this.field = field;
-      this.curOptionIndex = -1;
-      this.curFieldIndex = -1;
+      // this.curOptionIndex = -1;
+      // this.curFieldIndex = -1;
+
+      const obj = parseLogicString(field.logic);
+      this.isVisible = obj.isVisible;
+      this.isChosen = obj.isChosen;
+      this.isAlwaysVisible = obj.isAlwaysVisible;
+      this.curFieldIndex = this.curFields.findIndex(
+        (field) => field.id == obj.fieldId
+      );
+      this.curOptionIndex = this.curOptions.findIndex(
+        (option) => option.value == obj.optionName
+      );
       this.dialog = true;
     },
     resetForm() {
       this.field = null;
-      this.valid = false;
       this.name = "";
+      this.isVisible = false;
+      this.isChosen = true;
+      this.isAlwaysVisible = true;
       this.$refs.form && this.$refs.form.reset();
     },
     getLogicString() {
@@ -225,7 +251,6 @@ export default {
         })
       );
       this.field = null;
-      this.valid = false;
       this.name = "";
       this.$refs.form && this.$refs.form.reset();
       this.dialog = false;
@@ -237,5 +262,11 @@ export default {
 .v-select {
   width: 100px;
   flex-grow: 0;
+}
+.select-list::v-deep .v-list-item {
+  border-radius: 5px;
+  &:before {
+    border-radius: 5px;
+  }
 }
 </style>
