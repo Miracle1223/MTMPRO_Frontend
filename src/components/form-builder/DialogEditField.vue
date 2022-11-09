@@ -251,10 +251,12 @@
           >
           </v-switch>
         </div>
-        <div class="mt-5" v-if="isLogicField">
-          <div class="title">Logic</div>
+        <!-- Logic -->
+        <div class="mt-8">
+          <v-card-title class="title px-0">Logic </v-card-title>
+
           <div v-if="field.logic">
-            {{ logicObj.isVisible | visible }} by default.
+            <b>{{ logicObj.isVisible | visible }}</b> by default.
             <b>{{ !logicObj.isVisible | visible }}</b> when
             {{ logicObj.fieldName }}
             <b>{{ logicObj.isChosen ? "is" : "is not" }}</b>
@@ -280,9 +282,8 @@
             <v-btn
               tabindex="14"
               elevation="0"
-              class="mt-2 ml-3"
-              primary
-              color="error"
+              class="mt-2 ml-2 error--text"
+              text
               @click="field.logic = ''"
             >
               Remove Logic
@@ -297,9 +298,24 @@
               color="primary"
               outlined
               @click="$refs.editLogicModal.open(field)"
+              :disabled="!isLogicField"
             >
               Add Logic
             </v-btn>
+            <router-link
+              to="/pricing"
+              style="border-bottom: none"
+              target="_blank"
+            >
+              <v-chip
+                v-if="!isLogicField"
+                small
+                color="upgrade"
+                class="ml-3 white--text"
+                style="margin-top: 6px; cursor: pointer"
+                >Upgrade</v-chip
+              >
+            </router-link>
           </template>
         </div>
         <div class="mt-5">
