@@ -266,7 +266,8 @@
 
 <script>
 // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
-import { filters } from "@/utils/utils";
+import { filters, isVisibleField } from "@/utils/utils";
+import { mapGetters } from "vuex";
 export default {
   data: function () {
     return {
@@ -308,6 +309,7 @@ export default {
   // 	EditPopupReviewLock,
   // },
   computed: {
+    ...mapGetters(["isLogicField"]),
     hasTopFields() {
       const topFields = this.childField.filter((field) => field.isTopField);
       if (topFields.length) {
@@ -316,7 +318,6 @@ export default {
     },
     columns() {
       let columns = [];
-      let mid = Math.ceil(this.childField.length / this.cols);
       this.childField.forEach((field) => {
         let selectedArray = [];
         if (
@@ -402,7 +403,11 @@ export default {
           }
         });
       }
-      const childFields = [...topFields, ...nonTopFields];
+      let childFields = [...topFields, ...nonTopFields];
+      childFields = childFields.filter((field) => {
+        return isVisibleField(this.isLogicField, field, childFields);
+      });
+      let mid = Math.ceil(childFields.length / this.cols);
       for (let col = 0; col < this.cols; col++) {
         columns.push(childFields.slice(col * mid, col * mid + mid));
       }

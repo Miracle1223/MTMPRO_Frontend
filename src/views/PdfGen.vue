@@ -1485,7 +1485,7 @@
 </template>
 
 <script>
-import { filters, getParsedJson } from "@/utils/utils";
+import { filters, getParsedJson, isVisibleField } from "@/utils/utils";
 import { SECOND_FABRIC } from "@/utils/utils";
 import _ from "lodash";
 
@@ -1674,9 +1674,10 @@ export default {
           }
         });
         let columns = [];
-        let mid = Math.ceil(UDT.length / this.cols);
+        const newUDT = UDT.filter((field) => isVisibleField(field, UDT));
+        let mid = Math.ceil(newUDT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
-          columns.push(UDT.slice(col * mid, col * mid + mid));
+          columns.push(newUDT.slice(col * mid, col * mid + mid));
         }
         return columns;
       } else {
@@ -1809,8 +1810,11 @@ export default {
         garmentType.forEach((el) => {
           let columns = [];
           let mid = Math.ceil(el.childField.length / this.cols);
+          const fields = el.childField.filter((field) =>
+            isVisibleField(this.store.isLogicField, field, el.childField)
+          );
           for (let col = 0; col < this.cols; col++) {
-            columns.push(el.childField.slice(col * mid, col * mid + mid));
+            columns.push(fields.slice(col * mid, col * mid + mid));
           }
           el.childField = columns;
         });
@@ -1908,8 +1912,8 @@ export default {
           }
         });
         let columns = [];
-        let mid = Math.ceil(UMT.length / this.mCols);
         const newUMT = this.checkTopFields(UMT);
+        let mid = Math.ceil(newUMT.length / this.mCols);
         for (let col = 0; col < this.mCols; col++) {
           columns.push(newUMT.slice(col * mid, col * mid + mid));
         }
@@ -2039,8 +2043,8 @@ export default {
         });
         garmentType.forEach((el) => {
           let columns = [];
-          let mid = Math.ceil(el.childField.length / this.cols);
           el.childField = this.checkTopFields(el.childField);
+          let mid = Math.ceil(el.childField.length / this.cols);
           for (let col = 0; col < this.cols; col++) {
             columns.push(el.childField.slice(col * mid, col * mid + mid));
           }
@@ -2317,7 +2321,6 @@ export default {
     checkTopFields(fields) {
       const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
-      console.log(topFields);
       if (!this.hasTopFields) {
         if (topFields.length) {
           this.hasTopFields = true;
@@ -2340,7 +2343,9 @@ export default {
         });
       }
 
-      return [...topFields, ...nonTopFields];
+      return [...topFields, ...nonTopFields].filter((field, index, _self) =>
+        isVisibleField(this.store.isLogicField, field, _self)
+      );
     },
   },
 };

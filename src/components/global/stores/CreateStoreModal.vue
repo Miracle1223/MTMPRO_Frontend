@@ -114,6 +114,12 @@
                 v-model="form.isCalendarEnabled"
               ></v-switch>
             </v-col>
+            <v-col cols="12" md="12" sm="12" class="py-0">
+              <v-switch
+                label="Form logic"
+                v-model="form.isLogicField"
+              ></v-switch>
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
@@ -149,6 +155,7 @@ export default {
       isLinkedEnabled: false,
       isAltsEnabled: false,
       isCalendarEnabled: false,
+      isLogicField: false,
     });
     return {
       isOpen: false,
@@ -246,6 +253,7 @@ export default {
             isLinkedEnabled: vm.form.isLinkedEnabled,
             isAltsEnabled: vm.form.isAltsEnabled,
             isCalendarEnabled: vm.form.isCalendarEnabled,
+            isLogicField: vm.form.isLogicField,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
