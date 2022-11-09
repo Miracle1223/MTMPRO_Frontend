@@ -153,7 +153,7 @@
                   <div class="d-flex flex-row">
                     <v-tooltip bottom>
                       <template v-slot:activator="{ on }">
-                        <div v-if="field.logic && isLogicField" class="d-flex">
+                        <div v-show="field.logic && isLogicField">
                           <v-icon
                             left
                             size="21"
