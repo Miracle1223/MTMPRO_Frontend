@@ -276,6 +276,7 @@
               color="primary"
               outlined
               @click="$refs.editLogicModal.open(field)"
+              :disabled="!isLogicField"
             >
               Edit Logic
             </v-btn>
@@ -285,6 +286,7 @@
               class="mt-2 ml-2 error--text"
               text
               @click="field.logic = ''"
+              :disabled="!isLogicField"
             >
               Remove Logic
             </v-btn>

@@ -124,27 +124,43 @@
                   <v-list-item-content
                     :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                   >
-                    <v-card-text class="pa-0 black--text">
-                      <div :class="field.mfCode ? 'mt-1' : ''">
-                        <span
-                          class="font-weight-bold"
-                          v-if="field.inputType == 'SECTION'"
+                    <div class="d-flex flex-row">
+                      <v-tooltip bottom>
+                        <template v-slot:activator="{ on }">
+                          <div v-show="field.logic && isLogicField">
+                            <v-icon
+                              left
+                              size="21"
+                              style="transform: rotate(90deg)"
+                              v-on="on"
+                              >mdi-call-merge</v-icon
+                            >
+                          </div>
+                        </template>
+                        <span>Logic Enabled</span>
+                      </v-tooltip>
+                      <v-card-text class="pa-0 black--text">
+                        <div :class="field.mfCode ? 'mt-1' : ''">
+                          <span
+                            class="font-weight-bold"
+                            v-if="field.inputType == 'SECTION'"
+                          >
+                            {{ field.name }}
+                          </span>
+                          <span v-else>{{ field.name }}</span>
+                          <span v-if="field.required" style="margin-left: 1px"
+                            >*</span
+                          >
+                        </div>
+                        <div
+                          class="caption"
+                          style="margin-top: -2px"
+                          v-if="field.mfCode"
                         >
-                          {{ field.name }}
-                        </span>
-                        <span v-else>{{ field.name }}</span>
-                        <span v-if="field.required" style="margin-left: 1px"
-                          >*</span
-                        >
-                      </div>
-                      <div
-                        class="caption"
-                        style="margin-top: -2px"
-                        v-if="field.mfCode"
-                      >
-                        {{ field.mfCode }}
-                      </div>
-                    </v-card-text>
+                          {{ field.mfCode }}
+                        </div>
+                      </v-card-text>
+                    </div>
                   </v-list-item-content>
                   <!-- field type -->
                   <v-list-item-content
@@ -197,9 +213,9 @@
                           Measurement + Allowance
                         </div>
                       </template>
-                      <div v-if="field.logic && isLogicField" class="ml-5">
+                      <!-- <div v-if="field.logic && isLogicField" class="ml-5">
                         <v-icon left size="20">mdi-call-merge</v-icon>
-                      </div>
+                      </div> -->
                     </v-card-text></v-list-item-content
                   >
 
@@ -472,27 +488,43 @@
                 <v-list-item-content
                   :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
                 >
-                  <v-card-text class="pa-0 black--text">
-                    <div :class="field.mfCode ? 'mt-1' : ''">
-                      <span
-                        class="font-weight-bold"
-                        v-if="field.inputType == 'SECTION'"
+                  <div class="d-flex flex-row">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="{ on }">
+                        <div v-show="field.logic && isLogicField">
+                          <v-icon
+                            left
+                            size="21"
+                            style="transform: rotate(90deg)"
+                            v-on="on"
+                            >mdi-call-merge</v-icon
+                          >
+                        </div>
+                      </template>
+                      <span>Logic Enabled</span>
+                    </v-tooltip>
+                    <v-card-text class="pa-0 black--text">
+                      <div :class="field.mfCode ? 'mt-1' : ''">
+                        <span
+                          class="font-weight-bold"
+                          v-if="field.inputType == 'SECTION'"
+                        >
+                          {{ field.name }}
+                        </span>
+                        <span v-else>{{ field.name }}</span>
+                        <span v-if="field.required" style="margin-left: 1px"
+                          >*</span
+                        >
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
+                        v-if="field.mfCode"
                       >
-                        {{ field.name }}
-                      </span>
-                      <span v-else>{{ field.name }}</span>
-                      <span v-if="field.required" style="margin-left: 1px"
-                        >*</span
-                      >
-                    </div>
-                    <div
-                      class="caption"
-                      style="margin-top: -2px"
-                      v-if="field.mfCode"
-                    >
-                      {{ field.mfCode }}
-                    </div>
-                  </v-card-text>
+                        {{ field.mfCode }}
+                      </div>
+                    </v-card-text>
+                  </div>
                 </v-list-item-content>
                 <!-- field type -->
                 <v-list-item-content
@@ -545,9 +577,9 @@
                         Measurement + Allowance
                       </div>
                     </template>
-                    <div v-if="field.logic && isLogicField" class="ml-5">
+                    <!-- <div v-if="field.logic && isLogicField" class="ml-5">
                       <v-icon left size="20">mdi-call-merge</v-icon>
-                    </div>
+                    </div> -->
                   </v-card-text></v-list-item-content
                 >
 
