@@ -53,7 +53,7 @@
                 <v-card-subtitle class="caps py-0 px-4">Field</v-card-subtitle>
                 <v-list dense class="select-list custom-scroll">
                   <v-list-item-group v-model="curFieldIndex">
-                    <div v-for="field in curFields" :key="field.id">
+                    <div v-for="(field, index) in curFields" :key="index">
                       <v-list-item
                         active-class="selected"
                         @click="curOptionIndex = -1"
@@ -78,7 +78,7 @@
                 <v-card-subtitle class="caps py-0 px-4">Option</v-card-subtitle>
                 <v-list dense class="select-list">
                   <v-list-item-group v-model="curOptionIndex">
-                    <div v-for="option in curOptions" :key="option.id">
+                    <div v-for="(option, index) in curOptions" :key="index">
                       <v-list-item active-class="selected">
                         <v-list-item-content>
                           <v-list-item-title>
