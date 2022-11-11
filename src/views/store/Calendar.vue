@@ -339,6 +339,7 @@ export default {
             return obj;
           });
           timerStatuses.forEach((status) => {
+            status.garments = status.garments || [];
             status.garments = status.garments.map((garment) => {
               const obj = {};
               vm.updateGarment(obj, garment);
