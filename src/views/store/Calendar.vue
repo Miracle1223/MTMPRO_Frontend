@@ -76,8 +76,8 @@
                 </transition-group>
               </div>
               <div>
-                <v-fade-transition leave-absolute>
-                  <div v-if="shippingGarments.length">
+                <transition-group name="fade-transition" tag="div">
+                  <div v-if="shippingGarments.length" key="tr3">
                     <v-chip label dark color="grey darken-3">
                       <v-icon
                         size="15"
@@ -96,14 +96,14 @@
                       Due Today
                     </v-chip>
                   </div>
-                  <div class="mb-8" v-if="shippingGarments.length">
+                  <div class="mb-8" v-if="shippingGarments.length" key="tr4">
                     <calendar-garment-table
                       :shippingGarments="shippingGarments"
                       :headers="headers"
                       :tags="tags"
                     ></calendar-garment-table>
                   </div>
-                </v-fade-transition>
+                </transition-group>
               </div>
               <div>
                 <!-- <v-fade-transition leave-absolute> -->
