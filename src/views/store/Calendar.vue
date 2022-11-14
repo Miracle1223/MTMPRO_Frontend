@@ -129,9 +129,11 @@
                           >{{ status.icon }}</v-icon
                         >{{ status.name }}
                       </v-chip>
-                      <v-chip label color="grey lighten-3" class="ml-3">
+                      <v-chip label color="grey lighten-3" class="ml-2">
                         <template v-if="status.name == 'Alterations'">
-                          Due Date
+                          <v-icon left size="16" color="grey darken-2"
+                            >mdi-calendar-today</v-icon
+                          >Due Today
                         </template>
                         <template v-else>
                           <v-icon left size="16" color="grey darken-2"
