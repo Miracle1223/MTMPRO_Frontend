@@ -76,8 +76,8 @@
                 </transition-group>
               </div>
               <div>
-                <v-fade-transition leave-absolute>
-                  <div v-if="shippingGarments.length">
+                <transition-group name="fade-transition" tag="div">
+                  <div v-if="shippingGarments.length" key="tr3">
                     <v-chip label dark color="grey darken-3">
                       <v-icon
                         size="15"
@@ -96,14 +96,14 @@
                       Due Today
                     </v-chip>
                   </div>
-                  <div class="mb-8" v-if="shippingGarments.length">
+                  <div class="mb-8" v-if="shippingGarments.length" key="tr4">
                     <calendar-garment-table
                       :shippingGarments="shippingGarments"
                       :headers="headers"
                       :tags="tags"
                     ></calendar-garment-table>
                   </div>
-                </v-fade-transition>
+                </transition-group>
               </div>
               <div>
                 <!-- <v-fade-transition leave-absolute> -->
@@ -230,6 +230,7 @@ export default {
       pickerDate: "",
       dateForMonth: {},
       availableDates: [],
+      loading: false,
     };
   },
   computed: {
@@ -319,6 +320,7 @@ export default {
       const vm = this;
 
       vm.availableDates = [];
+      vm.loading = true;
       try {
         const resp = await vm.$http.get(
           `/garment/calendar-range/${vm.storeId}/${vm.pickerDate}`
@@ -339,6 +341,7 @@ export default {
             return obj;
           });
           timerStatuses.forEach((status) => {
+            status.garments = status.garments || [];
             status.garments = status.garments.map((garment) => {
               const obj = {};
               vm.updateGarment(obj, garment);
@@ -357,6 +360,7 @@ export default {
 
         vm.dateForMonth = resp.data;
         vm.updateData();
+        vm.loading = false;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
