@@ -230,6 +230,7 @@ export default {
       pickerDate: "",
       dateForMonth: {},
       availableDates: [],
+      loading: false,
     };
   },
   computed: {
@@ -319,6 +320,7 @@ export default {
       const vm = this;
 
       vm.availableDates = [];
+      vm.loading = true;
       try {
         const resp = await vm.$http.get(
           `/garment/calendar-range/${vm.storeId}/${vm.pickerDate}`
@@ -358,6 +360,7 @@ export default {
 
         vm.dateForMonth = resp.data;
         vm.updateData();
+        vm.loading = false;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
