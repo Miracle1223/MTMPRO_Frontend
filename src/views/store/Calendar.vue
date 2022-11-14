@@ -37,7 +37,7 @@
               "
               ><v-progress-circular
                 indeterminate
-                size="100"
+                size="60"
                 width="2"
                 color="grey lighten-1"
               ></v-progress-circular
