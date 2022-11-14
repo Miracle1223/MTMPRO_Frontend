@@ -38,8 +38,7 @@
                   </router-link>
                   <br />
                   <div class="desc">
-                    Using 'Field Templates' to copy a field onto any garment.
-                    Great for trimming options.
+                    Using 'Field Templates' to copy a field to any garment.
                   </div>
                 </li>
               </ul>
