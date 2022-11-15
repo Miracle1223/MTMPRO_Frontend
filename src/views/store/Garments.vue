@@ -456,6 +456,16 @@
                         <v-list-item-title> Rush Status </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
+                    <v-list-item @click="openLockModal()">
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1"
+                          >mdi-lock</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Lock Selected </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
                   </v-list>
                 </v-card>
               </v-menu>
@@ -887,6 +897,10 @@
         ref="dialogDatePicker2"
         @update="updateEstShippingDate"
       />
+      <LockPromptModal
+        ref="lockPromptModal"
+        @lock-confirm="lockSelectedGarment"
+      />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         :lockGarment="lockGarmentForTimeline"
@@ -939,6 +953,7 @@ import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
+import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -956,6 +971,7 @@ export default {
     DialogRadio,
     FabricOrderStatus,
     SubmitPromptModal,
+    LockPromptModal,
   },
   filters,
   async created() {
@@ -1352,6 +1368,9 @@ export default {
     },
     openRushStatusModal() {
       this.$refs.dialogRadio2.open();
+    },
+    openLockModal() {
+      this.$refs.lockPromptModal.open();
     },
     ...mapActions({
       setLoading: "setLoading",
@@ -2477,6 +2496,28 @@ export default {
     },
     itemRowBackground(item) {
       return item.isExpired ? "yellow-bg" : "";
+    },
+    async lockSelectedGarment() {
+      const vm = this;
+      const lockGarmentIds = this.selectedGarments.map((garment) => garment.id);
+      try {
+        await vm.$http.post(`garment/lock-multiple-garments`, {
+          storeId: vm.storeId,
+          garments: lockGarmentIds,
+          createdBy: vm.$auth.user.picture,
+        });
+        const obj = {
+          message: "Garment has locked.",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
