@@ -38,7 +38,14 @@
                   </router-link>
                   <br />
                   <div class="desc">
-                    Using 'Field Templates' to copy a field to any garment.
+                    Using 'Field Templates' to copy a field to any garment
+                  </div>
+                </li>
+                <li class="video">
+                  <router-link to="/help/3"> Order form logic </router-link>
+                  <br />
+                  <div class="desc">
+                    Conditionally display fields and options
                   </div>
                 </li>
               </ul>
