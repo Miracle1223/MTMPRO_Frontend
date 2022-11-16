@@ -285,8 +285,8 @@
             <v-col
               class="col-md-4 col-sm-6 col-xs-12"
               style="padding: 18px"
-              v-for="(garment, index) in garmentCards"
-              :key="index"
+              v-for="garment in garmentCards"
+              :key="garment.id"
             >
               <order-card
                 :garment="garment"
