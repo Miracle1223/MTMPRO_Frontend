@@ -899,6 +899,7 @@
       />
       <LockPromptModal
         ref="lockPromptModal"
+        multiple
         @lock-confirm="lockSelectedGarment"
       />
       <GarmentStatusTimeline
