@@ -529,7 +529,7 @@
               </v-card-title>
 
               <v-card-subtitle
-                class="pt-2 pb-5 px-3 manf-code"
+                class="pt-4 pb-5 px-3 manf-code"
                 v-if="(garment && garment.showManuCode) || showManuCode"
               >
                 {{ selectedChildElement.mfCode }}

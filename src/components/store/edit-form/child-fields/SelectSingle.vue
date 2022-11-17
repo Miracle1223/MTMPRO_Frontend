@@ -41,7 +41,7 @@
                 ')'
               "
             ></div>
-            <v-card-text class="pt-0 pb-2 px-4">
+            <v-card-text class="pa-1">
               <div>{{ op.value }}</div>
               <!-- manf code -->
               <div class="manf-code" v-if="showManuCode">
