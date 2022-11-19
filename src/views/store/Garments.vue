@@ -2508,7 +2508,7 @@ export default {
           createdBy: vm.$auth.user.picture,
         });
         const obj = {
-          message: "Garment has locked.",
+          message: "Selected garments have been locked",
           color: "info",
         };
         vm.$root.openSnackbar(obj);
