@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="pt-3">
     <v-list
       flat
       :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8 mt-n2'"

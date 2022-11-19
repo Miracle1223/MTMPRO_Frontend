@@ -507,11 +507,11 @@
                     class="col-sm-5"
                     :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
                   >
-                    <!-- Search Field -->
+                    <!-- Search Option Field -->
                     <div
                       :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
                       class="d-flex align-end h-100"
-                      style="padding-bottom: 5px"
+                      style="margin-bottom: -3px"
                     >
                       <v-text-field
                         :dense="$vuetify.breakpoint.xsOnly"
