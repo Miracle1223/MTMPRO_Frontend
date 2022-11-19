@@ -2,7 +2,7 @@
   <div class="pt-3">
     <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
       <form autocomplete="off">
-        <v-row>
+        <v-row style="max-width: 500px">
           <v-col cols="3">
             <v-text-field
               ref="textField1"
@@ -19,7 +19,7 @@
               solo
               flat
               hide-details
-              class="input-border"
+              class="input-border show-focus"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
@@ -43,7 +43,7 @@
               solo
               flat
               hide-details
-              class="input-border"
+              class="input-border show-focus"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
