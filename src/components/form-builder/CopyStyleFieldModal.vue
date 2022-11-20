@@ -3,38 +3,30 @@
     <v-card>
       <v-card-title class="title">Copy Style Fields</v-card-title>
       <v-card-text class="pt-2">
-        <!-- <v-list dense>
-          <v-list-item selectable v-for="template in templates" :key="template.index"
-          >
-        {{ template.name }}
-        </v-list-item>
-        </v-list> -->
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
-            outlined
             class="text-capitalize mb-n2"
             placeholder="Source"
-            item-text="name"
-            item-value="content"
-            :items="templates"
-            v-model="curTemplate"
+            :items="sources"
+            v-model="curSource"
             required
             :menu-props="{ offsetY: true }"
           >
           </v-select>
           <!-- Store -->
           <v-autocomplete
+            v-if="curSource == 'Account'"
             label="Account"
             :items="stores"
-            item-text="showName"
+            item-text="name"
             item-value="id"
             v-model="curStore"
             hide-details
             dense
             clearable
             tabindex="1"
-            class="mb-4"
+            class="mb-6"
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -45,15 +37,15 @@
           <!-- Manufacturer -->
           <v-autocomplete
             label="Manufacturer"
-            :items="stores"
-            item-text="showName"
+            :items="manufacturers"
+            item-text="name"
             item-value="id"
-            v-model="curStore"
+            v-model="curManufacturer"
             hide-details
             dense
             clearable
             tabindex="1"
-            class="mb-4"
+            class="mb-6"
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -64,15 +56,15 @@
           <!-- Garment -->
           <v-autocomplete
             label="Garment"
-            :items="stores"
-            item-text="showName"
+            :items="forms"
+            item-text="garmentType.name"
             item-value="id"
-            v-model="curStore"
+            v-model="curForm"
             hide-details
             dense
             clearable
             tabindex="1"
-            class="mb-4"
+            class="mb-6"
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -112,31 +104,90 @@ export default {
   data() {
     return {
       dialog: false,
-      templates: [],
-      curTemplate: null,
+      sources: ["Account", "Managed Forms"],
+      curSource: "Account",
       stores: [],
       curStore: null,
+      manufacturers: [],
+      curManufacturer: null,
+      garments: [],
+      curGarment: null,
+      forms: [],
+      curForm: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
+  watch: {
+    curSource(v) {
+      this.fetchManufacturers();
+    },
+    curStore(v) {
+      this.fetchManufacturers();
+    },
+    curManufacturer(v) {
+      this.fetchForms();
+    },
+  },
   methods: {
     open() {
       this.dialog = true;
       this.resetForm();
-      this.fetchTemplates();
+      this.fetchStores();
       this.$refs.form && this.$refs.form.reset();
     },
     resetForm() {
       this.templates = [];
       this.curTemplate = null;
     },
-    async fetchTemplates() {
+    async fetchStores() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/field/template/${vm.storeId}`);
-        vm.templates = resp.data;
+        const resp = await vm.$http.get("/stores");
+        vm.stores = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchManufacturers() {
+      const vm = this;
+      try {
+        if (vm.curSource == "Account") {
+          if (vm.curStore) {
+            const resp = await vm.$http.get(
+              `/manufacturers?storeId=${vm.curStore}`
+            );
+            vm.manufacturers = resp.data;
+          }
+        } else {
+          const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
+          vm.manufacturers = resp.data;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchForms() {
+      const vm = this;
+      try {
+        if (vm.curSource == "Account") {
+          if (vm.curStore) {
+            const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
+            vm.forms = resp.data.filter((el) => el.garmentType);
+          }
+        } else {
+          const resp = await vm.$http.get("/forms");
+          vm.forms = resp.data.filter((el) => el.garmentType);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

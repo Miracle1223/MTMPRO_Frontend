@@ -32,16 +32,6 @@
                   </v-icon>
                 </div> -->
                 <v-btn
-                  @click="$refs.copyFieldModal.open()"
-                  color="primary"
-                  class="mr-2"
-                  :block="$vuetify.breakpoint.xs"
-                  elevation="0"
-                  v-if="$auth.isGlobalAdmin"
-                >
-                  Copy Style Fields
-                </v-btn>
-                <v-btn
                   @click="saveAndExit"
                   color="primary"
                   class="mr-2"
@@ -154,7 +144,6 @@
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
-      <copy-style-field-modal ref="copyFieldModal"></copy-style-field-modal>
     </v-sheet>
   </v-dialog>
 </template>
@@ -164,7 +153,6 @@ import FieldList from "@/components/form-builder/FieldList.vue";
 import FieldListForMeasurement from "@/components/form-builder/FieldListForMeasurement.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
-import CopyStyleFieldModal from "@/components/form-builder/CopyStyleFieldModal";
 import bookendDesign from "@/utils/bookendDesign.json";
 import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";
@@ -177,7 +165,6 @@ export default {
     FieldListForMeasurement,
     EditMeasurementModal,
     EditDesignModal,
-    CopyStyleFieldModal,
   },
   props: {
     manufacturer: {
