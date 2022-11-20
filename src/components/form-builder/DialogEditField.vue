@@ -366,12 +366,10 @@
                       <v-card
                         @click="gallerySize = 'sm'"
                         outlined
-                        :class="{ card_select: gallerySize === 'sm' }"
+                        :class="{ card_select: gallerySize === 'xs' }"
                         class="text-center pa-1 hover-card-outline"
-                        ><v-icon size="24">mdi-view-list</v-icon>
-                        <v-card-text class="pa-0"
-                          >X-Small List</v-card-text
-                        ></v-card
+                        ><v-icon size="24">mdi-view-comfy</v-icon>
+                        <v-card-text class="pa-0">Small</v-card-text></v-card
                       >
                     </v-col> -->
                     <v-col class="cols-md-2 px-1">
@@ -380,10 +378,8 @@
                         outlined
                         :class="{ card_select: gallerySize === 'sm' }"
                         class="text-center pa-1 hover-card-outline"
-                        ><v-icon size="24">mdi-view-comfy</v-icon>
-                        <v-card-text class="pa-0"
-                          >Small Grid</v-card-text
-                        ></v-card
+                        ><v-icon size="24">mdi-view-module</v-icon>
+                        <v-card-text class="pa-0">Small</v-card-text></v-card
                       >
                     </v-col>
                     <v-col class="cols-md-2 px-1">
@@ -394,9 +390,7 @@
                         :class="{ card_select: gallerySize === 'md' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-grid</v-icon>
-                        <v-card-text class="pa-0"
-                          >Medium Grid</v-card-text
-                        ></v-card
+                        <v-card-text class="pa-0">Large</v-card-text></v-card
                       >
                     </v-col>
                     <v-col class="cols-md-2 px-1">
@@ -407,9 +401,7 @@
                         :class="{ card_select: gallerySize === 'lg' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-rectangle</v-icon>
-                        <v-card-text class="pa-0"
-                          >Large Grid</v-card-text
-                        ></v-card
+                        <v-card-text class="pa-0">Full</v-card-text></v-card
                       >
                     </v-col>
                   </v-row>

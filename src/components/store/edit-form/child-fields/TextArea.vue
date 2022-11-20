@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="pt-5">
     <tiptap-vuetify
       placeholder="Add notes..."
       v-model="textarea"
