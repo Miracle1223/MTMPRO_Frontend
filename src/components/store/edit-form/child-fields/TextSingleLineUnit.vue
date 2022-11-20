@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="pt-3">
     <form autocomplete="off">
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"

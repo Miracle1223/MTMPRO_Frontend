@@ -349,6 +349,23 @@
                   >
                   <v-list-item-content>
                     <v-list-item-title
+                      ><div>Order Form Logic</div>
+                      <div class="subtext">
+                        Streamline your input process by only displaying the
+                        fields you need using conditional logic
+                      </div></v-list-item-title
+                    ></v-list-item-content
+                  ></v-list-item
+                >
+                <!-- Item -->
+                <v-list-item>
+                  <v-list-item-icon class="mr-1"
+                    ><v-icon color="success" size="17" class="align-self-start"
+                      >mdi-check</v-icon
+                    ></v-list-item-icon
+                  >
+                  <v-list-item-content>
+                    <v-list-item-title
                       ><div>Custom Image Galleries</div>
                       <div class="subtext">
                         Add custom image to selectable options on your order
@@ -356,8 +373,8 @@
                       </div></v-list-item-title
                     ></v-list-item-content
                   ></v-list-item
-                ></v-list
-              >
+                >
+              </v-list>
               <v-card-text>
                 <v-btn
                   v-if="
