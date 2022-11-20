@@ -28,6 +28,20 @@
             >Preview Style Form</v-btn
           >
 
+          <v-btn
+            depressed
+            @click="$refs.copyFieldModal.open()"
+            class="primary--text ml-2 mb-7"
+            :block="$vuetify.breakpoint.xs"
+            elevation="0"
+            v-if="$auth.isGlobalAdmin"
+          >
+            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-content-copy
+            </v-icon>
+            Copy Style Fields
+          </v-btn>
+
           <v-card-text class="py-0 pl-1" style="width: fit-content"
             ><v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
@@ -396,6 +410,7 @@
         </v-list-item> -->
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
+      <copy-style-field-modal ref="copyFieldModal"></copy-style-field-modal>
       <field-modal
         ref="fieldModal"
         :fields="fields"
@@ -417,6 +432,7 @@
 <script>
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
+import CopyStyleFieldModal from "@/components/form-builder/CopyStyleFieldModal";
 import { inputTypeMap } from "@/utils/utils";
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
@@ -427,6 +443,7 @@ export default {
     FieldModal,
     draggable,
     DialogDeleteItem,
+    CopyStyleFieldModal,
   },
   props: {
     currentStep: Number,
