@@ -76,7 +76,7 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="selectTemplate()">
+        <v-btn color="primary" depressed @click="applyStyleFields()">
           Apply
         </v-btn>
         <v-btn
@@ -135,11 +135,13 @@ export default {
       this.dialog = true;
       this.resetForm();
       this.fetchStores();
-      this.$refs.form && this.$refs.form.reset();
     },
     resetForm() {
-      this.templates = [];
-      this.curTemplate = null;
+      this.curSource = "Account";
+      this.curStore = null;
+      this.curManufacturer = null;
+      this.curGarment = null;
+      this.curForm = null;
     },
     async fetchStores() {
       const vm = this;
@@ -196,8 +198,11 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    selectTemplate() {
-      this.$emit("load-template", this.curTemplate);
+    applyStyleFields() {
+      if (!this.curForm) {
+        return;
+      }
+      this.$emit("apply-style", this.curForm);
       this.dialog = false;
     },
   },

@@ -34,7 +34,7 @@
             class="primary--text ml-2 mb-7"
             :block="$vuetify.breakpoint.xs"
             elevation="0"
-            v-if="$auth.isGlobalAdmin"
+            v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
           >
             <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
               mdi-content-copy
@@ -410,7 +410,10 @@
         </v-list-item> -->
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
-      <copy-style-field-modal ref="copyFieldModal"></copy-style-field-modal>
+      <copy-style-field-modal
+        ref="copyFieldModal"
+        @apply-style="applyStyleFields"
+      ></copy-style-field-modal>
       <field-modal
         ref="fieldModal"
         :fields="fields"
@@ -472,7 +475,10 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["isLogicField"]),
+    ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
+    isGarmentTypePage() {
+      return this.$route.name == "garment-types";
+    },
   },
   methods: {
     saveKey(e) {
@@ -558,9 +564,34 @@ export default {
       });
       this.$emit("updatedSortOrder");
     },
-    // resetHideField() {
-    //   this.hint.hideFieldHint = false;
-    // }
+    async applyStyleFields(formId) {
+      const vm = this;
+      try {
+        // const ids = vm.fields.map((field) => field.id);
+        // await vm.$http.post("/field/delete-all", {
+        //   ids,
+        // });
+        const payload = {
+          formId,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+        };
+        const resp = await vm.$http.post("/forms/apply", payload);
+        // const resp = await vm.$http.get(`/forms/${formId}/${vm.storeId}`);
+        // const fields = resp.data.garmentType.childFields.filter(
+        //   (field) => field.type == "DESIGN_OPTION"
+        // );
+
+        // console.log(fields);
+      } catch (err) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   filters: {
     inputType(v) {
