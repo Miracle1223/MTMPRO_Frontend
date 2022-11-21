@@ -927,17 +927,12 @@
           </span>
         </v-card-title>
         <!--Name and Garment Number-->
-        <v-card-text class="pt-0 pb-3">
+        <v-card-text class="pt-0 pb-5 mfr-number">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
               <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
-              <span
-                v-if="garment.garmentNumber"
-                class="ml-2"
-                style="margin-right: 2px"
-                >#</span
-              >
+              <span v-if="garment.garmentNumber" class="ml-2">#</span>
             </span>
             <span
               v-else-if="
@@ -949,12 +944,7 @@
                   : garment.lockedData.manufacturerName
               }}
               <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
-              <span
-                v-if="garment.garmentNumber"
-                class="ml-2"
-                style="margin-right: 2px"
-                >#</span
-              >
+              <span v-if="garment.garmentNumber" class="ml-2">#</span>
             </span>
           </v-fade-transition>
           <span>{{ garment.garmentNumber }}</span>
@@ -2925,6 +2915,9 @@ export default {
   &.hover-card:hover {
     outline: thin solid rgba(0, 0, 0, 0.3);
   }
+  // > .v-card__text.mfr-number {
+  //   color: rgba(0, 0, 0, 0.46) !important;
+  // }
 }
 .fabric-gradient {
   position: absolute;
