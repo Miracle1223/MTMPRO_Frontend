@@ -1,10 +1,13 @@
 <template>
-  <div class="pt-3">
+  <div class="pt-5">
     <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
       <form autocomplete="off">
-        <v-row style="max-width: 500px">
-          <v-col cols="3">
+        <div class="d-flex flex-row mb-10">
+          <div class="d-flex flex-column" style="width: 130px; height: 170px">
+            <v-card-subtitle class="caps pa-0">Try-on </v-card-subtitle>
             <v-text-field
+              class="mt-9"
+              readonly
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
               :class="
@@ -19,40 +22,57 @@
               solo
               flat
               hide-details
-              class="input-border show-focus"
+              style="border-bottom: none; opacity: 0.7; width: 70px"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
             />
-          </v-col>
-          <v-col class="d-flex justify-center align-center">
-            <span class="grey--text" style="font-size: 36px">+</span>
-          </v-col>
-          <v-col cols="3">
-            <v-text-field
-              ref="textField2"
-              :class="
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : ''
-              "
-              spellcheck="false"
-              v-on:keydown.enter.prevent
-              v-model="numeric2"
-              v-on:keypress="isNumber($event)"
-              solo
-              flat
-              hide-details
-              class="input-border show-focus"
-              inputmode="decimal"
-              pattern="[0-9]*"
-              @focus="curInput = $refs.textField2"
-            />
-          </v-col>
-          <v-col class="d-flex justify-center align-center">
-            <span class="grey--text" style="font-size: 36px">=</span>
-          </v-col>
-          <v-col cols="3">
+          </div>
+          <div class="mr-5"><v-divider vertical></v-divider></div>
+          <div class="d-flex flex-column" style="width: 300px">
+            <v-card-subtitle class="caps pa-0 pb-5">Adjustment</v-card-subtitle>
+            <div class="d-flex">
+              <div class="d-flex flex-column" style="width: 100px">
+                <v-btn
+                  large
+                  color="grey darken-3"
+                  block
+                  class="mb-2 white--text"
+                >
+                  <v-icon left>mdi-plus</v-icon>Increase</v-btn
+                >
+                <v-btn large depressed block class="primary--text"
+                  ><v-icon left>mdi-minus</v-icon>Decrease</v-btn
+                >
+              </div>
+              <div class="mt-4 ml-4">
+                <v-text-field
+                  autofocus
+                  ref="textField2"
+                  :class="
+                    $vuetify.breakpoint.xsOnly
+                      ? 'd-none grey--text text--darken-1'
+                      : ''
+                  "
+                  spellcheck="false"
+                  v-on:keydown.enter.prevent
+                  v-model="numeric2"
+                  v-on:keypress="isNumber($event)"
+                  solo
+                  flat
+                  hide-details
+                  class="input-border show-focus"
+                  inputmode="decimal"
+                  pattern="[0-9]*"
+                  @focus="curInput = $refs.textField2"
+                  style="max-width: 70px"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="mr-5"><v-divider vertical></v-divider></div>
+          <div class="d-flex flex-column" style="hieght: 100%">
+            <v-card-subtitle class="caps pa-0">Finished</v-card-subtitle>
             <!-- sum field -->
             <v-text-field
               :class="
@@ -60,20 +80,21 @@
                   ? 'd-none grey--text text--darken-1'
                   : ''
               "
-              style="border-bottom: none; opacity: 0.7"
+              style="border-bottom: none; opacity: 0.7; width: 72px"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"
               solo
               flat
               hide-details
-              class="input-border"
+              class="pt-9 input-border d-flex align-self-center"
               inputmode="decimal"
               pattern="[0-9]*"
               readonly
             />
-          </v-col>
-        </v-row>
+          </div>
+        </div>
+
         <v-btn
           style="position: absolute; right: 12px; margin-top: -46px"
           text

@@ -101,7 +101,9 @@
                     <div class="d-flex align-center">
                       <router-link
                         class="hover-links"
-                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                        :to="
+                          '/customers/' + item.customerObj.id + '?tab=orders'
+                        "
                       >
                         {{ item.customer }}
                       </router-link>

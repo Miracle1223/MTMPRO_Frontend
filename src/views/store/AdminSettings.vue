@@ -15,15 +15,14 @@
         >
           <template v-if="$vuetify.breakpoint.smAndUp">
             <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
-              <v-card-subtitle class="caps pb-2 pl-2 pt-1"
-                >Order Management</v-card-subtitle
+              <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
+                >Order Management</v-card-text
               >
               <v-tab href="#manufacturers" @click="curManu = null"
-                ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
+                >Manufacturers & Forms
               </v-tab>
               <v-tab href="#linked_measurements" class="text-left">
-                <v-icon left size="17">mdi-diversify</v-icon>Linked
-                <br />Measurements
+                Linked Measurements
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -33,7 +32,6 @@
                 >
               </v-tab>
               <v-tab href="#alterations"
-                ><v-icon left size="17">mdi-tag-outline</v-icon
                 >Alterations<v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -42,43 +40,21 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 ></v-tab
               >
+              <v-tab href="#tags">Customer Tags</v-tab>
 
-              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
-                >Templates</v-card-subtitle
+              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+                >Autofill Templates</v-card-text
               >
-              <v-tab href="#template"
-                ><v-icon left size="17">mdi-palette-swatch</v-icon>Style
-                Templates</v-tab
+              <v-tab href="#template">Style Templates</v-tab>
+              <v-tab href="#measurement_template">Try-on Sizes</v-tab>
+
+              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+                >Fabrics</v-card-text
               >
-              <v-tab href="#measurement_template"
-                ><v-icon left size="17">mdi-human-male-height</v-icon>Try-on
-                Sizes</v-tab
-              >
-              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
-                >Workflow</v-card-subtitle
-              >
-              <v-tab href="#status"
-                ><v-icon left size="17">mdi-timeline-clock-outline</v-icon>
-                Garment Status</v-tab
-              >
-              <!-- <v-tab href="#tasks"
-                ><v-icon left size="17"
-                  >mdi-checkbox-marked-circle-outline</v-icon
-                >Tasks</v-tab
-              > -->
-              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
-                >Fabrics</v-card-subtitle
-              >
-              <v-tab href="#fabrics"
-                ><v-icon left size="17">mdi-sheep</v-icon>Mills and
-                Distributors</v-tab
-              >
-              <v-tab href="#fabric_quantities">
-                <v-icon left size="17">mdi-scissors-cutting</v-icon>Quantities
-              </v-tab>
+              <v-tab href="#fabrics">Fabric Sources</v-tab>
+              <v-tab href="#fabric_quantities">Prefill Quantities </v-tab>
               <v-tab href="#fabric_pos">
-                <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric
-                Ordering
+                CMT Fabric Orders
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -87,17 +63,19 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
-
-              <v-card-subtitle class="caps pb-2 pt-7 pl-2"
-                >Data Management</v-card-subtitle
+              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+                >Workflow</v-card-text
               >
-              <v-tab href="#users"
-                ><v-icon left size="17">mdi-account-multiple</v-icon>Team
-                Members</v-tab
+              <v-tab href="#status">Statuses & Timers</v-tab>
+              <!-- <v-tab href="#tasks"
+                ><v-icon left size="17"
+                  >mdi-checkbox-marked-circle-outline</v-icon
+                >Tasks</v-tab
+              > -->
+              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+                >Account Management</v-card-text
               >
-              <v-tab href="#tags"
-                ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
-              >
+              <v-tab href="#users">Team Members</v-tab>
             </v-card>
           </template>
           <template v-else>

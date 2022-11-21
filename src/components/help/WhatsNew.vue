@@ -136,7 +136,7 @@
           </li>
           <li>Removed "Fitting Scheduled" status</li> -->
           <li>Added on-screen guides for form builder and edit field modals</li>
-          <li>Client preview card on hover in Clients screen</li>
+          <li>Customer preview card on hover in Customer screen</li>
           <li>Upgrade and pricing information in Admin Settings</li>
           <li>Bug fixes and performance improvements</li>
         </ul>

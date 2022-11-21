@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline"> Clients </v-card-title>
+      <v-card-title class="headline"> Customers </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-5"
@@ -13,7 +13,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
         >
-          <v-icon dark left size="17">mdi-plus</v-icon>Add Client
+          <v-icon dark left size="17">mdi-plus</v-icon>Add Customer
         </v-btn>
         <v-btn
           color="primary"
@@ -23,10 +23,10 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         >
           <v-icon dark left size="17">mdi-plus-box-multiple-outline</v-icon>Add
-          Multiple Clients
+          Multiple
         </v-btn>
         <v-text-field
-          placeholder="Search Clients"
+          placeholder="Search Customers"
           v-model="search"
           hide-details
           dense
@@ -88,7 +88,7 @@
                   >
                     <router-link
                       class="hover-links"
-                      :to="'/clients/' + item.id + '?tab=orders'"
+                      :to="'/customers/' + item.id + '?tab=orders'"
                     >
                       {{ item | name }}
                     </router-link>
@@ -97,7 +97,7 @@
                   <div v-else class="customer-name">
                     <router-link
                       class="hover-links"
-                      :to="'/clients/' + item.id + '?tab=orders'"
+                      :to="'/customers/' + item.id + '?tab=orders'"
                     >
                       {{ item | name }}
                     </router-link>
@@ -112,7 +112,7 @@
             </div>
             <!-- <router-link
               class="hover-links"
-              :to="'/clients/' + item.id + '?tab=orders'"
+              :to="'/customers/' + item.id + '?tab=orders'"
             >
               {{ item | name }}
             </router-link> -->
@@ -135,7 +135,7 @@
             <v-btn
               small
               depressed
-              :to="'/clients/' + item.id + '?tab=orders'"
+              :to="'/customers/' + item.id + '?tab=orders'"
               class="float-right primary--text"
             >
               <!-- <v-icon size="18" left>mdi-account</v-icon> -->
@@ -240,7 +240,7 @@ export default {
     addNewCustomer(cust) {
       if (!cust.isUserDeActive) {
         this.customers.push(cust);
-        this.$router.push("/clients/" + cust.id + "?tab=orders");
+        this.$router.push("/customers/" + cust.id + "?tab=orders");
       } else {
         const obj = {
           message:

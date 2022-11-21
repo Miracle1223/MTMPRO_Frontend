@@ -9,7 +9,7 @@
             <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
             > -->
-            Administrator accounts have full access to clients.
+            Administrator accounts have full access to customers.
             <!-- <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
               >Learn more</a
             >
@@ -18,14 +18,14 @@
           <div v-else>
             <v-radio-group v-model="value" dense class="mt-2">
               <v-radio
-                label="Full access to all clients"
+                label="Full access to all customers"
                 color="accent"
                 :value="false"
                 class="mb-4"
               >
               </v-radio>
               <v-radio
-                label="Restricted access to assigned clients and new clients added by this user"
+                label="Restricted access to assigned customers and new customers added by this user"
                 color="accent"
                 :value="true"
               >

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="title pb-3">Add Mutliple Clients</v-card-title>
+      <v-card-title class="title pb-3">Add Mutliple Customers</v-card-title>
       <v-card-text>
         <v-form ref="clientForm" autocomplete="off">
           <v-row
@@ -71,7 +71,7 @@
             @tag-added="onTagAdded"
             @tag-removed="onTagRemoved"
             typeahead-hide-discard
-            placeholder="add tag to all clients"
+            placeholder="add tag to all customers"
             :delete-on-backspace="false"
             @keyup="lowercase"
             :typeahead-max-results="4"
@@ -82,7 +82,7 @@
       <ModalButtons
         @cancel="cancel()"
         @save="saveOption"
-        :saveText="'Save Clients'"
+        :saveText="'Save Customers'"
       />
     </v-card>
   </v-dialog>

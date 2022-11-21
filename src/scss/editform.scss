@@ -343,6 +343,8 @@ $divider: #f1f1f1;
   // gallery
   .gallery-selected {
     outline: 2px solid var(--v-primary-base) !important;
+    outline-offset: -1px;
+    transition: none !important;
   }
 
   @media (hover: hover) {
