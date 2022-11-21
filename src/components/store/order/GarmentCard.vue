@@ -130,7 +130,7 @@
                 v-if="garment.fabric_source || garment.fabric_number"
                 class="fabric-gradient d-flex align-self-end"
               >
-                <v-card-text class="fabric-text">
+                <v-card-text class="fabric-text py-0">
                   <template v-if="garment.firstFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
@@ -236,7 +236,7 @@
                 v-if="garment.fabric_source2 || garment.fabric_number2"
                 class="fabric-gradient d-flex align-self-end"
               >
-                <v-card-text class="fabric-text">
+                <v-card-text class="fabric-text py-0">
                   <template v-if="garment.secondFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
@@ -2911,7 +2911,9 @@ export default {
   }
 }
 .v-card::v-deep {
-  transition: 0.1s all ease;
+  transition: 0.1s outline ease;
+  outline: thin solid transparent;
+
   &.hover-card:hover {
     outline: thin solid rgba(0, 0, 0, 0.3);
   }
