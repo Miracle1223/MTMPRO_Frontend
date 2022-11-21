@@ -11,8 +11,8 @@
             : ''
         "
       >
-        <router-link class="customer-name text--link" :to="'../../clients'"
-          >Clients</router-link
+        <router-link class="customer-name text--link" :to="'../../customers'"
+          >Customers</router-link
         >
         <v-icon size="16" class="mx-1" color="grey lighten-2"
           >mdi-slash-forward</v-icon

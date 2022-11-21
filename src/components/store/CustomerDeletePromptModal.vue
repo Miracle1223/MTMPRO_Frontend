@@ -65,7 +65,7 @@
           :loading="isLoading"
           :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
         >
-          Delete Client
+          Delete Customer
         </v-btn>
       </v-card-actions>
     </v-card>

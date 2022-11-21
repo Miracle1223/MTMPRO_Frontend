@@ -3,7 +3,9 @@
     <v-card>
       <v-card-title class="title">Add Order</v-card-title>
       <v-card-text class="pt-0">
-        <div class="pb-3">Which client would you like to add an order for?</div>
+        <div class="pb-3">
+          Which customer would you like to add an order for?
+        </div>
         <v-autocomplete
           append-icon=""
           autofocus
@@ -12,7 +14,7 @@
           item-text="name"
           item-value="id"
           v-model="customerId"
-          placeholder="Client Name"
+          placeholder="Customer Name"
           :search-input.sync="searchInput"
           :hide-no-data="searchInput ? false : true"
           ref="customerName"
@@ -27,7 +29,7 @@
                 ></v-list-item-icon
               >
               <v-list-item-title>
-                <span class="primary--text">Add new client</span>
+                <span class="primary--text">Add new customer</span>
               </v-list-item-title>
             </v-list-item>
           </template>
@@ -184,7 +186,7 @@ export default {
     },
     goToClientPage() {
       this.setAddModal(true);
-      this.$router.push("/clients");
+      this.$router.push("/customers");
     },
   },
 };
