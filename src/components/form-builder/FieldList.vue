@@ -567,24 +567,22 @@ export default {
     async applyStyleFields(formId) {
       const vm = this;
       try {
-        // const ids = vm.fields.map((field) => field.id);
-        // await vm.$http.post("/field/delete-all", {
-        //   ids,
-        // });
+        const ids = vm.fields.map((field) => field.id);
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
         const payload = {
+          ids,
           formId,
           storeId: vm.storeId,
           manufacturerId: vm.parentGarInfo.manufacturer.id,
           garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
         };
-        const resp = await vm.$http.post("/forms/apply", payload);
-        // const resp = await vm.$http.get(`/forms/${formId}/${vm.storeId}`);
-        // const fields = resp.data.garmentType.childFields.filter(
-        //   (field) => field.type == "DESIGN_OPTION"
-        // );
-
-        // console.log(fields);
-      } catch (err) {
+        await vm.$http.post("/forms/apply", payload);
+        vm.$emit("fetch-fields");
+      } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",

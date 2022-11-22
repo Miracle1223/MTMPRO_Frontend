@@ -124,10 +124,19 @@ export default {
       this.fetchManufacturers();
     },
     curStore(v) {
+      if (!v && this.curSource == "Account") {
+        this.manufacturers = [];
+        this.curManufacturer = null;
+      }
       this.fetchManufacturers();
     },
     curManufacturer(v) {
-      this.fetchForms();
+      if (!v) {
+        this.forms = [];
+        this.curForm = null;
+      } else {
+        this.fetchForms();
+      }
     },
   },
   methods: {
@@ -184,11 +193,15 @@ export default {
         if (vm.curSource == "Account") {
           if (vm.curStore) {
             const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
-            vm.forms = resp.data.filter((el) => el.garmentType);
+            vm.forms = resp.data.filter(
+              (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
+            );
           }
         } else {
           const resp = await vm.$http.get("/forms");
-          vm.forms = resp.data.filter((el) => el.garmentType);
+          vm.forms = resp.data.filter(
+            (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
+          );
         }
       } catch (error) {
         const obj = {
