@@ -76,7 +76,7 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="selectTemplate()">
+        <v-btn color="primary" depressed @click="applyStyleFields()">
           Apply
         </v-btn>
         <v-btn
@@ -124,10 +124,19 @@ export default {
       this.fetchManufacturers();
     },
     curStore(v) {
+      if (!v && this.curSource == "Account") {
+        this.manufacturers = [];
+        this.curManufacturer = null;
+      }
       this.fetchManufacturers();
     },
     curManufacturer(v) {
-      this.fetchForms();
+      if (!v) {
+        this.forms = [];
+        this.curForm = null;
+      } else {
+        this.fetchForms();
+      }
     },
   },
   methods: {
@@ -135,11 +144,13 @@ export default {
       this.dialog = true;
       this.resetForm();
       this.fetchStores();
-      this.$refs.form && this.$refs.form.reset();
     },
     resetForm() {
-      this.templates = [];
-      this.curTemplate = null;
+      this.curSource = "Account";
+      this.curStore = null;
+      this.curManufacturer = null;
+      this.curGarment = null;
+      this.curForm = null;
     },
     async fetchStores() {
       const vm = this;
@@ -182,11 +193,15 @@ export default {
         if (vm.curSource == "Account") {
           if (vm.curStore) {
             const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
-            vm.forms = resp.data.filter((el) => el.garmentType);
+            vm.forms = resp.data.filter(
+              (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
+            );
           }
         } else {
           const resp = await vm.$http.get("/forms");
-          vm.forms = resp.data.filter((el) => el.garmentType);
+          vm.forms = resp.data.filter(
+            (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
+          );
         }
       } catch (error) {
         const obj = {
@@ -196,8 +211,11 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    selectTemplate() {
-      this.$emit("load-template", this.curTemplate);
+    applyStyleFields() {
+      if (!this.curForm) {
+        return;
+      }
+      this.$emit("apply-style", this.curForm);
       this.dialog = false;
     },
   },
