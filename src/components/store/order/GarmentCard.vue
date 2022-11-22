@@ -1062,7 +1062,7 @@
                     !(
                       garment.statusDesign === 'NEW' ||
                       garment.statusDesign === 'NONE'
-                    )
+                    ) && !garment.garmentStatus === 'locked'
                   "
                   size="18"
                   color="white"
@@ -1118,7 +1118,7 @@
                     !(
                       isMasterMeasurementAvailable.toLowerCase() === 'none' ||
                       !isMeasurementSaved
-                    )
+                    ) && !garment.garmentStatus === 'locked'
                   "
                   size="18"
                   color="white"
