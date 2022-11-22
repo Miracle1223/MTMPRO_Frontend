@@ -112,7 +112,7 @@
         </v-img>
         <div class="d-flex" v-else>
           <v-img
-            height="80px"
+            height="78px"
             :src="Image"
             class="d-flex left-image"
             style="background: #f5f5f5; width: 50%"
@@ -222,7 +222,7 @@
             </v-slide-y-reverse-transition>
           </v-img>
           <v-img
-            height="80px"
+            height="78px"
             :src="Image2"
             class="d-flex right-image"
             style="background: #f5f5f5; width: 50%"
