@@ -69,6 +69,7 @@
                     @updateSortOrder="updateDesignOrder"
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
+                    @fetch-fields="fetchFields"
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
@@ -193,6 +194,8 @@ export default {
       fields: null,
       garment: null,
       hideFieldHint: false,
+      prevGt: null,
+      prevItem: null,
     };
   },
   computed: {
@@ -251,6 +254,8 @@ export default {
         this.setParGarInfo(item);
       }
       const vm = this;
+      vm.prevGt = gt;
+      vm.prevItem = item;
       vm.isLoading = true;
       vm.dialog = true;
       vm.garmentTypeId = gt.id;
@@ -528,6 +533,9 @@ export default {
     },
     closePreviewMode() {
       this.previewMode = false;
+    },
+    fetchFields() {
+      this.open(this.prevGt, this.prevItem);
     },
   },
 };

@@ -59,8 +59,8 @@
           <v-col class="col-12 py-0" v-if="accountTypePermission == 'nonAdmin'">
             Some info about sales reps
             <v-radio-group dense>
-              <v-radio label="View all clients"></v-radio>
-              <v-radio label="View assigned clients only"></v-radio>
+              <v-radio label="View all customers"></v-radio>
+              <v-radio label="View assigned customers only"></v-radio>
             </v-radio-group>
           </v-col>
         </v-row>

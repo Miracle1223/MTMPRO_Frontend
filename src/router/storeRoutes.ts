@@ -25,13 +25,13 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
-    path: "/clients",
+    path: "/customers",
     name: "Customers",
     component: () => import("../views/store/Customers.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
-    path: "/clients/:id",
+    path: "/customers/:id",
     name: "customer-detail",
     component: () => import("../views/store/CustomerDetail.vue"),
     props: true,

@@ -87,11 +87,7 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.tiptap-vuetify-editor::v-deep .v-sheet.v-card:not(.v-sheet--outlined) {
-  box-shadow: none;
-  -webkit-box-shadow: none;
-  border: thin solid rgba(0, 0, 0, 0.12);
-
+.tiptap-vuetify-editor::v-deep {
   .ProseMirror {
     font-size: 0.97rem;
   }

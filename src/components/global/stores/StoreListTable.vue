@@ -132,7 +132,7 @@ export default {
     navToStore(store) {
       this.setStoreId(store.id);
       localStorage.setItem("storeIdLocal", store.id);
-      this.$router.push("clients");
+      this.$router.push("customers");
     },
     storeUpdated(manu) {
       Object.assign(this.stores[this.editedIndex], manu);

@@ -343,6 +343,8 @@ $divider: #f1f1f1;
   // gallery
   .gallery-selected {
     outline: 2px solid var(--v-primary-base) !important;
+    outline-offset: -1px;
+    transition: none !important;
   }
 
   @media (hover: hover) {
@@ -411,8 +413,19 @@ $divider: #f1f1f1;
     }
   }
 
+  //input border
   .input-border {
-    border-bottom: 1px solid #eee;
+    transition: all .1s ease;
+    border-radius: 0;
+    border-bottom: 2px solid;
+  }
+
+  .input-border {
+    border-color: #eee;
+  }
+
+  .input-border.show-focus.v-input--is-focused {
+    border-color: var(--v-primary-base);
   }
 
   .v-input:not(.search-options)::v-deep {

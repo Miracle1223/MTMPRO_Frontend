@@ -8,6 +8,20 @@
         <ul>
           <li>
             <v-chip x-small color="success" class="new-chip">New</v-chip>
+            Lock multiple garments at the same time from the Garments screen
+          </li>
+          <li>UI updates on garment cards, order forms, and image galleries</li>
+          <li>Bug fixes and UI improvements</li>
+        </ul>
+      </v-card-text>
+    </div>
+    <!-- Item -->
+    <div>
+      <v-card-subtitle class="caps pb-2">11/11/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <ul>
+          <li>
+            <v-chip x-small color="success" class="new-chip">New</v-chip>
             Order form logic
           </li>
           <li>Bug fixes and UI improvements</li>
@@ -122,7 +136,7 @@
           </li>
           <li>Removed "Fitting Scheduled" status</li> -->
           <li>Added on-screen guides for form builder and edit field modals</li>
-          <li>Client preview card on hover in Clients screen</li>
+          <li>Customer preview card on hover in Customer screen</li>
           <li>Upgrade and pricing information in Admin Settings</li>
           <li>Bug fixes and performance improvements</li>
         </ul>

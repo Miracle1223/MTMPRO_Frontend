@@ -314,7 +314,12 @@
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <router-view v-show="!$store.getters.isLoading"></router-view>
-        <v-overlay v-show="$store.getters.isLoading" opacity="0" z-index="0">
+        <v-overlay
+          v-show="$store.getters.isLoading"
+          opacity="0"
+          z-index="0"
+          class="transparent"
+        >
           <!-- main progress bar -->
           <v-progress-circular
             indeterminate
@@ -494,8 +499,8 @@ export default Vue.extend({
         path: "/home",
       },
       {
-        title: "Clients",
-        path: "/clients",
+        title: "Customers",
+        path: "/customers",
       },
       {
         title: "Orders",

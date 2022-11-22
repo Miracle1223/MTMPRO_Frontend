@@ -1,24 +1,21 @@
 <template>
-  <v-navigation-drawer
+  <v-dialog
     v-model="isOpen"
     width="500"
-    class="elevation-10 custom-scroll rounded-0"
-    app
-    temporary
-    stateless
-    left
+    transition="dialog-bottom-transition"
+    persistent
+    :fullscreen="$vuetify.breakpoint.xsOnly"
   >
-    <div ref="scrolldiv" tabindex="-1" style="outline: none !important">
-      <v-card
-        flat
-        class="scrollable"
-        :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pl-4 pr-3'"
-        tile
+    <!-- <div ref="scrolldiv" tabindex="-1" style="outline: none !important"> -->
+    <v-card flat>
+      <div
+        class="scrollable custom-scroll px-3"
+        style="max-height: calc(90vh - 63px); min-width: fit-content"
       >
-        <!-- <v-card-title class="headline pt-0">
+        <v-card-title class="title">
           {{ editing ? "Edit" : "Add" }} Customer
-        </v-card-title> -->
-        <v-card-text>
+        </v-card-title>
+        <v-card-text class="pt-0">
           <v-form autocomplete="off" ref="form" v-model="valid">
             <v-row class="py-6">
               <!--Name-->
@@ -60,7 +57,7 @@
                 ></v-text-field>
               </v-col>
               <!--Company-->
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
                   autocomplete="new-password"
@@ -70,7 +67,7 @@
                   tabindex="4"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
                   autocomplete="new-password"
@@ -101,7 +98,7 @@
               </v-col>
 
               <!--Primary No.-->
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
                   data-private
@@ -115,7 +112,7 @@
                   tabindex="7"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-select
                   dense
                   clearable
@@ -128,7 +125,7 @@
               <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
               <!--Secondary No.-->
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
                   data-private
@@ -142,7 +139,7 @@
                   tabindex="9"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-select
                   dense
                   clearable
@@ -224,7 +221,7 @@
                   tabindex="15"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="12" md="6">
+              <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
                   data-private
@@ -234,7 +231,7 @@
                   tabindex="16"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="6" sm="6" md="3">
+              <v-col class="py-0" cols="6" md="3" sm="3">
                 <v-text-field
                   dense
                   data-private
@@ -244,7 +241,7 @@
                   tabindex="17"
                 ></v-text-field>
               </v-col>
-              <v-col class="py-0" cols="6" sm="6" md="3">
+              <v-col class="py-0" cols="6" md="3" sm="3">
                 <v-text-field
                   dense
                   data-private
@@ -257,8 +254,8 @@
               </v-col>
 
               <v-col cols="12">
-                <v-card-title class="pl-0 title">Notes</v-card-title>
                 <tiptap-vuetify
+                  class="mt-8"
                   tabindex="19"
                   data-private
                   placeholder="Add notes..."
@@ -270,8 +267,6 @@
                 />
               </v-col>
             </v-row>
-
-            <small class="py-2">*indicates required field</small>
           </v-form>
           <v-btn
             v-if="!$auth.isStoreUser && editing"
@@ -287,46 +282,53 @@
             Delete Client (Admin)
           </v-btn>
         </v-card-text>
-      </v-card>
-    </div>
-    <template v-slot:append>
-      <v-sheet
-        class="w-100 py-2"
-        style="z-index: 1; background: #f7f7f7"
-        :class="$vuetify.breakpoint.xs ? 'px-6' : ''"
+      </div>
+      <v-card-actions
+        :class="
+          $vuetify.breakpoint.xs
+            ? 'd-flex justify-end'
+            : 'd-flex justify-end pr-8'
+        "
+        class=""
       >
-        <v-card-actions
-          :class="
-            $vuetify.breakpoint.xs
-              ? 'd-flex justify-end'
-              : 'd-flex justify-end pr-8'
-          "
+        <v-btn
+          color="primary"
+          @click="saveCustomer"
+          :loading="saving"
+          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
+          elevation="0"
+          :disabled="!form.firstName || !form.lastName"
         >
-          <v-btn
-            color="primary"
-            @click="saveCustomer"
-            :loading="saving"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
-            elevation="0"
-          >
-            {{ editing ? "Update Client" : "Save Client" }}
-          </v-btn>
-          <v-btn
-            text
-            @click="editing ? (isOpen = false) : resetForm()"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
-          >
-            Cancel
-          </v-btn>
-        </v-card-actions>
-      </v-sheet>
-      <customer-delete-prompt-modal
-        @delete="deleteCustomer()"
-        :isLoading="loading"
-        ref="deletecustomer"
-      />
-    </template>
-  </v-navigation-drawer>
+          {{ editing ? "Save" : "Save" }}
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-3"
+            :class="
+              !form.firstName || !form.lastName
+                ? 'grey--text text--lighten-1'
+                : 'white--text'
+            "
+            x-small
+            label
+            >CTRL + S
+          </v-chip>
+        </v-btn>
+        <v-btn
+          text
+          @click="editing ? (isOpen = false) : resetForm()"
+          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+    <!-- </div> -->
+    <customer-delete-prompt-modal
+      @delete="deleteCustomer()"
+      :isLoading="loading"
+      ref="deletecustomer"
+    />
+  </v-dialog>
 </template>
 
 <script>
@@ -412,7 +414,19 @@ export default {
       }
     },
   },
+  mounted() {
+    document.addEventListener("keydown", this.saveKey);
+  },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.saveKey);
+  },
   methods: {
+    saveKey(e) {
+      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+        e.preventDefault();
+        this.saveCustomer();
+      } else return;
+    },
     async deleteCustomer() {
       //Rahul fix customer delete
       const vm = this;
@@ -436,7 +450,7 @@ export default {
         vm.$root.openSnackbar(obj);
         vm.loading = false;
         vm.$refs.deletecustomer.cancel();
-        vm.$router.push("/clients");
+        vm.$router.push("/customers");
       } catch (error) {
         const obj = {
           message: `Failed to delete record`,
@@ -477,7 +491,7 @@ export default {
               options
             );
             const obj = {
-              message: "Client saved",
+              message: "Customer updated",
               color: "info",
             };
             vm.$root.openSnackbar(obj);
@@ -495,7 +509,7 @@ export default {
           try {
             const resp = await vm.$http.post("/customers", vm.form, options);
             const obj = {
-              message: "Client added",
+              message: "Customer added",
               color: "info",
             };
             vm.$root.openSnackbar(obj);
@@ -558,6 +572,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.tiptap-vuetify-editor::v-deep {
+  .ProseMirror {
+    min-height: 102px !important;
+  }
+}
 .v-input::v-deep .v-icon {
   font-size: 16px;
   margin-bottom: -4px;

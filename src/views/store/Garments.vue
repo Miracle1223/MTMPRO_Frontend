@@ -564,7 +564,9 @@
                     >
                       <router-link
                         class="hover-links"
-                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                        :to="
+                          '/customers/' + item.customerObj.id + '?tab=orders'
+                        "
                       >
                         {{ item.customer }}
                       </router-link>
@@ -573,7 +575,9 @@
                     <div v-else class="customer-name">
                       <router-link
                         class="hover-links"
-                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                        :to="
+                          '/customers/' + item.customerObj.id + '?tab=orders'
+                        "
                       >
                         {{ item.customer }}
                       </router-link>

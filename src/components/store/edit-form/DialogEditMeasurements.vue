@@ -148,6 +148,14 @@
                         : "mdi-alert-circle"
                     }}
                   </v-icon>
+                  <v-icon
+                    size="17"
+                    color="white"
+                    :class="checkFormRequired ? 'glow-red' : 'glow-green'"
+                    class="glow-green"
+                    style="position: absolute"
+                    >mdi-circle
+                  </v-icon>
                 </template>
                 <span v-if="!checkFormRequired">Required fields filled</span>
                 <span v-else>Required fields missing</span>
