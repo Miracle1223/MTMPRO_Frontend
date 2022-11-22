@@ -4,7 +4,7 @@
       <v-card-title class="headline pb-4">Tags</v-card-title>
       <v-card-text>
         Add tags in the settings below or in any client profile to quickly
-        categorize, search, and sort groups of clients. Ideal for wedding
+        categorize, search, and sort groups of customers. Ideal for wedding
         parties, events, sports teams, and more.
         <!-- <a
           href="https://my.mtmpro.com/support-site#/76"

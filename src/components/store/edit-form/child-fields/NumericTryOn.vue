@@ -1,0 +1,461 @@
+<template>
+  <div class="pt-5">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
+      <form autocomplete="off">
+        <div class="d-flex flex-row mb-10">
+          <div class="d-flex flex-column" style="width: 130px; height: 170px">
+            <v-card-subtitle class="caps pa-0">Try-on </v-card-subtitle>
+            <v-text-field
+              class="mt-9"
+              readonly
+              ref="textField1"
+              :autofocus="$vuetify.breakpoint.smAndUp"
+              :class="
+                $vuetify.breakpoint.xsOnly
+                  ? 'd-none grey--text text--darken-1'
+                  : ''
+              "
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              v-model="numeric1"
+              v-on:keypress="isNumber($event)"
+              solo
+              flat
+              hide-details
+              style="border-bottom: none; opacity: 0.7; width: 70px"
+              inputmode="decimal"
+              pattern="[0-9]*"
+              @focus="curInput = $refs.textField1"
+            />
+          </div>
+          <div class="mr-5"><v-divider vertical></v-divider></div>
+          <div class="d-flex flex-column" style="width: 300px">
+            <v-card-subtitle class="caps pa-0 pb-5">Adjustment</v-card-subtitle>
+            <div class="d-flex">
+              <div class="d-flex flex-column" style="width: 100px">
+                <v-btn
+                  large
+                  color="grey darken-3"
+                  block
+                  class="mb-2 white--text"
+                >
+                  <v-icon left>mdi-plus</v-icon>Increase</v-btn
+                >
+                <v-btn large depressed block class="primary--text"
+                  ><v-icon left>mdi-minus</v-icon>Decrease</v-btn
+                >
+              </div>
+              <div class="mt-4 ml-4">
+                <v-text-field
+                  autofocus
+                  ref="textField2"
+                  :class="
+                    $vuetify.breakpoint.xsOnly
+                      ? 'd-none grey--text text--darken-1'
+                      : ''
+                  "
+                  spellcheck="false"
+                  v-on:keydown.enter.prevent
+                  v-model="numeric2"
+                  v-on:keypress="isNumber($event)"
+                  solo
+                  flat
+                  hide-details
+                  class="input-border show-focus"
+                  inputmode="decimal"
+                  pattern="[0-9]*"
+                  @focus="curInput = $refs.textField2"
+                  style="max-width: 70px"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="mr-5"><v-divider vertical></v-divider></div>
+          <div class="d-flex flex-column" style="hieght: 100%">
+            <v-card-subtitle class="caps pa-0">Finished</v-card-subtitle>
+            <!-- sum field -->
+            <v-text-field
+              :class="
+                $vuetify.breakpoint.xsOnly
+                  ? 'd-none grey--text text--darken-1'
+                  : ''
+              "
+              style="border-bottom: none; opacity: 0.7; width: 72px"
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              :value="sumValue"
+              solo
+              flat
+              hide-details
+              class="pt-9 input-border d-flex align-self-center"
+              inputmode="decimal"
+              pattern="[0-9]*"
+              readonly
+            />
+          </div>
+        </div>
+
+        <v-btn
+          style="position: absolute; right: 12px; margin-top: -46px"
+          text
+          class="link-button"
+          @click="checkLinked"
+          v-if="isLinkedField"
+          :disabled="!curValue"
+          large
+          :color="applied ? 'success' : ''"
+        >
+          <span v-if="applied">Link Applied</span>
+          <span v-else>Apply Link</span>
+          <v-icon v-if="applied" size="18" right
+            >mdi-checkbox-multiple-marked-outline</v-icon
+          >
+          <v-icon v-else size="19" right>mdi-diversify</v-icon>
+        </v-btn>
+      </form>
+    </div>
+
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
+    </div>
+    <v-spacer></v-spacer>
+    <!-- <div class="w-100 text-right pt-5">
+      <v-btn
+        depressed
+        text
+        v-if="showclear"
+        @click="(numeric = null), update()"
+      >
+        <v-icon left>mdi-close</v-icon>
+        Clear</v-btn
+      >
+    </div> -->
+    <overwrite-modal
+      ref="overwriteModal"
+      @apply-to-empty="applyToEmpty"
+      @overwrite="applyToLinked"
+      :items="fields"
+    ></overwrite-modal>
+  </div>
+</template>
+
+<script>
+import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import { mapGetters } from "vuex";
+import mixin from "@/utils/mixin";
+import { fractions, getValues } from "@/utils/utils";
+import Keypad from "@/components/store/Keypad.vue";
+
+export default {
+  name: "EditDesignSelectNumericAllowance",
+  components: {
+    OverwriteModal,
+    Keypad,
+  },
+  mixins: [mixin],
+  props: {
+    item: {
+      type: Object,
+      default: () => {},
+    },
+    showclear: {
+      type: Boolean,
+      default: true,
+    },
+    linked: {
+      type: Array,
+      default: () => [],
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
+    bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  data() {
+    return {
+      numeric1: null,
+      numeric2: null,
+      initialVal: null,
+      delta: 0.25,
+      applied: false,
+      fields: [],
+      curInput: null,
+    };
+  },
+  mounted() {
+    this.setDefault();
+  },
+  beforeDestroy() {
+    if (
+      this.bAutoLink &&
+      this.initialVal != this.curValue &&
+      !this.applied &&
+      this.curValue
+    ) {
+      this.applyToEmpty(true);
+    }
+  },
+  watch: {
+    curValue() {
+      this.update();
+    },
+  },
+  computed: {
+    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    isLinkedField() {
+      return this.linked.some((data) => {
+        return data.fields.some((f) => f.field.id == this.item.id);
+      });
+    },
+    sumValue() {
+      const v1 = +this.numeric1;
+      const v2 = +this.numeric2;
+      return v1 + v2;
+    },
+    curValue() {
+      const v1 = this.numeric1 || "";
+      const v2 = this.numeric2 || "";
+      return `${v1}#${v2}`;
+    },
+  },
+  methods: {
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46 &&
+        charCode !== 45
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
+    update() {
+      let updatedVal = this.item;
+      updatedVal["selected"] = this.curValue;
+      this.$emit("update", updatedVal);
+    },
+    setDefault() {
+      if (Object.keys(this.item).length) {
+        const [n1, n2] = getValues(this.item.selected);
+        this.numeric1 = n1;
+        this.numeric2 = n2;
+        this.initialVal = this.item.selected ? this.item.selected : "";
+      }
+    },
+    async checkLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.curValue,
+          gtfsId: vm.item.gtfsId,
+          customerId: vm.ongoingCustomer.id,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check", {
+          payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.fieldName = item.field.name;
+        });
+        vm.fields = resp.data;
+
+        if (vm.fields.length) {
+          vm.$refs.overwriteModal.open();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToLinked() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.curValue,
+          customerId: vm.ongoingCustomer.id,
+        };
+        await vm.$http.post("/linked-measurement/apply", { payload });
+        vm.$emit("linked-applied");
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyToEmpty(bAutoLink = false) {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.curValue,
+          customerId: vm.ongoingCustomer.id,
+          bAutoLink,
+        };
+        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        if (vm._isDestroyed) {
+          vm.$listeners["linked-applied"]();
+        } else {
+          vm.$emit("linked-applied");
+        }
+        const obj = {
+          message: "Link successfully applied",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.applied = true;
+        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleKeyPad(key) {
+      let numeric = "";
+      if (this.curInput == this.$refs.textField1) {
+        numeric = this.numeric1;
+      } else if (this.curInput == this.$refs.textField2) {
+        numeric = this.numeric2;
+      }
+      if (key == "enter") {
+        if (this.next()) {
+          this.$emit("next");
+        }
+        return;
+      } else if (key == -1) {
+        if (numeric) {
+          numeric = numeric.slice(0, numeric.length - 1);
+        }
+      } else if (typeof key == "string") {
+        if (numeric) {
+          numeric += key;
+        } else {
+          numeric = key;
+        }
+      } else if (typeof key == "number") {
+        numeric = this.changeFloat(numeric, key);
+      }
+
+      if (this.curInput == this.$refs.textField1) {
+        this.numeric1 = numeric;
+      } else if (this.curInput == this.$refs.textField2) {
+        this.numeric2 = numeric;
+      }
+    },
+    next() {
+      if (this.curInput == this.$refs.textField2) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField1) {
+        this.$nextTick(() => {
+          this.$refs.textField2.$refs.input.focus();
+        });
+      }
+      return false;
+    },
+    prev() {
+      if (this.curInput == this.$refs.textField1) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField2) {
+        this.$nextTick(() => {
+          this.$refs.textField1.$refs.input.focus();
+        });
+      }
+      return false;
+    },
+    changeFloat(numeric, key) {
+      if (numeric) {
+        let pos = `${numeric}`.indexOf(".");
+        if (pos != -1) {
+          numeric = `${numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+        } else {
+          numeric += `${fractions[key]}`.slice(1);
+        }
+      } else {
+        numeric = fractions[key];
+      }
+      return numeric;
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
+<style lang="css"></style>

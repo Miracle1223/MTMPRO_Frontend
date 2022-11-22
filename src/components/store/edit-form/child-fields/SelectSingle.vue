@@ -25,6 +25,7 @@
             style="border: 1px solid transparent"
             class="hover-card-outline"
             :class="{ 'gallery-selected': index === settings }"
+            :ripple="false"
           >
             <div
               :class="$vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2'"
@@ -39,7 +40,7 @@
                   <v-icon
                     size="24"
                     color="white"
-                    style="position: absolute; left: 1px; top 1px; z-index: -1"
+                    style="position: absolute; left: 1px; top 1px; margin-top: 2px; z-index: -1"
                     >mdi-circle
                   </v-icon>
                 </div>
@@ -457,6 +458,9 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.gallery-selected {
+  border-color: transparent !important;
+}
 .v-card--link:before {
   display: none;
 }
