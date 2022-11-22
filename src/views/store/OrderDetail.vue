@@ -1,38 +1,41 @@
 <template>
   <div>
-    <v-card-text class="py-2 breadcrumb justify-center">
-      <v-container class="py-0 pl-10" v-if="customer">
-        <router-link class="customer-name text--link" :to="'../../customers'"
-          >Customers</router-link
-        >
-        <v-icon size="16" class="mx-1" color="grey lighten-2"
-          >mdi-slash-forward</v-icon
-        >
-        <router-link
-          class="customer-name text--link"
-          :to="'../../customers/' + customer.id + '?tab=orders'"
-          >{{ customer | name }}</router-link
-        >
-        <v-icon size="16" class="mx-1" color="grey lighten-2"
-          >mdi-slash-forward</v-icon
-        >
-        <span>Order</span>
-        <v-tooltip bottom>
-          <template v-slot:activator="{ on }">
-            <v-icon
-              v-on="on"
-              size="15"
-              class="ml-2"
-              color="grey darken-1"
-              style="margin-top: -2px"
-              @click="copyLink"
-              >mdi-link-variant</v-icon
-            >
-          </template>
-          <span>Copy order link</span>
-        </v-tooltip>
+    <v-container fluid class="pa-0 breadcrumb">
+      <v-container class="py-0" v-if="customer">
+        <v-card-text class="py-2 justify-center">
+          <router-link class="customer-name text--link" :to="'../../customers'"
+            >Customers</router-link
+          >
+          <v-icon size="16" class="mx-1" color="grey lighten-2"
+            >mdi-slash-forward</v-icon
+          >
+          <router-link
+            class="customer-name text--link"
+            :to="'../../customers/' + customer.id + '?tab=orders'"
+            >{{ customer | name }}</router-link
+          >
+          <v-icon size="16" class="mx-1" color="grey lighten-2"
+            >mdi-slash-forward</v-icon
+          >
+          <span>Order</span>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on }">
+              <v-icon
+                v-on="on"
+                size="15"
+                class="ml-2"
+                color="grey darken-1"
+                style="margin-top: -2px"
+                @click="copyLink"
+                >mdi-link-variant</v-icon
+              >
+            </template>
+            <span>Copy order link</span>
+          </v-tooltip>
+        </v-card-text>
       </v-container>
-    </v-card-text>
+    </v-container>
+    <v-divider class="grey lighten-4"></v-divider>
     <v-container>
       <v-card flat class="mb-1">
         <v-card-text>
@@ -148,29 +151,15 @@
                       "
                       :loading="loadingsubmitOrderModal"
                       depressed
-                      class="responsive-button"
+                      class="primary--text"
                       @click="openSOModal"
                       :block="$vuetify.breakpoint.xs"
-                      :class="
-                        $vuetify.breakpoint.mdAndUp
-                          ? 'md-progress'
-                          : $vuetify.breakpoint.sm
-                          ? 'sm-progress'
-                          : ''
-                      "
                     >
                       <!-- :disabled="!$auth.isGlobalAdmin" -->
-                      <v-icon
-                        :left="$vuetify.breakpoint.mdAndUp"
-                        size="20"
-                        color="success"
+                      <v-icon size="18" color="primary" left
                         >mdi-progress-check</v-icon
                       >
-                      <span
-                        v-if="$vuetify.breakpoint.smAndUp"
-                        class="prog-text grey--text text--darken-1"
-                        >Select for Production</span
-                      >
+                      Submit Garments
                     </v-btn>
                     <!--Delete Button-->
                     <v-btn
@@ -205,7 +194,7 @@
                     ? 'hover-card-outline'
                     : ''
                 "
-                style="min-height: 152px"
+                style="min-height: 124px"
               >
                 <v-card-text
                   v-show="!isFocused"
@@ -251,7 +240,7 @@
     <v-container
       fluid
       class="pt-0 px-0"
-      style="background: #fbfbfb; min-height: calc(100vh - 346px)"
+      style="background: #fbfbfb; min-height: calc(100vh - 347px)"
     >
       <v-container>
         <v-card flat style="background: #fbfbfb">
