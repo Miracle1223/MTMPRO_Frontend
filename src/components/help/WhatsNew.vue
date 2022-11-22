@@ -10,7 +10,7 @@
             <v-chip x-small color="success" class="new-chip">New</v-chip>
             Lock multiple garments at the same time from the Garments screen
           </li>
-          <li>UI updates on order forms and image galleries</li>
+          <li>UI updates on garment cards, order forms, and image galleries</li>
           <li>Bug fixes and UI improvements</li>
         </ul>
       </v-card-text>

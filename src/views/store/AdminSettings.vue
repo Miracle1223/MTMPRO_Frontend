@@ -73,7 +73,7 @@
                 >Tasks</v-tab
               > -->
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Account Management</v-card-text
+                >User Management</v-card-text
               >
               <v-tab href="#users">Team Members</v-tab>
             </v-card>
