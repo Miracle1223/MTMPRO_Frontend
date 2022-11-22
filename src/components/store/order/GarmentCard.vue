@@ -1061,8 +1061,9 @@
                   v-show="
                     !(
                       garment.statusDesign === 'NEW' ||
-                      garment.statusDesign === 'NONE'
-                    ) && !garment.garmentStatus === 'locked'
+                      garment.statusDesign === 'NONE' ||
+                      garment.garmentStatus === 'locked'
+                    )
                   "
                   size="18"
                   color="white"
@@ -1117,8 +1118,9 @@
                   v-show="
                     !(
                       isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                      !isMeasurementSaved
-                    ) && !garment.garmentStatus === 'locked'
+                      !isMeasurementSaved ||
+                      garment.garmentStatus === 'locked'
+                    )
                   "
                   size="18"
                   color="white"
