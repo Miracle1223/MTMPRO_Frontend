@@ -102,11 +102,11 @@
         >
           <v-radio
             :value="true"
-            label="Always show this field on the PDF order (show as blank if hidden)"
+            label="Show or hide this field on the PDF depending on the logic"
           ></v-radio>
           <v-radio
             :value="false"
-            label="Show or hide this field on the PDF depending on the logic"
+            label="Always show this field on the PDF order (show as blank if hidden)"
           ></v-radio>
         </v-radio-group>
       </v-card-text>

@@ -155,40 +155,6 @@
               </v-chip>
             </div>
 
-            <!-- Completion Icon -->
-            <!-- :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''" -->
-            <div
-              v-if="!templateMode"
-              class="d-flex align-center justify-center mr-2"
-              style="margin-top: 8px"
-            >
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-icon
-                    size="17"
-                    :color="!checkFormRequired ? 'success' : 'error'"
-                    style="z-index: 2"
-                    v-on="on"
-                  >
-                    {{
-                      !checkFormRequired
-                        ? "mdi-check-circle"
-                        : "mdi-alert-circle"
-                    }}
-                  </v-icon>
-                  <v-icon
-                    size="17"
-                    color="white"
-                    :class="checkFormRequired ? 'glow-red' : 'glow-green'"
-                    class="glow-green"
-                    style="position: absolute"
-                    >mdi-circle
-                  </v-icon>
-                </template>
-                <span v-if="!checkFormRequired">Required fields filled</span>
-                <span v-else>Required fields missing</span>
-              </v-tooltip>
-            </div>
             <!-- Check Missing Fields Button -->
             <v-btn
               v-if="!templateMode"
@@ -197,10 +163,39 @@
               :outlined="checkForm"
               depressed
               small
-              :color="checkForm ? 'success' : ''"
+              :color="checkForm ? 'primary' : ''"
               @click="checkForm = !checkForm"
             >
-              <span :class="checkForm ? 'success--text' : 'primary--text'"
+              <!-- Completion Icon -->
+              <div class="d-flex align-center justify-center mr-2">
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      size="17"
+                      :color="!checkFormRequired ? 'success' : 'error'"
+                      style="z-index: 2"
+                      v-on="on"
+                    >
+                      {{
+                        !checkFormRequired
+                          ? "mdi-check-circle"
+                          : "mdi-alert-circle"
+                      }}
+                    </v-icon>
+                    <v-icon
+                      size="17"
+                      color="white"
+                      :class="checkFormRequired ? 'glow-red' : 'glow-green'"
+                      class="glow-green"
+                      style="position: absolute"
+                      >mdi-circle
+                    </v-icon>
+                  </template>
+                  <span v-if="!checkFormRequired">Required fields filled</span>
+                  <span v-else>Required fields missing</span>
+                </v-tooltip>
+              </div>
+              <span class="primary--text"
                 >Check
                 <span v-if="$vuetify.breakpoint.mdAndUp">Empty </span
                 >Fields</span
@@ -771,7 +766,6 @@ export default {
   },
   mounted() {
     this.setDefault();
-    this.checkIos();
     document.addEventListener("keydown", this.focusSearch);
     document.addEventListener("keydown", this.keyNav);
   },
@@ -1181,26 +1175,6 @@ export default {
   },
 
   methods: {
-    checkIos() {
-      //Detects if device is on iOS
-      const isIos = () => {
-        return (
-          [
-            "iPad Simulator",
-            "iPhone Simulator",
-            "iPod Simulator",
-            "iPad",
-            "iPhone",
-            "iPod",
-          ].includes(navigator.platform) ||
-          // iPad on iOS 13 detection
-          (navigator.userAgent.includes("Mac") && "ontouchend" in document)
-        );
-      };
-      if (isIos()) {
-        this.iOs = true;
-      }
-    },
     keyNav(event) {
       const vm = this;
       if (

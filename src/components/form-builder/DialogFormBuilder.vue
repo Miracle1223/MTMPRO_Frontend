@@ -44,7 +44,7 @@
                   "
                 >
                   <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
-                    mdi-download
+                    mdi-table
                   </v-icon>
                   Export Form
                 </v-btn>

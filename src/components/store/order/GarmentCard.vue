@@ -2993,14 +2993,14 @@ export default {
 // }
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
-  border-top-left-radius: 5px !important;
-  border-top-right-radius: 5px !important;
+  border-top-left-radius: 6px !important;
+  border-top-right-radius: 6px !important;
 }
 .v-card .left-image {
-  border-top-left-radius: 5px !important;
+  border-top-left-radius: 6px !important;
 }
 .v-card .right-image {
-  border-top-right-radius: 5px !important;
+  border-top-right-radius: 6px !important;
 }
 .status-dropdown {
   height: -webkit-fill-available;
