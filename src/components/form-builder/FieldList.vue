@@ -42,6 +42,22 @@
             Copy Style Fields
           </v-btn>
 
+          <!-- <v-btn
+            depressed
+            @click="downloadForm()"
+            class="primary--text ml-2 mb-7"
+            :block="$vuetify.breakpoint.xs"
+            elevation="0"
+            v-if="
+              ($auth.isGlobalAdmin || $auth.isStoreAdmin) && !isGarmentTypePage
+            "
+          >
+            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-download
+            </v-icon>
+            Export Form
+          </v-btn> -->
+
           <v-card-text class="py-0 pl-1" style="width: fit-content"
             ><v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
@@ -590,6 +606,35 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    // async downloadForm() {
+    //   const vm = this;
+    //   try {
+    //     const resp = await this.$http.get(`/forms/export/${this.formId}`, {
+    //       responseType: "blob",
+    //     });
+    //     FileSaver.saveAs(
+    //       resp.data,
+    //       `${vm.parentGarInfo.manufacturer.name} - ${vm.parentGarInfo.garmentName}.xlsx`
+    //     );
+    //     // const arr = new Uint8Array(resp.data);
+    //     // const blob = new Blob([arr], {
+    //     //   type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    //     // });
+    //     // const a = document.createElement("a");
+    //     // a.style.display = "none";
+    //     // const url = window.URL.createObjectURL(blob);
+
+    //     // a.href = url;
+    //     // a.download = `${vm.parentGarInfo.manufacturer.name} - ${vm.parentGarInfo.garmentName}.xlsx`;
+    //     // a.click();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
   },
   filters: {
     inputType(v) {
