@@ -79,17 +79,17 @@
           <div
             class="search-wrapper d-flex align-center flex-row"
             :class="[
-              $vuetify.breakpoint.xsOnly && !iOs
+              $vuetify.breakpoint.xsOnly && !isIos
                 ? 'pl-6 pr-3'
-                : $vuetify.breakpoint.xsOnly && iOs
+                : $vuetify.breakpoint.xsOnly && isIos
                 ? 'px-6 ios-full-width'
-                : $vuetify.breakpoint.smOnly && !iOs
+                : $vuetify.breakpoint.smOnly && !isIos
                 ? 'pl-4 pr-3'
-                : $vuetify.breakpoint.smOnly && iOs
+                : $vuetify.breakpoint.smOnly && isIos
                 ? 'px-4 ios-full-width'
-                : $vuetify.breakpoint.mdAndUp && !iOs
+                : $vuetify.breakpoint.mdAndUp && !isIos
                 ? 'px-6 pr-5'
-                : $vuetify.breakpoint.mdAndUp && iOs
+                : $vuetify.breakpoint.mdAndUp && isIos
                 ? 'px-6 ios-full-width'
                 : 'pl-6 pr-5',
             ]"
@@ -128,39 +128,6 @@
               </v-chip>
             </div>
 
-            <!-- Completion Icon -->
-            <!-- :class="!checkFormRequired && pulseTrigger ? 'pulse' : ''" -->
-            <div
-              class="d-flex align-center justify-center mr-2"
-              style="margin-top: 8px"
-            >
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-icon
-                    size="17"
-                    :color="!checkFormRequired ? 'success' : 'error'"
-                    style="z-index: 2"
-                    v-on="on"
-                  >
-                    {{
-                      !checkFormRequired
-                        ? "mdi-check-circle"
-                        : "mdi-alert-circle"
-                    }}
-                  </v-icon>
-                  <v-icon
-                    size="17"
-                    color="white"
-                    :class="checkFormRequired ? 'glow-red' : 'glow-green'"
-                    class="glow-green"
-                    style="position: absolute"
-                    >mdi-circle
-                  </v-icon>
-                </template>
-                <span v-if="!checkFormRequired">Required fields filled</span>
-                <span v-else>Required fields missing</span>
-              </v-tooltip>
-            </div>
             <!-- Check Missing Fields Button -->
             <v-btn
               style="margin-top: 8px"
@@ -168,10 +135,39 @@
               :outlined="checkForm"
               depressed
               small
-              :color="checkForm ? 'success' : ''"
+              :color="checkForm ? 'primary' : ''"
               @click="checkForm = !checkForm"
             >
-              <span :class="checkForm ? 'success--text' : 'primary--text'"
+              <!-- Completion Icon -->
+              <div class="d-flex align-center justify-center mr-2">
+                <v-tooltip bottom>
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      size="17"
+                      :color="!checkFormRequired ? 'success' : 'error'"
+                      style="z-index: 2"
+                      v-on="on"
+                    >
+                      {{
+                        !checkFormRequired
+                          ? "mdi-check-circle"
+                          : "mdi-alert-circle"
+                      }}
+                    </v-icon>
+                    <v-icon
+                      size="17"
+                      color="white"
+                      :class="checkFormRequired ? 'glow-red' : 'glow-green'"
+                      class="glow-green"
+                      style="position: absolute"
+                      >mdi-circle
+                    </v-icon>
+                  </template>
+                  <span v-if="!checkFormRequired">Required fields filled</span>
+                  <span v-else>Required fields missing</span>
+                </v-tooltip>
+              </div>
+              <span class="primary--text"
                 >Check
                 <span v-if="$vuetify.breakpoint.mdAndUp">Empty </span
                 >Fields</span
@@ -194,17 +190,17 @@
                   <v-card-title
                     class="stickyHeader title"
                     :class="
-                      $vuetify.breakpoint.xsOnly && !iOs
+                      $vuetify.breakpoint.xsOnly && !isIos
                         ? 'pl-6 pr-3'
-                        : $vuetify.breakpoint.xsOnly && iOs
+                        : $vuetify.breakpoint.xsOnly && isIos
                         ? 'px-6'
-                        : $vuetify.breakpoint.smOnly && !iOs
+                        : $vuetify.breakpoint.smOnly && !isIos
                         ? 'pl-4 pr-3'
-                        : $vuetify.breakpoint.smOnly && iOs
+                        : $vuetify.breakpoint.smOnly && isIos
                         ? 'px-4'
-                        : $vuetify.breakpoint.mdAndUp && !iOs
+                        : $vuetify.breakpoint.mdAndUp && !isIos
                         ? 'px-6 pr-5'
-                        : $vuetify.breakpoint.mdAndUp && iOs
+                        : $vuetify.breakpoint.mdAndUp && isIos
                         ? 'px-6'
                         : 'pl-6 pr-5'
                     "
@@ -341,17 +337,17 @@
                               checkForm == true
                             ? 'missing-field-background'
                             : '',
-                          $vuetify.breakpoint.xsOnly && !iOs
+                          $vuetify.breakpoint.xsOnly && !isIos
                             ? 'pl-6 pr-3'
-                            : $vuetify.breakpoint.xsOnly && iOs
+                            : $vuetify.breakpoint.xsOnly && isIos
                             ? 'px-6'
-                            : $vuetify.breakpoint.smOnly && !iOs
+                            : $vuetify.breakpoint.smOnly && !isIos
                             ? 'pl-4 pr-3'
-                            : $vuetify.breakpoint.smOnly && iOs
+                            : $vuetify.breakpoint.smOnly && isIos
                             ? 'px-4'
-                            : $vuetify.breakpoint.mdAndUp && !iOs
+                            : $vuetify.breakpoint.mdAndUp && !isIos
                             ? 'px-6 pr-5'
-                            : $vuetify.breakpoint.mdAndUp && iOs
+                            : $vuetify.breakpoint.mdAndUp && isIos
                             ? 'px-6'
                             : 'pl-6 pr-5',
                           cfsubitem.isTopField
@@ -643,12 +639,13 @@ import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/N
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
+import checkApp from "@/utils/checkApp";
 import { filters, isVisibleFieldForForm } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
 export default {
   name: "EditMeasurementModal",
-  mixins: [mixin],
+  mixins: [mixin, checkApp],
   props: {
     activator: String,
     customerName: String,
@@ -713,7 +710,6 @@ export default {
       bDisableSetDefault: false,
       search: "",
       linkedMeasurements: [],
-      iOs: false,
       bAutoLink: false,
     };
   },
@@ -770,7 +766,6 @@ export default {
   },
   mounted() {
     this.setDefault();
-    this.checkIos();
     window.addEventListener("keydown", this.focusSearch);
     document.addEventListener("keydown", this.keyNav);
   },
@@ -779,9 +774,9 @@ export default {
     window.removeEventListener("keyup", null);
     window.removeEventListener("keydown", this.focusSearch);
   },
-  created() {
-    // window.addEventListener("keydown", this.keyNav);
-  },
+  // created() {
+  // window.addEventListener("keydown", this.keyNav);
+  // },
   computed: {
     ...mapGetters(["storeId", "isLinkedEnabled", "isLogicField"]),
     checkFormRequired() {
@@ -998,26 +993,6 @@ export default {
     // },
   },
   methods: {
-    checkIos() {
-      //Detects if device is on iOS
-      const isIos = () => {
-        return (
-          [
-            "iPad Simulator",
-            "iPhone Simulator",
-            "iPod Simulator",
-            "iPad",
-            "iPhone",
-            "iPod",
-          ].includes(navigator.platform) ||
-          // iPad on iOS 13 detection
-          (navigator.userAgent.includes("Mac") && "ontouchend" in document)
-        );
-      };
-      if (isIos()) {
-        this.iOs = true;
-      }
-    },
     keyNav(event) {
       const vm = this;
       // if (!this.$refs.dialogappytemplate.isOpen) {
