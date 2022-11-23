@@ -187,7 +187,9 @@ export default {
     curFields() {
       return this.fields.filter(
         (field) =>
-          field.inputType == "SINGLE_SELECT" && field.id !== this.fieldId
+          (field.inputType == "SINGLE_SELECT" ||
+            field.inputType == "MULTI_SELECT") &&
+          field.id !== this.fieldId
       );
     },
     curFieldId() {

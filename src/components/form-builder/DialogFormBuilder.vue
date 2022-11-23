@@ -31,6 +31,24 @@
                     mdi-cloud-check
                   </v-icon>
                 </div> -->
+
+                <v-btn
+                  depressed
+                  @click="downloadForm()"
+                  class="primary--text mr-2 mb-7"
+                  :block="$vuetify.breakpoint.xs"
+                  elevation="0"
+                  v-if="
+                    ($auth.isGlobalAdmin || $auth.isStoreAdmin) &&
+                    !isGarmentTypePage
+                  "
+                >
+                  <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
+                    mdi-download
+                  </v-icon>
+                  Export Form
+                </v-btn>
+
                 <v-btn
                   @click="saveAndExit"
                   color="primary"
@@ -159,6 +177,7 @@ import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
 import { openSupportSite } from "@/utils/supportSite";
+import FileSaver from "file-saver";
 
 export default {
   components: {
@@ -219,6 +238,12 @@ export default {
       } else {
         return 1;
       }
+    },
+    formId() {
+      return this.prevItem ? this.prevItem.id : null;
+    },
+    isGarmentTypePage() {
+      return this.$route.name == "garment-types";
     },
   },
   // mounted() {
@@ -536,6 +561,24 @@ export default {
     },
     fetchFields() {
       this.open(this.prevGt, this.prevItem);
+    },
+    async downloadForm() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/forms/export/${vm.formId}`, {
+          responseType: "blob",
+        });
+        FileSaver.saveAs(
+          resp.data,
+          `${vm.parentGarInfo.manufacturer.name} - ${vm.parentGarInfo.garmentName}.xlsx`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
