@@ -16,6 +16,7 @@
     "chunk": "0.0.3",
     "core-js": "^3.4.3",
     "eslint-config-prettier": "^8.3.0",
+    "file-saver": "^2.0.5",
     "js-cookie": "^2.2.1",
     "jwt-decode": "^2.2.0",
     "logrocket": "^2.1.3",

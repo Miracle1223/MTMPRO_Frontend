@@ -73,6 +73,7 @@
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
+                    :formId="formId"
                   ></field-list>
                 </v-row>
                 <v-row v-else>
@@ -219,6 +220,9 @@ export default {
       } else {
         return 1;
       }
+    },
+    formId() {
+      return this.prevItem ? this.prevItem.id : null;
     },
   },
   // mounted() {
