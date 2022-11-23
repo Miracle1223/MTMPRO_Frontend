@@ -509,7 +509,6 @@ export default {
       this.$emit("enable-preview");
     },
     editField(field) {
-      console.log(this.$auth.isStoreAdmin);
       this.$refs.fieldModal.open(field, true);
     },
     copyField(val) {
