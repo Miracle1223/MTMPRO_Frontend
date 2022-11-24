@@ -17,14 +17,14 @@ html {
   overflow-y: auto;
 }
 
-.container {
-  padding-top: 20px;
-  // &.with-help-bar {
-  //   padding-top: 16px;
-  // }
-  // &:not(.with-help-bar) {
-  // }
-}
+// .container {
+//   padding-top: 20px;
+//   // &.with-help-bar {
+//   //   padding-top: 16px;
+//   // }
+//   // &:not(.with-help-bar) {
+//   // }
+// }
 
 .v-overlay--active:not(.transparent) {
   // -webkit-backface-visibility: hidden;
@@ -243,9 +243,21 @@ html {
 //table loading
 .v-progress-linear__buffer {
   height: 3px !important;
+  border-bottom: none;
 }
 
-// overrides absolute default on table loader
+.theme--light.v-data-table.v-data-table--fixed-header thead th {
+  background: #FFFFFF;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 12%);
+  -webkit-box-shadow: inset 0 -1px 0 rgb(0 0 0 / 12%);
+
+}
+
+.theme--light.v-data-table .v-data-table__progress>.column {
+  box-shadow: none;
+  -webkit-box-shadow: none;
+}
+
 .v-data-table__progress .v-progress-linear {
   position: relative !important;
 }
@@ -718,7 +730,8 @@ nav.v-navigation-drawer {
 }
 
 // TABLES
-.v-data-table-header {
+.v-data-table-header,
+.v-data-table--fixed-header thead th {
   background: linear-gradient(0deg, rgba(250, 250, 250, 1) 0%, rgba(255, 255, 255, 1) 100%) !important;
 }
 
@@ -729,7 +742,7 @@ nav.v-navigation-drawer {
   position: inherit;
 
   .v-progress-linear {
-    height: 2px !important;
+    height: 4px !important;
   }
 
 }
