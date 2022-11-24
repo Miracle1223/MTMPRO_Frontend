@@ -1,10 +1,10 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline"> Customers </v-card-title>
+      <v-card-title class="headline pb-8"> Customers </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-5"
+        class="pb-2"
       >
         <v-btn
           color="primary"
@@ -33,7 +33,7 @@
           solo
           flat
           prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:150px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:164px' : ''"
         ></v-text-field>
         <v-autocomplete
           class="search-tags"
@@ -53,7 +53,7 @@
           prepend-inner-icon="mdi-tag-multiple-outline"
         ></v-autocomplete>
       </v-card-text>
-      <v-card-text class="pt-2">
+      <v-card-text>
         <v-data-table
           class="action-icon"
           :headers="headers"
