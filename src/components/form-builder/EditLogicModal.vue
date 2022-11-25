@@ -24,10 +24,10 @@
             <span class="font-weight-bold" style="text-transform: lowercase">{{
               !isVisible | visible
             }}</span>
-            this field if the following option
+            this field if the selected option
           </div>
           <v-select
-            class="mx-2"
+            class="mx-2 chosen-select"
             item-text="text"
             item-value="value"
             :items="chosenItems"
@@ -77,12 +77,29 @@
               >
                 <v-card-subtitle class="caps py-0 px-4">Option</v-card-subtitle>
                 <v-list dense class="select-list">
-                  <v-list-item-group v-model="curOptionIndex">
+                  <v-list-item-group
+                    v-model="curOptionIndex"
+                    :multiple="isChosen == 3"
+                  >
                     <div v-for="(option, index) in curOptions" :key="index">
                       <v-list-item active-class="selected">
+                        <!-- <v-list-item-content>
+                        </v-list-item-content> -->
                         <v-list-item-content>
-                          <v-list-item-title>
-                            {{ option.value }}
+                          <v-list-item-title class="d-flex align-center">
+                            <v-checkbox
+                              :input-value="
+                                Array.isArray(curOptionIndex) &&
+                                curOptionIndex.indexOf(index) != -1
+                              "
+                              class="mt-0"
+                              hide-details
+                              color="black"
+                              readonly
+                              disabled
+                              v-if="isChosen == 3"
+                            ></v-checkbox>
+                            <div>{{ option.value }}</div>
                           </v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
@@ -116,7 +133,7 @@
           color="primary"
           depressed
           @click="getLogicString()"
-          :disabled="curOptionIndex == -1"
+          :disabled="curOptionIndex == -1 || curOptionIndex.length === 0"
         >
           Save
         </v-btn>
@@ -172,15 +189,29 @@ export default {
         { value: true, text: "Show" },
       ],
       chosenItems: [
-        { value: true, text: "is" },
-        { value: false, text: "is not" },
+        { value: 1, text: "is" },
+        { value: 2, text: "is not" },
+        { value: 3, text: "is any of" },
       ],
       isVisible: false,
-      isChosen: true,
+      isChosen: 1,
       isAlwaysVisible: true,
       curOptionIndex: -1,
       curFieldIndex: -1,
+      isInit: false,
     };
+  },
+  watch: {
+    isChosen(v) {
+      if (v == 3) {
+        if (!this.isInit) {
+          this.curOptionIndex = [];
+        }
+      } else {
+        this.curOptionIndex = -1;
+      }
+      this.isInit = false;
+    },
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -207,11 +238,18 @@ export default {
       return curField.options;
     },
     curOptionName() {
-      const curOption = this.curOptions[this.curOptionIndex];
-      if (!curOption) {
-        return "";
+      if (this.isChosen == 3) {
+        let options = this.curOptionIndex.map(
+          (index) => this.curOptions[index] && this.curOptions[index].value
+        );
+        return JSON.stringify(options);
+      } else {
+        const curOption = this.curOptions[this.curOptionIndex];
+        if (!curOption) {
+          return "";
+        }
+        return curOption.value;
       }
-      return curOption.value;
     },
   },
   methods: {
@@ -228,9 +266,18 @@ export default {
       this.curFieldIndex = this.curFields.findIndex(
         (field) => field.id == obj.fieldId
       );
-      this.curOptionIndex = this.curOptions.findIndex(
-        (option) => option.value == obj.optionName
-      );
+      this.isInit = true;
+      if (this.isChosen == 3) {
+        if (Array.isArray(obj.optionName)) {
+          this.curOptionIndex = this.curOptions
+            .map((option) => obj.optionName.indexOf(option.value))
+            .filter((el) => el != -1);
+        }
+      } else {
+        this.curOptionIndex = this.curOptions.findIndex(
+          (option) => option.value == obj.optionName
+        );
+      }
       this.dialog = true;
     },
     resetForm() {
@@ -262,7 +309,7 @@ export default {
 </script>
 <style scoped lang="scss">
 .v-select {
-  width: 100px;
+  width: 120px;
   flex-grow: 0;
 }
 .select-list::v-deep .v-list-item {
