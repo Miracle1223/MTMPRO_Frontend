@@ -259,8 +259,20 @@
             <b>{{ logicObj.isVisible | visible }}</b> by default.
             <b>{{ !logicObj.isVisible | visible }}</b> when
             {{ logicObj.fieldName }}
-            <b>{{ logicObj.isChosen ? "is" : "is not" }}</b>
-            {{ logicObj.optionName }}.
+            <b>
+              {{
+                logicObj.isChosen == 1
+                  ? "is"
+                  : logicObj.isChosen == 2
+                  ? "is not"
+                  : "is any of"
+              }}
+            </b>
+            {{
+              Array.isArray(logicObj.optionName)
+                ? `(${logicObj.optionName.join(", ")})`
+                : logicObj.optionName
+            }}.
             {{
               logicObj.isAlwaysVisible
                 ? "Always show on PDF."
