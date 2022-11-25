@@ -88,7 +88,10 @@
                         <v-list-item-content>
                           <v-list-item-title class="d-flex align-center">
                             <v-checkbox
-                              input-value="1"
+                              :input-value="
+                                Array.isArray(curOptionIndex) &&
+                                curOptionIndex.indexOf(index) != -1
+                              "
                               class="mt-0"
                               hide-details
                               color="black"
@@ -195,15 +198,19 @@ export default {
       isAlwaysVisible: true,
       curOptionIndex: -1,
       curFieldIndex: -1,
+      isInit: false,
     };
   },
   watch: {
     isChosen(v) {
       if (v == 3) {
-        this.curOptionIndex = [];
+        if (!this.isInit) {
+          this.curOptionIndex = [];
+        }
       } else {
         this.curOptionIndex = -1;
       }
+      this.isInit = false;
     },
   },
   computed: {
@@ -259,11 +266,12 @@ export default {
       this.curFieldIndex = this.curFields.findIndex(
         (field) => field.id == obj.fieldId
       );
+      this.isInit = true;
       if (this.isChosen == 3) {
         if (Array.isArray(obj.optionName)) {
-          this.curOptionIndex = this.curOptions.findIndex((option) =>
-            obj.optionName.indexOf(option.value)
-          );
+          this.curOptionIndex = this.curOptions
+            .map((option) => obj.optionName.indexOf(option.value))
+            .filter((el) => el != -1);
         }
       } else {
         this.curOptionIndex = this.curOptions.findIndex(
