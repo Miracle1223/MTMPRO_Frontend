@@ -81,7 +81,7 @@ const isVisibleFieldForForm = function (isLogicField, field, fields) {
 
 const generateLogicString = function ({
   isVisible = false,
-  isChosen = true,
+  isChosen = 1,
   isAlwaysVisible = true,
   fieldId = 0,
   optionName = "",
@@ -105,10 +105,16 @@ const parseLogicString = function (str) {
   } else {
     res.isVisible = false;
   }
-  if (obj[1] === false) {
-    res.isChosen = false;
+  if (!obj[1]) {
+    res.isChosen = 1;
   } else {
-    res.isChosen = true;
+    if (obj[1] === true) {
+      res.isChosen = 1;
+    } else if (obj[1] === false) {
+      res.isChosen = 2;
+    } else {
+      res.isChosen = +obj[1];
+    }
   }
   if (obj[2] === false) {
     res.isAlwaysVisible = false;
@@ -116,7 +122,16 @@ const parseLogicString = function (str) {
     res.isAlwaysVisible = true;
   }
   res.fieldId = obj[3] || 0;
-  res.optionName = obj[4] || "";
+
+  if (res.isChosen == 3) {
+    if (!Array.isArray(obj[4])) {
+      res.optionName = [];
+    } else {
+      res.optionName = obj[4];
+    }
+  } else {
+    res.optionName = obj[4] || "";
+  }
   return res;
 };
 
