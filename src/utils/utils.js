@@ -29,17 +29,29 @@ const isVisibleField = function (isLogicField, field, fields) {
     const value = curField.selectedItem ? curField.selectedItem.value : "";
 
     if (value) {
-      if (value == obj.optionName) {
-        if (!obj.isVisible && obj.isChosen) {
-          return true;
-        } else if (obj.isVisible && !obj.isChosen) {
-          return true;
+      if (obj.isChosen == 3) {
+        if (obj.optionName.indexOf(value) != -1) {
+          if (!obj.isVisible) {
+            return true;
+          }
+        } else {
+          if (obj.isVisible) {
+            return true;
+          }
         }
       } else {
-        if (!obj.isVisible && !obj.isChosen) {
-          return true;
-        } else if (obj.isVisible && obj.isChosen) {
-          return true;
+        if (value == obj.optionName) {
+          if (!obj.isVisible && obj.isChosen == 1) {
+            return true;
+          } else if (obj.isVisible && obj.isChosen == 2) {
+            return true;
+          }
+        } else {
+          if (!obj.isVisible && obj.isChosen == 2) {
+            return true;
+          } else if (obj.isVisible && obj.isChosen == 1) {
+            return true;
+          }
         }
       }
       return false;
@@ -60,17 +72,29 @@ const isVisibleFieldForForm = function (isLogicField, field, fields) {
     const option = curField.options[index];
     if (option) {
       const value = option.value;
-      if (value == obj.optionName) {
-        if (!obj.isVisible && obj.isChosen) {
-          return true;
-        } else if (obj.isVisible && !obj.isChosen) {
-          return true;
+      if (obj.isChosen == 3) {
+        if (obj.optionName.indexOf(value) != -1) {
+          if (!obj.isVisible) {
+            return true;
+          }
+        } else {
+          if (obj.isVisible) {
+            return true;
+          }
         }
       } else {
-        if (!obj.isVisible && !obj.isChosen) {
-          return true;
-        } else if (obj.isVisible && obj.isChosen) {
-          return true;
+        if (value == obj.optionName) {
+          if (!obj.isVisible && obj.isChosen) {
+            return true;
+          } else if (obj.isVisible && !obj.isChosen) {
+            return true;
+          }
+        } else {
+          if (!obj.isVisible && !obj.isChosen) {
+            return true;
+          } else if (obj.isVisible && obj.isChosen) {
+            return true;
+          }
         }
       }
       return false;
@@ -81,7 +105,7 @@ const isVisibleFieldForForm = function (isLogicField, field, fields) {
 
 const generateLogicString = function ({
   isVisible = false,
-  isChosen = true,
+  isChosen = 1,
   isAlwaysVisible = true,
   fieldId = 0,
   optionName = "",
@@ -105,10 +129,16 @@ const parseLogicString = function (str) {
   } else {
     res.isVisible = false;
   }
-  if (obj[1] === false) {
-    res.isChosen = false;
+  if (!obj[1]) {
+    res.isChosen = 1;
   } else {
-    res.isChosen = true;
+    if (obj[1] === true) {
+      res.isChosen = 1;
+    } else if (obj[1] === false) {
+      res.isChosen = 2;
+    } else {
+      res.isChosen = +obj[1];
+    }
   }
   if (obj[2] === false) {
     res.isAlwaysVisible = false;
@@ -116,7 +146,22 @@ const parseLogicString = function (str) {
     res.isAlwaysVisible = true;
   }
   res.fieldId = obj[3] || 0;
-  res.optionName = obj[4] || "";
+
+  if (res.isChosen == 3) {
+    let data = [];
+    try {
+      data = JSON.parse(obj[4]);
+      if (!Array.isArray(data)) {
+        data = [];
+      }
+    } catch (err) {
+      data = [];
+    }
+
+    res.optionName = data;
+  } else {
+    res.optionName = obj[4] || "";
+  }
   return res;
 };
 
