@@ -83,7 +83,7 @@
                   :disabled="item.manufacturer.hasManagedForms ? true : false"
                   v-if="item.garmentType"
                   @click.stop="manageDefaultTemplate(item.garmentType, item)"
-                  id="delete-form"
+                  id="customize-form"
                   class="mr-2 primary--text"
                 >
                   <v-icon size="17" left color="primary"
