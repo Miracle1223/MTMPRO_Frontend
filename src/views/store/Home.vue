@@ -45,7 +45,7 @@
             @click="$refs.DialogCustomerInfo.open()"
             class="mr-2"
           >
-            <v-icon dark left size="18">mdi-plus</v-icon>Add Client</v-btn
+            <v-icon dark left size="18">mdi-plus</v-icon>Add Customer</v-btn
           >
           <v-btn
             elevation="0"
@@ -751,7 +751,7 @@ export default {
       this.$router.push(`/orders/${this.storeId}/${param.order.aliasId}`);
     },
     routeToCustomerPage(cust) {
-      this.$router.push("/clients/" + cust.id + "?tab=details");
+      this.$router.push("/customers/" + cust.id + "?tab=details");
     },
     itemRowHighlight(item) {
       const date = this.normalDate(item.expected_by);
@@ -768,11 +768,11 @@ export default {
     },
     addNewCustomer(cust) {
       if (!cust.isUserDeActive) {
-        this.$router.push("/clients/" + cust.id + "?tab=orders");
+        this.$router.push("/customers/" + cust.id + "?tab=orders");
       } else {
         const obj = {
           message:
-            "Please contact your company administrator to see your clients",
+            "Please contact your company administrator to see your customers",
           color: "error",
         };
         this.$root.openSnackbar(obj);

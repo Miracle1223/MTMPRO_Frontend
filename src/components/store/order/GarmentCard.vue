@@ -3,14 +3,12 @@
     <template v-slot="{ hover }">
       <v-card
         :id="garment.id"
-        class="mx-auto transition-swing mx-2"
-        :class="{ 'hover-card-outline': hover }"
-        outlined
-        flat
+        class="mx-auto mx-2 hover-card"
         style="margin: -1px -1px !important"
+        elevation="3"
       >
         <v-img
-          height="80px"
+          height="78px"
           :src="Image"
           class="d-flex"
           style="background: #f5f5f5"
@@ -21,7 +19,7 @@
         >
           <!-- Drag Handle -->
           <span class="handle"
-            ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
+            ><v-icon size="24" dark class="pl-2 pt-2">mdi-drag</v-icon></span
           >
           <!-- Fabric Info (single) -->
           <v-slide-y-reverse-transition>
@@ -114,7 +112,7 @@
         </v-img>
         <div class="d-flex" v-else>
           <v-img
-            height="80px"
+            height="78px"
             :src="Image"
             class="d-flex left-image"
             style="background: #f5f5f5; width: 50%"
@@ -132,7 +130,7 @@
                 v-if="garment.fabric_source || garment.fabric_number"
                 class="fabric-gradient d-flex align-self-end"
               >
-                <v-card-text class="fabric-text">
+                <v-card-text class="fabric-text py-0">
                   <template v-if="garment.firstFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
@@ -224,7 +222,7 @@
             </v-slide-y-reverse-transition>
           </v-img>
           <v-img
-            height="80px"
+            height="78px"
             :src="Image2"
             class="d-flex right-image"
             style="background: #f5f5f5; width: 50%"
@@ -238,7 +236,7 @@
                 v-if="garment.fabric_source2 || garment.fabric_number2"
                 class="fabric-gradient d-flex align-self-end"
               >
-                <v-card-text class="fabric-text">
+                <v-card-text class="fabric-text py-0">
                   <template v-if="garment.secondFabricStatus && isPOEnabled">
                     <v-tooltip
                       bottom
@@ -332,23 +330,12 @@
         </div>
 
         <v-divider class="grey lighten-4"></v-divider>
-
-        <!-- Card Header -->
-        <div class="d-flex justify-space-between align-start mt-1">
-          <!--Garment Type-->
-          <v-card-title class="title pt-2 pb-4 pr-2" style="line-height: 1.3">
-            <span v-if="garment.form && garment.form.garmentType">
-              {{ garment.form.garmentType.name }}
-            </span>
-            <span v-else-if="garment.form && garment.form.compositeGarmentType">
-              {{ garment.form.compositeGarmentType.name }}
-            </span>
-            <span v-else>
-              {{ garment.garmentTypeName }}
-            </span>
-          </v-card-title>
-          <!-- Icon Menu -->
-          <div class="d-flex" style="padding: 7px 10px 0 0">
+        <!-- Icon Menu -->
+        <v-card-text class="py-0 d-flex justify-end" style="display: none">
+          <div
+            class="d-flex"
+            style="padding-top: 5px; margin-right: -4px; padding-bottom: 2px"
+          >
             <!-- Garment Info -->
             <v-menu
               v-model="garmentInfoMenu"
@@ -358,7 +345,7 @@
               right
               min-width="275"
               transition="slide-y-reverse-transition"
-              nudge-top="80"
+              nudge-top="96"
               flat
             >
               <template v-slot:activator="{ on: onMenu }">
@@ -370,19 +357,18 @@
                       @click="getGarmentIds"
                       plain
                       small
-                      style="margin-right: 8px"
+                      style="margin-right: 10px"
                     >
-                      <v-icon size="21">mdi-pencil-box-outline</v-icon>
+                      <v-icon size="22">mdi-square-edit-outline</v-icon>
                     </v-btn> </template
                   >Edit Info</v-tooltip
                 >
               </template>
-
               <!-- Garment Info Menu -->
               <v-card>
                 <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
                 <div id="updateGarmentInfo" ref="updateGarmentDiv">
-                  <v-card-text class="pb-1 pt-1">
+                  <v-card-text class="pb-1 pt-3">
                     <form autocomplete="off">
                       <v-text-field
                         v-model="garmentNumber"
@@ -444,7 +430,7 @@
                       ></v-checkbox>
                       <v-checkbox
                         v-model="shipToClient"
-                        class="mt-3 pb-1"
+                        class="mt-0 pb-1"
                         color="grey darken-4"
                         label="Ship to Client"
                         tabindex="4"
@@ -486,7 +472,7 @@
                       </v-menu>
                     </form>
                   </v-card-text>
-                  <v-card-actions class="pt-7 px-6 pb-4">
+                  <v-card-actions class="pt-5 px-6 pb-4">
                     <v-btn
                       @click="updateGarmentInfo"
                       @submit="updateGarmentInfo"
@@ -495,19 +481,18 @@
                     >
                       Save
                       <!-- <v-chip
-                        v-if="$vuetify.breakpoint.mdAndUp"
-                        class="keyboard-hint ml-4 white text white--text"
-                        small
-                        label
-                        >Enter
-                      </v-chip> -->
+                          v-if="$vuetify.breakpoint.mdAndUp"
+                          class="keyboard-hint ml-4 white text white--text"
+                          small
+                          label
+                          >Enter
+                        </v-chip> -->
                     </v-btn>
                     <v-btn @click="closeGarmentInfo" text> Cancel </v-btn>
                   </v-card-actions>
                 </div>
               </v-card>
             </v-menu>
-
             <!-- Fabric Info Icon  -->
             <v-menu
               v-model="fabricInfoMenu"
@@ -516,7 +501,7 @@
               offset-x
               :min-width="secondFabric ? 500 : 270"
               transition="slide-y-reverse-transition"
-              :nudge-top="80"
+              :nudge-top="96"
               flat
             >
               <template v-slot:activator="{ on: onFabricMenu }">
@@ -529,6 +514,7 @@
                       small
                       class="mr-1 fabric-icon"
                       :disabled="garment.garmentStatus == 'locked'"
+                      style="margin-left: 4px; margin-right: 4px"
                     >
                       <v-icon size="18">$fabricIcon</v-icon>
                     </v-btn> </template
@@ -669,23 +655,17 @@
                           style="min-width: auto; padding: 0 12px"
                         >
                           Save <span v-if="secondFabric">&nbsp;All</span>
-                          <!-- <v-chip
-                            v-if="$vuetify.breakpoint.mdAndUp"
-                            class="keyboard-hint ml-4 white text white--text"
-                            small
-                            label
-                            >Enter
-                          </v-chip> -->
                         </v-btn>
-                        <v-btn @click="closeFabricInfo" depressed class="pr-2">
+                        <v-btn @click="closeFabricInfo" text class="pr-2">
                           Cancel
                         </v-btn>
                         <v-spacer></v-spacer>
                         <v-btn
                           v-if="!secondFabric"
                           @click="secondFabric = !secondFabric"
-                          text
-                          class="primary--text"
+                          outlined
+                          color="primary"
+                          class="primary--text pl-2"
                           tabindex="7"
                         >
                           <v-icon size="16" class="mr-1">mdi-plus</v-icon
@@ -831,7 +811,7 @@
                   small
                   @click="openDuplicateModal(garment)"
                   v-on="{ ...onTooltip }"
-                  style="margin-left: 3px; margin-right: 3px"
+                  style="margin-left: 8px; margin-right: 8px"
                 >
                   <v-icon size="18">mdi-content-copy</v-icon>
                 </v-btn>
@@ -847,13 +827,13 @@
                   small
                   @click.prevent="viewForm(garment)"
                   v-on="{ ...onTooltip }"
+                  style="margin-left: 4px; margin-right: 8px"
                 >
                   <v-icon size="20">mdi-file-document-outline</v-icon>
                 </v-btn>
               </template>
               <span>Preview PDF</span>
             </v-tooltip>
-
             <!-- other ... menu -->
             <v-menu
               left
@@ -868,14 +848,14 @@
               </template>
               <v-list v-if="!loadingEDModal" dense>
                 <!-- <v-list-item
-                  class="pl-4 pr-10"
-                  @click="openDuplicateModal(garment)"
-                >
-                  <v-list-item-icon class="mr-3">
-                    <v-icon size="18">mdi-content-copy</v-icon>
-                  </v-list-item-icon>
-                  <v-list-item-title>Duplicate</v-list-item-title>
-                </v-list-item> -->
+                    class="pl-4 pr-10"
+                    @click="openDuplicateModal(garment)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="18">mdi-content-copy</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Duplicate</v-list-item-title>
+                  </v-list-item> -->
                 <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
                   <v-list-item-icon class="mr-3">
                     <v-icon size="19">mdi-tray-arrow-down</v-icon>
@@ -896,7 +876,6 @@
                   </v-list-item-icon>
                   <v-list-item-title>Lock</v-list-item-title>
                 </v-list-item>
-
                 <v-divider class="my-2"></v-divider>
                 <v-list-item
                   @click="$refs.removeModal.open()"
@@ -928,12 +907,14 @@
               </v-list>
             </v-menu>
           </div>
-        </div>
-        <!--Garment Type Mobile-->
-        <!-- <v-card-text
-          class="pt-4 pb-0 font-weight-bold text-subtitle-1 text--grey grey--darken-4"
-          style="font-size: 1.1rem !important; color: #383838 !important"
-          v-if="$vuetify.breakpoint.smAndDown"
+        </v-card-text>
+
+        <!-- <v-divider class="grey lighten-3"></v-divider> -->
+        <!-- Card Header -->
+        <!--Garment Type-->
+        <v-card-title
+          class="title pt-2"
+          style="line-height: 1.3; padding-bottom: 2px"
         >
           <span v-if="garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
@@ -944,14 +925,14 @@
           <span v-else>
             {{ garment.garmentTypeName }}
           </span>
-        </v-card-text> -->
-
+        </v-card-title>
         <!--Name and Garment Number-->
-        <v-card-text class="pt-0 pb-0">
+        <v-card-text class="pt-0 pb-5 mfr-number">
           <v-fade-transition leave-absolute>
             <span v-if="garment.form && garment.form.manufacturer"
               >{{ garment.form.manufacturer.showName }}
-              <span class="text-sep" v-if="garment.garmentNumber">·</span>
+              <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
+              <span v-if="garment.garmentNumber" class="ml-2">#</span>
             </span>
             <span
               v-else-if="
@@ -961,222 +942,203 @@
                 garment.lockedData.manufacturerDisplayName
                   ? garment.lockedData.manufacturerDisplayName
                   : garment.lockedData.manufacturerName
-              }}<span class="text-sep" v-if="garment.garmentNumber">·</span>
+              }}
+              <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
+              <span v-if="garment.garmentNumber" class="ml-2">#</span>
             </span>
           </v-fade-transition>
-          {{ garment.garmentNumber }}
+          <span>{{ garment.garmentNumber }}</span>
         </v-card-text>
         <!-- Status Chip -->
-        <!-- <v-chip
-          x-small
-          label
-          dark
-          :color="getColor(garment.statusWorkflow)"
-          class="ml-6"
-          @click="
-            $refs.garmentStatusTimeline.open(
-              garment.id,
-              garment.submittedUser,
-              garment.createdBy,
-              garment.garmentType,
-              garment.garmentImage,
-              garment.garmentNumber,
-              garment.form &&
-                garment.form.manufacturer &&
-                garment.form.manufacturer.showName
-            )
-          "
-        >
-          <span>{{ garment.statusWorkflow }}</span>
-        </v-chip> -->
-
-        <v-menu offset-y transition="slide-y-transition">
-          <template v-slot:activator="{ on: onMenu }">
-            <v-chip
-              class="px-0 ml-6"
-              dark
-              small
-              label
-              :color="getColor(garment.statusWorkflow)"
-            >
-              <!-- <v-icon
-            class="mr-1"
-            size="14"
-            style="opacity: 0.5"
-            v-if="item.statuses"
-            >{{ item.statuses.icon }}</v-icon
-          >
+        <v-card-text class="pt-0 pb-3">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on: onMenu }">
+              <v-chip
+                class="px-0"
+                dark
+                small
+                label
+                :color="getColor(garment.statusWorkflow)"
+              >
+                <div class="status-dropdown" v-on="onMenu">
+                  <v-icon color="white" size="15">mdi-menu-down</v-icon>
+                </div>
+                <div
+                  class="status-button d-flex align-center"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      garment.id,
+                      garment.submittedUser,
+                      garment.createdBy,
+                      garment.garmentType,
+                      garment.garmentImage,
+                      garment.garmentNumber,
+                      garment.form &&
+                        garment.form.manufacturer &&
+                        garment.form.manufacturer.showName,
+                      garment.garmentStatus
+                    )
+                  "
+                >
+                  {{ getStatus(garment.statusWorkflow).name }}
+                </div>
+              </v-chip>
+            </template>
+            <v-card>
+              <GarmentStatusList
+                ref="garmentStatusList"
+                :garmentId="garment.id"
+                :statuses="statuses"
+                @fetch-data="fetchData"
+                @prompt="
+                  garment.garmentStatus != 'locked'
+                    ? $refs.submitPromptModal.open()
+                    : $refs.garmentStatusList.selectUpdateStatus()
+                "
+            /></v-card>
+          </v-menu>
+          <!-- Rush Status -->
+          <v-chip
+            v-if="garment.expected_by"
+            small
+            label
+            color="grey lighten-4"
+            class="ml-1 px-2 grey--text text--darken-2"
+            >Need {{ garment.expected_by | twoformatyear }}
+          </v-chip>
           <v-icon
-            size="13"
-            style="
-              position: absolute;
-              margin-left: 3px;
-              margin-top: -4px;
-              opacity: 0.6;
-            "
-            v-if="item.statuses.prependIcon"
+            v-if="garment.priority === 'rush'"
+            color="error"
+            size="18"
+            class="ml-2"
           >
-            {{ item.statuses.prependIcon }}
-          </v-icon> -->
-
-              <div class="status-dropdown" v-on="onMenu">
-                <v-icon color="white" size="15">mdi-menu-down</v-icon>
-              </div>
-              <div
-                class="status-button d-flex align-center"
-                @click="
-                  $refs.garmentStatusTimeline.open(
-                    garment.id,
-                    garment.submittedUser,
-                    garment.createdBy,
-                    garment.garmentType,
-                    garment.garmentImage,
-                    garment.garmentNumber,
-                    garment.form &&
-                      garment.form.manufacturer &&
-                      garment.form.manufacturer.showName,
-                    garment.garmentStatus
-                  )
-                "
-              >
-                {{ getStatus(garment.statusWorkflow).name }}
-              </div>
-            </v-chip>
-          </template>
-          <v-card>
-            <GarmentStatusList
-              ref="garmentStatusList"
-              :garmentId="garment.id"
-              :statuses="statuses"
-              @fetch-data="fetchData"
-              @prompt="
-                garment.garmentStatus != 'locked'
-                  ? $refs.submitPromptModal.open()
-                  : $refs.garmentStatusList.selectUpdateStatus()
-              "
-          /></v-card>
-        </v-menu>
-        <!-- <span class="ml-2 grey--text" style="font-size: 0.85rem"
-          >{{ diffDate(garment.status_date) }} days</span
-        > -->
-
-        <!-- Rush Status -->
-        <v-chip
-          v-if="garment.priority === 'rush'"
-          x-small
-          outlined
-          label
-          color="error"
-          class="ml-1"
-          >Rush {{ garment.expected_by | twoformatyear }}
-        </v-chip>
-
-        <v-icon
-          color="#585858"
-          size="18"
-          class="ml-1"
-          v-if="garment.shipToClient"
-        >
-          mdi-truck
-        </v-icon>
-
-        <v-card-text class="px-0 py-3">
-          <v-hover v-slot:default="{ hover }">
-            <v-btn
-              @click="openEditDesignModal(garment)"
-              tile
-              text
-              block
-              class="pl-6 edit-btn"
-              :disabled="garment.garmentStatus === 'locked'"
-            >
-              <!-- details none -->
-              <v-icon
-                class="pr-2"
-                size="19"
-                color="grey lighten-1"
-                v-if="
-                  garment.statusDesign === 'NEW' ||
-                  garment.statusDesign === 'NONE'
-                "
-                >mdi-checkbox-blank-circle-outline
-              </v-icon>
-              <!-- required field missing -->
-              <v-icon
-                class="pr-2"
-                size="19"
-                v-else-if="garment.statusDesign === 'REQUIRED'"
-                color="error"
-                >mdi-alert-circle</v-icon
-              >
-              <!-- details available -->
-              <v-icon size="19" v-else color="success" class="pr-2"
-                >mdi-check-circle
-              </v-icon>
-              Style
-              <v-fade-transition>
-                <v-icon
-                  size="16"
-                  color="grey darken-3"
-                  class="pl-4 transition-fast-in-fast-out"
-                  v-if="hover"
-                >
-                  mdi-pencil
-                </v-icon>
-              </v-fade-transition>
-            </v-btn>
-          </v-hover>
-          <v-hover v-slot:default="{ hover }">
-            <v-btn
-              @click="openEMModal(garment, 'master-set')"
-              tile
-              text
-              block
-              class="pl-6 edit-btn"
-              :disabled="garment.garmentStatus === 'locked'"
-            >
-              <!-- measurements none -->
-              <v-icon
-                class="pr-2"
-                size="19"
-                v-if="
-                  isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                  !isMeasurementSaved
-                "
-                color="grey lighten-1"
-              >
-                <!-- // !garment.isSavedMeasurement -->
-                mdi-checkbox-blank-circle-outline
-              </v-icon>
-              <!-- measurements required field missing -->
-              <v-icon
-                class="pr-2"
-                size="19"
-                v-else-if="
-                  isMasterMeasurementAvailable.toLowerCase() === 'required'
-                "
-                color="error"
-                >mdi-alert-circle</v-icon
-              >
-
-              <!-- measurements available -->
-              <v-icon size="19" v-else color="success" class="pr-2"
-                >mdi-check-circle
-              </v-icon>
-              Measurements
-              <v-fade-transition>
-                <v-icon
-                  size="16"
-                  color="grey darken-3"
-                  class="pl-4 transition-fast-in-fast-out"
-                  v-if="hover"
-                >
-                  mdi-pencil
-                </v-icon>
-              </v-fade-transition>
-            </v-btn>
-          </v-hover>
+            mdi-timer-alert
+          </v-icon>
+          <v-icon
+            color="grey darken-2"
+            size="18"
+            class="ml-2"
+            v-if="garment.shipToClient"
+          >
+            mdi-truck
+          </v-icon>
         </v-card-text>
+        <v-card-text class="pt-0 pb-5">
+          <v-row no-gutters class="mx-n1">
+            <v-col cols="6" class="px-1">
+              <v-btn
+                @click="openEditDesignModal(garment)"
+                block
+                large
+                class="edit-btn px-3"
+                :disabled="garment.garmentStatus === 'locked'"
+                outlined
+              >
+                <!-- details none -->
+                <v-icon
+                  class="pr-1"
+                  size="18"
+                  color="grey lighten-1"
+                  v-if="
+                    garment.statusDesign === 'NEW' ||
+                    garment.statusDesign === 'NONE'
+                  "
+                  >mdi-checkbox-blank-circle-outline
+                </v-icon>
+                <!-- required field missing -->
+                <v-icon
+                  size="18"
+                  v-else-if="garment.statusDesign === 'REQUIRED'"
+                  color="error"
+                  style="z-index: 1"
+                  >mdi-alert-circle</v-icon
+                >
+                <!-- details available -->
+                <v-icon size="18" v-else color="success" style="z-index: 1"
+                  >mdi-check-circle
+                </v-icon>
+                <v-icon
+                  v-show="
+                    !(
+                      garment.statusDesign === 'NEW' ||
+                      garment.statusDesign === 'NONE' ||
+                      garment.garmentStatus === 'locked'
+                    )
+                  "
+                  size="18"
+                  color="white"
+                  :class="
+                    garment.statusDesign === 'REQUIRED'
+                      ? 'glow-red'
+                      : 'glow-green'
+                  "
+                  class="glow-green"
+                  style="position: absolute"
+                  >mdi-circle
+                </v-icon>
+                <span class="ml-2">Style</span>
+              </v-btn></v-col
+            >
+            <v-col cols="6" class="px-1"
+              ><v-btn
+                @click="openEMModal(garment, 'master-set')"
+                block
+                outlined
+                large
+                class="edit-btn px-3"
+                :disabled="garment.garmentStatus === 'locked'"
+              >
+                <!-- measurements none -->
+                <v-icon
+                  size="18"
+                  v-if="
+                    isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                    !isMeasurementSaved
+                  "
+                  color="grey lighten-1"
+                >
+                  <!-- // !garment.isSavedMeasurement -->
+                  mdi-checkbox-blank-circle-outline
+                </v-icon>
+                <!-- measurements required field missing -->
+                <v-icon
+                  size="18"
+                  v-else-if="
+                    isMasterMeasurementAvailable.toLowerCase() === 'required'
+                  "
+                  color="error"
+                  style="z-index: 1"
+                  >mdi-alert-circle</v-icon
+                >
+                <!-- measurements available -->
+                <v-icon size="18" v-else color="success" style="z-index: 1"
+                  >mdi-check-circle style="z-index: 1"
+                </v-icon>
+                <v-icon
+                  v-show="
+                    !(
+                      isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                      !isMeasurementSaved ||
+                      garment.garmentStatus === 'locked'
+                    )
+                  "
+                  size="18"
+                  color="white"
+                  :class="
+                    isMasterMeasurementAvailable.toLowerCase() === 'required'
+                      ? 'glow-red'
+                      : 'glow-green'
+                  "
+                  class="pr-1 glow-green"
+                  style="position: absolute"
+                  >mdi-circle
+                </v-icon>
+                <span class="ml-2">Measure</span>
+              </v-btn>
+            </v-col>
+          </v-row>
+        </v-card-text>
+
         <!-- fabric image modal -->
         <fabric-image-modal :garment="garment" ref="fabricImageModal" />
         <second-fabric-image-modal :fabric="fabric2" ref="fabricImageModal1" />
@@ -2938,13 +2900,28 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.v-card::v-deep {
-  &.theme--light.v-sheet--outlined {
-    border: thin solid rgba(0, 0, 0, 0.18);
+.theme--light.v-icon,
+.theme--light.v-btn.v-btn--icon {
+  color: rgba(0, 0, 0, 0.6);
+}
+.fabric-icon::v-deep {
+  .v-icon {
+    opacity: 0.6 !important;
   }
-  -webkit-box-shadow: 0px 5px 5px -3px rgb(0 0 0 / 5%),
-    0px 8px 10px 1px rgb(0 0 0 / 5%) !important;
-  box-shadow: 0px 5px 5px -3px rgb(0 0 0 / 5%), 0px 8px 10px 1px rgb(0 0 0 / 5%) !important;
+  &.v-btn--disabled .v-icon {
+    opacity: 0.4 !important;
+  }
+}
+.v-card::v-deep {
+  transition: 0.1s outline ease;
+  outline: thin solid transparent;
+
+  &.hover-card:hover {
+    outline: thin solid rgba(0, 0, 0, 0.3);
+  }
+  // > .v-card__text.mfr-number {
+  //   color: rgba(0, 0, 0, 0.46) !important;
+  // }
 }
 .fabric-gradient {
   position: absolute;
@@ -3004,30 +2981,26 @@ export default {
   }
 }
 
-.fabric-icon::v-deep {
-  .v-icon {
-    opacity: 0.78 !important;
+.edit-btn::v-deep {
+  border-color: #dadada;
+  > .v-btn__content {
+    justify-content: flex-start;
+    align-content: center;
   }
-  &.v-btn--disabled .v-icon {
-    opacity: 0.4 !important;
-  }
 }
-.edit-btn::v-deep > .v-btn__content {
-  justify-content: flex-start;
-}
-.v-picker::v-deep .v-date-picker-table {
-  height: auto;
-}
+// .v-picker::v-deep .v-date-picker-table {
+//   height: auto;
+// }
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
-  border-top-left-radius: 5px !important;
-  border-top-right-radius: 5px !important;
+  border-top-left-radius: 6px !important;
+  border-top-right-radius: 6px !important;
 }
 .v-card .left-image {
-  border-top-left-radius: 5px !important;
+  border-top-left-radius: 6px !important;
 }
 .v-card .right-image {
-  border-top-right-radius: 5px !important;
+  border-top-right-radius: 6px !important;
 }
 .status-dropdown {
   height: -webkit-fill-available;

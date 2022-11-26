@@ -2,7 +2,7 @@
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!-- && (isGalleryEnabled || $auth.isGlobalAdmin) -->
-      <v-row class="mt-5 mb-7">
+      <v-row class="mt-3 mb-7">
         <v-col
           v-for="(op, index) in item.options"
           v-show="isVisible(op)"
@@ -10,7 +10,7 @@
           tabindex="-1"
           :class="
             gallerySize == 'sm'
-              ? 'col-md-3 col-sm-4'
+              ? 'col-md-4 col-sm-4'
               : gallerySize == 'md'
               ? 'col-md-6 col-sm-6'
               : gallerySize == 'lg'
@@ -21,59 +21,82 @@
           <v-card
             :input-value="active"
             @click="select(index)"
-            outlined
+            flat
+            style="border: 1px solid transparent"
             class="hover-card-outline"
-            :class="index === settings ? 'gallery-selected' : ''"
+            :class="{ 'gallery-selected': index === settings }"
+            :ripple="false"
           >
-            <!-- Adjust imge height based on sm md lg -->
             <div
-              style="background-size: contain; background-position: center"
-              :style="
-                (gallerySize == 'sm'
-                  ? 'height:100px;'
-                  : gallerySize == 'md'
-                  ? 'height: 220px;'
-                  : gallerySize == 'lg'
-                  ? 'height: 400px;'
-                  : '') +
-                'background-image: url(' +
-                op.image +
-                ')'
-              "
-            ></div>
-            <v-card-text class="pt-0 pb-2 px-4">
-              <div>{{ op.value }}</div>
-              <!-- manf code -->
-              <div class="manf-code" v-if="showManuCode">
-                {{ op.mfCode }}
-              </div>
-              <!-- link button -->
-              <div v-if="isLinkedOption(op) && isLinkedEnabled">
-                <v-btn
-                  :block="
-                    $vuetify.breakpoint.smOnly &&
-                    (gallerySize == 'sm' || gallerySize == 'md')
-                  "
-                  depressed
-                  class="my-1 link-button list"
-                  @click="checkLinked"
-                  :disabled="!isLinkedOptionSelected(op)"
-                  :color="applied ? 'success' : ''"
+              :class="$vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2'"
+            >
+              <!-- checkmark -->
+              <v-slide-y-reverse-transition>
+                <div
+                  v-if="index === settings"
+                  style="position: absolute; top: 4px; left: 4px; z-index: 2"
                 >
-                  <span v-if="applied">Link Applied</span>
-                  <span v-else>Apply Link</span>
-                  <v-icon v-if="applied" size="17" right
-                    >mdi-checkbox-multiple-marked-outline</v-icon
-                  >
+                  <v-icon size="26" color="primary">mdi-check-circle </v-icon>
                   <v-icon
-                    v-else-if="!$vuetify.breakpoint.smOnly"
-                    size="17"
-                    right
-                    >mdi-diversify</v-icon
+                    size="24"
+                    color="white"
+                    style="position: absolute; left: 1px; top 1px; margin-top: 2px; z-index: -1"
+                    >mdi-circle
+                  </v-icon>
+                </div>
+              </v-slide-y-reverse-transition>
+              <!-- Adjust imge height based on sm md lg -->
+              <div
+                style="background-size: contain; background-position: center"
+                :style="
+                  (gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
+                    ? 'height:114px;'
+                    : gallerySize == 'sm' && $vuetify.breakpoint.mdAndUp
+                    ? 'height:120px;'
+                    : gallerySize == 'md'
+                    ? 'height: 220px;'
+                    : gallerySize == 'lg'
+                    ? 'height: 400px;'
+                    : '') +
+                  'background-image: url(' +
+                  op.image +
+                  ')'
+                "
+              ></div>
+              <v-card-text class="py-1 px-0 text-center">
+                <div>{{ op.value }}</div>
+                <!-- manf code -->
+                <div class="manf-code" v-if="showManuCode">
+                  {{ op.mfCode }}
+                </div>
+                <!-- link button -->
+                <div v-if="isLinkedOption(op) && isLinkedEnabled">
+                  <v-btn
+                    :block="
+                      $vuetify.breakpoint.smOnly &&
+                      (gallerySize == 'sm' || gallerySize == 'md')
+                    "
+                    depressed
+                    class="my-1 link-button list"
+                    @click="checkLinked"
+                    :disabled="!isLinkedOptionSelected(op)"
+                    :color="applied ? 'success' : ''"
                   >
-                </v-btn>
-              </div>
-            </v-card-text>
+                    <span v-if="applied">Link Applied</span>
+                    <span v-else>Apply Link</span>
+                    <v-icon v-if="applied" size="17" right
+                      >mdi-checkbox-multiple-marked-outline</v-icon
+                    >
+                    <v-icon
+                      v-else-if="!$vuetify.breakpoint.smOnly"
+                      size="17"
+                      right
+                      >mdi-diversify</v-icon
+                    >
+                  </v-btn>
+                </div>
+              </v-card-text>
+            </div>
           </v-card>
         </v-col></v-row
       >
@@ -81,7 +104,7 @@
     <template v-else>
       <v-list
         flat
-        class="py-0"
+        class="pb-0 pt-3"
         :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'"
       >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
@@ -435,6 +458,12 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.gallery-selected {
+  border-color: transparent !important;
+}
+.v-card--link:before {
+  display: none;
+}
 .link-button.list::v-deep .v-btn__content {
   margin-top: -2px !important;
 }

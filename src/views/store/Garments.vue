@@ -257,7 +257,7 @@
             >
               <template v-slot:label>
                 Not submitted
-                <v-tooltip bottom max-width="200">
+                <v-tooltip bottom max-width="20">
                   <template v-slot:activator="{ on }">
                     <v-icon v-on="on" size="15" class="ml-1" color="grey"
                       >mdi-information-outline</v-icon
@@ -325,15 +325,12 @@
         </v-card-text>
       </v-card>
     </v-navigation-drawer>
-    <v-container class="pt-2">
+    <v-container class="px-0 pb-0" style="max-width: 1600px">
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
-        <v-card-text
-          class="py-0"
-          :class="$vuetify.breakpoint.lgAndDown ? 'px-0' : ''"
-        >
+        <v-card-text class="pt-0 pb-3">
           <div
-            class="pt-3 d-flex align-center"
+            class="pt-2 d-flex align-center"
             style="z-index: 3; position: relative"
           >
             <!-- Filters -->
@@ -456,18 +453,31 @@
                         <v-list-item-title> Rush Status </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
+                    <v-list-item @click="openLockModal()">
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1"
+                          >mdi-lock</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title> Lock Selected </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
                   </v-list>
                 </v-card>
               </v-menu>
             </div>
-          </div>
+          </div></v-card-text
+        >
+        <v-card-text class="pa-0">
           <v-data-table
             ref="dataTable"
             fixed-header
             hide-default-footer
             :height="tableResponsiveHeight"
             v-model="selectedGarments"
-            class="status-check mt-n5 custom-scroll"
+            class="status-check custom-scroll"
+            loading-text="Loading garments..."
             disable-pagination
             show-select
             :headers="header"
@@ -554,7 +564,9 @@
                     >
                       <router-link
                         class="hover-links"
-                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                        :to="
+                          '/customers/' + item.customerObj.id + '?tab=orders'
+                        "
                       >
                         {{ item.customer }}
                       </router-link>
@@ -563,7 +575,9 @@
                     <div v-else class="customer-name">
                       <router-link
                         class="hover-links"
-                        :to="'/clients/' + item.customerObj.id + '?tab=orders'"
+                        :to="
+                          '/customers/' + item.customerObj.id + '?tab=orders'
+                        "
                       >
                         {{ item.customer }}
                       </router-link>
@@ -751,8 +765,11 @@
             <template v-slot:[`item.expectedBy`]="{ item }">
               {{ item.expectedBy | twoformatyear1 }}
             </template>
-            <template v-slot:[`item.status_date`]="{ item }">
-              {{ diffDate(item.status_date) }}
+            <template v-slot:[`item.statusDate`]="{ item }">
+              <div v-if="item.isExpired" class="expired-day">
+                {{ diffDate(item.status_date) }}
+              </div>
+              <div v-else>{{ diffDate(item.status_date) }}</div>
             </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
@@ -844,7 +861,7 @@
           </v-data-table>
           <div
             v-if="lookupMode"
-            class="mt-n5"
+            class="mt-n5 pl-6"
             style="position: relative; z-index: 4"
           >
             <v-btn depressed class="primary--text" @click="cancelLookupMode">
@@ -865,7 +882,7 @@
       />
       <DialogRadio
         ref="dialogRadio1"
-        title="Ship To Client"
+        title="Ship To Customer"
         @update="updateShipToClient"
       />
       <DialogRadio
@@ -886,6 +903,11 @@
       <DialogDatePicker
         ref="dialogDatePicker2"
         @update="updateEstShippingDate"
+      />
+      <LockPromptModal
+        ref="lockPromptModal"
+        multiple
+        @lock-confirm="lockSelectedGarment"
       />
       <GarmentStatusTimeline
         ref="garmentStatusTimeline"
@@ -939,6 +961,7 @@ import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
+import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -956,6 +979,7 @@ export default {
     DialogRadio,
     FabricOrderStatus,
     SubmitPromptModal,
+    LockPromptModal,
   },
   filters,
   async created() {
@@ -990,25 +1014,27 @@ export default {
         { text: "Date", value: "created", width: 60 },
         { text: "", value: "createdBy", width: 40, sortable: false },
         {
-          text: "Client",
+          text: "Customer",
           value: "customer",
           cellClass: "customer-name",
           // width: "180px",
         },
-        { text: "Garment", value: "garmentType" },
+        { text: "Mfr", value: "form.manufacturer.showName" }, //form.manufacturer.showName
+        { text: "Type", value: "garmentType" },
         // { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
         { text: "Fabric", value: "fabric", sortable: false },
         { text: "Fabric Source", value: "fabricName", align: " d-none" },
         { text: "Fabric #", value: "fabricNumber", align: " d-none" },
         { text: "Need By", value: "expectedBy" },
-        { text: "Est. Shipping", value: "estShippingDate" },
+        { text: "Est. Ship", value: "estShippingDate" },
         { text: "Status", value: "status", sortable: false },
         {
-          text: "Days in Status",
-          value: "status_date",
+          text: "Days",
+          value: "statusDate",
           align: "center",
           width: 20,
+          sortable: false,
         },
         { text: false, value: "action", sortable: false, width: 24 },
       ],
@@ -1058,7 +1084,7 @@ export default {
       options: {
         groupBy: [],
         groupDesc: [],
-        itemsPerPage: 50,
+        itemsPerPage: 200,
         multiSort: false,
         mustSort: false,
         page: 1,
@@ -1183,6 +1209,7 @@ export default {
       "isPOEnabled",
       "isAltsEnabled",
     ]),
+
     // items() {
     //   let items = [];
     //   if (
@@ -1330,11 +1357,16 @@ export default {
     // },
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
-        ? "calc(100vh - 96px)"
+        ? "calc(100vh - 115px)"
         : "100%";
     },
   },
   methods: {
+    mfrShowName(item) {
+      if ($auth.isStoreAdmin || $auth.isGlobalAdmin) {
+        return item.form.manufacturer.showName;
+      } else return item.form.manufacturer.name;
+    },
     updateStatus() {
       this.$refs.dialogUpdateStatus.open();
     },
@@ -1352,6 +1384,9 @@ export default {
     },
     openRushStatusModal() {
       this.$refs.dialogRadio2.open();
+    },
+    openLockModal() {
+      this.$refs.lockPromptModal.open();
     },
     ...mapActions({
       setLoading: "setLoading",
@@ -2476,7 +2511,29 @@ export default {
       }
     },
     itemRowBackground(item) {
-      return item.isExpired ? "yellow-bg" : "";
+      return item.isExpired ? "red-bg" : "";
+    },
+    async lockSelectedGarment() {
+      const vm = this;
+      const lockGarmentIds = this.selectedGarments.map((garment) => garment.id);
+      try {
+        await vm.$http.post(`garment/lock-multiple-garments`, {
+          storeId: vm.storeId,
+          garments: lockGarmentIds,
+          createdBy: vm.$auth.user.picture,
+        });
+        const obj = {
+          message: "Selected garments have been locked",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
@@ -2579,6 +2636,21 @@ export default {
   }
 }
 .v-data-table::v-deep {
+  //prevent sort icon from wrapping
+  > .v-data-table__wrapper > table > thead > tr > th {
+    white-space: nowrap;
+  }
+  //remove left margin on sort icon
+  .v-data-table-header th.sortable .v-data-table-header__icon {
+    margin-left: 0;
+  }
+  .v-data-table__progress {
+    position: sticky;
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 36px;
+  }
   tr {
     td:not(:last-child) {
       border-right: thin solid rgba(0, 0, 0, 0.058);
@@ -2593,20 +2665,23 @@ export default {
         top: -7px;
       }
     }
-    &.yellow-bg {
-      background-color: #fcfaed;
+    &.red-bg {
+      background-color: #fff7f7;
       &:hover {
-        background-color: #f4f2e4 !important;
+        background-color: #fff0f0 !important;
       }
     }
   }
+  .expired-day {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--v-error-base);
+    color: white;
+    width: fit-content;
+    margin: 0px auto;
+  }
   .v-data-table__wrapper {
     padding-bottom: 50px;
-  }
-
-  .v-data-table__progress {
-    position: sticky;
-    top: 82px;
   }
 }
 

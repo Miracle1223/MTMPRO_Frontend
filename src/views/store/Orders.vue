@@ -1,10 +1,10 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline"> Orders </v-card-title>
+      <v-card-title class="headline pb-8"> Order List </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-5"
+        class="pb-2"
       >
         <v-btn
           color="primary"

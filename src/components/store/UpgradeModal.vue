@@ -6,12 +6,6 @@
     fullscreen
   >
     <v-card>
-      <v-card-title class="title justify-space-between"
-        >Upgrade Your Account
-        <v-btn icon @click="close()" small class="ml-3 grey lighten-4">
-          <v-icon size="22">mdi-close</v-icon>
-        </v-btn>
-      </v-card-title>
       <v-card-text class="pb-5">
         <div style="max-width: 500px; margin: 0 auto">
           <div>
@@ -347,6 +341,23 @@
                       <div class="subtext">
                         Automatically copy measurements across garments and
                         manufacturers
+                      </div></v-list-item-title
+                    ></v-list-item-content
+                  ></v-list-item
+                >
+                <!-- Item -->
+                <v-list-item>
+                  <v-list-item-icon class="mr-1"
+                    ><v-icon color="success" size="17" class="align-self-start"
+                      >mdi-check</v-icon
+                    ></v-list-item-icon
+                  >
+                  <v-list-item-content>
+                    <v-list-item-title
+                      ><div>Order Form Logic</div>
+                      <div class="subtext">
+                        Streamline your input process by only displaying the
+                        fields you need using conditional logic
                       </div></v-list-item-title
                     ></v-list-item-content
                   ></v-list-item

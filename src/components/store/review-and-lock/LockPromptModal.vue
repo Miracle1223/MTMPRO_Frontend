@@ -2,7 +2,7 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card>
       <v-card-title class="title pb-3"
-        >Lock Garment
+        >Lock {{ multiple ? "Multiple" : "" }} Garment
         <!-- <v-spacer></v-spacer>
         <v-btn
           plain
@@ -36,6 +36,10 @@
 export default {
   props: {
     activator: String,
+    multiple: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {

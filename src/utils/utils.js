@@ -49,7 +49,7 @@ const isVisibleField = function (isLogicField, field, fields) {
 };
 
 const isVisibleFieldForForm = function (isLogicField, field, fields) {
-  if (!isLogicField) {
+  if (!isLogicField || !field.logic) {
     return true;
   }
   const obj = parseLogicString(field.logic);
@@ -100,10 +100,10 @@ const parseLogicString = function (str) {
   }
 
   const res = {};
-  if (obj[0] === false) {
-    res.isVisible = false;
-  } else {
+  if (obj[0] === true) {
     res.isVisible = true;
+  } else {
+    res.isVisible = false;
   }
   if (obj[1] === false) {
     res.isChosen = false;
@@ -557,7 +557,7 @@ const stateAbbrs = [
 ];
 
 const garmentStatuses = [
-  { name: "New", color: "#cdcdcd", icon: "mdi-octagram" },
+  { name: "New", color: "#c5c5c5", icon: "mdi-octagram" }, //cdcdcd
   {
     name: "Ready for Review",
     color: "#d3a93e", // cdb223

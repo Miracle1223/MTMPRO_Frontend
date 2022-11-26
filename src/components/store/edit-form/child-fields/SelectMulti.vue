@@ -2,7 +2,7 @@
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!--  && isGalleryEnabled -->
-      <v-row class="mb-7">
+      <v-row class="mt-3 mb-7">
         <v-col
           v-for="(op, index) in item.options"
           v-show="isVisible(op)"
@@ -10,9 +10,9 @@
           tabindex="-1"
           :class="
             gallerySize == 'sm'
-              ? 'col-md-3'
+              ? 'col-md-4 col-sm-4'
               : gallerySize == 'md'
-              ? 'col-md-6'
+              ? 'col-md-6 col-sm-6'
               : gallerySize == 'lg'
               ? 'col-md-12'
               : ''
@@ -21,33 +21,61 @@
           <v-card
             :input-value="active"
             @click="select(index)"
-            outlined
+            flat
+            style="border: 1px solid transparent"
             class="hover-card-outline"
-            :class="settings.indexOf(index) >= 0 ? 'gallery-selected' : ''"
+            :class="{ 'gallery-selected': settings.indexOf(index) >= 0 }"
+            :ripple="false"
           >
             <div
-              style="background-size: contain; background-position: center"
-              :style="
-                (gallerySize == 'sm'
-                  ? 'height:100px;'
-                  : gallerySize == 'md'
-                  ? 'height: 220px;'
-                  : gallerySize == 'lg'
-                  ? 'height: 400px;'
-                  : '') +
-                'background-image: url(' +
-                op.image +
-                ')'
-              "
+              :class="$vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2'"
             >
-              <!-- I will adjust height based on sm md lg -->
+              <!-- checkmark -->
+              <div style="position: absolute; top: 4px; left: 4px; z-index: 2">
+                <v-icon
+                  v-if="settings.indexOf(index) >= 0"
+                  size="26"
+                  color="primary"
+                  style="z-index: 1"
+                  >mdi-checkbox-marked
+                </v-icon>
+                <v-icon
+                  size="24"
+                  color="grey lighten-2"
+                  style="position: absolute; left: 1px; top 1px; z-index: 0"
+                  >mdi-checkbox-blank-outline
+                </v-icon>
+                <v-icon
+                  size="24"
+                  color="white"
+                  style="position: absolute; left: 1px; top 1px; z-index: -1"
+                  >mdi-checkbox-blank
+                </v-icon>
+              </div>
+              <!-- Adjust imge height based on sm md lg -->
+              <div
+                style="background-size: contain; background-position: center"
+                :style="
+                  (gallerySize == 'sm'
+                    ? 'height:100px;'
+                    : gallerySize == 'md'
+                    ? 'height: 220px;'
+                    : gallerySize == 'lg'
+                    ? 'height: 400px;'
+                    : '') +
+                  'background-image: url(' +
+                  op.image +
+                  ')'
+                "
+              ></div>
+              <v-card-text class="py-1 px-0 text-center">
+                <div>{{ op.value }}</div>
+                <!-- manf code -->
+                <div class="manf-code" v-if="showManuCode">
+                  {{ op.mfCode }}
+                </div></v-card-text
+              >
             </div>
-            <v-card-text class="py-2 px-4">
-              <div>{{ op.value }}</div>
-              <div class="manf-code" v-if="showManuCode">
-                {{ op.mfCode }}
-              </div></v-card-text
-            >
           </v-card>
         </v-col></v-row
       >
@@ -55,7 +83,7 @@
     <template v-else>
       <v-list
         flat
-        class="py-0"
+        class="pb-0 pt-3"
         :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'"
       >
         <v-list-item-group v-model="settings" :multiple="true">
@@ -70,7 +98,6 @@
               <v-list-item-action style="align-self: center">
                 <v-checkbox :input-value="active" color="primary"></v-checkbox>
               </v-list-item-action>
-
               <v-list-item-content>
                 <div>{{ op.value }}</div>
                 <div class="manf-code" v-if="showManuCode">
@@ -184,6 +211,15 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.gallery-selected {
+  border-color: transparent !important;
+}
+.v-card--link:before {
+  display: none;
+}
+.link-button.list::v-deep .v-btn__content {
+  margin-top: -2px !important;
+}
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
   font-size: 24px;
 }
