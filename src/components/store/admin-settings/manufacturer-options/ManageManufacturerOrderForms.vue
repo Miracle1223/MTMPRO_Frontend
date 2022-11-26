@@ -105,6 +105,7 @@
               <div
                 v-else-if="item.manufacturer.hasManagedForms"
                 class="float-right grey--text"
+                id="preloaded-form"
               >
                 Preloaded
               </div>
