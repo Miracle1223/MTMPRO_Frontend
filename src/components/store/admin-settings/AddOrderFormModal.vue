@@ -185,10 +185,10 @@
           <span v-else>Select Garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
-          <v-card-text class="pa-0" v-if="!isVerified">
+          <v-card-text class="pa-0" v-if="!isVerified" id="add-garments">
             Which order forms would you like to add?
           </v-card-text>
-          <v-card-text class="pt-2 pb-10" v-else>
+          <v-card-text class="pt-2 pb-10" v-else id="preloaded">
             Good news! MTMPRO will automatically load all of the necessary forms
             for this manufacturer. Click "Add Forms" to continue.
           </v-card-text>
