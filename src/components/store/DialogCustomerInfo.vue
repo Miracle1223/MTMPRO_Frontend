@@ -17,7 +17,7 @@
         </v-card-title>
         <v-card-text class="pt-0">
           <v-form autocomplete="off" ref="form" v-model="valid">
-            <v-row class="py-6">
+            <v-row class="pt-4 pb-0">
               <!--Name-->
               <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
@@ -298,6 +298,7 @@
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
           elevation="0"
           :disabled="!form.firstName || !form.lastName"
+          id="save-customer"
         >
           {{ editing ? "Save" : "Save" }}
           <v-chip

@@ -21,7 +21,7 @@
           id="new-form"
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
           elevation="0"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Style Template
@@ -29,12 +29,11 @@
         <v-text-field
           placeholder="Search Templates"
           v-model="search"
-          solo
-          flat
+          outlined
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
       <v-card-text class="pt-0">
@@ -52,7 +51,11 @@
           :sort-desc="[false, false]"
         >
           <template v-slot:[`group.header`]="{ group }">
-            <td class="font-weight-bold">{{ group }}</td>
+            <td>
+              <v-card-title class="title pt-4 pl-0 pr-0 pb-2">{{
+                group
+              }}</v-card-title>
+            </td>
             <td></td>
             <td></td>
           </template>

@@ -137,6 +137,7 @@
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
+                  id="search-fields"
                 ></v-text-field>
               </form>
               <v-chip
