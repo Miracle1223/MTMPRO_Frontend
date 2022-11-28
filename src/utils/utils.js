@@ -39,7 +39,7 @@ const isVisibleField = function (isLogicField, field, fields) {
             return true;
           }
         }
-      } else {
+      } else if (value) {
         if (value == obj.optionName) {
           if (!obj.isVisible && obj.isChosen == 1) {
             return true;
@@ -60,7 +60,48 @@ const isVisibleField = function (isLogicField, field, fields) {
   return obj.isVisible;
 };
 
-const isVisibleFieldForForm = function (isLogicField, field, fields) {
+const getLogicFieldId = (field) => {
+  const obj = parseLogicString(field.logic);
+  if (!obj.fieldId) {
+    return [obj.fieldId, field.id];
+  }
+  return [obj.fieldId, field.id];
+};
+
+function setInvisible(fieldId, nodes) {
+  for (const node of nodes) {
+    if (node[0] != fieldId || node[3]) {
+      continue;
+    }
+    node[2] = false;
+    node[3] = true;
+    setInvisible(node[1], nodes);
+  }
+}
+
+const checkVisibleFields = (fields, isPreview = false) => {
+  const nodes = fields.map((field) => {
+    return [...getLogicFieldId(field), field.isVisible, false];
+  });
+  for (const node of nodes) {
+    if (!node[2] && !node[3]) {
+      node[3] = true;
+      setInvisible(node[1], nodes);
+    }
+  }
+  fields.forEach((field, index) => {
+    field.isVisible = nodes[index][2];
+    if (!field.isVisible) {
+      if (isPreview) {
+        field.selectedItem = "";
+      } else {
+        field.selected = "";
+      }
+    }
+  });
+};
+
+const isVisibleFieldForForm = (isLogicField, field, fields) => {
   if (!isLogicField || !field.logic) {
     return true;
   }
@@ -1118,6 +1159,8 @@ export {
   parseLogicString,
   isVisibleField,
   isVisibleFieldForForm,
+  getLogicFieldId,
+  checkVisibleFields,
   times,
   am_pm,
   timezones,

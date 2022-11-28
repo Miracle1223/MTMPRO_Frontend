@@ -118,11 +118,11 @@
           class="mt-5 pt-0"
         >
           <v-radio
-            :value="true"
+            :value="false"
             label="Show or hide this field on the PDF depending on the logic"
           ></v-radio>
           <v-radio
-            :value="false"
+            :value="true"
             label="Always show this field on the PDF order (show as blank if hidden)"
           ></v-radio>
         </v-radio-group>
@@ -203,12 +203,12 @@ export default {
   },
   watch: {
     isChosen(v) {
-      if (v == 3) {
-        if (!this.isInit) {
+      if (!this.isInit) {
+        if (v == 3) {
           this.curOptionIndex = [];
+        } else {
+          this.curOptionIndex = -1;
         }
-      } else {
-        this.curOptionIndex = -1;
       }
       this.isInit = false;
     },

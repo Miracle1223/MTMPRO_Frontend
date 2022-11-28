@@ -655,6 +655,7 @@ import checkApp from "@/utils/checkApp";
 import {
   filters,
   isNullish,
+  checkVisibleFields,
   isVisibleFieldForForm,
   SECOND_FABRIC,
 } from "@/utils/utils";
@@ -950,9 +951,22 @@ export default {
               el["tid"] = tcounter++;
             }
           });
-          el.form = el.form.filter((field) =>
-            isVisibleFieldForForm(this.isLogicField, field, el.form)
-          );
+
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            el.form.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                el.form
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = el.form.filter((field) => field.isVisible);
+          }
         });
 
         aoutput.forEach((item) => {
@@ -1145,9 +1159,22 @@ export default {
               el["tid"] = tcounter++;
             }
           });
-          el.form = el.form.filter((field) =>
-            isVisibleFieldForForm(this.isLogicField, field, el.form)
-          );
+
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            el.form.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                el.form
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = el.form.filter((field) => field.isVisible);
+          }
         });
 
         aoutput.forEach((item) => {
