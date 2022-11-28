@@ -649,10 +649,10 @@ export default Vue.extend({
     },
     getRole() {
       return this.$auth.user["https://api.mtmpro.com/roles"].includes(
-        "mtmproGlobalAdmin"
+        "mtmproStoreAdmin"
       )
-        ? "Admin"
-        : "Non-Admin";
+        ? "admin"
+        : "non-admin";
     },
     loadUsetifulScript() {
       (function (w, d, s) {
