@@ -335,6 +335,7 @@
           <div
             class="d-flex"
             style="padding-top: 5px; margin-right: -4px; padding-bottom: 2px"
+            id="icon-bar"
           >
             <!-- Garment Info -->
             <v-menu
@@ -1024,7 +1025,7 @@
           </v-icon>
         </v-card-text>
         <v-card-text class="pt-0 pb-5">
-          <v-row no-gutters class="mx-n1">
+          <v-row no-gutters class="mx-n1" id="edit-form-buttons">
             <v-col cols="6" class="px-1">
               <v-btn
                 @click="openEditDesignModal(garment)"

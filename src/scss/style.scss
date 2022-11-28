@@ -767,6 +767,15 @@ nav.v-navigation-drawer {
   //f5f5f1
 }
 
+// group row background color
+.theme--light.v-data-table .v-row-group__header {
+  background: #fff;
+
+  &:hover {
+    background: #fff !important;
+  }
+}
+
 //progress bar height
 .v-data-table>.v-data-table__wrapper>table>thead .v-progress-bar {
   height: 3px !important;
@@ -780,6 +789,7 @@ nav.v-navigation-drawer {
   padding: 0 6px !important;
 }
 
+// cell padding
 .v-data-table>.v-data-table__wrapper>table>thead>tr>td,
 .v-data-table>.v-data-table__wrapper>table>thead>tr>th {
   padding-left: 6px;
