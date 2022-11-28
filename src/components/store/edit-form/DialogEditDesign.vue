@@ -5,6 +5,7 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    id="design-modal"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -297,6 +298,7 @@
                       depressed
                       class="primary--text"
                       style="margin-top: -7px"
+                      id="template-button"
                     >
                       <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
                       Templates
