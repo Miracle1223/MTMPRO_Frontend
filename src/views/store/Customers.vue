@@ -12,6 +12,7 @@
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
           class="elevation-0"
+          id="add-customer"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Customer
         </v-btn>

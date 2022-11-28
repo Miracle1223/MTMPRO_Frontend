@@ -10,11 +10,30 @@
   >
     <template v-slot:prepend v-if="items.length !== 0">
       <v-tabs fixed-tabs v-model="tab" class="horizontal">
-        <v-tab href="#new">
+        <v-tab href="#new" class="pt-8">
           <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon>
           New</v-tab
         >
-        <v-tab href="#duplicate">
+        <v-tooltip bottom max-width="200">
+          <template v-slot:activator="{ on }">
+            <div
+              v-if="!duplicateGarments.length"
+              v-on="on"
+              style="
+                height: 100%;
+                width: 50%;
+                position: absolute;
+                z-index: 2;
+                right: 0;
+              "
+            ></div>
+          </template>
+          <span
+            >Reorder garments from previous orders. This customer has no
+            previous orders.</span
+          >
+        </v-tooltip>
+        <v-tab href="#duplicate" :disabled="!duplicateGarments.length">
           <v-icon
             left
             size="21"
@@ -33,7 +52,7 @@
         <v-tabs-items :value="tab">
           <!-- New Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-7 pl-8 pr-4">
+            <v-card-text class="pt-4 pl-8 pr-4">
               <v-expansion-panels v-model="panel" focusable multiple>
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header>{{
@@ -221,6 +240,7 @@
             :disabled="disableAddButton"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
             elevation="0"
+            id="add-to-order"
           >
             Add to Order<span class="item-count">{{ selectedItems }}</span>
           </v-btn>
@@ -619,8 +639,15 @@ export default {
     transform: rotate(360deg);
   }
 }
-.v-tabs.horizontal::v-deep .v-slide-group__content {
-  margin-left: 0;
+.v-tabs::v-deep {
+  .v-tab,
+  .v-tabs-bar {
+    height: 54px !important;
+  }
+
+  .v-slide-group__content {
+    margin-left: 0;
+  }
 }
 .manf-panel::v-deep {
   > .v-expansion-panel-content__wrap {

@@ -154,6 +154,7 @@
                       class="primary--text"
                       @click="openSOModal"
                       :block="$vuetify.breakpoint.xs"
+                      id="submit-garments"
                     >
                       <!-- :disabled="!$auth.isGlobalAdmin" -->
                       <v-icon size="18" color="primary" left

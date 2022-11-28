@@ -39,38 +39,45 @@
           >
           <v-data-table
             :search="search"
-            class="action-icon"
             :headers="headers"
             :items="itemsforTemplate"
             item-key="name+manufacturer.name"
-            :sort-by="['manufacturer.name', 'name']"
-            :sort-desc="[false, false]"
-            multi-sort
+            :sort-by="'manufacturer.name'"
+            :sort-asc="true"
             :loading="false"
-            no-data-text="No Data"
+            no-data-text="No garments available"
             :items-per-page="5"
             @click:row="(item) => selectItem(item)"
-            hide-default-header
+            :footer-props="{
+              prevIcon: 'mdi-arrow-left',
+              nextIcon: 'mdi-arrow-right',
+            }"
           >
             <template v-slot:top>
               <v-text-field
-                class="ml-n3"
-                flat
-                solo
+                class="mt-2 mb-3"
+                outlined
                 prepend-inner-icon="mdi-magnify"
                 v-model="search"
-                label="Search"
+                label="Search Garments"
                 clear-icon="pb-10"
                 hide-details
+                style="max-width: 200px"
+                dense
               ></v-text-field>
             </template>
             <template v-slot:[`item.action`]="{ item }">
-              <v-radio-group dense v-model="item.action" hide-details>
-                <v-radio @click="selectItem(item)" :value="true" />
-              </v-radio-group>
+              <v-simple-checkbox
+                v-model="item.action"
+                @click="selectItem(item)"
+                :value="true"
+                dense
+                style="width: min-content"
+                class="mr-0"
+              />
             </template>
           </v-data-table>
-          <div class="mb-5">
+          <div class="mt-n8 mb-5">
             <v-btn
               color="primary"
               @click="formStep = 2"
@@ -93,9 +100,11 @@
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0"
-            >What is the name of this new template?</v-card-text
+            >What is the name of this new template? <br /><span
+              >Example: '2 Button Notch Lapel'</span
+            ></v-card-text
           >
-          <div class="mt-10 mb-5" style="max-width: 400px">
+          <div class="mt-6 mb-3" style="max-width: 300px">
             <v-text-field
               autofocus
               hide-details
@@ -163,15 +172,13 @@ export default {
       disableBtn: false,
       selectedManfGarment: {},
       headers: [
-        { text: "Manufacturer", value: "manufacturer.name", width: "50%" },
-        { text: "Garments", value: "garmentName", width: "50%" },
         {
           text: "",
           value: "action",
           sortable: false,
-          align: "right",
-          width: "50px",
         },
+        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Garment", value: "garmentName" },
       ],
     };
   },
@@ -264,17 +271,21 @@ export default {
   }
 }
 .v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 30px;
+  td:first-of-type,
+  th:first-of-type {
+    width: 70px;
+  }
+  td:nth-of-type(2),
+  th:nth-of-type(2) {
+    width: 160px;
   }
 
-  thead th span,
-  thead th i {
-    visibility: visible;
-    position: absolute;
-    background: blue;
-  }
+  // thead th span,
+  // thead th i {
+  //   visibility: visible;
+  //   position: absolute;
+  //   background: blue;
+  // }
   .v-data-table__wrapper {
     min-height: 200px;
   }
