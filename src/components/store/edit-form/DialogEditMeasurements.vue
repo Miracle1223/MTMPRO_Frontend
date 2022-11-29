@@ -640,7 +640,11 @@ import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import { filters, isVisibleFieldForForm } from "@/utils/utils";
+import {
+  filters,
+  isVisibleFieldForForm,
+  checkVisibleFields,
+} from "@/utils/utils";
 import { mapGetters } from "vuex";
 
 export default {
@@ -909,9 +913,21 @@ export default {
             });
           }
 
-          el.form = el.form.filter((field) =>
-            isVisibleFieldForForm(this.isLogicField, field, el.form)
-          );
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            el.form.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                el.form
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = el.form.filter((field) => field.isVisible);
+          }
 
           el.sectionContainsRequiredFields = sectionContainsRequiredFields;
         });

@@ -5,6 +5,7 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    id="design-modal"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -53,6 +54,28 @@
           >
         </v-sheet>
         <v-spacer></v-spacer>
+        <!-- Options Menu -->
+        <!--<v-menu
+          :close-on-content-click="false"
+          left
+          offset-y
+          transition="slide-y-transition"
+          max-width="300px"
+        >
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn dark v-bind="attrs" v-on="on" text class="toolbar-btn mr-4"
+              ><v-icon left>mdi-menu-down</v-icon>Options</v-btn
+            >
+          </template>
+          <v-list dense class="py-0">
+            <v-list-item
+              ><v-switch
+                color="primary darken-1"
+                dense
+                inset
+                label="Progress on select option"
+              ></v-switch></v-list-item></v-list
+        ></v-menu>-->
         <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
@@ -297,6 +320,7 @@
                       depressed
                       class="primary--text"
                       style="margin-top: -7px"
+                      id="template-button"
                     >
                       <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
                       Templates
@@ -653,6 +677,7 @@ import checkApp from "@/utils/checkApp";
 import {
   filters,
   isNullish,
+  checkVisibleFields,
   isVisibleFieldForForm,
   SECOND_FABRIC,
 } from "@/utils/utils";
@@ -948,9 +973,22 @@ export default {
               el["tid"] = tcounter++;
             }
           });
-          el.form = el.form.filter((field) =>
-            isVisibleFieldForForm(this.isLogicField, field, el.form)
-          );
+
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            el.form.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                el.form
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = el.form.filter((field) => field.isVisible);
+          }
         });
 
         aoutput.forEach((item) => {
@@ -1143,9 +1181,22 @@ export default {
               el["tid"] = tcounter++;
             }
           });
-          el.form = el.form.filter((field) =>
-            isVisibleFieldForForm(this.isLogicField, field, el.form)
-          );
+
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            el.form.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                el.form
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = el.form.filter((field) => field.isVisible);
+          }
         });
 
         aoutput.forEach((item) => {

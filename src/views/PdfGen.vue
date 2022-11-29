@@ -1485,7 +1485,12 @@
 </template>
 
 <script>
-import { filters, getParsedJson, isVisibleField } from "@/utils/utils";
+import {
+  filters,
+  getParsedJson,
+  isVisibleField,
+  checkVisibleFields,
+} from "@/utils/utils";
 import { SECOND_FABRIC } from "@/utils/utils";
 import _ from "lodash";
 
@@ -1674,7 +1679,22 @@ export default {
           }
         });
         let columns = [];
-        const newUDT = UDT.filter((field) => isVisibleField(field, UDT));
+        let newUDT = [...UDT];
+        if (this.store.isLogicField) {
+          let fields = [...newUDT];
+          for (const field of fields) {
+            field.isVisible = true;
+          }
+          newUDT.forEach((field) => {
+            field.isVisible = isVisibleField(
+              this.store.isLogicField,
+              field,
+              newUDT
+            );
+          });
+          checkVisibleFields(fields, true);
+          newUDT = newUDT.filter((field) => field.isVisible);
+        }
         let mid = Math.ceil(newUDT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
           columns.push(newUDT.slice(col * mid, col * mid + mid));
@@ -1809,10 +1829,25 @@ export default {
         });
         garmentType.forEach((el) => {
           let columns = [];
+          if (this.store.isLogicField) {
+            let fields = [...el.childField];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            fields.forEach((field) => {
+              field.isVisible = isVisibleField(
+                this.store.isLogicField,
+                field,
+                el.childField
+              );
+            });
+            checkVisibleFields(fields, true);
+            el.childField = el.childField.filter((field) => field.isVisible);
+          }
+          // const fields = el.childField.filter((field) =>
+          //   isVisibleField(this.store.isLogicField, field, el.childField)
+          // );
           let mid = Math.ceil(el.childField.length / this.cols);
-          const fields = el.childField.filter((field) =>
-            isVisibleField(this.store.isLogicField, field, el.childField)
-          );
           for (let col = 0; col < this.cols; col++) {
             columns.push(fields.slice(col * mid, col * mid + mid));
           }
@@ -2343,9 +2378,26 @@ export default {
         });
       }
 
-      return [...topFields, ...nonTopFields].filter((field, index, _self) =>
-        isVisibleField(this.store.isLogicField, field, _self)
-      );
+      let childFields = [...topFields, ...nonTopFields];
+      if (this.store.isLogicField) {
+        let fields = [...childFields];
+        for (const field of fields) {
+          field.isVisible = true;
+        }
+        fields.forEach((field) => {
+          field.isVisible = isVisibleField(
+            this.store.isLogicField,
+            field,
+            childFields
+          );
+        });
+        checkVisibleFields(fields, true);
+        childFields = childFields.filter((field) => field.isVisible);
+      }
+      return childFields;
+      // return [...topFields, ...nonTopFields].filter((field, index, _self) =>
+      //   isVisibleField(this.store.isLogicField, field, _self)
+      // );
     },
   },
 };

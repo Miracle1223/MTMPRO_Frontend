@@ -10,7 +10,7 @@
         solo
         flat
         hide-details
-        class="input-border"
+        class="input-border show-focus"
         clearable
       ></v-text-field>
     </form>
