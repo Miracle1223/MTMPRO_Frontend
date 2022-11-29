@@ -203,12 +203,12 @@ export default {
   },
   watch: {
     isChosen(v) {
-      if (v == 3) {
-        if (!this.isInit) {
+      if (!this.isInit) {
+        if (v == 3) {
           this.curOptionIndex = [];
+        } else {
+          this.curOptionIndex = -1;
         }
-      } else {
-        this.curOptionIndex = -1;
       }
       this.isInit = false;
     },

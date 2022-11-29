@@ -539,14 +539,18 @@ nav.v-navigation-drawer {
   }
 
   //horizontal tabs
+  $tab-border-radius: 5px;
+  $tab-height: 46px;
+
+
   &:not(.v-tabs--vertical) {
     &::before {
-      border-top-left-radius: 3x;
-      border-top-right-radius: 3px;
+      border-top-left-radius: $tab-border-radius;
+      border-top-right-radius: $tab-border-radius;
     }
 
     .v-tabs-bar {
-      height: 42px !important;
+      height: $tab-height !important;
       border-bottom: 1px solid rgba(0, 0, 0, 0.12);
       margin-bottom: 12px;
 
@@ -556,15 +560,15 @@ nav.v-navigation-drawer {
     }
 
     .v-tab {
-      border-top-left-radius: 3px;
-      border-top-right-radius: 3px;
-      height: 42px !important;
+      border-top-left-radius: $tab-border-radius;
+      border-top-right-radius: $tab-border-radius;
+      height: $tab-height !important;
       padding: 0 24px !important;
       padding-bottom: 3px !important;
 
       &::before {
-        border-top-left-radius: 3px;
-        border-top-right-radius: 3px;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
         padding-bottom: 0px;
       }
     }
@@ -742,7 +746,7 @@ nav.v-navigation-drawer {
   position: inherit;
 
   .v-progress-linear {
-    height: 4px !important;
+    height: 3px !important;
   }
 
 }

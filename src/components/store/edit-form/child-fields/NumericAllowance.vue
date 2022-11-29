@@ -19,7 +19,7 @@
               solo
               flat
               hide-details
-              class="input-border"
+              class="input-border show-focus"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
@@ -43,7 +43,7 @@
               solo
               flat
               hide-details
-              class="input-border"
+              class="input-border show-focus"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
