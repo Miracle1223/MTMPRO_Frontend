@@ -4,9 +4,10 @@
       <form autocomplete="off">
         <v-text-field
           :autofocus="$vuetify.breakpoint.smAndUp"
-          :class="
-            $vuetify.breakpoint.xsOnly ? 'd-none grey--text text--darken-1' : ''
-          "
+          :class="Progress"
+          on
+          single-select
+          click
           spellcheck="false"
           v-on:keydown.enter.prevent
           v-model="numeric"
@@ -14,7 +15,8 @@
           solo
           flat
           hide-details
-          class="input-border"
+          class="input-border show-focus"
+          :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
           inputmode="decimal"
           pattern="[0-9]*"
         />
