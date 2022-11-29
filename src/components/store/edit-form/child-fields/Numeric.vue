@@ -1,13 +1,16 @@
 <template>
   <div class="pt-3">
-    <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
+    <div
+      :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'"
+      :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
+      style="position: relative"
+    >
       <form autocomplete="off">
         <v-text-field
           :autofocus="$vuetify.breakpoint.smAndUp"
-          :class="Progress"
-          on
-          single-select
-          click
+          :class="
+            $vuetify.breakpoint.xsOnly ? 'd-none grey--text text--darken-1' : ''
+          "
           spellcheck="false"
           v-on:keydown.enter.prevent
           v-model="numeric"
@@ -16,12 +19,11 @@
           flat
           hide-details
           class="input-border show-focus"
-          :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
           inputmode="decimal"
           pattern="[0-9]*"
         />
         <v-btn
-          style="position: absolute; right: 12px; margin-top: -46px"
+          style="position: absolute; right: 0; margin-top: -46px"
           text
           class="link-button"
           @click="checkLinked"
