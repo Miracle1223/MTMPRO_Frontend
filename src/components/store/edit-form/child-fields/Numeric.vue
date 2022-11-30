@@ -1,6 +1,10 @@
 <template>
   <div class="pt-3">
-    <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
+    <div
+      :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'"
+      :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
+      style="position: relative"
+    >
       <form autocomplete="off">
         <v-text-field
           :autofocus="$vuetify.breakpoint.smAndUp"
@@ -14,12 +18,12 @@
           solo
           flat
           hide-details
-          class="input-border"
+          class="input-border show-focus"
           inputmode="decimal"
           pattern="[0-9]*"
         />
         <v-btn
-          style="position: absolute; right: 12px; margin-top: -46px"
+          style="position: absolute; right: 0; margin-top: -46px"
           text
           class="link-button"
           @click="checkLinked"
