@@ -689,13 +689,13 @@ export default Vue.extend({
       "isCalendarEnabled",
     ]),
     filteredStoreLinks() {
-      let links = this.storeLinks;
+      let links = [...this.storeLinks];
 
       if (!this.isPOEnabled) {
-        links = this.storeLinks.filter((link) => link.path != "/fabric-orders");
+        links = links.filter((link) => link.path != "/fabric-orders");
       }
       if (!this.isCalendarEnabled) {
-        links = this.storeLinks.filter((link) => link.path != "/calendar");
+        links = links.filter((link) => link.path != "/calendar");
       }
 
       return links;
