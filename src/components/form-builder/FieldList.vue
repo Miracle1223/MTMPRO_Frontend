@@ -42,6 +42,19 @@
             Copy Style Fields
           </v-btn>
 
+          <v-btn
+            depressed
+            @click="$refs.addStyleFieldModal.open()"
+            class="primary--text ml-2 mb-7"
+            :block="$vuetify.breakpoint.xs"
+            elevation="0"
+            v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+          >
+            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-plus
+            </v-icon>
+            Add Field
+          </v-btn>
           <!-- <v-btn
             depressed
             @click="downloadForm()"
@@ -430,6 +443,10 @@
         ref="copyFieldModal"
         @apply-style="applyStyleFields"
       ></copy-style-field-modal>
+      <add-style-field-modal
+        ref="addStyleFieldModal"
+        @apply-style-field="applyStyleField"
+      ></add-style-field-modal>
       <field-modal
         ref="fieldModal"
         :fields="fields"
@@ -452,6 +469,7 @@
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import CopyStyleFieldModal from "@/components/form-builder/CopyStyleFieldModal";
+import AddStyleFieldModal from "@/components/form-builder/AddStyleFieldModal";
 import { inputTypeMap } from "@/utils/utils";
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
@@ -463,6 +481,7 @@ export default {
     draggable,
     DialogDeleteItem,
     CopyStyleFieldModal,
+    AddStyleFieldModal,
   },
   props: {
     currentStep: Number,
@@ -597,6 +616,32 @@ export default {
           globalStatus,
         };
         await vm.$http.post("/forms/apply", payload);
+        vm.$emit("fetch-fields");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyStyleField(fieldId) {
+      const vm = this;
+      try {
+        const ids = vm.fields.map((field) => field.id);
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
+        const payload = {
+          fieldId,
+          ids,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
+        };
+        await vm.$http.post("/forms/apply-field", payload);
         vm.$emit("fetch-fields");
       } catch (error) {
         const obj = {
