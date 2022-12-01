@@ -1849,7 +1849,7 @@ export default {
           // );
           let mid = Math.ceil(el.childField.length / this.cols);
           for (let col = 0; col < this.cols; col++) {
-            columns.push(fields.slice(col * mid, col * mid + mid));
+            columns.push(el.childField.slice(col * mid, col * mid + mid));
           }
           el.childField = columns;
         });
