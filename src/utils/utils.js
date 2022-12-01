@@ -21,10 +21,7 @@ const checkCondition = (curField, obj) => {
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
-      if (options.length != 1) {
-        return false;
-      }
-      return obj.optionName == options[0].value;
+      return options.some((opt) => opt.value == obj.optionName);
     }
   } else {
     const option = curField.options[index];
@@ -118,10 +115,7 @@ const checkConditionForForm = (curField, obj) => {
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
-      if (options.length != 1) {
-        return false;
-      }
-      return obj.optionName == options[0].value;
+      return options.some((opt) => opt.value == obj.optionName);
     }
   } else {
     const option = curField.options[index];
