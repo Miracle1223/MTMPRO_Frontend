@@ -5,9 +5,8 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
-    id="design-modal"
   >
-    <v-card>
+    <v-card id="design-modal">
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
           v-if="!templateMode && $vuetify.breakpoint.smAndUp"

@@ -773,10 +773,10 @@ nav.v-navigation-drawer {
 
 // group row background color
 .theme--light.v-data-table .v-row-group__header {
-  background: #fff;
+  background: #fff !important;
 
   &:hover {
-    background: #fff !important;
+    background: inherit !important;
   }
 }
 
