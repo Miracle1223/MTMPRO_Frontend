@@ -767,7 +767,7 @@ export default {
       this.defaultFormatDate = filters.formatyear1(
         ticket.garmentObj.expectedBy
       );
-      this.isRush = ticket.garmentObj.priority == "rush";
+      this.isRush = this.ticket.isRush;
       this.selectedAlterations = ticket.fields.map((field) => {
         return {
           id: field.id,
@@ -1152,6 +1152,7 @@ export default {
           img2,
           img3,
           note: vm.notes,
+          isRush: vm.isRush,
           fields: vm.selectedAlterations,
           createdUser: vm.$auth.user.sub,
           deletedIds: vm.deletedIds,
@@ -1221,15 +1222,16 @@ export default {
       const array = Object.entries(vm.garmentInfoData);
       array.forEach((keyData: any) => {
         let obj = { id: "", value: "", garmentId: "" };
-        if (keyData[0] === "priority") {
-          obj.id = keyData[1];
-          if (vm.isRush) {
-            obj.value = "Rush";
-          } else {
-            obj.value = "Standard";
-          }
-          obj.garmentId = vm.selectedGarment.id;
-        } else if (keyData[0] === "expectedBy") {
+        // if (keyData[0] === "priority") {
+        //   obj.id = keyData[1];
+        //   if (vm.isRush) {
+        //     obj.value = "Rush";
+        //   } else {
+        //     obj.value = "Standard";
+        //   }
+        //   obj.garmentId = vm.selectedGarment.id;
+        // } else if (keyData[0] === "expectedBy") {
+        if (keyData[0] === "expectedBy") {
           obj.id = keyData[1];
           obj.value = vm.expectedBy;
           obj.garmentId = vm.selectedGarment.id;
