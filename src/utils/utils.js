@@ -37,7 +37,7 @@ const checkCondition = (curField, obj) => {
 };
 
 const isVisibleField = function (isLogicField, field, fields) {
-  if (!isLogicField) {
+  if (!isLogicField || !field.logic) {
     return true;
   }
   const obj = parseLogicString(field.logic);
@@ -194,7 +194,7 @@ const parseLogicString = function (str) {
       res.isChosen = +obj[1];
     }
   }
-  if (obj[2] === false) {
+  if (!obj[2]) {
     res.isAlwaysVisible = false;
   } else {
     res.isAlwaysVisible = true;
