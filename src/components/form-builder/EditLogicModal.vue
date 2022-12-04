@@ -195,7 +195,7 @@ export default {
       ],
       isVisible: false,
       isChosen: 1,
-      isAlwaysVisible: true,
+      isAlwaysVisible: false,
       curOptionIndex: -1,
       curFieldIndex: -1,
       isInit: false,
