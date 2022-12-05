@@ -1,27 +1,14 @@
 <template>
   <div>
-    <v-card flat>
-      <v-card-title class="title pt-5 pb-2"> Order Forms </v-card-title>
+    <v-card flat class="mt-8">
       <v-card-text class="pt-0 pb-8">
         <div class="mb-2" v-if="manu.hasManagedForms">
           <!-- <v-icon size="16" class="mr-1">mdi-information-outline</v-icon> -->
           {{ manu.name }} order forms are preloaded and cannot be customized.
           All available garments are displayed below.
         </div>
-        <div class="mt-2 mb-5">
-          <v-btn
-            v-if="!manu.hasManagedForms"
-            color="primary"
-            id="new-form"
-            @click="$refs.createModal.open()"
-            :block="$vuetify.breakpoint.xs"
-            :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-            elevation="0"
-          >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Add Order Forms
-          </v-btn>
-        </div>
-        <v-card outlined class="pa-5 mb-3" style="max-width: 550px">
+
+        <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 550px">
           <v-data-table
             hide-default-header
             :headers="headers"
@@ -80,15 +67,13 @@
                 <v-btn
                   :small="$vuetify.breakpoint.smAndUp"
                   depressed
+                  color="primary"
                   :disabled="item.manufacturer.hasManagedForms ? true : false"
                   v-if="item.garmentType"
                   @click.stop="manageDefaultTemplate(item.garmentType, item)"
                   id="customize-form"
-                  class="mr-2 primary--text"
                 >
-                  <v-icon size="17" left color="primary"
-                    >mdi-pencil-ruler</v-icon
-                  >
+                  <v-icon size="16" left dark>mdi-tools</v-icon>
                   Customize
                 </v-btn>
                 <v-btn
@@ -98,6 +83,7 @@
                   id="delete-form"
                   color="error"
                   icon
+                  class="ml-3 mr-n1"
                 >
                   <v-icon size="16">mdi-trash-can-outline</v-icon>
                 </v-btn>
@@ -111,6 +97,17 @@
               </div>
             </template>
           </v-data-table>
+          <div class="mt-5" v-if="!manu.hasManagedForms">
+            <v-btn
+              depressed
+              class="primary--text"
+              id="new-form"
+              @click="$refs.createModal.open()"
+              :block="$vuetify.breakpoint.xs"
+            >
+              <v-icon left size="17" dark>mdi-plus</v-icon>Add More Garments
+            </v-btn>
+          </div>
         </v-card>
       </v-card-text>
       <v-divider></v-divider>
