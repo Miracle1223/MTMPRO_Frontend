@@ -25,7 +25,7 @@
         style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
-          <div>Select a Garment</div>
+          <div>Select Garment</div>
           <v-fade-transition>
             <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1"
               >{{ selectedManfGarment.manufacturer }}
@@ -91,7 +91,7 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
-          <div>Template Name</div>
+          <div>Name Template</div>
           <v-fade-transition>
             <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">{{
               templateName
@@ -127,11 +127,11 @@
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3"> Style Template </v-stepper-step>
+        <v-stepper-step step="3"> Add Style Options</v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
-            >Almost done! Click below to create your template and begin
-            styling.</v-card-text
+            >Click below to prefill style options for this
+            template.</v-card-text
           >
           <div>
             <v-btn
@@ -140,7 +140,7 @@
               class="mr-2"
               @click="continueAddTemplate()"
             >
-              <v-icon left>mdi-playlist-edit</v-icon> Style This Template
+              <v-icon left>mdi-playlist-plus</v-icon> Prefill Style Options
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
