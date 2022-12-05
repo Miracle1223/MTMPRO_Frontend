@@ -39,7 +39,7 @@
             <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
               mdi-content-copy
             </v-icon>
-            Copy Style Fields
+            Duplicate Style Form
           </v-btn>
 
           <v-btn
