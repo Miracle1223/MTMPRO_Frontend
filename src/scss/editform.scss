@@ -701,21 +701,21 @@ $divider: #f1f1f1;
 
 //transitions
 .field-enter-active {
-	transition: all 1s;
-	transition-delay: 0.1s;
+  transition: all 1.2s;
+  transition-delay: 0.1s;
 }
 
 .field-leave-active {
-	transition: none;
+  transition: none;
 }
 
 .field-enter {
-	opacity: 1;
-	//   background-color: $highlight-background-color;
-	background-color: var(--v-primary-base);
+  opacity: 1;
+  //   background-color: $highlight-background-color;
+  background-color: var(--v-primary-base);
 }
 
 .field-enter-to {
-	opacity: 1;
-	background-color: transparent;
+  opacity: 1;
+  background-color: transparent;
 }
