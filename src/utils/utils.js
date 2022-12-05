@@ -122,7 +122,7 @@ const checkConditionForForm = (curField, obj) => {
     if (!option) {
       return false;
     }
-    if (option.isChosen == 3) {
+    if (obj.isChosen == 3) {
       return obj.optionName.indexOf(option.value) > -1;
     } else {
       return obj.optionName == option.value;

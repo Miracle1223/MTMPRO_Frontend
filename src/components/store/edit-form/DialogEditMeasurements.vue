@@ -320,145 +320,149 @@
                   </v-card-title>
 
                   <!-- LIST ITEM -->
-                  <template v-for="(cfsubitem, i) in cf.form">
-                    <!-- property added in childFields to determine if field matches search condition -->
-                    <template v-if="cfsubitem.toShow">
-                      <v-list-item
-                        class="d-block"
-                        :class="[
-                          cfsubitem.tid === item &&
-                          cfsubitem.inputType != 'SECTION'
-                            ? 'active-form-item'
-                            : (!cfsubitem.selected ||
-                                (Array.isArray(cfsubitem.selected) &&
-                                  !cfsubitem.selected.length)) &&
-                              cfsubitem.required &&
-                              cfsubitem.selected !== 0 &&
-                              checkForm == true
-                            ? 'missing-field-background'
-                            : '',
-                          $vuetify.breakpoint.xsOnly && !isIos
-                            ? 'pl-6 pr-3'
-                            : $vuetify.breakpoint.xsOnly && isIos
-                            ? 'px-6'
-                            : $vuetify.breakpoint.smOnly && !isIos
-                            ? 'pl-4 pr-3'
-                            : $vuetify.breakpoint.smOnly && isIos
-                            ? 'px-4'
-                            : $vuetify.breakpoint.mdAndUp && !isIos
-                            ? 'px-6 pr-5'
-                            : $vuetify.breakpoint.mdAndUp && isIos
-                            ? 'px-6'
-                            : 'pl-6 pr-5',
-                          cfsubitem.isTopField
-                            ? cfsubitem.topIndex == 'start'
-                              ? 'start-top-field'
-                              : cfsubitem.topIndex == 'end'
-                              ? 'end-top-field'
-                              : cfsubitem.topIndex == 'one'
-                              ? 'one-top-field'
-                              : cfsubitem.topIndex == 'middle'
-                              ? 'middle-top-field'
-                              : ''
-                            : '',
-                        ]"
-                        @click="selectedItem(cfsubitem)"
-                        :key="i"
-                        v-ripple="{ class: `primary--text` }"
-                        :disabled="cfsubitem.inputType == 'SECTION'"
-                      >
-                        <div
-                          class="scroll-target"
-                          :ref="'scroll-to-' + cfsubitem.tid"
-                        ></div>
+                  <transition-group name="field" tag="div">
+                    <template v-for="cfsubitem in cf.form">
+                      <!-- property added in childFields to determine if field matches search condition -->
+                      <template v-if="cfsubitem.toShow">
+                        <v-list-item
+                          class="d-block"
+                          :class="[
+                            cfsubitem.tid === item &&
+                            cfsubitem.inputType != 'SECTION'
+                              ? 'active-form-item'
+                              : (!cfsubitem.selected ||
+                                  (Array.isArray(cfsubitem.selected) &&
+                                    !cfsubitem.selected.length)) &&
+                                cfsubitem.required &&
+                                cfsubitem.selected !== 0 &&
+                                checkForm == true
+                              ? 'missing-field-background'
+                              : '',
+                            $vuetify.breakpoint.xsOnly && !isIos
+                              ? 'pl-6 pr-3'
+                              : $vuetify.breakpoint.xsOnly && isIos
+                              ? 'px-6'
+                              : $vuetify.breakpoint.smOnly && !isIos
+                              ? 'pl-4 pr-3'
+                              : $vuetify.breakpoint.smOnly && isIos
+                              ? 'px-4'
+                              : $vuetify.breakpoint.mdAndUp && !isIos
+                              ? 'px-6 pr-5'
+                              : $vuetify.breakpoint.mdAndUp && isIos
+                              ? 'px-6'
+                              : 'pl-6 pr-5',
+                            cfsubitem.isTopField
+                              ? cfsubitem.topIndex == 'start'
+                                ? 'start-top-field'
+                                : cfsubitem.topIndex == 'end'
+                                ? 'end-top-field'
+                                : cfsubitem.topIndex == 'one'
+                                ? 'one-top-field'
+                                : cfsubitem.topIndex == 'middle'
+                                ? 'middle-top-field'
+                                : ''
+                              : '',
+                          ]"
+                          @click="selectedItem(cfsubitem)"
+                          :key="cfsubitem.id"
+                          v-ripple="{ class: `primary--text` }"
+                          :disabled="cfsubitem.inputType == 'SECTION'"
+                        >
+                          <div
+                            class="scroll-target"
+                            :ref="'scroll-to-' + cfsubitem.tid"
+                          ></div>
 
-                        <!-- field content -->
-                        <div class="d-flex">
-                          <v-list-item-content class="align-self-start">
-                            <div
-                              class="text-capitalize label"
+                          <!-- field content -->
+                          <div class="d-flex">
+                            <v-list-item-content class="align-self-start">
+                              <div
+                                class="text-capitalize label"
+                                :class="
+                                  cfsubitem.inputType == 'SECTION'
+                                    ? 'v-card__subtitle caps pt-5 pl-0 pb-0 pr-0 mb-n1'
+                                    : ''
+                                "
+                              >
+                                {{ cfsubitem.name }}
+                                <span
+                                  v-if="cfsubitem.required"
+                                  class="asterisk"
+                                  style="margin-left: -1px"
+                                >
+                                  *
+                                </span>
+                              </div>
+                            </v-list-item-content>
+                            <v-list-item-content
+                              v-if="cfsubitem.inputType !== 'SECTION'"
+                              :style="
+                                $vuetify.breakpoint.smOnly
+                                  ? 'max-width: 45%'
+                                  : ''
+                              "
+                              class="align-self-start"
                               :class="
-                                cfsubitem.inputType == 'SECTION'
-                                  ? 'v-card__subtitle caps pt-5 pl-0 pb-0 pr-0 mb-n1'
+                                cf.garmentId && enableDeviation
+                                  ? 'text-center'
                                   : ''
                               "
                             >
-                              {{ cfsubitem.name }}
                               <span
-                                v-if="cfsubitem.required"
-                                class="asterisk"
-                                style="margin-left: -1px"
+                                v-if="
+                                  cfsubitem.inputType === 'IMAGE' &&
+                                  cfsubitem.selected
+                                "
                               >
-                                *
-                              </span>
-                            </div>
-                          </v-list-item-content>
-                          <v-list-item-content
-                            v-if="cfsubitem.inputType !== 'SECTION'"
-                            :style="
-                              $vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''
-                            "
-                            class="align-self-start"
-                            :class="
-                              cf.garmentId && enableDeviation
-                                ? 'text-center'
-                                : ''
-                            "
-                          >
-                            <span
-                              v-if="
-                                cfsubitem.inputType === 'IMAGE' &&
-                                cfsubitem.selected
-                              "
-                            >
-                              <v-icon
-                                size="18"
-                                class="checkbox-marker"
-                                :class="{
-                                  'float-right': $vuetify.breakpoint.xs,
-                                }"
-                                >mdi-checkbox-marked-outline</v-icon
-                              ></span
-                            >
-                            <span
-                              class="form-value"
-                              v-else-if="
-                                cfsubitem.inputType === 'NUMERIC_ALLOWANCE'
-                              "
-                              v-html="$options.filters.isSelected(cfsubitem)"
-                            ></span>
-                            <span
-                              class="form-value"
-                              v-else-if="cfsubitem.inputType != 'TEXT'"
-                            >
-                              {{ cfsubitem | isSelected }}
-                            </span>
-                            <span
-                              v-else
-                              v-html="cfsubitem.selected"
-                              class="form-value"
-                            ></span>
-                          </v-list-item-content>
-                          <!-- Show Try-on Deviation -->
-                          <v-list-item-content
-                            class="align-self-start text-center"
-                            v-if="cf.garmentId && enableDeviation"
-                          >
-                            <template v-if="isTemplateField(cfsubitem)">
+                                <v-icon
+                                  size="18"
+                                  class="checkbox-marker"
+                                  :class="{
+                                    'float-right': $vuetify.breakpoint.xs,
+                                  }"
+                                  >mdi-checkbox-marked-outline</v-icon
+                                ></span
+                              >
                               <span
-                                :class="[
-                                  getDeviation(cfsubitem).class,
-                                  'form-value',
-                                ]"
+                                class="form-value"
+                                v-else-if="
+                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE'
+                                "
+                                v-html="$options.filters.isSelected(cfsubitem)"
+                              ></span>
+                              <span
+                                class="form-value"
+                                v-else-if="cfsubitem.inputType != 'TEXT'"
                               >
-                                {{ getDeviation(cfsubitem).text }}
+                                {{ cfsubitem | isSelected }}
                               </span>
-                            </template>
-                          </v-list-item-content>
-                        </div>
-                      </v-list-item>
+                              <span
+                                v-else
+                                v-html="cfsubitem.selected"
+                                class="form-value"
+                              ></span>
+                            </v-list-item-content>
+                            <!-- Show Try-on Deviation -->
+                            <v-list-item-content
+                              class="align-self-start text-center"
+                              v-if="cf.garmentId && enableDeviation"
+                            >
+                              <template v-if="isTemplateField(cfsubitem)">
+                                <span
+                                  :class="[
+                                    getDeviation(cfsubitem).class,
+                                    'form-value',
+                                  ]"
+                                >
+                                  {{ getDeviation(cfsubitem).text }}
+                                </span>
+                              </template>
+                            </v-list-item-content>
+                          </div>
+                        </v-list-item>
+                      </template>
                     </template>
-                  </template>
+                  </transition-group>
                 </template>
               </v-list>
             </div>
@@ -739,12 +743,14 @@ export default {
         });
         this.setComponent();
         if (index < this.tcounter - 1) {
-          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-            // container: ".scrollbox",
-            container: this.$refs.scrollbox,
-            easing: "easeOutQuad",
-          });
-          // this.$refs.scrollbox.scrollTop = 57.5 * index;
+          if (this.$refs[`scroll-to-${index}`]) {
+            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+              // container: ".scrollbox",
+              container: this.$refs.scrollbox,
+              easing: "easeOutQuad",
+            });
+            // this.$refs.scrollbox.scrollTop = 57.5 * index;
+          }
         }
       } else {
         if (index < this.tcounter - 1) {
