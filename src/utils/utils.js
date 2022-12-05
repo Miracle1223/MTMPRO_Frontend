@@ -37,7 +37,7 @@ const checkCondition = (curField, obj) => {
 };
 
 const isVisibleField = function (isLogicField, field, fields) {
-  if (!isLogicField) {
+  if (!isLogicField || !field.logic) {
     return true;
   }
   const obj = parseLogicString(field.logic);
@@ -122,7 +122,7 @@ const checkConditionForForm = (curField, obj) => {
     if (!option) {
       return false;
     }
-    if (option.isChosen == 3) {
+    if (obj.isChosen == 3) {
       return obj.optionName.indexOf(option.value) > -1;
     } else {
       return obj.optionName == option.value;
@@ -194,7 +194,7 @@ const parseLogicString = function (str) {
       res.isChosen = +obj[1];
     }
   }
-  if (obj[2] === false) {
+  if (!obj[2]) {
     res.isAlwaysVisible = false;
   } else {
     res.isAlwaysVisible = true;

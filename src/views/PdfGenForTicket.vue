@@ -27,13 +27,8 @@
             Due {{ dayName(garment.expected_by) }},
             {{ garment.expected_by | twoformatyear1 }}
             <div class="ml-3">
-              <v-chip
-                v-if="garment.priority == 'rush'"
-                small
-                dark
-                color="error"
-                label
-                >RUSH
+              <v-chip v-if="ticket.isRush" small dark color="error" label>
+                RUSH
               </v-chip>
             </div>
           </v-card-title>

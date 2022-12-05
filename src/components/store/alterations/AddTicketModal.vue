@@ -1346,6 +1346,7 @@ export default {
           img1,
           img2,
           img3,
+          isRush: vm.isRush,
           note: vm.notes,
           fields: vm.selectedAlterations,
           createdUser: vm.$auth.user.sub,
@@ -1415,15 +1416,16 @@ export default {
       const array = Object.entries(vm.garmentInfoData);
       array.forEach((keyData: any) => {
         let obj = { id: "", value: "", garmentId: "" };
-        if (keyData[0] === "priority") {
-          obj.id = keyData[1];
-          if (vm.isRush) {
-            obj.value = "Rush";
-          } else {
-            obj.value = "Standard";
-          }
-          obj.garmentId = vm.selectedGarment.id;
-        } else if (keyData[0] === "expectedBy") {
+        // if (keyData[0] === "priority") {
+        //   obj.id = keyData[1];
+        //   if (vm.isRush) {
+        //     obj.value = "Rush";
+        //   } else {
+        //     obj.value = "Standard";
+        //   }
+        //   obj.garmentId = vm.selectedGarment.id;
+        // } else if (keyData[0] === "expectedBy") {
+        if (keyData[0] === "expectedBy") {
           obj.id = keyData[1];
           obj.value = vm.expectedBy;
           obj.garmentId = vm.selectedGarment.id;
