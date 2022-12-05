@@ -342,7 +342,7 @@
                       </form>
                     </div>
                     <v-divider></v-divider>
-                    <!-- <v-list
+                    <v-list
                       dense
                       class="scrollable custom-scroll"
                       style="max-height: 298px"
@@ -358,7 +358,7 @@
                           template.name
                         }}</v-list-item-title>
                       </v-list-item>
-                    </v-list> -->
+                    </v-list>
                   </v-sheet>
                   <v-sheet v-else class="py-1">
                     <v-card-text v-if="!$auth.isStoreUser">
