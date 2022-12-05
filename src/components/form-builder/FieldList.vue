@@ -31,29 +31,31 @@
           <v-btn
             depressed
             @click="$refs.copyFieldModal.open()"
-            class="primary--text ml-2 mb-7"
+            class="primary--orange ml-2 mb-7"
             :block="$vuetify.breakpoint.xs"
-            elevation="0"
+            outlined
+            color="orange"
             v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
           >
-            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
-              mdi-content-copy
+            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-content-duplicate
             </v-icon>
-            Duplicate Style Form
+            Copy Style Form
           </v-btn>
 
           <v-btn
             depressed
             @click="$refs.addStyleFieldModal.open()"
-            class="primary--text ml-2 mb-7"
+            class="primary--orange ml-2 mb-7"
+            outlined
+            color="orange"
             :block="$vuetify.breakpoint.xs"
-            elevation="0"
             v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
           >
-            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
+            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
               mdi-plus
             </v-icon>
-            Add Field
+            Copy Field
           </v-btn>
           <!-- <v-btn
             depressed
