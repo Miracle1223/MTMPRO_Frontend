@@ -364,7 +364,7 @@
                               : '',
                           ]"
                           @click="selectedItem(cfsubitem)"
-                          :key="cfsubitem.id"
+                          :key="cfsubitem.id + cfsubitem.name"
                           v-ripple="{ class: `primary--text` }"
                           :disabled="cfsubitem.inputType == 'SECTION'"
                         >
