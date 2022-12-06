@@ -40,6 +40,12 @@
     border-left: 1px solid lightgray;
     border-right: 1px solid lightgray;
     border-bottom: none;
+
+    .v-list-item .v-list-item__content {
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+    }
+
   }
 
   &.middle-top-field {
@@ -196,6 +202,7 @@
 
     .field-value::v-deep {
       min-width: 40% !important;
+
       .math-symbol {
         font-size: 1.06rem;
         margin: 0 4px;
@@ -212,6 +219,7 @@
   white-space: normal;
   overflow: visible;
   align-self: flex-start; //aligns top
+
   .math-symbol {
     font-size: 1.06rem;
     margin: 0 4px;
@@ -229,6 +237,7 @@
 .field-value::v-deep {
   color: rgba(0, 0, 0, 1);
   padding-left: 0px;
+
   .math-symbol {
     font-size: 1.06rem;
     margin: 0 4px;
