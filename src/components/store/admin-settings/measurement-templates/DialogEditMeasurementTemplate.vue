@@ -417,7 +417,10 @@
                     >
                     <span
                       class="form-value"
-                      v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'"
+                      v-else-if="
+                        cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                        cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                      "
                       v-html="$options.filters.isSelected(cfsubitem)"
                     ></span>
                     <span class="form-value" v-else>{{
