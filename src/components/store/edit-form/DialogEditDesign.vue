@@ -414,7 +414,7 @@
                   ]"
                   @click="selectedItem(cfsubitem)"
                   v-for="cfsubitem in cf.form"
-                  :key="cfsubitem.id"
+                  :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
                   :disabled="cfsubitem.inputType == 'SECTION'"
                 >
@@ -472,7 +472,10 @@
                       >
                       <span
                         class="form-value"
-                        v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'"
+                        v-else-if="
+                          cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                          cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                        "
                         v-html="$options.filters.isSelected(cfsubitem)"
                       ></span>
                       <span
@@ -881,7 +884,9 @@ export default {
                 field.selected !== "0" &&
                 field.selected !== 0) ||
               (field.selected && field.selected.length === 0) ||
-              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
+              ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.selected == "#")
           );
         }
         let tcounter = 0;
@@ -1052,7 +1057,9 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
+              ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.selected == "#")
           );
         }
         const actualBT = filteredBT.reduce((acc, curr) => {
@@ -1088,7 +1095,8 @@ export default {
                   field.selected !== "0" &&
                   field.selected !== 0) ||
                 (field.selected && field.selected.length === 0) ||
-                (field.inputType == "NUMERIC_ALLOWANCE" &&
+                ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                  field.inputType == "TRY_ON_ADJUSTMENT") &&
                   field.selected == "#")
             );
           }
@@ -1156,7 +1164,9 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
+              ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.selected == "#")
           );
         }
         const actualBB = filteredBB.reduce((acc, curr) => {
