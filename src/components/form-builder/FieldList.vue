@@ -284,6 +284,9 @@
                       <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
                         Measurement + Allowance
                       </div>
+                      <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
+                        Try-on ± Adjustment
+                      </div>
                     </template>
                   </v-card-text></v-list-item-content
                 >
