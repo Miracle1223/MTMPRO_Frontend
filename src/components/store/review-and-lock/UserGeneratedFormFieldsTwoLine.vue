@@ -135,6 +135,26 @@
               ></span>
             </v-list-item-content>
             <v-list-item-content
+              class="field-value"
+              v-else-if="item.inputType === 'TRY_ON_ADJUSTMENT'"
+            >
+              <template v-if="hasLastLockedField(item)">
+                <span
+                  class="highlighted-field"
+                  v-html="$options.filters.tryon(item.selectedItem)"
+                ></span>
+                <br />
+                <span
+                  class="locked-field"
+                  v-html="$options.filters.tryon(item.selectedItem)"
+                ></span>
+              </template>
+              <span
+                v-html="$options.filters.tryon(item.selectedItem)"
+                v-else
+              ></span>
+            </v-list-item-content>
+            <v-list-item-content
               class="field-value multi-select-content"
               v-else-if="item.inputType === 'MULTI_SELECT'"
             >

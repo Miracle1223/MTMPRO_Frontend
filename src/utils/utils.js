@@ -28,7 +28,7 @@ const checkCondition = (curField, obj) => {
     if (!option) {
       return false;
     }
-    if (option.isChosen == 3) {
+    if (obj.isChosen == 3) {
       return obj.optionName.indexOf(option.value) > -1;
     } else {
       return obj.optionName == option.value;
@@ -458,6 +458,31 @@ const filters = {
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
   },
+  tryon(value) {
+    if (!value || value == "#") {
+      return "";
+    }
+    const a = getValues(value);
+    if (!a[0]) {
+      a[0] = 0;
+    }
+    if (!a[1]) {
+      a[1] = 0;
+    }
+    const sum = +a[0] + +a[1];
+    // returnVal = `<span style="margin-right: 14px;">${a[1]}</span>Final ${sum}`;
+    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
+    return `
+      <div class="d-flex justify-space-between">
+        <span>Adjust</span>
+        <span class="text-right">${a[1]}</span>
+      </div>
+      <div class="d-flex justify-space-between mt-1">
+        <span>Final</span>
+        <span class="text-right">${sum}</span>
+      </div>
+    `;
+  },
   isSelected(value) {
     const { inputType } = value || {};
     let returnVal = "";
@@ -498,6 +523,19 @@ const filters = {
             const a = getValues(value.selected);
             const sum = +a[0] + +a[1];
             returnVal = `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
+          }
+          break;
+        case "TRY_ON_ADJUSTMENT":
+          {
+            const a = getValues(value.selected);
+            if (!a[0]) {
+              a[0] = 0;
+            }
+            if (!a[1]) {
+              a[1] = 0;
+            }
+            const sum = +a[0] + +a[1];
+            returnVal = `<span style="margin-right: 14px;">${a[1]}</span>Final ${sum}`;
           }
           break;
         default:

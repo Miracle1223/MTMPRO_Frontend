@@ -386,10 +386,17 @@
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
-                      715
+                      v-html="$options.filters.allowance(item.value)"
                     ></v-list-item-content>
-                    <!-- all other fields -->
 
+                    <!-- try-on adjustment -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                      v-html="$options.filters.tryon(item.value)"
+                    ></v-list-item-content>
+
+                    <!-- all other fields -->
                     <v-list-item-content
                       class="field-value"
                       v-else
@@ -722,8 +729,31 @@
                       ></span>
                     </v-list-item-content>
 
-                    <!-- all other field types -->
+                    <!-- try-on adjustment -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                    >
+                      <template v-if="hasLastLockedField(item)">
+                        <span
+                          class="highlighted-field"
+                          v-html="$options.filters.tryon(item.value)"
+                        ></span>
+                        <br />
+                        <span
+                          class="locked-field"
+                          v-html="
+                            $options.filters.tryon(getLastLockedField(item))
+                          "
+                        ></span>
+                      </template>
+                      <span
+                        v-html="$options.filters.tryon(item.value)"
+                        v-else
+                      ></span>
+                    </v-list-item-content>
 
+                    <!-- all other field types -->
                     <v-list-item-content class="field-value" v-else>
                       <template v-if="hasLastLockedField(item)">
                         <span class="highlighted-field">{{ item.value }}</span>
@@ -999,8 +1029,15 @@
                         v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
                         v-html="$options.filters.allowance(item.value)"
                       ></v-list-item-content>
-                      <!-- all other fields -->
 
+                      <!-- try-on adjustment -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                        v-html="$options.filters.tryon(item.value)"
+                      ></v-list-item-content>
+
+                      <!-- all other fields -->
                       <v-list-item-content
                         class="field-value"
                         v-else
@@ -1340,6 +1377,30 @@
                         </template>
                         <span
                           v-html="$options.filters.allowance(item.value)"
+                          v-else
+                        ></span>
+                      </v-list-item-content>
+
+                      <!-- try-on adjustment -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                      >
+                        <template v-if="hasLastLockedField(item)">
+                          <span
+                            class="highlighted-field"
+                            v-html="$options.filters.tryon(item.value)"
+                          ></span>
+                          <br />
+                          <span
+                            class="locked-field"
+                            v-html="
+                              $options.filters.tryon(getLastLockedField(item))
+                            "
+                          ></span>
+                        </template>
+                        <span
+                          v-html="$options.filters.tryon(item.value)"
                           v-else
                         ></span>
                       </v-list-item-content>

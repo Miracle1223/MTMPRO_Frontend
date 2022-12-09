@@ -417,7 +417,10 @@
                     >
                     <span
                       class="form-value"
-                      v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'"
+                      v-else-if="
+                        cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                        cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                      "
                       v-html="$options.filters.isSelected(cfsubitem)"
                     ></span>
                     <span class="form-value" v-else>{{
@@ -469,6 +472,7 @@
                   :is="isComponent"
                   :item="selectedChildElement"
                   :unit="fabric_unit"
+                  bTemplate
                   @update="updateItem"
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
@@ -526,6 +530,7 @@ import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
+import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/utils";
@@ -574,6 +579,7 @@ export default {
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
     EditDesignSelectNumericAllowance,
+    EditDesignSelectNumericTryOn,
   },
   data() {
     return {
@@ -612,7 +618,6 @@ export default {
           this.selectedChildElement = founditem;
         }
       });
-      console.log(index, this.selectedChildElement);
       this.setComponent();
       if (index < this.tcounter - 1 && this.$refs[`scroll-to-${index}`]) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
@@ -1091,6 +1096,9 @@ export default {
             break;
           case "NUMERIC_ALLOWANCE":
             this.isComponent = "EditDesignSelectNumericAllowance";
+            break;
+          case "TRY_ON_ADJUSTMENT":
+            this.isComponent = "EditDesignSelectNumericTryOn";
             break;
           default:
             this.isComponent = null;

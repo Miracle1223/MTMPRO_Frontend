@@ -342,7 +342,7 @@
                       </form>
                     </div>
                     <v-divider></v-divider>
-                    <!-- <v-list
+                    <v-list
                       dense
                       class="scrollable custom-scroll"
                       style="max-height: 298px"
@@ -358,7 +358,7 @@
                           template.name
                         }}</v-list-item-title>
                       </v-list-item>
-                    </v-list> -->
+                    </v-list>
                   </v-sheet>
                   <v-sheet v-else class="py-1">
                     <v-card-text v-if="!$auth.isStoreUser">
@@ -414,7 +414,7 @@
                   ]"
                   @click="selectedItem(cfsubitem)"
                   v-for="cfsubitem in cf.form"
-                  :key="cfsubitem.id"
+                  :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
                   :disabled="cfsubitem.inputType == 'SECTION'"
                 >
@@ -472,7 +472,10 @@
                       >
                       <span
                         class="form-value"
-                        v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'"
+                        v-else-if="
+                          cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                          cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                        "
                         v-html="$options.filters.isSelected(cfsubitem)"
                       ></span>
                       <span
@@ -671,6 +674,7 @@ import EditDesignUploadPhoto from "@/components/store/edit-form/child-fields/Upl
 import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/Boolean.vue";
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
+import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
@@ -731,6 +735,7 @@ export default {
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
     EditDesignSelectNumericAllowance,
+    EditDesignSelectNumericTryOn,
   },
   data() {
     return {
@@ -881,7 +886,9 @@ export default {
                 field.selected !== "0" &&
                 field.selected !== 0) ||
               (field.selected && field.selected.length === 0) ||
-              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
+              ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.selected == "#")
           );
         }
         let tcounter = 0;
@@ -1052,7 +1059,9 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
+              ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.selected == "#")
           );
         }
         const actualBT = filteredBT.reduce((acc, curr) => {
@@ -1088,7 +1097,8 @@ export default {
                   field.selected !== "0" &&
                   field.selected !== 0) ||
                 (field.selected && field.selected.length === 0) ||
-                (field.inputType == "NUMERIC_ALLOWANCE" &&
+                ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                  field.inputType == "TRY_ON_ADJUSTMENT") &&
                   field.selected == "#")
             );
           }
@@ -1156,7 +1166,9 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              (field.inputType == "NUMERIC_ALLOWANCE" && field.selected == "#")
+              ((field.inputType == "NUMERIC_ALLOWANCE" ||
+                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.selected == "#")
           );
         }
         const actualBB = filteredBB.reduce((acc, curr) => {
@@ -1398,6 +1410,9 @@ export default {
             break;
           case "NUMERIC_ALLOWANCE":
             this.isComponent = "EditDesignSelectNumericAllowance";
+            break;
+          case "TRY_ON_ADJUSTMENT":
+            this.isComponent = "EditDesignSelectNumericTryOn";
             break;
           default:
             this.isComponent = null;
