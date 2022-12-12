@@ -88,7 +88,7 @@
               ></v-card-title>
               <v-row>
                 <v-col class="col-md-6 col-sm-6 col-xs-12">
-                  <v-list class="py-0">
+                  <v-list class="py-0 field">
                     <!-- Account -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
@@ -167,7 +167,7 @@
                 </v-col> </v-row
             ></v-col>
             <v-col class="col-md-6 col-sm-12 col-xs-12"
-              ><!-- FABRIC CARD -->
+              ><!-- FABRIC CARD - SINGLE FABRIC -->
               <template v-if="!garment.fabric_source2">
                 <v-card-title class="px-0 pt-0 pb-3"
                   >Fabric
@@ -209,11 +209,12 @@
                   </v-col>
                 </v-row>
               </template>
+              <!-- FABRIC CARD - 2 FABRICS -->
               <template v-else>
                 <v-row>
                   <v-col class="col-md-6 col-sm-6 col-xs-12">
                     <v-card-title class="px-0 pt-0 pb-3"
-                      >Fabric
+                      >Fabric 1
                       <v-divider class="ml-3 grey"></v-divider>
                     </v-card-title>
                     <v-row>
@@ -230,13 +231,15 @@
                         </v-list>
                       </v-col>
                       <!-- FABRIC PHOTO -->
-                      <v-col class="col-md-12">
+                      <v-col
+                        class="col-md-12"
+                        v-if="
+                          fabricAndButton.img &&
+                          fabricAndButton.img.length &&
+                          fabricAndButton.img[0].selectedItem
+                        "
+                      >
                         <div
-                          v-if="
-                            fabricAndButton.img &&
-                            fabricAndButton.img.length &&
-                            fabricAndButton.img[0].selectedItem
-                          "
                           class="photo-container fabric d-flex justify-center align-center"
                           @click="imgSrc(fabricAndButton.img[0].selectedItem)"
                         >
@@ -246,13 +249,13 @@
                             class="photo img-optimize rlfabric"
                           />
                         </div>
-                        <div
+                        <!-- <div
                           v-else
                           style="font-size: 0.9rem"
                           class="grey--text"
                         >
                           No fabric image available
-                        </div>
+                        </div> -->
                       </v-col>
                     </v-row>
                   </v-col>
@@ -276,9 +279,8 @@
                         </v-list>
                       </v-col>
                       <!-- SECOND FABRIC PHOTO -->
-                      <v-col class="col-md-12" v-if="garment.fabric_source2">
+                      <v-col class="col-md-12" v-if="garment.fabric_image2">
                         <div
-                          v-if="garment.fabric_image2"
                           class="photo-container fabric d-flex justify-center align-center"
                           @click="imgSrc(garment.fabric_image2)"
                         >
@@ -288,13 +290,13 @@
                             class="photo img-optimize rlfabric"
                           />
                         </div>
-                        <div
+                        <!-- <div
                           v-else
                           style="font-size: 0.9rem"
                           class="grey--text"
                         >
                           No fabric image available
-                        </div>
+                        </div> -->
                       </v-col>
                     </v-row>
                   </v-col>

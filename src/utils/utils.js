@@ -333,7 +333,7 @@ const filters = {
     } else if (v === "last order") {
       return "Prev Order #";
     } else if (v === "expected by") {
-      return "Need By";
+      return "Customer Need-by";
     } else {
       return v;
     }

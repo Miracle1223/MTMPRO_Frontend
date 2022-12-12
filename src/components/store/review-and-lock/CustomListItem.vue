@@ -12,10 +12,16 @@
       <!--Field Name-->
       <v-list-item-content class="field-name">
         <template v-if="isFabricFields">
-          {{ item.name | updateFabricName }}
+          <span style="text-transform: capitalize">{{
+            item.name | updateFabricName
+          }}</span>
         </template>
         <template v-else>
-          {{ item.name | updateName }}
+          <span
+            :style="item.name == 'priority' ? 'text-transform: capitalize' : ''"
+          >
+            {{ item.name | updateName }}</span
+          >
         </template>
       </v-list-item-content>
 
