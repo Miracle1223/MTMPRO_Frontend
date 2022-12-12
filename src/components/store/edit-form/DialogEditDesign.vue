@@ -2132,7 +2132,7 @@ export default {
           } else {
             obj.value = el.selected ? el.selected.toString() : "";
           }
-          obj.id = el.id;
+          obj.id = el.mid;
           data.push(obj);
         });
       }
