@@ -247,7 +247,7 @@ export default {
           resp.data.forEach((el) => {
             const fieldId = el.field.id;
             el.field["selected"] = el.value;
-            el.field.id = el.id;
+            el.field.mid = el.id;
             el.field["templateDetail"] = el.templateDetail;
 
             const fieldIndex = childFields.findIndex(
