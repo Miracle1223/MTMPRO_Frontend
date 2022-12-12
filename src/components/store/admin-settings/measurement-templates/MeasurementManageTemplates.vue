@@ -243,7 +243,8 @@ export default {
         if (resp && resp.data && resp.data.length) {
           resp.data.forEach((el) => {
             el.field["selected"] = el.value;
-            el.field.id = el.id;
+            el.field.mid = el.id;
+            // el.field.id = el.id;
             el.field["templateDetail"] = el.templateDetail;
             childFields.push(el.field);
           });

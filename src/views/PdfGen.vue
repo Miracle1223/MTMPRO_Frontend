@@ -4,10 +4,8 @@
   <v-container
     style="
       width: 100% !important;
-
       max-width: none !important;
-
-      padding: 0px !important;
+      padding: 0 6px !important;
     "
     class="pdfgen"
     v-if="!loading && !$route.query.isMeasurement"
@@ -15,7 +13,7 @@
   >
     <!--TOP CARDS-->
 
-    <v-row>
+    <v-row class="pb-3">
       <v-col class="col-md-6 col-sm-6 col-xs-12">
         <!-- ORDER INFO CARD -->
 
@@ -93,7 +91,12 @@
               >
                 <!--Field Name-->
 
-                <v-list-item-content class="field-name">
+                <v-list-item-content
+                  class="field-name"
+                  :style="
+                    bdt.name == 'priority' ? 'text-transform: capitalize' : ''
+                  "
+                >
                   {{ bdt.name | updateName }}
                 </v-list-item-content>
 
@@ -110,6 +113,7 @@
 
       <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
         <!-- FABRIC CARD -->
+
         <template v-if="!garment.fabric_source2">
           <v-card-title class="px-0 pt-0 pb-3">
             Fabric
@@ -117,15 +121,16 @@
             <v-divider class="ml-3 grey"></v-divider>
           </v-card-title>
         </template>
+
         <template v-else>
           <v-row>
-            <v-col class="col-md-6 col-sm-6 col-xs-12">
+            <v-col class="col-md-6 col-sm-6 col-xs-12 pb-0">
               <v-card-title class="px-0 pt-0 pb-3">
-                Fabric
+                Fabric 1
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
             </v-col>
-            <v-col class="col-md-6 col-sm-6 col-xs-12">
+            <v-col class="col-md-6 col-sm-6 col-xs-12 pb-0">
               <v-card-title class="px-0 pt-0 pb-3">
                 Fabric 2
                 <v-divider class="ml-3 grey"></v-divider>
@@ -136,7 +141,7 @@
         <v-row>
           <!-- FABRIC INFO -->
 
-          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
+          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0">
             <v-list class="py-0">
               <v-list-item
                 v-for="(f, index) in bookend_design_top_garment_details"
@@ -144,7 +149,10 @@
               >
                 <!--Field Name-->
 
-                <v-list-item-content class="field-name">
+                <v-list-item-content
+                  class="field-name"
+                  style="text-transform: capitalize"
+                >
                   {{ f.name | updateFabricName }}
                 </v-list-item-content>
 
@@ -157,8 +165,9 @@
             </v-list>
           </v-col>
 
+          <!-- second fabric -->
           <v-col
-            class="col-md-6 col-sm-6 col-xs-12 pb-1"
+            class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0"
             v-if="garment.fabric_source2"
           >
             <v-list class="py-0">
@@ -168,7 +177,10 @@
               >
                 <!--Field Name-->
 
-                <v-list-item-content class="field-name">
+                <v-list-item-content
+                  class="field-name"
+                  style="text-transform: capitalize"
+                >
                   {{ f.name }}
                 </v-list-item-content>
 
@@ -182,11 +194,10 @@
           </v-col>
           <!-- FABRIC PHOTO -->
 
-          <v-col class="col-md-6 col-sm-6 col-xs-12">
-            <div class="d-none" v-if="fabricImage">
+          <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
+            <div class="d-none">
               {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
             </div>
-
             <div
               v-if="fabricImage"
               class="photo-container fabric d-flex justify-center align-center"
@@ -197,19 +208,18 @@
                 class="photo img-optimize fabric pdffabric"
               />
             </div>
-
-            <div
+            <!-- <div
               v-else
               class="photo-container fabric d-flex justify-center align-center"
             >
               <div style="font-size: 0.94rem; color: #999">No fabric image</div>
-            </div>
+            </div> -->
           </v-col>
           <v-col
             class="col-md-6 col-sm-6 col-xs-12"
-            v-if="garment.fabric_source2"
+            v-if="garment.fabric_image2"
           >
-            <div class="d-none" v-if="garment.fabric_image2">
+            <div class="d-none">
               {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
             </div>
 
@@ -224,12 +234,12 @@
               />
             </div>
 
-            <div
+            <!-- <div
               v-else
               class="photo-container fabric d-flex justify-center align-center"
             >
               <div style="font-size: 0.94rem; color: #999">No fabric image</div>
-            </div>
+            </div> -->
           </v-col>
         </v-row>
       </v-col>
@@ -269,6 +279,7 @@
                   <!-- Non-Text Area-Item -->
 
                   <v-list-item
+                    class="field"
                     v-if="
                       item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
                     "
@@ -278,23 +289,12 @@
                     <v-list-item-content
                       class="align-content-center field-name"
                     >
-                      <div>
-                        <span
-                          :class="{
-                            'mfCode-margin': item.value && item.value.mfCode,
-                          }"
-                        >
-                          {{ item.name }}
-                        </span>
-
-                        <span
-                          class="mfCode"
-                          :class="{ 'mfCode-margin': item.name && item.mfCode }"
-                          v-if="item.name && item.mfCode"
-                        >
-                          {{ item.mfCode }}
-                        </span>
-                      </div>
+                      <span>
+                        {{ item.name }}
+                      </span>
+                      <span class="mfCode" v-if="item.name && item.mfCode">
+                        {{ item.mfCode }}
+                      </span>
                     </v-list-item-content>
 
                     <!--Field Value-->
@@ -305,22 +305,13 @@
                       class="field-value"
                       v-if="item.inputType === 'SINGLE_SELECT'"
                     >
-                      <div>
-                        <span
-                          class="d-inline"
-                          :class="{
-                            'mfCode-margin': item.value && item.value.mfCode,
-                          }"
-                          >{{ item.value.value }}</span
-                        >
-
-                        <span
-                          v-if="item.value && item.value.mfCode"
-                          class="mfCode d-inline-block"
-                        >
-                          {{ item.value.mfCode }}
-                        </span>
-                      </div>
+                      <span>{{ item.value.value }}</span>
+                      <span
+                        v-if="item.value && item.value.mfCode"
+                        class="mfCode"
+                      >
+                        {{ item.value.mfCode }}
+                      </span>
                     </v-list-item-content>
 
                     <!-- multi-select -->
@@ -363,17 +354,13 @@
                           >
                             <div>
                               <span
-                                class="d-inline"
                                 :class="{
                                   'mfCode-margin': item && item.mfCode,
                                 }"
                                 >{{ item.value }}</span
                               >
 
-                              <span
-                                v-if="item && item.mfCode"
-                                class="mfCode d-inline-block"
-                              >
+                              <span v-if="item && item.mfCode" class="mfCode">
                                 {{ item.mfCode }}
                               </span>
                             </div>
@@ -386,10 +373,17 @@
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
-                      715
+                      v-html="$options.filters.allowance(item.value)"
                     ></v-list-item-content>
-                    <!-- all other fields -->
 
+                    <!-- try-on adjustment -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                      v-html="$options.filters.tryon(item.value)"
+                    ></v-list-item-content>
+
+                    <!-- all other fields -->
                     <v-list-item-content
                       class="field-value"
                       v-else
@@ -402,19 +396,19 @@
 
                   <v-list-item
                     v-else-if="item.inputType == 'TEXT'"
-                    class="flex-column text-area-item"
+                    class="field flex-column text-area-item"
                   >
                     <v-list-item-content class="align-self-start">
                       <div>
                         <span
-                          class="field-name d-inline"
+                          class="field-name"
                           :class="{
                             'mfCode-margin': item.value && item.mfCode,
                           }"
                           >{{ item.name }}</span
                         >
 
-                        <span v-if="item.mfCode" class="mfCode d-inline-block">
+                        <span v-if="item.mfCode" class="mfCode">
                           {{ item.mfCode }}
                         </span>
                       </div>
@@ -428,7 +422,10 @@
                     </v-list-item-content>
                   </v-list-item>
 
-                  <v-list-item v-else-if="item.inputType == 'SECTION'">
+                  <v-list-item
+                    v-else-if="item.inputType == 'SECTION'"
+                    class="header"
+                  >
                     <v-list-item-content
                       class="field-name align-self-start section-header"
                     >
@@ -516,25 +513,23 @@
                     v-if="
                       item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
                     "
+                    class="field"
                   >
                     <!--Field Name-->
 
                     <v-list-item-content
                       class="align-content-center field-name"
                     >
-                      <div>
-                        <span
-                          class="field-name d-inline"
-                          :class="{
-                            'mfCode-margin': item.value && item.mfCode,
-                          }"
-                          >{{ item.name }}</span
-                        >
-
-                        <span class="mfCode d-inline-block" v-if="item.mfCode">
-                          {{ item.mfCode }}
-                        </span>
-                      </div>
+                      <span
+                        class="field-name"
+                        :class="{
+                          'mfCode-margin': item.value && item.mfCode,
+                        }"
+                        >{{ item.name }}</span
+                      >
+                      <span class="mfCode" v-if="item.mfCode">
+                        {{ item.mfCode }}
+                      </span>
                     </v-list-item-content>
 
                     <!--Field Value-->
@@ -545,53 +540,38 @@
                       class="field-value"
                       v-if="item.inputType == 'SINGLE_SELECT'"
                     >
-                      <div v-if="hasLastLockedField(item)">
-                        <span
-                          class="d-inline highlighted-field"
-                          :class="{
-                            'mfCode-margin': item.value && item.value.mfCode,
-                          }"
-                          >{{ item.value.value }}</span
-                        >
+                      <span v-if="hasLastLockedField(item)">
+                        <span class="highlighted-field">{{
+                          item.value.value
+                        }}</span>
 
                         <span
                           v-if="item.value && item.value.mfCode"
-                          class="mfCode d-inline-block highlighted-field"
+                          class="mfCode highlighted-field"
                         >
                           {{ item.value.mfCode }}
                         </span>
                         <br />
-                        <span
-                          class="d-inline locked-field"
-                          :class="{
-                            'mfCode-margin': item.value && item.value.mfCode,
-                          }"
-                          >{{ getLastLockedField(item) | selectValue }}</span
-                        >
+                        <span class="locked-field">{{
+                          getLastLockedField(item) | selectValue
+                        }}</span>
 
                         <span
                           v-if="item.value && item.value.mfCode"
-                          class="mfCode d-inline-block locked-field"
+                          class="mfCode locked-field"
                         >
                           {{ item.value.mfCode }}
                         </span>
-                      </div>
-                      <div v-else>
-                        <span
-                          class="d-inline"
-                          :class="{
-                            'mfCode-margin': item.value && item.value.mfCode,
-                          }"
-                          >{{ item.value.value }}</span
-                        >
-
+                      </span>
+                      <span v-else>
+                        <span>{{ item.value.value }}</span>
                         <span
                           v-if="item.value && item.value.mfCode"
-                          class="mfCode d-inline-block"
+                          class="mfCode"
                         >
                           {{ item.value.mfCode }}
                         </span>
-                      </div>
+                      </span>
                     </v-list-item-content>
 
                     <!-- multi-select -->
@@ -722,8 +702,31 @@
                       ></span>
                     </v-list-item-content>
 
-                    <!-- all other field types -->
+                    <!-- try-on adjustment -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                    >
+                      <template v-if="hasLastLockedField(item)">
+                        <span
+                          class="highlighted-field"
+                          v-html="$options.filters.tryon(item.value)"
+                        ></span>
+                        <br />
+                        <span
+                          class="locked-field"
+                          v-html="
+                            $options.filters.tryon(getLastLockedField(item))
+                          "
+                        ></span>
+                      </template>
+                      <span
+                        v-html="$options.filters.tryon(item.value)"
+                        v-else
+                      ></span>
+                    </v-list-item-content>
 
+                    <!-- all other field types -->
                     <v-list-item-content class="field-value" v-else>
                       <template v-if="hasLastLockedField(item)">
                         <span class="highlighted-field">{{ item.value }}</span>
@@ -737,23 +740,15 @@
                   </v-list-item>
 
                   <!-- Text Item -->
-
                   <v-list-item
                     v-else-if="item.inputType === 'TEXT'"
-                    class="flex-column text-area-item"
+                    class="flex-column text-area-item field"
                   >
                     <v-list-item-content class="align-self-start">
-                      <div>
-                        <span
-                          class="field-name d-inline-block"
-                          :class="item.value && item.mfCode ? 'mr-2' : ''"
-                          >{{ item.name }}</span
-                        >
-
-                        <span class="mfCode d-inline-block" v-if="item.mfCode">
-                          {{ item.mfCode }}
-                        </span>
-                      </div>
+                      <span class="field-name">{{ item.name }}</span>
+                      <span class="mfCode" v-if="item.mfCode">
+                        {{ item.mfCode }}
+                      </span>
                     </v-list-item-content>
 
                     <template v-if="hasLastLockedField(item)">
@@ -777,7 +772,11 @@
                     </template>
                   </v-list-item>
 
-                  <v-list-item v-else-if="item.inputType == 'SECTION'">
+                  <!-- Section Header Item -->
+                  <v-list-item
+                    v-else-if="item.inputType == 'SECTION'"
+                    class="header"
+                  >
                     <v-list-item-content
                       class="field-name align-self-start section-header"
                     >
@@ -874,38 +873,24 @@
                 <v-list class="py-0">
                   <div v-for="(item, index) in cf" :key="index">
                     <!-- Non-Text Area-Item -->
-
                     <v-list-item
                       v-if="
                         item.inputType !== 'TEXT' &&
                         item.inputType !== 'SECTION'
                       "
+                      class="field"
                     >
                       <!--Field Name-->
 
                       <v-list-item-content
                         class="align-content-center field-name"
                       >
-                        <div>
-                          <span
-                            class="d-inline"
-                            :class="{
-                              'mfCode-margin': item.value && item.value.mfCode,
-                            }"
-                          >
-                            {{ item.name }}
-                          </span>
-
-                          <span
-                            class="mfCode d-inline-block"
-                            :class="{
-                              'mfCode-margin': item.name && item.mfCode,
-                            }"
-                            v-if="item.name && item.mfCode"
-                          >
-                            {{ item.mfCode }}
-                          </span>
-                        </div>
+                        <span>
+                          {{ item.name }}
+                        </span>
+                        <span class="mfCode" v-if="item.name && item.mfCode">
+                          {{ item.mfCode }}
+                        </span>
                       </v-list-item-content>
 
                       <!--Field Value-->
@@ -916,22 +901,10 @@
                         class="field-value"
                         v-if="item.inputType === 'SINGLE_SELECT'"
                       >
-                        <div>
-                          <span
-                            class="d-inline"
-                            :class="{
-                              'mfCode-margin': item.value && item.value.mfCode,
-                            }"
-                            >{{ item.value.value }}</span
-                          >
-
-                          <span
-                            v-if="item.value.mfCode"
-                            class="mfCode d-inline-block"
-                          >
-                            {{ item.value.mfCode }}
-                          </span>
-                        </div>
+                        <span>{{ item.value.value }}</span>
+                        <span v-if="item.value.mfCode" class="mfCode">
+                          {{ item.value.mfCode }}
+                        </span>
                       </v-list-item-content>
 
                       <!-- multi-select -->
@@ -999,8 +972,15 @@
                         v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
                         v-html="$options.filters.allowance(item.value)"
                       ></v-list-item-content>
-                      <!-- all other fields -->
 
+                      <!-- try-on adjustment -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                        v-html="$options.filters.tryon(item.value)"
+                      ></v-list-item-content>
+
+                      <!-- all other fields -->
                       <v-list-item-content
                         class="field-value"
                         v-else
@@ -1010,10 +990,9 @@
                     </v-list-item>
 
                     <!-- Text Item -->
-
                     <v-list-item
                       v-else-if="item.inputType == 'TEXT'"
-                      class="flex-column text-area-item"
+                      class="flex-column text-area-item field"
                     >
                       <v-list-item-content class="align-self-start">
                         <div>
@@ -1042,7 +1021,11 @@
                       </v-list-item-content>
                     </v-list-item>
 
-                    <v-list-item v-else-if="item.inputType == 'SECTION'">
+                    <!-- Section Header Item -->
+                    <v-list-item
+                      v-else-if="item.inputType == 'SECTION'"
+                      class="header"
+                    >
                       <v-list-item-content
                         class="field-name align-self-start section-header"
                       >
@@ -1340,6 +1323,30 @@
                         </template>
                         <span
                           v-html="$options.filters.allowance(item.value)"
+                          v-else
+                        ></span>
+                      </v-list-item-content>
+
+                      <!-- try-on adjustment -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
+                      >
+                        <template v-if="hasLastLockedField(item)">
+                          <span
+                            class="highlighted-field"
+                            v-html="$options.filters.tryon(item.value)"
+                          ></span>
+                          <br />
+                          <span
+                            class="locked-field"
+                            v-html="
+                              $options.filters.tryon(getLastLockedField(item))
+                            "
+                          ></span>
+                        </template>
+                        <span
+                          v-html="$options.filters.tryon(item.value)"
                           v-else
                         ></span>
                       </v-list-item-content>

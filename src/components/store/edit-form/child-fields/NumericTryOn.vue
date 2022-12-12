@@ -6,8 +6,9 @@
           <div class="d-flex flex-column" style="width: 130px; height: 170px">
             <v-card-subtitle class="caps pa-0">Try-on </v-card-subtitle>
             <v-text-field
-              class="mt-9"
-              readonly
+              class="mt-9 input-border show-focus"
+              :readonly="!bTemplate"
+              :disabled="!bTemplate"
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
               :class="
@@ -38,12 +39,19 @@
                   color="grey darken-3"
                   block
                   class="mb-2 white--text"
+                  :disabled="bTemplate"
                 >
                   <v-icon left>mdi-plus</v-icon>Increase</v-btn
                 >
-                <v-btn large depressed block class="primary--text"
-                  ><v-icon left>mdi-minus</v-icon>Decrease</v-btn
+                <v-btn
+                  large
+                  depressed
+                  block
+                  class="primary--text"
+                  :disabled="bTemplate"
                 >
+                  <v-icon left>mdi-minus</v-icon>Decrease
+                </v-btn>
               </div>
               <div class="mt-4 ml-4">
                 <v-text-field
@@ -66,6 +74,8 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 70px"
+                  :readonly="bTemplate"
+                  :disabled="bTemplate"
                 />
               </div>
             </div>
@@ -147,7 +157,7 @@ import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
 
 export default {
-  name: "EditDesignSelectNumericAllowance",
+  name: "EditDesignSelectNumericTryOn",
   components: {
     OverwriteModal,
     Keypad,
@@ -171,6 +181,10 @@ export default {
       default: 0,
     },
     bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
+    bTemplate: {
       type: Boolean,
       default: false,
     },

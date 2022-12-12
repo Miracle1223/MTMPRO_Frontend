@@ -352,80 +352,85 @@
                 </v-menu>
               </v-card-title>
 
-              <!--list item-->
-              <v-list-item
-                class="px-7 d-block"
-                :class="[
-                  cfsubitem.tid === item && cfsubitem.inputType != 'SECTION'
-                    ? 'active-form-item'
-                    : (!cfsubitem.selected ||
-                        (Array.isArray(cfsubitem.selected) &&
-                          !cfsubitem.selected.length)) &&
-                      cfsubitem.required &&
-                      cfsubitem.selected !== 0 &&
-                      checkForm == true
-                    ? 'missing-field-background'
-                    : '',
-                ]"
-                @click="selectedItem(cfsubitem)"
-                v-for="(cfsubitem, i) in cf.form"
-                :key="i"
-                v-ripple="{ class: `primary--text` }"
-                :disabled="cfsubitem.inputType == 'SECTION'"
-              >
-                <div
-                  class="scroll-target"
-                  :ref="'scroll-to-' + cfsubitem.tid"
-                ></div>
+              <transition-group name="field" tag="div">
+                <!--list item-->
+                <v-list-item
+                  class="px-7 d-block"
+                  :class="[
+                    cfsubitem.tid === item && cfsubitem.inputType != 'SECTION'
+                      ? 'active-form-item'
+                      : (!cfsubitem.selected ||
+                          (Array.isArray(cfsubitem.selected) &&
+                            !cfsubitem.selected.length)) &&
+                        cfsubitem.required &&
+                        cfsubitem.selected !== 0 &&
+                        checkForm == true
+                      ? 'missing-field-background'
+                      : '',
+                  ]"
+                  @click="selectedItem(cfsubitem)"
+                  v-for="cfsubitem in cf.form"
+                  :key="cfsubitem.id + cfsubitem.name"
+                  v-ripple="{ class: `primary--text` }"
+                  :disabled="cfsubitem.inputType == 'SECTION'"
+                >
+                  <div
+                    class="scroll-target"
+                    :ref="'scroll-to-' + cfsubitem.tid"
+                  ></div>
 
-                <!-- field content -->
-                <div class="d-flex">
-                  <v-list-item-content class="align-self-start">
-                    <div
-                      class="text-capitalize label"
-                      :class="
-                        cfsubitem.inputType == 'SECTION'
-                          ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
-                          : ''
-                      "
-                    >
-                      {{ cfsubitem.name }}
-                      <span
-                        v-if="cfsubitem.required"
-                        class="asterisk"
-                        style="margin-left: -1px"
+                  <!-- field content -->
+                  <div class="d-flex">
+                    <v-list-item-content class="align-self-start">
+                      <div
+                        class="text-capitalize label"
+                        :class="
+                          cfsubitem.inputType == 'SECTION'
+                            ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
+                            : ''
+                        "
                       >
-                        *
-                      </span>
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content
-                    class="align-self-start"
-                    v-if="cfsubitem.inputType !== 'SECTION'"
-                  >
-                    <span
-                      v-if="
-                        cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
-                      "
+                        {{ cfsubitem.name }}
+                        <span
+                          v-if="cfsubitem.required"
+                          class="asterisk"
+                          style="margin-left: -1px"
+                        >
+                          *
+                        </span>
+                      </div>
+                    </v-list-item-content>
+                    <v-list-item-content
+                      class="align-self-start"
+                      v-if="cfsubitem.inputType !== 'SECTION'"
                     >
-                      <v-icon
-                        size="18"
-                        class="checkbox-marker"
-                        :class="{ 'float-right': $vuetify.breakpoint.xs }"
-                        >mdi-checkbox-marked-outline</v-icon
-                      ></span
-                    >
-                    <span
-                      class="form-value"
-                      v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'"
-                      v-html="$options.filters.isSelected(cfsubitem)"
-                    ></span>
-                    <span class="form-value" v-else>{{
-                      cfsubitem | isSelected
-                    }}</span>
-                  </v-list-item-content>
-                </div>
-              </v-list-item>
+                      <span
+                        v-if="
+                          cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
+                        "
+                      >
+                        <v-icon
+                          size="18"
+                          class="checkbox-marker"
+                          :class="{ 'float-right': $vuetify.breakpoint.xs }"
+                          >mdi-checkbox-marked-outline</v-icon
+                        ></span
+                      >
+                      <span
+                        class="form-value"
+                        v-else-if="
+                          cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                          cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                        "
+                        v-html="$options.filters.isSelected(cfsubitem)"
+                      ></span>
+                      <span class="form-value" v-else>{{
+                        cfsubitem | isSelected
+                      }}</span>
+                    </v-list-item-content>
+                  </div>
+                </v-list-item>
+              </transition-group>
             </v-list>
           </div>
         </v-col>
@@ -469,6 +474,7 @@
                   :is="isComponent"
                   :item="selectedChildElement"
                   :unit="fabric_unit"
+                  bTemplate
                   @update="updateItem"
                   @beforeExit="saveIndividual"
                   @focus="istaf = true"
@@ -526,9 +532,15 @@ import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
+import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
-import { filters } from "@/utils/utils";
+import {
+  filters,
+  isVisibleFieldForForm,
+  checkVisibleFields,
+} from "@/utils/utils";
+import { mapGetters } from "vuex";
 
 export default {
   name: "EditMeasurementModal",
@@ -574,6 +586,7 @@ export default {
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
     EditDesignSelectNumericAllowance,
+    EditDesignSelectNumericTryOn,
   },
   data() {
     return {
@@ -612,7 +625,6 @@ export default {
           this.selectedChildElement = founditem;
         }
       });
-      console.log(index, this.selectedChildElement);
       this.setComponent();
       if (index < this.tcounter - 1 && this.$refs[`scroll-to-${index}`]) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
@@ -643,6 +655,9 @@ export default {
     document.removeEventListener("keydown", this.keyNav);
   },
   computed: {
+    ...mapGetters({
+      isLogicField: "isLogicField",
+    }),
     sortedTemplates() {
       let filteredArray = this.templates;
       if (this.searchTemplates) {
@@ -710,7 +725,7 @@ export default {
         if (vm.templateData && vm.templateData.length && vm.useTemplate) {
           filteredCf.map((mapel) => {
             vm.templateData.forEach((tempsel) => {
-              if (tempsel.field.id === mapel.id) {
+              if (tempsel.field.mid === mapel.id) {
                 if (mapel.inputType === "MULTI_SELECT") {
                   const gtfselArray = tempsel.value.split(",");
                   let selectedArray = [];
@@ -765,14 +780,31 @@ export default {
         }
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
-          return el.form.map((el) => {
+          el.form.map((el) => {
             if (el.inputType == "SECTION") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
             }
           });
+
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            fields.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                fields
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = fields.filter((field) => field.isVisible);
+          }
         });
+
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
@@ -855,7 +887,7 @@ export default {
             if (el.header === vm.templateGarmentName) {
               el.form.map((mapel) => {
                 vm.templateData.forEach((tempsel) => {
-                  if (tempsel.field.id === mapel.id) {
+                  if (tempsel.field.mid === mapel.id) {
                     if (mapel.inputType === "MULTI_SELECT") {
                       const gtfselArray = tempsel.value.split(",");
                       let selectedArray = [];
@@ -924,13 +956,29 @@ export default {
         const actualCf = filteredCf;
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
-          return el.form.map((el) => {
+          el.form.map((el) => {
             if (el.inputType == "SECTION") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
             }
           });
+
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            fields.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                fields
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = fields.filter((field) => field.isVisible);
+          }
         });
         vm.tcounter = tcounter;
         return aoutput;
@@ -1091,6 +1139,9 @@ export default {
             break;
           case "NUMERIC_ALLOWANCE":
             this.isComponent = "EditDesignSelectNumericAllowance";
+            break;
+          case "TRY_ON_ADJUSTMENT":
+            this.isComponent = "EditDesignSelectNumericTryOn";
             break;
           default:
             this.isComponent = null;
@@ -1804,7 +1855,7 @@ export default {
           } else {
             obj.value = el.selected ? el.selected.toString() : "";
           }
-          obj.id = el.id;
+          obj.id = el.mid;
           data.push(obj);
         });
       }

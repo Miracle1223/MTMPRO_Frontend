@@ -3,7 +3,44 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
-      <v-card-subtitle class="caps pb-2">11/11/22</v-card-subtitle>
+      <v-card-subtitle class="caps pb-4">12/12/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-1" dark class="new-chip"
+            >Update</v-chip
+          >PDF and Review Screen Legibility
+        </div>
+        Major refinements in the review screen and printed PDF to increase
+        legibility and ease of visual scanning.
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
+      <v-card-subtitle class="caps pb-4">11/22/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" class="new-chip">New</v-chip>Export
+          Order Form to Excel
+        </div>
+        Export your entire order form using an export button in the form
+        builder. Exported forms are in Excel Sheet format. They include a list
+        of all style options, codes and translations, and measurements. This is
+        designed to review and improve your existing forms, or collaborate with
+        your manufacturers.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" class="new-chip">New</v-chip>"Is any
+          of" Logic Selector
+        </div>
+        Logic selector that will show/hide a field when any desired options from
+        a list are chosen.
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
+      <v-card-subtitle class="caps pb-2">11/14/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <ul>
           <li>
