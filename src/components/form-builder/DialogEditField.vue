@@ -132,6 +132,11 @@
                       >mdi-plus</v-icon
                     ></span
                   >
+                  <span v-else-if="inputType.item.type == 'TRY_ON_ADJUSTMENT'"
+                    ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                      >mdi-plus-minus</v-icon
+                    ></span
+                  >
                 </v-list-item-icon>
                 <v-list-item-title style="margin-top: 3px">
                   <div style="font-size: 0.875rem">
@@ -769,6 +774,12 @@ export default {
         {
           name: "Measurement + Allowance",
           type: "NUMERIC_ALLOWANCE",
+          hint: "Positive or negative number values with place for allowance",
+          icon: "mdi-numeric",
+        },
+        {
+          name: "Try-on ± Adjustment",
+          type: "TRY_ON_ADJUSTMENT",
           hint: "Positive or negative number values with place for allowance",
           icon: "mdi-numeric",
         },
