@@ -2,20 +2,22 @@
   <div class="pt-5">
     <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
       <form autocomplete="off">
-        <div class="d-flex flex-row mb-10">
+        <div class="d-flex flex-row mb-10" style="max-width: 448px">
           <div class="d-flex flex-column" style="width: 130px; height: 170px">
-            <v-card-subtitle class="caps pa-0">Try-on </v-card-subtitle>
+            <v-card-subtitle class="caps pa-0">Try-on</v-card-subtitle>
             <v-text-field
-              class="mt-9 input-border show-focus"
+              class="mt-9"
               :readonly="!bTemplate"
               :disabled="!bTemplate"
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
-              :class="
+              :class="[
                 $vuetify.breakpoint.xsOnly
                   ? 'd-none grey--text text--darken-1'
-                  : ''
-              "
+                  : '',
+                bTemplate ? 'input-border show-focus' : '',
+              ]"
+              :style="!bTemplate ? 'opacity: .54' : ''"
               spellcheck="false"
               v-on:keydown.enter.prevent
               v-model="numeric1"
@@ -30,9 +32,9 @@
             />
           </div>
           <div class="mr-5"><v-divider vertical></v-divider></div>
-          <div class="d-flex flex-column" style="width: 300px">
-            <v-card-subtitle class="caps pa-0 pb-5">Adjustment</v-card-subtitle>
-            <div class="d-flex">
+          <div class="d-flex flex-column px-2" style="width: 300px">
+            <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
+            <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
               <div class="d-flex flex-column" style="width: 100px">
                 <v-btn
                   large
@@ -43,7 +45,7 @@
                     isIncrease == 1 ? 'mb-2 white--text' : 'mb-2 primary--text'
                   "
                   :disabled="bTemplate"
-                  @click="handleIncrease"
+                  @mousedown="handleIncrease"
                 >
                   <v-icon left>mdi-plus</v-icon>Increase</v-btn
                 >
@@ -57,7 +59,7 @@
                   "
                   class="mt-1"
                   :disabled="bTemplate"
-                  @click="handleDecrease"
+                  @mousedown="handleDecrease"
                 >
                   <v-icon left>mdi-minus</v-icon>Decrease
                 </v-btn>
@@ -82,17 +84,19 @@
                   inputmode="decimal"
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
-                  style="max-width: 70px"
+                  style="max-width: 84px"
                   :readonly="bTemplate"
                   :disabled="bTemplate"
                   clearable
+                  @blur="$refs.textField2.$refs.input.focus()"
+                  @click:clear="resetField"
                 />
               </div>
             </div>
           </div>
           <div class="mr-5"><v-divider vertical></v-divider></div>
-          <div class="d-flex flex-column" style="hieght: 100%">
-            <v-card-subtitle class="caps pa-0">Finished</v-card-subtitle>
+          <div class="d-flex flex-column ml-1" style="hieght: 100%">
+            <v-card-subtitle class="caps pa-0">Final</v-card-subtitle>
             <!-- sum field -->
             <v-text-field
               :class="
@@ -100,7 +104,7 @@
                   ? 'd-none grey--text text--darken-1'
                   : ''
               "
-              style="border-bottom: none; opacity: 0.7; width: 72px"
+              style="border-bottom: none; opacity: 0.54; width: 72px"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"
@@ -497,6 +501,10 @@ export default {
     },
     handleDecrease() {
       this.isIncrease = 0;
+    },
+    resetField() {
+      this.isIncrease = -1;
+      numeric2 = null;
     },
   },
 };
