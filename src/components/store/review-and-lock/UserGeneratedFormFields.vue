@@ -35,216 +35,239 @@
         </v-row>
       </v-col>
       <v-col
-        class="col-12 col-sm-12 col-md-4"
+        class="col-12 col-sm-6 col-md-6"
         :class="section == 'Measurements' ? 'pt-0' : ''"
         v-for="(cf, key) in columns"
         :key="key"
       >
-        <v-list class="py-0" v-for="(item, index) in cf" :key="index">
-          <v-list-item
-            :class="{
-              highlighter:
-                !item.selectedItem ||
-                (typeof item.selectedItem === 'object' &&
-                  !Array.isArray(item.selectedItem) &&
-                  !item.selectedItem.value) ||
-                (Array.isArray(item.selectedItem) && !item.selectedItem.length),
-            }"
-            v-if="item.inputType !== 'TEXT' && item.inputType !== 'SECTION'"
-          >
-            <!-- v-on="
+        <v-list class="py-0">
+          <div v-for="(item, index) in cf" :key="index">
+            <v-list-item
+              :class="{
+                highlighter:
+                  !item.selectedItem ||
+                  (typeof item.selectedItem === 'object' &&
+                    !Array.isArray(item.selectedItem) &&
+                    !item.selectedItem.value) ||
+                  (Array.isArray(item.selectedItem) &&
+                    !item.selectedItem.length),
+              }"
+              v-if="item.inputType !== 'TEXT' && item.inputType !== 'SECTION'"
+              class="field"
+            >
+              <!-- v-on="
                   item.selectedItem
                     ? { click: () => copyVal(item.selectedItem) }
                     : {}
                 " -->
-            <!-- @click.prevent="copyVal(item.selectedItem)" -->
-            <!--Fields-->
+              <!-- @click.prevent="copyVal(item.selectedItem)" -->
+              <!--Fields-->
 
-            <!--Field Name-->
-            <v-list-item-content class="field-name align-self-start">
-              {{ item.name }}
-              <span class="grey--text">
-                {{ item.mfCode }}
-              </span>
-              <!-- <div
+              <!--Field Name-->
+              <v-list-item-content class="field-name align-self-start">
+                {{ item.name }}
+                <span class="mfCode">
+                  {{ item.mfCode }}
+                </span>
+                <!-- <div
                 v-if="
                   item.inputType === 'SINGLE_SELECT' ||
                   item.inputType === 'MULTI_SELECT'
                 "
               >
-                <span class="grey--text">
+                <span class="mfCode">
                   {{ item.mfCode }}
                 </span>
               </div> -->
-            </v-list-item-content>
+              </v-list-item-content>
 
-            <!--Field Value-->
-            <v-list-item-content
-              class="field-value"
-              v-if="
-                item.inputType === 'ALPHA_NUM' ||
-                item.inputType === 'NUMERIC' ||
-                item.inputType === 'BOOLEAN'
-              "
-            >
-              <template v-if="hasLastLockedField(item)">
-                <span class="highlighted-field">{{ item.selectedItem }}</span>
-                <br />
-                <span class="locked-field">{{ getLastLockedField(item) }}</span>
-              </template>
-              <template v-else>
-                {{ item.selectedItem }}
-              </template>
-            </v-list-item-content>
-            <v-list-item-content
-              class="field-value"
-              v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"
-            >
-              <template v-if="hasLastLockedField(item)">
-                <span
-                  class="highlighted-field"
-                  v-html="$options.filters.allowance(item.selectedItem)"
-                ></span>
-                <br />
-                <span
-                  class="locked-field"
-                  v-html="$options.filters.allowance(getLastLockedField(item))"
-                ></span>
-              </template>
-              <span
-                v-html="$options.filters.allowance(item.selectedItem)"
-                v-else
-              ></span>
-            </v-list-item-content>
-            <v-list-item-content
-              class="field-value"
-              v-else-if="item.inputType === 'TRY_ON_ADJUSTMENT'"
-            >
-              <template v-if="hasLastLockedField(item)">
-                <span
-                  class="highlighted-field"
-                  v-html="$options.filters.tryon(item.selectedItem)"
-                ></span>
-                <br />
-                <span
-                  class="locked-field"
-                  v-html="$options.filters.tryon(getLastLockedField(item))"
-                ></span>
-              </template>
-              <span
-                v-html="$options.filters.tryon(item.selectedItem)"
-                v-else
-              ></span>
-            </v-list-item-content>
-            <v-list-item-content
-              class="field-value multi-select-content"
-              v-else-if="item.inputType === 'MULTI_SELECT'"
-            >
-              <template v-if="hasLastLockedField(item)">
-                <ul>
-                  <li
-                    v-for="(val, index1) in item.selectedItem"
-                    :key="index1"
+              <!--Field Value-->
+              <v-list-item-content
+                class="field-value"
+                v-if="
+                  item.inputType === 'ALPHA_NUM' ||
+                  item.inputType === 'NUMERIC' ||
+                  item.inputType === 'BOOLEAN'
+                "
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <span class="highlighted-field">{{ item.selectedItem }}</span>
+                  <br />
+                  <span class="locked-field">{{
+                    getLastLockedField(item)
+                  }}</span>
+                </template>
+                <template v-else>
+                  {{ item.selectedItem }}
+                </template>
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value"
+                v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <span
                     class="highlighted-field"
-                  >
-                    {{ val.value }}
-                    <div class="grey--text">{{ val.mfCode }}</div>
-                  </li>
-                </ul>
-                <ul>
-                  <li
-                    v-for="(val, index1) in getLastLockedField(item) || []"
-                    :key="index1"
+                    v-html="$options.filters.allowance(item.selectedItem)"
+                  ></span>
+                  <br />
+                  <span
                     class="locked-field"
-                  >
-                    {{ val | selectValue }}
-                    <div class="grey--text">
-                      {{ val | selectMfCode }}
-                    </div>
-                  </li>
-                </ul>
-              </template>
-              <template v-else>
-                <ul>
-                  <li v-for="(val, index1) in item.selectedItem" :key="index1">
-                    {{ val ? val.value : "" }}
-                    <div class="grey--text">{{ val.mfCode }}</div>
-                  </li>
-                </ul>
-              </template>
-            </v-list-item-content>
-            <v-list-item-content
-              class="field-value"
-              v-else-if="item.inputType === 'SINGLE_SELECT'"
-            >
-              <template v-if="hasLastLockedField(item)">
-                <span class="highlighted-field">
-                  <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
-                  {{ item.selectedItem | selectValue }}
-                  <span class="grey--text">{{
+                    v-html="
+                      $options.filters.allowance(getLastLockedField(item))
+                    "
+                  ></span>
+                </template>
+                <span
+                  v-html="$options.filters.allowance(item.selectedItem)"
+                  v-else
+                ></span>
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value"
+                v-else-if="item.inputType === 'TRY_ON_ADJUSTMENT'"
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <span
+                    class="highlighted-field"
+                    v-html="$options.filters.tryon(item.selectedItem)"
+                  ></span>
+                  <br />
+                  <span
+                    class="locked-field"
+                    v-html="$options.filters.tryon(getLastLockedField(item))"
+                  ></span>
+                </template>
+                <span
+                  v-html="$options.filters.tryon(item.selectedItem)"
+                  v-else
+                ></span>
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value multi-select-content"
+                v-else-if="item.inputType === 'MULTI_SELECT'"
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <ul>
+                    <li
+                      v-for="(val, index1) in item.selectedItem"
+                      :key="index1"
+                      class="highlighted-field"
+                    >
+                      <span style="margin-left: -3px">
+                        <span class="d-inline mr-1">{{ val.value }}</span>
+                        <span class="mfCode d-inline-block">
+                          {{ val.mfCode }}
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                  <ul>
+                    <li
+                      v-for="(val, index1) in getLastLockedField(item) || []"
+                      :key="index1"
+                      class="locked-field"
+                    >
+                      <span style="margin-left: -3px">
+                        <span class="d-inline mr-1">{{
+                          val | selectValue
+                        }}</span>
+                        <span class="mfCode d-inline-block">
+                          {{ val | selectMfCode }}
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                </template>
+                <template v-else>
+                  <ul>
+                    <li
+                      v-for="(val, index1) in item.selectedItem"
+                      :key="index1"
+                    >
+                      <span style="margin-left: -3px">
+                        <span class="d-inline mr-1">{{
+                          val ? val.value : ""
+                        }}</span>
+                        <span class="mfCode d-inline-block">
+                          {{ val.mfCode }}
+                        </span>
+                      </span>
+                    </li>
+                  </ul>
+                </template>
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value"
+                v-else-if="item.inputType === 'SINGLE_SELECT'"
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <span class="highlighted-field">
+                    <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
+                    <span>{{ item.selectedItem | selectValue }}</span>
+                    <span class="mfCode">{{
+                      item.selectedItem | selectMfCode
+                    }}</span>
+                  </span>
+                  <br />
+                  <span class="locked-field">
+                    <span>{{ getLastLockedField(item) | selectValue }}</span>
+                    <span class="mfCode">{{
+                      item.selectedItem | selectMfCode
+                    }}</span>
+                  </span>
+                </template>
+                <template v-else>
+                  <span>{{ item.selectedItem | selectValue }}</span>
+                  <span class="mfCode">{{
                     item.selectedItem | selectMfCode
                   }}</span>
-                </span>
-                <br />
-                <span class="locked-field">
-                  {{ getLastLockedField(item) | selectValue }}
-                  <span class="grey--text">{{
-                    item.selectedItem | selectMfCode
-                  }}</span>
-                </span>
-              </template>
-              <template v-else>
-                {{ item.selectedItem | selectValue }}
-                <span class="grey--text">{{
-                  item.selectedItem | selectMfCode
-                }}</span>
-              </template>
-            </v-list-item-content>
-          </v-list-item>
+                </template>
+              </v-list-item-content>
+            </v-list-item>
 
-          <v-list-item
-            v-else-if="item.inputType === 'TEXT'"
-            class="flex-column text-area-item"
-          >
-            <v-list-item-content class="field-name align-self-start">
-              {{ item.name }}
-              <div>
-                <span class="grey--text">
+            <v-list-item
+              v-else-if="item.inputType === 'TEXT'"
+              class="flex-column text-area-item field"
+            >
+              <v-list-item-content class="field-name align-self-start">
+                <span>{{ item.name }}</span>
+                <span class="mfCode">
                   {{ item.mfCode }}
                 </span>
-              </div>
-            </v-list-item-content>
-            <template v-if="hasLastLockedField(item)">
-              <v-list-item-content
-                class="field-value align-self-start pt-0 text-area-content highlighted-field"
-                v-html="item.selectedItem"
-              >
               </v-list-item-content>
-              <v-list-item-content
-                class="field-value align-self-start pt-0 text-area-content locked-field"
-                v-html="getLastLockedField(item)"
-              >
-              </v-list-item-content>
-            </template>
-            <template v-else>
-              <v-list-item-content
-                class="field-value align-self-start pt-0 text-area-content"
-                v-html="item.selectedItem"
-              >
-              </v-list-item-content>
-            </template>
-          </v-list-item>
+              <template v-if="hasLastLockedField(item)">
+                <v-list-item-content
+                  class="field-value align-self-start pt-0 text-area-content highlighted-field"
+                  v-html="item.selectedItem"
+                >
+                </v-list-item-content>
+                <v-list-item-content
+                  class="field-value align-self-start pt-0 text-area-content locked-field"
+                  v-html="getLastLockedField(item)"
+                >
+                </v-list-item-content>
+              </template>
+              <template v-else>
+                <v-list-item-content
+                  class="field-value align-self-start pt-0 text-area-content"
+                  v-html="item.selectedItem"
+                >
+                </v-list-item-content>
+              </template>
+            </v-list-item>
 
-          <v-list-item v-else-if="item.inputType == 'SECTION'">
-            <v-list-item-content
-              class="field-name align-self-start section-header"
-            >
-              {{ item.name }}
-            </v-list-item-content>
-          </v-list-item>
+            <v-list-item v-else-if="item.inputType == 'SECTION'" class="header">
+              <v-list-item-content
+                class="field-name align-self-start section-header"
+              >
+                {{ item.name }}
+              </v-list-item-content>
+            </v-list-item>
+          </div>
           <!-- <v-list-item-content v-else class="field-value"
 							><span v-html="item.selectedItem"></span
-							><span v-if="manfCodeOption" class="grey--text"
+							><span v-if="manfCodeOption" class="mfCode"
 								>Code Option</span
 							>
 						</v-list-item-content> -->
@@ -254,7 +277,7 @@
                     <v-icon class="edit">mdi-pencil</v-icon>
                   </v-list-item-action> -->
           <!-- <v-list-item-action v-if="item.selectedItem">
-                    <v-icon class="copy-ico grey--text" :ripple="false"
+                    <v-icon class="copy-ico mfCode" :ripple="false"
                       >mdi-content-copy</v-icon
                     >
                   </v-list-item-action> -->
@@ -274,7 +297,7 @@ import { mapGetters } from "vuex";
 export default {
   data: function () {
     return {
-      cols: 3,
+      cols: 2,
     };
   },
   name: "",
