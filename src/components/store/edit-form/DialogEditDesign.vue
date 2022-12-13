@@ -615,6 +615,7 @@
                       : ''
                   "
                   :search="search"
+                  :bTemplate="templateMode"
                 />
               </v-card-text>
             </v-card>

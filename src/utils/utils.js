@@ -470,12 +470,11 @@ const filters = {
       a[1] = 0;
     }
     const sum = +a[0] + +a[1];
-    // returnVal = `<span style="margin-right: 14px;">${a[1]}</span>Final ${sum}`;
-    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
+    const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     return `
       <div class="d-flex justify-space-between">
         <span>Adjust</span>
-        <span class="text-right">${a[1]}</span>
+        <span class="text-right">${str}</span>
       </div>
       <div class="d-flex justify-space-between mt-1">
         <span>Final</span>
@@ -535,7 +534,8 @@ const filters = {
               a[1] = 0;
             }
             const sum = +a[0] + +a[1];
-            returnVal = `<span style="margin-right: 14px;">${a[1]}</span>Final ${sum}`;
+            const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
+            returnVal = `<span style="margin-right: 14px;">${str}</span>Final ${sum}`;
           }
           break;
         default:

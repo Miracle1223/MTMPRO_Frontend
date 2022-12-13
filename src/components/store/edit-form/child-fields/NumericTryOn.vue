@@ -36,10 +36,14 @@
               <div class="d-flex flex-column" style="width: 100px">
                 <v-btn
                   large
-                  color="grey darken-3"
+                  depressed
+                  :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
-                  class="mb-2 white--text"
+                  :class="
+                    isIncrease == 1 ? 'mb-2 white--text' : 'mb-2 primary--text'
+                  "
                   :disabled="bTemplate"
+                  @click="handleIncrease"
                 >
                   <v-icon left>mdi-plus</v-icon>Increase</v-btn
                 >
@@ -47,8 +51,13 @@
                   large
                   depressed
                   block
-                  class="primary--text"
+                  :color="isIncrease == 0 ? 'grey darken-3' : ''"
+                  :class="
+                    isIncrease == 0 ? 'mb-2 white--text' : 'primary--text'
+                  "
+                  class="mt-1"
                   :disabled="bTemplate"
+                  @click="handleDecrease"
                 >
                   <v-icon left>mdi-minus</v-icon>Decrease
                 </v-btn>
@@ -198,6 +207,7 @@ export default {
       applied: false,
       fields: [],
       curInput: null,
+      isIncrease: -1,
     };
   },
   mounted() {
@@ -227,12 +237,18 @@ export default {
     },
     sumValue() {
       const v1 = +this.numeric1;
-      const v2 = +this.numeric2;
+      let v2 = +this.numeric2;
+      if (this.isIncrease == 0) {
+        v2 = -v2;
+      }
       return v1 + v2;
     },
     curValue() {
       const v1 = this.numeric1 || "";
-      const v2 = this.numeric2 || "";
+      let v2 = this.numeric2 || "";
+      if (this.isIncrease == 0) {
+        v2 = -v2;
+      }
       return `${v1}#${v2}`;
     },
   },
@@ -258,8 +274,16 @@ export default {
     },
     setDefault() {
       if (Object.keys(this.item).length) {
-        const [n1, n2] = getValues(this.item.selected);
+        let [n1, n2] = getValues(this.item.selected);
         this.numeric1 = n1;
+        if (n2 > 0) {
+          this.isIncrease = 1;
+        } else if (n2 < 0) {
+          this.isIncrease = 0;
+          n2 = -n2;
+        } else {
+          this.isIncrease = -1;
+        }
         this.numeric2 = n2;
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
@@ -466,6 +490,12 @@ export default {
         numeric = fractions[key];
       }
       return numeric;
+    },
+    handleIncrease() {
+      this.isIncrease = 1;
+    },
+    handleDecrease() {
+      this.isIncrease = 0;
     },
   },
 };
