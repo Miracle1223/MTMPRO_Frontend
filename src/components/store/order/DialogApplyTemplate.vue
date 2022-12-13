@@ -14,12 +14,12 @@
         >This will overwrite any existing values for the selected
         {{ choosedTemplate.garmentType.name }}.</v-card-text
       >
-      <v-card-text class="scrollable pt-0 notice" v-if="isMeasurement">
+      <!-- <v-card-text class="scrollable pt-0 notice" v-if="isMeasurement">
         <v-checkbox
           v-model="selected"
           label="Display deviations from Try-on Size measurements"
         ></v-checkbox>
-      </v-card-text>
+      </v-card-text> -->
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn

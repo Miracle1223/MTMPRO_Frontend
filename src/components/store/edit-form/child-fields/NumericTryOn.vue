@@ -23,9 +23,9 @@
               solo
               flat
               hide-details
-              style="border-bottom: none; opacity: 0.7; width: 70px"
               inputmode="decimal"
               pattern="[0-9]*"
+              style="flex-grow: 0; width: 70px"
               @focus="curInput = $refs.textField1"
             />
           </div>
@@ -85,6 +85,7 @@
                   style="max-width: 70px"
                   :readonly="bTemplate"
                   :disabled="bTemplate"
+                  clearable
                 />
               </div>
             </div>
