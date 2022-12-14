@@ -143,7 +143,7 @@ export default {
             return;
           }
           const obj = {
-            message: "Fabric source selected!",
+            message: "Fabric source added",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
