@@ -1,9 +1,10 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Try-on Sizes</v-card-title>
+      <v-card-title class="headline pb-4">Measurement Templates</v-card-title>
       <v-card-text>
-        Create try-on sizes to apply preselected measurements on any garment.
+        Create measurement templates to apply preselected measurements on any
+        garment.
         <!-- <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"
