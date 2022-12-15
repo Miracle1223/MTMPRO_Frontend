@@ -106,12 +106,12 @@
               inputmode="decimal"
               pattern="[0-9]*"
               placeholder="Number"
-              v-model="number"
+              v-model="size"
             ></v-text-field>
             <v-select
               class="text-capitalize ml-4"
               placeholder="Length"
-              :items="lengths"
+              :items="filteredLengths"
               v-model="length"
               required
               :menu-props="{ offsetY: true }"
@@ -124,14 +124,14 @@
               elevation="0"
               class="mr-2"
               @click="formStep = 3"
-              :disabled="templateName == ''"
+              :disabled="!size || !length"
             >
               Next
             </v-btn>
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3"> Measurement Template </v-stepper-step>
+        <v-stepper-step step="3"> Try-on Size Template </v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
             >Almost done! Click below to create your template and begin
@@ -144,7 +144,7 @@
               class="mr-2"
               @click="continueAddTemplate()"
             >
-              <v-icon left>mdi-playlist-edit</v-icon> Measurement Template
+              <v-icon left>mdi-playlist-edit</v-icon> Try-on Size Template
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
@@ -155,11 +155,17 @@
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
+
 export default {
   components: {},
   props: {
     activator: String,
     itemsforTemplate: {
+      type: Array,
+      default: () => [],
+    },
+    templates: {
       type: Array,
       default: () => [],
     },
@@ -186,10 +192,35 @@ export default {
           width: "50px",
         },
       ],
-      number: 0,
+      size: "",
       length: null,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
     };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    filteredLengths() {
+      if (!this.allowSpaces.length) {
+        return this.lengths;
+      }
+      const garmentTypeId = this.allowSpaces[0].garmentType.id;
+      if (!this.size) {
+        return this.lengths;
+      }
+      return this.lengths.filter((length) => {
+        if (
+          this.templates.some(
+            (template) =>
+              template.size == this.size &&
+              template.length == length &&
+              template.garmentType.id == garmentTypeId
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
+    },
   },
   watch: {
     allowSpaces(val) {
@@ -201,6 +232,20 @@ export default {
     },
   },
   methods: {
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46 &&
+        charCode !== 45
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
     open() {
       this.isOpen = true;
       this.disableBtn = true;
@@ -222,16 +267,21 @@ export default {
       vm.disableBtn = true;
       const item = vm.allowSpaces[0];
       const payload = {
-        name: vm.templateName,
+        size: vm.size,
+        length: vm.length,
         storeId: item.store.id,
         manufacturerId: item.manufacturer.id,
         garmentTypeId: item.garmentType.id,
       };
       try {
-        const resp = await vm.$http.post("/measurement-template", payload);
+        const resp = await vm.$http.post("/tryon-size-template", payload);
         if (resp.data && resp.data.length) {
+          resp.data.forEach((el) => {
+            el.name = `${el.size} ${el.length}`;
+          });
           vm.$emit("continue", {
-            templateName: vm.templateName,
+            size: vm.size,
+            length: vm.length,
             response: resp.data,
           });
         }

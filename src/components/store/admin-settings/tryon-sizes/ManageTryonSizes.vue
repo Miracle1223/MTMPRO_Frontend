@@ -72,18 +72,15 @@
               <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
               Edit
             </v-btn>
-            <v-btn
+            <!-- <v-btn
               small
               depressed
               class="mr-2 primary--text"
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
             >
-              <!-- <v-icon size="20" class="mr-2" color="grey darken-3"
-                >mdi-form-textbox</v-icon
-              > -->
               Rename
-            </v-btn>
+            </v-btn> -->
             <v-btn
               small
               depressed
@@ -108,10 +105,17 @@
           </template>
         </v-data-table>
         <!-- dialogue / modal for selecting garment-type -->
-        <measurement-add-template-modal
+        <tryon-size-add-template-modal
           @continue="AddTemplate"
           :itemsforTemplate="itemsforTemplate"
+          :templates="items"
           ref="addTemplateModal"
+        />
+        <tryon-size-copy-template-modal
+          @copied="fetchTemplates"
+          :itemsforTemplate="itemsforTemplate"
+          :templates="items"
+          ref="copyTemplateModal"
         />
       </v-card-text>
       <measurement-edit-template-name-modal
@@ -119,7 +123,7 @@
         @updateData="updateData"
         ref="editTemplateNameModal"
       ></measurement-edit-template-name-modal>
-      <dialog-edit-measurement-template
+      <dialog-edit-tryon-size-template
         :fields="fields"
         :templateDetail="templateDetail"
         :templateMode="templateMode"
@@ -145,9 +149,10 @@
 </template>
 
 <script>
-import MeasurementAddTemplateModal from "@/components/store/admin-settings/tryon-sizes/MeasurementAddTemplateModal.vue";
+import TryonSizeAddTemplateModal from "@/components/store/admin-settings/tryon-sizes/TryonSizeAddTemplateModal.vue";
+import TryonSizeCopyTemplateModal from "@/components/store/admin-settings/tryon-sizes/TryonSizeCopyTemplateModal.vue";
 import MeasurementEditTemplateNameModal from "@/components/store/admin-settings/tryon-sizes/MeasurementEditTemplateNameModal.vue";
-import DialogEditMeasurementTemplate from "@/components/store/admin-settings/tryon-sizes/DialogEditMeasurementTemplate.vue";
+import DialogEditTryonSizeTemplate from "@/components/store/admin-settings/tryon-sizes/DialogEditTryonSizeTemplate.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
@@ -156,9 +161,10 @@ export default {
   name: "manageMeasurementTemplates",
   mixins: [mixin],
   components: {
-    MeasurementAddTemplateModal,
+    TryonSizeAddTemplateModal,
+    TryonSizeCopyTemplateModal,
     MeasurementEditTemplateNameModal,
-    DialogEditMeasurementTemplate,
+    DialogEditTryonSizeTemplate,
     DialogDeleteItem,
   },
   data() {
@@ -217,7 +223,7 @@ export default {
         if (!el.manufacturer.showName) {
           el.manufacturer["showName"] = el.manufacturer.name;
         }
-        if (el.name === val.templateName) {
+        if (el.size == val.size && el.length == val.length) {
           newTemplate = JSON.parse(JSON.stringify(el));
         }
       });
@@ -225,6 +231,7 @@ export default {
     },
     async EditTemplate(val) {
       const vm = this;
+      val.name = `${val.size} ${val.length}`;
       vm.btnloader = val.id;
       vm.templateMode = true;
       vm.fields = {
@@ -237,7 +244,7 @@ export default {
       vm.templateDetail = val;
       try {
         const resp = await vm.$http.get(
-          `/measurement-template/single/${val.id}`
+          `/tryon-size-template/single/${val.id}`
         );
         let childFields = [];
         if (resp && resp.data && resp.data.length) {
@@ -303,7 +310,7 @@ export default {
       vm.loadingRemove = true;
       try {
         const resp = await vm.$http.delete(
-          `/measurement-template/delete/${vm.deletingTemplate.id}`
+          `/tryon-size-template/delete/${vm.deletingTemplate.id}`
         );
         const obj = {
           message: `${resp.data}`,
@@ -333,8 +340,11 @@ export default {
       const vm = this;
       try {
         const resp = await this.$http.get(
-          `/measurement-template/details/${vm.storeId}`
+          `/tryon-size-template/details/${vm.storeId}`
         );
+        resp.data.forEach((el) => {
+          el.name = `${el.size} ${el.length}`;
+        });
         vm.items = resp.data;
         vm.items.forEach((el) => {
           if (
@@ -396,23 +406,7 @@ export default {
       this.templateMode = false;
     },
     async copyTemplate(item) {
-      const vm = this;
-
-      try {
-        await vm.$http.post(`/measurement-template/copy/${item.id}`);
-        const obj = {
-          message: "Template copied",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.fetchTemplates();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      this.$refs.copyTemplateModal.open(item);
     },
   },
 };

@@ -1864,7 +1864,7 @@ export default {
         data: data,
       };
       try {
-        const resp = await vm.$http.put("/measurement-template/field", payload);
+        const resp = await vm.$http.put("/tryon-size-template/field", payload);
         const obj = {
           message: `${resp.data}`,
           color: "info",
