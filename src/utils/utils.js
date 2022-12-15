@@ -279,7 +279,7 @@ const inputTypeMap = {
   TEXT: "Text Area",
   SINGLE_SELECT: "Single Select",
   MULTI_SELECT: "Multi Select",
-  BOOLEAN: "Checkbox",
+  BOOLEAN: "Checkmark",
   IMAGE: "Image",
 };
 
@@ -493,7 +493,7 @@ const filters = {
     if (value && value.selected) {
       switch (inputType) {
         case "BOOLEAN":
-          returnVal = value.selected ? "yes" : "no";
+          returnVal = value.selected ? "Yes" : "No";
           break;
         case "MULTI_SELECT":
           returnVal = isSelectedMS(value);
@@ -550,7 +550,7 @@ const filters = {
     ) {
       return (returnVal = isSelectedSS(value));
     } else if (value && value.inputType === "BOOLEAN") {
-      return (returnVal = value.selected ? "yes" : "no");
+      return (returnVal = value.selected ? "Yes" : "No");
     } else {
       return returnVal;
     }

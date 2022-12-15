@@ -761,10 +761,12 @@ export default {
           hint: "Select multiple options from a list of options",
           icon: "mdi-format-list-checkbox",
         },
-        // {
-        //   name: "Checkbox",
-        //   type: "BOOLEAN"
-        // },
+        {
+          name: "Checkbox",
+          type: "BOOLEAN",
+          hint: "Single check box that toggles yes/no value",
+          icon: "mdi-checkbox-outline",
+        },
         {
           name: "Measurement",
           type: "NUMERIC",
