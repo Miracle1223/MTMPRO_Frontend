@@ -1074,19 +1074,6 @@ nav.v-navigation-drawer {
   font-size: 16px;
 }
 
-//Loader logo
-// .load-ico {
-// 	// animation: appear 500ms ease-out;
-// }
-// @keyframes appear {
-// 	0%   {opacity: 0; transform: translatey(5px); }
-// 	100% {opacity: 1; transform: translatey(0px); }
-//   }
-
-/*Hotjar label*/
-// div#_hj-f5b2a1eb-9b07_feedback_minimized {
-//   bottom: 10vh !important;
-// }
 
 // BUTTONS
 .v-btn::before {
@@ -1134,7 +1121,8 @@ nav.v-navigation-drawer {
 .v-btn {
   font-family: $body-font-family;
   font-size: 0.8rem !important;
-  letter-spacing: 0.0071428571em !important;
+  letter-spacing: 0.01em !important;
+  // letter-spacing: 0.0071428571em !important;
 }
 
 //left button icon margin
