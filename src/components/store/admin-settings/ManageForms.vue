@@ -108,7 +108,7 @@
                       class="ml-1"
                       style="margin-top: -2px"
                       v-on="on"
-                      >mdi-information-outline</v-icon
+                      >mdi-help-circle-outline-outline</v-icon
                     >
                   </template>
                   This form is automatically generated from the individual

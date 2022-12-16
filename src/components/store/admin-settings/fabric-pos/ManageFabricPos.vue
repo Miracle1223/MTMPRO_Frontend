@@ -334,7 +334,7 @@
                 <v-icon size="15" class="mr-2" color="primary"
                   >mdi-pencil</v-icon
                 >
-                Shipping Address
+                Edit
               </v-btn>
             </template>
           </v-data-table>

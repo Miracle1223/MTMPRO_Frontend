@@ -1,23 +1,23 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="title pb-3">Save As Template</v-card-title>
+      <v-card-title class="title pb-3">Save Field</v-card-title>
       <v-card-text class="pt-0">
         <div class="mb-5">
-          Saving this field as a template will allow you to reuse the field on
-          other garment forms.
+          Saving this field will allow you to load it on other garment forms.
         </div>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-text-field
             @keydown.enter.prevent
             v-model="name"
-            label="Template Name"
+            label="Field Name"
             color="primary"
             hide-details
             tabindex="2"
             required
             :rules="[rules.required]"
             outlined
+            autofocus
           ></v-text-field>
         </v-form>
       </v-card-text>

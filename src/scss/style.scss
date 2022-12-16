@@ -652,6 +652,18 @@ nav.v-navigation-drawer {
   border-radius: 4px !important;
 }
 
+//chips for autocomplete in search bar
+.v-autocomplete.search-tags .v-chip {
+  font-size: 0.82rem;
+
+  .v-chip__content>.v-chip__close:before {
+    content: "\F0156";
+    opacity: .6;
+    font-size: 15px;
+    margin-top: 5px;
+  }
+}
+
 //status chip
 .v-chip.status-chip {
   border: none !important;
@@ -800,17 +812,20 @@ nav.v-navigation-drawer {
   padding-right: 6px;
 }
 
-.v-data-footer {
-  i.v-icon {
-    font-size: 20px !important;
-  }
-}
+//pagination icon size
+// .v-data-footer__icons-before .v-data-footer,
+// .v-data-footer__icons-after .v-data-footer {
+//   i.v-icon {
+//     font-size: 22px !important;
+//   }
+// }
 
+// table row height
 .v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
 .v-data-table>.v-data-table__wrapper>table>thead>tr>td,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td {
   font-size: 0.82rem !important;
-  height: 40px !important;
+  height: 36px !important;
 }
 
 //empty table text
@@ -904,7 +919,7 @@ nav.v-navigation-drawer {
   height: 33px !important;
 
   i {
-    margin-top: -6px !important;
+    margin-top: -3px !important;
   }
 }
 
@@ -980,6 +995,23 @@ nav.v-navigation-drawer {
 
 }
 
+.v-text-field--outlined {
+  // -webkit-box-shadow: inset 1px 1px 4px 0px rgb(0 0 0 / 20%);
+  // -moz-box-shadow: inset 1px 1px 4px 0px rgb(0 0 0 / 20%);
+  // box-shadow: inset 1px 1px 4px 0px rgb(0 0 0 / 20%);
+  // background: #f9f9f9;
+  transition: all .1s ease;
+  outline: solid 3px transparent;
+
+  &:hover {
+    outline: solid 3px rgba(0, 0, 0, .08);
+  }
+
+  fieldset {
+    border-color: rgba(0, 0, 0, .3);
+  }
+}
+
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
   transform: scale(0.76);
@@ -995,17 +1027,23 @@ nav.v-navigation-drawer {
   }
 }
 
-.v-text-field--filled.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
-.v-text-field--filled.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
-.v-text-field--filled.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot,
-.v-text-field--full-width.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
-.v-text-field--full-width.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
-.v-text-field--full-width.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot,
-.v-text-field--outlined.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
-.v-text-field--outlined.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
-.v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot {
-  min-height: 36px;
-  height: 36px;
+// .v-text-field--filled.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
+// .v-text-field--filled.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
+// .v-text-field--filled.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot,
+// .v-text-field--full-width.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
+// .v-text-field--full-width.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
+// .v-text-field--full-width.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot,
+// .v-text-field--outlined.v-input--dense.v-text-field--single-line>.v-input__control>.v-input__slot,
+// .v-text-field--outlined.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
+// .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot {
+//   min-height: 36px;
+//   height: 36px;
+// }
+
+// dense outlined field padding
+.v-text-field.v-text-field--enclosed:not(.v-text-field--rounded)>.v-input__control>.v-input__slot,
+.v-text-field.v-text-field--enclosed .v-text-field__details {
+  padding: 0 12px 0 9px;
 }
 
 .v-text-field {
@@ -1032,8 +1070,6 @@ nav.v-navigation-drawer {
 }
 
 // .v-input:not(.v-text-field--outlined) 
-.v-text-field--outlined {}
-
 .v-input__icon--clear .v-icon {
   font-size: 16px;
 }
@@ -1053,6 +1089,10 @@ nav.v-navigation-drawer {
 // }
 
 // BUTTONS
+.v-btn::before {
+  transition: opacity 0s ease;
+}
+
 .v-btn.v-btn--outlined:after {
   border-radius: inherit; //round corners of icon buttons
 }
@@ -1064,7 +1104,12 @@ nav.v-navigation-drawer {
 }
 
 .theme--light.v-btn.v-btn--has-bg {
-  background-color: rgba(0, 0, 0, 0.026); //grey background for depressed button
+  background-color: rgba(0, 0, 0, 0.026);
+  border: 1px solid rgba(0, 0, 0, .05); //grey background for depressed button
+
+  &:hover {
+    border: 1px solid rgba(0, 0, 0, .07);
+  }
 
   &.primary--text {
     color: #878278 !important;
@@ -1075,19 +1120,26 @@ nav.v-navigation-drawer {
   }
 }
 
-.theme--light.v-btn {
-  color: rgba(0, 0, 0, 0.75);
-}
-
 .theme--dark.v-btn.v-btn--has-bg {
   //dark depresseed button background
   background-color: rgba(255, 255, 255, 0.1);
+
+}
+
+//default font color for standard button
+.theme--light.v-btn {
+  color: rgba(0, 0, 0, 0.75);
 }
 
 .v-btn {
   font-family: $body-font-family;
   font-size: 0.8rem !important;
   letter-spacing: 0.0071428571em !important;
+}
+
+//left button icon margin
+.v-application--is-ltr .v-btn__content .v-icon--left {
+  margin-right: 6px; //default is 8
 }
 
 .v-btn:not(.v-btn--round).v-size--small {
@@ -1099,13 +1151,8 @@ nav.v-navigation-drawer {
 }
 
 .v-btn:not(.v-btn--round).v-size--default {
-  padding: 0 14px;
-}
-
-@media only screen and (min-width: 601px) {
-  .v-btn:not(.v-btn--round).v-size--default {
-    height: 31px;
-  }
+  padding: 0 12px;
+  height: 32px;
 }
 
 // icon colors

@@ -29,7 +29,7 @@ export default new Vuetify({
         background: "#f9f9f9",
         anchor: "#56688c", //link color
         accent: "#333333", //#44607c
-        primary: "#94928f", //94928f
+        primary: "#85837e", //94928f //7b7976 //84827F
         secondary: "#292929", //dark headers
         error: "#8e2e30",
         info: "#000000",
