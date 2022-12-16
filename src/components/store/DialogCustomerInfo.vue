@@ -17,7 +17,8 @@
           <v-btn
             small
             icon
-            style="position: absolute; right: 10px; top: 10px"
+            class="grey lighten-4"
+            style="position: absolute; right: 20px; top: 16px"
             @click="editing ? (isOpen = false) : resetForm()"
           >
             <v-icon size="20">mdi-close</v-icon>
@@ -32,7 +33,6 @@
                   hide-details
                   autocomplete="new-password"
                   dense
-                  outlined
                   :autofocus="!editing"
                   v-model="form.firstName"
                   label="First Name*"
