@@ -337,7 +337,7 @@
             <v-btn
               outlined
               color="primary"
-              class="mr-5"
+              class="mr-6"
               @click.stop="showFilters = !showFilters"
             >
               <v-icon left>mdi-filter-variant</v-icon>
@@ -346,7 +346,7 @@
             <!-- Search -->
             <div class="d-flex">
               <v-text-field
-                class="mr-12"
+                class="mr-10"
                 outlined
                 placeholder="Search"
                 prepend-inner-icon="mdi-magnify"
@@ -359,7 +359,7 @@
             </div>
 
             <!-- Show # of garments selected -->
-            <div class="d-flex mr-4">
+            <div class="d-flex mr-3 grey--text">
               {{ selectedGarments.length }} garments selected
             </div>
             <div class="d-flex">
@@ -377,11 +377,11 @@
                   <v-btn
                     v-show="selectedGarments.length"
                     depressed
-                    class="ml-2 primary--text"
+                    class="ml-3 primary--text"
                     :disabled="!selectedGarments.length"
                     @click="selectedGarments = []"
                   >
-                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon> -->
+                    <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon>
                     Clear Selection
                   </v-btn>
                 </template>
@@ -1084,7 +1084,7 @@ export default {
       options: {
         groupBy: [],
         groupDesc: [],
-        itemsPerPage: 200,
+        itemsPerPage: 120,
         multiSort: false,
         mustSort: false,
         page: 1,

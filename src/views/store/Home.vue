@@ -45,7 +45,7 @@
             @click="$refs.DialogCustomerInfo.open()"
             class="mr-2"
           >
-            <v-icon dark left size="18">mdi-plus</v-icon>Add Customer</v-btn
+            <v-icon dark left size="17">mdi-plus</v-icon>Add Customer</v-btn
           >
           <v-btn
             elevation="0"

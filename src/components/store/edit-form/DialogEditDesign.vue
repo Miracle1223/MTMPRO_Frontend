@@ -267,7 +267,7 @@
                   "
                   @click="secondFabric = !secondFabric"
                   small
-                  depressed
+                  text
                   class="primary--text"
                   style="margin-top: -7px"
                 >
@@ -316,7 +316,7 @@
                       v-bind="attrs"
                       v-on="on"
                       small
-                      depressed
+                      outlined
                       class="primary--text"
                       style="margin-top: -7px"
                       id="template-button"
@@ -326,7 +326,7 @@
                     </v-btn>
                   </template>
                   <v-sheet v-if="templates && templates.length">
-                    <div class="py-1">
+                    <div class="pa-2">
                       <form autocomplete="off">
                         <v-text-field
                           v-model="searchTemplates"
@@ -334,14 +334,13 @@
                           dense
                           clearable
                           hide-details
-                          solo
-                          flat
+                          outlined
                           prepend-inner-icon="mdi-magnify"
                           placeholder="Search Templates"
                         ></v-text-field>
                       </form>
                     </div>
-                    <v-divider></v-divider>
+                    <!-- <v-divider></v-divider> -->
                     <v-list
                       dense
                       class="scrollable custom-scroll"

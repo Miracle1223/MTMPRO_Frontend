@@ -2,15 +2,20 @@
 
 //BREAKPOINTS
 $grid-breakpoints: (
-  'xs': 0, //mobile phone
-  'sm': 600px, //tablet
-  'md': 960px, //default:1264 laptop, small desktop
-  'lg': 1536px, // - 24px, Hi res laptop of desktop
-  'xl': 1904px, // - 24px //1536px large desktop
+  'xs': 0,
+  //mobile phone
+  'sm': 600px,
+  //tablet
+  'md': 960px,
+  //default:1264 laptop, small desktop
+  'lg': 1536px,
+  // - 24px, Hi res laptop of desktop
+  'xl': 1904px,
+  // - 24px //1536px large desktop
 );
 
 //GLOBALS
-$border-radius-root: 3px; //3px
+$border-radius-root: 5px; //3px
 $body-font-family: "Lato", sans-serif !default;
 // //custom
 // $title-font: 'Lato', 'Roboto', sans-serif;
@@ -24,7 +29,7 @@ $toolbar-elevation: 0 !default; //4 default
 $navigation-drawer-border-width: 0px !default;
 
 //BUTTONS
-$btn-border-radius: 3px;
+$btn-border-radius: 5px;
 $btn-font-weight: 400;
 $btn-letter-spacing: 0.03rem;
 $btn-text-transform: none !default;
@@ -45,7 +50,7 @@ $tooltip-padding: 4px 8px !default;
 
 //CARDS
 //card titles
-$card-border-radius: 6px;
+$card-border-radius: 7px;
 $card-title-font-size: 1.2rem; //title size
 $card-title-font-weight: 400; //title weight
 $card-title-letter-spacing: normal;

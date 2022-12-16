@@ -4,7 +4,8 @@
       <v-fade-transition>
         <div>
           <v-btn
-            depressed
+            outlined
+            color="primary"
             class="primary--text mb-7"
             @click="activePreviewMode"
           >
