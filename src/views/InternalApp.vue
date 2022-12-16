@@ -178,10 +178,11 @@
                 v-for="link in filteredStoreLinks"
                 text
                 depressed
-                class="primary-menu px-5"
+                class="primary-menu px-4"
                 :key="'store-' + link.title"
                 :to="link.path"
                 :disabled="storeId === null"
+                :ripple="false"
               >
                 <!-- <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
                   link.icon
