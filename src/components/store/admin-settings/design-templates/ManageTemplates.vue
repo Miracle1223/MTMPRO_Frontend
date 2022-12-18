@@ -72,7 +72,7 @@
               @click="EditTemplate(item)"
               :loading="btnloader === item.id"
             >
-              <!-- <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon> -->
+              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
               Edit
             </v-btn>
             <v-btn

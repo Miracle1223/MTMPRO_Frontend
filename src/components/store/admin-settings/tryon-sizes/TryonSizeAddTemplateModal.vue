@@ -3,11 +3,11 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="800"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card class="pt-3 pl-3 pr-5 pb-5">
+    <v-card class="pt-5 pl-5 pr-7 pb-7">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
@@ -25,12 +25,12 @@
         style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
-          <div>Select a Garment</div>
           <v-fade-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1"
-              >{{ selectedManfGarment.manufacturer }}
-              {{ selectedManfGarment.garment }}</v-card-text
-            >
+            <div v-if="formStep > 1">
+              {{ selectedManfGarment.manufacturer }}
+              {{ selectedManfGarment.garment }}
+            </div>
+            <div v-else>Select a Garment</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
@@ -40,38 +40,42 @@
           >
           <v-data-table
             :search="search"
-            class="action-icon"
             :headers="headers"
             :items="itemsforTemplate"
             item-key="name+manufacturer.name"
-            :sort-by="['manufacturer.name', 'name']"
-            :sort-desc="[false, false]"
-            multi-sort
+            :sort-by="'manufacturer.name'"
+            :sort-asc="true"
             :loading="false"
-            no-data-text="No Data"
+            no-data-text="No garments available"
             :items-per-page="5"
             @click:row="(item) => selectItem(item)"
-            hide-default-header
           >
             <template v-slot:top>
               <v-text-field
-                class="ml-n3"
-                flat
-                solo
+                class="mt-2 mb-3"
+                outlined
                 prepend-inner-icon="mdi-magnify"
                 v-model="search"
-                label="Search"
+                placeholder="Search Garments"
                 clear-icon="pb-10"
                 hide-details
+                style="max-width: 200px"
+                dense
               ></v-text-field>
             </template>
             <template v-slot:[`item.action`]="{ item }">
-              <v-radio-group dense v-model="item.action" hide-details>
+              <v-radio-group
+                dense
+                v-model="item.action"
+                hide-details
+                style="width: min-content"
+                class="mr-0"
+              >
                 <v-radio @click="selectItem(item)" :value="true" />
               </v-radio-group>
             </template>
           </v-data-table>
-          <div class="mb-5">
+          <div class="mt-0 mb-5">
             <v-btn
               color="primary"
               @click="formStep = 2"
@@ -85,18 +89,21 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
-          <div>Try-on Size Name</div>
           <v-fade-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">{{
-              templateName
-            }}</v-card-text>
+            <div v-if="formStep > 2">
+              {{ size }}
+              {{ length }}
+            </div>
+            <div v-else>Select Try-on Size</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0"
-            >What is the name of this new try-on size?</v-card-text
+            >What is the size and length? <br /><span
+              >Example: '42 Reg'</span
+            ></v-card-text
           >
-          <div class="mt-5 mb-5 d-flex align-center" style="max-width: 400px">
+          <div class="mt-6 mb-5 d-flex align-center">
             <v-text-field
               autofocus
               hide-details
@@ -107,6 +114,7 @@
               pattern="[0-9]*"
               placeholder="Number"
               v-model="size"
+              style="max-width: 200px"
             ></v-text-field>
             <v-select
               class="text-capitalize ml-4"
@@ -114,7 +122,11 @@
               :items="filteredLengths"
               v-model="length"
               required
+              outlined
+              dense
+              hide-details
               :menu-props="{ offsetY: true }"
+              style="max-width: 200px"
             >
             </v-select>
           </div>
@@ -131,11 +143,10 @@
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3"> Try-on Size Template </v-stepper-step>
+        <v-stepper-step step="3"> Add Dimensions </v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
-            >Almost done! Click below to create your template and begin
-            designing.</v-card-text
+            >Click below to add dimensions for this try-on size.</v-card-text
           >
           <div>
             <v-btn
@@ -143,8 +154,9 @@
               elevation="0"
               class="mr-2"
               @click="continueAddTemplate()"
+              large
             >
-              <v-icon left>mdi-playlist-edit</v-icon> Try-on Size Template
+              Continue<v-icon right size="16">mdi-arrow-right</v-icon>
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
@@ -182,15 +194,13 @@ export default {
       disableBtn: false,
       selectedManfGarment: {},
       headers: [
-        { text: "Manufacturer", value: "manufacturer.name", width: "50%" },
-        { text: "Garments", value: "garmentName", width: "50%" },
         {
           text: "",
           value: "action",
           sortable: false,
-          align: "right",
-          width: "50px",
         },
+        { text: "Manufacturer", value: "manufacturer.name" },
+        { text: "Garment", value: "garmentName" },
       ],
       size: "",
       length: null,
@@ -330,16 +340,13 @@ export default {
   }
 }
 .v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 30px;
+  td:first-of-type,
+  th:first-of-type {
+    width: 50px;
   }
-
-  thead th span,
-  thead th i {
-    visibility: visible;
-    position: absolute;
-    background: blue;
+  td:nth-of-type(2),
+  th:nth-of-type(2) {
+    width: 190px;
   }
   .v-data-table__wrapper {
     min-height: 200px;

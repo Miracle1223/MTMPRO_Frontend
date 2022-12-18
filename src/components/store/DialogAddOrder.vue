@@ -1,25 +1,25 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="370">
     <v-card>
       <v-card-title class="title">Add Order</v-card-title>
       <v-card-text class="pt-0">
-        <div class="pb-3">
-          Which customer would you like to add an order for?
-        </div>
+        <div class="pb-3">Please select a customer to continue</div>
         <v-autocomplete
           append-icon=""
           autofocus
           dense
+          outlined
           :items="sortedArray"
           item-text="name"
           item-value="id"
           v-model="customerId"
-          placeholder="Customer Name"
+          placeholder="Search Customers"
           :search-input.sync="searchInput"
           :hide-no-data="searchInput ? false : true"
           ref="customerName"
           @click:clear="clearCustomer()"
           clearable
+          prepend-inner-icon="mdi-magnify"
         >
           <template v-slot:no-data>
             <v-list-item @click="goToClientPage()">

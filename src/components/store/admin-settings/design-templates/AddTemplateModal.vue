@@ -3,11 +3,11 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="800"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card class="pt-3 pl-3 pr-5 pb-5">
+    <v-card class="pt-5 pl-5 pr-7 pb-7">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
@@ -25,12 +25,12 @@
         style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
-          <div>Select Garment</div>
           <v-fade-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1"
-              >{{ selectedManfGarment.manufacturer }}
-              {{ selectedManfGarment.garment }}</v-card-text
-            >
+            <div v-if="formStep > 1">
+              {{ selectedManfGarment.manufacturer }}
+              {{ selectedManfGarment.garment }}
+            </div>
+            <div v-else>Select a Garment</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
@@ -48,10 +48,6 @@
             no-data-text="No garments available"
             :items-per-page="5"
             @click:row="(item) => selectItem(item)"
-            :footer-props="{
-              prevIcon: 'mdi-arrow-left',
-              nextIcon: 'mdi-arrow-right',
-            }"
           >
             <template v-slot:top>
               <v-text-field
@@ -59,7 +55,7 @@
                 outlined
                 prepend-inner-icon="mdi-magnify"
                 v-model="search"
-                label="Search Garments"
+                placeholder="Search Garments"
                 clear-icon="pb-10"
                 hide-details
                 style="max-width: 200px"
@@ -67,17 +63,18 @@
               ></v-text-field>
             </template>
             <template v-slot:[`item.action`]="{ item }">
-              <v-simple-checkbox
-                v-model="item.action"
-                @click="selectItem(item)"
-                :value="true"
+              <v-radio-group
                 dense
+                v-model="item.action"
+                hide-details
                 style="width: min-content"
                 class="mr-0"
-              />
+              >
+                <v-radio @click="selectItem(item)" :value="true" />
+              </v-radio-group>
             </template>
           </v-data-table>
-          <div class="mt-n8 mb-5">
+          <div class="mt-0 mb-5">
             <v-btn
               color="primary"
               @click="formStep = 2"
@@ -91,16 +88,16 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
-          <div>Name Template</div>
           <v-fade-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">{{
-              templateName
-            }}</v-card-text>
+            <div v-if="formStep > 2">
+              {{ templateName }}
+            </div>
+            <div v-else>Name Template</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0"
-            >What is the name of this new template? <br /><span
+            >What is the name of this template? <br /><span
               >Example: '2 Button Notch Lapel'</span
             ></v-card-text
           >
@@ -130,8 +127,7 @@
         <v-stepper-step step="3"> Add Style Options</v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
-            >Click below to prefill style options for this
-            template.</v-card-text
+            >Click below to select style options for this template.</v-card-text
           >
           <div>
             <v-btn
@@ -139,8 +135,9 @@
               elevation="0"
               class="mr-2"
               @click="continueAddTemplate()"
+              large
             >
-              <v-icon left>mdi-playlist-plus</v-icon> Prefill Style Options
+              Continue<v-icon right size="16">mdi-arrow-right</v-icon>
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
@@ -273,19 +270,12 @@ export default {
 .v-data-table::v-deep {
   td:first-of-type,
   th:first-of-type {
-    width: 70px;
+    width: 50px;
   }
   td:nth-of-type(2),
   th:nth-of-type(2) {
-    width: 160px;
+    width: 190px;
   }
-
-  // thead th span,
-  // thead th i {
-  //   visibility: visible;
-  //   position: absolute;
-  //   background: blue;
-  // }
   .v-data-table__wrapper {
     min-height: 200px;
   }

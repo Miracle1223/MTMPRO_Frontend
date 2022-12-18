@@ -43,11 +43,11 @@
               <v-tab href="#tags">Customer Tags</v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Autofill Templates</v-card-text
+                >Templates</v-card-text
               >
               <v-tab href="#template">Style Templates</v-tab>
               <v-tab href="#measurement_template">Measurement Templates</v-tab>
-              <v-tab href="#tryon_template">Try-on sizes</v-tab>
+              <v-tab href="#tryon_template">Try-on Sizes</v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text

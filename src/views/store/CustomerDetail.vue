@@ -5,7 +5,7 @@
         class="py-0"
         :class="
           $vuetify.breakpoint.mdAndUp
-            ? 'px-10'
+            ? 'px-9'
             : $vuetify.breakpoint.xs
             ? 'px-0'
             : ''
@@ -25,7 +25,7 @@
       <v-card flat>
         <!--Heading-->
         <v-card-title
-          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-5 pt-3'"
+          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-3 pt-3'"
         >
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
@@ -55,13 +55,14 @@
                 </v-avatar>
                 <v-icon
                   v-else
-                  size="60"
+                  size="70"
                   class="mr-3 d-flex"
-                  color="grey lighten-2"
-                  style="margin-top: -4px"
+                  color="grey lighten-3"
+                  style="margin-top: -1px; margin-left: -4px"
                 >
                   mdi-account-circle
                 </v-icon>
+                <!-- <v-divider vertical class="mr-4"></v-divider> -->
                 <div class="d-flex flex-column" style="height: 100%">
                   <v-card-title
                     class="headline pl-0 pr-0 pt-0 pb-3 d-flex align-self-start"
@@ -238,10 +239,12 @@
     <div>
       <!-- Tabs -->
       <v-tabs ref="tabs" v-model="tab" class="horizontal">
-        <v-tab href="#orders"> Orders </v-tab>
-        <v-tab href="#measurements"> Measurements </v-tab>
-        <v-tab href="#alterations" v-if="isAltsEnabled"> Alterations </v-tab>
-        <v-tab href="#wardrobe">
+        <v-tab href="#orders" :ripple="false"> Orders </v-tab>
+        <v-tab href="#measurements" :ripple="false"> Measurements </v-tab>
+        <v-tab href="#alterations" v-if="isAltsEnabled" :ripple="false">
+          Alterations
+        </v-tab>
+        <v-tab href="#wardrobe" :ripple="false">
           <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
           > -->
