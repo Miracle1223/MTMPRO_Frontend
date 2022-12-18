@@ -12,7 +12,7 @@
           class="btn-xs-100 elevation-0"
           data-tour-step="4"
         >
-          <v-icon size="18" dark left>mdi-plus</v-icon>
+          <v-icon size="17" dark left>mdi-plus</v-icon>
           Add Measurements
         </v-btn>
       </v-card-text>

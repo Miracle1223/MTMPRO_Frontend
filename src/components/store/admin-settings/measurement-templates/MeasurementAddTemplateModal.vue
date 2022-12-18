@@ -25,53 +25,56 @@
         style="box-shadow: none"
       >
         <v-stepper-step dark step="1" :complete="formStep > 1">
-          <div>Select a Garment</div>
           <v-fade-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1"
-              >{{ selectedManfGarment.manufacturer }}
-              {{ selectedManfGarment.garment }}</v-card-text
-            >
+            <div v-if="formStep > 1">
+              {{ selectedManfGarment.manufacturer }}
+              {{ selectedManfGarment.garment }}
+            </div>
+            <div v-else>Select a Garment</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
           <v-card-text class="px-0 pt-0"
-            >Which garment would you like to create a try-on size
-            for?</v-card-text
+            >Which garment would you like to create a template for?</v-card-text
           >
           <v-data-table
             :search="search"
-            class="action-icon"
             :headers="headers"
             :items="itemsforTemplate"
             item-key="name+manufacturer.name"
-            :sort-by="['manufacturer.name', 'name']"
-            :sort-desc="[false, false]"
-            multi-sort
+            :sort-by="'manufacturer.name'"
+            :sort-asc="true"
             :loading="false"
-            no-data-text="No Data"
+            no-data-text="No garments available"
             :items-per-page="5"
             @click:row="(item) => selectItem(item)"
-            hide-default-header
           >
             <template v-slot:top>
               <v-text-field
-                class="ml-n3"
-                flat
-                solo
+                class="mt-2 mb-3"
+                outlined
                 prepend-inner-icon="mdi-magnify"
                 v-model="search"
-                label="Search"
+                placeholder="Search Garments"
                 clear-icon="pb-10"
                 hide-details
+                style="max-width: 200px"
+                dense
               ></v-text-field>
             </template>
             <template v-slot:[`item.action`]="{ item }">
-              <v-radio-group dense v-model="item.action" hide-details>
+              <v-radio-group
+                dense
+                v-model="item.action"
+                hide-details
+                style="width: min-content"
+                class="mr-0"
+              >
                 <v-radio @click="selectItem(item)" :value="true" />
               </v-radio-group>
             </template>
           </v-data-table>
-          <div class="mb-5">
+          <div class="mt-0 mb-5">
             <v-btn
               color="primary"
               @click="formStep = 2"
@@ -85,17 +88,17 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
-          <div>Try-on Size Name</div>
           <v-fade-transition>
-            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 2">{{
-              templateName
-            }}</v-card-text>
+            <div v-if="formStep > 2">
+              {{ templateName }}
+            </div>
+            <div v-else>Name Template</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0"
-            >What is the name of this new try-on size?</v-card-text
-          >
+            >What is the name of this template?<span></span
+          ></v-card-text>
           <div class="mt-10 mb-5" style="max-width: 400px">
             <v-text-field
               autofocus
@@ -119,11 +122,10 @@
             <v-btn text @click="formStep = 1"> Back </v-btn>
           </div>
         </v-stepper-content>
-        <v-stepper-step step="3"> Measurement Template </v-stepper-step>
+        <v-stepper-step step="3"> Add Measurements</v-stepper-step>
         <v-stepper-content step="3">
           <v-card-text class="px-0 pt-0 pb-5"
-            >Almost done! Click below to create your template and begin
-            designing.</v-card-text
+            >Click below to add measurements for this template.</v-card-text
           >
           <div>
             <v-btn
@@ -131,8 +133,9 @@
               elevation="0"
               class="mr-2"
               @click="continueAddTemplate()"
+              large
             >
-              <v-icon left>mdi-playlist-edit</v-icon> Measurement Template
+              Continue<v-icon right size="16">mdi-arrow-right</v-icon>
             </v-btn>
             <v-btn text @click="formStep = 2"> Back </v-btn>
           </div>
@@ -265,16 +268,13 @@ export default {
   }
 }
 .v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 30px;
+  td:first-of-type,
+  th:first-of-type {
+    width: 50px;
   }
-
-  thead th span,
-  thead th i {
-    visibility: visible;
-    position: absolute;
-    background: blue;
+  td:nth-of-type(2),
+  th:nth-of-type(2) {
+    width: 190px;
   }
   .v-data-table__wrapper {
     min-height: 200px;

@@ -118,7 +118,7 @@
                       @click="$refs.addGarmentModal.open()"
                       elevation="0"
                     >
-                      <v-icon left size="18">mdi-plus</v-icon>
+                      <v-icon left size="17">mdi-plus</v-icon>
                       <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
                       >Garments
                     </v-btn>
@@ -169,13 +169,13 @@
                       class="responsive-button error--text"
                       :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
                       @click="removeItem()"
-                      text
+                      outlined
                     >
-                      <v-icon left color="error" size="18"
+                      <v-icon left color="error" size="17"
                         >mdi-trash-can-outline</v-icon
                       >
                       <span v-if="$vuetify.breakpoint.smAndUp"
-                        >Delete Empty Order</span
+                        >Delete Order</span
                       ><span v-else>Delete</span>
                     </v-btn>
                   </div>
@@ -259,12 +259,13 @@
                   class="empty-card d-flex align-center justify-center"
                   @click="$refs.addGarmentModal.open()"
                   :ripple="{ class: 'black--text' }"
+                  style="margin-left: -4px"
                 >
                   <div class="d-block text-center">
-                    <v-icon size="30" color="primary">mdi-plus</v-icon>
-                    <v-card-text
-                      class="pt-0 primary--text"
-                      style="letter-spacing: 0.03rem"
+                    <v-icon size="40" color="primary lighten-3"
+                      >mdi-plus</v-icon
+                    >
+                    <v-card-text class="pt-0 primary--text"
                       >Add Garments</v-card-text
                     >
                   </div>
@@ -1540,17 +1541,15 @@ export default {
 
 .empty-card {
   height: 260px;
-  border: 1px dashed #000;
-  border-radius: 3px;
+  border: 2px dashed rgba(0, 0, 0, 0.107);
+  stroke-dashoffset: 2px;
+  border-radius: 6px;
   cursor: pointer;
   background: rgba(0, 0, 0, 0.014);
   transition: all 0.2s ease;
 
   // .v-icon {
   // color: rgba(0,0,0,.014);
-  //   -webkit-transition: none !important;
-  //   -moz-transition: none !important;
-  //   -o-transition: none !important;
   //   transition: all 0.3s ease;
   // }
   // div {
