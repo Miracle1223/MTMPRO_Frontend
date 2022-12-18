@@ -214,11 +214,11 @@ html {
 // dense item height
 .v-list-item--dense,
 .v-list--dense .v-list-item {
-  min-height: 34px !important;
-  height: 34px !important;
+  min-height: 36px !important;
+  height: 36px !important;
 
   i {
-    margin-top: -6px;
+    margin-top: -5px;
   }
 }
 
@@ -1102,7 +1102,10 @@ nav.v-navigation-drawer {
 }
 
 // standard grey depressed button
-.theme--light.v-btn.v-btn--has-bg:not(.primary) {
+.theme--light.v-btn.v-btn--has-bg:not(.primary),
+.theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined) //required .standard-grey
+
+  {
   background-color: rgba(0, 0, 0, 0.026);
   border: 1px solid rgba(0, 0, 0, .05);
 

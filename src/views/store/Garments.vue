@@ -792,51 +792,50 @@
                   <v-list dense class="py-0">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
-                      v-if="isStandAlone"
-                      class="pl-4 pr-10"
                       @click="navToOrderDetail(item.order, item.customer_id)"
                     >
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to Order </v-list-item-title>
-                    </v-list-item>
-                    <!-- Else open in new tab -->
-                    <v-list-item
-                      v-else
-                      class="pl-4 pr-10"
-                      @click="
-                        navToOrderDetailNewTab(item.order, item.customer_id)
-                      "
-                    >
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-arrow-right-thin</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title
-                        >Go to Order
-                        <v-icon
-                          class="ml-2"
-                          style="margin-top: -2px"
+                      <v-list-item-title>Go to Order </v-list-item-title
+                      ><v-btn
+                        style="
+                          position: absolute;
+                          margin-left: 120px !important;
+                        "
+                        v-if="!isStandAlone"
+                        @click="
+                          navToOrderDetailNewTab(item.order, item.customer_id)
+                        "
+                        icon
+                        small
+                        label
+                        class="standard-grey ml-3"
+                        ><v-icon
                           size="16"
-                          color="grey"
+                          color="grey darken-3"
+                          style="margin-top: 0"
                           >mdi-open-in-new</v-icon
-                        >
-                      </v-list-item-title>
+                        ></v-btn
+                      >
                     </v-list-item>
-                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
+
+                    <v-list-item @click="lookup(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>List Order</v-list-item-title>
+                      <v-list-item-title
+                        >List All Garments from Order</v-list-item-title
+                      >
                     </v-list-item>
-                    <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+                    <v-list-item @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Preview PDF</v-list-item-title>
                     </v-list-item>
 
-                    <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
+                    <v-list-item @click="downloadPdf(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-tray-arrow-down</v-icon>
                       </v-list-item-icon>
