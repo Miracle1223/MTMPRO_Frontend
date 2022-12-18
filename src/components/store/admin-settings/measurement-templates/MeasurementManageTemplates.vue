@@ -3,15 +3,8 @@
     <v-card flat>
       <v-card-title class="headline pb-4">Measurement Templates</v-card-title>
       <v-card-text>
-        Create measurement templates to apply preselected measurements on any
-        garment.
-        <!-- <a
-          href="https://my.mtmpro.com/support-site#/76"
-          target="_blank"
-          class="ml-2"
-          >Learn more</a
-        > -->
-        <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
+        Create flexible measurement templates to apply preselected measurements,
+        allowances, and options to any set of customer measurements.
       </v-card-text>
       <v-card-text
         class="pb-3"
@@ -22,20 +15,19 @@
           id="new-form"
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Try-on Size
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Measurement Template
         </v-btn>
         <v-text-field
           placeholder="Search Templates"
           v-model="search"
-          solo
-          flat
+          outlined
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
       <v-card-text class="pt-0">
@@ -53,7 +45,11 @@
           :sort-desc="[false, false]"
         >
           <template v-slot:[`group.header`]="{ group }">
-            <td class="font-weight-bold">{{ group }}</td>
+            <td>
+              <v-card-title class="title pt-4 pl-0 pr-0 pb-2">{{
+                group
+              }}</v-card-title>
+            </td>
             <td></td>
             <td></td>
           </template>
@@ -80,9 +76,6 @@
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
             >
-              <!-- <v-icon size="20" class="mr-2" color="grey darken-3"
-                >mdi-form-textbox</v-icon
-              > -->
               Rename
             </v-btn>
             <v-btn
@@ -91,9 +84,9 @@
               class="mr-2 primary--text"
               @click="copyTemplate(item)"
             >
-              <v-icon size="15" class="mr-2" color="primary"
+              <!-- <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
-              >
+              > -->
               Copy
             </v-btn>
             <v-btn
@@ -167,7 +160,7 @@ export default {
       stores: null,
       headers: [
         { text: "Garment", value: "garmentName", width: "50%" },
-        { text: "Try-on Size", value: "name", width: "50%" },
+        { text: "Template Name", value: "name", width: "50%" },
         { value: "action", sortable: false, align: "right", width: "300px" },
       ],
       loadingModal: false,
