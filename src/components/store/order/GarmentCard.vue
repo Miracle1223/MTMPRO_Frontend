@@ -1232,6 +1232,7 @@ import {
   invalidStatus,
   importantStatuses,
   garmentStatuses,
+  convertMeasurementTemplates,
 } from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
@@ -2398,7 +2399,7 @@ export default {
         const resp = await this.$http.get(
           `/measurement-template/details/${vm.storeId}?manu=${param.id}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         if (vm.garment.form.garmentType) {
           vm.measurementTemplates = vm.measurementTemplates.filter(
             (el) => el.garmentType.name === vm.garment.form.garmentType.name

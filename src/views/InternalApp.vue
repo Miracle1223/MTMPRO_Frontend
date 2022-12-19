@@ -624,6 +624,19 @@ export default Vue.extend({
       localStorage.removeItem("storeName");
       localStorage.removeItem("orderId");
     },
+    addNewCustomer(cust) {
+      if (!cust.isUserDeActive) {
+        this.customers.push(cust);
+        this.$router.push("/customers/" + cust.id + "?tab=orders");
+      } else {
+        const obj = {
+          message:
+            "Please contact your company administrator to see your customers",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     // openSnackbar(obj) {
     //   const vm = this;
     //   vm.snackbarMessage = obj.message;

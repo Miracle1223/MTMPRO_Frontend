@@ -229,7 +229,7 @@
 
                     <v-spacer></v-spacer>
 
-                    <!-- try-on size -->
+                    <!-- measurement template -->
                     <v-menu
                       left
                       offset-y
@@ -244,6 +244,95 @@
                         templates &&
                         templates.length &&
                         getMeasurementTemplateForManu(cf).length
+                      "
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                          v-bind="attrs"
+                          v-on="on"
+                          small
+                          depressed
+                          class="primary--text mr-2"
+                          style="margin-top: -7px"
+                        >
+                          <v-icon left color="grey darken-1">
+                            mdi-menu-down
+                          </v-icon>
+                          Templates
+                        </v-btn>
+                      </template>
+                      <v-sheet v-if="templates && templates.length">
+                        <div class="py-1">
+                          <form autocomplete="off">
+                            <v-text-field
+                              v-model="searchTemplates"
+                              autofocus
+                              dense
+                              clearable
+                              hide-details
+                              solo
+                              flat
+                              prepend-inner-icon="mdi-magnify"
+                              placeholder="Search Sizes"
+                            ></v-text-field>
+                          </form>
+                        </div>
+                        <v-divider></v-divider>
+                        <v-list
+                          dense
+                          class="scrollable custom-scroll"
+                          style="max-height: 298px"
+                        >
+                          <v-list-item
+                            class="pl-4 pr-10"
+                            v-for="(
+                              template, index
+                            ) in getMeasurementTemplateForManu(cf)"
+                            :key="index"
+                            @click="selectedTemplate(template)"
+                          >
+                            <v-list-item-title>{{
+                              template.name
+                            }}</v-list-item-title>
+                          </v-list-item>
+                        </v-list>
+                      </v-sheet>
+                      <v-sheet v-else class="py-1">
+                        <v-card-text v-if="!$auth.isStoreUser">
+                          There are no templates available for this garment.
+                          <div class="mt-2">
+                            <router-link
+                              :to="'/admin-settings?tab=measurement_template'"
+                              target="_blank"
+                              >Click here to create a template</router-link
+                            >
+                            <v-icon size="16" color="grey" class="ml-1"
+                              >mdi-open-in-new</v-icon
+                            >
+                          </div>
+                        </v-card-text>
+                        <v-card-text v-else-if="$auth.isStoreUser">
+                          No template available. Please ask your Administrator
+                          to create a template for this garment.
+                        </v-card-text>
+                      </v-sheet>
+                    </v-menu>
+
+                    <!-- try-on size -->
+                    <v-menu
+                      left
+                      offset-y
+                      transition="slide-y-transition"
+                      max-width="300px"
+                      v-if="
+                        cf.name !== 'body profile' &&
+                        cf.name !== 'fabric' &&
+                        cf.name !== 'customer photos' &&
+                        !previewMode &&
+                        !searchFields &&
+                        templates &&
+                        templates.length &&
+                        getTryonSizeTemplateForManu(cf).length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -287,7 +376,7 @@
                             class="pl-4 pr-10"
                             v-for="(
                               template, index
-                            ) in getMeasurementTemplateForManu(cf)"
+                            ) in getTryonSizeTemplateForManu(cf)"
                             :key="index"
                             @click="selectedTemplate(template)"
                           >
@@ -809,14 +898,35 @@ export default {
         });
       });
     },
-    sortedTemplates() {
-      let filteredArray = this.templates;
+    measurementTemplates() {
+      return this.templates.filter((el) => !el.tid.startsWith("tryon"));
+    },
+    tryonSizeTemplates() {
+      return this.templates.filter((el) => el.tid.startsWith("tryon"));
+    },
+    sortedMeasurementTemplates() {
+      let filteredArray = this.measurementTemplates;
       if (this.searchTemplates) {
         const lowerSearchString = this.searchTemplates.toLowerCase();
         filteredArray = filteredArray.filter((template) => {
           return template.name.toLowerCase().includes(lowerSearchString);
         });
       }
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      return filteredArray.slice().sort(compare);
+    },
+    sortedTryonSizeTemplates() {
+      let filteredArray = this.tryonSizeTemplates;
+      // if (this.searchTemplates) {
+      //   const lowerSearchString = this.searchTemplates.toLowerCase();
+      //   filteredArray = filteredArray.filter((template) => {
+      //     return template.name.toLowerCase().includes(lowerSearchString);
+      //   });
+      // }
       function compare(a, b) {
         if (a.name < b.name) return -1;
         if (a.name > b.name) return 1;
@@ -1245,10 +1355,17 @@ export default {
     async continueAddTemplateValues(param, enableDeviation) {
       const vm = this;
       try {
-        const resp = await vm.$http.get(
-          `/measurement-template/single/${param.id}`
-        );
-        vm.templateData = resp.data;
+        if (param.tid.startsWith("tryon")) {
+          const resp = await vm.$http.get(
+            `/tryon-size-template/single/${param.id}`
+          );
+          vm.templateData = resp.data;
+        } else {
+          const resp = await vm.$http.get(
+            `/measurement-template/single/${param.id}`
+          );
+          vm.templateData = resp.data;
+        }
         vm.enableDeviation = enableDeviation;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
@@ -1350,9 +1467,17 @@ export default {
       return arr[2] == "display";
     },
     getMeasurementTemplateForManu(cf) {
-      return this.sortedTemplates.filter((template) => {
+      return this.sortedMeasurementTemplates.filter((template) => {
         return (
           template.garmentType.name === cf.name &&
+          template.manufacturer.id == cf.manufacturer.id
+        );
+      });
+    },
+    getTryonSizeTemplateForManu(cf) {
+      return this.sortedTryonSizeTemplates.filter((template) => {
+        return (
+          template.garmentType.name === cf.garmentType.name &&
           template.manufacturer.id == cf.manufacturer.id
         );
       });

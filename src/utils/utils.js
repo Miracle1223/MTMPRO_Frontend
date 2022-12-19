@@ -14,6 +14,18 @@ const getParsedJson = function (v) {
   }
 };
 
+const convertMeasurementTemplates = (templates) => {
+  for (const template of templates) {
+    if (template.hasOwnProperty("name")) {
+      template.tid = "measurement" + template.id;
+    } else {
+      template.tid = "tryon" + template.id;
+      template.name = `${template.size} ${template.length}`;
+    }
+  }
+  return templates;
+};
+
 const checkCondition = (curField, obj) => {
   const index = curField.selectedItem;
   if (Array.isArray(index)) {
@@ -1188,6 +1200,7 @@ const alterationActions = [
 ];
 
 export {
+  convertMeasurementTemplates,
   isNotNullish,
   isNullish,
   getParsedJson,
