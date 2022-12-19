@@ -471,8 +471,8 @@
 </template>
 
 <script lang="ts">
-import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
-import DialogAddOrder from "@/components/store/DialogAddOrder";
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
+import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
