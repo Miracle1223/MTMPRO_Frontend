@@ -241,9 +241,7 @@
                         cf.name !== 'customer photos' &&
                         !previewMode &&
                         !searchFields &&
-                        templates &&
-                        templates.length &&
-                        getMeasurementTemplateForManu(cf).length
+                        measurementTemplates.length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -261,7 +259,11 @@
                           Templates
                         </v-btn>
                       </template>
-                      <v-sheet v-if="templates && templates.length">
+                      <v-sheet
+                        v-if="
+                          measurementTemplates && measurementTemplates.length
+                        "
+                      >
                         <div class="py-1">
                           <form autocomplete="off">
                             <v-text-field
@@ -324,15 +326,15 @@
                       offset-y
                       transition="slide-y-transition"
                       max-width="300px"
+                      :close-on-content-click="false"
+                      :close-on-click="false"
                       v-if="
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
                         !previewMode &&
                         !searchFields &&
-                        templates &&
-                        templates.length &&
-                        getTryonSizeTemplateForManu(cf).length
+                        tryonSizeTemplates.length
                       "
                     >
                       <template v-slot:activator="{ on, attrs }">
@@ -350,41 +352,60 @@
                           Try-on Sizes
                         </v-btn>
                       </template>
-                      <v-sheet v-if="templates && templates.length">
-                        <div class="py-1">
-                          <form autocomplete="off">
-                            <v-text-field
-                              v-model="searchTemplates"
-                              autofocus
-                              dense
-                              clearable
-                              hide-details
-                              solo
-                              flat
-                              prepend-inner-icon="mdi-magnify"
-                              placeholder="Search Sizes"
-                            ></v-text-field>
-                          </form>
-                        </div>
-                        <v-divider></v-divider>
-                        <v-list
-                          dense
-                          class="scrollable custom-scroll"
-                          style="max-height: 298px"
-                        >
-                          <v-list-item
-                            class="pl-4 pr-10"
-                            v-for="(
-                              template, index
-                            ) in getTryonSizeTemplateForManu(cf)"
-                            :key="index"
-                            @click="selectedTemplate(template)"
+                      <v-sheet
+                        v-if="tryonSizeTemplates && tryonSizeTemplates.length"
+                        class="d-flex flex-row"
+                      >
+                        <div style="border-right: 1px solid lightgray">
+                          <div class="py-1">
+                            <form autocomplete="off">
+                              <v-text-field
+                                v-model="searchTemplates1"
+                                autofocus
+                                dense
+                                clearable
+                                hide-details
+                                solo
+                                flat
+                                prepend-inner-icon="mdi-magnify"
+                                placeholder="Search Sizes"
+                              ></v-text-field>
+                            </form>
+                          </div>
+                          <v-divider></v-divider>
+                          <v-list
+                            dense
+                            class="scrollable custom-scroll"
+                            style="max-height: 298px"
                           >
-                            <v-list-item-title>{{
-                              template.name
-                            }}</v-list-item-title>
-                          </v-list-item>
-                        </v-list>
+                            <v-list-item
+                              class="pl-4 pr-10"
+                              v-for="(
+                                template, index
+                              ) in getTryonSizeTemplateForManu(cf)"
+                              :key="index"
+                              @click="selectedTemplate(template)"
+                            >
+                              <v-list-item-title>{{
+                                template.size
+                              }}</v-list-item-title>
+                            </v-list-item>
+                          </v-list>
+                        </div>
+                        <div>
+                          <v-select
+                            class="text-capitalize ml-4"
+                            placeholder="Length"
+                            :items="filteredLengths"
+                            v-model="length"
+                            required
+                            outlined
+                            dense
+                            hide-details
+                            :menu-props="{ offsetY: true }"
+                            style="max-width: 200px"
+                          ></v-select>
+                        </div>
                       </v-sheet>
                       <v-sheet v-else class="py-1">
                         <v-card-text v-if="!$auth.isStoreUser">
@@ -800,6 +821,7 @@ export default {
       displaySearchHint: true,
       clickedSelected: false,
       searchTemplates: "",
+      searchTemplates1: "",
       templateData: [],
       useTemplate: false,
       templateGarmentName: null,
@@ -811,6 +833,8 @@ export default {
       search: "",
       linkedMeasurements: [],
       bAutoLink: false,
+      lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
+      length: "",
     };
   },
   watch: {
@@ -881,6 +905,40 @@ export default {
   // },
   computed: {
     ...mapGetters(["storeId", "isLinkedEnabled", "isLogicField"]),
+    filteredLengths() {
+      return this.lengths.map((item) => {
+        return {
+          text: item,
+          disabled: false,
+        };
+      });
+      // const garmentTypeId = this.allowSpaces[0].garmentType.id;
+      // if (!this.size) {
+      //   return this.lengths.map((item) => {
+      //     return {
+      //       text: item,
+      //       disabled: false,
+      //     };
+      //   });
+      // }
+      // return this.lengths.map((length) => {
+      //   let disabled = false;
+      //   if (
+      //     this.templates.some(
+      //       (template) =>
+      //         template.size == this.size &&
+      //         template.length == length &&
+      //         template.garmentType.id == garmentTypeId
+      //     )
+      //   ) {
+      //     disabled = true;
+      //   }
+      //   return {
+      //     text: length,
+      //     disabled,
+      //   };
+      // });
+    },
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
@@ -921,12 +979,12 @@ export default {
     },
     sortedTryonSizeTemplates() {
       let filteredArray = this.tryonSizeTemplates;
-      // if (this.searchTemplates) {
-      //   const lowerSearchString = this.searchTemplates.toLowerCase();
-      //   filteredArray = filteredArray.filter((template) => {
-      //     return template.name.toLowerCase().includes(lowerSearchString);
-      //   });
-      // }
+      if (this.searchTemplates1) {
+        const lowerSearchString = this.searchTemplates1.toLowerCase();
+        filteredArray = filteredArray.filter((template) => {
+          return template.name.toLowerCase().includes(lowerSearchString);
+        });
+      }
       function compare(a, b) {
         if (a.name < b.name) return -1;
         if (a.name > b.name) return 1;
