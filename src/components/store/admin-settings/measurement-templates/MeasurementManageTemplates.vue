@@ -327,7 +327,7 @@ export default {
       const vm = this;
       try {
         const resp = await this.$http.get(
-          `/measurement-template/details/${vm.storeId}`
+          `/measurement-template/details/${vm.storeId}?isAdmin=true`
         );
         vm.items = resp.data;
         vm.items.forEach((el) => {
