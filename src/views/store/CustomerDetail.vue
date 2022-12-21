@@ -42,10 +42,10 @@
                 style="width: 100%"
               >
                 <v-avatar
-                  :size="$vuetify.breakpoint.smAndDown ? 76 : 64"
+                  :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
                   :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
                   :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 4px;'
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'
                   "
                   class="mr-5 d-flex elevation-3"
                   style="filter: saturate(0.75)"
