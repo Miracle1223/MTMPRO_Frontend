@@ -127,8 +127,7 @@
               hide-details
               :menu-props="{ offsetY: true }"
               style="max-width: 200px"
-            >
-            </v-select>
+            ></v-select>
           </div>
           <div class="mb-5">
             <v-btn
@@ -211,13 +210,24 @@ export default {
     ...mapGetters(["storeId"]),
     filteredLengths() {
       if (!this.allowSpaces.length) {
-        return this.lengths;
+        return this.lengths.map((item) => {
+          return {
+            text: item,
+            disabled: false,
+          };
+        });
       }
       const garmentTypeId = this.allowSpaces[0].garmentType.id;
       if (!this.size) {
-        return this.lengths;
+        return this.lengths.map((item) => {
+          return {
+            text: item,
+            disabled: false,
+          };
+        });
       }
-      return this.lengths.filter((length) => {
+      return this.lengths.map((length) => {
+        let disabled = false;
         if (
           this.templates.some(
             (template) =>
@@ -226,9 +236,12 @@ export default {
               template.garmentType.id == garmentTypeId
           )
         ) {
-          return false;
+          disabled = true;
         }
-        return true;
+        return {
+          text: length,
+          disabled,
+        };
       });
     },
   },
@@ -242,6 +255,10 @@ export default {
     },
   },
   methods: {
+    checkDisabled(item) {
+      console.log(item);
+      return true;
+    },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;

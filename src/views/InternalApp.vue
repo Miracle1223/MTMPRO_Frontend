@@ -471,7 +471,7 @@
 </template>
 
 <script lang="ts">
-import DialogCustomerInfo from "@/components/store/DialogAddOrder.vue";
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
@@ -623,6 +623,19 @@ export default Vue.extend({
       localStorage.removeItem("storeIdLocal");
       localStorage.removeItem("storeName");
       localStorage.removeItem("orderId");
+    },
+    addNewCustomer(cust) {
+      if (!cust.isUserDeActive) {
+        this.customers.push(cust);
+        this.$router.push("/customers/" + cust.id + "?tab=orders");
+      } else {
+        const obj = {
+          message:
+            "Please contact your company administrator to see your customers",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     // openSnackbar(obj) {
     //   const vm = this;

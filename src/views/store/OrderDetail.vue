@@ -367,7 +367,7 @@ import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, convertMeasurementTemplates } from "@/utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
@@ -941,7 +941,7 @@ export default {
             ","
           )}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

@@ -77,6 +77,7 @@ import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
+import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
 import _ from "lodash";
@@ -414,7 +415,7 @@ export default {
             ","
           )}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -777,7 +778,7 @@ export default {
         const resp = await this.$http.get(
           `/measurement-template/details/${vm.storeId}?manu=${param.id}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         // if (vm.garment.form.garmentType) {
         //   vm.measurementTemplates = vm.measurementTemplates.filter(
         //     (el) => el.garmentType.name === vm.garment.form.garmentType.name

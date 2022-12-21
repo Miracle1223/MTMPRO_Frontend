@@ -107,11 +107,17 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     filteredLengths() {
-      if (!this.size || !this.item) {
-        return this.lengths;
+      if (!this.item || !this.size) {
+        return this.lengths.map((item) => {
+          return {
+            text: item,
+            disabled: false,
+          };
+        });
       }
       const garmentTypeId = this.item.garmentType.id;
-      return this.lengths.filter((length) => {
+      return this.lengths.map((length) => {
+        let disabled = false;
         if (
           this.templates.some(
             (template) =>
@@ -120,9 +126,12 @@ export default {
               template.garmentType.id == garmentTypeId
           )
         ) {
-          return false;
+          disabled = true;
         }
-        return true;
+        return {
+          text: length,
+          disabled,
+        };
       });
     },
   },
