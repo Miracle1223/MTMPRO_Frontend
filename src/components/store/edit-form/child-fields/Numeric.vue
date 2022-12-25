@@ -22,7 +22,7 @@
           class="input-border show-focus"
           inputmode="decimal"
           pattern="[0-9]*"
-          @blur="$refs.textField.$refs.input.focus()"
+          @blur="setFocus"
         />
         <v-btn
           style="position: absolute; right: 0; margin-top: -46px"
@@ -160,6 +160,12 @@ export default {
     },
   },
   methods: {
+    setFocus(e) {
+      console.log(e);
+      if (this.$el.contains(e.relatedTarget)) {
+        this.$refs.textField.$refs.input.focus();
+      }
+    },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
