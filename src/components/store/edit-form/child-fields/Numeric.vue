@@ -161,7 +161,6 @@ export default {
   },
   methods: {
     setFocus(e) {
-      console.log(e);
       if (this.$el.contains(e.relatedTarget)) {
         this.$refs.textField.$refs.input.focus();
       }
