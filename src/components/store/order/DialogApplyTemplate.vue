@@ -3,10 +3,10 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="400"
     scrollable
+    max-width="400"
   >
-    <v-card v-if="choosedTemplate && choosedTemplate.garmentType">
+    <v-card>
       <v-card-title class="title"
         >Apply {{ choosedTemplate.name }}?</v-card-title
       >
@@ -14,19 +14,13 @@
         >This will overwrite any existing values for the selected
         {{ choosedTemplate.garmentType.name }}.</v-card-text
       >
-      <!-- <v-card-text class="scrollable pt-0 notice" v-if="isMeasurement">
-        <v-checkbox
-          v-model="selected"
-          label="Display deviations from Try-on Size measurements"
-        ></v-checkbox>
-      </v-card-text> -->
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           elevation="0"
           color="primary"
-          @click="continueAddTemplateValues"
           class="px-4"
+          @click="continueAddTemplateValues"
         >
           Apply Template
         </v-btn>
@@ -49,7 +43,12 @@ export default {
     return {
       isOpen: false,
       selected: true,
-      choosedTemplate: {},
+      choosedTemplate: {
+        name: "",
+        garmentType: {
+          name: "",
+        },
+      },
     };
   },
   mounted() {
@@ -65,12 +64,13 @@ export default {
       } else return;
     },
     open(val) {
-      this.choosedTemplate = {};
-      this.isOpen = true;
+      // this.choosedTemplate = {};
       this.choosedTemplate = val;
+      this.isOpen = true;
     },
     cancel() {
       this.isOpen = false;
+      this.showBtns = false;
     },
     continueAddTemplateValues() {
       this.$emit(
