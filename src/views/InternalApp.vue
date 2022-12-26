@@ -195,7 +195,7 @@
         <v-spacer></v-spacer>
         <!-- Add New Button -->
         <v-menu
-          left
+          right
           bottom
           offset-y
           v-if="$auth.isAuthenticated"
@@ -213,8 +213,8 @@
               class="mr-3"
               color="grey--text text--lighten-3"
             >
-              <v-icon left size="16">mdi-menu-down</v-icon>
-              Add New
+              <v-icon left size="16">mdi-plus</v-icon>
+              New
             </v-btn>
           </template>
           <v-list dense class="py-1">
