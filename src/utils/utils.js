@@ -369,6 +369,9 @@ const filters = {
       cust.lastName
     }`;
   },
+  boolean(v) {
+    return v == "true" ? "Yes" : "No";
+  },
   dobWithoutYr(date) {
     if (!date) return null;
     const [month, day] = date.split("/");
