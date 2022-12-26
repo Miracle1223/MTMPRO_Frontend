@@ -1228,6 +1228,9 @@ export default {
             });
           });
 
+          if (vm.useTemplate) {
+            this.saveData();
+          }
           vm.useTemplate = false;
         }
 
@@ -1459,6 +1462,9 @@ export default {
     },
     handleDone() {
       this.$emit("done", this.garment);
+    },
+    saveData() {
+      this.$emit("done", this.garment, true);
     },
     updateItem(val) {
       if (val && val.bookendType === "BOOKEND_MEASUREMENT_BOTTOM") {
