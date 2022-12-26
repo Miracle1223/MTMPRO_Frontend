@@ -27,7 +27,7 @@
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Try-on Size
         </v-btn>
         <v-text-field
-          placeholder="Search Templates"
+          placeholder="Search Try-on Sizes"
           v-model="search"
           outlined
           hide-details
