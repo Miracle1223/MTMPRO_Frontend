@@ -9,11 +9,20 @@
     <!-- <div ref="scrolldiv" tabindex="-1" style="outline: none !important"> -->
     <v-card flat>
       <div
-        class="scrollable custom-scroll px-3"
+        class="scrollable custom-scroll px-1"
         style="max-height: calc(90vh - 63px); min-width: fit-content"
       >
         <v-card-title class="title">
           {{ editing ? "Edit" : "Add" }} Customer
+          <v-btn
+            small
+            icon
+            class="grey lighten-4"
+            style="position: absolute; right: 20px; top: 16px"
+            @click="editing ? (isOpen = false) : resetForm()"
+          >
+            <v-icon size="20">mdi-close</v-icon>
+          </v-btn>
         </v-card-title>
         <v-card-text class="pt-0">
           <v-form autocomplete="off" ref="form" v-model="valid">

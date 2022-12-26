@@ -36,7 +36,7 @@
         </v-col>
       </v-row>
     </template>
-    <v-row class="pt-7"
+    <!-- <v-row class="pt-7"
       ><v-col>
         <div class="d-flex align-center">
           <v-btn
@@ -45,7 +45,7 @@
             @click="$refs.DialogCustomerInfo.open()"
             class="mr-2"
           >
-            <v-icon dark left size="18">mdi-plus</v-icon>Add Customer</v-btn
+            <v-icon dark left size="17">mdi-plus</v-icon>Add Customer</v-btn
           >
           <v-btn
             elevation="0"
@@ -63,6 +63,10 @@
           >
         </div>
       </v-col></v-row
+    > -->
+    <v-card-title class="title headline pb-0"
+      >Good {{ timeOfDay }},
+      {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
     >
 
     <v-row class="mt-3">
@@ -81,10 +85,6 @@
               :items-per-page="5"
               no-data-text="No recent orders"
               :mobile-breakpoint="200"
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
             >
               <template v-slot:[`item.createdBy`]="{ item }">
                 <v-tooltip bottom>
@@ -146,10 +146,6 @@
               sort-by="expected_by"
               :sort-desc="false"
               hide-default-footer
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
             >
               <template v-slot:[`item.expected_by`]="{ item }">
                 <span>{{ item.expected_by | twoformatyear }}</span>
@@ -210,10 +206,6 @@
               :mobile-breakpoint="200"
               sort-by="created"
               :sort-desc="true"
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
             >
               <!-- :item-class="itemRowHighlight" -->
               <template v-slot:[`item.created`]="{ item }">
@@ -278,10 +270,6 @@
               no-data-text="No upcoming rush orders"
               :mobile-breakpoint="200"
               :item-class="itemRowHighlight"
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
             >
               <template v-slot:[`item.expected_by`]="{ item }">
                 <span>{{ item.expected_by | twoformatyear }}</span>
@@ -341,10 +329,6 @@
               :mobile-breakpoint="200"
               sort-by="expected_by"
               :sort-desc="false"
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
             >
               <template v-slot:[`item.expected_by`]="{ item }">
                 <span>{{ item.expected_by | twoformatyear }}</span>

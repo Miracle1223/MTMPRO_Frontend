@@ -2,20 +2,22 @@
   <div class="pt-5">
     <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
       <form autocomplete="off">
-        <div class="d-flex flex-row mb-10">
+        <div class="d-flex flex-row mb-10" style="max-width: 448px">
           <div class="d-flex flex-column" style="width: 130px; height: 170px">
-            <v-card-subtitle class="caps pa-0">Try-on </v-card-subtitle>
+            <v-card-subtitle class="caps pa-0">Try-on</v-card-subtitle>
             <v-text-field
-              class="mt-9 input-border show-focus"
+              class="mt-9"
               :readonly="!bTemplate"
               :disabled="!bTemplate"
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
-              :class="
+              :class="[
                 $vuetify.breakpoint.xsOnly
                   ? 'd-none grey--text text--darken-1'
-                  : ''
-              "
+                  : '',
+                bTemplate ? 'input-border show-focus' : '',
+              ]"
+              :style="!bTemplate ? 'opacity: .54' : ''"
               spellcheck="false"
               v-on:keydown.enter.prevent
               v-model="numeric1"
@@ -23,23 +25,27 @@
               solo
               flat
               hide-details
-              style="border-bottom: none; opacity: 0.7; width: 70px"
               inputmode="decimal"
               pattern="[0-9]*"
+              style="flex-grow: 0; width: 70px"
               @focus="curInput = $refs.textField1"
             />
           </div>
           <div class="mr-5"><v-divider vertical></v-divider></div>
-          <div class="d-flex flex-column" style="width: 300px">
-            <v-card-subtitle class="caps pa-0 pb-5">Adjustment</v-card-subtitle>
-            <div class="d-flex">
+          <div class="d-flex flex-column px-2" style="width: 300px">
+            <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
+            <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
               <div class="d-flex flex-column" style="width: 100px">
                 <v-btn
                   large
-                  color="grey darken-3"
+                  depressed
+                  :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
-                  class="mb-2 white--text"
+                  :class="
+                    isIncrease == 1 ? 'mb-2 white--text' : 'mb-2 primary--text'
+                  "
                   :disabled="bTemplate"
+                  @mousedown="handleIncrease"
                 >
                   <v-icon left>mdi-plus</v-icon>Increase</v-btn
                 >
@@ -47,8 +53,13 @@
                   large
                   depressed
                   block
-                  class="primary--text"
+                  :color="isIncrease == 0 ? 'grey darken-3' : ''"
+                  :class="
+                    isIncrease == 0 ? 'mb-2 white--text' : 'primary--text'
+                  "
+                  class="mt-1"
                   :disabled="bTemplate"
+                  @mousedown="handleDecrease"
                 >
                   <v-icon left>mdi-minus</v-icon>Decrease
                 </v-btn>
@@ -73,16 +84,19 @@
                   inputmode="decimal"
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
-                  style="max-width: 70px"
+                  style="max-width: 84px"
                   :readonly="bTemplate"
                   :disabled="bTemplate"
+                  clearable
+                  @blur="setFocus"
+                  @click:clear="resetField"
                 />
               </div>
             </div>
           </div>
           <div class="mr-5"><v-divider vertical></v-divider></div>
-          <div class="d-flex flex-column" style="hieght: 100%">
-            <v-card-subtitle class="caps pa-0">Finished</v-card-subtitle>
+          <div class="d-flex flex-column ml-1" style="hieght: 100%">
+            <v-card-subtitle class="caps pa-0">Final</v-card-subtitle>
             <!-- sum field -->
             <v-text-field
               :class="
@@ -90,7 +104,7 @@
                   ? 'd-none grey--text text--darken-1'
                   : ''
               "
-              style="border-bottom: none; opacity: 0.7; width: 72px"
+              style="border-bottom: none; opacity: 0.54; width: 72px"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"
@@ -198,6 +212,7 @@ export default {
       applied: false,
       fields: [],
       curInput: null,
+      isIncrease: -1,
     };
   },
   mounted() {
@@ -227,16 +242,27 @@ export default {
     },
     sumValue() {
       const v1 = +this.numeric1;
-      const v2 = +this.numeric2;
+      let v2 = +this.numeric2;
+      if (this.isIncrease == 0) {
+        v2 = -v2;
+      }
       return v1 + v2;
     },
     curValue() {
       const v1 = this.numeric1 || "";
-      const v2 = this.numeric2 || "";
+      let v2 = this.numeric2 || "";
+      if (this.isIncrease == 0) {
+        v2 = -v2;
+      }
       return `${v1}#${v2}`;
     },
   },
   methods: {
+    setFocus(e) {
+      if (this.$el.contains(e.relatedTarget)) {
+        this.$refs.textField2.$refs.input.focus();
+      }
+    },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
@@ -258,8 +284,16 @@ export default {
     },
     setDefault() {
       if (Object.keys(this.item).length) {
-        const [n1, n2] = getValues(this.item.selected);
+        let [n1, n2] = getValues(this.item.selected);
         this.numeric1 = n1;
+        if (n2 > 0) {
+          this.isIncrease = 1;
+        } else if (n2 < 0) {
+          this.isIncrease = 0;
+          n2 = -n2;
+        } else {
+          this.isIncrease = -1;
+        }
         this.numeric2 = n2;
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
@@ -466,6 +500,16 @@ export default {
         numeric = fractions[key];
       }
       return numeric;
+    },
+    handleIncrease() {
+      this.isIncrease = 1;
+    },
+    handleDecrease() {
+      this.isIncrease = 0;
+    },
+    resetField() {
+      this.isIncrease = -1;
+      numeric2 = null;
     },
   },
 };

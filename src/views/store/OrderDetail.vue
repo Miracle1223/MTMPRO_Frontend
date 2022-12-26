@@ -118,7 +118,7 @@
                       @click="$refs.addGarmentModal.open()"
                       elevation="0"
                     >
-                      <v-icon left size="18">mdi-plus</v-icon>
+                      <v-icon left size="17">mdi-plus</v-icon>
                       <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span
                       >Garments
                     </v-btn>
@@ -169,13 +169,13 @@
                       class="responsive-button error--text"
                       :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
                       @click="removeItem()"
-                      text
+                      outlined
                     >
-                      <v-icon left color="error" size="18"
+                      <v-icon left color="error" size="17"
                         >mdi-trash-can-outline</v-icon
                       >
                       <span v-if="$vuetify.breakpoint.smAndUp"
-                        >Delete Empty Order</span
+                        >Delete Order</span
                       ><span v-else>Delete</span>
                     </v-btn>
                   </div>
@@ -259,12 +259,13 @@
                   class="empty-card d-flex align-center justify-center"
                   @click="$refs.addGarmentModal.open()"
                   :ripple="{ class: 'black--text' }"
+                  style="margin-left: -4px"
                 >
                   <div class="d-block text-center">
-                    <v-icon size="30" color="primary">mdi-plus</v-icon>
-                    <v-card-text
-                      class="pt-0 primary--text"
-                      style="letter-spacing: 0.03rem"
+                    <v-icon size="40" color="primary lighten-3"
+                      >mdi-plus</v-icon
+                    >
+                    <v-card-text class="pt-0 primary--text"
                       >Add Garments</v-card-text
                     >
                   </div>
@@ -366,7 +367,7 @@ import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters, convertMeasurementTemplates } from "@/utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
@@ -940,7 +941,7 @@ export default {
             ","
           )}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1091,9 +1092,11 @@ export default {
         vm.linearLoading--;
       }
     },
-    async editMasterMeasurements(item) {
+    async editMasterMeasurements(item, bSave = false) {
       const vm = this;
-      vm.loadingEMModal = true;
+      if (!bSave) {
+        vm.loadingEMModal = true;
+      }
       let payload = [];
       for (const itemEl of item) {
         const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
@@ -1261,14 +1264,16 @@ export default {
         param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
-          const obj = {
-            message: "Measurements updated",
-            color: "info",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.handleUpdateOngoingCustomer();
-          vm.loadingEMModal = false;
-          vm.closeEMModal();
+          if (!bSave) {
+            const obj = {
+              message: "Measurements updated",
+              color: "info",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.handleUpdateOngoingCustomer();
+            vm.loadingEMModal = false;
+            vm.closeEMModal();
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -1540,17 +1545,15 @@ export default {
 
 .empty-card {
   height: 260px;
-  border: 1px dashed #000;
-  border-radius: 3px;
+  border: 2px dashed rgba(0, 0, 0, 0.107);
+  stroke-dashoffset: 2px;
+  border-radius: 6px;
   cursor: pointer;
   background: rgba(0, 0, 0, 0.014);
   transition: all 0.2s ease;
 
   // .v-icon {
   // color: rgba(0,0,0,.014);
-  //   -webkit-transition: none !important;
-  //   -moz-transition: none !important;
-  //   -o-transition: none !important;
   //   transition: all 0.3s ease;
   // }
   // div {

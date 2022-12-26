@@ -4,7 +4,8 @@
       <v-fade-transition>
         <div>
           <v-btn
-            depressed
+            outlined
+            color="primary"
             class="primary--text mb-7"
             @click="activePreviewMode"
           >
@@ -201,7 +202,7 @@
                           Measurement
                         </div>
                         <div v-else-if="field.inputType == 'BOOLEAN'">
-                          BOOLEAN (Depreciated)
+                          Checkbox
                         </div>
                         <div v-else-if="field.inputType == 'SECTION'">
                           <!-- <v-icon class="mr-3" size="16" color="grey"
@@ -568,7 +569,7 @@
                         Measurement
                       </div>
                       <div v-else-if="field.inputType == 'BOOLEAN'">
-                        BOOLEAN (Depreciated)
+                        Checkbox
                       </div>
                       <div v-else-if="field.inputType == 'SECTION'">
                         <!-- <v-icon class="mr-3" size="16" color="grey"

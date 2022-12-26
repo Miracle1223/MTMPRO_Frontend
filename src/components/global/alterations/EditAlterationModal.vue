@@ -95,35 +95,6 @@
                           </span>
                         </v-card-text>
                       </v-list-item-content>
-                      <!-- <v-list-item-content v-if="$vuetify.breakpoint.smAndUp"
-                        ><v-card-text
-                          class="pa-0 grey--text"
-                          style="font-size: 0.82rem"
-                        >
-                          <div v-if="field.inputType == 'ALPHA_NUM'">
-                            Text Single-Line
-                          </div>
-                          <div v-else-if="field.inputType == 'TEXT'">
-                            Text Multiple-Lines
-                          </div>
-                          <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                            Select Single
-                          </div>
-                          <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                            Select Multiple
-                          </div>
-                          <div v-else-if="field.inputType == 'NUMERIC'">
-                            Number
-                          </div>
-                          <div v-else-if="field.inputType == 'BOOLEAN'">
-                            BOOLEAN (Depreciated)
-                          </div>
-                          <div v-else-if="field.inputType == 'SECTION'">
-                            Section
-                          </div>
-                        </v-card-text></v-list-item-content
-                      > -->
-
                       <v-list-item-icon
                         class="field-buttons"
                         v-if="$vuetify.breakpoint.smAndUp"

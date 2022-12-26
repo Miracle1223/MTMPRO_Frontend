@@ -43,10 +43,11 @@
               <v-tab href="#tags">Customer Tags</v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Autofill Templates</v-card-text
+                >Templates</v-card-text
               >
               <v-tab href="#template">Style Templates</v-tab>
-              <v-tab href="#measurement_template">Try-on Sizes</v-tab>
+              <v-tab href="#measurement_template">Measurement Templates</v-tab>
+              <v-tab href="#tryon_template">Try-on Sizes</v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
@@ -80,44 +81,19 @@
           </template>
           <template v-else>
             <v-tab href="#manufacturers" @click="curManu = null"
-              ><v-icon left size="17">mdi-factory</v-icon>Manufacturers
+              >Manufacturers
             </v-tab>
-            <v-tab href="#alterations"
-              ><v-icon left size="17">mdi-tag</v-icon>Alterations</v-tab
-            >
-            <v-tab href="#linked_measurements">
-              <v-icon left size="17">mdi-diversify</v-icon>Linked Measurements
-            </v-tab>
-            <v-tab href="#template"
-              ><v-icon left size="17">mdi-palette-swatch</v-icon>Style
-              Templates</v-tab
-            >
-            <v-tab href="#measurement_template"
-              ><v-icon left size="17">mdi-human-male-height</v-icon>Try-on
-              Sizes</v-tab
-            >
-            <v-tab href="#fabrics"
-              ><v-icon left size="17">mdi-sheep</v-icon>Mills and
-              Distributors</v-tab
-            >
-            <v-tab href="#fabric_quantities">
-              <v-icon left size="17">mdi-scissors-cutting</v-icon>Quantities
-            </v-tab>
-            <v-tab href="#fabric_pos">
-              <v-icon left size="17">mdi-file-table-outline</v-icon>Fabric
-              Ordering
-            </v-tab>
-            <v-tab href="#status"
-              ><v-icon left size="17">mdi-timeline-clock</v-icon>Garment
-              Status</v-tab
-            >
-            <v-tab href="#users"
-              ><v-icon left size="17">mdi-account-multiple</v-icon>Team
-              Members</v-tab
-            >
-            <v-tab href="#tags"
-              ><v-icon left size="17">mdi-tag-multiple</v-icon>Tags</v-tab
-            >
+            <v-tab href="#alterations">Alterations</v-tab>
+            <v-tab href="#linked_measurements">Linked Measurements</v-tab>
+            <v-tab href="#template">Style Templates</v-tab>
+            <v-tab href="#measurement_template">Measurement Templates</v-tab>
+            <v-tab href="#tryon_template">Try-on Sizes</v-tab>
+            <v-tab href="#fabrics">Mills and Distributors</v-tab>
+            <v-tab href="#fabric_quantities">Quantities</v-tab>
+            <v-tab href="#fabric_pos">Fabric Ordering</v-tab>
+            <v-tab href="#status">Garment Status</v-tab>
+            <v-tab href="#users">Team Members</v-tab>
+            <v-tab href="#tags">Tags</v-tab>
           </template>
           <v-tabs-items :value="tab">
             <v-tab-item value="forms" class="mb-10" :transition="false">
@@ -184,6 +160,13 @@
                 ref="measurementTemplates"
               ></manage-measurement-templates>
             </v-tab-item>
+            <v-tab-item
+              value="tryon_template"
+              class="mb-10"
+              :transition="false"
+            >
+              <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
+            </v-tab-item>
           </v-tabs-items>
         </v-tabs>
       </v-card-text>
@@ -200,6 +183,7 @@ import ManageManufacturerSetting from "@/components/store/admin-settings/manufac
 import Alterations from "@/components/store/admin-settings/alterations/ManageAlterations";
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
+import ManageTryonSizes from "@/components/store/admin-settings/tryon-sizes/ManageTryonSizes";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
@@ -218,6 +202,7 @@ export default {
     ManageManufacturerSetting,
     ManageTemplates,
     ManageOrderEmails,
+    ManageTryonSizes,
     Status,
     Users,
     ManageFabrics,

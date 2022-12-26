@@ -85,9 +85,7 @@
               <v-list-item-content
                 class="field-value"
                 v-if="
-                  item.inputType === 'ALPHA_NUM' ||
-                  item.inputType === 'NUMERIC' ||
-                  item.inputType === 'BOOLEAN'
+                  item.inputType === 'ALPHA_NUM' || item.inputType === 'NUMERIC'
                 "
               >
                 <template v-if="hasLastLockedField(item)">
@@ -101,6 +99,26 @@
                   {{ item.selectedItem }}
                 </template>
               </v-list-item-content>
+
+              <!--Boolean Value-->
+              <v-list-item-content
+                class="field-value"
+                v-if="item.inputType === 'BOOLEAN'"
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <span class="highlighted-field">{{
+                    item.selectedItem | boolean
+                  }}</span>
+                  <br />
+                  <span class="locked-field">{{
+                    getLastLockedField(item)
+                  }}</span>
+                </template>
+                <template v-else>
+                  {{ item.selectedItem | boolean }}
+                </template>
+              </v-list-item-content>
+
               <v-list-item-content
                 class="field-value"
                 v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"

@@ -10,31 +10,31 @@
           color="primary"
           @click="$refs.DialogCustomerInfo.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
           class="elevation-0"
           id="add-customer"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Customer
         </v-btn>
         <v-btn
-          color="primary"
-          outlined
+          depressed
+          class="primary--text"
           @click="$refs.DialogCustomerQuickAdd.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : 'mb-3'"
         >
-          <v-icon dark left size="17">mdi-plus-box-multiple-outline</v-icon>Add
-          Multiple
+          <v-icon dark left size="17">mdi-expand-all</v-icon>Add Multiple
         </v-btn>
+
         <v-text-field
           placeholder="Search Customers"
           v-model="search"
           hide-details
           dense
-          solo
-          flat
+          outlined
           prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:164px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:200px' : ''"
+          class="mr-3"
         ></v-text-field>
         <v-autocomplete
           class="search-tags"
@@ -48,10 +48,10 @@
           v-model="selectedTags"
           hide-details
           dense
-          solo
-          flat
+          outlined
           append-icon=""
           prepend-inner-icon="mdi-tag-multiple-outline"
+          :style="$vuetify.breakpoint.smAndUp ? 'min-width:200px' : ''"
         ></v-autocomplete>
       </v-card-text>
       <v-card-text>
@@ -59,7 +59,7 @@
           class="action-icon"
           :headers="headers"
           :items="filteredCustomers"
-          :items-per-page="10"
+          :items-per-page="20"
           :loading="false"
           no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >

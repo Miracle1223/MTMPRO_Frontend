@@ -10,20 +10,19 @@
           color="primary"
           @click="$refs.DialogAddOrder.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
           class="elevation-0"
         >
-          <v-icon dark left size="18">mdi-plus</v-icon>Add Order
+          <v-icon dark left size="17">mdi-plus</v-icon>Add Order
         </v-btn>
         <v-text-field
           placeholder="Search Orders"
           v-model="search"
-          solo
-          flat
+          outlined
           hide-details
           prepend-inner-icon="mdi-magnify"
           dense
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+          :style="$vuetify.breakpoint.smAndUp ? 'max-width:200px' : ''"
         ></v-text-field>
       </v-card-text>
       <v-card-text>
@@ -31,7 +30,7 @@
           :fields="'Date'"
           :headers="headers"
           :items="items"
-          :items-per-page="10"
+          :items-per-page="20"
           :search="search"
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."

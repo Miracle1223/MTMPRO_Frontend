@@ -178,10 +178,11 @@
                 v-for="link in filteredStoreLinks"
                 text
                 depressed
-                class="primary-menu px-5"
+                class="primary-menu px-4"
                 :key="'store-' + link.title"
                 :to="link.path"
                 :disabled="storeId === null"
+                :ripple="false"
               >
                 <!-- <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
                   link.icon
@@ -192,6 +193,43 @@
           </v-toolbar-items>
         </template>
         <v-spacer></v-spacer>
+        <!-- Add New Button -->
+        <v-menu
+          right
+          bottom
+          offset-y
+          v-if="$auth.isAuthenticated"
+          nudge-bottom="12"
+          transition="slide-y-transition"
+        >
+          <!-- open-on-click -->
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              v-bind="attrs"
+              v-on="on"
+              dark
+              depressed
+              small
+              class="mr-3"
+              color="grey--text text--lighten-3"
+            >
+              <v-icon left size="16">mdi-plus</v-icon>
+              New
+            </v-btn>
+          </template>
+          <v-list dense class="py-1">
+            <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
+              <v-list-item-title>Customer</v-list-item-title></v-list-item
+            >
+            <v-list-item @click="$refs.DialogAddOrder.open()">
+              <v-list-item-title>Order</v-list-item-title></v-list-item
+            >
+
+            <!-- <v-list-item selectable>
+              <v-list-item-title>Alteration</v-list-item-title></v-list-item
+            > -->
+          </v-list>
+        </v-menu>
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -267,7 +305,10 @@
               </v-list-item-content>
             </v-list-item>
             <v-divider></v-divider>
-            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
+            <v-list-item
+              @click="$router.push('/help/new')"
+              class="mt-1 pl-4 pr-10"
+            >
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
@@ -277,7 +318,7 @@
               v-if="$auth.isStoreAdmin"
               href="https://mtmpro.slack.com"
               target="_blank"
-              class="pl-4 pr-10"
+              class="pl-4 pr-4"
             >
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-slack</v-icon>
@@ -300,7 +341,7 @@
               </v-list-item-icon>
               <v-list-item-title>Switch User</v-list-item-title>
             </v-list-item> -->
-            <v-list-item @click="logout" class="pl-4 pr-10">
+            <v-list-item @click="logout" class="pl-4 pr-10 mb-1">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-logout-variant</v-icon>
               </v-list-item-icon>
@@ -421,10 +462,17 @@
     <Prompt :message="promptMessage" :title="promptTitle" ref="prompt" />
     <!-- </v-app> -->
     <div id="printable"></div>
+    <DialogCustomerInfo
+      ref="DialogCustomerInfo"
+      @customerCreated="addNewCustomer"
+    />
+    <DialogAddOrder ref="DialogAddOrder" />
   </div>
 </template>
 
 <script lang="ts">
+import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
+import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
@@ -448,6 +496,14 @@ import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
   mixins: [ServiceWorkerMixin],
+  components: {
+    Snackbar,
+    Prompt,
+    DownloadPopup,
+    VSnackbars,
+    DialogCustomerInfo,
+    DialogAddOrder,
+  },
   data: () => ({
     snackbarVisible: false,
     timeout: 2800,
@@ -567,6 +623,19 @@ export default Vue.extend({
       localStorage.removeItem("storeIdLocal");
       localStorage.removeItem("storeName");
       localStorage.removeItem("orderId");
+    },
+    addNewCustomer(cust) {
+      if (!cust.isUserDeActive) {
+        this.customers.push(cust);
+        this.$router.push("/customers/" + cust.id + "?tab=orders");
+      } else {
+        const obj = {
+          message:
+            "Please contact your company administrator to see your customers",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     // openSnackbar(obj) {
     //   const vm = this;
@@ -715,7 +784,6 @@ export default Vue.extend({
       }
     },
   },
-  components: { Snackbar, Prompt, DownloadPopup, VSnackbars },
 });
 </script>
 <style lang="scss" scoped>
