@@ -383,6 +383,13 @@
                       v-html="$options.filters.tryon(item.value)"
                     ></v-list-item-content>
 
+                    <!-- boolean -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'BOOLEAN'"
+                      v-html="$options.filters.boolean(item.value)"
+                    ></v-list-item-content>
+
                     <!-- all other fields -->
                     <v-list-item-content
                       class="field-value"
@@ -726,6 +733,23 @@
                       ></span>
                     </v-list-item-content>
 
+                    <!-- boolean adjustment -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'BOOLEAN'"
+                    >
+                      <template v-if="hasLastLockedField(item)">
+                        <span class="highlighted-field">{{
+                          item.value | boolean
+                        }}</span>
+                        <br />
+                        <span class="locked-field">
+                          {{ getLastLockedField(item) }}
+                        </span>
+                      </template>
+                      <template v-else>{{ item.value | boolean }}</template>
+                    </v-list-item-content>
+
                     <!-- all other field types -->
                     <v-list-item-content class="field-value" v-else>
                       <template v-if="hasLastLockedField(item)">
@@ -978,6 +1002,13 @@
                         class="field-value"
                         v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
                         v-html="$options.filters.tryon(item.value)"
+                      ></v-list-item-content>
+
+                      <!-- boolean adjustment -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'BOOLEAN'"
+                        v-html="$options.filters.boolean(item.value)"
                       ></v-list-item-content>
 
                       <!-- all other fields -->
@@ -1345,6 +1376,24 @@
                             "
                           ></span>
                         </template>
+
+                        <!-- boolean adjustment -->
+                        <v-list-item-content
+                          class="field-value"
+                          v-else-if="item.inputType == 'BOOLEAN'"
+                        >
+                          <template v-if="hasLastLockedField(item)">
+                            <span class="highlighted-field">{{
+                              item.value | boolean
+                            }}</span>
+                            <br />
+                            <span class="locked-field">
+                              {{ getLastLockedField(item) }}
+                            </span>
+                          </template>
+                          <template v-else>{{ item.value | boolean }}</template>
+                        </v-list-item-content>
+
                         <span
                           v-html="$options.filters.tryon(item.value)"
                           v-else

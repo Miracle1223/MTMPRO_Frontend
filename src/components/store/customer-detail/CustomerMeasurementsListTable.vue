@@ -12,7 +12,7 @@
           class="btn-xs-100 elevation-0"
           data-tour-step="4"
         >
-          <v-icon size="18" dark left>mdi-plus</v-icon>
+          <v-icon size="17" dark left>mdi-plus</v-icon>
           Add Measurements
         </v-btn>
       </v-card-text>
@@ -77,6 +77,7 @@ import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
+import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
 import _ from "lodash";
@@ -414,7 +415,7 @@ export default {
             ","
           )}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -543,9 +544,11 @@ export default {
         vm.linearLoading--;
       }
     },
-    async addMasterMeasurements(item) {
+    async addMasterMeasurements(item, bSave = false) {
       const vm = this;
-      vm.loadingEMModal = true;
+      if (!bSave) {
+        vm.loadingEMModal = true;
+      }
       let payload = [];
       for (const itemEl of item) {
         const garmentTypeId = itemEl.garmentType
@@ -713,14 +716,16 @@ export default {
         param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
-          const obj = {
-            message: "Measurements updated",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$emit("updateOngoingCustomer");
-          vm.$refs.addMeasurementsModal.close();
-          vm.loadingEMModal = false;
+          if (!bSave) {
+            const obj = {
+              message: "Measurements updated",
+              color: "success",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$emit("updateOngoingCustomer");
+            vm.$refs.addMeasurementsModal.close();
+            vm.loadingEMModal = false;
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -777,7 +782,7 @@ export default {
         const resp = await this.$http.get(
           `/measurement-template/details/${vm.storeId}?manu=${param.id}`
         );
-        vm.measurementTemplates = resp.data;
+        vm.measurementTemplates = convertMeasurementTemplates(resp.data);
         // if (vm.garment.form.garmentType) {
         //   vm.measurementTemplates = vm.measurementTemplates.filter(
         //     (el) => el.garmentType.name === vm.garment.form.garmentType.name

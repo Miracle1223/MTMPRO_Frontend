@@ -7,6 +7,7 @@
     >
       <form autocomplete="off">
         <v-text-field
+          ref="textField"
           :autofocus="$vuetify.breakpoint.smAndUp"
           :class="
             $vuetify.breakpoint.xsOnly ? 'd-none grey--text text--darken-1' : ''
@@ -21,6 +22,7 @@
           class="input-border show-focus"
           inputmode="decimal"
           pattern="[0-9]*"
+          @blur="setFocus"
         />
         <v-btn
           style="position: absolute; right: 0; margin-top: -46px"
@@ -158,6 +160,11 @@ export default {
     },
   },
   methods: {
+    setFocus(e) {
+      if (this.$el.contains(e.relatedTarget)) {
+        this.$refs.textField.$refs.input.focus();
+      }
+    },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;

@@ -6,19 +6,22 @@
         :style="$vuetify.breakpoint.smAndUp ? 'height: calc(100vh - 46px)' : ''"
       >
         <v-col cols="12" class="col-md-3 col-sm-5">
-          <v-card-title class="title headline pt-10">Help</v-card-title>
+          <!-- <v-card-title class="title headline pt-10">Help</v-card-title>
           <v-card-text>
-            <!-- <router-link to="/help/landing">
+            <router-link to="/help/landing">
                     What's New
-            </router-link> -->
-          </v-card-text>
+            </router-link>
+          </v-card-text> -->
 
           <!-- Quick Start -->
-          <div>
+          <div class="pt-12">
             <v-card-text class="py-0">
               <ul>
                 <li class="doc">
                   <router-link to="/help/new"> What's New </router-link>
+                </li>
+                <li class="tour">
+                  <a @click="addHashToLocation">Quick Start Tour</a>
                 </li>
               </ul>
             </v-card-text>
@@ -74,7 +77,17 @@ export default {
     };
   },
   computed: {},
-  methods: {},
+  methods: {
+    launchTour() {
+      this.$router.replace({
+        query: { ...this.$route.query, page: this.page },
+      });
+    },
+
+    addHashToLocation() {
+      history.replaceState({}, null, this.$route.path + "#tour");
+    },
+  },
 };
 </script>
 
@@ -125,6 +138,15 @@ li {
   }
   &.doc::marker {
     content: "\F09ED";
+    display: list-item;
+    font: normal normal normal 24px/1 "Material Design Icons";
+    font-size: 19px;
+    text-rendering: auto;
+    line-height: inherit;
+    -webkit-font-smoothing: antialiased;
+  }
+  &.tour::marker {
+    content: "\F0984";
     display: list-item;
     font: normal normal normal 24px/1 "Material Design Icons";
     font-size: 19px;

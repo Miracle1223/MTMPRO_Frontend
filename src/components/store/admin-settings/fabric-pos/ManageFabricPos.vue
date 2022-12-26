@@ -155,9 +155,7 @@
           </v-form>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-title class="title mt-8 pb-0"
-          >Fabric Order Recipients</v-card-title
-        >
+        <v-card-title class="title mt-8 pb-0">Email Recipients</v-card-title>
         <v-card-text class="pt-0 pb-14">
           <div class="pb-6">
             Enter the email addresses where you would like to send your fabric
@@ -336,7 +334,7 @@
                 <v-icon size="15" class="mr-2" color="primary"
                   >mdi-pencil</v-icon
                 >
-                Shipping Address
+                Edit
               </v-btn>
             </template>
           </v-data-table>

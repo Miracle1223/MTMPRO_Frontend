@@ -14,8 +14,25 @@ const getParsedJson = function (v) {
   }
 };
 
+const convertMeasurementTemplates = (templates) => {
+  for (const template of templates) {
+    if (template.hasOwnProperty("name")) {
+      template.tid = "measurement" + template.id;
+    } else {
+      template.tid = "tryon" + template.id;
+      template.name = `${template.size} ${template.length}`;
+    }
+  }
+  return templates;
+};
+
 const checkCondition = (curField, obj) => {
   const index = curField.selectedItem;
+  if (curField.inputType == "BOOLEAN") {
+    const value = index == "true" || index == true ? "Yes" : "No";
+    return value == obj.optionName;
+  }
+
   if (Array.isArray(index)) {
     const options = index.map((i) => curField.options[i]).filter((o) => o);
     if (obj.isChosen == 3) {
@@ -110,6 +127,11 @@ const checkVisibleFields = (fields, isPreview = false) => {
 
 const checkConditionForForm = (curField, obj) => {
   const index = curField.selected;
+  if (curField.inputType == "BOOLEAN") {
+    const value = index == "true" || index == true ? "Yes" : "No";
+    return value == obj.optionName;
+  }
+
   if (Array.isArray(index)) {
     const options = index.map((i) => curField.options[i]).filter((o) => o);
     if (obj.isChosen == 3) {
@@ -279,7 +301,7 @@ const inputTypeMap = {
   TEXT: "Text Area",
   SINGLE_SELECT: "Single Select",
   MULTI_SELECT: "Multi Select",
-  BOOLEAN: "Checkbox",
+  BOOLEAN: "Checkmark",
   IMAGE: "Image",
 };
 
@@ -356,6 +378,9 @@ const filters = {
     return `${cust.firstName} ${cust.middleName ? cust.middleName + " " : ""} ${
       cust.lastName
     }`;
+  },
+  boolean(v) {
+    return v == "true" ? "Yes" : "No";
   },
   dobWithoutYr(date) {
     if (!date) return null;
@@ -470,12 +495,11 @@ const filters = {
       a[1] = 0;
     }
     const sum = +a[0] + +a[1];
-    // returnVal = `<span style="margin-right: 14px;">${a[1]}</span>Final ${sum}`;
-    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
+    const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     return `
       <div class="d-flex justify-space-between">
         <span>Adjust</span>
-        <span class="text-right">${a[1]}</span>
+        <span class="text-right">${str}</span>
       </div>
       <div class="d-flex justify-space-between mt-1">
         <span>Final</span>
@@ -494,7 +518,7 @@ const filters = {
     if (value && value.selected) {
       switch (inputType) {
         case "BOOLEAN":
-          returnVal = value.selected ? "yes" : "no";
+          returnVal = value.selected ? "Yes" : "No";
           break;
         case "MULTI_SELECT":
           returnVal = isSelectedMS(value);
@@ -535,7 +559,8 @@ const filters = {
               a[1] = 0;
             }
             const sum = +a[0] + +a[1];
-            returnVal = `<span style="margin-right: 14px;">${a[1]}</span>Final ${sum}`;
+            const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
+            returnVal = `<span style="margin-right: 14px;">${str}</span>Final ${sum}`;
           }
           break;
         default:
@@ -550,7 +575,7 @@ const filters = {
     ) {
       return (returnVal = isSelectedSS(value));
     } else if (value && value.inputType === "BOOLEAN") {
-      return (returnVal = value.selected ? "yes" : "no");
+      return (returnVal = value.selected ? "Yes" : "No");
     } else {
       return returnVal;
     }
@@ -1188,6 +1213,7 @@ const alterationActions = [
 ];
 
 export {
+  convertMeasurementTemplates,
   isNotNullish,
   isNullish,
   getParsedJson,

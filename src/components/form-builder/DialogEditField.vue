@@ -13,7 +13,7 @@
       <v-card-title class="title d-flex justify-space-between align-center">
         <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
         <!-- template menu -->
-        <v-menu
+        <!-- <v-menu
           left
           offset-y
           transition="slide-y-transition"
@@ -30,7 +30,7 @@
               style="margin-top: -7px"
             >
               <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
-              Field Templates
+              Save Field As
             </v-btn>
           </template>
           <v-sheet>
@@ -40,14 +40,32 @@
                 @click="saveTemplate()"
                 v-if="editing"
               >
-                <v-list-item-title>Save as template</v-list-item-title>
+                <v-list-item-title>Save Field</v-list-item-title>
               </v-list-item>
               <v-list-item class="pl-4 py-0" @click="loadTemplate()">
-                <v-list-item-title>Load from template</v-list-item-title>
+                <v-list-item-title>Load Saved Field</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-sheet>
-        </v-menu>
+        </v-menu> -->
+        <v-btn
+          @click="saveTemplate()"
+          v-if="field.name && field.inputType"
+          depressed
+          class="primary--text"
+          style="margin-top: -7px"
+        >
+          Save Field
+        </v-btn>
+        <v-btn
+          @click="loadTemplate()"
+          v-else-if="!editing"
+          depressed
+          class="primary--text"
+          style="margin-top: -7px"
+        >
+          Load Field
+        </v-btn>
       </v-card-title>
       <v-card-text class="pt-2">
         <v-row class="mb-5">
@@ -148,12 +166,11 @@
             </v-list>
           </template>
         </v-select>
-
         <!-- Required Switch -->
         <div
           class="mt-7"
           style="max-width: fit-content"
-          v-if="field.inputType != 'SECTION'"
+          v-if="field.inputType != 'BOOLEAN' && field.inputType != 'SECTION'"
         >
           <v-switch
             class="ma-0"
@@ -185,7 +202,7 @@
           </v-switch>
         </div>
 
-        <!-- Show Hint -->
+        <!-- Show Instructions -->
         <div
           class="mt-3 mb-2"
           style="max-width: fit-content"
@@ -232,7 +249,7 @@
             tabindex="8"
             hide-details
             v-model="field.hint"
-            v-if="isShowHint"
+            v-if="isShowHint && field.inputType != 'SECTION'"
           ></v-text-field>
         </v-slide-x-transition>
         <!-- Search Bar -->
@@ -761,10 +778,12 @@ export default {
           hint: "Select multiple options from a list of options",
           icon: "mdi-format-list-checkbox",
         },
-        // {
-        //   name: "Checkbox",
-        //   type: "BOOLEAN"
-        // },
+        {
+          name: "Checkbox",
+          type: "BOOLEAN",
+          hint: "Single check box that toggles yes/no value",
+          icon: "mdi-checkbox-outline",
+        },
         {
           name: "Measurement",
           type: "NUMERIC",

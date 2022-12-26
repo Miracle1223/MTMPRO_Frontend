@@ -337,7 +337,7 @@
             <v-btn
               outlined
               color="primary"
-              class="mr-5"
+              class="mr-6"
               @click.stop="showFilters = !showFilters"
             >
               <v-icon left>mdi-filter-variant</v-icon>
@@ -346,7 +346,7 @@
             <!-- Search -->
             <div class="d-flex">
               <v-text-field
-                class="mr-12"
+                class="mr-10"
                 outlined
                 placeholder="Search"
                 prepend-inner-icon="mdi-magnify"
@@ -359,7 +359,7 @@
             </div>
 
             <!-- Show # of garments selected -->
-            <div class="d-flex mr-4">
+            <div class="d-flex mr-3 grey--text">
               {{ selectedGarments.length }} garments selected
             </div>
             <div class="d-flex">
@@ -377,11 +377,11 @@
                   <v-btn
                     v-show="selectedGarments.length"
                     depressed
-                    class="ml-2 primary--text"
+                    class="ml-3 primary--text"
                     :disabled="!selectedGarments.length"
                     @click="selectedGarments = []"
                   >
-                    <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon> -->
+                    <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon>
                     Clear Selection
                   </v-btn>
                 </template>
@@ -792,51 +792,50 @@
                   <v-list dense class="py-0">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
-                      v-if="isStandAlone"
-                      class="pl-4 pr-10"
                       @click="navToOrderDetail(item.order, item.customer_id)"
                     >
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-arrow-right-thin</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Go to Order </v-list-item-title>
-                    </v-list-item>
-                    <!-- Else open in new tab -->
-                    <v-list-item
-                      v-else
-                      class="pl-4 pr-10"
-                      @click="
-                        navToOrderDetailNewTab(item.order, item.customer_id)
-                      "
-                    >
-                      <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-arrow-right-thin</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-title
-                        >Go to Order
-                        <v-icon
-                          class="ml-2"
-                          style="margin-top: -2px"
+                      <v-list-item-title>Go to Order </v-list-item-title
+                      ><v-btn
+                        style="
+                          position: absolute;
+                          margin-left: 120px !important;
+                        "
+                        v-if="!isStandAlone"
+                        @click="
+                          navToOrderDetailNewTab(item.order, item.customer_id)
+                        "
+                        icon
+                        small
+                        label
+                        class="standard-grey ml-3"
+                        ><v-icon
                           size="16"
-                          color="grey"
+                          color="grey darken-3"
+                          style="margin-top: 0"
                           >mdi-open-in-new</v-icon
-                        >
-                      </v-list-item-title>
+                        ></v-btn
+                      >
                     </v-list-item>
-                    <v-list-item class="pl-4 pr-10" @click="lookup(item)">
+
+                    <v-list-item @click="lookup(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>List Order</v-list-item-title>
+                      <v-list-item-title
+                        >List All Garments from Order</v-list-item-title
+                      >
                     </v-list-item>
-                    <v-list-item class="pl-4 pr-10" @click="viewForm(item)">
+                    <v-list-item @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title>Preview PDF</v-list-item-title>
                     </v-list-item>
 
-                    <v-list-item class="pl-4 pr-10" @click="downloadPdf(item)">
+                    <v-list-item @click="downloadPdf(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-tray-arrow-down</v-icon>
                       </v-list-item-icon>
@@ -1084,7 +1083,7 @@ export default {
       options: {
         groupBy: [],
         groupDesc: [],
-        itemsPerPage: 200,
+        itemsPerPage: 120,
         multiSort: false,
         mustSort: false,
         page: 1,
