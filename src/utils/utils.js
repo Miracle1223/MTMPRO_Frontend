@@ -28,6 +28,11 @@ const convertMeasurementTemplates = (templates) => {
 
 const checkCondition = (curField, obj) => {
   const index = curField.selectedItem;
+  if (curField.inputType == "BOOLEAN") {
+    const value = index == "true" || index == true ? "Yes" : "No";
+    return value == obj.optionName;
+  }
+
   if (Array.isArray(index)) {
     const options = index.map((i) => curField.options[i]).filter((o) => o);
     if (obj.isChosen == 3) {
@@ -122,6 +127,11 @@ const checkVisibleFields = (fields, isPreview = false) => {
 
 const checkConditionForForm = (curField, obj) => {
   const index = curField.selected;
+  if (curField.inputType == "BOOLEAN") {
+    const value = index == "true" || index == true ? "Yes" : "No";
+    return value == obj.optionName;
+  }
+
   if (Array.isArray(index)) {
     const options = index.map((i) => curField.options[i]).filter((o) => o);
     if (obj.isChosen == 3) {

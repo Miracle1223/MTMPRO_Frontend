@@ -193,6 +193,7 @@ export default {
         { value: 2, text: "is not" },
         { value: 3, text: "is any of" },
       ],
+      booleanOptions: [{ value: "Yes" }, { value: "No" }],
       isVisible: false,
       isChosen: 1,
       isAlwaysVisible: false,
@@ -219,7 +220,8 @@ export default {
       return this.fields.filter(
         (field) =>
           (field.inputType == "SINGLE_SELECT" ||
-            field.inputType == "MULTI_SELECT") &&
+            field.inputType == "MULTI_SELECT" ||
+            field.inputType == "BOOLEAN") &&
           field.id !== this.fieldId
       );
     },
@@ -234,6 +236,9 @@ export default {
       const curField = this.curFields[this.curFieldIndex];
       if (!curField) {
         return [];
+      }
+      if (curField.inputType == "BOOLEAN") {
+        return this.booleanOptions;
       }
       return curField.options;
     },
