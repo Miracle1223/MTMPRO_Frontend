@@ -1092,9 +1092,11 @@ export default {
         vm.linearLoading--;
       }
     },
-    async editMasterMeasurements(item) {
+    async editMasterMeasurements(item, bSave = false) {
       const vm = this;
-      vm.loadingEMModal = true;
+      if (!bSave) {
+        vm.loadingEMModal = true;
+      }
       let payload = [];
       for (const itemEl of item) {
         const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
@@ -1262,14 +1264,16 @@ export default {
         param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
-          const obj = {
-            message: "Measurements updated",
-            color: "info",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.handleUpdateOngoingCustomer();
-          vm.loadingEMModal = false;
-          vm.closeEMModal();
+          if (!bSave) {
+            const obj = {
+              message: "Measurements updated",
+              color: "info",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.handleUpdateOngoingCustomer();
+            vm.loadingEMModal = false;
+            vm.closeEMModal();
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
