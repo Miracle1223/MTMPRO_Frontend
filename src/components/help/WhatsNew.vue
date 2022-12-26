@@ -3,10 +3,41 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">12/26/22</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Checkmark Field with Logic
+        </div>
+        Introduced a new checkmark field type. This field has a default value of
+        "No" with an updated value of "Yes" when selected. Logic has been added
+        for the field, so that other fields may be toggled on and off depending
+        on the checkmark's value.
+        <b
+          >Replacing existing yes/no selectors with this field type may provide
+          faster and more consistent results.</b
+        ><br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Shortcut '+ New' Button in Main Menu
+        </div>
+        The button is displayed in the upper right corner of the screen and can
+        be accessed quickly to add new customers and orders.<br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >UI Update
+        </div>
+        Major UI updates throughout.
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">12/12/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">
-          <v-chip x-small color="purple darken-1" dark class="new-chip"
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
             >Update</v-chip
           >PDF and Review Screen Legibility
         </div>
