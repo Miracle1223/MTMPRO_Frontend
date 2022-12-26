@@ -88,7 +88,7 @@
                   :readonly="bTemplate"
                   :disabled="bTemplate"
                   clearable
-                  @blur="$refs.textField2.$refs.input.focus()"
+                  @blur="setFocus"
                   @click:clear="resetField"
                 />
               </div>
@@ -258,6 +258,11 @@ export default {
     },
   },
   methods: {
+    setFocus(e) {
+      if (this.$el.contains(e.relatedTarget)) {
+        this.$refs.textField2.$refs.input.focus();
+      }
+    },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
