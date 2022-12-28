@@ -240,6 +240,7 @@
                         cf.name !== 'customer photos' &&
                         !previewMode &&
                         !searchFields &&
+                        cf.manufacturer &&
                         getMeasurementTemplates(
                           cf.manufacturer.id,
                           cf.garmentType.id
@@ -263,6 +264,7 @@
                       </template>
                       <v-sheet
                         v-if="
+                          cf.manufacturer &&
                           getMeasurementTemplates(
                             cf.manufacturer.id,
                             cf.garmentType.id
@@ -340,6 +342,7 @@
                         cf.name !== 'customer photos' &&
                         !previewMode &&
                         !searchFields &&
+                        cf.manufacturer &&
                         getTryonSizeTemplates(
                           cf.manufacturer.id,
                           cf.garmentType.id
@@ -365,6 +368,7 @@
                       <v-sheet
                         class="d-flex flex-row"
                         v-if="
+                          cf.manufacturer &&
                           getTryonSizeTemplates(
                             cf.manufacturer.id,
                             cf.garmentType.id
