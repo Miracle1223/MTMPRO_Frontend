@@ -549,6 +549,7 @@ export default {
       fabricAndButton: {},
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
+      tryonSizeFields: [],
       fabricRotate: null,
       fabricRotate2: null,
       disableLock: false,
@@ -571,10 +572,15 @@ export default {
       ) {
         const design = this.userGeneratedFormFieldsDesign;
         const measurement = this.userGeneratedFormFieldsMeasurement;
-        design.forEach((el) => {
+        design.forEach((el, index) => {
           let findGarmentmatch = measurement.filter(
             (ele) => ele.gType === el.gType
           );
+          if (!index) {
+            findGarmentmatch.unshift(
+              ...measurement.filter((ele) => !ele.gType)
+            );
+          }
           compositeParentArray.push({
             design: [el],
             measurement: findGarmentmatch,
@@ -680,7 +686,7 @@ export default {
         });
       }
     },
-    open() {
+    async open() {
       const vm = this;
       this.fabricRotate = null;
       this.fabricRotate2 = null;
@@ -690,6 +696,7 @@ export default {
       this.lastLockedMeasurementFields = [];
 
       this.fetchLastMeasurement();
+      await this.fetchTryonFields();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -1762,6 +1769,41 @@ export default {
         (item) =>
           item.parentGarmentType && item.parentGarmentType.name == garmentType
       );
+    },
+    async fetchTryonFields() {
+      const vm = this;
+      vm.tryonSizeFields = [];
+      try {
+        const customerId = vm.ongoingCustomer.id;
+        const garmentTypeIds = [];
+        const manufacturerIds = [];
+
+        if (vm.garment.form && vm.garment.form.garmentType) {
+          const manufacturerId = vm.garment.form.manufacturer.id;
+          manufacturerIds.push(manufacturerId);
+          garmentTypeIds.push(vm.garment.form.garmentType);
+        } else if (vm.garment.form && vm.garment.form.compositeGarmentType) {
+          const manufacturerId = vm.garment.form.manufacturer.id;
+          for (const garmentType of vm.garment.form.compositeGarmentType
+            .garmentTypeData) {
+            manufacturerIds.push(manufacturerId);
+            garmentTypeIds.push(garmentType.id);
+          }
+        }
+
+        const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
+          customerId,
+          manufacturerIds,
+          garmentTypeIds,
+        });
+        vm.tryonSizeFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
