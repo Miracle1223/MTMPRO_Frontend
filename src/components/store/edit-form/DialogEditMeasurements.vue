@@ -240,6 +240,7 @@
                         cf.name !== 'customer photos' &&
                         !previewMode &&
                         !searchFields &&
+                        cf.manufacturer &&
                         getMeasurementTemplates(
                           cf.manufacturer.id,
                           cf.garmentType.id
@@ -263,6 +264,7 @@
                       </template>
                       <v-sheet
                         v-if="
+                          cf.manufacturer &&
                           getMeasurementTemplates(
                             cf.manufacturer.id,
                             cf.garmentType.id
@@ -340,6 +342,7 @@
                         cf.name !== 'customer photos' &&
                         !previewMode &&
                         !searchFields &&
+                        cf.manufacturer &&
                         getTryonSizeTemplates(
                           cf.manufacturer.id,
                           cf.garmentType.id
@@ -365,6 +368,7 @@
                       <v-sheet
                         class="d-flex flex-row"
                         v-if="
+                          cf.manufacturer &&
                           getTryonSizeTemplates(
                             cf.manufacturer.id,
                             cf.garmentType.id
@@ -1070,9 +1074,9 @@ export default {
                 logic: "",
                 mfCode: null,
                 name: "Try-on Size",
-                options: Array[0],
-                parentGarmentType: Object,
-                parentManufacturer: Object,
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
                 required: false,
                 selectStatus: true,
                 selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
@@ -1230,6 +1234,7 @@ export default {
 
           if (vm.useTemplate) {
             this.saveData();
+            this.setComponent();
           }
           vm.useTemplate = false;
         }
@@ -1667,7 +1672,7 @@ export default {
       const arr = this.sortedTryonSizeTemplates(index)
         .filter((template) => {
           return (
-            template.garmentType.name === cf.garmentType.name &&
+            template.garmentType.id === cf.garmentType.id &&
             template.manufacturer.id == cf.manufacturer.id
           );
         })

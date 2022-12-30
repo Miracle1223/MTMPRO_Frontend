@@ -81,6 +81,10 @@
       </v-card-text>
     </v-card>
 
+    <edit-unit-modal
+      ref="editUnitModal"
+      @updated="fetchSelectedFabricSourcesForUnit"
+    ></edit-unit-modal>
     <select-fabric-source-modal
       ref="chooseModal"
       @selected="fetchSelectedFabricSourcesForUnit"
@@ -99,11 +103,13 @@
 import { mapActions, mapGetters } from "vuex";
 import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
 
 export default {
   components: {
     SelectFabricSourceModal,
     DialogDeleteItem,
+    EditUnitModal,
   },
   async created() {
     await this.fetchSelectedFabricSourcesForUnit();
