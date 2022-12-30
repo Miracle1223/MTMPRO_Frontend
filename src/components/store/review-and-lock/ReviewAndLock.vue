@@ -549,6 +549,7 @@ export default {
       fabricAndButton: {},
       activeDesignImageIndex: [],
       activeMeasurementImageIndex: [],
+      tryonSizeFields: [],
       fabricRotate: null,
       fabricRotate2: null,
       disableLock: false,
@@ -571,10 +572,50 @@ export default {
       ) {
         const design = this.userGeneratedFormFieldsDesign;
         const measurement = this.userGeneratedFormFieldsMeasurement;
-        design.forEach((el) => {
+        design.forEach((el, index) => {
           let findGarmentmatch = measurement.filter(
             (ele) => ele.gType === el.gType
           );
+          const tryonSizeField = this.tryonSizeFields.find(
+            (ele) => ele.garmentTypeId == el.parentGarmentType.id
+          );
+          if (tryonSizeField) {
+            findGarmentmatch[0].form.unshift({
+              adminSnapshot: true,
+              createdBy: "managedForm",
+              extra: "list,md,none,none",
+              // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+              globalField: null,
+              globalStatus: true,
+              header: "Custom form",
+              hint: "",
+              id: 0,
+              inputType: "SECTION",
+              tryonSizeField: true,
+              isGlobal: true,
+              isTopField: false,
+              isVisible: true,
+              logic: "",
+              mfCode: null,
+              name: "Try-on Size",
+              options: [],
+              parentGarmentType: {},
+              parentManufacturer: {},
+              required: false,
+              selectStatus: true,
+              selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+              sortOrder: 0,
+              store: null,
+              tid: 0,
+              toShow: true,
+              type: "MEASUREMENT",
+            });
+          }
+          // if (!index) {
+          //   findGarmentmatch.unshift(
+          //     ...measurement.filter((ele) => !ele.gType)
+          //   );
+          // }
           compositeParentArray.push({
             design: [el],
             measurement: findGarmentmatch,
@@ -680,7 +721,7 @@ export default {
         });
       }
     },
-    open() {
+    async open() {
       const vm = this;
       this.fabricRotate = null;
       this.fabricRotate2 = null;
@@ -690,6 +731,7 @@ export default {
       this.lastLockedMeasurementFields = [];
 
       this.fetchLastMeasurement();
+      await this.fetchTryonFields();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -847,6 +889,40 @@ export default {
             );
           }
         }
+
+        // if (this.tryonSizeFields.length && this.garment.form.garmentType) {
+        //   const tryonSizeField = this.tryonSizeFields[0];
+        //   this.userGeneratedFormFieldsMeasurement[0].form.unshift({
+        //     adminSnapshot: true,
+        //     createdBy: "managedForm",
+        //     extra: "list,md,none,none",
+        //     // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+        //     globalField: null,
+        //     globalStatus: true,
+        //     header: "Custom form",
+        //     hint: "",
+        //     id: 0,
+        //     inputType: "SECTION",
+        //     tryonSizeField: true,
+        //     isGlobal: true,
+        //     isTopField: false,
+        //     isVisible: true,
+        //     logic: "",
+        //     mfCode: null,
+        //     name: "Try-on Size",
+        //     options: [],
+        //     parentGarmentType: {},
+        //     parentManufacturer: {},
+        //     required: false,
+        //     selectStatus: true,
+        //     selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+        //     sortOrder: 0,
+        //     store: null,
+        //     tid: 0,
+        //     toShow: true,
+        //     type: "MEASUREMENT",
+        //   });
+        // }
         this.userGeneratedFormFieldsDesign =
           this.userGeneratedFormFieldsDesign.reduce((a, c) => {
             let te = a.findIndex(
@@ -860,6 +936,40 @@ export default {
             }
             return a;
           }, []);
+      } else {
+        if (this.tryonSizeFields.length && this.garment.form.garmentType) {
+          const tryonSizeField = this.tryonSizeFields[0];
+          this.userGeneratedFormFieldsMeasurement.unshift({
+            adminSnapshot: true,
+            createdBy: "managedForm",
+            extra: "list,md,none,none",
+            // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+            globalField: null,
+            globalStatus: true,
+            header: "Custom form",
+            hint: "",
+            id: 0,
+            inputType: "SECTION",
+            tryonSizeField: true,
+            isGlobal: true,
+            isTopField: false,
+            isVisible: true,
+            logic: "",
+            mfCode: null,
+            name: "Try-on Size",
+            options: [],
+            parentGarmentType: {},
+            parentManufacturer: {},
+            required: false,
+            selectStatus: true,
+            selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+            sortOrder: 0,
+            store: null,
+            tid: 0,
+            toShow: true,
+            type: "MEASUREMENT",
+          });
+        }
       }
       if (childFields_FAB && childFields_FAB.length) {
         this.fabricAndButton["childField"] = childFields_FAB.filter(
@@ -1163,6 +1273,40 @@ export default {
           el.selectedItem = arrayValue;
         }
       });
+
+      if (this.tryonSizeFields.length && this.garment.form.garmentType) {
+        const tryonSizeField = this.tryonSizeFields[0];
+        this.userGeneratedFormFieldsMeasurement.unshift({
+          adminSnapshot: true,
+          createdBy: "managedForm",
+          extra: "list,md,none,none",
+          // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+          globalField: null,
+          globalStatus: true,
+          header: "Custom form",
+          hint: "",
+          id: 0,
+          inputType: "SECTION",
+          tryonSizeField: true,
+          isGlobal: true,
+          isTopField: false,
+          isVisible: true,
+          logic: "",
+          mfCode: null,
+          name: "Try-on Size",
+          options: [],
+          parentGarmentType: {},
+          parentManufacturer: {},
+          required: false,
+          selectStatus: true,
+          selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+          sortOrder: 0,
+          store: null,
+          tid: 0,
+          toShow: true,
+          type: "MEASUREMENT",
+        });
+      }
       // for composite garment
       if (this.fields.compositeGarmentType) {
         this.userGeneratedFormFieldsMeasurement =
@@ -1762,6 +1906,41 @@ export default {
         (item) =>
           item.parentGarmentType && item.parentGarmentType.name == garmentType
       );
+    },
+    async fetchTryonFields() {
+      const vm = this;
+      vm.tryonSizeFields = [];
+      try {
+        const customerId = vm.ongoingCustomer.id;
+        const garmentTypeIds = [];
+        const manufacturerIds = [];
+
+        if (vm.garment.form && vm.garment.form.garmentType) {
+          const manufacturerId = vm.garment.form.manufacturer.id;
+          manufacturerIds.push(manufacturerId);
+          garmentTypeIds.push(vm.garment.form.garmentType.id);
+        } else if (vm.garment.form && vm.garment.form.compositeGarmentType) {
+          const manufacturerId = vm.garment.form.manufacturer.id;
+          for (const garmentType of vm.garment.form.compositeGarmentType
+            .garmentTypeData) {
+            manufacturerIds.push(manufacturerId);
+            garmentTypeIds.push(garmentType.id);
+          }
+        }
+
+        const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
+          customerId,
+          manufacturerIds,
+          garmentTypeIds,
+        });
+        vm.tryonSizeFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

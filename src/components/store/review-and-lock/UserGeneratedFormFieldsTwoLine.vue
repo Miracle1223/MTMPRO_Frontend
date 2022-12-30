@@ -55,7 +55,9 @@
                   ? 'middle-top-field '
                   : ''
                 : '',
-              item.inputType == 'SECTION' ? 'header' : 'field',
+              item.inputType == 'SECTION' && !item.tryonSizeField
+                ? 'header'
+                : 'field',
             ]"
             v-for="(item, index) in cf"
             :key="index"
@@ -276,11 +278,24 @@
                 </v-list-item-content>
               </template>
             </v-list-item>
-            <v-list-item v-else-if="item.inputType == 'SECTION'" class="header">
+            <v-list-item
+              v-else-if="item.inputType == 'SECTION'"
+              :class="item.tryonSizeField ? '' : 'header'"
+            >
               <v-list-item-content
-                class="field-name align-self-start section-header"
+                class="field-name align-self-start d-inline"
+                :class="item.tryonSizeField ? '' : 'section-header'"
               >
-                {{ item.name }}
+                <v-icon size="17" left v-if="item.tryonSizeField">
+                  mdi-hanger
+                </v-icon>
+                <span>{{ item.name }}</span>
+              </v-list-item-content>
+              <v-list-item-content
+                class="field-value"
+                v-if="item.tryonSizeField"
+              >
+                {{ item.selected }}
               </v-list-item-content>
             </v-list-item>
             <!-- <v-list-item-content v-else class="field-value"
