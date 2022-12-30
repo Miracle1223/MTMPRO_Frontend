@@ -78,14 +78,8 @@ export default {
   },
   computed: {},
   methods: {
-    launchTour() {
-      this.$router.replace({
-        query: { ...this.$route.query, page: this.page },
-      });
-    },
-
     addHashToLocation() {
-      history.replaceState({}, null, this.$route.path + "#tour");
+      history.replaceState({}, null, "tour");
     },
   },
 };

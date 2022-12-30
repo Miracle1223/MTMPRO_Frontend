@@ -549,7 +549,7 @@
                       <v-text-field
                         :dense="$vuetify.breakpoint.xsOnly"
                         outlined
-                        autofocus
+                        :autofocus="!iOS && !isMobile"
                         placeholder="Search Options"
                         v-model="search"
                         hide-details

@@ -1978,8 +1978,8 @@ export default {
     handleEditMeasurementsPrompt(item) {
       this.openEMModal(this.garment, item);
     },
-    handleEditMeasurements(item) {
-      this.editMasterMeasurements(item);
+    handleEditMeasurements(item, bSave = false) {
+      this.editMasterMeasurements(item, bSave);
     },
     async handleReviewAndLock(payload) {
       const vm = this;
@@ -2150,9 +2150,11 @@ export default {
         vm.linearLoading--;
       }
     },
-    async editMasterMeasurements(item) {
+    async editMasterMeasurements(item, bSave = false) {
       const vm = this;
-      vm.loadingEMModal = true;
+      if (!bSave) {
+        vm.loadingEMModal = true;
+      }
       let payload = [];
       for (const itemEl of item) {
         const garmentTypeId = itemEl.garmentType ? itemEl.garmentType.id : null;
@@ -2324,22 +2326,24 @@ export default {
         param.update = payload.filter((el) => el.gtfsId || el.gtfsId === "");
         try {
           const resp = await vm.$http.post("measurement/master", param);
-          let obj;
-          if (EmptyFlag) {
-            obj = {
-              message: "Form is empty",
-              color: "info",
-            };
-          } else {
-            obj = {
-              message: "Measurements updated",
-              color: "info",
-            };
+          if (!bSave) {
+            let obj;
+            if (EmptyFlag) {
+              obj = {
+                message: "Form is empty",
+                color: "info",
+              };
+            } else {
+              obj = {
+                message: "Measurements updated",
+                color: "info",
+              };
+            }
+            // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
+            vm.$root.openSnackbar(obj);
+            vm.$refs.addMeasurementsModal.close();
+            vm.loadingEMModal = false;
           }
-          // await vm.$http.post(`garment/save-measurement/${vm.garment.id}`);
-          vm.$root.openSnackbar(obj);
-          vm.$refs.addMeasurementsModal.close();
-          vm.loadingEMModal = false;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
