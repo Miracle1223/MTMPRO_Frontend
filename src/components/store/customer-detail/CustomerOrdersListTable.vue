@@ -21,7 +21,7 @@
           :headers="headers"
           :items="items"
           :items-per-page="-1"
-          sort-by="created"
+          sort-by="createdDate"
           :sort-desc="true"
           no-data-text="This customer has no orders. Click 'Add New Order' to create one."
           hide-default-footer
@@ -42,6 +42,9 @@
                 {{ item.createdByLastName }}</span
               >
             </v-tooltip>
+          </template>
+          <template v-slot:[`item.createdDate`]="{ item }">
+            {{ item.created }}
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
@@ -108,7 +111,7 @@ export default {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
-        { text: "Date", value: "created" },
+        { text: "Date", value: "createdDate" },
         { text: "Clothier", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
@@ -128,6 +131,7 @@ export default {
       ) {
         this.customer.orders.forEach((item) => {
           let obj = {};
+          obj.createdDate = new Date(item.createdDate);
           (obj.id = item.id),
             (obj.created = filters.filteredDate(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
@@ -143,7 +147,7 @@ export default {
           items.push(obj);
         });
         items.sort((a, b) => {
-          return new Date(b.created).getTime() - new Date(a.created).getTime();
+          return b.createdDate.getTime() - a.createdDate.getTime();
         });
         return items;
       } else {
